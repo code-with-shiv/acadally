@@ -20,7 +20,7 @@ import { useSearchParams } from "next/navigation";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Loader from "../../../components/Loader";
-
+import dynamic from 'next/dynamic';
 function Createnewusername() {
   const [username, setUserName] = useState("");
   const [newUsername, setNewUsername] = useState("");
@@ -32,7 +32,7 @@ function Createnewusername() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const userparam = searchParams.get("data");
-
+  const OwlCarousel = dynamic(() => import("react-owl-carousel"), { ssr: false });
   useEffect(() => {
     if (userparam) {
       setUserName(userparam);

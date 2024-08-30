@@ -15,10 +15,10 @@ import "owl.carousel/dist/assets/owl.theme.default.css";
 import $ from "jquery";
 import "owl.carousel";
 import { useRouter } from "next/navigation";
-
+import dynamic from 'next/dynamic';
 function Createdusername() {
   const router = useRouter();
-
+  const OwlCarousel = dynamic(() => import("react-owl-carousel"), { ssr: false });
   const loginhandler = () => {
     router.push(`/login/teacher`);
   };

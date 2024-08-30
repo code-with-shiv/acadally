@@ -16,6 +16,7 @@ import "owl.carousel/dist/assets/owl.theme.default.css";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Loader from "../../components/Loader";
+import dynamic from 'next/dynamic';
 function Student() {
   const [username, setUsername] = useState("");
   const [isDisabled, setIsDisabled] = useState(true);
@@ -24,7 +25,7 @@ function Student() {
   const [isString, setIsString] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
   const router = useRouter();
-
+  const OwlCarousel = dynamic(() => import("react-owl-carousel"), { ssr: false });
   const handleUsernameChange = (e) => {
     setUsername(e.target.value);
     if (e.target.value === "") {

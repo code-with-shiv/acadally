@@ -20,7 +20,7 @@ import { useSearchParams } from "next/navigation";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Loader from "../../../components/Loader";
-
+import dynamic from 'next/dynamic';
 function MobileOtp() {
   const [submit, setSubmit] = useState(false);
   const [userNumber, setUserNumber] = useState("");
@@ -33,7 +33,8 @@ function MobileOtp() {
   const [isLoader, setIsLoader] = useState(false);
   const [resendDisabled, setResendDisabled] = useState(true); // Disable resend button initially
   const router = useRouter();
-  
+  const OwlCarousel = dynamic(() => import("react-owl-carousel"), { ssr: false });
+
   const searchParams = useSearchParams();
   const mobile = searchParams.get("data");
   const action = searchParams.get("action");

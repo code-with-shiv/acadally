@@ -20,7 +20,7 @@ import "owl.carousel";
 import { useSearchParams } from "next/navigation";
 import axios from "axios";
 import { useRouter } from "next/navigation";
-
+import dynamic from 'next/dynamic';
 function Studentprofile() {
   const [submit, setSubmit] = useState(false);
   const [userNumber, setUserNumber] = useState("");
@@ -33,6 +33,7 @@ function Studentprofile() {
   const [resendDisabled, setResendDisabled] = useState(true); // Disable resend button initially
   //   const [resendDisabled, setResendDisabled] = useState(true);
   const router = useRouter();
+  const OwlCarousel = dynamic(() => import("react-owl-carousel"), { ssr: false });
 
   const searchParams = useSearchParams();
   const mobile = searchParams.get("data");

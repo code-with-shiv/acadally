@@ -20,7 +20,7 @@ import { useSearchParams } from "next/navigation";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Loader from "../../../components/Loader";
-
+import dynamic from 'next/dynamic';
 function Forgotpassword() {
   const [username, setUserName] = useState("");
   const [isDisabled, setIsDisabled] = useState(true);
@@ -29,7 +29,7 @@ function Forgotpassword() {
   const [isLoader, setIsLoader] = useState(false);
   const [isString, setIsString] = useState(false);
   const router = useRouter();
-
+  const OwlCarousel = dynamic(() => import("react-owl-carousel"), { ssr: false });
   const handleUsernameChange = (e) => {
     setUserName(e.target.value);
     if (e.target.value === "") {

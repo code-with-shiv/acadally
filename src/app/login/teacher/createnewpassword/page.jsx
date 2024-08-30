@@ -20,7 +20,7 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import Loader from "../../../components/Loader";
-
+import dynamic from 'next/dynamic';
 function Createnewpassword() {
   const [username, setUserName] = useState("");
   const [isDisabled, setIsDisabled] = useState(true);
@@ -32,7 +32,7 @@ function Createnewpassword() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const userparam = searchParams.get("data");
-
+  const OwlCarousel = dynamic(() => import("react-owl-carousel"), { ssr: false });
   const [showPassword, setShowPassword] = useState(false);
   const [showPassword1, setShowPassword1] = useState(false);
   const togglePasswordVisibility = () => {

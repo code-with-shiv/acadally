@@ -19,7 +19,7 @@ import "owl.carousel/dist/assets/owl.carousel.css";
 import "owl.carousel/dist/assets/owl.theme.default.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import Loader from "../../../components/Loader";
-
+import dynamic from 'next/dynamic';
 function EmailPass() {
   const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
@@ -27,7 +27,7 @@ function EmailPass() {
   const [submit, setSubmit] = useState(false);
   const [error, setError] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
-
+  const OwlCarousel = dynamic(() => import("react-owl-carousel"), { ssr: false });
   const searchParams = useSearchParams();
   const name = searchParams.get("username");
 

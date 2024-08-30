@@ -16,6 +16,7 @@ import "owl.carousel/dist/assets/owl.theme.default.css";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Loader from "../../components/Loader";
+import dynamic from 'next/dynamic';
 
 function Teacher() {
   const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
@@ -28,6 +29,8 @@ console.log(leapApiUrl);
   const [isLoader, setIsLoader] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const router = useRouter();
+// Dynamically import OwlCarousel to ensure it's client-side only
+const OwlCarousel = dynamic(() => import("react-owl-carousel"), { ssr: false });
 
   const handleUsernameChange = (e) => {
     setUsername(e.target.value);
