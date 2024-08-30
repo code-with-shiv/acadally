@@ -53,6 +53,8 @@ const handleUsernameChange = (e) => {
   };
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+
     const slider1 = $("#slide-content");
     const slider2 = $("#slide-bg");
 
@@ -112,6 +114,7 @@ const handleUsernameChange = (e) => {
       slider1.trigger("destroy.owl.carousel");
       slider2.trigger("destroy.owl.carousel");
     };
+  }
   }, []);
 
   useEffect(() => {

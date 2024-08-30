@@ -39,6 +39,8 @@ function Studentprofile() {
   const action = searchParams.get("action");
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+
     const slider1 = $("#slide-content");
     const slider2 = $("#slide-bg");
 
@@ -98,6 +100,7 @@ function Studentprofile() {
       slider1.trigger("destroy.owl.carousel");
       slider2.trigger("destroy.owl.carousel");
     };
+}
   }, []);
 
   const loginhandler = (e) => {

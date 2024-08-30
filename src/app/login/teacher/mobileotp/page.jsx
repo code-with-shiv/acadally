@@ -58,6 +58,8 @@ function MobileOtp() {
   }, [action]);
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+
     const slider1 = $("#slide-content");
     const slider2 = $("#slide-bg");
 
@@ -117,6 +119,7 @@ function MobileOtp() {
       slider1.trigger("destroy.owl.carousel");
       slider2.trigger("destroy.owl.carousel");
     };
+  }
   }, []);
 
   const loginhandler = (e) => {
