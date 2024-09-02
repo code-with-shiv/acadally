@@ -9,83 +9,99 @@ import ios from "../../../../../public/images/ios-black.svg";
 import android from "../../../../../public/images/android-black.svg";
 import greentick from "../../../../../public/images/greentick.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
-import OwlCarousel from "react-owl-carousel";
-import "owl.carousel/dist/assets/owl.carousel.css";
-import "owl.carousel/dist/assets/owl.theme.default.css";
-import $ from "jquery";
-import "owl.carousel";
+// import OwlCarousel from "react-owl-carousel";
+// import "owl.carousel/dist/assets/owl.carousel.css";
+// import "owl.carousel/dist/assets/owl.theme.default.css";
+// import $ from "jquery";
+// import "owl.carousel";
 import { useRouter } from "next/navigation";
 import dynamic from 'next/dynamic';
+
+// Import the necessary CSS files
+import "owl.carousel/dist/assets/owl.carousel.css";
+import "owl.carousel/dist/assets/owl.theme.default.css";
+
+// Dynamic import of jQuery
+const loadJQueryAndOwlCarousel = async () => {
+  const $ = (await import("jquery")).default;
+  await import("owl.carousel");
+
+  // Make sure jQuery is available globally
+  if (typeof window !== "undefined") {
+    window.$ = window.jQuery = $;
+  }
+  return $;
+};
 function Createdpassword() {
   const router = useRouter();
-  const OwlCarousel = dynamic(() => import("react-owl-carousel"), { ssr: false });
+  
   const loginhandler = () => {
     router.push(`/login/student`);
   };
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    const initializeCarousel = async () => {
+      const $ = await loadJQueryAndOwlCarousel();
 
-    const slider1 = $("#slide-content");
-    const slider2 = $("#slide-bg");
+      const slider1 = $("#slide-content");
+      const slider2 = $("#slide-bg");
 
-    let slider1FirstSlideIndex;
-    let prevIndex = 0;
+      let slider1FirstSlideIndex;
+      let prevIndex = 0;
 
-    slider1.owlCarousel({
-      loop: true,
-      autoplay: true,
-      dots: true,
-      smartSpeed: 800,
-      items: 1,
-      onInitialized: function (event) {
-        slider1FirstSlideIndex = event.item.index;
-      },
-      onTranslate: function (event) {
-        sliderSync(event);
-      },
-    });
+      slider1.owlCarousel({
+        loop: true,
+        autoplay: true,
+        dots: true,
+        smartSpeed: 800,
+        items: 1,
+        onInitialized: function (event) {
+          slider1FirstSlideIndex = event.item.index;
+        },
+        onTranslate: function (event) {
+          sliderSync(event);
+        },
+      });
 
-    function sliderSync(event) {
-      const index = event.item.index;
-      const loop = event.relatedTarget.options.loop;
-      const slider2CloneCount = slider2.find(".owl-item.cloned").length / 2;
+      function sliderSync(event) {
+        const index = event.item.index;
+        const loop = event.relatedTarget.options.loop;
+        const slider2CloneCount = slider2.find(".owl-item.cloned").length / 2;
 
-      if (loop) {
-        if (index < slider1FirstSlideIndex) {
-          slider2.trigger("prev.owl.carousel");
-        } else {
-          if (
-            event.item.count === 2 &&
-            event.item.index === 2 &&
-            prevIndex === 3
-          ) {
-            slider2.trigger("next.owl.carousel");
+        if (loop) {
+          if (index < slider1FirstSlideIndex) {
+            slider2.trigger("prev.owl.carousel");
           } else {
-            slider2.trigger("to.owl.carousel", index - slider2CloneCount);
+            if (
+              event.item.count === 2 &&
+              event.item.index === 2 &&
+              prevIndex === 3
+            ) {
+              slider2.trigger("next.owl.carousel");
+            } else {
+              slider2.trigger("to.owl.carousel", index - slider2CloneCount);
+            }
           }
+          prevIndex = event.item.index;
+        } else {
+          slider2.trigger("to.owl.carousel", index);
         }
-        prevIndex = event.item.index;
-      } else {
-        slider2.trigger("to.owl.carousel", index);
       }
-    }
 
-    slider2.owlCarousel({
-      loop: true,
-      nav: false,
-      dots: false,
-      touchDrag: false,
-      mouseDrag: false,
-      pullDrag: false,
-      items: 1,
-    });
-
-    return () => {
-      slider1.trigger("destroy.owl.carousel");
-      slider2.trigger("destroy.owl.carousel");
+      slider2.owlCarousel({
+        loop: true,
+        nav: false,
+        dots: false,
+        touchDrag: false,
+        mouseDrag: false,
+        pullDrag: false,
+        items: 1,
+      });
     };
-  }
+
+    if (typeof window !== "undefined") {
+      initializeCarousel();
+    }
   }, []);
 
   return (

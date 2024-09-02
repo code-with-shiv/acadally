@@ -5,8 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import axios from "axios";
-import $ from "jquery";
-import OwlCarousel from "react-owl-carousel";
 import "../../../../../public/style/login.css";
 import sliderimage from "../../../../../public/images/student-sliderimg1.svg";
 import sliderimage2 from "../../../../../public/images/student-sliderimg2.svg";
@@ -15,11 +13,25 @@ import ios from "../../../../../public/images/ios-black.svg";
 import android from "../../../../../public/images/android-black.svg";
 import logo from "../../../../../public/images/orange-logo.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
-import "owl.carousel/dist/assets/owl.carousel.css";
-import "owl.carousel/dist/assets/owl.theme.default.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import Loader from "../../../components/Loader";
 import dynamic from 'next/dynamic';
+// Import the necessary CSS files
+import "owl.carousel/dist/assets/owl.carousel.css";
+import "owl.carousel/dist/assets/owl.theme.default.css";
+
+// Dynamic import of jQuery
+const loadJQueryAndOwlCarousel = async () => {
+  const $ = (await import("jquery")).default;
+  await import("owl.carousel");
+
+  // Make sure jQuery is available globally
+  if (typeof window !== "undefined") {
+    window.$ = window.jQuery = $;
+  }
+  return $;
+};
+
 function EmailPass() {
   const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
@@ -27,7 +39,7 @@ function EmailPass() {
   const [submit, setSubmit] = useState(false);
   const [error, setError] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
-  const OwlCarousel = dynamic(() => import("react-owl-carousel"), { ssr: false });
+ 
   const searchParams = useSearchParams();
   const name = searchParams.get("username");
 
@@ -83,63 +95,68 @@ function EmailPass() {
   };
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    const initializeCarousel = async () => {
+      const $ = await loadJQueryAndOwlCarousel();
 
-    const slider1 = $("#slide-content");
-    const slider2 = $("#slide-bg");
+      const slider1 = $("#slide-content");
+      const slider2 = $("#slide-bg");
 
-    let slider1FirstSlideIndex;
-    let prevIndex = 0;
+      let slider1FirstSlideIndex;
+      let prevIndex = 0;
 
-    slider1.owlCarousel({
-      loop: true,
-      autoplay: true,
-      dots: true,
-      smartSpeed: 800,
-      items: 1,
-      onInitialized: function (event) {
-        slider1FirstSlideIndex = event.item.index;
-      },
-      onTranslate: function (event) {
-        sliderSync(event);
-      },
-    });
+      slider1.owlCarousel({
+        loop: true,
+        autoplay: true,
+        dots: true,
+        smartSpeed: 800,
+        items: 1,
+        onInitialized: function (event) {
+          slider1FirstSlideIndex = event.item.index;
+        },
+        onTranslate: function (event) {
+          sliderSync(event);
+        },
+      });
 
-    const sliderSync = (event) => {
-      const index = event.item.index;
-      const slider2CloneCount = slider2.find(".owl-item.cloned").length / 2;
-      const isLastToFirstSlide =
-        event.item.count === 2 && index === 2 && prevIndex === 3;
+      function sliderSync(event) {
+        const index = event.item.index;
+        const loop = event.relatedTarget.options.loop;
+        const slider2CloneCount = slider2.find(".owl-item.cloned").length / 2;
 
-      if (event.relatedTarget.options.loop) {
-        if (index < slider1FirstSlideIndex) {
-          slider2.trigger("prev.owl.carousel");
-        } else if (isLastToFirstSlide) {
-          slider2.trigger("next.owl.carousel");
+        if (loop) {
+          if (index < slider1FirstSlideIndex) {
+            slider2.trigger("prev.owl.carousel");
+          } else {
+            if (
+              event.item.count === 2 &&
+              event.item.index === 2 &&
+              prevIndex === 3
+            ) {
+              slider2.trigger("next.owl.carousel");
+            } else {
+              slider2.trigger("to.owl.carousel", index - slider2CloneCount);
+            }
+          }
+          prevIndex = event.item.index;
         } else {
-          slider2.trigger("to.owl.carousel", index - slider2CloneCount);
+          slider2.trigger("to.owl.carousel", index);
         }
-        prevIndex = index;
-      } else {
-        slider2.trigger("to.owl.carousel", index);
       }
+
+      slider2.owlCarousel({
+        loop: true,
+        nav: false,
+        dots: false,
+        touchDrag: false,
+        mouseDrag: false,
+        pullDrag: false,
+        items: 1,
+      });
     };
 
-    slider2.owlCarousel({
-      loop: true,
-      nav: false,
-      dots: false,
-      touchDrag: false,
-      mouseDrag: false,
-      pullDrag: false,
-      items: 1,
-    });
-
-    return () => {
-      slider1.trigger("destroy.owl.carousel");
-      slider2.trigger("destroy.owl.carousel");
-    };
-  }
+    if (typeof window !== "undefined") {
+      initializeCarousel();
+    }
   }, []);
 
   return (

@@ -1,5 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    missingSuspenseWithCSRBailout: false,
+  },
+
   webpack: (config, { isServer, webpack }) => {
     if (!isServer) {  // Only add ProvidePlugin on the client-side
       config.plugins.push(
