@@ -39,6 +39,7 @@ const loadJQueryAndOwlCarousel = async () => {
 };
 
 function MobileOtp() {
+  const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const [submit, setSubmit] = useState(false);
   const [userNumber, setUserNumber] = useState("");
   const [userEmail, setUserEmail] = useState("");
@@ -56,6 +57,10 @@ function MobileOtp() {
   const mobile = searchParams.get("data");
   const action = searchParams.get("action");
 
+  const handleGoBack = () => {
+    router.back();
+  };
+  
   useEffect(() => {
     if (mobile) {
       const isNumeric = (str) => /^\d+$/.test(str);
@@ -264,7 +269,7 @@ function MobileOtp() {
       let apiUrl;
       let userdata;
       if (action == "login") {
-        apiUrl = "https://leap-uat.acadally.com/new_service/api/login/";
+        apiUrl = `${leapApiUrl}api/login/`;
         userdata = { phone_number: userNumber, otp: userOtp.join("") };
       } else if (action == "forgot") {
         if (userNumber !== "") {
@@ -280,14 +285,14 @@ function MobileOtp() {
             request_type: "username",
           };
         }
-        apiUrl = "https://leap-uat.acadally.com/new_service/api/verify-otp/";
+        apiUrl = `${leapApiUrl}api/verify-otp/`;
       } else if (action == "forgotpassword") {
         userdata = {
           username: userEmail,
           otp: userOtp.join(""),
           request_type: "password",
         };
-        apiUrl = "https://leap-uat.acadally.com/new_service//api/verify-otp/";
+        apiUrl = `${leapApiUrl}api/verify-otp/`;
       }
       const apiCall = async () => {
         try {
@@ -462,7 +467,7 @@ function MobileOtp() {
 
                   <div className="row w-100 mt-xxl-5 mt-xl-4 mt-3">
                     <div className="col-sm-6">
-                      <button type="button" className="cancel">
+                      <button type="button" className="cancel" onClick={handleGoBack}>
                         Cancel
                       </button>
                     </div>

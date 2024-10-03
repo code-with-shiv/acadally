@@ -33,12 +33,15 @@ const loadJQueryAndOwlCarousel = async () => {
 };
 
 function Student() {
+  const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const [username, setUsername] = useState("");
   const [isDisabled, setIsDisabled] = useState(true);
   const [submit, setSubmit] = useState(false);
   const [error, setError] = useState(false);
   const [isString, setIsString] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [userrole, setUserRole] = useState('student');
   const router = useRouter();
   
   const handleUsernameChange = (e) => {
@@ -127,17 +130,22 @@ function Student() {
       let apiUrl;
       let userdata;
 
-      if (isNumeric(username)) {
-        apiUrl =
-          "https://leap-uat.acadally.com/new_service/api/check-phone-number/";
-        userdata = { phone_number: username };
-        setIsString(true);
-      } else {
-        apiUrl =
-          "https://leap-uat.acadally.com/new_service/api/check-username/";
-        userdata = { username: username };
-        setIsString(false);
-      }
+      apiUrl =`${leapApiUrl}api/check-credentials/`;
+        userdata = { credentials: username,role: userrole };
+      console.log(apiUrl);
+        isNumeric(username) ? setIsString(true) : setIsString(false);
+
+      // if (isNumeric(username)) {
+      //   apiUrl =
+      //     "https://leap-uat.acadally.com/new_service/api/check-phone-number/";
+      //   userdata = { phone_number: username };
+      //   setIsString(true);
+      // } else {
+      //   apiUrl =
+      //     "https://leap-uat.acadally.com/new_service/api/check-username/";
+      //   userdata = { username: username };
+      //   setIsString(false);
+      // }
 
       const apiCall = async () => {
         try {
@@ -150,7 +158,7 @@ function Student() {
             setError(false);
             if (isNumeric(username)) {
               const otpResponse = await axios.post(
-                "https://leap-uat.acadally.com/new_service/api/generate-otp-for-login/",
+                `${leapApiUrl}api/generate-otp-for-login/`,
                 {
                   phone_number: username,
                 },
@@ -176,11 +184,18 @@ function Student() {
             }
             // setIsLoader(false);
           } else {
+            if(isNumeric(username)){
+              setErrorMsg('Invalid mobile number or not registered');
+            }else{
+              setErrorMsg('Invalid username or not registered');
+            }            
             setIsLoader(false);
             setError(true);
           }
           
         } catch (error) {
+          setError(true);
+          setErrorMsg('Network Issue');
           console.error("Error:", error);
           setIsLoader(false);
         } finally {

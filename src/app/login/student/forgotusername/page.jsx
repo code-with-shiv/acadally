@@ -39,6 +39,7 @@ const loadJQueryAndOwlCarousel = async () => {
 };
 
 function Forgotusername() {
+  const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const [username, setUserName] = useState("");
   const [password, setPassword] = useState("");
   const [isDisabled, setIsDisabled] = useState(true);
@@ -47,6 +48,10 @@ function Forgotusername() {
   const [isLoader, setIsLoader] = useState(false);
   const [isString, setIsString] = useState(false);
   const router = useRouter();
+  
+  const handleGoBack = () => {
+    router.back();
+  };
   
 const handleUsernameChange = (e) => {
     setUserName(e.target.value);
@@ -135,12 +140,12 @@ const handleUsernameChange = (e) => {
       let userdata;
       let requestdata;
       if (isNumeric(username)) {
-        apiUrl = "https://leap-uat.acadally.com/new_service/api/check-phone-number/";
+        // apiUrl = "https://leap-uat.acadally.com/new_service/api/check-phone-number/";
       requestdata ={ phone_number: username };
         userdata = { phone_number: username };
         setIsString(true);
       } else {
-        apiUrl = "https://leap-uat.acadally.com/new_service/api/check-username/";
+        // apiUrl = "https://leap-uat.acadally.com/new_service/api/check-username/";
         requestdata ={ email: username };
         userdata = { username: username };
         setIsString(false);
@@ -148,14 +153,14 @@ const handleUsernameChange = (e) => {
 
       const apiCall = async () => {
         try {
-          const response = await axios.post(apiUrl, userdata, {
-            headers: {
-              "Content-Type": "application/json",
-            },
-          });
-          if (response.status === 200 && response.data.valid) {
+          // const response = await axios.post(apiUrl, userdata, {
+          //   headers: {
+          //     "Content-Type": "application/json",
+          //   },
+          // });
+          // if (response.status === 200 && response.data.valid) {
             setError(false);
-              const requestresponse = await axios.post('https://leap-uat.acadally.com/new_service/api/request-reset-username/', requestdata, {
+              const requestresponse = await axios.post(`${leapApiUrl}api/request-reset-username/`, requestdata, {
                 headers: {
                   "Content-Type": "application/json",
                 },
@@ -163,13 +168,15 @@ const handleUsernameChange = (e) => {
               if (requestresponse.status === 200) {
                  router.push(`/login/student/mobileotp?data=${username}&action=forgot`);
               } else {
-                console.error("Failed to generate OTP:", requestresponse.data.message);
+                setError(true);
+                console.error("Failed to generate OTP:", requestresponse);
               }
-          } else {
-            setError(true);
-            setIsLoader(false);
-          }
+          // } else {
+          //   setError(true);
+          //   setIsLoader(false);
+          // }
         } catch (error) {
+          setError(true);
           console.error("Error:", error);
           setIsLoader(false);
         } finally {
@@ -300,7 +307,7 @@ const handleUsernameChange = (e) => {
                   <div className="space-110"></div>
                   <div className="row w-100">
                     <div className="col-sm-6">
-                      <button type="submit" className="cancel">
+                      <button type="submit" className="cancel" onClick={handleGoBack}>
                         Cancel
                       </button>
                     </div>

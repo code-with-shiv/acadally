@@ -39,6 +39,7 @@ const loadJQueryAndOwlCarousel = async () => {
 };
 
 function Createnewpassword() {
+  const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const [username, setUserName] = useState("");
   const [isDisabled, setIsDisabled] = useState(true);
   const [newPassword, newSetPassword] = useState("");
@@ -156,7 +157,7 @@ function Createnewpassword() {
         let apiUrl;
         let userdata;
         apiUrl =
-          "https://leap-uat.acadally.com/new_service/api/reset-password/";
+          `${leapApiUrl}api/reset-password/`;
 
         userdata = { new_password: confirmPassword, username: username };
         const apiCall = async () => {

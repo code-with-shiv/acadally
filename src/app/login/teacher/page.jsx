@@ -136,7 +136,8 @@ console.log(leapApiUrl);
       // if (isNumeric(username)) {
         apiUrl =`${leapApiUrl}api/check-credentials/`;
         userdata = { credentials: username,role: userrole };
-
+        console.log(userdata);
+      console.log(apiUrl);
         isNumeric(username) ? setIsString(true) : setIsString(false);
       // } else {
       //   apiUrl =`${leapApiUrl}new_service/api/check-username/`;
@@ -157,7 +158,7 @@ console.log(leapApiUrl);
             setError(false);
             if (isNumeric(username)) {
               const otpResponse = await axios.post(
-                "https://leap-uat.acadally.com/new_service/api/generate-otp-for-login/",
+                `${leapApiUrl}api/generate-otp-for-login/`,
                 {
                   phone_number: username,
                 },
@@ -187,8 +188,7 @@ console.log(leapApiUrl);
               setErrorMsg('Invalid mobile number or not registered');
             }else{
               setErrorMsg('Invalid username or not registered');
-            }
-            
+            }            
             setError(true);
             setIsLoader(false);
           }

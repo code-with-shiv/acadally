@@ -39,6 +39,7 @@ const loadJQueryAndOwlCarousel = async () => {
 };
 
 function Createnewusername() {
+  const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const [username, setUserName] = useState("");
   const [newUsername, setNewUsername] = useState("");
   const [isDisabled, setIsDisabled] = useState(true);
@@ -142,7 +143,7 @@ const handleUsernameChange = (e) => {
       let apiUrl;
       let userdata;
 
-      apiUrl = "https://leap-uat.acadally.com/new_service/api/reset-username/";
+      apiUrl = `${leapApiUrl}api/reset-username/`;
       if (isNumeric(username)) {
         userdata = { new_username: newUsername,phone_number: username };
         setIsString(true);
@@ -167,6 +168,7 @@ const handleUsernameChange = (e) => {
             setError(true);
           }
         } catch (error) {
+          setError(true);
           setIsLoader(false);
           console.error("Error:", error);
         } finally {

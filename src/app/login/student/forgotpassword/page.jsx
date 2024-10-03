@@ -39,14 +39,20 @@ const loadJQueryAndOwlCarousel = async () => {
 };
 
 function Forgotpassword() {
+  const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const [username, setUserName] = useState("");
   const [isDisabled, setIsDisabled] = useState(true);
   const [submit, setSubmit] = useState(false);
   const [error, setError] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
   const [isString, setIsString] = useState(false);
+  const [userrole, setUserRole] = useState('student');
   const router = useRouter();
  
+  const handleGoBack = () => {
+    router.back();
+  };
+  
   const handleUsernameChange = (e) => {
     setUserName(e.target.value);
     if (e.target.value === "") {
@@ -135,15 +141,25 @@ function Forgotpassword() {
       // Example usage
       const isUser = isUsername(username);
       if (isUser) {
+        // let apiUrl;
+        // let userdata;
+
+        // apiUrl =
+        //   "https://leap-uat.acadally.com/new_service/api/check-username/";
+        // userdata = { username: username };
+
         let apiUrl;
         let userdata;
-        
-        apiUrl =
-          "https://leap-uat.acadally.com/new_service/api/check-username/";
+        let userdatanew;
+        let requestdata;
+        apiUrl =`${leapApiUrl}api/check-credentials/`;
+
+        userdatanew = { credentials: username,role: userrole };
         userdata = { username: username };
+
         const apiCall = async () => {
           try {
-            const response = await axios.post(apiUrl, userdata, {
+            const response = await axios.post(apiUrl, userdatanew, {
               headers: {
                 "Content-Type": "application/json",
               },
@@ -151,7 +167,7 @@ function Forgotpassword() {
             if (response.status === 200 && response.data.valid) {
               setError(false);
               const requestresponse = await axios.post(
-                "https://leap-uat.acadally.com/new_service/api/request-reset-password/",
+                `${leapApiUrl}api/request-reset-password/`,
                 userdata,
                 {
                   headers: {
@@ -174,6 +190,7 @@ function Forgotpassword() {
               setIsLoader(false);
             }
           } catch (error) {
+            setError(true);
             console.error("Error:", error);
             setIsLoader(false);
           } finally {
@@ -305,7 +322,7 @@ function Forgotpassword() {
                   <div className="space-110"></div>
                   <div className="row w-100">
                     <div className="col-sm-6">
-                      <button type="submit" className="cancel">
+                      <button type="submit" className="cancel" onClick={handleGoBack}>
                         Cancel
                       </button>
                     </div>

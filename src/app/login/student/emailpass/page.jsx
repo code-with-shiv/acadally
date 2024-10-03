@@ -33,13 +33,14 @@ const loadJQueryAndOwlCarousel = async () => {
 };
 
 function EmailPass() {
+  const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
   const [isDisabled, setIsDisabled] = useState(true);
   const [submit, setSubmit] = useState(false);
   const [error, setError] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
- 
+  
   const searchParams = useSearchParams();
   const name = searchParams.get("username");
 
@@ -67,7 +68,7 @@ function EmailPass() {
     setIsLoader(true);
     setSubmit(true);
 
-    const apiUrl = "https://leap-uat.acadally.com/new_service/api/login/";
+    const apiUrl = `${leapApiUrl}api/login/`;
     const userdata = { username: userName, password };
 
     try {
