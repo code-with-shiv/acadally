@@ -5,10 +5,21 @@ import SchoolCreation from '../../components/SchoolCreation';
 import Sidebar from '../../components/Sidebar';
 import '../../../../public/style/onboarding.css';
 import axios from 'axios';
+import { useSearchParams } from 'next/navigation';
 
 export default function CreateSchool() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
+
+  const [schoolEditId, setSchoolEditid] = useState(0);
+
+  const searchParams = useSearchParams();
+  const schooleditidparam = searchParams.get('schoolEditId');
+// console.log(schoolNameParam);
+  useEffect(() => {
+    // Set state based on query parameters
+    (schooleditidparam)? setSchoolEditid(schooleditidparam):'';
+  }, [schooleditidparam]); // Depend on these parameters
 
   // Handle screen width change
   useEffect(() => {
@@ -41,7 +52,7 @@ export default function CreateSchool() {
       <div className={`main-content ${isCollapsed ? 'expanded' : ''}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>
-          <SchoolCreation />
+          <SchoolCreation schoolEditId={schoolEditId}/>
         </main>
       </div>
     </div>

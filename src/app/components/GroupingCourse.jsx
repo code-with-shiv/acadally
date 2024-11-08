@@ -1,30 +1,53 @@
-'use client';
+"use client";
 import Link from "next/link";
-import { FaArrowLeft, FaCaretUp, FaCaretDown, FaFileCsv } from "react-icons/fa";
+import {
+  FaArrowLeft,
+  FaCaretUp,
+  FaCaretDown,
+  FaAngleDown,
+  FaAngleUp,
+  FaFileCsv,
+} from "react-icons/fa";
 import { FiEdit3 } from "react-icons/fi";
 import { MdClose } from "react-icons/md";
 import { TbCaretUpDownFilled } from "react-icons/tb";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import Select, { components } from "react-select";
 import { useTable, useSortBy } from "react-table";
-import Image from 'next/image';
-import delete_img from '../../../public/images/Delete_icon.svg';
-import export_img from '../../../public/images/csvIcon.svg';
+import Image from "next/image";
+import delete_img from "../../../public/images/Delete_icon.svg";
+import export_img from "../../../public/images/csvIcon.svg";
+import axios from "axios";
+import axiosInstance from "../auth";
+import { useRouter } from "next/navigation";
 
-export default function ClassGrouping() {
-  const [formData, setFormData] = useState({
-    courseName: "",
-    subject: "",
-    className: [],
-  });
-
+export default function ClassGrouping({
+  schoolId,
+  schoolName,
+  schoolCode,
+  board,
+}) {
   const [classList, setClassList] = useState([]);
   const [editingIndex, setEditingIndex] = useState(null);
   const [showSubmitButton, setShowSubmitButton] = useState(false);
   const [isDeleteModalVisible, setDeleteModalVisible] = useState(false);
   const [deleteIndex, setDeleteIndex] = useState(null);
+  const [sectionClass, setSectionClass] = useState([]);
+  const [courseName, setCourseName] = useState("");
+  const [subjectName, setSubjectName] = useState("");
+  const [sectionIds, setSectionIds] = useState([]);
+  const [buttonValue, setButtonValue] = useState();
+  const [gradeName, setGradeName] = useState("");
+  const [gradeLabel, setGradeNamelabel] = useState("");
+  const [subjectLabel, setSubjectlabel] = useState("");
+  const [reqValue, setReqValue] = useState(0);
+  const [subjects, setSubjects] = useState([]);
+
+  const [sectionPublicId, setSectionPublicId] = useState(0);
+
+  const router = useRouter();
 
   const customStyles = {
     control: (base) => ({
@@ -111,7 +134,9 @@ export default function ClassGrouping() {
           <components.MultiValueContainer {...props}>
             {children}
           </components.MultiValueContainer>
-          <span style={{ marginLeft: "5px", color: "#ff8a00", fontSize: "12px" }}>
+          <span
+            style={{ marginLeft: "5px", color: "#ff8a00", fontSize: "12px" }}
+          >
             +{selected.length - 2} More
           </span>
         </>
@@ -119,54 +144,136 @@ export default function ClassGrouping() {
     }
 
     return selected.indexOf(data) < 2 ? (
-      <components.MultiValueContainer {...props}>{children}</components.MultiValueContainer>
+      <components.MultiValueContainer {...props}>
+        {children}
+      </components.MultiValueContainer>
     ) : null;
   };
 
-  const handleSelectChange = (selectedOptions, name) => {
-    setFormData({
-      ...formData,
-      [name]: selectedOptions,
-    });
+  const handleSelectChange = (selectedOptions) => {
+    const valuesArray = selectedOptions.map((option) => option.value);
+    setSubjects(selectedOptions);
+    setSectionIds(valuesArray);
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (formData.courseName && formData.subject && formData.className.length) {
-      if (editingIndex !== null) {
-        const updatedClassList = [...classList];
-        updatedClassList[editingIndex] = formData;
-        setClassList(updatedClassList);
-        setEditingIndex(null);
-      } else {
-        setClassList([...classList, formData]);
-        setShowSubmitButton(true);
-      }
 
-      setFormData({
-        courseName: "",
-        subject: "",
-        className: [],
-      });
+    if (buttonValue == 1) {
+      const school_id = Number(schoolId);
+
+      const formData = {
+        school_id,
+        course_name: courseName,
+        subject: subjectName,
+        grade: gradeName,
+        section_ids: sectionIds, // Rename subjectArray if needed
+      };
+
+      const createSection = async () => {
+        try {
+          const response = await axiosInstance.post(
+            "https://leap2.acadally.com/onboarding/courses/create/",
+            formData,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          );
+          if (
+            response.data.status_code == 201 ||
+            response.data.status_code == 200
+          ) {
+            console.log(response.data);
+          }
+          // Handle success (e.g., show a success message or redirect)
+        } catch (error) {
+          console.error(
+            "Error calling API:",
+            error.response?.data || error.message
+          );
+          // Handle error (e.g., show an error message)
+        }
+      };
+      setReqValue(1);
+      setCourseName("");
+      setSectionClass([]);
+      setSubjects([]);
+      createSection(); // Call the API when the component mounts
+    } else if (buttonValue == 0) {
+      const formData = {
+        course_name: courseName,
+        section_ids: sectionIds, // Rename subjectArray if needed
+      };
+
+      const editcourselist = async () => {
+        try {
+          const response = await axiosInstance.put(
+            `https://leap2.acadally.com/onboarding/courses/${sectionPublicId}/edit/`,
+            formData,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          );
+
+          if (
+            response.data.status_code == 201 ||
+            response.data.status_code == 200
+          ) {
+            console.log(response.data);
+          }
+          // Handle success (e.g., show a success message or redirect)
+        } catch (error) {
+          console.error(
+            "Error calling API:",
+            error.response?.data || error.message
+          );
+          // Handle error (e.g., show an error message)
+        }
+      };
+      setReqValue(1);
+      setEditingIndex(null);
+      editcourselist();
     }
   };
 
-  const handleDeleteClass = useCallback((classIndex, rowIndex) => {
-    const updatedClassList = [...classList];
-    updatedClassList[rowIndex].className = updatedClassList[rowIndex].className.filter(
-      (_, i) => i !== classIndex
-    );
-    setClassList(updatedClassList);
-  }, [classList]);
+  const handleDeleteClass = useCallback(
+    (classIndex, rowIndex) => {
+      const updatedClassList = [...classList];
+      updatedClassList[rowIndex].className = updatedClassList[
+        rowIndex
+      ].className.filter((_, i) => i !== classIndex);
+    },
+    [classList]
+  );
 
-  const handleDelete = useCallback((index) => {
-    setDeleteIndex(index);
-    setDeleteModalVisible(true);  // Show the delete confirmation modal
+  const handleDelete = useCallback((rowData) => {
+    setDeleteIndex(rowData);
+    setDeleteModalVisible(true); // Show the delete confirmation modal
   }, []);
 
-  const confirmDelete = () => {
-    const updatedClassList = classList.filter((_, i) => i !== deleteIndex);
-    setClassList(updatedClassList);
+  const confirmDelete = async (e) => {
+    const deleteIndex = e.target.value; // Get the value of the button
+    try {
+      // Call the API to delete the class from the backend
+      await axiosInstance.delete(
+        `https://leap2.acadally.com/onboarding/course/${deleteIndex}/delete/`,
+        {
+          headers: {
+            // 'Content-Type': 'application/json',
+          },
+        }
+      );
+      setReqValue(1);
+    } catch (error) {
+      setReqValue(1);
+      console.error("Error deleting class:", error);
+      // Handle the error (show a message to the user, log it, etc.)
+    }
+    setReqValue(1);
     setDeleteModalVisible(false);
     setDeleteIndex(null);
   };
@@ -176,10 +283,92 @@ export default function ClassGrouping() {
     setDeleteIndex(null);
   };
 
-  const handleEdit = useCallback((index) => {
-    setFormData(classList[index]);
-    setEditingIndex(index);
-  }, [classList]);
+  const handleEdit = useCallback(
+    (index) => {
+      setSectionPublicId(index.courseId);
+      const coursename = index.courseName;
+      const subjectname = index.subject;
+      const subjectObject = {
+        value: subjectname, // Set value to the original string
+        label: subjectname, // Set label to the original string
+      };
+      setSubjectlabel(subjectObject);
+      // Function to extract the first number from sections
+      const extractFirstNumber = (sectionsString) => {
+        const regex = /\d+/; // Regular expression to find the first digit sequence
+        const match = sectionsString.match(regex); // Returns the first match or null
+        return match ? match[0] : null; // Return the first number or null if no match
+      };
+
+      const firstNumber = extractFirstNumber(index.sections);
+      const setgradevalue = `Class ${firstNumber}`;
+
+      const classObject = {
+        value: firstNumber, // Set value to the original string
+        label: setgradevalue, // Set label to the original string
+      };
+      setGradeNamelabel(classObject);
+      setCourseName(coursename);
+      const sectionss = index.sections;
+
+      const getSection = async () => {
+        try {
+          const response = await axiosInstance.get(
+            `https://leap2.acadally.com/onboarding/sections/?school_id=${schoolId}&grade=${firstNumber}&subject=${subjectname}`,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          );
+          if (response.status == 200 && response.data.data.length > 0) {
+            const sections = response.data.data.map((section) => ({
+              value: section.public_id,
+              label: section.section_name,
+            }));
+            setSectionClass(sections);
+            // Split sections string into individual classes
+            const selectedLabels = sectionss
+              .split(", ")
+              .map((sectionnew) => sectionnew.trim());
+            // Find and set existing classes as selected
+            const preSelectedClasses = sections.filter((option) =>
+              selectedLabels.includes(option.label)
+            );
+            setSubjects(preSelectedClasses);
+            const valuesArray = preSelectedClasses.map(
+              (option) => option.value
+            );
+            setSectionIds(valuesArray);
+          } else {
+            setSectionClass([]);
+          }
+          // Handle success (e.g., show a success message or redirect)
+        } catch (error) {
+          console.error("Error calling API:", error);
+          // Handle error (e.g., show an error message)
+        }
+      };
+
+      setEditingIndex((prevIndex) => {
+        if (prevIndex === null) {
+          getSection();
+          return index; // Set the index for editing
+        } else if (prevIndex === index) {
+          setCourseName("");
+          setSectionClass([]);
+          setSubjects([]);
+          setGradeNamelabel("");
+          setSubjectlabel("");
+          return null; // Deselect the item if it's already selected for editing
+        } else {
+          getSection();
+          return index; // Set a new index for editing
+        }
+      });
+    },
+    [schoolId]
+  );
 
   const handleExportPDF = () => {
     const doc = new jsPDF();
@@ -187,23 +376,15 @@ export default function ClassGrouping() {
     doc.save("grouped-classes.pdf");
   };
 
-  const classOptions = [
-    { value: "Class 6A", label: "Class 6A" },
-    { value: "Class 6B", label: "Class 6B" },
-    { value: "Class 6C", label: "Class 6C" },
-    { value: "Class 6D", label: "Class 6D" },
-    { value: "Class 7A", label: "Class 7A" },
-    { value: "Class 7B", label: "Class 7B" },
-    { value: "Class 7C", label: "Class 7C" },
-    { value: "Class 7D", label: "Class 7D" },
-  ];
-
   const subjectOptions = [
     { value: "Math", label: "Math" },
     { value: "Science", label: "Science" },
-    { value: "SST", label: "SST" },
-    { value: "English", label: "English" },
-    { value: "Hindi", label: "Hindi" },
+    { value: "Art", label: "Art" },
+  ];
+  const gradeOptions = [
+    { value: 6, label: "Class 6" },
+    { value: 7, label: "Class 7" },
+    { value: 8, label: "Class 8" },
   ];
 
   const columns = React.useMemo(
@@ -215,44 +396,44 @@ export default function ClassGrouping() {
       },
       {
         Header: "Class",
-        accessor: "className",
-        Cell: ({ value, row }) => {
-          const visibleClasses = value.slice(0, 2); // Show only first two classes
-          const remainingClassesCount = value.length - 2;
-
-          return (
-            <div>
-              {visibleClasses.map((classItem, index) => (
-                <span key={index} className="class-item">
-                  {classItem.label}
-                  <MdClose onClick={() => handleDeleteClass(index, row.index)} />
-                </span>
-              ))}
-
-              {remainingClassesCount > 0 && (
-                <span className="more-classes" style={{ color: "#ff8a00", marginLeft: "5px" }}>
-                  +{remainingClassesCount} more
-                </span>
-              )}
-            </div>
-          );
-        },
-        sortType: "basic",
+        accessor: "sections",
+        Cell: ({ row }) => <ClassroomCell classroom={row.original.sections} />,
+        disableSortBy: true,
       },
       {
         Header: "Subject",
-        accessor: "subject.label",
+        accessor: "subject",
         sortType: "basic",
       },
       {
         Header: "Status",
-        accessor: "status",
-        Cell: () => (
-          <>
-            <span className="status-dot" style={{ backgroundColor: "red", marginRight: "10px" }}></span>
-            Not Created
-          </>
-        ),
+        accessor: "created",
+        Cell: ({ row }) => {
+          // Access the 'created' value from the row's original data
+          const isCreated = row.original.created;
+          // Return the JSX based on the condition
+          return (
+            <div>
+              {isCreated ? (
+                <div>
+                  <span
+                    className="status-dot"
+                    style={{ backgroundColor: "#6FCF97", marginRight: "10px" }}
+                  ></span>
+                  Created
+                </div>
+              ) : (
+                <div>
+                  <span
+                    className="status-dot"
+                    style={{ backgroundColor: "#DC1500", marginRight: "10px" }}
+                  ></span>
+                  Not Created
+                </div>
+              )}
+            </div>
+          );
+        },
         sortType: "basic",
       },
       {
@@ -262,7 +443,7 @@ export default function ClassGrouping() {
           <>
             <FiEdit3
               style={{ color: "rgba(97, 102, 174, 1)", cursor: "pointer" }}
-              onClick={() => handleEdit(row.index)}
+              onClick={() => handleEdit(row.original)}
             />
             <Image
               src={delete_img}
@@ -270,7 +451,7 @@ export default function ClassGrouping() {
               width={20}
               height={20}
               style={{ cursor: "pointer", marginLeft: "10px" }}
-              onClick={() => handleDelete(row.index)}  // Trigger the confirmation modal
+              onClick={() => handleDelete(row.original.courseId)} // Trigger the confirmation modal
             />
           </>
         ),
@@ -280,27 +461,166 @@ export default function ClassGrouping() {
     [handleDelete, handleEdit, handleDeleteClass]
   );
 
-  const {
-    getTableProps,
-    getTableBodyProps,
-    headerGroups,
-    rows,
-    prepareRow,
-  } = useTable(
-    {
-      columns,
-      data: classList,
-    },
-    useSortBy
-  );
+  const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
+    useTable(
+      {
+        columns,
+        data: classList,
+      },
+      useSortBy
+    );
+  const ClassroomCell = ({ classroom }) => {
+    const [isExpanded, setIsExpanded] = useState(false);
+    const toggleExpand = () => setIsExpanded(!isExpanded);
+    const classroomItems = classroom.includes(", ")
+      ? classroom.split(", ")
+      : [classroom];
 
+    return (
+      <div
+        onClick={classroomItems.length > 1 ? toggleExpand : null} // Only toggle if more than one classroom
+        style={{
+          cursor: classroomItems.length > 1 ? "pointer" : "default", // Pointer only if expandable
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          gap: "5px",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+          }}
+        >
+          {isExpanded ? (
+            classroomItems.map((item, idx) => (
+              <div key={idx} style={{ textAlign: "center" }}>
+                {item}
+              </div>
+            ))
+          ) : classroomItems.length > 1 ? (
+            <div>
+              {classroomItems[0]}, +{classroomItems.length - 1} more
+            </div>
+          ) : (
+            <div>{classroomItems[0]}</div> // Show single classroom without "more" text
+          )}
+        </div>
+        {classroomItems.length > 1 && ( // Only show the toggle icon if more than one classroom
+          <div>{isExpanded ? <FaAngleUp /> : <FaAngleDown />}</div>
+        )}
+      </div>
+    );
+  };
+  useEffect(() => {
+    // API call inside useEffect
+    const getCourseList = async () => {
+      try {
+        const response = await axiosInstance.get(
+          `https://leap2.acadally.com/onboarding/courses/${schoolId}/`,
+          {
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
+        if (response.status == 200) {
+          const extractedData = response.data.data.map((item) => {
+            return {
+              courseId: item.course_id,
+              courseName: item.course_name,
+              subject: item.subject,
+              sections: item.sections
+                .map((section) => section.section_name) // Map over sections and get each section_name
+                .join(", "),
+              created: item.created, // Convert languages format
+            };
+          });
+
+          setClassList(extractedData);
+        }
+        // Handle success (e.g., show a success message or redirect)
+      } catch (error) {
+        console.error("Error calling API:", error);
+        // Handle error (e.g., show an error message)
+      }
+    };
+    setReqValue(0);
+    // setReqValue((prevValue) => 1 - prevValue);
+    getCourseList(); // Call the API when the component mounts
+  }, [reqValue, schoolId]);
+  useEffect(() => {
+    // API call inside useEffect
+    const getSection = async () => {
+      try {
+        const response = await axiosInstance.get(
+          `https://leap2.acadally.com/onboarding/sections/?school_id=${schoolId}&grade=${gradeName}&subject=${subjectName}`,
+          {
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
+        if (response.status == 200 && response.data.data.length > 0) {
+          const sections = response.data.data.map((section) => ({
+            value: section.public_id,
+            label: section.section_name,
+          }));
+          setSectionClass(sections);
+        } else {
+          setSectionClass([]);
+        }
+        // Handle success (e.g., show a success message or redirect)
+      } catch (error) {
+        console.error("Error calling API:", error);
+        // Handle error (e.g., show an error message)
+      }
+    };
+    // setReqValue(0);
+    getSection(); // Call the API when the component mounts
+  }, [gradeName, subjectName, schoolId]);
+
+  const handleSelectChangelang = (selectedOptions) => {
+    setSubjectlabel(selectedOptions);
+    const value = Array.isArray(selectedOptions)
+      ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
+      : selectedOptions
+      ? selectedOptions.value
+      : ""; // If it's an object, take the value
+    setSubjectName(value);
+  };
+
+  const handleSelectChangegrade = (selectedOptions) => {
+    setGradeNamelabel(selectedOptions);
+    const value = Array.isArray(selectedOptions)
+      ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
+      : selectedOptions
+      ? selectedOptions.value
+      : ""; // If it's an object, take the value
+    setGradeName(value);
+  };
+
+  const isFormValid = () => {
+    return (
+      courseName &&
+      gradeName !== null &&
+      gradeName !== "" &&
+      subjectName.trim() !== "" &&
+      sectionIds.length > 0
+    );
+  };
+  const handleGoBack = () => {
+    router.back();
+  };
   return (
     <div className="right_content">
       <div className="sch-creation-container">
         <div className="left-section">
-          <Link href="/createclass" className="link-button">
+          <button className="link-button" onClick={handleGoBack}>
             <FaArrowLeft />
-          </Link>
+          </button>
           <span>Grouping Class & Course</span>
         </div>
         <div className="right-section">
@@ -320,47 +640,74 @@ export default function ClassGrouping() {
           </div>
         </div>
       </div>
-
       <div className="creation-wreaper">
         <div className="create-classSection">
           <div className="class-form">
+            <div className="school-info">
+              <div className="info-item">
+                <span className="info-item-up">School Name</span>
+                <span className="info-item-down">{schoolName}</span>
+              </div>
+              <div className="info-item">
+                <span className="info-item-up">School Code</span>
+                <span className="info-item-down">{schoolCode}</span>
+              </div>
+              <div className="info-item">
+                <span className="info-item-up">Board</span>
+                <span className="info-item-down">{board}</span>
+              </div>
+            </div>
             <form onSubmit={handleSubmit}>
               <div className="class-formRow">
-                <div className="inputGroup" style={{ width: "32%" }}>
+                <div className="inputGroup" style={{ width: "24%" }}>
                   <label>Course Name</label>
                   <input
                     type="text"
                     name="courseName"
-                    value={formData.courseName}
-                    onChange={(e) => setFormData({ ...formData, courseName: e.target.value })}
-                    placeholder="Write Course Name"
+                    value={courseName}
+                    onChange={(e) => setCourseName(e.target.value)}
+                    placeholder="Course Name"
                     className="form-input"
                   />
                 </div>
-
-                <div className="inputGroup" style={{ width: "32%" }}>
+                <div className="inputGroup" style={{ width: "24%" }}>
+                  <label>Grade</label>
+                  <Select
+                    name="grade"
+                    value={gradeLabel}
+                    onChange={handleSelectChangegrade}
+                    options={gradeOptions}
+                    styles={customStyles}
+                    placeholder="Select Subject"
+                    className="dropdown-wrapper"
+                    menuPosition="fixed"
+                    menuShouldScrollIntoView={false}
+                    isDisabled={editingIndex !== null}
+                  />
+                </div>
+                <div className="inputGroup" style={{ width: "24%" }}>
                   <label>Subject</label>
-
                   <Select
                     name="subject"
-                    value={formData.subject}
-                    onChange={(selectedOption) => handleSelectChange(selectedOption, "subject")}
+                    value={subjectLabel}
+                    onChange={handleSelectChangelang}
                     options={subjectOptions}
                     styles={customStyles}
                     placeholder="Select Subject"
                     className="dropdown-wrapper"
                     menuPosition="fixed"
                     menuShouldScrollIntoView={false}
+                    isDisabled={editingIndex !== null}
                   />
                 </div>
 
-                <div className="inputGroup" style={{ width: "32%" }}>
+                <div className="inputGroup" style={{ width: "24%" }}>
                   <label>Class</label>
                   <Select
                     name="className"
-                    value={formData.className}
-                    onChange={(selectedOptions) => handleSelectChange(selectedOptions, "className")}
-                    options={classOptions}
+                    value={subjects} // Show selected classes only when editing
+                    onChange={handleSelectChange}
+                    options={sectionClass} // Show options only when editing
                     isMulti
                     components={{ MultiValueContainer }}
                     styles={customStyles}
@@ -371,14 +718,20 @@ export default function ClassGrouping() {
                   />
                 </div>
               </div>
-
-              <button type="submit" className="create-class-btn">
-                {editingIndex !== null ? "Update Class & Course" : "Group Class & Course"}
+              <button
+                type="submit"
+                className="create-class-btn"
+                value={editingIndex !== null ? 0 : 1}
+                onClick={(e) => setButtonValue(e.target.value)}
+                disabled={editingIndex !== null ? false : !isFormValid()}
+              >
+                {editingIndex !== null
+                  ? "Update Class & Course"
+                  : "Group Class & Course"}
               </button>
             </form>
           </div>
         </div>
-
         {classList.length > 0 && (
           <>
             <div className="class-table-section">
@@ -398,11 +751,24 @@ export default function ClassGrouping() {
               <table {...getTableProps()} className="class-table">
                 <thead>
                   {headerGroups.map((headerGroup) => (
-                    <tr {...headerGroup.getHeaderGroupProps()} key={headerGroup.id}>
+                    <tr
+                      {...headerGroup.getHeaderGroupProps()}
+                      key={headerGroup.id}
+                    >
                       {headerGroup.headers.map((column) => (
-                        <th {...column.getHeaderProps(column.getSortByToggleProps())} key={column.id}>
+                        <th
+                          {...column.getHeaderProps(
+                            column.getSortByToggleProps()
+                          )}
+                          key={column.id}
+                        >
                           {column.render("Header")}
-                          {["courseName", "className", "subject.label", "status"].includes(column.id) && (
+                          {[
+                            "courseName",
+                            "className",
+                            "subject.label",
+                            "status",
+                          ].includes(column.id) && (
                             <span style={{ marginLeft: "5px" }}>
                               {column.isSorted ? (
                                 column.isSortedDesc ? (
@@ -426,7 +792,9 @@ export default function ClassGrouping() {
                     return (
                       <tr {...row.getRowProps()} key={row.id}>
                         {row.cells.map((cell) => (
-                          <td {...cell.getCellProps()} key={cell.column.id}>{cell.render("Cell")}</td>
+                          <td {...cell.getCellProps()} key={cell.column.id}>
+                            {cell.render("Cell")}
+                          </td>
                         ))}
                       </tr>
                     );
@@ -451,8 +819,16 @@ export default function ClassGrouping() {
             <h2>Delete Course?</h2>
             <p>Are you sure you want to delete these classes?</p>
             <div className="modal-actions">
-              <button onClick={cancelDelete} className="cancel-btn">Cancel</button>
-              <button onClick={confirmDelete} className="confirm-btn">Publish</button>
+              <button onClick={cancelDelete} className="cancel-btn">
+                Cancel
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="confirm-btn"
+                value={deleteIndex}
+              >
+                Publish
+              </button>
             </div>
           </div>
         </div>

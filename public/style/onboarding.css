@@ -42,6 +42,7 @@ html {
     transition: all 0.3s ease;
 }
 
+
 /* ======================= */
 
 .create-class-btn {
@@ -173,6 +174,7 @@ html {
     background-color: #fff;
     box-shadow: 0 1px 15px rgba(0, 0, 0, 0.1);
 }
+
 .header_left {
     display: flex;
     align-items: center;
@@ -230,8 +232,8 @@ html {
 }
 
 .main-content.expanded {
-    width: 89%;
-    left: 10%;
+    width: 89.5%;
+    left: 9%;
 }
 
 /* ------------------------------------------------------------ */
@@ -277,7 +279,7 @@ html {
     white-space: nowrap;
     text-align: center;
     vertical-align: middle;
-    padding: 10px;
+    /* padding: 10px; */
 }
 
 .table thead svg {
@@ -289,7 +291,6 @@ html {
 }
 
 .tbody_scroll svg {
-    cursor: pointer;
     position: relative;
     top: 2px;
     font-size: 20px;
@@ -298,7 +299,7 @@ html {
 
 .table th,
 .table td {
-    padding: 15px 5px;
+    padding: 10px 5px;
     text-align: center;
     word-wrap: break-word;
     font-size: 14px;
@@ -322,11 +323,7 @@ html {
     height: auto;
     text-align: center;
     transition: height 0.3s ease;
-}
-
-.table td {
     word-wrap: break-word;
-    white-space: normal;
 }
 
 .table thead th:first-child,
@@ -360,9 +357,9 @@ html {
     gap: 8px;
 }
 
-
-
-.action-buttons button {
+.action-buttons button,
+.action-buttons .action-link-button {
+    display: inline-block;
     padding: 10px 15px;
     background-color: #6166AE;
     color: #fff;
@@ -374,17 +371,19 @@ html {
     white-space: nowrap;
     flex-shrink: 0;
     font-weight: 600;
-    /* width: 75px; */
+    text-decoration: none;
+    text-align: center;
 }
 
-.action-buttons button:hover {
+
+.action-buttons button:hover,
+.action-buttons .action-link-button:hover {
     background-color: #fff;
     color: #6166AE;
     border: 1px solid #6166AE;
 }
 
 .action-buttons .more-options {
-    /* margin-left: auto; */
     display: flex;
     align-items: center;
     font-size: 20px;
@@ -414,13 +413,15 @@ html {
 }
 
 .table_head_right button,
-.table_head_right .link-button {
+.table_head_right .link-button,
+.onebyone {
     display: flex;
     align-items: center;
+    text-align: center;
     padding: 5px 20px;
     font-size: 14px;
     background-color: transparent;
-    font-weight: bold;
+    font-weight: 700;
     color: #FF8A00;
     border-radius: 5px;
     cursor: pointer;
@@ -465,9 +466,30 @@ html {
 .table tbody tr,
 .table thead tr {
     width: 100%;
-    /* display: table; */
 }
 
+.userPageLink {
+    display: flex;
+    align-items: center;
+    padding: 5px 20px;
+    font-size: 12px;
+    font-weight: 700;
+    background-color: #FF8A00;
+    color: #fff;
+    border-radius: 5px;
+    cursor: pointer;
+    border: 2px solid #FF8A00;
+    gap: 10px;
+    width: 75PX;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.userPageLink:hover {
+    background-color: transparent;
+    color: #FF8A00;
+    border: 2px solid #FF8A00;
+}
 
 /* ===================================  */
 
@@ -536,7 +558,6 @@ html {
 
 .filter-body {
     flex-grow: 1;
-    /* overflow-y: auto; */
     overflow-y: scroll;
     scrollbar-width: none;
     margin-top: 15px;
@@ -648,7 +669,8 @@ html {
 
 /* ============================ */
 
-.filter-box input[type="checkbox"] {
+.filter-box input[type="checkbox"],
+.lu-item input[type="checkbox"] {
     appearance: none;
     width: 20px;
     height: 20px;
@@ -659,10 +681,10 @@ html {
     cursor: pointer;
     display: inline-block;
     position: relative;
-    margin-right: 10px;
 }
 
-.filter-box input[type="checkbox"]:checked::before {
+.filter-box input[type="checkbox"]:checked::before,
+.lu-item input[type="checkbox"]:checked::before {
     content: '✔';
     color: white;
     font-size: 15px;
@@ -671,10 +693,12 @@ html {
     left: 4px;
 }
 
-.filter-box input[type="checkbox"]:checked {
+.filter-box input[type="checkbox"]:checked,
+.lu-item input[type="checkbox"]:checked {
     background-color: #6166AE;
     border: none;
 }
+
 
 /* =================================== */
 
@@ -693,10 +717,6 @@ html {
     cursor: pointer;
     font-weight: bold;
 }
-
-/* .show-more-btn:hover {
-    color: #6166AE;
-} */
 
 /* ==================== */
 
@@ -724,8 +744,7 @@ html {
 }
 
 .creation-wreaper {
-    /* max-height: calc(100vh - 125px); */
-    max-height: calc(100vh - 200px); 
+    max-height: calc(100vh - 200px);
     overflow-y: scroll;
     scrollbar-width: none;
     width: 100%;
@@ -767,19 +786,22 @@ html {
     font-weight: bold;
     color: #616161;
 }
-.creation-wreaper h3{
+
+.creation-wreaper h3 {
     margin: 10px 0;
 
 }
-/* .formSection h3{
-    font-size: 25px;
-    font-weight: bold;
-    color: #616161;
-} */
+
 .right-section {
     display: flex;
     align-items: center;
     position: relative;
+}
+
+.right-section span {
+    font-size: 15px;
+    color: #ff8a00;
+    font-weight: 700;
 }
 
 .step {
@@ -911,6 +933,10 @@ input[type="checkbox"]:checked {
 
 
 
+
+
+
+
 .schoolLogo {
     margin-right: 15px;
     display: flex;
@@ -921,13 +947,16 @@ input[type="checkbox"]:checked {
     width: 180px;
     position: relative;
 }
+
 .school_logo {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     position: relative;
     z-index: 1;
 }
+
+
 .school_cam {
     width: 25px;
     position: absolute;
@@ -935,7 +964,8 @@ input[type="checkbox"]:checked {
     right: 2px;
     z-index: 2;
 }
-.school_box p {
+
+.schoolbox p {
     position: relative;
     top: 0px;
     left: 40px;
@@ -944,17 +974,6 @@ input[type="checkbox"]:checked {
     z-index: 1;
 }
 
-.logoPlaceholder {
-    width: 100px;
-    height: 100px;
-    background-color: #eee;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    color: #666;
-}
 
 .formGroup {
     width: 100%;
@@ -970,6 +989,7 @@ input[type="checkbox"]:checked {
 .inputGroup {
     width: 32%;
 }
+
 label {
     display: flex;
     align-items: center;
@@ -985,9 +1005,8 @@ label {
     margin-bottom: 5px;
     font-weight: 800;
     font-size: 15px;
+    color: #4a4a4a;
 }
-
-
 
 .inputGroup input {
     width: 87%;
@@ -1022,6 +1041,7 @@ label {
     justify-content: space-between;
     width: 100%;
     margin-bottom: 20PX;
+    align-items: center;
 }
 
 .left {
@@ -1138,9 +1158,6 @@ label {
     /* Output color for selected date */
 }
 
-
-
-
 .calendar-icon {
     position: absolute;
     right: 10px;
@@ -1154,36 +1171,33 @@ select:focus {
     outline: none;
 }
 
-
-
-
-
+/* ======================================= */
 
 .datepicker-container {
     position: relative;
     display: flex;
     align-items: center;
-    width: 100%; /* Ensure it takes full width */
-  }
-  
-  .datepicker-container input {
-    width: 100%; /* Allow input to take the full width */
-    padding-right: 40px; /* Add padding to the right for the icon */
-    padding-left: 10px; /* Add some padding to the left for the placeholder */
+    width: 100%;
+}
+
+.datepicker-container input {
+    width: 100%;
+    padding-right: 40px;
+    padding-left: 10px;
     border-radius: 5px;
     border: 1px solid #ccc;
     font-size: 16px;
     font-weight: 700;
     color: rgba(83, 83, 83, 1);
-  }
-  
-  .calendar-icon {
+}
+
+.calendar-icon {
     position: absolute;
-    right: 10px; /* Ensure the icon stays aligned to the right */
+    right: 10px;
     font-size: 20px;
     color: #ff8a00;
-  }
-  
+}
+
 
 /* ============================================================ */
 /* ======================= Create Class ====================== */
@@ -1226,9 +1240,6 @@ select:focus {
     margin-top: 10px;
 }
 
-
-
-
 .class-form {
     width: 100%;
 }
@@ -1256,7 +1267,6 @@ select:focus {
     color: #B3B3B3;
 }
 
-
 .dropdown-wrapper {
     position: relative;
     width: 100%;
@@ -1268,7 +1278,6 @@ select:focus {
     padding-right: 35px;
     appearance: none;
 }
-
 
 .dropdown {
     padding-right: 35px;
@@ -1282,8 +1291,6 @@ select:focus {
     color: #FF8A00;
     pointer-events: none;
 }
-
-
 
 .class-creation-lower-btn {
     margin-top: 20px;
@@ -1336,9 +1343,22 @@ select:focus {
     padding-right: 40px;
 }
 
+.genpass {
+    background-color: #6166AE;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px;
+    border-radius: 50px;
+    text-align: center;
+    position: relative;
+    top: 35px;
+    width: 185px;
+    height: 20px;
+    cursor: pointer;
+}
 
 /* ================================================== */
-
 
 .select-container {
     max-width: 100%;
@@ -1435,6 +1455,10 @@ select:focus {
     display: none !important;
 }
 
+.css-1rhdc svg {
+    border: 1px solid;
+    border-radius: 50%;
+}
 
 .css-1xc3v61-indicatorContainer svg {
     color: #ff8a00 !important;
@@ -1519,10 +1543,6 @@ select:focus {
     width: 200px;
 }
 
-/* .export-btn svg {
-    margin-right: 8px;
-} */
-
 .class-table td svg {
     font-size: 20px;
     color: rgba(255, 138, 0, 1);
@@ -1548,7 +1568,8 @@ select:focus {
     border: 1px solid;
     border-radius: 50%;
 }
-.table-lang span svg{
+
+.table-lang span svg {
     font-size: 13px;
     padding: 1px;
 }
@@ -1593,6 +1614,108 @@ select:focus {
     display: none !important;
 }
 
+/* ==================================== */
+
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.75);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: left;
+    z-index: 1000;
+}
+
+.delete-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    border-radius: 10px;
+    transform: translate(-50%, -50%);
+    background-color: #fff;
+    padding: 20px;
+    z-index: 10000;
+    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.delete-modal h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: #383838;
+}
+
+.delete-modal p {
+    font-size: 14px;
+    font-weight: 400;
+    margin-bottom: 10px;
+    color: #666666;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.cancel-btn {
+    background-color: transparent !important;
+    color: #ff8a00 !important;
+    border: none !important;
+    font-size: 16px;
+    cursor: pointer;
+    margin-right: 15px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.confirm-btn {
+    background-color: #6166AE;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 8px 20px;
+    border-radius: 40px;
+    border: none;
+    cursor: pointer;
+    width: 130px;
+    height: 34px;
+}
+
+.delete-modal p strong {
+    color: #FF8A00;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.delete-modal p:nth-of-type(2) {
+    color: #171717;
+    font-size: 16px;
+    margin: 10px 0;
+}
+
+.confirm-input {
+    height: 25px;
+    width: 96.5%;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1.5px solid #BBBBBB;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #333;
+}
+
+.delete-modal input::placeholder {
+    color: #B3B3B3;
+    opacity: 0.7;
+    font-size: 16px;
+    font-weight: 600;
+}
+
 /* ============================= */
 
 .table-more {
@@ -1608,75 +1731,377 @@ select:focus {
     border-radius: 50%;
 }
 
-
-/* .class-table th,
-.class-table td {
-    padding: 12px;
-    text-align: center;
-} */
-
 .css-1xc3v61-indicatorContainer {
     display: none !important;
 }
 
+.css-1v3v4yh-control {
+    padding: 0px !important;
+}
+
+/* ================================================= */
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.download-template-btn {
+    background-color: #ff8a00;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-size: 15px;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.download-template-btn svg {
+    font-size: 15px;
+}
+
+/* Upload User Section */
+.upload-user-section {
+    background-color: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.upload-user-section h3 {
+    font-size: 24px;
+    font-weight: bold;
+    color: #616161;
+}
+
+.create-user-btn {
+    background-color: #FF8A00;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 5px;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+
+.file-upload-section {
+    background-color: #FDE5CA;
+    border: 2px dashed #FF8A00;
+    padding: 15px 40px;
+    text-align: center;
+    border-radius: 10px;
+}
+
+.file-upload-section svg {
+    font-size: 25px;
+    color: #FF8A00;
+}
+
+.file-upload-box p {
+    font-size: 16px;
+    color: #0B0B0B;
+    margin: 0px;
+    font-weight: 700;
+}
+
+.file-upload-box a {
+    color: #FF8A00;
+    text-decoration: underline;
+}
+
+.file-upload-box span {
+    color: #6D6D6D;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.css-qr46ko {
+    text-align: left;
+    padding-bottom: 0px;
+    padding-top: 0px;
+}
+
+/* ================== */
+.file-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.file-info-left {
+    display: flex;
+    align-items: center;
+}
+
+.file-info-leftside {
+    display: flex;
+    flex-direction: column;
+}
+
+.file-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #0B0B0B;
+}
+
+.file-size {
+    font-size: 12px;
+    font-weight: 400;
+    color: #6D6D6D;
+}
+
+.file-info-right {
+    display: flex;
+    align-items: center;
+    vertical-align: middle;
+    cursor: pointer;
+
+}
+
+.file-info-right svg {
+    border: 2px solid #FD6845;
+    border-radius: 50%;
+    color: #FD6845;
+    font-size: 15px;
+    padding: 3px;
+    background-color: rgba(253, 104, 69, 0.3);
+}
 
 
-/* Delete class/course of Modal overlay to cover the background */
-.modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background-color: rgba(0, 0, 0, 0.7.5);
+
+
+
+
+
+
+
+
+
+/* ============================================= */
+
+.toggle-header span {
+    padding-bottom: 18px;
+    font-size: 16px;
+    font-weight: 400;
+    cursor: pointer;
+    text-align: center;
+    color: #5E5E5E;
+    display: inline-flex;
+    width: 250px;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.toggle-header span:hover {
+    color: #6166AE;
+    border-bottom: 4px solid #6166AE;
+    font-weight: 700;
+}
+
+.toggle-header span.active-toggle {
+    color: #6166AE;
+    border-bottom: 4px solid #6166AE;
+    font-weight: 700;
+}
+
+/* ============================================== */
+/* ============================================== */
+
+
+
+.custom-radio {
+    appearance: none;
+    background-color: white;
+    border: 1px solid #FF8A00;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    position: relative;
+    outline: none;
+    margin-right: 10px;
+}
+
+.custom-radio:checked {
+    background-color: white;
+    border: 1px solid #FF8A00;
+}
+
+.custom-radio:checked::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 12px;
+    height: 12px;
+    background-color: #FF8A00;
+    border-radius: 50%;
+}
+
+.css-1wy0on6 {
+    cursor: pointer;
+}
+
+.coursecreation-schoollogo {
+    background-color: rgba(253, 229, 202, 1);
+    width: 80px;
+    height: 80px;
+    text-align: center;
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 1000;
+    border-radius: 8px;
 }
-.delete-modal {
-    background-color: #fff;
-    padding: 20px;
-    border-radius: 10px;
-    width: 500px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-    text-align: left;
+
+.coursecreation-schoollogo img {
+    max-width: 100%;
+    max-height: 100%;
 }
-.delete-modal h2 {
-    font-size: 20px;
-    font-weight: 700;
-    margin-bottom: 5px;
-}
-.delete-modal p {
-    font-size: 14px;
-    font-weight: 400;
-    margin-bottom: 20px;
-}
-.modal-actions {
-    display: flex;
-    justify-content: flex-end;
-}
-.cancel-btn {
-    background-color: transparent;
-    color: #FF8A00;
-    border: none;
-    font-size: 16px;
-    cursor: pointer;
-    margin-right: 15px;
-    font-size: 14px;
-    font-weight: 700;
-}
-.confirm-btn {
-    background-color: #6166AE;
+
+
+.coursecreation-btn {
+    background-color: #ff8a00;
     color: white;
-    font-size: 16px;
-    font-weight: 700;
-    padding: 8px 20px;
-    border-radius: 40px;
+    padding: 10px 20px;
     border: none;
+    border-radius: 25px;
     cursor: pointer;
-    width: 130px;
-    height: 34px;
+    font-size: 16px;
+    width: 150px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    float: right;
+}
+
+
+
+
+
+
+
+
+
+/* New Styles for Chapters, Topics, and Learning Units */
+
+.chapters-section {
+    margin-top: 20px;
+}
+
+.chapter-container {
+    background-color: #fff;
+    border: 1px solid #f1f1f1;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.chapter-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 20px;
+    margin-bottom: 10px;
+    color: #ff8a00;
+}
+
+.topic-container {
+    border-left: 5px solid #ff8a00;
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.1);
+    padding: 10px;
+    margin-top: 15px;
+    border-radius: 0 10px 10px 0;
+}
+
+.topic-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 800;
+    font-size: 22px;
+    margin-bottom: 5px;
+    color: #6166AE;
+}
+
+.learning-unit {
+    padding-left: 30px;
+}
+
+.lu-item {
+    display: flex;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid #EDEDED;
+    justify-content: space-between;
+}
+
+.add-lu-btn {
+    font-size: 14px;
+    color: #ff8a00;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.create-topic-btn {
+    /* background-color: transparent; */
+    border: 1.5px solid #ff8a00;
+    color: #ff8a00;
+    padding: 5px 20px;
+    /* border: none; */
+    border-radius: 15px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.edit-icon,
+.delete-icon {
+    cursor: pointer;
+    color: #ff8a00;
+    font-size: 16px;
+    margin-left: 10px;
+}
+
+.edit-icon:hover,
+.delete-icon:hover {
+    color: #e57d00;
+}
+
+.drag-handle {
+    cursor: grab;
+}
+
+
+
+
+.lu-item {
+    display: flex;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid #EDEDED;
+    justify-content: space-between;
+}
+
+.learning-unit ul {
+    padding-left: 20px;
+}
+
+.learning-unit ul li {
+    padding: 5px 0;
+    border-bottom: 1px solid #EDEDED;
 }
 
 
@@ -1752,40 +2177,48 @@ select:focus {
     .step {
         margin: 0 10px;
     }
+
     .circle {
         width: 25px;
         height: 25px;
         font-size: 15px;
     }
+
     .line {
 
         left: 65%;
         width: 77px;
     }
-    .school_logo {
+
+    /* .school_logo {
         width: 150px;
         height: 155px;
-    }
-
-    .school_cam {
+    } 
+         .school_cam {
         width: 25px;
         top: -30px;
         left: 120px;
     }
+
     .schoolLogo p {
         left: 30PX;
         font-size: 15PX;
-    }
+    } */
+
     .checkboxGroup label {
         width: 18%;
     }
+
     .checkboxGroup {
         gap: 5px;
     }
+
     .inputGroup label {
         font-size: 12px;
     }
-    .class-table th, .class-table td {
+
+    .class-table th,
+    .class-table td {
         font-size: 12px;
     }
 
@@ -1800,6 +2233,7 @@ select:focus {
         width: 130px;
         height: 40px;
     }
+
     .sch-creation-container {
         padding: 5px 0;
     }
@@ -1807,6 +2241,7 @@ select:focus {
     .info-item-up {
         font-size: 12px;
     }
+
     .info-item-down {
         font-size: 17px;
     }
@@ -1814,20 +2249,11 @@ select:focus {
     .export-btn {
         padding: 5px 10px;
     }
+
     .create-class-btn {
         padding: 8px 13px;
         font-size: 14px;
     }
-
-
-
-
-
-
-
-
-
-
 
 }
 
@@ -1850,11 +2276,150 @@ select:focus {
         pointer-events: none;
         cursor: default;
     }
-    .table th, .table td {
+
+    .table th,
+    .table td {
         padding: 10px 2px;
     }
 }
 
+/* Admin login */
+.login-page {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-y: hidden;
+}
 
+.background-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+}
 
+.background-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
 
+.content-container {
+    display: flex;
+    width: 100%;
+    max-width: 1200px;
+    justify-content: space-between;
+    align-items: center;
+    flex-direction: row;
+}
+
+.logo-container {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.logo {
+    max-width: 75%;
+    height: auto;
+}
+
+.login-container {
+    background-color: #fff;
+    padding: 40px;
+    border-radius: 10px;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    max-height: 95vh;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.login-form h2 {
+    margin: 0px;
+    margin-bottom: 50px;
+    font-size: 33px;
+    font-weight: 500;
+    color: #333333;
+}
+
+.login-group {
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+.login-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.login-group input {
+    width: 100%;
+    padding: 15px;
+    font-size: 16px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.password-group {
+    position: relative;
+}
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    width: calc(100% - 40px);
+    padding-right: 40px;
+}
+
+.password-toggle-icon {
+    position: absolute;
+    right: 20px;
+    top: 55%;
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+.remember-me {
+    display: flex;
+    align-items: center;
+    margin-bottom: 80px;
+}
+
+.remember-me input {
+    margin-right: 10px;
+}
+
+.login-button {
+    background-color: #6166AE;
+    color: white;
+    font-size: 18px;
+    padding: 15px 30px;
+    border: 1px solid #6166AE;
+    border-radius: 30px;
+    cursor: pointer;
+    width: 85%;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.3s ease;
+}
+
+.login-button:hover {
+    background-color: transparent;
+    color: #6166AE;
+    border: 1px solid #6166AE;
+}
+
+.login-button:active {
+    background-color: transparent;
+    color: #6166AE;
+    border: 1px solid #6166AE;
+}

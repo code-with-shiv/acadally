@@ -26,7 +26,7 @@ export default function CreateClass() {
     (schoolCodeParam)? setSchoolCode(schoolCodeParam):'';
     (boardParam) ? setBoard(boardParam):'';
     (schoolidparam) ? setSchoolid(schoolidparam):'';
-  }, [schoolNameParam, schoolCodeParam, boardParam]); // Depend on these parameters
+  }, [schoolNameParam, schoolCodeParam, boardParam,schoolidparam]); // Depend on these parameters
 
 // console.log('ssssssssss',schoolidparam);
   // Handle screen width change

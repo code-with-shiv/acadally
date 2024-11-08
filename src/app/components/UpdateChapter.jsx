@@ -1,0 +1,1383 @@
+'use client';
+
+import { use, useState, useEffect } from 'react';
+import Select from 'react-select';
+import Link from 'next/link';
+import { FaArrowLeft } from "react-icons/fa";
+import { FiEdit3, FiTrash2 } from "react-icons/fi";
+import Image from 'next/image';
+import { DndProvider, useDrag, useDrop } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
+import axios from "axios";
+import { useRouter } from "next/navigation";
+import { toast } from 'react-toastify';
+import { produce } from 'immer';
+
+
+const leapApiUrl = process.env.NEXT_PUBLIC_ONBOARDING_API_URL;
+const yourBearerToken = process.env.NEXT_PUBLIC_BEARER_TOKEN;
+
+
+// Define item types for dragging
+const ItemTypes = {
+    CHAPTER: 'CHAPTER',
+    TOPIC: 'TOPIC',
+    LU: 'LU',
+};
+
+// Custom component for drag-and-drop
+function DraggableItem({ item, index, moveItem, type, children }) {
+    const [, ref] = useDrag({
+        type,
+        item: { index },
+    });
+
+    const [, drop] = useDrop({
+        accept: type,
+        hover(draggedItem) {
+            if (draggedItem.index !== index) {
+                moveItem(draggedItem.index, index, type);
+                draggedItem.index = index; // Update the dragged item's index
+            }
+        },
+    });
+
+    return (
+        <div ref={(node) => ref(drop(node))}>
+            {children}
+        </div>
+    );
+}
+
+const fetchFromAPI = async (query) => {
+
+    try {
+        const result = await axios.get(`${leapApiUrl}template/structure/?${query}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${yourBearerToken}`, // Replace with actual token
+            },
+        });
+
+        return result.data.data;
+    } catch (error) {
+        console.error('Error fetching data:', error);
+        return null;
+    }
+};
+
+export default function AddChapter({ courseid }) {
+    
+    const [chapters, setChapters] = useState(null);
+    const [visibleChapters, setVisibleChapters] = useState([]);
+    const [PopupBoard, setPopupBoard] = useState(null);
+    const [PopupBoardOptions, setPopupBoardOptions] = useState([]);
+    const [PopupPublication, setPopupPublication] = useState(null);
+    const [PopupPublicationOptions, setPopupPublicationOptions] = useState([]);
+    const [PopupGrade, setPopupGrade] = useState(null);
+    const [PopupGradeOptions, setPopupGradeOptions] = useState([]);
+    const [PopupSubject, setPopupSubject] = useState(null);
+    const [PopupSubjectOptions, setPopupSubjectOptions] = useState([]);
+    const [PopupChapter, setPopupChapter] = useState(null);
+    const [PopupChapterOptions, setPopupChapterOptions] = useState([]);
+
+    const [PopupTopic, setPopupTopic] = useState([]);
+    const [PopupTopicOptions, setPopupTopicOptions] = useState([]);
+
+    const [PopupTopicLu, setPopupTopicLu] = useState([]);
+    const [selectedTopics, setSelectedTopics] = useState({});
+    const [selectAll, setSelectAll] = useState(false);
+
+    const [schoolName, setSchoolName] = useState(''); // State to store the school_name
+    const [courseName, setCourseName] = useState(''); // State to store the course_name
+
+    const [addLuModal, setaddLuModal] = useState(false);
+    const [addTopicModal, setaddTopicModal] = useState(false);
+
+    const [error, setError] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+    const [showPreview, setShowPreview] = useState(false);
+
+    const [popupLus, setPopupLu] = useState([]);
+
+    const [CurrentChapterIndex, setCurrentChapterIndex] = useState(-1);
+    const [CurrentTopicIndex, setCurrentTopicIndex] = useState(-1);
+
+
+    useEffect(() => {
+        console.log('Popup Chapter Options updated: ', PopupChapterOptions);
+    }, [PopupChapterOptions]);
+
+
+    useEffect(() => {
+        const fetchPopupBoards = async () => {
+            const data = await fetchFromAPI('');
+            if (data && data.boards) {
+                setPopupBoardOptions(data.boards.map((board) => ({ value: board, label: board })));
+            }
+        };
+        fetchPopupBoards();
+    }, []);
+
+    // Fetch publications when a board is selected
+    useEffect(() => {
+        if (PopupBoard) {
+            const fetchPopupPublications = async () => {
+                const data = await fetchFromAPI(`board=${PopupBoard.value}`);
+                if (data && data.publications) {
+                    setPopupPublicationOptions(data.publications.map((pub) => ({ value: pub, label: pub })));
+                }
+            };
+            fetchPopupPublications();
+        }
+    }, [PopupBoard]);
+
+    // Fetch grades when a publication is selected
+    useEffect(() => {
+        if (PopupBoard && PopupPublication) {
+            const fetchPopupGrades = async () => {
+                const data = await fetchFromAPI(`board=${PopupBoard.value}&publication=${PopupPublication.value}`);
+                if (data && data.grades) {
+                    setPopupGradeOptions(data.grades.map((grade) => ({ value: grade, label: grade })));
+                }
+            };
+            fetchPopupGrades();
+        }
+    }, [PopupBoard, PopupPublication]);
+
+    // Fetch subjects when a grade is selected
+    useEffect(() => {
+        if (PopupBoard && PopupPublication && PopupGrade) {
+            const fetchPopupSubjects = async () => {
+                const data = await fetchFromAPI(`board=${PopupBoard.value}&publication=${PopupPublication.value}&grade=${PopupGrade.value}`);
+                if (data && data.subjects) {
+                    setPopupSubjectOptions(data.subjects.map((subject) => ({ value: subject, label: subject })));
+                }
+            };
+            fetchPopupSubjects();
+        }
+    }, [PopupBoard, PopupPublication, PopupGrade]);
+
+    // Fetch chapters when a subject is selected
+    useEffect(() => {
+        if (PopupBoard && PopupPublication && PopupGrade && PopupSubject) {
+            console.log('Fetching chapters...');
+            setPopupChapter([]);
+            const fetchPopupChapters = async () => {
+                try {
+                    const response = await fetchFromAPI(`board=${PopupBoard.value}&publication=${PopupPublication.value}&grade=${PopupGrade.value}&subject=${PopupSubject.value}`);
+                    if (response && response.chapters) {
+
+                        const chapterOptionsForSelect = response.chapters.map((chapter) => ({
+                            value: chapter.id,
+                            label: chapter.name
+                        }));
+
+                        // setPopupChapter(chapterOptionsForSelect);
+                        setPopupChapterOptions(chapterOptionsForSelect);
+                    }
+                } catch (error) {
+                    console.error('Error fetching chapters:', error);
+                }
+            };
+
+            fetchPopupChapters();
+        }
+    }, [PopupBoard, PopupPublication, PopupGrade, PopupSubject]);
+
+    const handlePopupChapterChange = (selectedChapter) => {
+        setPopupChapter(selectedChapter);
+        console.log('Selected Chapter:', selectedChapter);
+        const fetchTopics = async () => {
+            try {
+                const response = await fetchFromAPI(`board=${PopupBoard.value}&publication=${PopupPublication.value}&grade=${PopupGrade.value}&subject=${PopupSubject.value}&chapterid=${selectedChapter.value}`);
+                if (response && response.topics) {
+                    const formattedTopics = response.topics.map((topic) => ({
+                        value: topic.id,
+                        label: topic.name
+                    }));
+
+                    setPopupTopicOptions(formattedTopics);
+                    console.log('Formatted Topics:', response.topics);
+                    setPopupTopicLu(response.topics);
+                }
+            } catch (error) {
+                console.error('Error fetching topics:', error);
+            }
+        };
+
+        fetchTopics();
+    };
+
+    const handlePopupTopicChange = (selectedTopic) => {
+        setPopupTopic(selectedTopic);
+        const fetchTopics = async () => {
+            try {
+                const response = await fetchFromAPI(`board=${PopupBoard.value}&publication=${PopupPublication.value}&grade=${PopupGrade.value}&subject=${PopupSubject.value}&chapterid=${PopupChapter.value}&topicid=${selectedTopic.value}`);
+                if (response && response.learning_units) {
+                    const formattedLus = response.learning_units.map((lu) => ({
+                        value: lu.id,
+                        label: lu.name
+                    }));
+
+                    setPopupLu(formattedLus)
+                }
+            } catch (error) {
+                console.error('Error fetching topics:', error);
+            }
+        };
+
+        fetchTopics();
+    };
+
+    // Popup change handlers
+    const handlePopupBoardChange = (selectedBoard) => {
+        setPopupBoard(selectedBoard);
+        setPopupPublication(null);
+        setPopupGrade(null);
+        setPopupSubject(null);
+        setPopupChapter(null);
+        setPopupTopic(null);
+        setPopupLu([]);
+        setPopupTopicLu([]);
+        setPopupGradeOptions([]);
+        setPopupSubjectOptions([]);
+        setPopupChapterOptions([]);
+        setPopupTopicOptions([]);
+
+    };
+
+    const handlePopupPublicationChange = (selectedPublication) => {
+        setPopupPublication(selectedPublication);
+        setPopupGrade(null);
+        setPopupSubject(null);
+        setPopupChapter(null);
+        setPopupTopic(null);
+        setPopupLu([]);
+        setPopupTopicLu([]);
+        setPopupSubjectOptions([]);
+        setPopupChapterOptions([]);
+        setPopupTopicOptions([]);
+    };
+
+    const handlePopupGradeChange = (selectedGrade) => {
+        setPopupGrade(selectedGrade);
+        setPopupSubject(null);
+        setPopupChapter(null);
+        setPopupTopic(null);
+        setPopupLu([]);
+        setPopupTopicLu([]);
+        setPopupChapterOptions([]);
+        setPopupTopicOptions([]);
+    };
+
+    const handlePopupSubjectChange = (selectedSubject) => {
+        setPopupSubject(selectedSubject);
+        setPopupChapter(null);
+        setPopupTopic(null);
+        setPopupLu([]);
+        setPopupTopicLu([]);
+        setPopupTopicOptions([]);
+    };
+    // Popup change handlers
+
+    useEffect(() => {
+        const fetchCourseData = async () => {
+            try {
+                const response = await fetch(`${leapApiUrl}course/${courseid}/`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${yourBearerToken}`,
+                    },
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch course data');
+                }
+
+                const result = await response.json();
+                const course = result.data && result.data.length > 0 ? result.data[0] : null;
+
+                if (course) {
+                    setSchoolName(course.school_name || '');
+                    setCourseName(course.course_name || '');
+
+                    if (course.chapters && course.chapters.length > 0) {
+                        const formattedChapters = course.chapters.map((chapter) => ({
+                            name: chapter.name,
+                            topics: chapter.topics.map((topic) => ({
+                                title: topic.name,
+                                learning_units: topic.learning_units 
+                                ? topic.learning_units.map((lu) => ({
+                                    id: lu.id,
+                                    name: lu.name
+                                }))
+                                : []
+                            }))
+                        }));
+                        console.log('Formatted Chapters:', formattedChapters);
+                        setChapters(formattedChapters);
+                    }
+                } else {
+                    throw new Error('No course data found');
+                }
+
+                setLoading(false);
+            } catch (error) {
+                setError(error.message);
+                setLoading(false);
+            }
+        };
+
+        fetchCourseData();
+    }, [courseid]);
+
+    const lumodal = (chapterIndex, topicIndex) => {
+        setCurrentChapterIndex(chapterIndex);
+        setCurrentTopicIndex(topicIndex);
+        setaddLuModal(!addLuModal);
+    };
+
+    const topicmodal = (chapterIndex) => {
+        setCurrentChapterIndex(chapterIndex);
+        setaddTopicModal(!addTopicModal);
+    };
+
+    const customStyles = {
+        control: (base) => ({
+            ...base,
+            padding: '10px',
+            borderColor: '#dcdcdc',
+            borderRadius: '5px',
+            fontSize: '14px',
+            fontWeight: '600',
+            minHeight: '50px',
+        }),
+        option: (provided, state) => ({
+            ...provided,
+            fontWeight: state.isSelected ? 700 : 500,
+            fontSize: '14px',
+            backgroundColor: state.isSelected ? 'rgba(253, 229, 202, 1)' : '#fff',
+            '&:hover': { backgroundColor: 'rgba(253, 229, 202, 1)' },
+        }),
+        dropdownIndicator: (base) => ({
+            ...base,
+            color: '#ff8a00',
+            padding: '0 8px',
+        }),
+        placeholder: (styles) => ({
+            ...styles,
+            color: 'rgba(179, 179, 179, 1)',
+            fontWeight: '700',
+            fontSize: '15px',
+        }),
+    };
+
+    useEffect(() => {
+        if (Array.isArray(chapters) && chapters.length > 0) {
+            setVisibleChapters(chapters.map(() => true));
+        }
+    }, [chapters]);
+
+    const toggleChapterVisibility = (index) => {
+        const updatedVisibility = [...visibleChapters];
+        updatedVisibility[index] = !updatedVisibility[index];
+        setVisibleChapters(updatedVisibility);
+    };
+
+    const moveItem = (fromIndex, toIndex, type, chapterIndex, topicIndex) => {
+        console.log("Moving item:", { fromIndex, toIndex, type });
+
+        setChapters(produce(draft => {
+            if (type === ItemTypes.CHAPTER) {
+                const [movedChapter] = draft.splice(fromIndex, 1);
+                draft.splice(toIndex, 0, movedChapter);
+            } else if (type === ItemTypes.TOPIC) {
+                const chapter = draft[chapterIndex];
+                const [movedTopic] = chapter.topics.splice(fromIndex, 1);
+                chapter.topics.splice(toIndex, 0, movedTopic);
+            } else if (type === ItemTypes.LU) {
+                const topic = draft[chapterIndex].topics[topicIndex];
+                const [movedLU] = topic.learning_units.splice(fromIndex, 1);
+                topic.learning_units.splice(toIndex, 0, movedLU);
+            }
+        }));
+        console.log("Updated chapters:", chapters);
+    };
+
+    const router = useRouter();
+    const handlePreview = () => {
+        router.push({
+            pathname: '/coursepreview',
+            query: {
+                data: JSON.stringify(chapters)
+            }
+        });
+    };
+
+    const handlePreviewToggle = () => {
+        setShowPreview(!showPreview);
+    };
+
+    const handleSubmit = async () => {
+        console.log('Submitting course data:', chapters);
+        const formattedChaptersData = {
+            chapters: chapters.map((chapter) => ({
+                name: chapter.name,
+                is_locked: false,
+                topics: chapter.topics.map((topic) => ({
+                    name: topic.title,
+                    // send only ids in learning_unit_ids with array format
+                    learning_unit_ids: topic.learning_units.map((lu) => lu.id),
+                    // learning_unit_ids: topic.learning_units.id || [],
+                    // is_locked: false
+                })),
+            })),
+        };
+
+        try {
+            const response = await fetch(`${leapApiUrl}chapters/${courseid}/update/`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${yourBearerToken}`,
+                },
+                body: JSON.stringify(formattedChaptersData),
+            });
+
+            if (response.ok) {
+                toast.success('Course data submitted successfully!');
+                setShowPreview(false);
+            } else {
+                toast.error('Failed to submit course data. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error submitting course data:', error);
+        }
+    };
+
+    const [checkedLus, setCheckedLus] = useState(popupLus.map(() => false));
+    const [isSelectAll, setIsSelectAll] = useState(false);
+
+    const handleSelectAllChange = () => {
+        console.log(popupLus);
+        const newSelectAll = !isSelectAll;
+        setIsSelectAll(newSelectAll);
+        setCheckedLus(popupLus.map(() => newSelectAll));
+    };
+
+    const handleLuChange = (index) => {
+        console.log(index);
+        const updatedCheckedLus = [...checkedLus];
+        updatedCheckedLus[index] = !updatedCheckedLus[index];
+        setCheckedLus(updatedCheckedLus);
+
+        const allChecked = updatedCheckedLus.every((item) => item);
+        setIsSelectAll(allChecked);
+    };
+
+    const handleAddLUs = (CurrentChapterIndex, CurrentTopicIndex) => {
+        const selectedLus = popupLus
+            .filter((_, index) => checkedLus[index])
+            .map((lu) => ({
+                "id": lu.value,
+                "name": lu.label
+            }));
+
+        console.log('selected lus ', popupLus);
+        const updatedChapters = chapters.map((chapter, chapterIndex) => {
+            if (chapterIndex === CurrentChapterIndex) {
+                console.log('chapter ', chapter);
+                return {
+                    ...chapter,
+                    topics: chapter.topics.map((topic, topicIndex) => {
+                        if (topicIndex === CurrentTopicIndex) {
+                            const currentLearningUnitIds = Array.isArray(topic.learning_units)
+                                ? topic.learning_units
+                                : [];
+
+                            console.log('currentLearningUnitIds lus ', currentLearningUnitIds);
+                            return {
+                                ...topic,
+                                learning_units: [...new Set([...currentLearningUnitIds, ...selectedLus])],
+                            };
+                        }
+                        return topic;
+                    }),
+                };
+            }
+            return chapter;
+        });
+        console.log('updatedChapters ', updatedChapters);
+        setChapters(updatedChapters);
+        setaddLuModal(!addLuModal);
+        setPopupLu([]);
+        setPopupTopic([]);
+        setPopupTopicOptions([]);
+        setCheckedLus(popupLus.map(() => false));
+        setIsSelectAll(false);
+    };
+
+    const handleLuSelection = (topicId, luId, isSelected) => {
+        setSelectedTopics((prevSelected) => {
+            const updatedLus = isSelected
+                ? [...(prevSelected[topicId] || []), luId]
+                : (prevSelected[topicId] || []).filter(id => id !== luId);
+            const allLUsSelected = updatedLus.length === PopupTopicLu.find(topic => topic.id === topicId).learning_units.length;
+            return {
+                ...prevSelected,
+                [topicId]: updatedLus,
+                [`${topicId}_all_selected`]: allLUsSelected
+            };
+        });
+    };
+
+    const handleTopicSelection = (topicId, isSelected) => {
+        const selectedLUs = isSelected
+            ? PopupTopicLu.find(topic => topic.id === topicId).learning_units
+            : [];
+        console.log('selected lus ', selectedLUs);
+        setSelectedTopics((prevSelected) => ({
+            ...prevSelected,
+            [topicId]: selectedLUs,
+            [`${topicId}_all_selected`]: isSelected
+        }));
+    };
+
+    const handleSelectAll = (isSelected) => {
+        setSelectAll(isSelected);
+        const allSelected = isSelected
+            ? PopupTopicLu.reduce((acc, topic) => {
+                acc[topic.id] = topic.learning_units;
+                acc[`${topic.id}_all_selected`] = true;
+                return acc;
+            }, {})
+            : {};
+
+        setSelectedTopics(allSelected);
+    };
+
+    const handleAddTopicsToChapters = () => {
+        if (CurrentChapterIndex === null || !chapters[CurrentChapterIndex]) {
+            console.error("No valid chapter index");
+            return;
+        }
+
+        const selectedData = Object.keys(selectedTopics).filter(key => !key.includes('_all_selected'));
+
+        const updatedChapters = [...chapters];
+
+        selectedData.forEach((topicId) => {
+            const topicData = PopupTopicLu.find(topic => topic.id === topicId);
+            const selectedLUs = selectedTopics[topicId];
+
+            if (topicData && selectedLUs.length > 0) {
+                const existingTopic = updatedChapters[CurrentChapterIndex].topics.find(topic => topic.title === topicData.name);
+
+                if (existingTopic) {
+                    existingTopic.learningUnits = [...new Set([...existingTopic.learning_units, ...selectedLUs])];
+
+                } else {
+                    updatedChapters[CurrentChapterIndex].topics.push({
+                        title: topicData.name,
+                        learning_units: selectedLUs
+                    });
+                }
+            }
+        });
+        console.log('updatedChapters ', updatedChapters);
+        setChapters(updatedChapters);
+        setPopupTopicLu([]);
+        setCurrentChapterIndex(null);
+        setaddTopicModal(false);
+    };
+
+
+    const handleAddChapters = () => {
+        // Ensure PopupChapter is selected
+        if (!PopupChapter) {
+            console.error("No chapter selected.");
+            return;
+        }
+
+        // Check if the chapter already exists in the chapters state
+        const existingChapter = chapters.find(chapter => chapter.name === PopupChapter.label);
+
+        // Create a new chapters array to work with
+        const updatedChapters = [...chapters];
+
+        // Get selected topics and learning units (LUs)
+        const selectedData = Object.keys(selectedTopics).filter(key => !key.includes('_all_selected'));
+
+        // Create a new chapter object with topics and learning units (LUs)
+        const newChapter = {
+            name: PopupChapter.label,  // Use the selected PopupChapter label as the chapter name
+            topics: selectedData.map((topicId) => {
+                const topicData = PopupTopicLu.find(topic => topic.id === topicId);
+                const selectedLUs = selectedTopics[topicId] || [];
+
+                return {
+                    title: topicData ? topicData.name : '',
+                    learning_units: selectedLUs,  // Learning units associated with this topic
+                };
+            })
+        };
+
+        // If the chapter exists, update the existing chapter
+        if (existingChapter) {
+            newChapter.topics.forEach((newTopic) => {
+                const existingTopic = existingChapter.topics.find(topic => topic.title === newTopic.title);
+                console.log('existing topic ', existingTopic);
+                // If topic exists, merge LUs with existing LUs
+                if (existingTopic) {
+                    existingTopic.learning_units = [...new Set([...existingTopic.learning_units, ...newTopic.learning_units])];
+                } else {
+                    // If topic doesn't exist, add it to the existing chapter
+                    existingChapter.topics.push(newTopic);
+                }
+            });
+        } else {
+            // If the chapter doesn't exist, add the new chapter to the chapters array
+            updatedChapters.push(newChapter);
+        }
+
+        // Update the chapters state
+        setChapters(updatedChapters);
+        // count total chapter
+        console.log('checking here', updatedChapters.length);
+        // Scroll to the newly added/updated chapter
+        setTimeout(() => {
+            const chapterElement = document.getElementById('chapter-' + updatedChapters.length);
+            if (chapterElement) {
+                chapterElement.scrollIntoView({ behavior: 'smooth' });
+            }
+        }, 100);  // Delay to ensure DOM updates before scrolling
+
+        // Reset states after adding the chapter
+        setPopupTopicLu([]);
+        setPopupChapter(null);  // Reset the selected chapter
+        setPopupTopicOptions([]);
+        setSelectedTopics({});
+        setaddTopicModal(false);  // Close the modal
+        setShowChapterModal(!showChapterModal);
+        setSelectAll(false);
+
+    };
+
+    const [showChapterModal, setShowChapterModal] = useState(false);
+
+    const toggleChapterModal = () => {
+        setShowChapterModal(!showChapterModal);
+    };
+
+
+    // Handler to add a new chapter
+    const handleAddNewChapter = () => {
+        const newChapter = {
+            name: 'Chapter',  // Default chapter name
+            topics: [],       // No topics initially
+        };
+
+        setChapters((prevChapters) => [...prevChapters, newChapter]);
+        setTimeout(() => {
+            const chapterElement = document.getElementById('chapter-' + chapters.length);
+            if (chapterElement) {
+                chapterElement.scrollIntoView({ behavior: 'smooth' });
+            }
+        }, 100);  // Delay to ensure DOM updates before scrolling
+    };
+
+    const handleAddNewTopic = (chapterIndex) => {
+        console.log('chapterindex', chapterIndex);
+      
+        const newTopicTitle = `New Topic ${chapters[chapterIndex].topics.length + 1}`;  // Dynamically generate topic name
+      
+        const newTopic = {
+          title: newTopicTitle,
+          learning_units: [],  // Empty learning units
+        };
+      
+        setChapters((prevChapters) => {
+          const updatedChapters = [...prevChapters];
+      
+          // Check if a topic with the same title already exists
+          const topicExists = updatedChapters[chapterIndex].topics.some(
+            (topic) => topic.title === newTopicTitle
+          );
+      
+          if (!topicExists) {
+            // Add the new topic if it doesn't exist
+            updatedChapters[chapterIndex].topics = [
+              ...updatedChapters[chapterIndex].topics,
+              newTopic
+            ];
+            console.log('New topic added:', newTopicTitle);
+          } else {
+            console.log('Topic with the same title already exists:', newTopicTitle);
+          }
+      
+          return updatedChapters;
+        });
+      };
+
+
+    const [editChapterIndex, setEditChapterIndex] = useState(null);
+    const [chapterName, setChapterName] = useState(''); // For chapter edit
+    const [editTopic, setEditTopic] = useState({ chapterIndex: null, topicIndex: null }); // For topic edit
+    const [topicTitle, setTopicTitle] = useState(''); // For topic title editing
+
+    const handleEditClick = (index, currentName) => {
+        setEditChapterIndex(index);  // Enter edit mode for the selected chapter
+        setChapterName(currentName); // Set the initial value of the input field
+    };
+
+    const handleSaveClick = (index, newName) => {
+        console.log('ChapterName ', chapterName)
+        chapters[index].name = chapterName; // Update the chapter name directly
+        setEditChapterIndex(null);  // Exit edit mode
+    };
+
+    const handleInputChange = (e) => {
+        console.log('e.target.value ', e.target.value)
+        setChapterName(e.target.value);  // Update the input value locally without re-rendering everything
+    };
+
+    // Edit functions for topic
+    const handleEditTopicClick = (chapterIndex, topicIndex, currentTitle) => {
+        setEditTopic({ chapterIndex, topicIndex });  // Enter topic edit mode
+        setTopicTitle(currentTitle);  // Set the initial value of the input field for the topic
+    };
+
+    const handleSaveTopicClick = (chapterIndex, topicIndex) => {
+        const updatedChapters = [...chapters];
+        updatedChapters[chapterIndex].topics[topicIndex].title = topicTitle; // Update the topic title
+        setEditTopic({ chapterIndex: null, topicIndex: null }); // Exit edit mode for topics
+    };
+
+    const handleTopicInputChange = (e) => {
+        setTopicTitle(e.target.value); // Update the topic title input locally
+    };
+
+    // Delete chapter function
+    const handleDeleteChapter = (index) => {
+        const updatedChapters = chapters.filter((_, chapterIndex) => chapterIndex !== index);
+        setChapters(updatedChapters);
+    };
+
+    // Delete topic function
+    const handleDeleteTopic = (chapterIndex, topicIndex) => {
+        const updatedChapters = [...chapters];
+        updatedChapters[chapterIndex].topics = updatedChapters[chapterIndex].topics.filter((_, tIndex) => tIndex !== topicIndex);
+        setChapters(updatedChapters);
+    };
+
+    return (
+        <DndProvider backend={HTML5Backend}>
+            <div className="right_content">
+                <div className="sch-creation-container">
+                    <div className="left-section" >
+                        <Link href="/coursecreation" className="link-button" style={{ display: showPreview ? 'none' : 'block' }}>
+                            <FaArrowLeft />
+                        </Link>
+                        <span>{schoolName}</span>
+                    </div>
+                    <div className="right-section">
+                        <span style={{ fontWeight: '700', }}>Course Name : {courseName}</span>
+                    </div>
+                </div>
+
+                <div className="creation-wreaper">
+                    <div className="create-chapterdiv" style={{ display: showPreview ? 'none' : 'block' }}>
+                       
+
+                        <div className="buttonGroup">
+                            <div className="left">
+                                <h3>Chapters </h3>
+                            </div>
+                            <div className="right">
+                                <button className="saveButton" onClick={handleAddNewChapter}>Create New Chapter</button>
+                                <button onClick={toggleChapterModal} className='coursecreation-btn' style={{ width: '225px' }}>Add Existing Chapter</button>
+                            </div>
+                        </div>
+
+                        <div className="chapters-section" >
+                            {Array.isArray(chapters) && chapters.length > 0 ? chapters.map((chapter, chapterIndex) => (
+                                <DraggableItem
+                                    key={chapterIndex}
+                                    index={chapterIndex}
+                                    moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'CHAPTER')}
+                                    type="CHAPTER"
+                                >
+                                    <div className="chapter-container" id={`chapter-${chapterIndex + 1}`}>
+                                        <div className="chapter-title" onClick={() => toggleChapterVisibility(chapterIndex)}>
+                                            {editChapterIndex === chapterIndex ? (
+                                                <input
+                                                    type="text"
+                                                    value={chapterName}
+                                                    onChange={handleInputChange}
+                                                // autoFocus
+                                                />
+                                            ) : (
+                                                <span style={{ cursor: 'pointer' }}>{chapter.name}</span>
+                                            )}
+
+                                            <div className="drag-handle">
+                                                <Image src="/images/drag.svg" alt="Drag Chapter" width={30} height={30} />
+                                            </div>
+
+                                            <div>
+                                                {editChapterIndex === chapterIndex ? (
+                                                    <button onClick={() => handleSaveClick(chapterIndex)}>Save</button>
+                                                ) : (
+                                                    <FiEdit3
+                                                        className="edit-icon"
+                                                        style={{ fontSize: '20px' }}
+                                                        onClick={() => handleEditClick(chapterIndex, chapter.name)}
+                                                    />
+                                                )}
+                                                <FiTrash2 className="delete-icon" style={{ fontSize: '20px' }} onClick={() => handleDeleteChapter(chapterIndex)} />
+                                            </div>
+                                        </div>
+
+                                        {visibleChapters[chapterIndex] && chapter.topics.map((topic, topicIndex) => (
+                                            <DraggableItem
+                                                key={topicIndex}
+                                                index={topicIndex}
+                                                moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'TOPIC', chapterIndex)}
+                                                type="TOPIC"
+                                            >
+                                                <div className="topic-container">
+                                                    <div className="topic-title">
+                                                        {editTopic.chapterIndex === chapterIndex && editTopic.topicIndex === topicIndex ? (
+                                                            <input
+                                                                type="text"
+                                                                value={topicTitle}
+                                                                onChange={handleTopicInputChange} // Local state update for topics
+                                                                autoFocus
+                                                            />
+                                                        ) : (
+                                                            <span>{topic.title}</span>
+                                                        )}
+                                                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                                                            <span className="add-lu-btn" onClick={() => lumodal(chapterIndex, topicIndex)}>Add NEW LU</span>
+                                                            {editTopic.chapterIndex === chapterIndex && editTopic.topicIndex === topicIndex ? (
+                                                                <button onClick={() => handleSaveTopicClick(chapterIndex, topicIndex)}>Save</button>
+                                                            ) : (
+                                                                <FiEdit3
+                                                                    className="edit-icon"
+                                                                    style={{ color: '#6166AE' }}
+                                                                    onClick={() => handleEditTopicClick(chapterIndex, topicIndex, topic.title)} // Enter topic edit mode
+                                                                />
+                                                            )}
+                                                            <FiTrash2 className="delete-icon" style={{ color: '#6166AE' }} onClick={() => handleDeleteTopic(chapterIndex, topicIndex)} />
+                                                        </div>
+                                                    </div>
+                                                    <div className="drag-handle" style={{ position: 'relative', top: '50px' }}>
+                                                        <Image
+                                                            src="/images/drag-up.svg"
+                                                            alt="Drag Topic"
+                                                            width={15}
+                                                            height={15}
+                                                        />
+                                                    </div>
+
+                                                    <div className={`learning-unit chapter-${chapterIndex}-topic-${topicIndex}`}>
+                                                        {topic.learning_units.map((unit, unitIndex) => (
+                                                            <DraggableItem
+                                                                key={unitIndex}
+                                                                index={unitIndex}
+                                                                moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'LU', chapterIndex, topicIndex)}
+                                                                type="LU"
+                                                            >
+                                                                <div className="lu-item">
+                                                                    <span style={{ display: 'flex' }}><input type="checkbox" checked/> {unit.name}</span>
+                                                                    <div className="drag-handle">
+                                                                        <Image src="/images/drag-up.svg" alt="Drag LU" width={15} height={15} />
+                                                                    </div>
+                                                                </div>
+                                                            </DraggableItem>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            </DraggableItem>
+                                        ))}
+
+                                        <div className="buttonGroup">
+                                            <div className="right" style={{ display: 'flex', alignItems: 'center', marginTop: '20px' }}>
+                                                <button className="saveButton" onClick={() => topicmodal(chapterIndex)} >Add Existing Topic</button>
+                                                <button className="create-topic-btn" onClick={() => handleAddNewTopic(chapterIndex)}>Create New Topic</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </DraggableItem>
+                            )) : (
+                                <div className="no-chapters">
+                                    <p>No chapters yet</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+
+                    {/* Preview Content */}
+                    {showPreview && (
+                        <div className="preview-section">
+                            <div className="chapters-section" >
+
+                                {Array.isArray(chapters) && chapters.length > 0 ? chapters.map((chapter, chapterIndex) => (
+                                    <DraggableItem
+                                        key={chapterIndex}
+                                        index={chapterIndex}
+                                        moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'CHAPTER')}
+                                        type="CHAPTER"
+                                    >
+                                        <div className="chapter-container">
+                                            <div className="chapter-title" onClick={() => toggleChapterVisibility(chapterIndex)}>
+                                                <span style={{ cursor: 'pointer' }}>{chapter.name}</span>
+                                            </div>
+
+                                            {visibleChapters[chapterIndex] && chapter.topics.map((topic, topicIndex) => (
+                                                <DraggableItem
+                                                    key={topicIndex}
+                                                    index={topicIndex}
+                                                    moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'TOPIC', chapterIndex)}
+                                                    type="TOPIC"
+                                                >
+                                                    <div className="topic-container">
+                                                        <div className="topic-title">
+                                                            <span>{topic.title}</span>
+                                                        </div>
+                                                        <div className="learning-unit">
+                                                            {topic.learning_units.map((unit, unitIndex) => (
+                                                                <DraggableItem
+                                                                    key={unitIndex}
+                                                                    index={unitIndex}
+                                                                    moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'LU', chapterIndex, topicIndex)}
+                                                                    type="LU"
+                                                                >
+                                                                    <div className="lu-item">
+                                                                        <span style={{ display: 'flex' }}>{unit.name}</span>
+                                                                    </div>
+                                                                </DraggableItem>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                </DraggableItem>
+                                            ))}
+                                        </div>
+                                    </DraggableItem>
+                                )) : (
+                                    <div className="no-chapters">
+                                        <p>No chapters yet</p>
+                                    </div>
+                                )}
+                                <button onClick={handleSubmit} className='submit-btn'>Submit Course</button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Add LU - Modal */}
+                    {addLuModal && (
+                        <div className="modal-overlay" onClick={lumodal}>
+                            <div className="delete-modal" style={{ width: "800px", maxHeight: '80vh', overflowY: 'auto', scrollbarWidth: 'none' }} onClick={(e) => e.stopPropagation()}>
+                                <span style={{ margin: '0px', fontWeight: '800', fontSize: '25px', color: '#6166AE' }}>Add New LU</span>
+
+                                <div className="formRow" style={{ marginTop: '20px' }}>
+                                    <div className="inputGroup" style={{ width: "32%" }}>
+                                        <label>Board</label>
+                                        <Select
+                                            options={PopupBoardOptions}
+                                            styles={customStyles}
+                                            placeholder="Select Board"
+                                            value={PopupBoard}
+                                            onChange={handlePopupBoardChange}
+                                        />
+                                    </div>
+                                    <div className="inputGroup" style={{ width: "32%" }}>
+                                        <label>Template</label>
+                                        <Select
+                                            options={PopupPublicationOptions}
+                                            styles={customStyles}
+                                            placeholder="Select Publication"
+                                            value={PopupPublication}
+                                            onChange={handlePopupPublicationChange}
+                                            isDisabled={!PopupBoard}
+                                        />
+                                    </div>
+
+                                    <div className="inputGroup" style={{ width: "32%" }}>
+                                        <label>Grade</label>
+                                        <Select
+                                            options={PopupGradeOptions}
+                                            styles={customStyles}
+                                            placeholder="Select Grade"
+                                            value={PopupGrade}
+                                            onChange={handlePopupGradeChange}
+                                            isDisabled={!PopupPublication}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="formRow">
+                                    <div className="inputGroup" style={{ width: "32%" }}>
+                                        <label>Subject</label>
+                                        <Select
+                                            options={PopupSubjectOptions}
+                                            styles={customStyles}
+                                            placeholder="Select Subject"
+                                            value={PopupSubject}
+                                            onChange={handlePopupSubjectChange}
+                                            isDisabled={!PopupGrade}
+                                        />
+                                    </div>
+
+                                    <div className="inputGroup" style={{ width: "32%" }}>
+                                        <label>Chapter</label>
+                                        <Select
+                                            options={PopupChapterOptions}
+                                            styles={customStyles}
+                                            placeholder="Select Chapter"
+                                            value={PopupChapter}
+                                            onChange={handlePopupChapterChange}
+                                            isDisabled={!PopupSubject}
+                                        />
+                                    </div>
+                                    <div className="inputGroup" style={{ width: "32%" }}>
+                                        <label>Topic</label>
+                                        <Select
+                                            options={PopupTopicOptions}
+                                            styles={customStyles}
+                                            placeholder="Select Topic"
+                                            onChange={handlePopupTopicChange}
+                                            isDisabled={!PopupChapter}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="topic-container">
+                                    <div className="topic-title" >
+                                        <span style={{ color: '#FF8A00', display: 'flex', alignItems: 'center' }} >LU’s ({popupLus.length})</span>
+                                        <div className="right-section lu-item">
+                                            <input
+                                                type="checkbox"
+                                                className='lu-item'
+                                                checked={isSelectAll}
+                                                onChange={handleSelectAllChange}
+                                            />
+                                            <span style={{ fontWeight: '700', color: '#6166AE' }}>Select & Deselect Al</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="learning-unit" style={{ paddingLeft: '30px' }}>
+                                        {popupLus.map((lu, index) => (
+                                            <div className="lu-item" key={lu.value} style={{ marginBottom: '10px' }}>
+                                                <span style={{ display: 'flex', alignItems: 'center' }}>
+                                                    <input
+                                                        type="checkbox"
+                                                        id={`lu-${lu.value}`}
+                                                        checked={checkedLus[index] || false}
+                                                        onChange={() => handleLuChange(index)}
+                                                    />
+                                                    <label htmlFor={`lu-${lu.value}`} style={{ marginLeft: '8px' }}>{lu.label}</label>
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className="modal-actions" style={{ marginTop: '20px' }} >
+                                    <button onClick={lumodal} className="cancel-btn">Cancel</button>
+                                    <button
+                                        className="confirm-btn"
+                                        onClick={() => handleAddLUs(CurrentChapterIndex, CurrentTopicIndex)} // Call function to add selected LUs
+                                        style={{ width: '150px' }}
+                                    >
+                                        Add LU
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    {/* End of addLuModal */}
+
+                    {/* Add Existing Topic Modal */}
+                    {addTopicModal && (
+                        <div className="modal-overlay" onClick={topicmodal}>
+                            <div className="delete-modal" style={{ width: "800px", maxHeight: '80vh', overflowY: 'auto', scrollbarWidth: 'none' }} onClick={(e) => e.stopPropagation()}>
+                                <span style={{ margin: '0px', fontWeight: '800', fontSize: '25px', color: '#6166AE' }}>Add Existing Topic</span>
+                                <div className="formRow" style={{ marginTop: '20px' }}>
+                                    <div className="inputGroup" style={{ width: "32%" }}>
+                                        <label>Board</label>
+                                        <Select
+                                            options={PopupBoardOptions}
+                                            styles={customStyles}
+                                            placeholder="Select Board"
+                                            value={PopupBoard}
+                                            onChange={handlePopupBoardChange}
+                                        />
+                                    </div>
+                                    <div className="inputGroup" style={{ width: "32%" }}>
+                                        <label>Template</label>
+                                        <Select
+                                            options={PopupPublicationOptions}
+                                            styles={customStyles}
+                                            placeholder="Select Publication"
+                                            value={PopupPublication}
+                                            onChange={handlePopupPublicationChange}
+                                            isDisabled={!PopupBoard}
+                                        />
+                                    </div>
+
+                                    <div className="inputGroup" style={{ width: "32%" }}>
+                                        <label>Grade</label>
+                                        <Select
+                                            options={PopupGradeOptions}
+                                            styles={customStyles}
+                                            placeholder="Select Grade"
+                                            value={PopupGrade}
+                                            onChange={handlePopupGradeChange}
+                                            isDisabled={!PopupPublication}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="formRow">
+                                    <div className="inputGroup" style={{ width: "32%" }}>
+                                        <label>Subject</label>
+                                        <Select
+                                            options={PopupSubjectOptions}
+                                            styles={customStyles}
+                                            placeholder="Select Subject"
+                                            value={PopupSubject}
+                                            onChange={handlePopupSubjectChange}
+                                            isDisabled={!PopupGrade}
+                                        />
+                                    </div>
+
+                                    <div className="inputGroup" style={{ width: "32%" }}>
+                                        <label>Chapter</label>
+                                        <Select
+                                            options={PopupChapterOptions}
+                                            styles={customStyles}
+                                            placeholder="Select Chapter"
+                                            value={PopupChapter}
+                                            onChange={handlePopupChapterChange}
+                                            isDisabled={!PopupSubject}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="sch-creation-container">
+                                    <div className="left-section">
+                                        <span style={{ color: '#FF8A00' }}>Topic ({PopupTopicLu.length})</span>
+                                    </div>
+                                    <div className="right-section">
+                                        <input
+                                            type="checkbox"
+                                            checked={selectAll}
+                                            onChange={(e) => handleSelectAll(e.target.checked)}
+                                        />
+                                        <span style={{ fontWeight: '700', color: '#FF8A00' }}>Select & Deselect All</span>
+                                    </div>
+                                </div>
+
+                                {/* Display topics and their learning units */}
+                                <div className="chapters-section">
+                                    {PopupTopicLu.length > 0 &&
+                                        PopupTopicLu.map((topic, topicIndex) => {
+                                            const topicSelected = selectedTopics[`${topic.id}_all_selected`] || false;
+
+                                            return (
+                                                <div className="topic-container" key={topic.id} style={{ marginBottom: '20px' }}>
+                                                    {/* Topic Title */}
+                                                    <div className="topic-title">
+                                                        <span style={{ color: '#FF8A00', display: 'flex', alignItems: 'center' }}>
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={topicSelected}
+                                                                onChange={(e) => handleTopicSelection(topic.id, e.target.checked)}
+                                                            />
+                                                            {`${topic.name} (${topic.learning_units.length})`}
+                                                        </span>
+                                                    </div>
+
+                                                    {/* Display the Learning Units */}
+                                                    <div className="learning-unit" style={{ paddingLeft: '30px' }}>
+                                                        {topic.learning_units.map((lu, luIndex) => (
+                                                            <div className="lu-item" key={lu.id}>
+                                                                <span style={{ display: 'flex' }}>
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        checked={selectedTopics[topic.id]?.some((selectedLu) => selectedLu.id === lu.id) || false}
+                                                                        onChange={(e) => handleLuSelection(topic.id, lu.id, e.target.checked)}
+                                                                    />
+                                                                    {`${lu.name}`}
+                                                                </span>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                </div>
+                                <div className="modal-actions" style={{ marginTop: '20px' }} >
+                                    <button onClick={topicmodal} className="cancel-btn">Cancel</button>
+                                    <button className="confirm-btn" onClick={handleAddTopicsToChapters} style={{ width: '150px' }}>
+                                        Add Topic
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {showChapterModal && (
+                        <div className="modal-overlay" onClick={toggleChapterModal}>
+                            <div className="delete-modal" style={{ width: "800px", maxHeight: '80vh', overflowY: 'auto', scrollbarWidth: 'none' }} onClick={(e) => e.stopPropagation()}>
+                                <span style={{ margin: '0px', fontWeight: '800', fontSize: '25px', color: '#6166AE' }}>Add Existing Chapter</span>
+                                <div className="formRow" style={{ marginTop: '20px' }}>
+                                    <div className="inputGroup" style={{ width: "32%" }}>
+                                        <label>Board</label>
+                                        <Select
+                                            options={PopupBoardOptions}
+                                            styles={customStyles}
+                                            placeholder="Select Board"
+                                            value={PopupBoard}
+                                            onChange={handlePopupBoardChange}
+                                        />
+                                    </div>
+                                    <div className="inputGroup" style={{ width: "32%" }}>
+                                        <label>Template</label>
+                                        <Select
+                                            options={PopupPublicationOptions}
+                                            styles={customStyles}
+                                            placeholder="Select Publication"
+                                            value={PopupPublication}
+                                            onChange={handlePopupPublicationChange}
+                                            isDisabled={!PopupBoard}
+                                        />
+                                    </div>
+
+                                    <div className="inputGroup" style={{ width: "32%" }}>
+                                        <label>Grade</label>
+                                        <Select
+                                            options={PopupGradeOptions}
+                                            styles={customStyles}
+                                            placeholder="Select Grade"
+                                            value={PopupGrade}
+                                            onChange={handlePopupGradeChange}
+                                            isDisabled={!PopupPublication}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="formRow">
+                                    <div className="inputGroup" style={{ width: "32%" }}>
+                                        <label>Subject</label>
+                                        <Select
+                                            options={PopupSubjectOptions}
+                                            styles={customStyles}
+                                            placeholder="Select Subject"
+                                            value={PopupSubject}
+                                            onChange={handlePopupSubjectChange}
+                                            isDisabled={!PopupGrade}
+                                        />
+                                    </div>
+
+                                    <div className="inputGroup" style={{ width: "32%" }}>
+                                        <label>Chapter</label>
+                                        <Select
+                                            options={PopupChapterOptions}
+                                            styles={customStyles}
+                                            placeholder="Select Chapter"
+                                            value={PopupChapter}
+                                            onChange={handlePopupChapterChange}
+                                            isDisabled={!PopupSubject}
+                                        />
+                                    </div>
+                                </div>
+
+                                {
+                                    Array.isArray(PopupTopicLu) && PopupTopicLu.length > 0 ? (
+                                        <div className="sch-creation-container">
+                                            <div className="left-section">
+                                                <span style={{ color: '#FF8A00' }}>{PopupChapter?.label}</span>
+                                            </div>
+                                            <div className="right-section">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={selectAll}
+                                                    onChange={(e) => handleSelectAll(e.target.checked)}
+                                                />
+                                                <span style={{ fontWeight: '700', color: '#FF8A00' }}>Select & Deselect All</span>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div className="sch-creation-container">
+                                            <span style={{ color: '#FF8A00' }}>Please select any chapter</span>
+                                        </div>
+                                    )
+                                }
+
+                                {/* Display topics and their learning units */}
+                                <div className="chapters-section">
+                                    {PopupTopicLu.length > 0 &&
+                                        PopupTopicLu.map((topic, topicIndex) => {
+                                            const topicSelected = selectedTopics[`${topic.id}_all_selected`] || false;
+
+                                            return (
+                                                <div className="topic-container" key={topic.id} style={{ marginBottom: '20px' }}>
+                                                    {/* Topic Title */}
+                                                    <div className="topic-title">
+                                                        <span style={{ color: '#FF8A00', display: 'flex', alignItems: 'center' }}>
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={topicSelected}
+                                                                onChange={(e) => handleTopicSelection(topic.id, e.target.checked)}
+                                                            />
+                                                            {`${topic.name} (${topic.learning_units.length})`}
+                                                        </span>
+                                                    </div>
+
+                                                    {/* Display the Learning Units */}
+                                                    <div className="learning-unit" style={{ paddingLeft: '30px' }}>
+                                                        {topic.learning_units.map((lu, luIndex) => (
+                                                            <div className="lu-item" key={lu}>
+                                                                <span style={{ display: 'flex' }}>
+                                                                    {/* <input
+                                                                        type="checkbox"
+                                                                        checked={selectedTopics[topic.id]?.includes(lu.id) || false}
+                                                                        onChange={(e) => handleLuSelection(topic.id, lu.id, e.target.checked)}
+                                                                    />
+                                                                    {`${lu.name}`} */}
+
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        checked={selectedTopics[topic.id]?.some((selectedLu) => selectedLu.id === lu.id) || false}
+                                                                        onChange={(e) => handleLuSelection(topic.id, lu.id, e.target.checked)}
+                                                                    />
+                                                                    {`${lu.name}`}
+                                                                </span>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                </div>
+
+                                <div className="modal-actions" style={{ marginTop: '20px' }} >
+                                    <button onClick={toggleChapterModal} className="cancel-btn">Cancel</button>
+                                    <button className="confirm-btn" onClick={handleAddChapters} style={{ width: '150px' }}>
+                                        Add Chapter
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    {/* End Topic modal */}
+                    <button className="nextButton" onClick={handlePreviewToggle}>
+                        {showPreview ? 'Back to Edit' : 'Preview'}
+                    </button>
+                </div>
+            </div>
+        </DndProvider>
+    );
+}

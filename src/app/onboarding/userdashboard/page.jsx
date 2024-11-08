@@ -1,0 +1,116 @@
+"use client";
+import React, { useState, useEffect } from "react";
+import Header from "../../components/Header";
+import Sidebar from "../../components/Sidebar";
+import "../../../../public/style/onboarding.css";
+// import ClassCreation from '../component/ClassCreation';
+import TotalUser from "../../components/TotalUser";
+import { useSearchParams } from "next/navigation";
+import axios from "axios";
+import axiosInstance from "../../auth";
+
+export default function CreateUser() {
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isSmallScreen, setIsSmallScreen] = useState(false);
+  const [schoolName, setSchoolName] = useState("");
+  const [schoolCode, setSchoolCode] = useState("");
+  const [schoolId, setSchoolid] = useState(1);
+  const [schoolSectionData, setSchoolSectionData] = useState([]);
+  const [board, setBoard] = useState("");
+  const [totalTeacher, setTotalTeacher] = useState(0);
+  const [totalStudent, setTotalStudent] = useState(0);
+  const searchParams = useSearchParams();
+  const schoolNameParam = searchParams.get("schoolName");
+  const schoolCodeParam = searchParams.get("schoolCode");
+  const boardParam = searchParams.get("schoolBoard");
+  const schoolidparam = searchParams.get("schoolEditId");
+
+  useEffect(() => {
+    // Set state based on query parameters
+    schoolNameParam ? setSchoolName(schoolNameParam) : "";
+    schoolCodeParam ? setSchoolCode(schoolCodeParam) : "";
+    boardParam ? setBoard(boardParam) : "";
+    schoolidparam ? setSchoolid(schoolidparam) : "";
+  }, [schoolNameParam, schoolCodeParam, boardParam]); // Depend on these parameters
+
+  // Handle screen width change
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 925) {
+        setIsSmallScreen(true); // Automatically collapse sidebar for small screens
+        setIsCollapsed(true); // Collapse sidebar
+      } else {
+        setIsSmallScreen(false); // Enable normal functionality above 925px
+        setIsCollapsed(false); // Default to expanded sidebar for large screens
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    handleResize(); // Trigger once on mount to set the initial state
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Toggle sidebar on button click (but only if not on small screen)
+  const toggleSidebar = () => {
+    if (!isSmallScreen) {
+      setIsCollapsed(!isCollapsed);
+    }
+  };
+
+  const OnboardingApiUrl = process.env.NEXT_PUBLIC_ONBOARDING_API_URL;
+
+  useEffect(() => {
+    // let apiUrl;
+    // apiUrl = `${OnboardingApiUrl}schools/${schoolId}/sections/`;
+    const apiCall = async () => {
+      try {
+        const response = await axiosInstance.get(`/schools/${schoolId}/sections/`, {
+          headers: {
+            "Content-Type": "application/json",
+            // Authorization: `Bearer ${yourBearerToken}`,
+          },
+        });
+        if (response.status == 200) {
+          const totalTeachers = response.data.data.total_teachers;
+          const totalStudents = response.data.data.total_students;
+          setTotalTeacher(totalTeachers);
+          setTotalStudent(totalStudents);
+          setSchoolSectionData(
+            response.data.data.sections.map((item) => ({
+              id: item.public_id,
+              section_name: item.section_name,
+              total_teachers: item.total_teachers, // Use total_teachers from the data level
+              total_students: item.total_students, // Use total_students from the data level
+            }))
+          );
+        }
+      } catch (error) {
+        console.error("Error:", error);
+      } finally {
+      }
+    };
+
+    apiCall();
+  }, [schoolId]);
+
+  return (
+    <div className="container">
+      <Sidebar isCollapsed={isCollapsed} />
+      <div className={`main-content ${isCollapsed ? "expanded" : ""}`}>
+        <Header toggleSidebar={toggleSidebar} />
+        <main>
+          <TotalUser
+            totalStudent={totalStudent}
+            totalTeacher={totalTeacher}
+            schoolSectionData={schoolSectionData}
+            schoolId={schoolId}
+            schoolName={schoolName}
+            schoolCode={schoolCode}
+            board={board}
+          />
+        </main>
+      </div>
+    </div>
+  );
+}

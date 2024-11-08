@@ -12,6 +12,7 @@ import { FaAngleDown } from "react-icons/fa6";
 import Select, { components } from "react-select";
 import axios from "axios";
 import { useRouter } from "next/navigation";
+import axiosInstance from "../auth";
 
 // Custom Dropdown Indicator
 const DropdownIndicator = (props) => {
@@ -80,18 +81,9 @@ const customStyles = {
     },
   }),
 };
-
-export default function SchoolCreation() {
-  //   const [startDate, setStartDate] = useState(null);
-  //   const [endDate, setEndDate] = useState(null);
-
-  //   const [academicSession, setAcademicSession] = useState("");
-  //   const [schoolType, setSchoolType] = useState("");
-  //   const [board, setBoard] = useState("");
-
+export default function SchoolCreation({ schoolEditId }) {
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
-
   const [schoolName, setSchoolName] = useState("");
   const [schoolCode, setSchoolCode] = useState("");
   const [academicSession, setAcademicSession] = useState("");
@@ -102,6 +94,7 @@ export default function SchoolCreation() {
   const [country, setCountry] = useState("");
   const [postCode, setPostCode] = useState("");
   const [schoolId, setschoolId] = useState("");
+  // const [schoolEditIds, setschoolEditId] = useState("");
   const [base64Image, setBase64Image] = useState("");
   const [errors, setErrors] = useState({});
   const [is_disable, setIs_disable] = useState();
@@ -109,8 +102,13 @@ export default function SchoolCreation() {
   const [uploadImage, setUploadImage] = useState(null);
   const [isSubmitDisabled, setIsSubmitDisabled] = useState(true);
   const fileInputRef = useRef(null);
-  // Checkbox states for activity types
+
   const router = useRouter();
+
+  const handleGoBack = () => {
+    router.back();
+  };
+
   const [activityTypes, setActivityTypes] = useState({
     readinessQuiz: true,
     topicQuest: true,
@@ -124,6 +122,8 @@ export default function SchoolCreation() {
     { label: "2022 - 2023", value: "2022-2023" },
     { label: "2023 - 2024", value: "2023-2024" },
     { label: "2024 - 2025", value: "2024-2025" },
+    { label: "2025 - 2026", value: "2025-2026" },
+    { label: "2026 - 2027", value: "2026-2027" },
   ];
   const schoolTypes = [
     { label: "Paid", value: "Paid" },
@@ -133,55 +133,7 @@ export default function SchoolCreation() {
   const boards = [
     { label: "CBSE", value: "CBSE" },
     { label: "ICSE", value: "ICSE" },
-
   ];
-
-  //   const handleSubmit = () => {
-  //     const formData = {
-  //       schoolName,
-  //       schoolCode,
-  //       schoolType,
-  //       board,
-  //       address,
-  //       location,
-  //       country,
-  //       postCode,
-  //       academicSession,
-  //       startDate,
-  //       endDate,
-  //       activityTypes
-  //     };
-
-  //     console.log("Form Data:", formData);
-  //     // Send this data to your API or handle it as needed
-  //   };
-
-  //   // Handle checkbox change
-  //   const handleCheckboxChange = (e) => {
-  //     setActivityTypes({
-  //       ...activityTypes,
-  //       [e.target.name]: e.target.checked
-  //     });
-  //   };
-
-  // const validateForm = () => {
-  //     const newErrors = {};
-  //     if (!schoolName) newErrors.schoolName = "School Name is required";
-  //     if (!schoolCode) newErrors.schoolCode = "School Code is required";
-  //     if (!schoolType) newErrors.schoolType = "School Type is required";
-  //     if (!board) newErrors.board = "Board is required";
-  //     if (!address) newErrors.address = "Address is required";
-  //     if (!location) newErrors.location = "Location is required";
-  //     if (!country) newErrors.country = "Country is required";
-  //     if (!postCode) newErrors.postCode = "Post Code is required";
-  //     if (!academicSession) newErrors.academicSession = "Academic Session is required";
-  //     if (!startDate) newErrors.startDate = "Session Start date is required";
-  //     if (!endDate) newErrors.endDate = "Session End date is required";
-
-  //     setErrors(newErrors);
-  //     return Object.keys(newErrors).length === 0;
-  //   };
-
   const checkAllFieldsEmpty = () => {
     if (
       !schoolName &&
@@ -202,6 +154,60 @@ export default function SchoolCreation() {
       setIsSubmitDisabled(false);
     }
   };
+  const isSubmitDisabledfield = !(
+    schoolName.trim() &&
+    schoolCode.trim() &&
+    schoolType &&
+    board &&
+    address.trim() &&
+    location.trim() &&
+    country.trim() &&
+    postCode &&
+    academicSession &&
+    startDate &&
+    endDate
+  );
+
+  useEffect(() => {
+    const fetchSchoolData = async () => {
+      try {
+        const response = await axiosInstance.get(`/schools/${schoolEditId}/`, {
+          headers: {
+            // Authorization: `Bearer ${yourBearerToken}`,
+          },
+        });
+        // setSchoolData(response.data);
+        if (response.data.status_code == 200) {
+          setSchoolName(response.data.data.school_name);
+          setSchoolCode(response.data.data.school_shortcode);
+          setSchoolType(response.data.data.school_type);
+          setBoard(response.data.data.school_board);
+          setAddress(response.data.data.school_address);
+          setLocation(response.data.data.school_city);
+          setCountry(response.data.data.school_country);
+          setPostCode(response.data.data.school_pincode);
+          setAcademicSession(response.data.data.academic_session);
+          setStartDate(response.data.data.session_start);
+          setEndDate(response.data.data.session_end);
+          setSelectedImage(response.data.data.school_logo);
+          setActivityTypes({
+            readinessQuiz: response.data.data.enabled_features.is_enabled_CRQ,
+            topicQuest: response.data.data.enabled_features.is_enabled_PE,
+            videos: response.data.data.enabled_features.is_enabled_video,
+            milestoneQuiz: response.data.data.enabled_features.is_enabled_CLT,
+            remediationQuiz: response.data.data.enabled_features.is_enabled_PAA,
+          });
+        } else {
+          console.log("Error response school data:", response.data);
+        }
+      } catch (error) {
+        console.error("Error fetching school data:", error);
+      }
+    };
+    if (schoolEditId > 0) {
+      fetchSchoolData();
+    }
+  }, [schoolEditId]);
 
   useEffect(() => {
     checkAllFieldsEmpty();
@@ -220,44 +226,8 @@ export default function SchoolCreation() {
   ]); //activityTypes
 
   // Handle form submission
-  const handleSubmit = async (nextres) => {
-    // if (!validateForm()) {
-    //   return;
-    // }
-console.log(nextres);
-if(nextres){
-console.log("nextstep");
-}else{
-  console.log("nextstepdata");
-}
-    // console.log(selectedImage);
-    const schoolData = {
-      school_name: schoolName,
-      school_shortcode: schoolCode,
-      school_logo: uploadImage,
-      school_type: schoolType,
-      school_board: board,
-      school_address: address,
-      school_city: location,
-      school_country: country,
-      school_pincode: postCode,
-      enabled_features: {
-        is_enabled_CRQ: activityTypes.readinessQuiz,
-        is_enabled_PE: activityTypes.topicQuest,
-        is_enabled_CLT: activityTypes.milestoneQuiz,
-        is_enabled_video: activityTypes.videos,
-        is_enabled_PAA: activityTypes.remediationQuiz,
-      },
-      academic_session: academicSession,
-      session_start: startDate ? startDate.toISOString().split("T")[0] : null,
-      session_end: endDate ? endDate.toISOString().split("T")[0] : null,
-      // Add school_logo if needed
-    };
-
-    // console.log(schoolData);
-
+  const handleSubmit = async (nextres, schoolEditId) => {
     const formData = new FormData();
-
     formData.append("school_name", schoolName);
     formData.append("school_shortcode", schoolCode);
     formData.append("school_type", schoolType);
@@ -266,7 +236,6 @@ console.log("nextstep");
     formData.append("school_city", location);
     formData.append("school_country", country);
     formData.append("school_pincode", postCode);
-
     // Add enabled features
     formData.append(
       "enabled_features.is_enabled_CRQ",
@@ -282,70 +251,79 @@ console.log("nextstep");
       "enabled_features.is_enabled_PAA",
       activityTypes.remediationQuiz
     );
-
     // Handle dates
     formData.append("academic_session", academicSession);
+    if (startDate !== null && typeof startDate != "object") {
+      setStartDate(Date(startDate));
+    }
     formData.append(
       "session_start",
-      startDate ? startDate.toISOString().split("T")[0] : null
+      typeof startDate == "object"
+        ? startDate.toISOString().split("T")[0]
+        : startDate
     );
     formData.append(
       "session_end",
-      endDate ? endDate.toISOString().split("T")[0] : null
+      typeof endDate == "object" ? endDate.toISOString().split("T")[0] : endDate
     );
-    formData.append("school_logo", uploadImage);
-    console.log(uploadImage);
-    // Optionally, include the school_logo if it's available
-    // if (schoolLogoFile) {
-    // //     formData.append('school_logo', schoolLogoFile);
-    // //   }
-    // formData.append("school_logo", fileInput.files[0]); // If uploading a file selectedImage
-    // or
-    // formData.append("school_logo", base64String);  // If using base64 string
-
+    if (uploadImage != null) {
+      formData.append("school_logo", uploadImage);
+    }
     // Function to send form data
     async function createSchool() {
-      //     console.log('test1');
-      // console.log(formData);
-      // console.log('test1');
-      // `Bearer ${yourBearerToken}`
-      const yourBearerToken =
-        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzI3NjkzNzk2LCJpYXQiOjE3Mjc2OTAxOTYsImp0aSI6IjE5OWZlY2RiZGVmNDQwODFiZTZmZDliNTIzMGQwMzQ2IiwidXNlcl9pZCI6IjY2ZjUwMzI5ZTFhMDAwNGY3M2ZhMjYzZSJ9.VI0QNSQYtvCF_dikwqCbKx7fbxFBtKemCSA7pTQh-30";
+      function logFormData(formData) {
+        for (const [key, value] of formData.entries()) {
+          // console.log(`${key}:`, value);
+        }
+      }
+      logFormData(formData);
       try {
-        const response = await axios.post(
-          "https://leap2.acadally.com/onboarding/schools/",
-          formData,
-          {
+        if (schoolEditId > 0) {
+          const response = await axiosInstance.patch(
+            `/schools/${schoolEditId}/update`,
+            formData,
+            {
+              headers: {
+                "Content-Type": "multipart/form-data",
+              },
+            }
+          );
+          if (response.status == 200 || response.status == 201) {
+            setschoolId(response.data);
+            if (nextres == 1) {
+              router.push(
+                `/onboarding/createclass?schoolname=${schoolName}&schoolcode=${schoolCode}&board=${board}&schoolid=${response.data.data.public_id}`
+              );
+            } else if (nextres == 0) {
+              router.push(`/onboarding/`);
+            }
+          }
+        } else {
+          const response = await axiosInstance.post("/schools/", formData, {
             headers: {
-              Authorization: `Bearer ${yourBearerToken}`, // Replace with your token
               "Content-Type": "multipart/form-data",
             },
+          });
+          if (response.status == 200 || response.status == 201) {
+            setschoolId(response.data);
+            if (nextres == 1) {
+              router.push(
+                `/onboarding/createclass?schoolname=${schoolName}&schoolcode=${schoolCode}&board=${board}&schoolid=${response.data.data.public_id}`
+              );
+            } else if (nextres == 0) {
+              router.push(`/onboarding/`);
+            }
           }
-        );
-        console.log(response);
-        if (response.status == 201) {
-          setschoolId(response.data);
-          console.log("School created successfully:", response.data);
-          console.log("School id successfully:", response.data.data.public_id);
-          if(nextres == 1){
-          router.push(`/onboarding/createclass?schoolname=${schoolName}&schoolcode=${schoolCode}&board=${board}&schoolid=${response.data.data.public_id}`);
-          
-          }
-          // setschoolId
-          // Handle success (e.g., show success message or redirect)
         }
       } catch (error) {
         console.error(
           "Error creating school:",
           error.response?.data || error.message
         );
-        // Handle error (e.g., show error message)
       }
     }
-
     createSchool();
   };
-
   // Handle checkbox change
   const handleCheckboxChange = (e) => {
     setActivityTypes({
@@ -353,58 +331,25 @@ console.log("nextstep");
       [e.target.name]: e.target.checked,
     });
   };
-
   const handleDivClick = () => {
     fileInputRef.current.click(); // Trigger click event on file input
   };
   const handleImageUpload = (event) => {
     const file = event.target.files[0];
-    console.log("11");
-    console.log(file);
-    console.log("11");
     if (file) {
       const imageUrl = URL.createObjectURL(file); // Create a temporary URL to preview the image
       setSelectedImage(imageUrl);
       setUploadImage(file);
-      // setSelectedImage(file);
     }
   };
-
-  //   useEffect(() => {
-  //     // URL of the image you want to convert
-  //     // const imageUrl = 'http://localhost:3000/71faba77-2994-4c41-bf45-5459ba88f283';
-
-  //     // Function to fetch the image and convert to base64
-  //     const convertToBase64 = async (url) => {
-  //       try {
-  //         const response = await fetch(url);
-  //         const blob = await response.blob(); // Get the image as a binary blob
-  //         const reader = new FileReader();
-
-  //         // Convert the blob to a base64 string
-  //         reader.onloadend = () => {
-  //           const base64String = reader.result;
-  //           setBase64Image(base64String);
-  //         };
-
-  //         reader.readAsDataURL(blob); // Start reading the blob as Data URL
-  //         console.log(base64Image);
-  //       } catch (error) {
-  //         console.error('Error converting image to base64:', error);
-  //       }
-  //     };
-
-  //     convertToBase64(selectedImage);
-  //   }, []);
-
   return (
     <div className="right_content">
       <div className="sch-creation-container">
         <div className="left-section">
-          <Link href="/admin" className="link-button">
+          <button className="link-button" onClick={handleGoBack}>
             {" "}
             <FaArrowLeft />
-          </Link>
+          </button>
           <span>Create School</span>
         </div>
         <div className="right-section">
@@ -427,15 +372,6 @@ console.log("nextstep");
 
       <div className="creation-wreaper">
         <div className="formSection">
-          {/* <div className="schoolLogo">
-            <Image src={SchoolLogo} alt="School logo" className="school_logo" />
-            <Image src={SchoolCam} alt="School cam" className="school_cam" />
-            
-            <p>School Logo</p>
-          </div> */}
-
-          {/* School Logo Upload Section */}
-
           <div className="school_box">
             <div
               className="schoolLogo"
@@ -476,7 +412,6 @@ console.log("nextstep");
             </div>
             <p>School Logo</p>
           </div>
-
           <div className="formGroup">
             <div className="formRow">
               <div className="inputGroup">
@@ -508,6 +443,7 @@ console.log("nextstep");
                     value={schoolTypes.find(
                       (type) => type.value === schoolType
                     )}
+                    // value={schoolType}
                     onChange={(selectedOption) =>
                       setSchoolType(selectedOption.value)
                     }
@@ -527,7 +463,9 @@ console.log("nextstep");
                 <label>Board</label>
                 <div className="select-container">
                   <Select
-                    value={boards.find((board) => board.value === board)}
+                    value={boards.find(
+                      (boardvalue) => boardvalue.value === board
+                    )}
                     onChange={(selectedOption) =>
                       setBoard(selectedOption.value)
                     }
@@ -587,9 +525,6 @@ console.log("nextstep");
             </div>
           </div>
         </div>
-
-        {/* ====================================== */}
-
         {/* <span style={{marginBottom:"20px"}}> Academic Session </span> */}
         <h3>Academic Session</h3>
         <div className="formSection">
@@ -618,6 +553,7 @@ console.log("nextstep");
               <div className="datepicker-container">
                 <DatePicker
                   selected={startDate}
+                  // value={startDate}
                   onChange={(date) => setStartDate(date)}
                   placeholderText="Select Session Start"
                   dateFormat="dd MMMM yyyy"
@@ -638,13 +574,11 @@ console.log("nextstep");
                   className="select-dropdown"
                 />
                 <CiCalendar className="calendar-icon" />
-
                 {/* {errors.endDate && <span className="error">{errors.endDate}</span>} */}
               </div>
             </div>
           </div>
         </div>
-
         {/* <span style={{marginBottom:"20px"}}>Activity Types</span> */}
         <h3>Activity Types</h3>
         <div className="formSection">
@@ -704,31 +638,24 @@ console.log("nextstep");
             <button
               className="saveButton"
               onClick={(e) => {
-                e.preventDefault();  // Prevent the default link navigation
-                handleSubmit(0);  // Call handleSubmit with parameter 1
+                e.preventDefault(); // Prevent the default link navigation
+                handleSubmit(0, schoolEditId); // Call handleSubmit with parameter 1
               }}
-            
-              disabled={isSubmitDisabled ? "" : ""}
+              disabled={isSubmitDisabledfield}
             >
               Save & Exit
             </button>
-            <Link
-            //   href="/onboarding/createclass"
-              href=""
-              // {{
-              //   pathname: "/onboarding/createclass",
-              //   query: { schoolname:schoolName , schoolcode : schoolCode, board: board,schoolid:schoolId },
-              // }}
-              className="nextButton"
+            <button
+              // href=""
+              className="saveButton"
               onClick={(e) => {
-                e.preventDefault();  // Prevent the default link navigation
-                handleSubmit(1);  // Call handleSubmit with parameter 1
+                e.preventDefault(); // Prevent the default link navigation
+                handleSubmit(1, schoolEditId); // Call handleSubmit with parameter 1
               }}
-            
-              disabled={isSubmitDisabled ? "" : ""}
+              disabled={isSubmitDisabledfield}
             >
               Next
-            </Link>
+            </button>
           </div>
         </div>
       </div>

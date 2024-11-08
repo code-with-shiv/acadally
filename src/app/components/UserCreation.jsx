@@ -1,0 +1,633 @@
+"use client";
+import { useEffect, useState } from "react";
+import Select from "react-select";
+import Link from "next/link";
+import { MdOutlineFileDownload, MdOutlineCloudUpload } from "react-icons/md";
+import { FaArrowLeft } from "react-icons/fa";
+import { RxCross2 } from "react-icons/rx";
+import Image from "next/image";
+import Papa from "papaparse";
+import CsvLogo from "../../../public/images/or.csv.svg";
+import axios from "axios";
+
+// import { FaArrowLeft } from "react-icons/fa";
+import { FiFlag, FiEdit3 } from "react-icons/fi";
+import { useTable } from "react-table";
+import React from "react";
+import axiosInstance from "../auth";
+import { useRouter } from "next/navigation";
+
+export default function UserCreation({
+  isClass,
+  schoolId,
+  schoolName,
+  schoolCode,
+  board,
+}) {
+  const OnboardingApiUrl = process.env.NEXT_PUBLIC_ONBOARDING_API_URL;
+  const [selectedFile, setSelectedFile] = useState(null); // Store selected file
+  const [uploadProgress, setUploadProgress] = useState(0); // Store upload progress
+  const [isUploading, setIsUploading] = useState(false); // Handle the uploading state
+  const [isUploaded, setIsUploaded] = useState(false); // Handle the uploaded state
+  const [schoolSectionData, setSchoolSectionData] = useState([]);
+  const [classOptions, setClassOptions] = useState([]);
+  const [fileName, setFileName] = useState("");
+  const [classLabel, setClasslabel] = useState([]);
+  const [sectionId, setSectionId] = useState(0);
+  const [uploadType, setUploadType] = useState(null);
+  const [colValue, SetColValue] = useState(1);
+
+  const router = useRouter();
+  const uploadTypeOptions = [
+    { value: 1, label: "Add New Only" },
+    { value: 2, label: "Update Existing Only" },
+  ];
+
+  // Function to download CSV template
+  const handleDownloadTemplate = () => {
+    // Define CSV content (template data)
+    const csvTemplate = [
+      ["Name", "Email", "Class", "Phone Number"], // CSV headers
+      ["John Doe", "johndoe@example.com", "Class 1", "1234567890"], // Example row
+      ["Jane Smith", "janesmith@example.com", "Class 2", "0987654321"], // Example row
+    ];
+
+    // Convert to CSV string
+    const csvString = Papa.unparse(csvTemplate);
+    // Create a Blob from the CSV string
+    const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+
+    // Create a link element to trigger the download
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", "user_template.csv"); // Name of the downloaded file
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link); // Clean up
+  };
+
+  const handleFileUpload = async (event) => {
+    const file = event.target.files[0];
+    // console.log('schoolId',schoolId);
+    if (file) {
+      setSelectedFile(file);
+      setFileName(file.name);
+
+      let colcheck = file.name.includes("Teacher") ? 2 : 1;
+
+      SetColValue(colcheck);
+      setIsUploading(true);
+
+      // Simulating file upload progress
+      const fakeUploadProgress = setInterval(() => {
+        setUploadProgress((prevProgress) => {
+          if (prevProgress >= 100) {
+            clearInterval(fakeUploadProgress);
+            setIsUploading(false);
+            // setIsUploaded(true);
+            return 100;
+          }
+          return prevProgress + 20;
+        });
+      }, 500); // Increment progress every 500ms for simulation
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      let classSegment;
+      if (colcheck == 2) {
+        classSegment = "";
+      } else {
+        classSegment = sectionId ? `class/${sectionId}/` : "";
+      }
+
+      let updatevalue = "False";
+      if (uploadType == 1 || uploadType == null || uploadType == "") {
+        updatevalue = "False";
+      } else {
+        updatevalue = "True";
+      }
+
+      const url = `https://leap2.acadally.com/onboarding/upload-csv/school/${schoolId}/${classSegment}?is_UPDATE=${updatevalue}`;
+      try {
+        const responseData = await axiosInstance.post(url, formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        });
+        let response;
+
+        if (typeof responseData.data === "string") {
+          // Replace 'NaN' with 'null' to make it valid JSON
+          const sanitizedData = responseData.data.replace(/NaN/g, "null");
+
+          try {
+            response = JSON.parse(sanitizedData);
+          } catch (error) {
+            console.error("Error parsing JSON:", error);
+            return;
+          }
+        } else {
+          response = responseData.data;
+        }
+
+        if (responseData.status == 200) {
+          setIsUploaded(true);
+          console.log("Upload Success:", response.data.anomaly_rows);
+          const transformAnomalyRows = (anomalyRows) => {
+            if (!Array.isArray(anomalyRows)) {
+              console.error("anomalyRows is not an array:", anomalyRows);
+              return [];
+            }
+            return anomalyRows.map((row) => {
+              const rowDetails = row.row_details || {};
+              const allErrors = row.anamolies
+                .map((anomaly) => anomaly.error)
+                .join(", ");
+              const orpassowrd =
+                uploadType == 1
+                  ? { password: rowDetails.password || "" }
+                  : null;
+              const actiontypevalue =
+                uploadType == 1 || uploadType == null || uploadType == ""
+                  ? "Create"
+                  : "Update";
+
+              return {
+                firstName: rowDetails.firstname || "",
+                lastName: rowDetails.lastname || "",
+                class: rowDetails.classcode || "",
+                role: rowDetails.role1 || "",
+                email: rowDetails.email || "",
+                mobile: rowDetails.phone1 ? `${rowDetails.phone1}` : "",
+                errorType: allErrors,
+                actionType: actiontypevalue,
+                coursecode: rowDetails.coursecode,
+                username: rowDetails.username || "",
+                ...orpassowrd,
+                admissionID: rowDetails.profile_field_admission_number || "",
+              };
+            });
+          };
+
+          const transformApplicableRows = (applicableRows) => {
+            if (!Array.isArray(applicableRows)) {
+              console.error("applicableRows is not an array:", applicableRows);
+              return [];
+            }
+            return applicableRows.map((row) => {
+              const rowDetails = row.row_details || {};
+              const orpassowrd =
+                uploadType == 1
+                  ? { password: rowDetails.password || "" }
+                  : null;
+              const actiontypevalue =
+                uploadType == 1 || uploadType == null || uploadType == ""
+                  ? "Create"
+                  : "Update";
+
+              return {
+                firstName: rowDetails.firstname || "",
+                lastName: rowDetails.lastname || "",
+                class: rowDetails.classcode || "",
+                role: rowDetails.role1 || "",
+                email: rowDetails.email || "",
+                mobile: rowDetails.phone1 ? `${rowDetails.phone1}` : "",
+                errorType: "", // No errors for applicable rows
+                actionType: actiontypevalue,
+                coursecode: rowDetails.coursecode,
+                admissionID: rowDetails.profile_field_admission_number || "",
+                ...orpassowrd,
+                username: rowDetails.username || "",
+              };
+            });
+          };
+
+          const anomalyRowsFormatted = transformAnomalyRows(
+            response.data.anomaly_rows || []
+          );
+          const applicableRowsFormatted = transformApplicableRows(
+            response.data.applicable_rows || []
+          );
+
+          const allRowsFormatted = [
+            ...anomalyRowsFormatted,
+            ...applicableRowsFormatted,
+          ];
+          console.log("allRowsFormatted", allRowsFormatted);
+
+          localStorage.setItem(
+            "allErrors",
+            response.data.total_error_count || 0
+          );
+          localStorage.setItem("allRows", JSON.stringify(allRowsFormatted));
+        } else {
+          // console.error("Upload failed with status:", response.status);
+        }
+      } catch (error) {
+        setIsUploaded(false);
+        console.error("Error uploading file:", error);
+      }
+    }
+  };
+  const handleRemoveFile = () => {
+    setSelectedFile(null);
+    setUploadProgress(0);
+    setIsUploaded(false);
+  };
+
+  const customStyles = {
+    control: (base) => ({
+      ...base,
+      padding: "10px",
+      borderColor: "#dcdcdc",
+      boxShadow: "none",
+      borderRadius: "5px",
+      fontSize: "14px",
+      fontWeight: "600",
+      display: "flex",
+      alignItems: "center",
+      minHeight: "50px",
+    }),
+    option: (provided, state) => ({
+      ...provided,
+      fontWeight: state.isSelected ? 700 : 500,
+      fontSize: "14px",
+      color: state.isSelected ? "rgba(94, 94, 94, 1)" : "#000",
+      backgroundColor: state.isSelected ? "rgba(253, 229, 202, 1)" : "#fff",
+      "&:hover": {
+        backgroundColor: "rgba(253, 229, 202, 1)",
+      },
+    }),
+    dropdownIndicator: (base) => ({
+      ...base,
+      color: "#ff8a00",
+      padding: "0 8px",
+    }),
+    indicatorSeparator: () => ({
+      display: "none", // Remove the separator
+    }),
+    placeholder: (styles) => ({
+      ...styles,
+      color: "rgba(179, 179, 179, 1)",
+      fontWeight: "700",
+      fontSize: "15px",
+    }),
+  };
+
+  useEffect(() => {
+    let apiUrl;
+
+    apiUrl = `${OnboardingApiUrl}schools/${schoolId}/sections/`;
+    const apiCall = async () => {
+      try {
+        const response = await axiosInstance.get(apiUrl, {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
+        if (response.status == 200) {
+          const totalTeachers = response.data.data.total_teachers;
+          const totalStudents = response.data.data.total_students;
+          setSchoolSectionData(
+            response.data.data.sections.map((item) => ({
+              id: item.public_id,
+              section_name: item.section_name,
+              //   total_teachers: totalTeachers,  // Use total_teachers from the data level
+              //   total_students: totalStudents,  // Use total_students from the data level
+            }))
+          );
+          const classOptionsdata = response.data.data.sections.map(
+            (section) => ({
+              value: section.public_id.toString(),
+              label: section.section_name,
+            })
+          );
+
+          setClassOptions(classOptionsdata);
+          if (isClass) {
+            const selectedSectionResult = classOptionsdata.find(
+              (item) => item.label == isClass
+            );
+            setClasslabel(selectedSectionResult);
+            const valueOnly = selectedSectionResult
+              ? selectedSectionResult.value
+              : null;
+            setSectionId(valueOnly);
+          }
+        }
+      } catch (error) {
+        console.error("Error:", error);
+      } finally {
+      }
+    };
+    apiCall();
+  }, [schoolId, isClass]);
+
+  const handleSelectClass = (selectedOptions) => {
+    setClasslabel(selectedOptions);
+    const value = Array.isArray(selectedOptions)
+      ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
+      : selectedOptions
+      ? selectedOptions.value
+      : ""; // If it's an object, take the value
+    setSectionId(value);
+  };
+
+  const data = React.useMemo(
+    () => [
+      {
+        firstName: "John",
+        lastName: "Doe",
+        class: "Class - 6A",
+        role: "Teacher",
+        email: "John@example.com",
+        mobile: "+91 89370 12345",
+        admissionID: "CSKM1844",
+        errorType: "Invalid Mobile Number",
+        actionType: "Create",
+      },
+      {
+        firstName: "John",
+        lastName: "Doe",
+        class: "Class - 6A",
+        role: "Teacher",
+        email: "John@example.com",
+        mobile: "+91 89370 12345",
+        admissionID: "CSKM1844",
+        errorType: "Incorrect Email",
+        actionType: "Update",
+      },
+      // Add the rest of your data entries
+    ],
+    []
+  );
+  const handleGoBack = () => {
+    router.back();
+  };
+
+  const columns = React.useMemo(
+    () => [
+      {
+        Header: "First Name",
+        accessor: "firstName",
+      },
+      {
+        Header: "Last Name",
+        accessor: "lastName",
+      },
+      {
+        Header: "Class - Section",
+        accessor: "class",
+      },
+      {
+        Header: "Role",
+        accessor: "role",
+      },
+      {
+        Header: "Email ID",
+        accessor: "email",
+      },
+      {
+        Header: "Mobile Number",
+        accessor: "mobile",
+        Cell: ({ row }) => (
+          <span
+            style={{
+              color:
+                row.original.errorType === "Invalid Mobile Number"
+                  ? "red"
+                  : "#000",
+            }}
+          >
+            {row.original.mobile}
+          </span>
+        ),
+      },
+      {
+        Header: "Admission ID",
+        accessor: "admissionID",
+      },
+      {
+        Header: "Error Type",
+        accessor: "errorType",
+      },
+      {
+        Header: "Type of Action",
+        accessor: "actionType",
+      },
+      {
+        Header: "Action",
+        accessor: "action",
+        Cell: () => (
+          <Link href="./edituser">
+            <FiEdit3
+              style={{ cursor: "pointer", color: "#3B3E98", fontSize: "20px" }}
+            />
+          </Link>
+        ),
+      },
+    ],
+    []
+  );
+
+  const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
+    useTable({ columns, data });
+  const allErrors = localStorage.getItem("allErrors");
+
+  return (
+    <div className="right_content">
+      <div className="sch-creation-container">
+        <div className="left-section">
+          <button
+            className="link-button"
+            style={{ border: "none", backgroundColor: "transparent" }}
+            onClick={handleGoBack}
+          >
+            <FaArrowLeft />
+          </button>
+          <span>Create User</span>
+        </div>
+
+        <div className="right-section">
+          <button
+            className="download-template-btn"
+            onClick={handleDownloadTemplate}
+          >
+            <MdOutlineFileDownload />
+            Download Template
+          </button>
+        </div>
+      </div>
+
+      <div className="creation-wreaper">
+        <div className="create-classSection" style={{ margin: "10px 0" }}>
+          <div className="class-form">
+            <div
+              className="school-info"
+              style={{ border: "none", marginBottom: "0", paddingBottom: "0" }}
+            >
+              <div className="info-item">
+                <span className="info-item-up">School Name</span>
+                <span className="info-item-down">{schoolName}</span>
+              </div>
+              <div className="info-item">
+                <span className="info-item-up">School Code</span>
+                <span className="info-item-down">{schoolCode}</span>
+              </div>
+              <div className="info-item">
+                <span className="info-item-up">Board</span>
+                <span className="info-item-down">{board}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="sch-creation-container">
+          <div className="left-section">
+            <span>Upload User</span>
+          </div>
+          <div className="right-section">
+            <Link
+              href={`/onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`}
+              className="onebyone"
+              style={{ width: "170px" }}
+            >
+              Create user one by one
+            </Link>
+          </div>
+        </div>
+
+        <div className="create-classSection" style={{ margin: "10px 0" }}>
+          <div className="formRow">
+            <div className="inputGroup">
+              <label>Class</label>
+              <Select
+                value={classLabel}
+                onChange={handleSelectClass}
+                options={classOptions}
+                styles={customStyles}
+                placeholder="Select Class"
+                menuPosition="fixed"
+              />
+            </div>
+            <div className="inputGroup">
+              <label>Upload Type</label>
+              <Select
+                onChange={(selectedOptions) => {
+                  setUploadType(selectedOptions ? selectedOptions.value : null);
+                }}
+                options={uploadTypeOptions}
+                styles={customStyles}
+                placeholder="Select Upload Type"
+                menuPosition="fixed"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* File Upload Section */}
+        {!selectedFile ? (
+          <div className="upload-user-section">
+            <div className="upload-form">
+              <div className="file-upload-section">
+                <div
+                  className="file-upload-box"
+                  onClick={() => document.getElementById("fileInput").click()}
+                >
+                  <MdOutlineCloudUpload />
+                  <p>
+                    Drag your file(s) or <a href="#">Browse</a>
+                  </p>
+                  <span>Only supports Comma-Separated Value .CSV</span>
+                  <input
+                    type="file"
+                    id="fileInput"
+                    accept=".csv"
+                    style={{ display: "none" }}
+                    onChange={handleFileUpload}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="upload-user-section">
+            <div className="file-info">
+              <div className="file-info-left">
+                <Image
+                  src={CsvLogo}
+                  alt="Export CSV"
+                  width={35}
+                  height={35}
+                  style={{ marginRight: "8px" }}
+                />
+                <div className="file-info-leftside">
+                  <span className="file-name">{selectedFile.name}</span>
+                  <span className="file-size">
+                    {(selectedFile.size / 1024).toFixed(2)}kb
+                  </span>
+                </div>
+              </div>
+              <div className="file-info-right" onClick={handleRemoveFile}>
+                <RxCross2 />
+              </div>
+            </div>
+            {isUploading && (
+              <div
+                className="progress-status"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                }}
+              >
+                <div
+                  style={{
+                    width: "100%",
+                    backgroundColor: "#e0e0e0",
+                    height: "8px",
+                    borderRadius: "4px",
+                    position: "relative",
+                    marginRight: "10px",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${uploadProgress}%`,
+                      height: "100%",
+                      backgroundColor: "#6166AE",
+                      borderRadius: "4px",
+                      transition: "width 0.5s ease",
+                    }}
+                  ></div>
+                </div>
+                <span
+                  style={{
+                    fontSize: "12px",
+                    color: "gray",
+                    minWidth: "40px",
+                    textAlign: "right",
+                  }}
+                >
+                  {uploadProgress}%
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {isUploaded && (
+          <Link
+            href={`/onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType}`}
+            className="nextButton"
+          >
+            Preview
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}

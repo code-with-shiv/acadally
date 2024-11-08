@@ -4,6 +4,9 @@ const nextConfig = {
   experimental: {
     missingSuspenseWithCSRBailout: false,
   },
+  images: {
+    domains: ['leap2.acadally.com'],
+},
 
   webpack: (config, { isServer, webpack }) => {
     if (!isServer) {  // Only add ProvidePlugin on the client-side
