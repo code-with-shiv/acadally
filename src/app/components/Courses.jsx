@@ -10,9 +10,7 @@ import { RxCross2 } from 'react-icons/rx';
 import { FaCaretUp, FaCaretDown, FaAngleDown, FaAngleUp } from 'react-icons/fa';
 import { TbCaretUpDownFilled } from 'react-icons/tb';
 import Image from 'next/image';
-
-const leapApiUrl = process.env.NEXT_PUBLIC_ONBOARDING_API_URL;
-const yourBearerToken = process.env.NEXT_PUBLIC_BEARER_TOKEN;
+import axiosInstance from '../auth';
 
 
 export default function Courses() {
@@ -24,17 +22,16 @@ export default function Courses() {
     const fetchCourses = async () => {
 
       try {
-        const response = await fetch(leapApiUrl+'courseslist/', {
+        const result = await axiosInstance.get('courseslist/', {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${yourBearerToken}`, // Replace with actual token
           },
         });
-        const result = await response.json();
-
-        if (result.status === 'success') {
-          const formattedData = result.data.map(course => ({
+        // const result = await response.json();
+        if (result.status === 200) {
+            console.log(" result z-",result.data.data);
+            const formattedData = result.data.data.map(course => ({
             id: course.course_id,
             short_code: course.short_code,
             courseName: course.course_name,

@@ -8,6 +8,8 @@ import { FiEye, FiEyeOff } from "react-icons/fi";
 import loginlogo from '../../../public/images/white_logo.svg';
 import { useRouter } from "next/navigation";
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_ONBOARDING_API_URL
+
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,7 +32,7 @@ export default function Login() {
 
     try {
       const response = await axios.post(
-        "https://leap2.acadally.com/onboarding/login/",
+        API_BASE_URL + "login/",
         requestData,
         {
           headers: {

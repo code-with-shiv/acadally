@@ -12,6 +12,7 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 import { toast } from 'react-toastify';
 import { produce } from 'immer';
+import axiosInstance from '../auth';
 
 
 const leapApiUrl = process.env.NEXT_PUBLIC_ONBOARDING_API_URL;
@@ -52,7 +53,7 @@ function DraggableItem({ item, index, moveItem, type, children }) {
 const fetchFromAPI = async (query) => {
 
     try {
-        const result = await axios.get(`${leapApiUrl}template/structure/?${query}`, {
+        const result = await axiosInstance.get(`/template/structure/?${query}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -285,14 +286,15 @@ export default function AddChapter({ courseid }) {
 
     useEffect(() => {
         const fetchCourseData = async () => {
+            console.log('Fetching course data...');
+            console.log(yourBearerToken);
             try {
-                const response = await fetch(`${leapApiUrl}course/${courseid}/`, {
+                const response = await axiosInstance.get(`/course/${courseid}/`, {
                     method: 'GET',
                     headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${yourBearerToken}`,
+                        "Content-Type": "multipart/form-data",
                     },
-                });
+                });        
 
                 if (!response.ok) {
                     throw new Error('Failed to fetch course data');
@@ -439,7 +441,7 @@ export default function AddChapter({ courseid }) {
         };
 
         try {
-            const response = await fetch(`${leapApiUrl}chapters/${courseid}/update/`, {
+            const response = await axiosInstance.get(`/chapters/${courseid}/update/`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -779,7 +781,7 @@ export default function AddChapter({ courseid }) {
             <div className="right_content">
                 <div className="sch-creation-container">
                     <div className="left-section" >
-                        <Link href="/coursecreation" className="link-button" style={{ display: showPreview ? 'none' : 'block' }}>
+                        <Link href="/onboarding/course/list" className="link-button" style={{ display: showPreview ? 'none' : 'block' }}>
                             <FaArrowLeft />
                         </Link>
                         <span>{schoolName}</span>
