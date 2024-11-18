@@ -171,7 +171,7 @@ export default function SchoolCreation({ schoolEditId }) {
   useEffect(() => {
     const fetchSchoolData = async () => {
       try {
-        const response = await axiosInstance.get(`/schools/${schoolEditId}/`, {
+        const response = await axiosInstance.get(`onboarding/schools/${schoolEditId}/`, {
           headers: {
             // Authorization: `Bearer ${yourBearerToken}`,
           },
@@ -280,7 +280,7 @@ export default function SchoolCreation({ schoolEditId }) {
       try {
         if (schoolEditId > 0) {
           const response = await axiosInstance.patch(
-            `/schools/${schoolEditId}/update`,
+            `onboarding/schools/${schoolEditId}/update`,
             formData,
             {
               headers: {
@@ -299,7 +299,7 @@ export default function SchoolCreation({ schoolEditId }) {
             }
           }
         } else {
-          const response = await axiosInstance.post("/schools/", formData, {
+          const response = await axiosInstance.post("onboarding/schools/", formData, {
             headers: {
               "Content-Type": "multipart/form-data",
             },

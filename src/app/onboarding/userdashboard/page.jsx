@@ -65,7 +65,7 @@ export default function CreateUser() {
     // apiUrl = `${OnboardingApiUrl}schools/${schoolId}/sections/`;
     const apiCall = async () => {
       try {
-        const response = await axiosInstance.get(`/schools/${schoolId}/sections/`, {
+        const response = await axiosInstance.get(`onboarding/schools/${schoolId}/sections/`, {
           headers: {
             "Content-Type": "application/json",
             // Authorization: `Bearer ${yourBearerToken}`,

@@ -222,7 +222,7 @@ export default function ReshuffleStudent({ schoolId }) {
     try {
       const response = await axiosInstance({
         method: "get", // Use 'post' if this API requires it
-        url: `https://leap2.acadally.com/onboarding/school/${schoolId}/reshuffle_students/`,
+        url: `onboarding/school/${schoolId}/reshuffle_students/`,
         // headers: {
         //   'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzMwMDk0MjMwLCJpYXQiOjE3MzAwOTI0MzAsImp0aSI6IjczNWVhZTA0OWZkNzRjMDNiZDQxNDYyNzIzYjE0OTNlIiwidXNlcl9pZCI6MTR9.l7Q0isl6Jd8iswcFGuuEl1GRTWj-JpJtmdSrEdytSHo',
         //   'Content-Type': 'application/json',
@@ -350,7 +350,7 @@ export default function ReshuffleStudent({ schoolId }) {
     console.log("reqDatareqData", reqData);
 
     const reshuffleStudentsUpdate = async () => {
-      const url = `https://leap2.acadally.com/onboarding/school/${schoolId}/reshuffle_students/`;
+      const url = `onboarding/school/${schoolId}/reshuffle_students/`;
 
       // const data = reqData;
       const data = {

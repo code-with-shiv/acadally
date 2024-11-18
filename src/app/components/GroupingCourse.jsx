@@ -173,7 +173,7 @@ export default function ClassGrouping({
       const createSection = async () => {
         try {
           const response = await axiosInstance.post(
-            "https://leap2.acadally.com/onboarding/courses/create/",
+            "onboarding/courses/create/",
             formData,
             {
               headers: {
@@ -210,7 +210,7 @@ export default function ClassGrouping({
       const editcourselist = async () => {
         try {
           const response = await axiosInstance.put(
-            `https://leap2.acadally.com/onboarding/courses/${sectionPublicId}/edit/`,
+            `onboarding/courses/${sectionPublicId}/edit/`,
             formData,
             {
               headers: {
@@ -260,7 +260,7 @@ export default function ClassGrouping({
     try {
       // Call the API to delete the class from the backend
       await axiosInstance.delete(
-        `https://leap2.acadally.com/onboarding/course/${deleteIndex}/delete/`,
+        `onboarding/course/${deleteIndex}/delete/`,
         {
           headers: {
             // 'Content-Type': 'application/json',
@@ -314,7 +314,7 @@ export default function ClassGrouping({
       const getSection = async () => {
         try {
           const response = await axiosInstance.get(
-            `https://leap2.acadally.com/onboarding/sections/?school_id=${schoolId}&grade=${firstNumber}&subject=${subjectname}`,
+            `onboarding/sections/?school_id=${schoolId}&grade=${firstNumber}&subject=${subjectname}`,
             {
               headers: {
                 "Content-Type": "application/json",
@@ -519,7 +519,7 @@ export default function ClassGrouping({
     const getCourseList = async () => {
       try {
         const response = await axiosInstance.get(
-          `https://leap2.acadally.com/onboarding/courses/${schoolId}/`,
+          `onboarding/courses/${schoolId}/`,
           {
             headers: {
               "Content-Type": "application/json",
@@ -556,7 +556,7 @@ export default function ClassGrouping({
     const getSection = async () => {
       try {
         const response = await axiosInstance.get(
-          `https://leap2.acadally.com/onboarding/sections/?school_id=${schoolId}&grade=${gradeName}&subject=${subjectName}`,
+          `onboarding/sections/?school_id=${schoolId}&grade=${gradeName}&subject=${subjectName}`,
           {
             headers: {
               "Content-Type": "application/json",

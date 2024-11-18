@@ -62,7 +62,7 @@ export default function StudentEditPage() {
   useEffect(() => {
     const fetchTeachersStudents = async () => {
       try {
-        const response = await axiosInstance.get(`/school/${schoolId}/teachers_students/`, {
+        const response = await axiosInstance.get(`onboarding/school/${schoolId}/teachers_students/`, {
           headers: {
             // 'Authorization': `Bearer ${token}`,  // Add Bearer token here
           },

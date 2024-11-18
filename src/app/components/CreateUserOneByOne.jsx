@@ -279,7 +279,7 @@ export default function CreateUserOneByOne({
             ...(password ? { password: password } : {}),
           };
           const response = await axiosInstance.post(
-            `${baseURL}student/`,
+            `onboarding/student/`,
             studentData,
             { headers }
           );
@@ -335,7 +335,7 @@ export default function CreateUserOneByOne({
           };
 
           const response = await axiosInstance.post(
-            `${baseURL}teacher/`,
+            `onboarding/teacher/`,
             teacherData,
             { headers }
           );
@@ -370,7 +370,7 @@ export default function CreateUserOneByOne({
             course_short_codes: subjectName,
           };
 
-          const updateUrl = `${baseURL}student/user/${userid}/`;
+          const updateUrl = `onboarding/student/user/${userid}/`;
           try {
             const response = await axiosInstance.patch(updateUrl, data, {
               headers: {
@@ -430,7 +430,7 @@ export default function CreateUserOneByOne({
             // class_short_codes: classShortCodes,
             // course_short_codes: subjectName,
           };
-          const updateUrl = `${baseURL}teacher/user/${userid}/`;
+          const updateUrl = `onboarding/teacher/user/${userid}/`;
           try {
             const response = await axiosInstance.patch(updateUrl, data, {
               headers: {
@@ -454,7 +454,7 @@ export default function CreateUserOneByOne({
     const fetchStudentData = async () => {
       try {
         const response = await axiosInstance.get(
-          `https://leap2.acadally.com/onboarding/student/user/${userid}/`,
+          `onboarding/student/user/${userid}/`,
           {}
         );
 
@@ -528,7 +528,7 @@ export default function CreateUserOneByOne({
     const fetchTeacherData = async () => {
       try {
         const response = await axiosInstance.get(
-          `https://leap2.acadally.com/onboarding/teacher/user/${userid}/`,
+          `onboarding/teacher/user/${userid}/`,
           {}
         );
         const data = response.data;
@@ -955,7 +955,7 @@ const PasswordModal = ({ togglePasswordModal, userName }) => {
       try {
         // Call the reset password API with Axios
         const response = await axiosInstance.post(
-          "/school-admin/reset-password/",
+          "onboarding/school-admin/reset-password/",
           {
             new_password: rePassword,
             username: userName,

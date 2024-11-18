@@ -110,7 +110,7 @@ export default function UserCreation({
         updatevalue = "True";
       }
 
-      const url = `https://leap2.acadally.com/onboarding/upload-csv/school/${schoolId}/${classSegment}?is_UPDATE=${updatevalue}`;
+      const url = `onboarding/upload-csv/school/${schoolId}/${classSegment}?is_UPDATE=${updatevalue}`;
       try {
         const responseData = await axiosInstance.post(url, formData, {
           headers: {
@@ -280,7 +280,7 @@ export default function UserCreation({
   useEffect(() => {
     let apiUrl;
 
-    apiUrl = `${OnboardingApiUrl}schools/${schoolId}/sections/`;
+    apiUrl = `onboarding/schools/${schoolId}/sections/`;
     const apiCall = async () => {
       try {
         const response = await axiosInstance.get(apiUrl, {

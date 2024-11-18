@@ -89,7 +89,7 @@ export default function ClassCreation({
     try {
       // Call the API to delete the class from the backend
       await axiosInstance.delete(
-        `https://leap2.acadally.com/onboarding/sections/${deleteIndex}/delete/`,
+        `onboarding/sections/${deleteIndex}/delete/`,
         {
           headers: {
             // 'Content-Type': 'application/json',
@@ -116,7 +116,7 @@ export default function ClassCreation({
     const getSection = async () => {
       try {
         const response = await axiosInstance.get(
-          `https://leap2.acadally.com/onboarding/sections/${rowData}/`,
+          `onboarding/sections/${rowData}/`,
           {
             headers: {
               "Content-Type": "application/json",
@@ -397,7 +397,7 @@ export default function ClassCreation({
       const createSection = async () => {
         try {
           const response = await axiosInstance.post(
-            "https://leap2.acadally.com/onboarding/sections/create/",
+            "onboarding/sections/create/",
             formData,
             {
               headers: {
@@ -458,7 +458,7 @@ export default function ClassCreation({
       const editSection = async () => {
         try {
           const response = await axiosInstance.patch(
-            `https://leap2.acadally.com/onboarding/sections/${sectionPublicId}/`,
+            `onboarding/sections/${sectionPublicId}/`,
             formData,
             {
               headers: {
@@ -488,7 +488,7 @@ export default function ClassCreation({
     const getSection = async () => {
       try {
         const response = await axiosInstance.get(
-          `https://leap2.acadally.com/onboarding/sections/?school_id=${schoolId}`,
+          `onboarding/sections/?school_id=${schoolId}`,
           {
             headers: {
               "Content-Type": "application/json",

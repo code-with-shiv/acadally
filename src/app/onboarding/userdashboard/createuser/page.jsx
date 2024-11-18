@@ -76,7 +76,7 @@ export default function CreateUserOneByOne() {
     let apiUrl;
     const yourBearerToken =
       "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzI5NjA4NzM1LCJpYXQiOjE3Mjk1NzI3MzUsImp0aSI6IjBjZDc5MDEzYzJkNDRmYWFhMGMzMzEzMTdkNzgxOGM1IiwidXNlcl9pZCI6MTR9.Q3Vjh6R1fO71P6mxEsHxOrCto8wZTPlI7nlC3jDuyw0";
-      apiUrl =`https://leap2.acadally.com/onboarding/schools/${schoolId}/sections_courses/`;
+      apiUrl =`onboarding/schools/${schoolId}/sections_courses/`;
       // apiUrl = '/api/onboarding/schools/';  // Use proxy path
       console.log('API URL:', apiUrl);
     const apiCall = async () => {

@@ -11,7 +11,7 @@ export const useFetchSchoolData = (reqValue) => {
     setLoading(true);
     // console.log('axiosInstance',axiosInstance);
     try {
-      const response = await axiosInstance.get("/schools/");
+      const response = await axiosInstance.get("onboarding/schools/");
       // console.log('axiosInstance',response.config.url);
       if (response.status == 200) {
         setSchoolData(response);

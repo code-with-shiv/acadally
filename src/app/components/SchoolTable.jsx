@@ -329,7 +329,7 @@ const ActionMenu = ({
           const formData = new FormData();
           formData.append("deleted", true);
           const response = await axiosInstance.patch(
-            `/schools/${deleteSchool}/update`,
+            `onboarding/schools/${deleteSchool}/update`,
             formData,
             {
               headers: {

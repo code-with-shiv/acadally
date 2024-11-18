@@ -173,7 +173,7 @@ export default function TeacherStudentList({
         console.log("datadata", data);
         // Make the API call with axios
         const response = await axiosInstance.post(
-          "/user/delete/",
+          "onboarding/user/delete/",
           data, // data payload goes here as the second argument
           {
             headers: {
@@ -762,7 +762,7 @@ const ActionMenu = ({
         };
         // Make the API call with axios
         const response = await axiosInstance.post(
-          "/user/delete/",
+          "onboarding/user/delete/",
           data, // data payload goes here as the second argument
           {
             headers: {

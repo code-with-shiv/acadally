@@ -320,7 +320,10 @@ export default function PreviewUser({
   };
 
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
-    useTable({ columns, data: tableData });
+    useTable({ columns,
+      //  data: tableData 
+      data: Array.isArray(tableData) ? tableData : [],
+      });
   useEffect(() => {
     const handleClickOutside = (event) => {
       // Check if the clicked element is outside the editable span
@@ -363,7 +366,7 @@ export default function PreviewUser({
         ...(uploadType != 2 ? { password: item.password } : null),
       })),
     };
-    const url = `https://leap2.acadally.com/onboarding/upload-csv/school/${schoolId}/?is_UPDATE=${actiontypevalue}`;
+    const url = `onboarding/upload-csv/school/${schoolId}/?is_UPDATE=${actiontypevalue}`;
     try {
       const responseData = await axiosInstance.post(url, formattedData, {
         headers: {
