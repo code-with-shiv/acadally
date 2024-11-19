@@ -98,29 +98,34 @@ const { data, loading, error, refetch } = useApi(
 
 console.log('new',data);
   // API call to get balance
- 
+
   useEffect(() => {
     if (typeof window !== "undefined") {
       // Access `localStorage` only if `window` is defined
       const storedFirstTime = localStorage.getItem("firstTime");  // Store the result as a boolean
-      const storedTodayLogin = localStorage.getItem("todayLogin"); // Store the result as a boolean
+      const storedTodayLogin = localStorage.getItem("todayLogin");
+      const storedReview = localStorage.getItem("review");
+      // Store the result as a boolean
       console.log("storedFirstTime");
       console.log(storedFirstTime);
       console.log(storedTodayLogin);
 
       // Set the state based on the conditions
-      if (storedFirstTime || storedTodayLogin) {
+      if (storedFirstTime || storedTodayLogin || storedReview) {
         console.log("storedFirstTimestoredFirstTime");
         
         setCoin(true);
         setIncrease(true);
         setDecrease(false); 
         setShouldFetchBalance(true);
-        if(storedTodayLogin){
-          setGems(false);
-        }else{
+        
+        if(storedFirstTime){
           setGems(true);
+        }else{
+          setGems(false);
         }
+        setGems(true);
+        // localStorage.removeItem("review");
       } else {
         setGems(false);
         setCoin(false);
@@ -223,7 +228,8 @@ console.log("coin",coin);
 
  
 )} */}
- <MainContent />
+<HomeAssignedChapter chapterData={data} balanceData={balanceData} userLoginData={UserLoginvalue} setReCall={setReCall}/>
+ {/* <MainContent /> */}
  {/* <MainContent /> */}
 
 

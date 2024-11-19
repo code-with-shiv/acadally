@@ -1,0 +1,494 @@
+"use client";
+import React, { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import "../../../../public/style/student.css";
+import { RxCross1 } from "react-icons/rx";
+import { FiFlag } from "react-icons/fi";
+import { MdOutlineWatchLater } from "react-icons/md";
+
+import QuizIcon from "../../../../public/images/studentimg/Quiz.svg";
+import QuizCoin from "../../../../public/images/studentimg/quizcoin.svg";
+import Coin from "../../../../public/images/studentimg/Coin.svg";
+import Accuracy from "../../../../public/images/studentimg/Accuracy.svg";
+import Time from "../../../../public/images/studentimg/Time.svg";
+import Correct from "../../../../public/images/studentimg/Correct.svg";
+import BeginnerIcon from "../../../../public/images/studentimg/BeginnerIcon.svg";
+import VideoCamera from "../../../../public/images/studentimg/VideoCamera.svg";
+import HexagonCheck from "../../../../public/images/studentimg/HexagonCheck.svg";
+import useApi from '../../hooks/studentApiCall.js';
+import axios from "axios";
+// Component for rendering the question and handling quiz logic
+const Quiz = () => {
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
+  const [showSubmitPopup, setShowSubmitPopup] = useState(false);
+  const [showResultPopup, setShowResultPopup] = useState(false);
+  const [showReportPopup, setShowReportPopup] = useState(false);
+  const [reportedQuestionId, setReportedQuestionId] = useState(0);
+  const [showVideoPopup, setShowVideoPopup] = useState(false);
+//   setVideoUrl
+
+const [videoUrl, setVideoUrl] = useState('');
+  const [checkboxValues, setCheckboxValues] = useState({
+    typo_in_question: false,
+    wrong_answer: false,
+    image_not_visible: false,
+    mistake_in_solution: false,
+    technical_issue: false,
+  });
+
+  const [textareaValue, setTextareaValue] = useState("");
+
+  const handleCheckboxChange = (key) => {
+    setCheckboxValues((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
+
+  const handleTextareaChange = (e) => {
+    setTextareaValue(e.target.value);
+  };
+
+  const { data, loading, error } = useApi(
+    {
+      url: `/review_my_attempt?student_id=2&test_type=CRQ&school_id=1&section_id=1&chapter_id=12&course_id=1`,
+    },
+    []
+  );
+
+  let questions = [];
+  if (data ) {
+    questions = data.data.test.responses;
+    localStorage.setItem("review", true);
+  }
+console.log("questions",questions);
+//   console.log('data',data);
+
+  // Handle next question
+  const handleNextQuestion = () => {
+    if (currentQuestionIndex < questions.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+      setSelectedOptionIndex(null);
+    } else {
+      setShowSubmitPopup(true);
+    }
+  };
+
+  const handleReportClick = () => {
+    setTextareaValue('');
+    const currentQuestion = questions[currentQuestionIndex];
+    console.log('currentQuestioncurrentQuestion',currentQuestion.video_url);
+    console.log('currentQuestion',currentQuestion.question_id);
+    setReportedQuestionId(currentQuestion.question_id);
+    // setReportedQuestionId(currentQuestion.qdata.questionId); // Set question ID
+    setShowReportPopup(true); // Open modal
+  };
+
+  const handleShowVideoClick = () => {
+
+    const currentQuestion = questions[currentQuestionIndex];
+    console.log('currentQuestioncurrentQuestion',currentQuestion.video_url);
+    setVideoUrl(currentQuestion.video_url);    
+    console.log('setVideoUrl',videoUrl);
+    setShowVideoPopup(true);
+  };
+
+  // Handle previous question
+  const handlePreviousQuestion = () => {
+    if (currentQuestionIndex > 0) {
+      setCurrentQuestionIndex(currentQuestionIndex - 1);
+      setSelectedOptionIndex(null);
+    }
+  };
+
+  // Handle submit confirmation
+  const handleSubmitQuiz = () => {
+    setShowSubmitPopup(false);
+    setShowResultPopup(true);
+  };
+
+  const handleSubmit = async () => {
+    console.log('test test test');
+    const selectedIssues = Object.keys(checkboxValues).filter(
+      (key) => checkboxValues[key]
+    );
+
+    const payload = {
+        student_id: 2,
+        question_id: reportedQuestionId,
+        typo_in_question: checkboxValues.typo_in_question,
+        wrong_answer: checkboxValues.wrong_answer,
+        image_not_visible: checkboxValues.image_not_visible,
+        mistake_in_solution: checkboxValues.mistake_in_solution,
+        technical_issue: checkboxValues.technical_issue,
+        other: false,
+        additional_comments: textareaValue,
+        // imageMistake
+    //   issues: selectedIssues,
+    //   description: textareaValue,
+        };
+            console.log('payload',payload);
+            console.log('checkboxValues',checkboxValues);
+    try {
+      const response = await axios.post(
+        "https://leap2.acadally.com/studentapis/report_issue",
+        payload,
+        {
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+      console.log("Issue submitted successfully:", response.data);
+      setShowReportPopup(false); // Close the popup
+    } catch (error) {
+      console.error("Error submitting the issue:", error);
+    }
+  };
+
+  if (loading) return <div>Loading...</div>;
+  if (error) return <div>Error loading data</div>;
+  if (!questions.length) return <div>No quiz data available</div>;
+  
+  return (
+    <div className="quiz-container">
+      <div className="progress-head">
+        <div className="progress-head-icon">
+          <Image src={QuizIcon} alt="Readiness" className="progress-show" />
+        </div>
+        <div className="progress-details" style={{ alignItems: "center" }}>
+          <div className="progress-info">
+            <span>{data.data.test.quiz_type}</span>
+            <p>{data.data.test.name}</p>
+          </div>
+          <div className="chapter-info">
+            <Link href="/" className="quit-btn">
+              <RxCross1 /> Quit
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="question-section">
+        <div className="question-section-header">
+          <div className="question-navigation">
+            {questions.map((question, index) => (
+              <button
+                key={index}
+                className={`${ 
+                    question.answer === 'wrong' 
+                      ? "red" 
+                      : question.answer === 'correct' 
+                      ? "green" 
+                      : question.answer === 'skip' 
+                      ? "gray" 
+                      : ''
+                  } ${
+                    index === currentQuestionIndex ? "active" : ""
+                  }`}
+            
+                onClick={() => setCurrentQuestionIndex(index)}
+              >
+                {index + 1}
+              </button>
+            ))}
+          </div>
+
+          <div className="question-section-report dfa">
+            <p className="dfa">
+              <MdOutlineWatchLater style={{ color: "#FF8A00" }} /> Time Spent on
+              this Question -{" "}
+              <span style={{ color: "#949494" }}> 1 min 3 sec</span>
+            </p>
+            <span onClick={handleReportClick} style={{ cursor: "pointer" }}>
+              <FiFlag style={{ color: "#FD6845" }} /> Report
+            </span>
+          </div>
+        </div>
+        {/* src={questions[currentQuestionIndex].icon} width={100} height={100} */}
+        <div className="question-box">
+          <div className="question">
+            <div className="question-segment">
+              <span className="question-segment-img">
+                {" "}
+                <Image src={BeginnerIcon} alt="Coin Icon" />
+              </span>
+              <span>{questions[currentQuestionIndex].lu_name}</span>
+            </div>
+            <p>{questions[currentQuestionIndex].qdata.question}</p>
+          </div>
+
+          <div className="options">
+  {Object.values(questions[currentQuestionIndex].qdata.options).map((option, index) => {
+    const isCorrectAnswer = index === questions[currentQuestionIndex].qdata.correct_answer;
+    const isUserAnswer =  questions[currentQuestionIndex].answer;
+    const isUserOption =  questions[currentQuestionIndex].option;
+    console.log('isCorrectAnswer',isCorrectAnswer);
+    console.log('isUserAnswer',isUserAnswer);
+    console.log('isUserOption',isUserOption);
+
+    // let labelclass = '';
+    // let labelwrongclass = '';
+    // if( isCorrectAnswer){
+    //     if(isUserAnswer == 'correct' ){
+    //         labelclass = "green-card correctanswer";
+    //     }else if(isUserAnswer == 'wrong'){
+    //         labelclass = "green-card";
+    //     }else if(isUserAnswer == 'skip'){
+    //         labelclass = "green-card ";
+    //     }
+
+    // }
+
+    //     if(isUserAnswer == 'wrong' && isUserOption == index){
+    //       labelwrongclass = 'red-card';
+    //     }
+
+    let labelClass = '';
+let labelWrongClass = '';
+
+// Set `labelClass` for the correct answer
+if (isCorrectAnswer) {
+  labelClass = "green-card"; // Default class for correct answers
+  if (isUserAnswer == 'correct') {
+    labelClass += " correctanswer"; // Add extra class for a correct user answer
+  }
+}
+
+// Set `labelWrongClass` for the wrong user option
+if (isUserAnswer == 'wrong' && isUserOption === index) {
+  labelWrongClass = 'red-card';
+}
+
+    return (
+      <div
+        key={index}
+        className={`option-card ${labelWrongClass} ${labelClass} 
+        `}
+        style={{
+          pointerEvents: "none", // Disable pointer interactions
+          cursor: "not-allowed", // Change cursor to indicate disabled state
+        }}
+      >
+        <span className="option-label-box">{String.fromCharCode(65 + index)}</span>
+        <span className="option-text">{option}</span>
+      </div>
+    );
+  })}
+</div>
+
+
+          <div className="question-video">
+            <div className=" quiz-popup-btn">
+              <div className="question-segment">
+                <span className="question-video-img">
+                  {" "}
+                  <Image src={HexagonCheck} alt="Coin Icon" />
+                </span>
+                <span style={{ color: "#5E5E5E" }}>Solution</span>
+              </div>
+
+              <div className="question-video-btn" 
+            //   onClick={() => setShowVideoPopup(true)}
+              onClick={handleShowVideoClick}
+              >
+                <Image src={VideoCamera} alt="Coin Icon" />
+                <span>Watch Video</span>
+              </div>
+            </div>
+            <div style={{ marginTop: "10px" }}>
+              <p>
+                Displacement is a vector quantity that depends on the initial
+                and final positions. Displacement, unlike distance, takes into
+                account the direction of motion. In this case. Since Usha ends
+                up where she started after swimming 180 m, her displacement is
+                zero.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="button-section">
+          <button
+            className="prev-btn"
+            onClick={handlePreviousQuestion}
+            disabled={currentQuestionIndex === 0}
+          >
+            Previous Question
+          </button>
+          <button className="next-btn" onClick={handleNextQuestion}>
+            {currentQuestionIndex === questions.length - 1
+              ? "Submit Quiz"
+              : "Next Question"}
+          </button>
+        </div>
+      </div>
+
+      {/* Submit Confirmation Popup */}
+      {showSubmitPopup && (
+        <div className="popup-overlay">
+          <div className="quiz-popup-box">
+            <h3>Submit Quiz?</h3>
+            <p>Are you sure you want to submit this quiz?</p>
+
+            <div className="quiz-popup-red">
+              <p style={{ margin: "0px" }}>Attention!</p>
+              <p style={{ margin: "0px" }}>
+                Any unanswered questions will be scored as zero.
+              </p>
+            </div>
+
+            <div className="quiz-popup-btn">
+              <button
+                onClick={() => setShowSubmitPopup(false)}
+                className="cancel-btn"
+              >
+                Cancel
+              </button>
+              <button onClick={handleSubmitQuiz} className="yes-btn">
+                Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Result Popup */}
+      {showResultPopup && (
+        <div className="popup-overlay">
+          <div className="quiz-popup-box" style={{ height: "97vh" }}>
+            <div style={{ display: "flex", justifyContent: "right" }}>
+              <div className="cod-1" style={{ width: "20%" }}>
+                <Image src={Coin} alt="Coin Icon" />
+                <span>1000</span>
+              </div>
+            </div>
+
+            <h3 style={{ color: "#FF8A00" }}>Quest Completed!</h3>
+            <p style={{ fontSize: "15px", fontWeight: "700" }}>
+              Rational numbers between two rational numbers and pattern
+              involving rational numbers
+            </p>
+            <Image
+              src={QuizCoin}
+              alt="Quiz Coin"
+              style={{ position: "relative", top: "-40px" }}
+            />
+
+            <div className="popup-middle">
+              <p>You’ve earned</p>
+              <p style={{ color: "#FF8A00" }}>
+                <span>
+                  <Image
+                    src={Coin}
+                    alt="Readiness"
+                    className="progress-show"
+                    width={25}
+                    height={25}
+                  />
+                  +100
+                </span>{" "}
+                discovery coins.
+              </p>
+            </div>
+
+            <div
+              className="quest-multibox"
+              style={{ position: "relative", top: "-40px" }}
+            >
+              <div className="quest-multibox1">
+                <Image src={Accuracy} alt="Accuracy" />
+                <span>50%</span>
+                <p>Accuracy</p>
+              </div>
+
+              <div className="quest-multibox2">
+                <Image src={Correct} alt="Correct" />
+                <span>4/8</span>
+                <p>Correct</p>
+              </div>
+
+              <div className="quest-multibox3">
+                <Image src={Time} alt="Time" />
+                <span>4 min 5 sec</span>
+                <p>Time spent</p>
+              </div>
+            </div>
+            <button
+              className="continue-btn"
+              style={{ width: "100%", position: "relative", top: "-10px" }}
+            >
+              Continue
+            </button>
+          </div>
+        </div>
+      )}
+
+    {/* Video Popup */}
+    {showVideoPopup && (
+                <div className="popup-overlay">
+                    <div className="quiz-popup-box" style={{ minWidth: '800px', minHeight: '500px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '20px 0' }}>
+                            <h6 style={{ fontSize: '18px' }}>Solution Video</h6>
+                            <button onClick={() => setShowVideoPopup(false)} className='video-cross'>
+                                <RxCross1 size={16} />
+                            </button>
+                        </div>
+                        <div className="video-container">
+                            <iframe
+                                width="100%"
+                                height="400px"
+                                src={videoUrl}
+                                 frameBorder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowFullScreen
+                            ></iframe>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+
+      {/* Report Issue Popup */}
+      {showReportPopup && (
+                <div className="popup-overlay">
+                    <div className="quiz-popup-box" style={{ minWidth: '500px' }}>
+                        <h3  style={{fontSize:'22' , textAlign:'left'}}>Report an issue in this question</h3>
+                        <p style={{fontSize:'18' , textAlign:'left'}} >What is the issue?</p>
+                        <div className="report-issue-options">
+                            <label><input type="checkbox" checked={checkboxValues.incorrect}
+                                onChange={() => handleCheckboxChange("typo_in_question")}
+                                /> There is a typo in this question </label>
+                            <label><input type="checkbox" checked={checkboxValues.noCorrectOption}
+                                onChange={() => handleCheckboxChange("wrong_answer")}
+                                /> The answer is wrong</label>
+                            <label><input type="checkbox" checked={checkboxValues.noImage}
+                                onChange={() => handleCheckboxChange("image_not_visible")}
+                                /> I can not see the image</label>
+                            <label><input type="checkbox" checked={checkboxValues.imageMistake}
+                                onChange={() => handleCheckboxChange("mistake_in_solution")}/> There is a mistake in the solution</label>
+                            <label><input type="checkbox" checked={checkboxValues.techIssue}
+                                 onChange={() => handleCheckboxChange("technical_issue")}/> There is some tech issue</label>
+                        </div>
+                        <div style={{marginTop:'10px', textAlign:'left'}}>
+                            <p>Describe the issue:</p>
+                            <textarea value={textareaValue}
+                            onChange={handleTextareaChange}
+                            placeholder="Type here" rows="4" className="report-textarea"></textarea>
+                        </div>
+                        <div className="quiz-popup-btn">
+                            <button onClick={() => setShowReportPopup(false)} className="cancel-btn">Cancel</button>
+                            <button onClick={() => {
+                                handleSubmit(); // Call handleSubmit function
+                                setShowReportPopup(false); // Close the popup after submit
+                            }} 
+                        className="yes-btn">Submit Issue</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+    </div>
+  );
+};
+
+export default Quiz;

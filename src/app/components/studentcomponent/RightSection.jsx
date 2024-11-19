@@ -157,9 +157,9 @@ const RightSection = ({
 
     // coinStatus, gemStatus,increaseValue,decreaseValue
     console.log('test');
-    console.log(coinStatus);
+    console.log('checkvalue',coinStatus);
     console.log(gemStatus);
-    console.log(increaseValue);
+    console.log('checkvalue',increaseValue);
     console.log(decreaseValue);
     console.log('test');
     if(coinStatus){
@@ -205,9 +205,9 @@ const RightSection = ({
   // Auto-increment curCoins only if increase is true and curCoins is less than 100
   useEffect(() => {
     let timer;
-    if (increase && curCoins !== null && curCoins < 100) {
+    if (increase && curCoins !== null && curCoins < 1000) {
       timer = setInterval(() => {
-        setCurCoins((prevCoins) => Math.min(prevCoins + 1, 100)); // Increment by 1 but not above 100
+        setCurCoins((prevCoins) => Math.min(prevCoins + 1, 1000)); // Increment by 1 but not above 100
       }, 100); // Adjust interval as needed (100ms here)
     } else {
         if (curCoins == 100 && typeof window !== "undefined") {
