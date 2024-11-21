@@ -1,0 +1,39 @@
+name: Deploy Web Frontend to Azure VM
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Deploy to Azure VM via SSH
+      uses: appleboy/ssh-action@v0.1.6
+      with:
+        host: ${{ secrets.AZURE_VM_HOST }}
+        username: ${{ secrets.AZURE_VM_USER }}
+        key: ${{ secrets.AZURE_VM_SSH_KEY }}
+        port: 22
+        cd_path: ${{ secrets.deployment }}
+        script: |
+          cd $cd_path
+          # Build the Docker image on the Azure VM
+          bash web-frontend.sh
+
+    - name: Send Slack Notification
+      if: always()  # This ensures the notification is sent regardless of success or failure
+      run: |
+        STATUS=$([[ ${{ job.status }} == 'success' ]] && echo "Success" || echo "Failure")
+        curl -X POST -H 'Content-type: application/json' --data '{"text":"Deployment status for web-frontend branch '${{ github.ref }}' is '${STATUS}'. It can be accessed on web: '${{ secrets.WEBAPP_URL}}' ."}' ${{ secrets.SLACK_WEBHOOK_URL }}
+
+    - name: Send 2nd Slack Notification 
+      if: always()  # This ensures the notification is sent regardless of success or failure
+      run: |
+        STATUS=$([[ ${{ job.status }} == 'success' ]] && echo "Success" || echo "Failure")
+        curl -X POST -H 'Content-type: application/json' --data '{"text":"Deployment status for web-frontend branch '${{ github.ref }}' is '${STATUS}'. It can be accessed on web: '${{ secrets.WEBAPP_URL}}' ."}' ${{ secrets.SLACK_WEBHOOK_URL_Acad }}
