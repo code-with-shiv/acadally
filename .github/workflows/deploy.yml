@@ -3,7 +3,7 @@ name: Deploy Web Frontend to Azure VM
 on:
   push:
     branches:
-      - main
+      - UserOnboarding
 
 jobs:
   deploy:
