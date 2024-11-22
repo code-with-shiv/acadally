@@ -129,7 +129,7 @@ function MobileOtp() {
           const isNumeric = (str) => /^\d+$/.test(str);
           if (isNumeric(userNumber)) {
             const otpResponse = await axios.post(
-              "https://leap-uat.acadally.com/new_service/api/generate-otp-for-login/",
+              `${leapApiUrl}/new_service/api/generate-otp-for-login/`,
               {
                 phone_number: userNumber,
               },

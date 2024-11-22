@@ -136,13 +136,14 @@ import New from "../../../../public/images/studentimg/New.svg";
 import axios from "axios";
 
 const RightSection = ({
+  activeTab,
   balanceData,
   subjectData,
   setCourseId,
   coinStatus,
   gemStatus,
   increaseValue,
-  decreaseValue
+  decreaseValue,
 }) => {
   const [activeCourseId, setActiveCourseId] = useState(null);
   const [fetchedCourseIds, setFetchedCourseIds] = useState(new Set());
@@ -154,34 +155,30 @@ const RightSection = ({
   const [decreaseGems, setDecreaseGems] = useState(false); // State to control the decrement for gems
 
   useEffect(() => {
-
     // coinStatus, gemStatus,increaseValue,decreaseValue
-    console.log('test');
-    console.log('checkvalue',coinStatus);
+    console.log("test");
+    console.log("checkvalue", coinStatus);
     console.log(gemStatus);
-    console.log('checkvalue',increaseValue);
+    console.log("checkvalue", increaseValue);
     console.log(decreaseValue);
-    console.log('test');
-    if(coinStatus){
-
-        setIncrease(increaseValue);
-        setDecrease(decreaseValue);
-        // setIncreaseGems(increaseValue);
-        // setDecreaseGems(decreaseValue);
-
+    console.log("test");
+    if (coinStatus) {
+      setIncrease(increaseValue);
+      setDecrease(decreaseValue);
+      // setIncreaseGems(increaseValue);
+      // setDecreaseGems(decreaseValue);
     }
-    if(gemStatus){
-
-        // setIncrease(increaseValue);
-        // setDecrease(decreaseValue);
-        setIncreaseGems(increaseValue);
-        setDecreaseGems(decreaseValue);
+    if (gemStatus) {
+      // setIncrease(increaseValue);
+      // setDecrease(decreaseValue);
+      setIncreaseGems(increaseValue);
+      setDecreaseGems(decreaseValue);
     }
     // setIncrease(coinStatus);
     // setDecrease(false);
     // setIncreaseGems(gemStatus);
     // setDecreaseGems(false);
-  }, [coinStatus, gemStatus,increaseValue,decreaseValue]);
+  }, [coinStatus, gemStatus, increaseValue, decreaseValue]);
   const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
   console.log("coinStatus", coinStatus);
   console.log("gemStatus", gemStatus);
@@ -210,11 +207,11 @@ const RightSection = ({
         setCurCoins((prevCoins) => Math.min(prevCoins + 1, 1000)); // Increment by 1 but not above 100
       }, 100); // Adjust interval as needed (100ms here)
     } else {
-        if (curCoins == 100 && typeof window !== "undefined") {
-            console.log("localstorage");
-            localStorage.removeItem("firstTime");
-            localStorage.removeItem("todayLogin");
-        }
+      if (curCoins == 100 && typeof window !== "undefined") {
+        console.log("localstorage");
+        localStorage.removeItem("firstTime");
+        localStorage.removeItem("todayLogin");
+      }
       clearInterval(timer); // Stop incrementing when 100 is reached or increase is false
     }
 
@@ -299,6 +296,8 @@ const RightSection = ({
   return (
     <div className="rightSection">
       {/* Discovery Coins Card */}
+      {/* { activeTab == 'home' &&(
+        <> */}
       <div
         className="card discovery-card"
         style={{ border: "1px solid #CE9000" }}
@@ -338,7 +337,8 @@ const RightSection = ({
       </div>
 
       <div className="line"></div>
-
+      {/* </>
+      )} */}
       {/* Subject Cards */}
       {subjectData?.data.map((subject) => (
         <div

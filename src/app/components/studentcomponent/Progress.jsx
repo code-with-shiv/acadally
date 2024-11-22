@@ -1,46 +1,149 @@
 'use client';
 import Link from 'next/link';
 import Image from 'next/image';
-import React from 'react';
+import React, { useState } from 'react';
 
 import OngoingMaths from '../../../../public/images/studentimg/OngoingMaths.svg';
 import PendingMaths from '../../../../public/images/studentimg/PendingMaths.svg';
 import ProgressTree from '../../../../public/images/studentimg/ProgressTree.svg';
 import ProgressPlant from '../../../../public/images/studentimg/ProgressPlant.svg';
+import useApi from '../../hooks/studentApiCall';
+import axios from 'axios';
 
 
-const Progress = () => {
+const Progress = ({progressData,setProgressChapterData,setProgressChapterDataTab,setProgressChapterRight}) => {
+    console.log('newprogressData',progressData);
+    
+    // const { data, loading, error, refetch } = useApi(
+    //     {
+    //       url: `/get_student_report_data?student_id=35&course_id=43&chapter_id=147&tab=2`,
+    //       // url: `/get_home_data?student_id=2&course_id=${courseId}`,
+    //     },
+    //     [] // Re-run the API call when courseId changes
+    //   );
+    //   console.log('get_student_report_data',data);
+
+    const fetchChapterData = async (chapterId) => {
+        try {
+          const response = await axios.get(
+            `https://leap2.acadally.com/studentapis/get_student_report_data?student_id=35&course_id=43&chapter_id=147&tab=2`
+          );
+          // Access data from the Axios response
+          const data = response.data;
+          // Simulate setting chapter data
+          // setProgressChapterData(data);
+          console.log('get_student_report_data', data);
+          return response.data;
+
+        } catch (error) {
+          console.error('Error fetching chapter data:', error);
+        }
+      };
+
+    const handleChapterClick = async (chapter) => {
+        console.log(`Chapter clicked:`, chapter);
+        setProgressChapterRight(true);
+        // Add your logic here
+        fetchChapterData(chapter);
+        try {
+            // Fetch data from API and wait for the response
+            const apiData = await fetchChapterData(chapter.id || chapter.chapter_id);
+            // If API data is successfully fetched, set it in the state
+            if (apiData) {
+            //   setProgressChapterData(apiData);
+              console.log('API Data set in state:', apiData);
+              setProgressChapterDataTab(apiData);
+              setProgressChapterData({
+                "status": "success",
+                "message": "Report generated successfully",
+                "data": {
+                    "tab": {
+                        "chapter_name": "Knowing Our Numbers1111",
+                        "beginner_count": 2,
+                        "developing_count": 0,
+                        "proficient_count": 1,
+                        "lu_list": [
+                            {
+                                "lu_id": "LU000159",
+                                "growth_state": "proficient",
+                                "growth_state_icon": "https://uat.acadally.com/local/webquiz/images/progress-proficient.svg",
+                                "lu_name": "Conversion of numbers between the Indian system of numeration and the International system of numeration",
+                                "lu_engage": 22,
+                                "lg_count": 0
+                            },
+                            {
+                                "lu_id": "LU005939",
+                                "growth_state": "beginner",
+                                "growth_state_icon": "https://uat.acadally.com/local/webquiz/images/progress-beginner.svg",
+                                "lu_name": "Definition of fats and its qualitative tests.",
+                                "lu_engage": 22,
+                                "lg_count": 1
+                            },
+                            {
+                                "lu_id": "LU005194",
+                                "growth_state": "beginner",
+                                "growth_state_icon": "https://uat.acadally.com/local/webquiz/images/progress-beginner.svg",
+                                "lu_name": "Hinge, pivotal, fixed, gliding, and ball and socket.",
+                                "lu_engage": 22,
+                                "lg_count": 1
+                            }
+                        ]
+                    },
+    
+                    "tab_flag": true,
+                    "chapter_status": "beginner",
+                    "chapter_status_icon": "https://uat.acadally.com/local/webquiz/images/progress-beginner-first.svg",
+                    "chapter_LI": 0.0,
+                    "chapter_CR": 0.75
+                }
+            }
+            );
+            }
+          } catch (error) {
+            console.error('Error in handleChapterClick:', error);
+          }
+      };
+      
     return (
         <div className="progress-container">
             <h2 className="progresstitle">All Chapters (8)</h2>
             <div className="chapterList">
-                {chapters.map((chapter, index) => (
-                    <Link href={"progresschapter"} key={index} style={{ textDecoration: 'none' }}>
+                {progressData && progressData.data && progressData.data.map((chapter, index) => (
+                    <button key={index} style={{ textDecoration: 'none',border: 'none',
+                        background: 'none', 
+                        cursor: chapter.status === 'ongoing' || chapter.status === 'previous' ? 'pointer' : '',
+
+                    }} onClick={() => {
+                            if (chapter.status === 'ongoing' || chapter.status === 'previous') {
+                              handleChapterClick(chapter);
+                            }
+                          }}
+                        >
                         <div className="chapterCard">
                             <div className="chapterInfo">
                                 {/* Use PreviousMaths icon for both Ongoing and Previous statuses */}
-                                {(chapter.status === 'Ongoing' || chapter.status === 'Previous') && (
+                                {(chapter.status == 'ongoing' || chapter.status == 'previous') && (
                                     <div className="progress-p-icon previous-icon">
                                         <Image src={OngoingMaths} alt="Ongoing-Previous Icon" className="avatar" />
                                     </div>
                                 )}
 
-                                {chapter.status === 'Pending' && (
+                                {chapter.status == 'upcoming' && (
                                     <div className="progress-p-icon pending-icon">
                                         <Image src={PendingMaths} alt="Pending Icon" className="avatar" />
                                     </div>
                                 )}
 
-                                <div style={{display:'flex', flexDirection:'column', gap:'5px'}}>
-                                    <span className="chapterTitle">{chapter.name}</span>
-                                    {chapter.status !== 'Pending' && (
+                                <div style={{display:'flex', flexDirection:'column', gap:'5px' ,textAlign:'left'}}>
+                                    <span className="chapterTitle">{chapter.chapter_name}</span>
+                                    {chapter.status !== 'upcoming' && (
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                            <p className="quizInfo">{chapter.quizzes} Quizzes Attempted </p>
+                                            <p className="quizInfo">{chapter.total_activity} Quizzes Attempted </p>
 
                                             <div className={
-                                                chapter.status === "Ongoing"
+                                                chapter.status === "ongoing"
                                                     ? "statusOngoing"
-                                                    : chapter.status === "Previous"
+                                                    : chapter.status === "previous"
                                                         ? "statusOngoing"
                                                         : "statusPending"
                                             }>
@@ -51,15 +154,15 @@ const Progress = () => {
                                 </div>
                             </div>
                             {/* Add ProgressTree image for ongoing chapters */}
-                            {chapter.status === 'Ongoing' && (
-                                <Image src={ProgressTree} alt="Progress Tree" className="progress-tree" />
+                            {chapter.status == 'ongoing' && (
+                                <Image src={chapter.growth_image_url} width={200} height={60} alt="Progress Tree" className="progress-tree" />
                             )}
                             {/* Add ProgressPlant image for previous chapters */}
-                            {chapter.status === 'Previous' && (
-                                <Image src={ProgressPlant} alt="Progress Plant" className="progress-plant" />
+                            {chapter.status == 'previous' && (
+                                <Image src={chapter.growth_image_url} width={200} height={60} alt="Progress Plant" className="progress-plant" />
                             )}
                         </div>
-                    </Link>
+                    </button>
                 ))}
             </div>
         </div>

@@ -5,9 +5,11 @@ import MainContent from '../components/studentcomponent/MainContent';
 import RightSection from '../components/studentcomponent/RightSection';
 import '../../../public/style/student.css';
 import HomeAssignedChapter from '../components/studentcomponent/HomeAssignedChapter';
+import Progress from '../components/studentcomponent/Progress';
 import Quiz from './testenvironment/page';
 import useApi from '../hooks/studentApiCall.js';
-
+import ProgressChapter from '../components/studentcomponent/ProgressChapter';
+import ProgressRight from '../components/studentcomponent/ProgressRight';
 export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [courseId, setCourseId] = useState(0);
@@ -18,10 +20,28 @@ export default function StudentWeb() {
 
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
+  const [activeTab, setActiveTab] = useState('home');
+  const [progressChapterData, setProgressChapterData] = useState([]);
+  const [progressChapterDataTab, setProgressChapterDataTab] = useState([]);
+  const [progressChapterRight, setProgressChapterRight] = useState(true);
   // setUserLoginvalue(userLoginData)
   const [UserLoginvalue, setUserLoginvalue] = useState('');
 
+// Function to toggle the sidebar
+const toggleSidebar = () => {
+  setIsSidebarCollapsed(!isSidebarCollapsed);
+};
 
+
+
+const { data: balanceData, loading: balanceLoading, error: balanceError } = useApi(
+  {
+    url: `/get_balance?student_id=2`,
+  },
+  [shouldFetchBalance]
+);
+console.log('Balance Data:', balanceData);
+// if(activeTab == 'home'){
   // useEffect(() => {
   //   const fetchLoginData = async () => {
   //     // setLoading(true);
@@ -59,10 +79,7 @@ export default function StudentWeb() {
 //     }
 // }]);
 
-  // Function to toggle the sidebar
-  const toggleSidebar = () => {
-    setIsSidebarCollapsed(!isSidebarCollapsed);
-  };
+  
 
    // API call to get_subject_card
    const {
@@ -105,6 +122,9 @@ console.log('new',data);
       const storedFirstTime = localStorage.getItem("firstTime");  // Store the result as a boolean
       const storedTodayLogin = localStorage.getItem("todayLogin");
       const storedReview = localStorage.getItem("review");
+      localStorage.removeItem("firstTime");
+      localStorage.removeItem("todayLogin");
+      localStorage.removeItem("review");
       // Store the result as a boolean
       console.log("storedFirstTime");
       console.log(storedFirstTime);
@@ -136,19 +156,19 @@ console.log('new',data);
     }
   }, [reCall]); // This effect should run only once on mount (when the component is loaded)
 
-const { data: balanceData, loading: balanceLoading, error: balanceError } = useApi(
-  {
-    url: `/get_balance?student_id=2`,
-  },
-  [shouldFetchBalance]
-);
-
-  console.log("subjectData",subjectData);
+// const { data: balanceData, loading: balanceLoading, error: balanceError } = useApi(
+//   {
+//     url: `/get_balance?student_id=2`,
+//   },
+//   [shouldFetchBalance]
+// );
+// console.log('Balance Data:', balanceData);
+  // console.log("subjectData",subjectData);
   // curl --location 'https://leap2.acadally.com/studentapis/get_subject_card?student_id=2'
     // Log the balance data to check the response
-  console.log('Balance Data:', balanceData);
+  // console.log('Balance Data:', balanceData);
 
-console.log('Data:', data);
+// console.log('Data:', data);
 
 
 // useEffect(() => {
@@ -209,33 +229,71 @@ console.log("coin",coin);
 // } else {
 //   console.log('Conditions not met');
 // }
+// }else{
+//   console.log('test failed');
+//   // return null; // Return null if data is not valid to avoid rendering errors
+// }
 
+
+const { data:progressData, loading:progressLoading, error:progressError, refetch:progressreRefetch } = useApi(
+  {
+    url: `/get_progress_data?student_id=35&course_id=43`,
+    // url: `/get_home_data?student_id=2&course_id=${courseId}`,
+  },
+  [courseId] // Re-run the API call when courseId changes
+);
+
+console.log('progressData',progressData);
+if (loading || progressLoading) {
+  return <div>Loading...</div>;
+}
+
+
+console.log('testactiveTab',activeTab);
+console.log('progressChapterData',progressChapterData);
   return (
 
     <div className="student_container">
-      <Sidebar isCollapsed={isSidebarCollapsed} toggleSidebar={toggleSidebar} balanceData={balanceData} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease}/>
-
+      <Sidebar setProgressChapterData={setProgressChapterData} isCollapsed={isSidebarCollapsed} activeTab={activeTab} setActiveTab={setActiveTab} toggleSidebar={toggleSidebar} balanceData={balanceData} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease}/>
+      
       <div className={`main-right-container ${isSidebarCollapsed ? 'collapsed' : ''}`}>
         {/* <MainContent/> */}
         {/* {isDataValid ? ( */}
           <>
             {/* Pass valid data to HomeAssignedChapter */}
-            
-            {/* {data && data.status == 'success' && data.data.default == true ? (
-  <MainContent />
-) : (
-  <HomeAssignedChapter chapterData={data} balanceData={balanceData} userLoginData={UserLoginvalue} setReCall={setReCall}/>
 
+            {activeTab == 'home' && (
+  data && data.status == 'success' && data.data.default == true ? (
+    <MainContent />
+  ) : (
+    <HomeAssignedChapter
+      chapterData={data}
+      balanceData={balanceData}
+      userLoginData={UserLoginvalue}
+      setReCall={setReCall}
+    />
+  )
+) }
+
+{activeTab == 'progress' && progressData && progressData.status == 'success' && progressChapterData.status !== 'success' &&(
+  <Progress progressData={progressData} setProgressChapterData={setProgressChapterData} setProgressChapterDataTab={setProgressChapterDataTab} setProgressChapterRight={setProgressChapterRight}/>
+  // <ProgressChapter />
  
-)} */}
-<HomeAssignedChapter chapterData={data} balanceData={balanceData} userLoginData={UserLoginvalue} setReCall={setReCall}/>
- {/* <MainContent /> */}
- {/* <MainContent /> */}
+)}
 
+{activeTab == 'progress' && progressChapterData.status == 'success' &&(
+  // <Progress progressData={progressData} setProgressChapterData={setProgressChapterData}/>
+  <ProgressChapter progressChapterData={progressChapterData} setProgressChapterData={setProgressChapterData} progressChapterDataTab={progressChapterDataTab} setProgressChapterRight={setProgressChapterRight}/>
+ 
+)}
 
-            {/* <MainContent/> */}
+{activeTab == 'progress' && progressChapterData.status == 'success' &&(
+ <ProgressRight progressChapterData={progressChapterData} progressChapterDataTab={progressChapterDataTab} progressChapterRight={progressChapterRight}/>
+)}
 
-            <RightSection balanceData={balanceData} subjectData={subjectData} setCourseId={setCourseId} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease}/>
+{progressChapterData.status !== 'success' &&(
+            <RightSection activeTab={activeTab} balanceData={balanceData} subjectData={subjectData} setCourseId={setCourseId} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease}/>
+)}
           </>
         {/* ) : (
           ''

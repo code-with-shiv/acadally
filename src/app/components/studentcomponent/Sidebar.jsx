@@ -17,7 +17,7 @@ import sidebarLeft from '../../../../public/images/studentimg/sidebarLeft.svg';
 import sidebarRight from '../../../../public/images/studentimg/sidebarRight.svg';
 import { useRouter } from 'next/navigation';
 
-const Sidebar = ({ isCollapsed, toggleSidebar,balanceData,coinStatus,
+const Sidebar = ({ setProgressChapterData,isCollapsed,activeTab,setActiveTab, toggleSidebar,balanceData,coinStatus,
     gemStatus,
     increaseValue,
     decreaseValue }) => {
@@ -36,7 +36,7 @@ const Sidebar = ({ isCollapsed, toggleSidebar,balanceData,coinStatus,
             `/student/profile?student_id=1`
           );
       };
-
+      // className={`navLink ${activeTab === 'home' ? 'active' : ''}`} onClick={() => setActiveTab('home')}
     useEffect(() => {
   
       // coinStatus, gemStatus,increaseValue,decreaseValue
@@ -192,9 +192,26 @@ const Sidebar = ({ isCollapsed, toggleSidebar,balanceData,coinStatus,
             </div>
 
             <nav className="navMenu">
-                <Link href="/studentweb" className="navLink active"><HiOutlineHome /> <span>Home</span> </Link>
-                <Link href="/studentweb/progress" className="navLink"><LuBarChart4 /> <span> Progress</span></Link>
-                <Link href="/" className="navLink"><HiOutlineVideoCamera /> <span>Resources</span> </Link>
+                <button className={`navLink ${activeTab == 'home' ? 'active' : ''}`} 
+               onClick={() => {
+                setActiveTab('home'); 
+                setProgressChapterData([]);
+              }}
+                > <HiOutlineHome />  <span>Home</span> </button>
+                <button className={`navLink ${activeTab == 'progress' ? 'active' : ''}`} 
+                
+                onClick={() => {setActiveTab('progress')
+                  console.log('progress');
+                  setProgressChapterData([]);
+                }
+                  
+                }><LuBarChart4 />  <span> Progress</span> </button>
+                <button className={`navLink ${activeTab == 'resources' ? 'active' : ''}`} 
+                 onClick={() => {
+                  setActiveTab('home'); 
+                  setProgressChapterData([]);
+                }}
+                > <HiOutlineVideoCamera /> <span>Resources</span>  </button>
             </nav>
 
             <div className="bottom-icons">

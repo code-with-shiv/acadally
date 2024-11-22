@@ -7,6 +7,13 @@ const useApi = ({ url, method = 'GET', body = null, headers = {} }, dependencies
   const [error, setError] = useState(null);
 
   const fetchApi = useCallback(async () => {
+
+    if (!url) {
+      setData(null);
+      setError('Invalid URL');
+      return; // Skip API call if URL is invalid
+    }
+
     setLoading(true);
     setError(null);
 
@@ -36,10 +43,11 @@ const useApi = ({ url, method = 'GET', body = null, headers = {} }, dependencies
   }, [url, method, body, headers]);
 
   useEffect(() => {
-    // if (dependencies[0] > 0) {
+    // dependencies[0] > 0
+    if (url) {
     fetchApi();
-    // }
-  }, dependencies);
+    }
+  }, [url,...dependencies]);
 
   return { data, loading, error, refetch: fetchApi };
 };

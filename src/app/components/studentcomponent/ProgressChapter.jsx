@@ -7,27 +7,17 @@ import ProficientIcon from '../../../../public/images/studentimg/ProficientIcon.
 import BeginnerIcon from '../../../../public/images/studentimg/BeginnerIcon.svg';
 import DevelopingIcon from '../../../../public/images/studentimg/DevelopingIcon.svg';
 import { IoChevronDownOutline, IoChevronUpOutline } from "react-icons/io5";
+import { useRouter } from 'next/navigation';
 
 
-const ProgressChapter = () => {
+const ProgressChapter = ({progressChapterData,setProgressChapterData,progressChapterDataTab,setProgressChapterRight}) => {
     // State to manage the active tab (readiness or performance)
     const [activeTab, setActiveTab] = useState('readiness');
     const [expandedIndexes, setExpandedIndexes] = useState([]);
-
+    const router = useRouter();
     // Dummy data for Chapter Readiness and Chapter Performance
-    const readinessData = [
-        "Classification of triangles (isosceles and scalene) based on angles",
-        "Two Types of Diseases - Communicable and Non-Communicable Diseases",
-        "Classification of triangles (isosceles and scalene) based on angles",
-        "Two Types of Diseases - Communicable and Non-Communicable Diseases",
-        "Classification of triangles (isosceles and scalene) based on angles",
-        "Two Types of Diseases - Communicable and Non-Communicable Diseases",
-        "Classification of triangles (isosceles and scalene) based on angles",
-        "Two Types of Diseases - Communicable and Non-Communicable Diseases",
-        "Classification of triangles (isosceles and scalene) based on angles",
-        "Two Types of Diseases - Communicable and Non-Communicable Diseases",
-    ];
-
+    const readinessData = progressChapterData;
+    console.log('progressChapterDataTab',progressChapterDataTab);
     const performanceData = [
         {
             title: "Classification of triangles (based on sides)",
@@ -72,14 +62,22 @@ const ProgressChapter = () => {
         }
     };
 
+    const handleGoBack = () => {
+
+        console.log('router',router);
+        setProgressChapterData([]);
+        // router.back();
+
+      };
+
     return (
         <div className="progress-chapter-container">
             {/* Header Section */}
             <div className="progressheader">
-                <Link href="/studentweb/progress" style={{ display: 'flex' }}>
+                <button  onClick={handleGoBack} style={{ display: 'flex' , border:'none' , backgroundColor:'transparent' }}>
                     <FiArrowLeft className="back-icon" />
-                </Link>
-                <h2>Understanding Elementary Shapes</h2>
+                </button>
+                <h2>{readinessData.data.tab.chapter_name}</h2>
             </div>
 
             {/* Tabs for Chapter Readiness and Performance */}
@@ -87,13 +85,18 @@ const ProgressChapter = () => {
                 <div className='swift-tab'>
                     <button
                         className={`tab ${activeTab === 'readiness' ? 'active' : ''}`}
-                        onClick={() => setActiveTab('readiness')}
+                        onClick={() => {
+                            setActiveTab('readiness');
+                            setProgressChapterRight(true)
+                        }}
                     >
                         Chapter Readiness
                     </button>
                     <button
                         className={`tab ${activeTab === 'performance' ? 'active' : ''}`}
-                        onClick={() => setActiveTab('performance')}
+                        onClick={() => {setActiveTab('performance');
+                            setProgressChapterRight(false);
+                        }}
                     >
                         Chapter Performance
                     </button>
@@ -104,14 +107,14 @@ const ProgressChapter = () => {
             <div className="content">
                 {activeTab === 'readiness' && (
                     <div className="readiness-content">
-                        {readinessData.map((item, index) => (
+                        {readinessData.data.tab.lu_list.map((item, index) => (
                             <div key={index} className="chapter-item">
                                 <div className="chapter-icon">
                                     <Image src={ProficientIcon} alt="Chapter Icon" width={25} height={25} />
                                     {/* <Image src={BeginnerIcon} alt="Chapter Icon" width={25} height={25} /> */}
                                     {/* <Image src={DevelopingIcon} alt="Chapter Icon" width={25} height={25} /> */}
                                 </div>
-                                <span className="chapter-text">{item}</span>
+                                <span className="chapter-text">{item.lu_name}</span>
                             </div>
                         ))}
                     </div>

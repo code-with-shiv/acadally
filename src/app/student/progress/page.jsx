@@ -16,11 +16,11 @@ export default function StudentWeb() {
   return (
     <div className="student_container">
        
-      <Sidebar isCollapsed={isSidebarCollapsed} toggleSidebar={toggleSidebar} />
+      {/* <Sidebar isCollapsed={isSidebarCollapsed} toggleSidebar={toggleSidebar} /> */}
       <div className={`main-right-container ${isSidebarCollapsed ? 'collapsed' : ''}`}>
-      
+{/*       
         <Progress/>
-        <RightSection/>
+        <RightSection/> */}
       </div>
     </div>
   );

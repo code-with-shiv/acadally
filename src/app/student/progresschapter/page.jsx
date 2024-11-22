@@ -16,12 +16,12 @@ export default function ProgressChpt() {
   return (
     <div className="student_container">
        
-      <Sidebar isCollapsed={isSidebarCollapsed} toggleSidebar={toggleSidebar} />
+      {/* <Sidebar isCollapsed={isSidebarCollapsed} toggleSidebar={toggleSidebar} /> */}
       <div className={`main-right-container ${isSidebarCollapsed ? 'collapsed' : ''}`}>
       
-        <ProgressChapter/>
+        {/* <ProgressChapter/>
 
-        <ProgressRight/>
+        <ProgressRight/> */}
       </div>
     </div>
   );

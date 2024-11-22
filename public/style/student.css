@@ -152,8 +152,8 @@
     margin-top: 10px;
     flex-grow: 1;
 }
-
 .navLink {
+    width: 100%;
     display: flex;
     align-items: center;
     color: white;
@@ -163,25 +163,28 @@
     padding: 8px;
     border-radius: 10px;
     transition: background-color 0.3s ease, color 0.3s ease;
+    background: none;
+    border: none;
+    cursor: pointer;
 }
-
 .navLink svg {
     margin-right: 5px;
     font-size: 22px;
 }
-
 .navLink:hover {
     background-color: #fff;
     color: #FF8A00;
     font-weight: 700;
 }
-
 .navLink.active {
     background-color: #fff;
     color: #FF8A00;
     font-weight: 800;
 }
-
+button.navLink {
+    outline: none;
+    appearance: none;
+}
 .bottom-icons {
     position: relative;
     width: 100%;

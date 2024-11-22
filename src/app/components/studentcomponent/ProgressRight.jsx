@@ -7,14 +7,32 @@ import BeginnerIcon from '../../../../public/images/studentimg/BeginnerIcon.svg'
 import DevelopingIcon from '../../../../public/images/studentimg/DevelopingIcon.svg';
 
 
-const ProgressRight = () => {
+const ProgressRight = ({progressChapterData,progressChapterDataTab,progressChapterRight}) => {
+
+    console.log('progressChapterDataTabprogressChapterDataTab',progressChapterDataTab);
+    let beginner_count = 0;
+    let developing_count = 0;
+    let proficient_count = 0;
+
+    if(progressChapterRight == true){
+
+    beginner_count = progressChapterData.data.tab.beginner_count;
+    developing_count = progressChapterData.data.tab.developing_count;
+    proficient_count = progressChapterData.data.tab.proficient_count;
+    }else{
+
+    beginner_count = progressChapterDataTab.data.tab.beginner_count;
+    developing_count = progressChapterDataTab.data.tab.developing_count;
+    proficient_count = progressChapterDataTab.data.tab.proficient_count;
+    
+    }
     return (
         <div className="progress-right">
             {/* Beginner Card */}
             <div className="progress-card">
                 <div className="progress-content">
                     <span className="progress-title">Beginner</span>
-                    <span className="progress-count">3</span>
+                    <span className="progress-count">{beginner_count}</span>
                 </div>
                 <div className="progress-icon">
                     <Image src={BeginnerIcon} alt="Beginner Icon" />
@@ -26,7 +44,7 @@ const ProgressRight = () => {
             <div className="progress-card">
                 <div className="progress-content">
                     <span className="progress-title">Developing</span>
-                    <span className="progress-count">1</span>
+                    <span className="progress-count">{developing_count}</span>
                 </div>
                 <div className="progress-icon">
                     <Image src={DevelopingIcon} alt="Developing Icon" />
@@ -37,7 +55,7 @@ const ProgressRight = () => {
             <div className="progress-card">
                 <div className="progress-content">
                     <span className="progress-title">Proficient</span>
-                    <span className="progress-count">3</span>
+                    <span className="progress-count">{proficient_count}</span>
                 </div>
                 <div className="progress-icon">
                     <Image src={ProficientIcon} alt="Proficient Icon" />
