@@ -8,6 +8,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 
 RUN npm install
+RUN npm i sharp
 #COPY ./node_modules ./node_modules
 
 # Copy the rest of the application
