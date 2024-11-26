@@ -7,6 +7,7 @@ WORKDIR /app
 # Copy package files and install dependencies
 COPY package.json package-lock.json ./
 
+RUN rm -rf node_modules .cache
 RUN npm install
 RUN npm i sharp
 #COPY ./node_modules ./node_modules
