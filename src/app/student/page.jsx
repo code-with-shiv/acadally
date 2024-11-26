@@ -10,6 +10,8 @@ import Quiz from './testenvironment/page';
 import useApi from '../hooks/studentApiCall.js';
 import ProgressChapter from '../components/studentcomponent/ProgressChapter';
 import ProgressRight from '../components/studentcomponent/ProgressRight';
+import Resources from '../components/studentcomponent/Resources';
+
 export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [courseId, setCourseId] = useState(0);
@@ -36,7 +38,7 @@ const toggleSidebar = () => {
 
 const { data: balanceData, loading: balanceLoading, error: balanceError } = useApi(
   {
-    url: `/get_balance?student_id=2`,
+    url: `/get_balance?student_id=35`,
   },
   [shouldFetchBalance]
 );
@@ -88,7 +90,7 @@ console.log('Balance Data:', balanceData);
      error: subjectError,
    } = useApi(
      {
-       url: `/get_subject_card?student_id=2`,
+       url: `/get_subject_card?student_id=35`,
      },
      [] // Empty dependency array to fetch once on component mount
    );
@@ -107,7 +109,7 @@ console.log('Balance Data:', balanceData);
 
 const { data, loading, error, refetch } = useApi(
   {
-    url: `/get_home_data?student_id=2&course_id=1`,
+    url: `/get_home_data?student_id=35&course_id=${courseId}`,
     // url: `/get_home_data?student_id=2&course_id=${courseId}`,
   },
   [courseId] // Re-run the API call when courseId changes
@@ -190,7 +192,7 @@ console.log('new',data);
 // console.log("userLoginDatauserLoginData",userLoginData);
 
 const { data: userLoginData, loading: loginLoading, error: loginError } = useApi(
-  { url: `/gamification_login?student_id=1` },
+  { url: `/gamification_login?student_id=35` },
   [] // Empty array to fetch once on mount
 );
 
@@ -237,7 +239,7 @@ console.log("coin",coin);
 
 const { data:progressData, loading:progressLoading, error:progressError, refetch:progressreRefetch } = useApi(
   {
-    url: `/get_progress_data?student_id=35&course_id=43`,
+    url: `/get_progress_data?student_id=35&course_id=${courseId}`,
     // url: `/get_home_data?student_id=2&course_id=${courseId}`,
   },
   [courseId] // Re-run the API call when courseId changes
@@ -278,13 +280,15 @@ console.log('progressChapterData',progressChapterData);
 {activeTab == 'progress' && progressData && progressData.status == 'success' && progressChapterData.status !== 'success' &&(
   <Progress progressData={progressData} setProgressChapterData={setProgressChapterData} setProgressChapterDataTab={setProgressChapterDataTab} setProgressChapterRight={setProgressChapterRight}/>
   // <ProgressChapter />
- 
 )}
 
 {activeTab == 'progress' && progressChapterData.status == 'success' &&(
   // <Progress progressData={progressData} setProgressChapterData={setProgressChapterData}/>
   <ProgressChapter progressChapterData={progressChapterData} setProgressChapterData={setProgressChapterData} progressChapterDataTab={progressChapterDataTab} setProgressChapterRight={setProgressChapterRight}/>
- 
+)}
+
+{activeTab == 'resources' && (
+  <Resources />
 )}
 
 {activeTab == 'progress' && progressChapterData.status == 'success' &&(

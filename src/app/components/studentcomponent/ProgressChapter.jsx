@@ -123,39 +123,60 @@ const ProgressChapter = ({progressChapterData,setProgressChapterData,progressCha
 
                 {activeTab === 'performance' && (
                     <div className="performance-content">
-                        {performanceData.map((item, index) => (
+                        {progressChapterDataTab.data.tab.topics.map((item, index) => (
                             <div key={index} className={`chapter-item ${expandedIndexes.includes(index) ? 'expanded' : ''}`} style={{ flexDirection: 'column', alignItems: 'start' }}>
                                 <div className="chapter-header" onClick={() => toggleExpand(index)}>
                                     <div className="updown-icon">
                                         {expandedIndexes.includes(index) ? <IoChevronUpOutline size={25} /> : <IoChevronDownOutline size={25} />}
                                     </div>
-                                    <span className="chapter-text">{item.title}</span>
+                                    <span className="chapter-text">{item.topic_name}</span>
                                 </div>
                                 {expandedIndexes.includes(index) && (
                                     <div style={{width:'100%'}} >
-                                        {item.details.length > 0 && (
+                                        {item.lu_list.length > 0 && (
                                             <div className="chapter-details">
-                                                {item.details.map((detail, idx) => (
+                                                {item.lu_list.map((detail, idx) => (
                                                     <div key={idx} className="detail-item">
                                                         <div className="chapter-icon">
                                                             <Image src={BeginnerIcon} alt="Chapter Icon" width={25} height={25} />
                                                         </div>
-                                                        <span className="detail-text">{detail}</span>
+                                                        <span className="detail-text">{detail.lu_name}</span>
                                                     </div>
                                                 ))}
                                             </div>
                                         )}
-
                                     </div>
                                 )}
 
-                                {item.buttons.length > 0 && (
+                                {item.having_PE || item.having_PAA || item.having_practice || item.review_test && (
+                                    <div className="chapter-actions">
+                                     {item.having_PE &&( 
+                                    <button className='action-btn  attempt-booster '> Attempt Quest</button>
+                                     )}
+
+                                     {item.having_PAA &&( 
+                                    <button className='action-btn  review-questions '>  Review Questions</button>
+                                     )}
+
+                                     {item.having_practice &&( 
+                                    <button className='action-btn  practice '>  Attempt Quest</button>
+                                     )}
+
+                                     {item.review_test &&( 
+                                    <button className='action-btn  practice '>  Practice</button>
+                                     )}
+                                    </div>
+                                    )}
+
+
+                                {/* <button key={btnIdx} className={`action-btn ${buttonText.toLowerCase().replace(/\s/g, '-')}`}>{buttonText}</button> */}
+                                {/* {item.buttons.length > 0 && (
                                     <div className="chapter-actions">
                                         {item.buttons.map((buttonText, btnIdx) => (
                                             <button key={btnIdx} className={`action-btn ${buttonText.toLowerCase().replace(/\s/g, '-')}`}>{buttonText}</button>
                                         ))}
                                     </div>
-                                )}
+                                )} */}
                             </div>
                         ))}
                     </div>

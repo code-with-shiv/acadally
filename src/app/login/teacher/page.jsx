@@ -153,7 +153,7 @@ console.log(leapApiUrl);
               "Content-Type": "application/json",
             },
           });
-          
+
           if (response.status === 200 && response.data.valid) {
             setError(false);
             if (isNumeric(username)) {
@@ -188,7 +188,7 @@ console.log(leapApiUrl);
               setErrorMsg('Invalid mobile number or not registered');
             }else{
               setErrorMsg('Invalid username or not registered');
-            }            
+            }
             setError(true);
             setIsLoader(false);
           }

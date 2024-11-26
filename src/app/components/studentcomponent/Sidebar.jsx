@@ -208,7 +208,7 @@ const Sidebar = ({ setProgressChapterData,isCollapsed,activeTab,setActiveTab, to
                 }><LuBarChart4 />  <span> Progress</span> </button>
                 <button className={`navLink ${activeTab == 'resources' ? 'active' : ''}`} 
                  onClick={() => {
-                  setActiveTab('home'); 
+                  setActiveTab('resources'); 
                   setProgressChapterData([]);
                 }}
                 > <HiOutlineVideoCamera /> <span>Resources</span>  </button>
