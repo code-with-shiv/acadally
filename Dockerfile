@@ -4,19 +4,20 @@ FROM node:22-alpine AS builder
 # Set working directory
 WORKDIR /app
 
-# ENV NEXT_PUBLIC_LEAP_API_URL=${NEXT_PUBLIC_LEAP_API_URL}
-# ENV NEXT_PUBLIC_ONBOARDING_API_URL=${NEXT_PUBLIC_ONBOARDING_API_URL}
-# ENV NEXT_PUBLIC_STUDENT_API_URL=${NEXT_PUBLIC_STUDENT_API_URL}
+# Set environment variables for Next.js
+ENV NEXT_PUBLIC_LEAP_API_URL=https://leap2.acadally.com/
+ENV NEXT_PUBLIC_ONBOARDING_API_URL=https://leap2.acadally.com/
+ENV NEXT_PUBLIC_STUDENT_API_URL=https://leap2.acadally.com/studentapis
 
 # Copy package files and install dependencies
 COPY package.json package-lock.json ./
 
+# Clean up and install dependencies
 RUN rm -rf node_modules .cache
 RUN npm install
 RUN npm i sharp
-#COPY ./node_modules ./node_modules
 
-# Copy the rest of the application
+# Copy the rest of the application code
 COPY . .
 
 # Build the Next.js app
@@ -28,14 +29,13 @@ FROM node:22-alpine
 # Set working directory
 WORKDIR /app
 
-# Copy only necessary files from the builder
+# Copy necessary files from the builder stage
 COPY --from=builder /app/package.json ./
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/node_modules ./node_modules
-# COPY .env.local /app/.env.local
 
-# Expose the port
+# Expose the port the app will run on
 EXPOSE 3000
 
 # Start the application
