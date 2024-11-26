@@ -4,9 +4,9 @@ FROM node:22-alpine AS builder
 # Set working directory
 WORKDIR /app
 
-ENV NEXT_PUBLIC_LEAP_API_URL=${NEXT_PUBLIC_LEAP_API_URL}
-ENV NEXT_PUBLIC_ONBOARDING_API_URL=${NEXT_PUBLIC_ONBOARDING_API_URL}
-ENV NEXT_PUBLIC_STUDENT_API_URL=${NEXT_PUBLIC_STUDENT_API_URL}
+# ENV NEXT_PUBLIC_LEAP_API_URL=${NEXT_PUBLIC_LEAP_API_URL}
+# ENV NEXT_PUBLIC_ONBOARDING_API_URL=${NEXT_PUBLIC_ONBOARDING_API_URL}
+# ENV NEXT_PUBLIC_STUDENT_API_URL=${NEXT_PUBLIC_STUDENT_API_URL}
 
 # Copy package files and install dependencies
 COPY package.json package-lock.json ./
@@ -33,7 +33,7 @@ COPY --from=builder /app/package.json ./
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/node_modules ./node_modules
-COPY .env.local /app/.env.local
+# COPY .env.local /app/.env.local
 
 # Expose the port
 EXPOSE 3000
