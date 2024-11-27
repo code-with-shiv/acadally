@@ -5,9 +5,9 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 
 # Set environment variables for Next.js
-ENV NEXT_PUBLIC_LEAP_API_URL=https://leap2.acadally.com/
-ENV NEXT_PUBLIC_ONBOARDING_API_URL=https://leap2.acadally.com/
-ENV NEXT_PUBLIC_STUDENT_API_URL=https://leap2.acadally.com/studentapis
+ENV NEXT_PUBLIC_LEAP_API_URL=https://api.acadally.com/
+ENV NEXT_PUBLIC_ONBOARDING_API_URL=https://api.acadally.com/
+ENV NEXT_PUBLIC_STUDENT_API_URL=https://api.acadally.com/studentapis
 
 # Copy package files and install dependencies
 COPY package.json package-lock.json ./
