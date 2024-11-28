@@ -43,31 +43,6 @@ const { data: balanceData, loading: balanceLoading, error: balanceError } = useA
   [shouldFetchBalance]
 );
 console.log('Balance Data:', balanceData);
-// if(activeTab == 'home'){
-  // useEffect(() => {
-  //   const fetchLoginData = async () => {
-  //     // setLoading(true);
-  //     try {
-  //       const response = await fetch('https://leap2.acadally.com/studentapis/gamification_login?student_id=2');
-  //       console.log('responseresponse',response);
-  //       if (!response.ok) {
-  //         throw new Error(`HTTP error! status: ${response.status}`);
-  //       }
-
-  //       const data = await response.json();
-  //       // setUserLoginData(data);
-  //       console.log('fecth',data);
-  //     } catch (error) {
-  //       console.log('fecth',error.message);
-  //       // setError(error.message);
-  //     } finally {
-  //       // setLoading(false);
-  //     }
-  //   };
-
-  //   fetchLoginData();
-  // }, []); // Empty dependency array ensures this only runs once on mount
-
 //   const [userLoginData, setUserLoginData] = useState([{
 //     "status": "success",
 //     "message": "Done",
@@ -80,8 +55,6 @@ console.log('Balance Data:', balanceData);
 //         "first_time": true
 //     }
 // }]);
-
-  
 
    // API call to get_subject_card
    const {
@@ -158,47 +131,10 @@ console.log('new',data);
     }
   }, [reCall]); // This effect should run only once on mount (when the component is loaded)
 
-// const { data: balanceData, loading: balanceLoading, error: balanceError } = useApi(
-//   {
-//     url: `/get_balance?student_id=2`,
-//   },
-//   [shouldFetchBalance]
-// );
-// console.log('Balance Data:', balanceData);
-  // console.log("subjectData",subjectData);
-  // curl --location 'https://leap2.acadally.com/studentapis/get_subject_card?student_id=2'
-    // Log the balance data to check the response
-  // console.log('Balance Data:', balanceData);
-
-// console.log('Data:', data);
-
-
-// useEffect(() => {
-//   if (subjectData && subjectData.length > 0) {
-//     // Example logic: setting courseId based on the first item in subjectData
-//     const firstSubject = subjectData[0];
-//     if (firstSubject.course_id) {
-//       setCourseId(firstSubject.course_id);
-//     }
-//   }
-// }, [subjectData]); // Re-run when subjectData changes
-
-// const {
-//   data: userLoginData,
-//   loading: loginLoading,
-//   error: loginError,
-// } = useApi({ url: `/gamification_login?student_id=2`}, []);
-
-// console.log("userLoginDatauserLoginData",userLoginData);
-
 const { data: userLoginData, loading: loginLoading, error: loginError } = useApi(
   { url: `/gamification_login?student_id=35` },
   [] // Empty array to fetch once on mount
 );
-
-// if(!UserLoginvalue) {
-//   setUserLoginvalue(userLoginData);
-// }
 
 useEffect(() => {
   if (userLoginData && !UserLoginvalue) {
@@ -210,32 +146,8 @@ useEffect(() => {
 
 console.log('UserLoginvalue',UserLoginvalue);
 
-// useEffect(() => {
-//   if (loginLoading) {
-//     console.log("Loading data...");
-//   }
-//   if (userLoginData) {
-//     console.log("Fetched Data:", userLoginData);
-//   }
-//   if (loginError) {
-//     console.log("Error:", loginError);
-//   }
-// }, [userLoginData, loginLoading, loginError]);
-
 const isDataValid = data && (Array.isArray(data) ? data.length > 0 : Object.keys(data).length > 0);
 console.log("coin",coin);
-
-// if (data.status == 'success' && data.data.default == true) {
-//   console.log('Status is success and default is true');
-//   // Add your logic here
-// } else {
-//   console.log('Conditions not met');
-// }
-// }else{
-//   console.log('test failed');
-//   // return null; // Return null if data is not valid to avoid rendering errors
-// }
-
 
 const { data:progressData, loading:progressLoading, error:progressError, refetch:progressreRefetch } = useApi(
   {
@@ -250,11 +162,9 @@ if (loading || progressLoading) {
   return <div>Loading...</div>;
 }
 
-
 console.log('testactiveTab',activeTab);
 console.log('progressChapterData',progressChapterData);
   return (
-
     <div className="student_container">
       <Sidebar setProgressChapterData={setProgressChapterData} isCollapsed={isSidebarCollapsed} activeTab={activeTab} setActiveTab={setActiveTab} toggleSidebar={toggleSidebar} balanceData={balanceData} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease}/>
       
@@ -296,7 +206,7 @@ console.log('progressChapterData',progressChapterData);
 )}
 
 {progressChapterData.status !== 'success' &&(
-            <RightSection activeTab={activeTab} balanceData={balanceData} subjectData={subjectData} setCourseId={setCourseId} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease}/>
+            <RightSection activeTab={activeTab} balanceData={balanceData} subjectData={subjectData} setCourseId={setCourseId} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} courseIdActive={courseId}/>
 )}
           </>
         {/* ) : (

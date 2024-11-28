@@ -10,7 +10,8 @@ import ProgressPlant from '../../../../public/images/studentimg/ProgressPlant.sv
 import useApi from '../../hooks/studentApiCall';
 import axios from 'axios';
 
-
+// const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
+//     const fullUrl = `${studentbaseUrl}${url}`;
 const Progress = ({progressData,setProgressChapterData,setProgressChapterDataTab,setProgressChapterRight}) => {
     console.log('newprogressData',progressData);
     

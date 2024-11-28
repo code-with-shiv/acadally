@@ -134,7 +134,7 @@ console.log(leapApiUrl);
       let userdata;
 
       // if (isNumeric(username)) {
-        apiUrl =`${leapApiUrl}api/check-credentials/`;
+        apiUrl =`${leapApiUrl}onboarding/check-credentials/`;
         userdata = { credentials: username,role: userrole };
         console.log(userdata);
       console.log(apiUrl);
@@ -158,7 +158,7 @@ console.log(leapApiUrl);
             setError(false);
             if (isNumeric(username)) {
               const otpResponse = await axios.post(
-                `${leapApiUrl}api/generate-otp-for-login/`,
+                `${leapApiUrl}onboarding/generate-otp-for-login/`,
                 {
                   phone_number: username,
                 },

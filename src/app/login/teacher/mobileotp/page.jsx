@@ -216,7 +216,7 @@ function MobileOtp() {
       let apiUrl;
       let userdata;
       if(action == 'login'){
-       apiUrl = `${leapApiUrl}api/login/`;
+       apiUrl = `${leapApiUrl}onboarding/login/`;
        userdata = { phone_number: userNumber, otp: userOtp.join("") };
       }else if(action == 'forgot'){
         if(userNumber !== ''){
@@ -224,10 +224,10 @@ function MobileOtp() {
         }else if(userEmail !== ''){
           userdata = { email: userEmail, otp: userOtp.join(""),request_type:'username' };
         }
-        apiUrl = `${leapApiUrl}api/verify-otp/`;
+        apiUrl = `${leapApiUrl}onboarding/verify-otp/`;
       }else if(action == 'forgotpassword'){
         userdata = { username: userEmail, otp: userOtp.join(""),request_type:'password' };
-        apiUrl = `${leapApiUrl}api/verify-otp/`;
+        apiUrl = `${leapApiUrl}onboarding/verify-otp/`;
       }
       const apiCall = async () => {
         try {

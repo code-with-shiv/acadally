@@ -144,7 +144,7 @@ function Forgotpassword() {
         let userdata;
         let userdatanew;
         let requestdata;
-        apiUrl =`${leapApiUrl}api/check-credentials/`;
+        apiUrl =`${leapApiUrl}onboarding/check-credentials/`;
         
         userdatanew = { credentials: username,role: userrole };
         userdata = { username: username };
@@ -158,7 +158,7 @@ function Forgotpassword() {
             if (response.status === 200 && response.data.valid) {
               setError(false);
               const requestresponse = await axios.post(
-                `${leapApiUrl}api/request-reset-password/`,
+                `${leapApiUrl}onboarding/request-reset-password/`,
                 userdata,
                 {
                   headers: {

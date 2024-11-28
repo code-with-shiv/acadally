@@ -19,6 +19,7 @@ const RightSection = ({
   gemStatus,
   increaseValue,
   decreaseValue,
+  courseIdActive
 }) => {
   const [activeCourseId, setActiveCourseId] = useState(null);
   const [fetchedCourseIds, setFetchedCourseIds] = useState(new Set());
@@ -60,13 +61,16 @@ const RightSection = ({
 
   // Set initial activeCourseId to the first course ID in subjectData on component mount
 
-  useEffect(() => {
-    if (subjectData && subjectData.data.length > 0) {
-      console.log('testsubjectData',subjectData);
-      console.log('testsubjectData',subjectData.data[0].course_id);
-      setActiveCourseId(subjectData.data[0].course_id);
-    }
-  }, [subjectData]);
+  // useEffect(() => {
+  //   if (subjectData && subjectData.data.length > 0) {
+  //     console.log('testsubjectData',subjectData);
+  //     console.log('testsubjectData',subjectData.data[0].course_id);
+  //     if(activeCourseId == null){
+  //       console.log('activeCourseIdactiveCourseIdactiveCourseId');
+  //     setActiveCourseId(subjectData.data[0].course_id);
+  //     }
+  //   }
+  // }, []);
 
   // Set curCoins and curGems to balanceData values only if they haven't been set yet
   useEffect(() => {
@@ -141,7 +145,7 @@ const RightSection = ({
   const handleCardClick = async (courseId, sectionId, message) => {
     console.log("handleCardClick1",courseId);
     console.log("handleCardClick2",courseId);
-    setActiveCourseId(courseId);
+    // setActiveCourseId(courseId);
     setCourseId(courseId);
 
     console.log("courseId", courseId);
@@ -176,7 +180,7 @@ const RightSection = ({
   };
 
   // activeCourseId == subject.course_id
-  console.log('activeCourseId',activeCourseId);
+  console.log('courseIdActive',courseIdActive);
   return (
     <div className="rightSection">
       {/* Discovery Coins Card */}
@@ -229,7 +233,7 @@ const RightSection = ({
         <div
           key={subject.course_id}
           className={`card ${
-            activeCourseId == subject.course_id ? "active" : ""
+            courseIdActive == subject.course_id ? "active" : ""
           }`}
           onClick={() =>
             handleCardClick(

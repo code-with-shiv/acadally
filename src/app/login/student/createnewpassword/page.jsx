@@ -154,7 +154,7 @@ function Createnewpassword() {
       if (newPassword === confirmPassword) {
         let apiUrl;
         let userdata;
-        apiUrl =`${leapApiUrl}api/reset-password/`;
+        apiUrl =`${leapApiUrl}onboarding/reset-password/`;
 
         userdata = { new_password: confirmPassword, username: username };
         const apiCall = async () => {
