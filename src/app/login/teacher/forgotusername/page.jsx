@@ -160,7 +160,7 @@ const handleUsernameChange = (e) => {
           // });
           // if (response.data.valid) {
             
-              const requestresponse = await axios.post(`${leapApiUrl}api/request-reset-username/`, requestdata, {
+              const requestresponse = await axios.post(`${leapApiUrl}onboarding/request-reset-username/`, requestdata, {
                 headers: {
                   "Content-Type": "application/json",
                 },

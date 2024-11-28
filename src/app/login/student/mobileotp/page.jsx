@@ -129,7 +129,7 @@ function MobileOtp() {
           const isNumeric = (str) => /^\d+$/.test(str);
           if (isNumeric(userNumber)) {
             const otpResponse = await axios.post(
-              `${leapApiUrl}/new_service/api/generate-otp-for-login/`,
+              `${leapApiUrl}onboarding/generate-otp-for-login/`,
               {
                 phone_number: userNumber,
               },
@@ -269,7 +269,7 @@ function MobileOtp() {
       let apiUrl;
       let userdata;
       if (action == "login") {
-        apiUrl = `${leapApiUrl}api/login/`;
+        apiUrl = `${leapApiUrl}onboarding/login/`;
         userdata = { phone_number: userNumber, otp: userOtp.join("") };
       } else if (action == "forgot") {
         if (userNumber !== "") {
@@ -285,14 +285,14 @@ function MobileOtp() {
             request_type: "username",
           };
         }
-        apiUrl = `${leapApiUrl}api/verify-otp/`;
+        apiUrl = `${leapApiUrl}onboarding/verify-otp/`;
       } else if (action == "forgotpassword") {
         userdata = {
           username: userEmail,
           otp: userOtp.join(""),
           request_type: "password",
         };
-        apiUrl = `${leapApiUrl}api/verify-otp/`;
+        apiUrl = `${leapApiUrl}onboarding/verify-otp/`;
       }
       const apiCall = async () => {
         try {

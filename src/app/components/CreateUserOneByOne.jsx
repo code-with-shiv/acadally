@@ -244,7 +244,7 @@ export default function CreateUserOneByOne({
 
   const handleSubmit = async () => {
     // Construct the desired output
-    const baseURL = "https://leap2.acadally.com/onboarding/";
+    // const baseURL = "https://leap2.acadally.com/onboarding/";
     if (userid < 1) {
       // const baseURL = "https://leap2.acadally.com/onboarding/";
       const headers = {

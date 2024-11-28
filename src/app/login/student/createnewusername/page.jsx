@@ -143,7 +143,7 @@ const handleUsernameChange = (e) => {
       let apiUrl;
       let userdata;
       // let requestdata;
-      apiUrl = `${leapApiUrl}api/reset-username/`;
+      apiUrl = `${leapApiUrl}onboarding/reset-username/`;
       if (isNumeric(username)) {
         userdata = { new_username: newUsername,phone_number: username };
         setIsString(true);

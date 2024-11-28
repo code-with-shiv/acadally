@@ -1160,7 +1160,7 @@ button.navLink {
     display: flex;
     gap: 10px;
 }
-.nav-btn {
+/* .nav-btn {
     width: 40px;
     height: 40px;
     font-weight: 700;
@@ -1175,7 +1175,7 @@ button.navLink {
     border: 2px solid #FF8A00;
     background-color: #FFF4E6;
     color: #FF8A00;
-}
+} */
 
 .green {
     width: 40px;
@@ -1395,13 +1395,13 @@ button.navLink {
     margin-top: 20px;
 }
 
-.option-card.selected::after {
+/* .option-card.selected::after {
     content: "Your Answer";
     color: #E95436;
     font-weight: bold;
     position: absolute;
     right: 60px;
-}
+} */
 
 .option-text {
     font-size: 16px;
@@ -1721,6 +1721,39 @@ button.navLink {
 .circular-button-coin:hover {
     transform: scale(1.05);
 }
+
+.nav-btn,
+.orange,
+.light-orange{
+    width: 40px;
+    height: 40px;
+    font-weight: 700;
+    border-radius: 5px;
+    background-color: #B3B3B3;
+    border: 2px solid #949494;
+    cursor: pointer;
+    color: #FFFF;
+}
+.orange.active ,
+.light-orange.active ,
+.nav-btn.active {
+    border: 2px solid #FF8A00;
+    background-color: #FFF4E6;
+    color: #FF8A00;
+}
+.orange {
+    background-color: #FF8A00;
+    border: 2px solid #FF8A00;
+    color: #FFFF;
+}
+.light-orange{
+    border: 2px solid #FFF4E6;
+    background-color: #FFF4E6;
+    color: #FF8A00;
+}
+
+
+
 
 
 
@@ -2182,4 +2215,20 @@ input[type="checkbox"]:checked {
     background-color: var(--primary-color);
     border: none;
 }
+
+.selected-btn {
+    padding: 10px 20px;
+    border: none;
+    background-color: #FF8A00;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: opacity 0.3s ease;
+    border: 1px solid #CC7700;
+    border-bottom: 3px solid #CC7700;
+}
+
+
+
 

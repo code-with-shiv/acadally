@@ -76,7 +76,7 @@ function EmailPass() {
     e.preventDefault();
     setSubmit(true);
     setIsLoader(true);
-    const apiUrl = `${leapApiUrl}api/login/`;
+    const apiUrl = `${leapApiUrl}onboarding/login/`;
     const userdata = { username: userName, password };
 
     try {
