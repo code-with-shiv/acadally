@@ -448,6 +448,11 @@ html {
     border: 2px solid #FF8A00;
 }
 
+.link-button {
+    background-color: transparent;
+    border: none;
+}
+
 .table_head_right svg {
     font-size: 20px;
 }
@@ -1092,11 +1097,7 @@ label {
 
 /* ============================================ */
 
-.select-container {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
+
 
 .select-dropdown {
     width: 100%;
@@ -1313,8 +1314,9 @@ select:focus {
     appearance: none;
 }
 
-.inputGroup input,
-.inputGroup .css-b62m3t-container {
+
+
+.inputGroup input {
     width: 100%;
     box-sizing: border-box;
 }
@@ -1360,11 +1362,22 @@ select:focus {
 
 /* ================================================== */
 
+/* 
+
+
 .select-container {
     max-width: 100%;
     position: relative;
 }
-
+.select-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.inputGroup .css-b62m3t-container {
+    width: 100%;
+    box-sizing: border-box;
+}
 .select-container .css-1uccc91-singleValue {
     max-width: 100%;
 }
@@ -1487,6 +1500,51 @@ select:focus {
     border-radius: 50%;
 }
 
+.css-ajbsh svg {
+    font-size: 8px;
+    vertical-align: middle;
+    padding: 0px;
+    margin-left: 5px;
+    border: 1px solid;
+    border-radius: 50%;
+}
+
+.css-ajbsh svg {
+    margin-left: 0px !important;
+}
+
+.css-12dwfh9-multiValue {
+    background-color: #FDE5CA;
+    border: 1px solid #ff8a00;
+    border-radius: 49px;
+    color: #ff8a00;
+    font-size: 12px;
+    padding: 2px;
+}
+.css-19bb58m {
+    display: none !important;
+}
+
+
+.css-1xc3v61-indicatorContainer {
+    display: none !important;
+}
+
+.css-1v3v4yh-control {
+    padding: 0px !important;
+}
+.css-qr46ko {
+    text-align: left;
+    padding-bottom: 0px;
+    padding-top: 0px;
+}
+
+.css-1wy0on6 {
+    cursor: pointer;
+}
+
+ */
+
 /* =============================================================== */
 
 .class-table-section {
@@ -1559,8 +1617,10 @@ select:focus {
     margin-right: 5px;
 }
 
-.table-lang span svg,
-.css-ajbsh svg {
+
+
+
+.table-lang span svg {
     font-size: 8px;
     vertical-align: middle;
     padding: 0px;
@@ -1568,24 +1628,12 @@ select:focus {
     border: 1px solid;
     border-radius: 50%;
 }
-
 .table-lang span svg {
     font-size: 13px;
     padding: 1px;
 }
 
-.css-ajbsh svg {
-    margin-left: 0px !important;
-}
 
-.css-12dwfh9-multiValue {
-    background-color: #FDE5CA;
-    border: 1px solid #ff8a00;
-    border-radius: 49px;
-    color: #ff8a00;
-    font-size: 12px;
-    padding: 2px;
-}
 
 .class-item {
     background-color: #FDE5CA;
@@ -1610,9 +1658,7 @@ select:focus {
     color: #ff8a00;
 }
 
-.css-19bb58m {
-    display: none !important;
-}
+
 
 /* ==================================== */
 
@@ -1731,13 +1777,7 @@ select:focus {
     border-radius: 50%;
 }
 
-.css-1xc3v61-indicatorContainer {
-    display: none !important;
-}
 
-.css-1v3v4yh-control {
-    padding: 0px !important;
-}
 
 /* ================================================= */
 
@@ -1823,11 +1863,6 @@ select:focus {
     font-weight: 500;
 }
 
-.css-qr46ko {
-    text-align: left;
-    padding-bottom: 0px;
-    padding-top: 0px;
-}
 
 /* ================== */
 .file-info {
@@ -1948,9 +1983,7 @@ select:focus {
     border-radius: 50%;
 }
 
-.css-1wy0on6 {
-    cursor: pointer;
-}
+
 
 .coursecreation-schoollogo {
     background-color: rgba(253, 229, 202, 1);
