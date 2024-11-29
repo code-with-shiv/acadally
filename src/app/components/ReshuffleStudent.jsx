@@ -29,73 +29,60 @@ export default function ReshuffleStudent({ schoolId }) {
   const toggleModal = () => {
     setShowModal(!showModal);
   };
-  const customStyles = useMemo(
-    () => ({
-      control: (base) => ({
-        ...base,
-        width: "100%",
-        padding: "10px",
-        borderColor: "#DCDCDC",
-        boxShadow: "none",
-        borderRadius: "5px",
-        fontSize: "16px",
-        fontWeight: "500",
-        display: "flex",
-        alignItems: "center",
-        minHeight: "50px",
-        maxHeight: "50px",
-        overflow: "hidden",
-      }),
-      menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-      menu: (base) => ({
-        ...base,
-        zIndex: 9999,
-        width: "100%",
-      }),
-      placeholder: (base) => ({
-        ...base,
-        textAlign: "left",
-        color: "rgba(179, 179, 179, 1)",
-        fontWeight: "700",
-        fontSize: "16px",
-        overflow: "hidden",
-        whiteSpace: "nowrap",
-        textOverflow: "ellipsis",
-        maxHeight: "100%",
-      }),
-      singleValue: (base) => ({
-        ...base,
-        textAlign: "left",
-        color: "rgba(83, 83, 83, 1)",
-        fontWeight: "700",
-        fontSize: "16px",
-        whiteSpace: "nowrap",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-      }),
-      indicatorSeparator: () => ({
-        display: "none",
-      }),
-      dropdownIndicator: (base) => ({
-        ...base,
-        color: "#FF8A00",
-        padding: "0 8px",
-        ":hover": {
-          color: "#FF8A00",
-        },
-      }),
-      option: (styles, { isSelected }) => ({
-        ...styles,
-        backgroundColor: isSelected ? "rgba(253, 229, 202, 1)" : "#fff",
-        color: isSelected ? "#FF8A00" : "#000",
-        ":hover": {
-          backgroundColor: "rgba(253, 229, 202, 1)",
-          color: "#FF8A00",
-        },
-      }),
+  const customStyles = {
+    control: (base) => ({
+      ...base,
+      width: "100%",
+      padding: "8px",
+      borderColor: "#ccc",
+      boxShadow: "none",
+      borderRadius: "5px",
+      fontSize: "16px",
+      fontWeight: "500",
+      display: "flex",
+      alignItems: "center",
+      cursor: 'pointer',
+      '&:hover': {
+        borderColor: '#ccc',
+      },
     }),
-    []
-  );
+    placeholder: (base) => ({
+      ...base,
+      color: "rgba(179, 179, 179, 1)",
+      fontWeight: "700",
+      fontSize: "16px",
+      overflow: "hidden",
+      whiteSpace: "nowrap",
+      textOverflow: "ellipsis",
+    }),
+    singleValue: (base) => ({
+      ...base,
+      color: "rgba(83, 83, 83, 1)",
+      fontWeight: "700",
+      fontSize: "16px",
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+    }),
+    indicatorSeparator: () => ({
+      display: "none",
+    }),
+    dropdownIndicator: (base) => ({
+      ...base,
+      color: "#ff8a00",
+      padding: "0 8px",
+    }),
+    option: (styles, { isSelected }) => ({
+      ...styles,
+      backgroundColor: isSelected ? "rgba(253, 229, 202, 1)" : "#fff",
+      color: isSelected ? "#ff8a00" : "#000",
+      ":hover": {
+        backgroundColor: "rgba(253, 229, 202, 1)",
+        color: "#ff8a00",
+      },
+    }),
+  };
+  
   // Custom Dropdown Indicator
   const DropdownIndicator = (props) => {
     return (

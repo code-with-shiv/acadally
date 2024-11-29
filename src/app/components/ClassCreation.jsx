@@ -195,53 +195,45 @@ export default function ClassCreation({
   const customStyles = {
     control: (base) => ({
       ...base,
-      padding: "10px",
-      borderColor: "#dcdcdc",
+      width: "100%",
+      padding: "8px",
+      borderColor: "#ccc",
       boxShadow: "none",
       borderRadius: "5px",
-      fontSize: "14px",
+      fontSize: "16px",
       fontWeight: "500",
       display: "flex",
       alignItems: "center",
-      minHeight: "50px",
-      maxHeight: "50px",
+      cursor: 'pointer',
+      '&:hover': {
+        borderColor: '#ccc',
+      },
+    }),
+    placeholder: (base) => ({
+      ...base,
+      color: "rgba(179, 179, 179, 1)",
+      fontWeight: "700",
+      fontSize: "16px",
       overflow: "hidden",
       whiteSpace: "nowrap",
+      textOverflow: "ellipsis",
     }),
-    multiValue: (styles) => ({
-      ...styles,
-      backgroundColor: "rgba(253, 229, 202, 1)",
-      color: "#ff8a00",
-      borderRadius: "10px",
-      border: "1px solid #ff8a00",
-      margin: "2px",
-    }),
-    multiValueLabel: (styles) => ({
-      ...styles,
-      color: "#ff8a00",
-    }),
-    multiValueRemove: (styles) => ({
-      ...styles,
-      color: "#ff8a00",
-      cursor: "pointer",
-      backgroundColor: "transparent",
-      border: "none",
-      ":hover": {
-        backgroundColor: "transparent",
-        color: "#ff8a00",
-      },
+    singleValue: (base) => ({
+      ...base,
+      color: "rgba(83, 83, 83, 1)",
+      fontWeight: "700",
+      fontSize: "16px",
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
     }),
     indicatorSeparator: () => ({
       display: "none",
-    }),
-    clearIndicator: () => ({
-      display: "none", // Disable cross button
     }),
     dropdownIndicator: (base) => ({
       ...base,
       color: "#ff8a00",
       padding: "0 8px",
-      fontSize: "22px",
     }),
     option: (styles, { isSelected }) => ({
       ...styles,
@@ -252,13 +244,8 @@ export default function ClassCreation({
         color: "#ff8a00",
       },
     }),
-    placeholder: (base) => ({
-      ...base,
-      color: "rgba(179, 179, 179, 1)",
-      fontWeight: "700",
-      fontSize: "15px",
-    }),
   };
+  
 
   const MultiValueContainer = ({ children, ...props }) => {
     const { selectProps, data } = props;

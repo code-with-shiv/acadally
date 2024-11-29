@@ -22,37 +22,34 @@ const DropdownIndicator = (props) => {
     </components.DropdownIndicator>
   );
 };
+
+
+
 const customStyles = {
   control: (base) => ({
     ...base,
     width: "100%",
-    padding: "10px",
-    borderColor: "#dcdcdc",
+    padding: "8px",
+    borderColor: "#ccc",
     boxShadow: "none",
     borderRadius: "5px",
     fontSize: "16px",
     fontWeight: "500",
     display: "flex",
     alignItems: "center",
-    minHeight: "50px", // Ensure the control doesn't grow
-    maxHeight: "50px", // Limit the max height
-    overflow: "hidden", // Hide overflowed content
-  }),
-  menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-  menu: (base) => ({
-    ...base,
-    zIndex: 9999,
-    width: "100%",
+    cursor: 'pointer',
+    '&:hover': {
+      borderColor: '#ccc',
+    },
   }),
   placeholder: (base) => ({
     ...base,
     color: "rgba(179, 179, 179, 1)",
     fontWeight: "700",
     fontSize: "16px",
-    overflow: "hidden", // Prevent overflowing
-    whiteSpace: "nowrap", // Prevent the text from wrapping
-    textOverflow: "ellipsis", // Add ellipsis for long placeholders
-    maxHeight: "100%", // Limit placeholder height to not expand the dropdown
+    overflow: "hidden",
+    whiteSpace: "nowrap",
+    textOverflow: "ellipsis",
   }),
   singleValue: (base) => ({
     ...base,
@@ -81,6 +78,9 @@ const customStyles = {
     },
   }),
 };
+
+
+
 export default function SchoolCreation({ schoolEditId }) {
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
@@ -342,6 +342,7 @@ export default function SchoolCreation({ schoolEditId }) {
       setUploadImage(file);
     }
   };
+
   return (
     <div className="right_content">
       <div className="sch-creation-container">

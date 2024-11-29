@@ -102,75 +102,60 @@ export default function CreateUserOneByOne({
     setShowPassword(!showPassword);
   };
 
-  // Custom styles
   const customStyles = {
     control: (base) => ({
       ...base,
-      padding: "10px",
-      borderColor: "#dcdcdc",
-      backgroundColor: "#fff",
+      width: "100%",
+      padding: "8px",
+      borderColor: "#ccc",
+      boxShadow: "none",
       borderRadius: "5px",
-      fontSize: "13px",
-      fontWeight: "700",
-      color: "rgba(179, 179, 179, 1)",
+      fontSize: "16px",
+      fontWeight: "500",
       display: "flex",
       alignItems: "center",
-      minHeight: "50px",
-      boxShadow: "none",
-    }),
-    option: (provided, state) => ({
-      ...provided,
-      fontWeight: state.isSelected ? 700 : 500,
-      fontSize: "14px",
-      color: state.isSelected ? "rgba(94, 94, 94, 1)" : "#000",
-      backgroundColor: state.isSelected ? "rgba(253, 229, 202, 1)" : "#fff",
-      "&:hover": {
-        backgroundColor: "rgba(253, 229, 202, 1)",
+      cursor: 'pointer',
+      '&:hover': {
+        borderColor: '#ccc',
       },
     }),
-    multiValue: (styles) => ({
-      ...styles,
-      backgroundColor: "rgba(253, 229, 202, 1)",
-      color: "#ff8a00",
-      borderRadius: "10px",
-      border: "1px solid #ff8a00",
+    placeholder: (base) => ({
+      ...base,
+      color: "rgba(179, 179, 179, 1)",
+      fontWeight: "700",
+      fontSize: "16px",
+      overflow: "hidden",
+      whiteSpace: "nowrap",
+      textOverflow: "ellipsis",
     }),
-    multiValueLabel: (styles) => ({
-      ...styles,
-      color: "#ff8a00",
+    singleValue: (base) => ({
+      ...base,
+      color: "rgba(83, 83, 83, 1)",
+      fontWeight: "700",
+      fontSize: "16px",
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
     }),
-    multiValueRemove: (styles) => ({
-      ...styles,
-      color: "#ff8a00",
-      cursor: "pointer",
-      backgroundColor: "transparent",
-      ":hover": {
-        backgroundColor: "transparent", // Keep the hover background as transparent
-        color: "#ff8a00", // Keep the hover color the same
-      },
+    indicatorSeparator: () => ({
+      display: "none",
     }),
     dropdownIndicator: (base) => ({
       ...base,
       color: "#ff8a00",
       padding: "0 8px",
+    }),
+    option: (styles, { isSelected }) => ({
+      ...styles,
+      backgroundColor: isSelected ? "rgba(253, 229, 202, 1)" : "#fff",
+      color: isSelected ? "#ff8a00" : "#000",
       ":hover": {
+        backgroundColor: "rgba(253, 229, 202, 1)",
         color: "#ff8a00",
       },
     }),
-    indicatorSeparator: () => ({
-      display: "none", // Remove the separator
-    }),
-    placeholder: (styles) => ({
-      ...styles,
-      color: "rgba(179, 179, 179, 1)",
-      fontWeight: "700",
-      fontSize: "15px",
-    }),
-    menuPortal: (base) => ({
-      ...base,
-      zIndex: 9999,
-    }),
   };
+  
 
   const handleSelectRole = (selectedOptions) => {
     setSubjectLabel("");
