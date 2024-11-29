@@ -241,42 +241,57 @@ export default function UserCreation({
   const customStyles = {
     control: (base) => ({
       ...base,
-      padding: "10px",
-      borderColor: "#dcdcdc",
+      width: "100%",
+      padding: "8px",
+      borderColor: "#ccc",
       boxShadow: "none",
       borderRadius: "5px",
-      fontSize: "14px",
-      fontWeight: "600",
+      fontSize: "16px",
+      fontWeight: "500",
       display: "flex",
       alignItems: "center",
-      minHeight: "50px",
-    }),
-    option: (provided, state) => ({
-      ...provided,
-      fontWeight: state.isSelected ? 700 : 500,
-      fontSize: "14px",
-      color: state.isSelected ? "rgba(94, 94, 94, 1)" : "#000",
-      backgroundColor: state.isSelected ? "rgba(253, 229, 202, 1)" : "#fff",
-      "&:hover": {
-        backgroundColor: "rgba(253, 229, 202, 1)",
+      cursor: 'pointer',
+      '&:hover': {
+        borderColor: '#ccc',
       },
+    }),
+    placeholder: (base) => ({
+      ...base,
+      color: "rgba(179, 179, 179, 1)",
+      fontWeight: "700",
+      fontSize: "16px",
+      overflow: "hidden",
+      whiteSpace: "nowrap",
+      textOverflow: "ellipsis",
+    }),
+    singleValue: (base) => ({
+      ...base,
+      color: "rgba(83, 83, 83, 1)",
+      fontWeight: "700",
+      fontSize: "16px",
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+    }),
+    indicatorSeparator: () => ({
+      display: "none",
     }),
     dropdownIndicator: (base) => ({
       ...base,
       color: "#ff8a00",
       padding: "0 8px",
     }),
-    indicatorSeparator: () => ({
-      display: "none", // Remove the separator
-    }),
-    placeholder: (styles) => ({
+    option: (styles, { isSelected }) => ({
       ...styles,
-      color: "rgba(179, 179, 179, 1)",
-      fontWeight: "700",
-      fontSize: "15px",
+      backgroundColor: isSelected ? "rgba(253, 229, 202, 1)" : "#fff",
+      color: isSelected ? "#ff8a00" : "#000",
+      ":hover": {
+        backgroundColor: "rgba(253, 229, 202, 1)",
+        color: "#ff8a00",
+      },
     }),
   };
-
+  
   useEffect(() => {
     let apiUrl;
 

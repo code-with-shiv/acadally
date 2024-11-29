@@ -1,11 +1,11 @@
 "use client";
 import React, { useState } from "react";
-import { FaSchoolFlag } from "react-icons/fa6";
-import { FaBookOpen } from "react-icons/fa";
 import Image from "next/image";
 import Acadally_logo from "../../../public/images/acadallyLogo.svg";
 import "../../../public/style/onboarding.css";
 import Acadally_collapsed_logo from "../../../public/images/Acadally_Logo_colleps.svg";
+import School from "../../../public/images/schoolHover.svg";
+import Book from "../../../public/images/bookHover.svg";
 
 export default function Sidebar({ isCollapsed, className }) {
   const [active, setActive] = useState("Schools"); // Initialize active state
@@ -22,7 +22,7 @@ export default function Sidebar({ isCollapsed, className }) {
         className={`comp_logo ${isCollapsed ? "collapsed-logo" : ""}`} // Conditionally add a class
         style={
           isCollapsed
-            ? { width: "35px", height: "35px", marginTop: "15px" }
+            ? { width: "60px", height: "60px", marginTop: "15px" }
             : {}
         } // Inline styles for collapsed state
       />
@@ -31,14 +31,15 @@ export default function Sidebar({ isCollapsed, className }) {
           className={`sidenav_top ${active === "Schools" ? "active" : ""}`}
           onClick={() => setActive("Schools")}
         >
-          <FaSchoolFlag />
+
+          <Image src={School }  alt="Acadally logo" className="hover-img1"/>
           <p>Schools</p>
         </button>
         <button
           className={`sidenav_top ${active === "Courses" ? "active" : ""}`}
           onClick={() => setActive("Courses")}
         >
-          <FaBookOpen />
+          <Image src={Book}  alt="Acadally logo" className="hover-img2"/>
           <p>Courses</p>
         </button>
       </nav>
