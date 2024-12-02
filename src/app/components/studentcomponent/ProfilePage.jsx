@@ -13,7 +13,7 @@ const ProfilePage = ({ subjectData }) => {
     const handleBadgeClick = (badge) => {
         console.log("Badge clicked:", badge);
         router.push(
-            `/student/achievements?student_id=1&type_of_badge=${badge}`
+            `/student/achievements?type_of_badge=${badge}`
           );
         // Add your logic here (e.g., navigate to a new page or show details)
     };

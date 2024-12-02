@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
 import "../../../../../public/style/login.css";
 import sliderimage from "../../../../../public/images/student-sliderimg1.svg";
@@ -41,6 +41,7 @@ function EmailPass() {
   const [error, setError] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
   
+  const router = useRouter();
   const searchParams = useSearchParams();
   const name = searchParams.get("username");
 
@@ -78,7 +79,19 @@ function EmailPass() {
 
       if (response.status === 200) {
         console.log(response.data);
+
         setError(false);
+
+        console.log("Login successful", response.data);
+        // Handle success: redirect, store tokens, etc.
+        const { access, refresh } = response.data;
+        console.log('Login successful', access, refresh);
+      // Store tokens in localStorage (or sessionStorage if you prefer)
+      localStorage.setItem("accessToken", access);
+      localStorage.setItem("role", "student");
+      localStorage.setItem("refreshToken", refresh);
+      console.log('Login successful', access, refresh);
+      router.push('/student');
         // Handle successful login here
       } else {
         setError(true);

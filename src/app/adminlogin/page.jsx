@@ -49,6 +49,7 @@ export default function Login() {
       // Store tokens in localStorage (or sessionStorage if you prefer)
       localStorage.setItem("accessToken", access);
       localStorage.setItem("refreshToken", refresh);
+      localStorage.setItem("admin", "admin");
       console.log('Login successful', access, refresh);
       router.push('/onboarding');
 

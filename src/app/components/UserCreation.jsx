@@ -147,9 +147,9 @@ export default function UserCreation({
                 .map((anomaly) => anomaly.error)
                 .join(", ");
               const orpassowrd =
-                uploadType == 1
-                  ? { password: rowDetails.password || "" }
-                  : null;
+                uploadType == 2
+                  ? null
+                  : { password: rowDetails.password || "" };
               const actiontypevalue =
                 uploadType == 1 || uploadType == null || uploadType == ""
                   ? "Create"
@@ -180,9 +180,9 @@ export default function UserCreation({
             return applicableRows.map((row) => {
               const rowDetails = row.row_details || {};
               const orpassowrd =
-                uploadType == 1
-                  ? { password: rowDetails.password || "" }
-                  : null;
+                uploadType == 2
+                  ? null
+                  : { password: rowDetails.password || "" };
               const actiontypevalue =
                 uploadType == 1 || uploadType == null || uploadType == ""
                   ? "Create"

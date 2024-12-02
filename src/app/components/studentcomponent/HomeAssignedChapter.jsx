@@ -35,13 +35,18 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
 // const [reCall, setReCall] = useState(0);
 
   const [chapterName, setChapterName] = useState("");
-  const [popType, setPopType] = useState("");
   const [heading, setHeading] = useState("");
   const [subHeading, setSubHeading] = useState("");
 
   const [requiredgem, setRequiredgem] = useState("");
-  const [rewardawarded, setRewardawarded] = useState("");
-
+  const [rewardawarded, setRewardawarded] = useState(0);
+  const [popType, setPopType] = useState("");
+  const [chapterId, setChapterId] = useState(0);
+  const [courseId, setCourseId] = useState(0);
+  const [sectionId, setSectionId] = useState(0);
+  const [topicId, setTopicId] = useState(0);
+  const [testUrl, setTestUrl] = useState('');
+  const[schoolId,setschoolId] = useState(0);
   const [showPopup, setShowPopup] = useState({
     Readiness: false,
     // Quest: false,
@@ -123,20 +128,40 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
     heading,
     required_gem,
     reward_awarded,
-    is_submit
+    is_submit,
+    schoolId,
+    chapterId,
+    sectionId,
+    courseId,
+    topicId=0,
   ) => {
     // console.log("heading", heading);
     // console.log("popupType", popupType);
-    // console.log("balanceData", balanceData.data.cur_gems);
+    localStorage.removeItem("reward_awarded");
+    console.log("chapterId", chapterId);
+    console.log("popupType", popupType);
+    console.log("courseId", courseId);
+    console.log("sectionId", sectionId);
+    console.log("topicId", topicId);
+    console.log("reward_awarded",reward_awarded);
+    localStorage.setItem("reward_awarded",reward_awarded);
+  //   const [chapterId, setChapterId] = useState(0);
+  // const [courseId, setCourseId] = useState(0);
+  // const [sectionId, setSectionId] = useState(0);
+  // const [topicId, setTopicId] = useState(0);
 
-    // console.log("required_gem", required_gem);
-    // console.log("reward_awarded", reward_awarded);
-
+    setschoolId(schoolId);
+    setChapterId(chapterId);
+    setCourseId(courseId);
+    setSectionId(sectionId);
+    setTopicId(topicId);
     setChapterName(heading);
     setPopType(popupType);
     setRequiredgem(required_gem);
     setRewardawarded(reward_awarded);
 
+    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&topicId=${topicId}&popupType=${popupType}`;
+    setTestUrl(redirectUrl);
     if (popupType == "Readiness") {
       setHeading("Time to begin your learning adventure!");
       setSubHeading("Start this quiz to explore your chapter readiness.");
@@ -317,7 +342,12 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
                           ? -1
                           : chapter.crq[0].reward_awarded,
                         // chapter.crq[0].reward_awarded,
-                        chapter.crq[0].is_submit
+                        chapter.crq[0].is_submit,
+                        chapter.school_id,
+                        chapter.chapter_id,
+                        chapter.section_id,
+                        chapter.course_id,
+                        // chapter.crq[0].topics,
                       )
                     }
                   >
@@ -381,7 +411,14 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
                 chapter.chapter_id === -1
                   ? -1
                   : activity.reward_awarded,
-                activity.is_topic_submit
+                activity.is_topic_submit,
+                chapter.school_id,
+                chapter.chapter_id,
+                        chapter.section_id,
+                        chapter.course_id,
+                        topic.id,
+
+                        
               )
             }
           >
@@ -472,7 +509,11 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
                           chapter.chapter_id == -1
                             ? -1
                             : chapter.clt[0].reward_awarded,
-                          chapter.clt[0].is_clt_submit
+                          chapter.clt[0].is_clt_submit,
+                          chapter.school_id,
+                          chapter.chapter_id,
+                        chapter.section_id,
+                        chapter.course_id,
                         )
                       }
                     >
@@ -521,6 +562,13 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
           popType={popType}
           requiredgem={requiredgem}
           rewardawarded={rewardawarded}
+          testUrl={testUrl}
+          // chapterId={chapterId}
+          // courseId={courseId}
+          // topicId={topicId}
+          // sectionId={sectionId}
+          // requiredgem={requiredgem}
+          // rewardawarded={rewardawarded}
         />
       )}
       {/* {showPopup.Readiness && showPopup.Milestone && showPopup.Quest &&(
@@ -571,6 +619,7 @@ const ReadinessPopupBox = ({
   subHeading,
   requiredgem,
   rewardawarded,
+  testUrl,
 }) => (
   <div className="popup-overlay">
     <div className="popup-box">
@@ -603,13 +652,14 @@ const ReadinessPopupBox = ({
         <p>{subHeading}</p>
       </div>
       <div className="popup-footer">
-        <button
-          onClick={() => handleClosePopup("Readiness")}
+        <Link
+        href={testUrl}
+          // onClick={() => handleClosePopup("Readiness")}
           className="understood-btn gem-btn"
         >
           Start (Use {requiredgem}{" "}
           <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> ){" "}
-        </button>
+        </Link>
         <div className="three-dots">
           <span style={{ color: "#FD6845", fontWeight: "700", fontSize: "14" }}>
             {" "}
