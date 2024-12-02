@@ -637,7 +637,7 @@ export default function UserCreation({
         {isUploaded && (
           <Link
             href={`/onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType}`}
-            className="nextButton"
+            className="nextButtonLink"
           >
             Preview
           </Link>

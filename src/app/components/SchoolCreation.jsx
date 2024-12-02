@@ -82,7 +82,7 @@ const customStyles = {
 
 
 export default function SchoolCreation({ schoolEditId }) {
-  const [startDate, setStartDate] = useState(null);
+  // const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
   const [schoolName, setSchoolName] = useState("");
   const [schoolCode, setSchoolCode] = useState("");
@@ -102,6 +102,38 @@ export default function SchoolCreation({ schoolEditId }) {
   const [uploadImage, setUploadImage] = useState(null);
   const [isSubmitDisabled, setIsSubmitDisabled] = useState(true);
   const fileInputRef = useRef(null);
+
+
+  //  ----------- Datepicker ------------------ 
+  const [startDate, setStartDate] = useState(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isStartDateOpen, setIsStartDateOpen] = useState(false);
+  const [isEndDateOpen, setIsEndDateOpen] = useState(false);
+
+  // Handlers for opening/closing the start date picker
+  const handleStartDateIconClick = () => {
+    setIsStartDateOpen(!isStartDateOpen);
+  };
+  const handleStartDateInputFocus = () => {
+    setIsStartDateOpen(true);
+  };
+  const handleStartDateClickOutside = () => {
+    setIsStartDateOpen(false);
+  };
+
+  // Handlers for opening/closing the end date picker
+  const handleEndDateIconClick = () => {
+    setIsEndDateOpen(!isEndDateOpen);
+  };
+  const handleEndDateInputFocus = () => {
+    setIsEndDateOpen(true);
+  };
+  const handleEndDateClickOutside = () => {
+    setIsEndDateOpen(false);
+  };
+
+
+
 
   const router = useRouter();
 
@@ -561,8 +593,14 @@ export default function SchoolCreation({ schoolEditId }) {
                   placeholderText="Select Session Start"
                   dateFormat="dd MMMM yyyy"
                   className="select-dropdown"
+                  showYearDropdown
+                  scrollableYearDropdown
+                  open={isStartDateOpen}  // Control the visibility for the start date picker
+                  onClickOutside={handleStartDateClickOutside}
+                  onSelect={() => setIsStartDateOpen(false)}
+                  onFocus={handleStartDateInputFocus}
                 />
-                <CiCalendar className="calendar-icon" />
+                <CiCalendar className="calendar-icon" onClick={handleStartDateIconClick} />
                 {/* {errors.startDate && <span className="error">{errors.startDate}</span>} */}
               </div>
             </div>
@@ -575,8 +613,16 @@ export default function SchoolCreation({ schoolEditId }) {
                   placeholderText="Select Session End"
                   dateFormat="dd MMMM yyyy"
                   className="select-dropdown"
+                  showYearDropdown
+                  scrollableYearDropdown
+                  open={isEndDateOpen}  // Control the visibility for the end date picker
+                  onClickOutside={handleEndDateClickOutside}
+                  onSelect={() => setIsEndDateOpen(false)}
+                  onFocus={handleEndDateInputFocus}
+                  minDate={startDate}
+                  disabled={!startDate}
                 />
-                <CiCalendar className="calendar-icon" />
+                <CiCalendar className="calendar-icon" onClick={handleEndDateIconClick}  />
                 {/* {errors.endDate && <span className="error">{errors.endDate}</span>} */}
               </div>
             </div>
@@ -649,8 +695,7 @@ export default function SchoolCreation({ schoolEditId }) {
               Save & Exit
             </button>
             <button
-              // href=""
-              className="saveButton"
+              className="nextButton"
               onClick={(e) => {
                 e.preventDefault(); // Prevent the default link navigation
                 handleSubmit(1, schoolEditId); // Call handleSubmit with parameter 1

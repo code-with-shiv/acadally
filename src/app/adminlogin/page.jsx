@@ -80,7 +80,7 @@ export default function Login() {
           <form className="login-form" onSubmit={handleSubmit}>
             <h2>Login to your Account</h2>
             <div className="login-group" style={{ marginBottom: "30px" }}>
-              <label style={{ color: "#FF8A00" }}>UserName*</label>
+              <label style={{ color: "#FF8A00" }}>Username*</label>
               <input
                 type="text"
                 placeholder="Enter UserName"

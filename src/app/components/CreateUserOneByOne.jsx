@@ -102,6 +102,7 @@ export default function CreateUserOneByOne({
     setShowPassword(!showPassword);
   };
 
+
   const customStyles = {
     control: (base) => ({
       ...base,
@@ -119,25 +120,34 @@ export default function CreateUserOneByOne({
         borderColor: '#ccc',
       },
     }),
-    placeholder: (base) => ({
-      ...base,
-      color: "rgba(179, 179, 179, 1)",
-      fontWeight: "700",
-      fontSize: "16px",
-      overflow: "hidden",
-      whiteSpace: "nowrap",
-      textOverflow: "ellipsis",
+
+    multiValue: (styles) => ({
+      ...styles,
+      backgroundColor: "rgba(253, 229, 202, 1)",
+      color: "#ff8a00",
+      borderRadius: "10px",
+      border: "1px solid #ff8a00",
+      margin: "2px",
     }),
-    singleValue: (base) => ({
-      ...base,
-      color: "rgba(83, 83, 83, 1)",
-      fontWeight: "700",
-      fontSize: "16px",
-      whiteSpace: "nowrap",
-      overflow: "hidden",
-      textOverflow: "ellipsis",
+    multiValueLabel: (styles) => ({
+      ...styles,
+      color: "#ff8a00",
+    }),
+    multiValueRemove: (styles) => ({
+      ...styles,
+      color: "#ff8a00",
+      cursor: "pointer",
+      backgroundColor: "transparent",
+      border: "none",
+      ":hover": {
+        backgroundColor: "transparent",
+        color: "#ff8a00",
+      },
     }),
     indicatorSeparator: () => ({
+      display: "none",
+    }),
+    clearIndicator: () => ({
       display: "none",
     }),
     dropdownIndicator: (base) => ({
@@ -154,8 +164,18 @@ export default function CreateUserOneByOne({
         color: "#ff8a00",
       },
     }),
+    placeholder: (base) => ({
+      ...base,
+      color: "rgba(179, 179, 179, 1)",
+      fontWeight: "700",
+      fontSize: "16px",
+      overflow: "hidden",
+      whiteSpace: "nowrap",
+      textOverflow: "ellipsis",
+    }),
   };
-  
+
+
 
   const handleSelectRole = (selectedOptions) => {
     setSubjectLabel("");
@@ -164,8 +184,8 @@ export default function CreateUserOneByOne({
     const value = Array.isArray(selectedOptions)
       ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
       : selectedOptions
-      ? selectedOptions.value
-      : ""; // If it's an object, take the value
+        ? selectedOptions.value
+        : ""; // If it's an object, take the value
 
     setRoleName(value);
   };
@@ -187,8 +207,8 @@ export default function CreateUserOneByOne({
         const filteredItems =
           subjectLabel.length > 0
             ? subjectLabel.filter((item2) =>
-                item2.label.startsWith(`${matchLabel} -`)
-              )
+              item2.label.startsWith(`${matchLabel} -`)
+            )
             : [];
 
         return filteredItems;
@@ -199,8 +219,8 @@ export default function CreateUserOneByOne({
     const value = Array.isArray(selectedOptions)
       ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
       : selectedOptions
-      ? selectedOptions.value
-      : ""; // If it's an object, take the value
+        ? selectedOptions.value
+        : ""; // If it's an object, take the value
 
     setclassValue(value);
     const existingClasses = sectionsCourses.filter((item) =>
@@ -463,8 +483,8 @@ export default function CreateUserOneByOne({
         const classselectvalue = Array.isArray(filteredClasses)
           ? filteredClasses.map((option) => option.value).join(", ") // If it's an array, join the values into a string
           : filteredClasses
-          ? filteredClasses.value
-          : "";
+            ? filteredClasses.value
+            : "";
 
         setclassValue(classselectvalue);
         const existingClasses = sectionsCourses.filter((item) =>
@@ -492,8 +512,8 @@ export default function CreateUserOneByOne({
           const subjectvaluesselect = Array.isArray(filteredsubject)
             ? filteredsubject.map((option) => option.value) // If it's an array, return an array of values
             : filteredsubject
-            ? [filteredsubject.value] // If it's a single object, return its value in an array
-            : [];
+              ? [filteredsubject.value] // If it's a single object, return its value in an array
+              : [];
 
           setSubjectName(subjectvaluesselect);
           // Example: setSubjects(subjectOptions); // Update state if required
@@ -552,8 +572,8 @@ export default function CreateUserOneByOne({
         const classselectvalue = Array.isArray(filteredClasses)
           ? filteredClasses.map((option) => option.value).join(", ") // If it's an array, join the values into a string
           : filteredClasses
-          ? filteredClasses.value
-          : "";
+            ? filteredClasses.value
+            : "";
 
         setclassValue(classselectvalue);
         const existingClasses = sectionsCourses.filter((item) =>
@@ -579,8 +599,8 @@ export default function CreateUserOneByOne({
           const subjectvaluesselect = Array.isArray(filteredsubject)
             ? filteredsubject.map((option) => option.value) // If it's an array, return an array of values
             : filteredsubject
-            ? [filteredsubject.value] // If it's a single object, return its value in an array
-            : [];
+              ? [filteredsubject.value] // If it's a single object, return its value in an array
+              : [];
 
           setSubjectName(subjectvaluesselect);
           // Example: setSubjects(subjectOptions); // Update state if required
@@ -723,6 +743,24 @@ export default function CreateUserOneByOne({
                             </div> */}
 
               <div className="inputGroup">
+                <label>Role</label>
+                {/* Single-selection dropdown for role */}
+                <Select
+                  name="role"
+                  value={roleLabel}
+                  onChange={handleSelectRole}
+                  // value={formData.role}
+                  // onChange={(selectedOption) => handleSelectChange(selectedOption, 'role')}
+                  options={roleOptions}
+                  styles={customStyles}
+                  placeholder="Select Role"
+                  className="dropdown-wrapper"
+                  menuPosition="fixed"
+                  menuShouldScrollIntoView={false}
+                  isDisabled={userRole === "teacher" || userRole === "student"}
+                />
+              </div>
+              <div className="inputGroup">
                 <label>Class</label>
                 {/* Single-selection dropdown for role */}
                 <Select
@@ -764,24 +802,7 @@ export default function CreateUserOneByOne({
                 />
               </div>
 
-              <div className="inputGroup">
-                <label>Role</label>
-                {/* Single-selection dropdown for role */}
-                <Select
-                  name="role"
-                  value={roleLabel}
-                  onChange={handleSelectRole}
-                  // value={formData.role}
-                  // onChange={(selectedOption) => handleSelectChange(selectedOption, 'role')}
-                  options={roleOptions}
-                  styles={customStyles}
-                  placeholder="Select Role"
-                  className="dropdown-wrapper"
-                  menuPosition="fixed"
-                  menuShouldScrollIntoView={false}
-                  isDisabled={userRole === "teacher" || userRole === "student"}
-                />
-              </div>
+
             </div>
 
             <div className="formRow">
@@ -1195,7 +1216,7 @@ const LogsModal = ({ toggleLogs, logsData }) => {
               >
                 {log.description.updated_fields
                   ? "Updated fields: " +
-                    JSON.stringify(log.description.updated_fields)
+                  JSON.stringify(log.description.updated_fields)
                   : "N/A"}
               </p>
               <label style={{ marginBottom: "0px" }}>Action Taken By</label>

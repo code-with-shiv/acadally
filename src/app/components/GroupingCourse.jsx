@@ -49,6 +49,7 @@ export default function ClassGrouping({
 
   const router = useRouter();
 
+
   const customStyles = {
     control: (base) => ({
       ...base,
@@ -66,25 +67,34 @@ export default function ClassGrouping({
         borderColor: '#ccc',
       },
     }),
-    placeholder: (base) => ({
-      ...base,
-      color: "rgba(179, 179, 179, 1)",
-      fontWeight: "700",
-      fontSize: "16px",
-      overflow: "hidden",
-      whiteSpace: "nowrap",
-      textOverflow: "ellipsis",
+
+    multiValue: (styles) => ({
+      ...styles,
+      backgroundColor: "rgba(253, 229, 202, 1)",
+      color: "#ff8a00",
+      borderRadius: "10px",
+      border: "1px solid #ff8a00",
+      margin: "2px",
     }),
-    singleValue: (base) => ({
-      ...base,
-      color: "rgba(83, 83, 83, 1)",
-      fontWeight: "700",
-      fontSize: "16px",
-      whiteSpace: "nowrap",
-      overflow: "hidden",
-      textOverflow: "ellipsis",
+    multiValueLabel: (styles) => ({
+      ...styles,
+      color: "#ff8a00",
+    }),
+    multiValueRemove: (styles) => ({
+      ...styles,
+      color: "#ff8a00",
+      cursor: "pointer",
+      backgroundColor: "transparent",
+      border: "none",
+      ":hover": {
+        backgroundColor: "transparent",
+        color: "#ff8a00",
+      },
     }),
     indicatorSeparator: () => ({
+      display: "none",
+    }),
+    clearIndicator: () => ({
       display: "none",
     }),
     dropdownIndicator: (base) => ({
@@ -101,7 +111,18 @@ export default function ClassGrouping({
         color: "#ff8a00",
       },
     }),
+    placeholder: (base) => ({
+      ...base,
+      color: "rgba(179, 179, 179, 1)",
+      fontWeight: "700",
+      fontSize: "16px",
+      overflow: "hidden",
+      whiteSpace: "nowrap",
+      textOverflow: "ellipsis",
+    }),
   };
+
+
   
 
   const MultiValueContainer = ({ children, ...props }) => {
