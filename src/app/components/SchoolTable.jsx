@@ -195,14 +195,16 @@ const FilterBox = ({ toggleFilter, selectedDate, setSelectedDate }) => (
       <div className="filter-body-2">
         <label>Onboarding Date</label>
         <div className="input-wrapper">
-          <IoSearchOutline className="icon" />
           <DatePicker
             selected={selectedDate}
             onChange={(date) => setSelectedDate(date)}
             placeholderText="Search date"
             className="custom-input"
             dateFormat="dd MMMM yyyy"
+            showMonthYearPicker
+            showFullMonthYearPicker
           />
+          <IoSearchOutline className="icon" />
         </div>
         <div className="filter-options">
           <label>

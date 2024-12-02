@@ -17,6 +17,7 @@ html {
 
 /* ===================================== */
 
+
 .nextButton {
     background-color: #6166AE;
     color: white;
@@ -26,16 +27,36 @@ html {
     font-size: 16px;
     cursor: pointer;
     text-align: center;
-    /* display: inline-block; */
+    display: inline-block;
+    text-decoration: none;
+    line-height: 35px;
+    width: 185px;
+    /* height: 55px; */
+    height: 35px;
+    transition: all 0.3s ease;
+  }
+  
+.nextButtonLink {
+    background-color: #6166AE;
+    color: white;
+    padding: 10px 20px;
+    border: 1px solid #6166AE;
+    border-radius: 15px;
+    cursor: pointer;
+    display: flex;
     text-decoration: none;
     width: 150px;
     height: 35px;
-    line-height: 35px;
     float: right;
     transition: all 0.3s ease;
+    align-items: center;
+    justify-content: center;
 }
 
-.nextButton:hover {
+
+
+.nextButton:hover,
+.nextButtonLink:hover{
     background-color: transparent;
     border: 1px solid #6166AE;
     color: #6166AE;
@@ -954,12 +975,6 @@ input[type="checkbox"]:checked {
     border: none;
 }
 
-
-
-
-
-
-
 .schoolLogo {
     margin-right: 15px;
     display: flex;
@@ -971,7 +986,7 @@ input[type="checkbox"]:checked {
     position: relative;
 }
 
-.schoolLogo p{
+.school_box p{
     text-align: center;
     font-weight: 700;
     font-size: 18px;
@@ -2247,21 +2262,6 @@ select:focus {
         width: 77px;
     }
 
-    /* .school_logo {
-        width: 150px;
-        height: 155px;
-    } 
-         .school_cam {
-        width: 25px;
-        top: -30px;
-        left: 120px;
-    }
-
-    .schoolLogo p {
-        left: 30PX;
-        font-size: 15PX;
-    } */
-
     .checkboxGroup label {
         width: 18%;
     }
@@ -2469,14 +2469,17 @@ select:focus {
     transition: background-color 0.3s ease;
 }
 
-.login-button:hover {
+.login-button:active {
     background-color: transparent;
     color: #6166AE;
     border: 1px solid #6166AE;
 }
 
-.login-button:active {
-    background-color: transparent;
-    color: #6166AE;
+.other-submit{
+    background-color: #6166AE;
+    color: white;
+    padding: 5px 15px;
+    border-radius: 10px;
     border: 1px solid #6166AE;
+    cursor: pointer;
 }

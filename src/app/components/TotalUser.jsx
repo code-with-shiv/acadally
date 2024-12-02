@@ -133,7 +133,7 @@ export default function TotalUser({
         </div>
       </div>
       {isFilterOpen && <FilterBox toggleFilter={toggleFilter} />}
-      <div className="table-wrapper" style={{ maxHeight: "50vh" }}>
+      <div className="table-wrapper" style={{ maxHeight: "55vh"  }}>
         <table {...getTableProps()} className="table">
           <thead>
             {headerGroups.map((headerGroup, headerGroupIndex) => (

@@ -29,8 +29,8 @@ export default function ClassCreation({
   const [isDeleteModalVisible, setDeleteModalVisible] = useState(false);
   const [deleteIndex, setDeleteIndex] = useState(null);
   const [classData, setClassData] = useState([]);
-  const [className, setClassName] = useState(null);
-  const [classNameLabel, setClassNameLabel] = useState([]);
+  // const [className, setClassName] = useState(null);
+  // const [classNameLabel, setClassNameLabel] = useState([]);
   const [numSections, setNumSections] = useState("");
   const [sectionSuffix, setSectionSuffix] = useState("");
   const [subjects, setSubjects] = useState([]);
@@ -39,6 +39,51 @@ export default function ClassCreation({
   const [reqValue, setReqValue] = useState(0);
   const [existSubject, setExistSubject] = useState([]);
   const [sectionPublicId, setSectionPublicId] = useState(0);
+
+
+
+
+
+
+  const [className, setClassName] = useState(null);
+  const [classNameLabel, setClassNameLabel] = useState([]);
+  const [customClassName, setCustomClassName] = useState('');
+  const [isOtherSelected, setIsOtherSelected] = useState(false);
+
+  const handleClassNameChange = (selectedOption) => {
+    if (selectedOption && selectedOption.value === '-1') {
+      setIsOtherSelected(true);
+      setClassName(null);
+      // setClassNameLabel([]);
+      setClassNameLabel([{ value: '-1', label: 'Other' }]);
+    } else {
+      setIsOtherSelected(false);
+      setClassName(selectedOption ? selectedOption.value : null);
+      // setClassNameLabel(selectedOption || []);
+      setClassNameLabel(selectedOption ? [selectedOption] : []);
+    }
+  };
+
+  const handleCustomClassChange = (event) => {
+    setCustomClassName(event.target.value); // Update custom class name
+  };
+
+  const handleSubmitCustomClass = () => {
+    if (customClassName.trim()) {
+      const customOption = { value: customClassName, label: customClassName };
+      setClassName(customClassName); 
+      setClassNameLabel([customOption]); // Set custom class name in select
+      setIsOtherSelected(false);
+      setCustomClassName(''); // Clear input field after submit
+    } else {
+      alert('Please enter a valid class name');
+    }
+  };
+
+
+
+
+
 
   const router = useRouter();
 
@@ -209,25 +254,34 @@ export default function ClassCreation({
         borderColor: '#ccc',
       },
     }),
-    placeholder: (base) => ({
-      ...base,
-      color: "rgba(179, 179, 179, 1)",
-      fontWeight: "700",
-      fontSize: "16px",
-      overflow: "hidden",
-      whiteSpace: "nowrap",
-      textOverflow: "ellipsis",
+
+    multiValue: (styles) => ({
+      ...styles,
+      backgroundColor: "rgba(253, 229, 202, 1)",
+      color: "#ff8a00",
+      borderRadius: "10px",
+      border: "1px solid #ff8a00",
+      margin: "2px",
     }),
-    singleValue: (base) => ({
-      ...base,
-      color: "rgba(83, 83, 83, 1)",
-      fontWeight: "700",
-      fontSize: "16px",
-      whiteSpace: "nowrap",
-      overflow: "hidden",
-      textOverflow: "ellipsis",
+    multiValueLabel: (styles) => ({
+      ...styles,
+      color: "#ff8a00",
+    }),
+    multiValueRemove: (styles) => ({
+      ...styles,
+      color: "#ff8a00",
+      cursor: "pointer",
+      backgroundColor: "transparent",
+      border: "none",
+      ":hover": {
+        backgroundColor: "transparent",
+        color: "#ff8a00",
+      },
     }),
     indicatorSeparator: () => ({
+      display: "none",
+    }),
+    clearIndicator: () => ({
       display: "none",
     }),
     dropdownIndicator: (base) => ({
@@ -244,8 +298,18 @@ export default function ClassCreation({
         color: "#ff8a00",
       },
     }),
+    placeholder: (base) => ({
+      ...base,
+      color: "rgba(179, 179, 179, 1)",
+      fontWeight: "700",
+      fontSize: "16px",
+      overflow: "hidden",
+      whiteSpace: "nowrap",
+      textOverflow: "ellipsis",
+    }),
   };
-  
+
+
 
   const MultiValueContainer = ({ children, ...props }) => {
     const { selectProps, data } = props;
@@ -499,8 +563,8 @@ export default function ClassCreation({
             const subjects = Array.isArray(item.subjects)
               ? item.subjects.map((sub) => sub.subject) // Convert subjects to an array of subject names
               : item.subjects
-              ? [item.subjects]
-              : []; // Handle single subject case, or set to empty array if null
+                ? [item.subjects]
+                : []; // Handle single subject case, or set to empty array if null
             return {
               public_id: item.public_id,
               subjects: subjects, // Will always be an array
@@ -525,10 +589,11 @@ export default function ClassCreation({
     setNumSections(e.target.value);
   };
 
-  const handleClassNameChange = (selectedOptions) => {
-    setClassName(selectedOptions ? selectedOptions.value : null);
-    setClassNameLabel(selectedOptions);
-  };
+  // const handleClassNameChange = (selectedOptions) => {
+  //   console.log(selectedOptions)
+  //   setClassName(selectedOptions ? selectedOptions.value : null);
+  //   setClassNameLabel(selectedOptions);
+  // };
 
   return (
     <div className="right_content">
@@ -596,6 +661,7 @@ export default function ClassCreation({
                       { value: "Class 10", label: "Class 10" },
                       { value: "Class 11", label: "Class 11" },
                       { value: "Class 12", label: "Class 12" },
+                      { value: "-1", label: "Other" },
                     ]}
                     placeholder="Select Class"
                     styles={customStyles}
@@ -603,6 +669,22 @@ export default function ClassCreation({
                     menuPosition="fixed"
                     isDisabled={editingIndex !== null}
                   />
+
+                  {isOtherSelected && (
+                    <div style={{display:'flex', gap:'5px',  margin:'10px 0'}} >
+                      <input
+                        type="text"
+                        value={customClassName}
+                        onChange={handleCustomClassChange}
+                        placeholder="Custom Class"
+                        // style={{margin:'15px 0'}}
+                      />
+                      <button onClick={handleSubmitCustomClass} className="other-submit">Add</button>
+                    </div>
+                  )}
+
+                  {/* {className && !isOtherSelected && <div>Selected Class: {className}</div>} */}
+
                 </div>
 
                 <div className="inputGroup">
@@ -660,6 +742,29 @@ export default function ClassCreation({
                   />
                 </div>
               </div>
+
+
+              {/* Conditionally render the input field for 'Others' */}
+              {/* {classNameLabel && classNameLabel.value === '-1' && (
+                <div className="class-formRow">
+                  <div className="inputGroup">
+                    <input
+                      type="text"
+                      name="otherClass"
+                      value={otherClass}
+                      onChange={handleOtherClassChange}
+                      placeholder="Enter custom class"
+                      className="form-input"
+                    />
+                  </div>
+                </div>
+              )} */}
+
+              {/* Display the selected class */}
+              {/* {className && className !== '-1' && <div>Selected Class: {className}</div>} */}
+
+
+
               <button
                 type="submit"
                 className="create-class-btn"
@@ -708,18 +813,18 @@ export default function ClassCreation({
                           {["className", "sectionSuffix", "language"].includes(
                             column.id
                           ) && (
-                            <span style={{ marginLeft: "5px" }}>
-                              {column.isSorted ? (
-                                column.isSortedDesc ? (
-                                  <FaCaretDown />
+                              <span style={{ marginLeft: "5px" }}>
+                                {column.isSorted ? (
+                                  column.isSortedDesc ? (
+                                    <FaCaretDown />
+                                  ) : (
+                                    <FaCaretUp />
+                                  )
                                 ) : (
-                                  <FaCaretUp />
-                                )
-                              ) : (
-                                <TbCaretUpDownFilled />
-                              )}
-                            </span>
-                          )}
+                                  <TbCaretUpDownFilled />
+                                )}
+                              </span>
+                            )}
                         </th>
                       ))}
                     </tr>
@@ -766,7 +871,7 @@ export default function ClassCreation({
                 className="confirm-btn"
                 value={deleteIndex}
               >
-                Publish
+                Delete
               </button>
             </div>
           </div>
