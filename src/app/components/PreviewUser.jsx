@@ -348,6 +348,7 @@ console.log("tableData",tableData);
         ? "False"
         : "True";
     // profile_field_admission_number
+    console.log("valuevalue",value);
     const formattedData = {
       user_type: userType == 2 ? "teacher" : "student",
       isAddToDB: value == 2 ? false : true,
@@ -381,7 +382,11 @@ console.log("tableData",tableData);
         const sanitizedData = responseData.data.replace(/NaN/g, "null");
 
         try {
-          response = JSON.parse(sanitizedData);
+          response = await JSON.parse(sanitizedData);
+          // if(value == 1){
+          //   // router.push('/createuser');
+          //   router.back();
+          // }
         } catch (error) {
           console.error("Error parsing JSON:", error);
           return;
@@ -389,8 +394,12 @@ console.log("tableData",tableData);
       } else {
         response = responseData.data;
       }
-
-      if (value > 0) {
+      console.log('responseresponse',response);
+      if(response.status=='success' &&value == 1){
+        // router.push('/createuser');
+        router.back();
+      }
+      if (value == 2) {
         const transformAnomalyRows = (anomalyRows) => {
           if (!Array.isArray(anomalyRows)) {
             console.error("anomalyRows is not an array:", anomalyRows);
@@ -414,10 +423,10 @@ console.log("tableData",tableData);
               uploadType == ""
                 ? "Create"
                 : "Update";
-            const orusername =
-              uploadType == 2 ? { username: rowDetails.username || "" } : null;
-            const orpassowrd =
-              uploadType == 2 ? { password: rowDetails.password || "" } : null;
+            const orusername = { username: rowDetails.username || "" };
+              // uploadType == 2 ? { username: rowDetails.username || "" } : null;
+            const orpassowrd = { password: rowDetails.password || "" }
+              // uploadType == 2 ? { password: rowDetails.password || "" } : null;
             // Create a single row for each `anomalyRow`
             return {
               firstName: rowDetails.firstname || "",
@@ -454,10 +463,10 @@ console.log("tableData",tableData);
               uploadType == 1 || uploadType == null || uploadType == ""
                 ? "Create"
                 : "Update";
-            const orusername =
-              uploadType == 2 ? { username: rowDetails.username || "" } : null;
-            const orpassowrd =
-              uploadType == 2 ? { password: rowDetails.password || "" } : null;
+            const orusername = { username: rowDetails.username || "" };
+              // uploadType == 2 ? { username: rowDetails.username || "" } : null;
+            const orpassowrd = { password: rowDetails.password || "" } ;
+              // uploadType == 2 ? { password: rowDetails.password || "" } : null;
             return {
               firstName: rowDetails.firstname || "",
               lastName: rowDetails.lastname || "",

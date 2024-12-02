@@ -9,7 +9,7 @@ import MtCoins from "../../../../public/images/studentimg/mtcoin.svg";
 import MtGems from "../../../../public/images/studentimg/mtgem.svg";
 import New from "../../../../public/images/studentimg/New.svg";
 import axios from "axios";
-
+import axiosInstance from "../../auth";
 const RightSection = ({
   activeTab,
   balanceData,
@@ -152,10 +152,10 @@ const RightSection = ({
 
     if (message && !fetchedCourseIds.has(courseId)) {
       try {
-        const response = await axios.post(
+        const response = await axiosInstance.post(
           `${studentbaseUrl}/update_subject_card`,
           {
-            student_id: 35,
+            // student_id: 35,
             section_id: sectionId,
             course_id: courseId,
           },

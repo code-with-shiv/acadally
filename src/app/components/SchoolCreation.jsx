@@ -102,7 +102,7 @@ export default function SchoolCreation({ schoolEditId }) {
   const [uploadImage, setUploadImage] = useState(null);
   const [isSubmitDisabled, setIsSubmitDisabled] = useState(true);
   const fileInputRef = useRef(null);
-
+  const [sessionStartDate,setSessionStartDate] = useState(null);
 
   //  ----------- Datepicker ------------------ 
   const [startDate, setStartDate] = useState(null);
@@ -167,6 +167,8 @@ export default function SchoolCreation({ schoolEditId }) {
     { label: "ICSE", value: "ICSE" },
   ];
   const checkAllFieldsEmpty = () => {
+    console.log("Check all fields",selectedImage); // Clear any previously selected start date
+    
     if (
       !schoolName &&
       !schoolCode &&
@@ -178,7 +180,8 @@ export default function SchoolCreation({ schoolEditId }) {
       !country &&
       !postCode &&
       !startDate &&
-      !endDate
+      !endDate &&
+      !selectedImage
       //   && !Object.values(activityTypes).some(value => value === true)
     ) {
       setIsSubmitDisabled(true);
@@ -187,19 +190,26 @@ export default function SchoolCreation({ schoolEditId }) {
     }
   };
   const isSubmitDisabledfield = !(
+    console.log("Check all fields",selectedImage),
     typeof schoolName == "string" &&
-    /^[A-Za-z]+$/.test(schoolName.trim()) &&
+    /^[A-Za-z\s]+$/.test(schoolName.trim()) &&
     schoolName.trim() &&
     schoolCode.trim() &&
+    schoolCode.trim().length >= 5 &&
+    /^[a-zA-Z0-9]+$/.test(schoolCode.trim()) &&
     schoolType &&
     board &&
     address.trim() &&
     location.trim() &&
+    typeof country == "string" &&
+    /^[A-Za-z\s]+$/.test(country.trim()) &&
     country.trim() &&
     postCode &&
+    /^[0-9]+$/.test(postCode) &&
     academicSession &&
     startDate &&
-    endDate
+    endDate &&
+    selectedImage
   );
 
   useEffect(() => {
@@ -338,6 +348,7 @@ export default function SchoolCreation({ schoolEditId }) {
               "Content-Type": "multipart/form-data",
             },
           });
+          console.log('next',response);
           if (response.status == 200 || response.status == 201) {
             setschoolId(response.data);
             if (nextres == 1) {
@@ -375,6 +386,20 @@ export default function SchoolCreation({ schoolEditId }) {
       setSelectedImage(imageUrl);
       setUploadImage(file);
     }
+  };
+
+
+  const handleAcademicSessionChange = (selectedOption) => {
+    setAcademicSession(selectedOption.value);
+
+    // Extract the start year from the academic session value
+    const startYear = selectedOption.value.split("-")[0];
+    console.log("startYear",startYear);
+    const computedStartDate = new Date(`${startYear}-01-01`); // Assuming sessions start on June 1st
+    console.log("computedStartDate",computedStartDate);
+    setSessionStartDate(computedStartDate);
+  //   setStartDate(null); // Clear any previously selected start date
+  // setEndDate(null);
   };
 
   return (
@@ -571,9 +596,8 @@ export default function SchoolCreation({ schoolEditId }) {
                   value={academicSessions.find(
                     (session) => session.value === academicSession
                   )}
-                  onChange={(selectedOption) =>
-                    setAcademicSession(selectedOption.value)
-                  }
+                  onChange={handleAcademicSessionChange}
+
                   options={academicSessions}
                   placeholder="Select Academic Session"
                   styles={customStyles}
@@ -599,6 +623,8 @@ export default function SchoolCreation({ schoolEditId }) {
                   onClickOutside={handleStartDateClickOutside}
                   onSelect={() => setIsStartDateOpen(false)}
                   onFocus={handleStartDateInputFocus}
+                  minDate={sessionStartDate}
+                  disabled={!sessionStartDate}
                 />
                 <CiCalendar className="calendar-icon" onClick={handleStartDateIconClick} />
                 {/* {errors.startDate && <span className="error">{errors.startDate}</span>} */}
@@ -691,6 +717,13 @@ export default function SchoolCreation({ schoolEditId }) {
                 handleSubmit(0, schoolEditId); // Call handleSubmit with parameter 1
               }}
               disabled={isSubmitDisabledfield}
+              style={{
+                // backgroundColor: isSubmitDisabledfield ? 'grey' : '#007bff',
+                color: isSubmitDisabledfield ? '#FF8A00' : '#FF8A00',
+                cursor: isSubmitDisabledfield ? 'not-allowed' : 'pointer',
+                opacity: isSubmitDisabledfield ? 0.5 : 1,
+              }}
+
             >
               Save & Exit
             </button>
@@ -701,6 +734,12 @@ export default function SchoolCreation({ schoolEditId }) {
                 handleSubmit(1, schoolEditId); // Call handleSubmit with parameter 1
               }}
               disabled={isSubmitDisabledfield}
+              style={{
+                backgroundColor: isSubmitDisabledfield ? '#6166AE' : '#6166AE',
+                color: isSubmitDisabledfield ? 'white' : 'white',
+                cursor: isSubmitDisabledfield ? 'not-allowed' : 'pointer',
+                opacity: isSubmitDisabledfield ? 0.5 : 1,
+              }}
             >
               Next
             </button>

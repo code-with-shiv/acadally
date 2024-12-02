@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios'; // Make sure axios is imported
-
+import axiosInstance from "../auth";
 const useApi = ({ url, method = 'GET', body = null, headers = {} }, dependencies = []) => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -22,7 +22,7 @@ const useApi = ({ url, method = 'GET', body = null, headers = {} }, dependencies
     console.log('Full API URL:', fullUrl);
 
     try {
-      const response = await axios({
+      const response = await axiosInstance({
         url: fullUrl,
         method,
         headers: {

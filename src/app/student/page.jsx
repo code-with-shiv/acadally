@@ -38,7 +38,7 @@ const toggleSidebar = () => {
 
 const { data: balanceData, loading: balanceLoading, error: balanceError } = useApi(
   {
-    url: `/get_balance?student_id=35`,
+    url: `/get_balance`,
   },
   [shouldFetchBalance]
 );
@@ -63,7 +63,7 @@ console.log('Balance Data:', balanceData);
      error: subjectError,
    } = useApi(
      {
-       url: `/get_subject_card?student_id=35`,
+       url: `/get_subject_card`,
      },
      [] // Empty dependency array to fetch once on component mount
    );
@@ -82,7 +82,7 @@ console.log('Balance Data:', balanceData);
 
 const { data, loading, error, refetch } = useApi(
   {
-    url: `/get_home_data?student_id=35&course_id=${courseId}`,
+    url: `/get_home_data?course_id=${courseId}`,
     // url: `/get_home_data?student_id=2&course_id=${courseId}`,
   },
   [courseId] // Re-run the API call when courseId changes
@@ -132,7 +132,7 @@ console.log('new',data);
   }, [reCall]); // This effect should run only once on mount (when the component is loaded)
 
 const { data: userLoginData, loading: loginLoading, error: loginError } = useApi(
-  { url: `/gamification_login?student_id=35` },
+  { url: `/gamification_login` },
   [] // Empty array to fetch once on mount
 );
 
@@ -151,16 +151,16 @@ console.log("coin",coin);
 
 const { data:progressData, loading:progressLoading, error:progressError, refetch:progressreRefetch } = useApi(
   {
-    url: `/get_progress_data?student_id=35&course_id=${courseId}`,
+    url: `/get_progress_data?course_id=${courseId}`,
     // url: `/get_home_data?student_id=2&course_id=${courseId}`,
   },
   [courseId] // Re-run the API call when courseId changes
 );
 
 console.log('progressData',progressData);
-if (loading || progressLoading) {
-  return <div>Loading...</div>;
-}
+// if (loading || progressLoading) {
+//   return <div>Loading...</div>;
+// }
 
 console.log('testactiveTab',activeTab);
 console.log('progressChapterData',progressChapterData);

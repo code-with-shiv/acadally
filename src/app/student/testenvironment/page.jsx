@@ -12,72 +12,111 @@ import Accuracy from '../../../../public/images/studentimg/Accuracy.svg';
 import Time from '../../../../public/images/studentimg/Time.svg';
 import Correct from '../../../../public/images/studentimg/Correct.svg';
 import '../../../../public/style/student.css';
-
+import { useSearchParams } from 'next/navigation';
+import axiosInstance from '../../auth';
 // Component for rendering the question and handling quiz logic
 const Quiz = () => {
+    const searchParams = useSearchParams();
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
     const [showSubmitPopup, setShowSubmitPopup] = useState(false);
     const [showResultPopup, setShowResultPopup] = useState(false);
     const [responses, setResponses] = useState([]);
-    const questions = [
-        {
-            questionId: '23969',
-            question: "1. Which of the following groups of nutrients are called 'energy giving nutrients'?",
-            options: ['Carbohydrates and proteins', 'Fats and proteins', 'Carbohydrates and fats', 'Proteins and vitamins'],
-            answer: 'Carbohydrates and fats'
-        },
-        {   
-            questionId: '23',
-            question: "2. What is the chemical formula of water?",
-            options: ['H2O', 'CO2', 'O2', 'NaCl'],
-            answer: 'H2O'
-        },
-        {
-            questionId: '239',
-            question: "3. Which planet is known as the Red Planet?",
-            options: ['Earth', 'Mars', 'Venus', 'Jupiter'],
-            answer: 'Mars'
-        },
-        {
-            questionId: '2396',
-            question: "4. What is the hardest natural substance on Earth?",
-            options: ['Gold', 'Diamond', 'Iron', 'Platinum'],
-            answer: 'Diamond'
-        },
-        {
-            questionId: '2',
-            question: "5. What is the boiling point of water at sea level?",
-            options: ['90°C', '100°C', '110°C', '120°C'],
-            answer: '100°C'
-        },
-        {
-            questionId: '1',
-            question: "6. Which gas do plants primarily use for photosynthesis?",
-            options: ['Oxygen', 'Nitrogen', 'Carbon Dioxide', 'Hydrogen'],
-            answer: 'Carbon Dioxide'
-        },
-        {
-            questionId: '9',
-            question: "7. Who is known as the father of physics?",
-            options: ['Isaac Newton', 'Albert Einstein', 'Galileo Galilei', 'Niels Bohr'],
-            answer: 'Isaac Newton'
-        },
+    const[questions, setQuestion] = useState([]);
+    const [chapterId, setChapterId] = useState(0);
+    const [courseId, setCourseId] = useState(0);
+    const [sectionId, setSectionId] = useState(0);
+    const [topicId, setTopicId] = useState(0);
+    const [schoolId, setSchoolId] = useState(0);
+    const [popupType, setPopupType] = useState('');
+    const [quizKey, setQuizKey] = useState(0);
 
-        {
-            questionId: '5',
-            question: "8. What is the largest organ in the human body?",
-            options: ['Heart', 'Brain', 'Skin', 'Liver'],
-            answer: 'Skin'
-        },
-        {
-            questionId: '29',
-            question: "9. What is the capital city of France?",
-            options: ['Berlin', 'Madrid', 'Rome', 'Paris'],
-            answer: 'Paris'
-        },
-    ];
+    const [testData, setTestData] = useState(null);
+    const [error, setError] = useState(null);
+    const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
+    const chapterIdparam = searchParams.get('chapterId');
+    const courseIdparam = searchParams.get('courseId');
+    const sectionIdparam = searchParams.get('sectionId');
+    const topicIdparam = searchParams.get('topicId');
+    const popupTypeparam = searchParams.get('popupType');
+    const schoolIdparam = searchParams.get('schoolId');
+    // console.log(schoolNameParam);
+
+      useEffect(() => {
+        // Set state based on query parameters
+        (schoolIdparam)? setSchoolId(schoolIdparam):0;
+        (chapterIdparam)? setChapterId(chapterIdparam):0;
+        (courseIdparam)? setCourseId(courseIdparam):0;
+        (sectionIdparam)? setSectionId(sectionIdparam):0;
+        (topicIdparam)? setTopicId(topicIdparam):0;
+        (popupTypeparam)? setPopupType(popupTypeparam):'';
+      }, [chapterIdparam,courseIdparam,sectionIdparam,topicIdparam,popupTypeparam,schoolIdparam]); // Depend on these parameters
+      useEffect(() => {
+        if(topicId > 0){
+        let key = `${schoolId}_${topicId}`;
+        setQuizKey(key);
+        }else{
+        let key = `${schoolId}_${chapterId}`;
+        setQuizKey(key);
+        }
+      },[schoolId,topicId,chapterId])
+    if (typeof window !== "undefined") {
+        const point = localStorage.getItem('reward_awarded');
+        console.log('point',point);
+    }
+
+
+
+   
+      useEffect(() => {
+        const fetchData = async () => {
+            
+            const apiParams = {
+                test_type: popupType == "Quest" ? "PE" : popupType == "Milestone" ? "CLT" : popupType == "Readiness" ? "CRQ" : '',
+                chapter_id: parseInt(chapterId,10),
+                section_id: parseInt(sectionId,10),
+                course_id: parseInt(courseId,10),
+                school_id: parseInt(schoolId,10),
+                topic_id: parseInt(topicId,10),
+              };
+        console.log('apiParams', apiParams);
+          try {
+            const response = await axiosInstance.get(
+              `${studentbaseUrl}/get_test_data`,
+              { params: apiParams } // Pass the variable here
+            );
+            // if(testData){
+                const convertQuestions = (data) => {
+                    return data.data.question_set.map(question => {
+                        const { question_id, qdata } = question;
+                        const { question: questionText, options } = qdata;
+                
+                        // Extract the options from the object and clean the HTML tags
+                        const optionsArray = Object.values(options).map(option => option.replace(/<[^>]+>/g, '').trim());
+                
+                        return {
+                            questionId: question_id.toString(),
+                            question: questionText.replace(/<[^>]+>/g, '').trim(),
+                            options: optionsArray,
+                            answer: optionsArray[0] // Assume the first option is the correct answer, modify based on your logic
+                        };
+                    });
+                };
+                
+                const questionsdata = convertQuestions(response.data);
+                console.log('questionsdata1', questionsdata);
+            // }
+            setQuestion(questionsdata);
+            setTestData(response.data); // Update the state with the fetched data
+          } catch (err) {
+            console.error("Error fetching test data:", err);
+            setError(err.message); // Capture error message
+          }
+        };
     
+        fetchData();
+      }, [schoolId]); // Empty dependency array ensures the effect runs only once
+
     // Handle next question
     const handleNextQuestion = () => {
         if (currentQuestionIndex < questions.length - 1) {
@@ -102,26 +141,15 @@ const Quiz = () => {
         setShowResultPopup(true);
     };
 
-        // Retrieve responses from localStorage on mount
-        // useEffect(() => {
-        //     // localStorage.removeItem('quizResponses');
-        //     const storedResponses = localStorage.getItem('quizResponses');
-        //     if (storedResponses) {
-        //         setResponses(JSON.parse(storedResponses));
-        //     }
-        // }, []);
-
         useEffect(() => {
             // Get responses from localStorage
             // localStorage.removeItem('quizResponses');
-            const storedResponses = localStorage.getItem('quizResponses');
+            const storedResponses = localStorage.getItem(`quizResponses_${quizKey}`);
             if (storedResponses) {
                 const parsedResponses = JSON.parse(storedResponses);
                 setResponses(parsedResponses);
                 console.log('parsedResponses', JSON.stringify(parsedResponses));
                 console.log('questions', questions);
-
-
 
                 for (let i = questions.length - 1; i >= 0; i--) {
                     const { questionId } = questions[i]; // Current question's questionId
@@ -139,78 +167,19 @@ const Quiz = () => {
                       break; // Stop after finding the first match (from the end)
                     }
                   }
-                  
-                // Find the last answered question
-                //const lastAnswered = parsedResponses.reverse().find(response => response.selectedOption > -1);
-
-                // If there's an answered question, set the currentQuestionIndex to its index
-                // if (lastAnswered) {
-                //     const lastAnsweredIndex = questions.findIndex(question => question.questionId === lastAnswered.questionId);
-                //     console.log('lastAnsweredIndex',lastAnsweredIndex);
-                    // setCurrentQuestionIndex(lastAnsweredIndex);
-                // }
             }
-        }, []);
-        
-        // Handle response updates and persist to localStorage
-        // const handleCheckBox = (index,clickRes = '') => {
-           
-        //     const questionId = questions[currentQuestionIndex].questionId;
-    
-        //     setResponses((prevResponses) => {
-        //         const updatedResponses = [...prevResponses];
-        //         const existingResponseIndex = updatedResponses.findIndex(
-        //             (response) => response.questionId === questionId
-        //         );
-
-        //         const existingResponseOptionValue = updatedResponses.find(response => response.selectedOption);
-        //         console.log("existingResponseOptionValue",existingResponseOptionValue);
-        //         console.log("existingResponseOptionValue",index);
-
-        //         if (existingResponseOptionValue) {
-        //             console.log("Selected Option:", existingResponseOptionValue.selectedOption);
-        //         } else {
-        //             console.log("No response with a valid selectedOption found.");
-        //         }
-                
-        //         // const selectedResponse = updatedResponses.find(response => response.selectedOption === 0);
-        //         // console.log("existingResponseIndex",existingResponseIndex);
-        //         // console.log('selectedResponse',selectedResponse);
-
-        //         if (existingResponseIndex >= 0 ) {
-        //             console.log('clickRes',existingResponseOptionValue.selectedOption);
-        //             console.log('test1',index);
-        //             console.log('clickRes',clickRes);
-        //             console.log('test222',updatedResponses[existingResponseIndex]);
-        //             if(existingResponseOptionValue.selectedOption > -1 && clickRes == 'skip'){
-
-        //             }else{
-        //                 console.log('test233',updatedResponses[existingResponseIndex].selectedOption);
-        //                updatedResponses[existingResponseIndex].selectedOption = index;
-        //             }
-        //             // if (!(existingResponseOptionValue.selectedOption > -1 && clickRes == 'skip')) {
-        //             //     updatedResponses[existingResponseIndex].selectedOption = index;
-        //             // }
-
-        //         } else {
-        //             updatedResponses.push({ questionId, selectedOption: index });
-        //         }
-    
-        //         // Persist updated responses to localStorage
-        //         console.log('persistResponse',JSON.stringify(updatedResponses));
-        //         localStorage.setItem('quizResponses', JSON.stringify(updatedResponses));
-        //         return updatedResponses;
-        //     });
-        // };
+        }, [quizKey,questions]);
+     
         const handleCheckBox = (index, clickRes = '') => {
             const questionId = questions[currentQuestionIndex].questionId;
         
             setResponses((prevResponses) => {
                 const updatedResponses = [...prevResponses];
+                console.log(`Responses: ${updatedResponses}`);
                 const existingResponseIndex = updatedResponses.findIndex(
                     (response) => response.questionId === questionId
                 );
-        
+
                 if (existingResponseIndex >= 0) {
                     // Update the existing response
                     if (!(updatedResponses[existingResponseIndex].selectedOption > -1 && clickRes === 'skip')) {
@@ -220,44 +189,19 @@ const Quiz = () => {
                     // Add a new response
                     updatedResponses.push({ questionId, selectedOption: index });
                 }
-        
                 // Persist updated responses to localStorage
                 console.log('Persisted Responses:', JSON.stringify(updatedResponses));
-                localStorage.setItem('quizResponses', JSON.stringify(updatedResponses));
+                localStorage.setItem(`quizResponses_${quizKey}`, JSON.stringify(updatedResponses));
                 return updatedResponses;
             });
         };
-        
-    // const handleCheckBox = (index) => {
-
-    //     // let value = -1;
-    //     // // Perform any logic with the previous value before updating
-    //     // if (prevIndex !== index) {
-    //     //   value = index;
-    //     //   console.log(`Index changed from ${prevIndex} to ${index}`);
-    //     // }
-    //     const questionId = questions[currentQuestionIndex].questionId;
-
-    //     // Update or add the response for the current question
-    //     setResponses((prevResponses) => {
-    //         const existingResponseIndex = prevResponses.findIndex(
-    //             (response) => response.questionId == questionId
-    //         );
-
-    //         if (existingResponseIndex >= 0) {
-    //             // Update existing response
-    //             const updatedResponses = [...prevResponses];
-    //             updatedResponses[existingResponseIndex].selectedOption = index;
-    //             return updatedResponses;
-    //         } else {
-    //             // Add new response
-    //             return [...prevResponses, { questionId, selectedOption: index,answer: '' }];
-    //         }
-    //         // localStorage.setItem("quizoptions", responses);
-    //     });
-    // };
-
     console.log('response',responses);
+    console.log('key',quizKey);
+    // localStorage.removeItem(`quizResponses`);
+if (questions < 1) {
+  return <div>Loading...</div>;
+}
+// localStorage.removeItem("quizResponses");
     return (
         <div className="quiz-container">
 

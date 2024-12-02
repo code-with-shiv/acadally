@@ -84,9 +84,16 @@ function EmailPass() {
         headers: { "Content-Type": "application/json" },
       });
 
-      if (response.status === 200) {
+      if (response.status == 200) {
         console.log(response.data);
-        
+        const { access, refresh } = response.data;
+        console.log('Login successful', access, refresh);
+      // Store tokens in localStorage (or sessionStorage if you prefer)
+      localStorage.setItem("accessToken", access);
+      localStorage.setItem("role", "teacher");
+      localStorage.setItem("refreshToken", refresh);
+      console.log('Login successful', access, refresh);
+      router.push('/teacher');
         // Handle successful login here
       } else {
         setError(true);

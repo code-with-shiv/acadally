@@ -249,12 +249,14 @@ const ActionMenu = ({
   };
   return (
     <div className="action-buttons">
-      <Link href="#" className="userPageLink">
+      <Link  href={`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&section_name=${sectionName}`} className="userPageLink">
         {" "}
         Create User
       </Link>
       <Link
-        href={`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&section_name=${sectionName}`}
+      href={`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`}
+
+        // href={`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&section_name=${sectionName}`} 
         style={{ marginLeft: "30px" }}
       >
         <FiEdit3 style={{ cursor: "pointer", color: "#3B3E98" }} />

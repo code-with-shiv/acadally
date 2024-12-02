@@ -9,12 +9,13 @@ import ProgressTree from '../../../../public/images/studentimg/ProgressTree.svg'
 import ProgressPlant from '../../../../public/images/studentimg/ProgressPlant.svg';
 import useApi from '../../hooks/studentApiCall';
 import axios from 'axios';
-
+import axiosInstance from "../../auth";
 // const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
 //     const fullUrl = `${studentbaseUrl}${url}`;
+
 const Progress = ({progressData,setProgressChapterData,setProgressChapterDataTab,setProgressChapterRight}) => {
     console.log('newprogressData',progressData);
-    
+    const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
     // const { data, loading, error, refetch } = useApi(
     //     {
     //       url: `/get_student_report_data?student_id=35&course_id=43&chapter_id=147&tab=2`,
@@ -23,11 +24,12 @@ const Progress = ({progressData,setProgressChapterData,setProgressChapterDataTab
     //     [] // Re-run the API call when courseId changes
     //   );
     //   console.log('get_student_report_data',data);
-
+    
+    // const fullUrl = `${studentbaseUrl}${url}`;
     const fetchChapterData = async (chapterId) => {
         try {
-          const response = await axios.get(
-            `https://leap2.acadally.com/studentapis/get_student_report_data?student_id=35&course_id=43&chapter_id=147&tab=2`
+          const response = await axiosInstance.get(
+            `${studentbaseUrl}/get_student_report_data?course_id=43&chapter_id=147&tab=2`
           );
           // Access data from the Axios response
           const data = response.data;

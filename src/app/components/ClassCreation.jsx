@@ -112,7 +112,7 @@ export default function ClassCreation({
     return (
       className &&
       numSections.trim() !== "" &&
-      sectionSuffix.trim() !== "" &&
+      sectionSuffix &&
       subjects.length > 0 &&
       languages.length > 0
     );
@@ -232,6 +232,12 @@ export default function ClassCreation({
     { value: "Art", label: "Art" },
   ];
 
+  // const sectionSuffixOptions = [
+  //   { value: "uppercase", label: "uppercase" },
+  //   { value: "lowercase", label: "lowercase" },
+  //   { value: "roman_upper", label: "roman_upper" },
+  //   { value: "roman_lower", label: "roman_lower" },
+  // ];
   const languageOptions = [
     { value: "English", label: "English" },
     { value: "Hindi", label: "Hindi" },
@@ -558,6 +564,7 @@ export default function ClassCreation({
               return languageString; // Return the original string in case of error
             }
           };
+          console.log("responseresponseresponse",response)
           const extractedData = response.data.data.map((item) => {
             // Ensure item.subjects is an array or default to an empty array
             const subjects = Array.isArray(item.subjects)
@@ -584,7 +591,7 @@ export default function ClassCreation({
     };
     setReqValue(0);
     getSection(); // Call the API when the component mounts
-  }, [reqValue, schoolId]);
+  }, [reqValue, schoolId,classData]);
   const handleNumSectionsChange = (e) => {
     setNumSections(e.target.value);
   };
@@ -699,16 +706,49 @@ export default function ClassCreation({
                     disabled={editingIndex !== null} // Disable if editing
                   />
                 </div>
+
+                
                 <div className="inputGroup">
                   <label>Section Suffix</label>
-                  <input
+
+                  {/* <Select
+                    name="sectionSuffix"
+                    value={sectionSuffix}
+                    onChange={(e) => setSectionSuffix(e.target.value)}
+                    placeholder="Enter Section Suffix"
+                    className="form-input"
+                    options={sectionSuffixOptions}
+                    styles={customStyles}
+                    // components={{ MultiValueContainer, DropdownIndicator }}
+                    // placeholder="Select Subject"
+                    hideSelectedOptions={false}
+                    menuPosition="fixed"
+                  /> */}
+
+{/* <Select
+                    name="sectionSuffix"
+                    value={sectionSuffix ? { value: sectionSuffix, label: sectionSuffix } : null} // Ensure the value is set correctly
+  onChange={(selectedOption) => setSectionSuffix(selectedOption.value)} // Only set the value (string)
+
+                    options={[{ value: "uppercase", label: "uppercase" },
+    { value: "lowercase", label: "lowercase" },
+    { value: "roman_upper", label: "roman_upper" },
+    { value: "roman_lower", label: "roman_lower" },]}
+                    placeholder="Select Section Suffix"
+                    styles={customStyles}
+                    components={{ DropdownIndicator }}
+                    menuPosition="fixed"
+                    // isDisabled={editingIndex !== null}
+                  /> */}
+
+                   <input
                     type="text"
                     name="sectionSuffix"
                     value={sectionSuffix}
                     onChange={(e) => setSectionSuffix(e.target.value)}
                     placeholder="Enter Section Suffix"
                     className="form-input"
-                  />
+                  /> 
                 </div>
 
                 <div className="inputGroup">
