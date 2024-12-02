@@ -152,7 +152,7 @@ function Forgotpassword() {
         let userdata;
         let userdatanew;
         let requestdata;
-        apiUrl =`${leapApiUrl}onboarding/check-credentials/`;
+        apiUrl =`${leapApiUrl}onboarding/check-credential/`;
 
         userdatanew = { credentials: username,role: userrole };
         userdata = { username: username };

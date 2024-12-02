@@ -134,7 +134,7 @@ console.log(leapApiUrl);
       let userdata;
 
       // if (isNumeric(username)) {
-        apiUrl =`${leapApiUrl}onboarding/check-credentials/`;
+        apiUrl =`${leapApiUrl}onboarding/check-credential/`;
         userdata = { credentials: username,role: userrole };
         console.log(userdata);
       console.log(apiUrl);

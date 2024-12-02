@@ -155,6 +155,8 @@ export default function SchoolCreation({ schoolEditId }) {
     }
   };
   const isSubmitDisabledfield = !(
+    typeof schoolName == "string" &&
+    /^[A-Za-z]+$/.test(schoolName.trim()) &&
     schoolName.trim() &&
     schoolCode.trim() &&
     schoolType &&
