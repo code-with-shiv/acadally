@@ -72,6 +72,7 @@ export default function CreateUser() {
           },
         });
         if (response.status == 200) {
+          console.log(JSON.stringify(response));
           const totalTeachers = response.data.data.total_teachers;
           const totalStudents = response.data.data.total_students;
           setTotalTeacher(totalTeachers);

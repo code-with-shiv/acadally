@@ -130,7 +130,7 @@ function Student() {
       let apiUrl;
       let userdata;
 
-      apiUrl =`${leapApiUrl}onboarding/check-credentials/`;
+      apiUrl =`${leapApiUrl}onboarding/check-credential/`;
         userdata = { credentials: username,role: userrole };
       console.log(apiUrl);
         isNumeric(username) ? setIsString(true) : setIsString(false);
