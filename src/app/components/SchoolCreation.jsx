@@ -10,9 +10,13 @@ import "react-datepicker/dist/react-datepicker.css";
 import { CiCalendar } from "react-icons/ci";
 import { FaAngleDown } from "react-icons/fa6";
 import Select, { components } from "react-select";
+import Loader from "../components/Loader";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import axiosInstance from "../auth";
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
 
 // Custom Dropdown Indicator
 const DropdownIndicator = (props) => {
@@ -103,6 +107,8 @@ export default function SchoolCreation({ schoolEditId }) {
   const [isSubmitDisabled, setIsSubmitDisabled] = useState(true);
   const fileInputRef = useRef(null);
   const [sessionStartDate,setSessionStartDate] = useState(null);
+  const [isLoader, setIsLoader] = useState(false);
+
 
   //  ----------- Datepicker ------------------ 
   const [startDate, setStartDate] = useState(null);
@@ -148,6 +154,22 @@ export default function SchoolCreation({ schoolEditId }) {
     milestoneQuiz: true,
     remediationQuiz: true,
   });
+  // const notify = () => {
+  //   toast.success(' Wow so easy!', {
+  //     position: "bottom-center",
+  //     autoClose: 5000,
+  //     hideProgressBar: false,
+  //     closeOnClick: true,
+  //     pauseOnHover: true,
+  //     draggable: true,
+  //     progress: undefined,
+  //     theme: "colored",
+  //   });
+  // };
+
+    // Toast notification function
+   
+
 
   const academicSessions = [
     { label: "2021 - 2022", value: "2021-2022" },
@@ -213,7 +235,9 @@ export default function SchoolCreation({ schoolEditId }) {
   );
 
   useEffect(() => {
+    
     const fetchSchoolData = async () => {
+      setIsLoader(true);
       try {
         const response = await axiosInstance.get(`onboarding/schools/${schoolEditId}/`, {
           headers: {
@@ -244,8 +268,24 @@ export default function SchoolCreation({ schoolEditId }) {
         } else {
           console.log("Error response school data:", response.data);
         }
+        setIsLoader(false);
       } catch (error) {
         console.error("Error fetching school data:", error);
+        setIsLoader(false);
+        toast.error(error.message, {
+          position: "bottom-center",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "colored",
+          onClose: () => {
+            // Call togglePasswordModal when the toast is dismissed
+            // togglePasswordModal();
+          },
+        });
       }
     };
     if (schoolEditId > 0) {
@@ -271,6 +311,8 @@ export default function SchoolCreation({ schoolEditId }) {
 
   // Handle form submission
   const handleSubmit = async (nextres, schoolEditId) => {
+    
+    setIsLoader(true);
     const formData = new FormData();
     formData.append("school_name", schoolName);
     formData.append("school_shortcode", schoolCode);
@@ -338,11 +380,15 @@ export default function SchoolCreation({ schoolEditId }) {
               router.push(
                 `/onboarding/createclass?schoolname=${schoolName}&schoolcode=${schoolCode}&board=${board}&schoolid=${response.data.data.public_id}`
               );
+              setIsLoader(false);
             } else if (nextres == 0) {
               router.push(`/onboarding/`);
+              setIsLoader(false);
             }
           }
+          
         } else {
+          setIsLoader(true);
           const response = await axiosInstance.post("onboarding/schools/", formData, {
             headers: {
               "Content-Type": "multipart/form-data",
@@ -355,16 +401,34 @@ export default function SchoolCreation({ schoolEditId }) {
               router.push(
                 `/onboarding/createclass?schoolname=${schoolName}&schoolcode=${schoolCode}&board=${board}&schoolid=${response.data.data.public_id}`
               );
+              setIsLoader(false);
             } else if (nextres == 0) {
               router.push(`/onboarding/`);
+              setIsLoader(false);
             }
           }
+          
         }
       } catch (error) {
         console.error(
           "Error creating school:",
           error.response?.data || error.message
         );
+        setIsLoader(false);
+        toast.error(error.message, {
+          position: "bottom-center",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "colored",
+          onClose: () => {
+            // Call togglePasswordModal when the toast is dismissed
+            // togglePasswordModal();
+          },
+        });
       }
     }
     createSchool();
@@ -740,12 +804,28 @@ export default function SchoolCreation({ schoolEditId }) {
                 cursor: isSubmitDisabledfield ? 'not-allowed' : 'pointer',
                 opacity: isSubmitDisabledfield ? 0.5 : 1,
               }}
+             
             >
               Next
             </button>
+
+            <ToastContainer
+              position="bottom-center"
+              autoClose={5000}
+              hideProgressBar={false}
+              newestOnTop={false}
+              closeOnClick
+              rtl={false}
+              pauseOnFocusLoss
+              draggable
+              pauseOnHover
+              theme="colored"
+            />
+            
           </div>
         </div>
       </div>
+      {isLoader ? <Loader /> : ''}
     </div>
   );
 }

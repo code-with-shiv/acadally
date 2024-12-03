@@ -17,28 +17,26 @@ html {
 
 /* ===================================== */
 
-
 .nextButton {
     background-color: #6166AE;
-    color: white;
+    color: #fff;
     padding: 10px 20px;
     border: 1px solid #6166AE;
     border-radius: 15px;
-    font-size: 16px;
+    font-size: var(--font-size-base);
     cursor: pointer;
     text-align: center;
     display: inline-block;
     text-decoration: none;
     line-height: 35px;
     width: 185px;
-    /* height: 55px; */
-    height: 35px;
+    height: 55px;
     transition: all 0.3s ease;
-  }
-  
+}
+
 .nextButtonLink {
     background-color: #6166AE;
-    color: white;
+    color: #fff;
     padding: 10px 20px;
     border: 1px solid #6166AE;
     border-radius: 15px;
@@ -56,7 +54,7 @@ html {
 
 
 .nextButton:hover,
-.nextButtonLink:hover{
+.nextButtonLink:hover {
     background-color: transparent;
     border: 1px solid #6166AE;
     color: #6166AE;
@@ -121,7 +119,7 @@ html {
 
 .sidebar nav button {
     width: 100%;
-    height: 10%;
+    height: 55px;
     padding: 0 5%;
     margin-bottom: 5px;
     background-color: transparent;
@@ -2469,17 +2467,22 @@ select:focus {
     transition: background-color 0.3s ease;
 }
 
-.login-button:active {
+.login-button:hover {
     background-color: transparent;
     color: #6166AE;
     border: 1px solid #6166AE;
 }
 
-.other-submit{
-    background-color: #6166AE;
-    color: white;
+.login-button:active {
+    background-color: transparent;
+    color: #6166AE;
+    border: 1px solid #6166AE;
+}
+.other-submit {
+    background-color: var(--secondary);
+    color: var(--white);
     padding: 5px 15px;
     border-radius: 10px;
-    border: 1px solid #6166AE;
+    border: 1px solid var(--secondary);
     cursor: pointer;
 }
