@@ -265,14 +265,16 @@ export default function SchoolCreation({ schoolEditId }) {
             milestoneQuiz: response.data.data.enabled_features.is_enabled_CLT,
             remediationQuiz: response.data.data.enabled_features.is_enabled_PAA,
           });
+          console.log('testnew',response.data.data.school_logo);
         } else {
           console.log("Error response school data:", response.data);
         }
         setIsLoader(false);
       } catch (error) {
+        console.log('testerror',error.response.data.message);
         console.error("Error fetching school data:", error);
         setIsLoader(false);
-        toast.error(error.message, {
+        toast.error(error.response.data.message, {
           position: "bottom-center",
           autoClose: 5000,
           hideProgressBar: false,
@@ -410,12 +412,14 @@ export default function SchoolCreation({ schoolEditId }) {
           
         }
       } catch (error) {
+
+        console.log('testerror',error.response.data.message);
         console.error(
           "Error creating school:",
           error.response?.data || error.message
         );
         setIsLoader(false);
-        toast.error(error.message, {
+        toast.error(error.response.data.message, {
           position: "bottom-center",
           autoClose: 5000,
           hideProgressBar: false,

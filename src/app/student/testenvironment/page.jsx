@@ -20,6 +20,7 @@ const Quiz = () => {
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
     const [showSubmitPopup, setShowSubmitPopup] = useState(false);
+    const [showSavePopup, setSavePopup] = useState(false);
     const [showResultPopup, setShowResultPopup] = useState(false);
     const [responses, setResponses] = useState([]);
     const[questions, setQuestion] = useState([]);
@@ -30,7 +31,7 @@ const Quiz = () => {
     const [schoolId, setSchoolId] = useState(0);
     const [popupType, setPopupType] = useState('');
     const [quizKey, setQuizKey] = useState(0);
-
+    const [questionStartTime, setQuestionStartTime] = useState(Date.now());
     const [testData, setTestData] = useState(null);
     const [error, setError] = useState(null);
     const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
@@ -65,12 +66,8 @@ const Quiz = () => {
         console.log('point',point);
     }
 
-
-
-   
       useEffect(() => {
         const fetchData = async () => {
-            
             const apiParams = {
                 test_type: popupType == "Quest" ? "PE" : popupType == "Milestone" ? "CLT" : popupType == "Readiness" ? "CRQ" : '',
                 chapter_id: parseInt(chapterId,10),
@@ -90,10 +87,8 @@ const Quiz = () => {
                     return data.data.question_set.map(question => {
                         const { question_id, qdata } = question;
                         const { question: questionText, options } = qdata;
-                
                         // Extract the options from the object and clean the HTML tags
                         const optionsArray = Object.values(options).map(option => option.replace(/<[^>]+>/g, '').trim());
-                
                         return {
                             questionId: question_id.toString(),
                             question: questionText.replace(/<[^>]+>/g, '').trim(),
@@ -102,7 +97,6 @@ const Quiz = () => {
                         };
                     });
                 };
-                
                 const questionsdata = convertQuestions(response.data);
                 console.log('questionsdata1', questionsdata);
             // }
@@ -113,7 +107,7 @@ const Quiz = () => {
             setError(err.message); // Capture error message
           }
         };
-    
+
         fetchData();
       }, [schoolId]); // Empty dependency array ensures the effect runs only once
 
@@ -139,6 +133,55 @@ const Quiz = () => {
     const handleSubmitQuiz = () => {
         setShowSubmitPopup(false);
         setShowResultPopup(true);
+    };
+
+    const handleSaveQuiz = () => {
+
+        let quiz_type = popupType == "Quest" ? "PE" : popupType == "Milestone" ? "CLT" : popupType == "Readiness" ? "CRQ" : '';
+             let chapter_id = parseInt(chapterId,10);
+             let section_id = parseInt(sectionId,10);
+             let course_id = parseInt(courseId,10);
+             let school_id =parseInt(schoolId,10);
+             let topic_id =parseInt(topicId,10);
+
+             let quizpoint = 0;
+             if (typeof window !== "undefined") {
+                quizpoint = localStorage.getItem('reward_awarded');
+                console.log('point',quizpoint);
+            }
+
+            console.log(chapter_id);
+            console.log(section_id);
+            console.log(course_id);
+            console.log(school_id);
+            console.log(topic_id);
+            console.log(quiz_type);
+            console.log(quizKey);
+            const storedResponsessubmit = localStorage.getItem(`quizResponses_${quizKey}`);
+            let submitparsedResponses= [];
+            if (storedResponsessubmit) {
+                 submitparsedResponses = JSON.parse(storedResponsessubmit);
+                console.log('submitparsedResponses', JSON.stringify(submitparsedResponses));
+            }
+
+
+            const payload = {
+                school_id: school_id,
+                section_id: section_id,
+                course_id: course_id,
+                chapter_id: chapter_id,
+                topic_id: topic_id,
+                reward_point: quizpoint,
+                sequence: "",
+                submit_flag: false,
+                test: {
+                  quiz_type: quiz_type,
+                  responses: submitparsedResponses,
+                },
+              };
+            console.log('payload',payload);
+            // setShowSubmitPopup(false);
+            // setShowResultPopup(true);
     };
 
         useEffect(() => {
@@ -169,10 +212,18 @@ const Quiz = () => {
                   }
             }
         }, [quizKey,questions]);
-     
+
         const handleCheckBox = (index, clickRes = '') => {
+
+            console.log('Check');
+            const endTime = Date.now(); // Record the time when leaving the current question
+            const timeTaken = Math.floor((endTime - questionStartTime) / 1000);
+            console.log('questionStartTime',questionStartTime);
+            console.log('endTime',endTime);
+            console.log('timeTakentimeTaken',timeTaken);
+
             const questionId = questions[currentQuestionIndex].questionId;
-        
+
             setResponses((prevResponses) => {
                 const updatedResponses = [...prevResponses];
                 console.log(`Responses: ${updatedResponses}`);
@@ -185,13 +236,17 @@ const Quiz = () => {
                     if (!(updatedResponses[existingResponseIndex].selectedOption > -1 && clickRes === 'skip')) {
                         updatedResponses[existingResponseIndex].selectedOption = index;
                     }
+                    console.log('newtime',updatedResponses[existingResponseIndex].timeTaken);
+                    console.log('newtime1',timeTaken);
+                    updatedResponses[existingResponseIndex].timeTaken = (updatedResponses[existingResponseIndex].timeTaken || 0) + timeTaken;
                 } else {
                     // Add a new response
-                    updatedResponses.push({ questionId, selectedOption: index });
+                    updatedResponses.push({ questionId, selectedOption: index,timeTaken });
                 }
                 // Persist updated responses to localStorage
                 console.log('Persisted Responses:', JSON.stringify(updatedResponses));
                 localStorage.setItem(`quizResponses_${quizKey}`, JSON.stringify(updatedResponses));
+                setQuestionStartTime(Date.now());
                 return updatedResponses;
             });
         };
@@ -215,7 +270,13 @@ if (questions < 1) {
                         <p>Importance of Nutrients</p>
                     </div>
                     <div className="chapter-info">
-                        <Link href="/" className="quit-btn" ><RxCross1 /> Quit</Link>
+                    <button
+                    onClick={() => setSavePopup(true)} // Pass a function to set the state
+                    className="quit-btn"
+                    >
+                    <RxCross1 /> Quit
+                    </button>
+
                     </div>
                 </div>
             </div>
@@ -320,7 +381,22 @@ if (questions < 1) {
 
                         <div className="quiz-popup-btn">
                             <button onClick={() => setShowSubmitPopup(false)} className="cancel-btn">Cancel</button>
-                            <button onClick={handleSubmitQuiz} className="yes-btn">Yes</button>
+                            <button onClick={handleSaveQuiz} className="yes-btn">Save&Exit</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+
+{showSavePopup && (
+                <div className="popup-overlay">
+
+                    <div className="quiz-popup-box">
+                        <h3>Submit Quiz?</h3>
+                        <p>Are you sure you want to submit this quiz?</p>
+                        <div className="quiz-popup-btn">
+                            <button onClick={() => setSavePopup(false)} className="cancel-btn">Cancel</button>
+                            <button onClick={handleSaveQuiz} className="yes-btn">Yes</button>
                         </div>
                     </div>
                 </div>
