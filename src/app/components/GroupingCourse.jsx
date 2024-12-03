@@ -383,9 +383,18 @@ export default function ClassGrouping({
     { value: "Art", label: "Art" },
   ];
   const gradeOptions = [
+    { value: 1, label: "Class 1" },
+    { value: 2, label: "Class 2" },
+    { value: 3, label: "Class 3" },
+    { value: 4, label: "Class 4" },
+    { value: 5, label: "Class 5" },
     { value: 6, label: "Class 6" },
     { value: 7, label: "Class 7" },
     { value: 8, label: "Class 8" },
+    { value: 9, label: "Class 9" },
+    { value: 10, label: "Class 10" },
+    { value: 11, label: "Class 11" },
+    { value: 12, label: "Class 12" },
   ];
 
   const columns = React.useMemo(
@@ -528,6 +537,7 @@ export default function ClassGrouping({
           }
         );
         if (response.status == 200) {
+          console.log('extractedData',response);
           const extractedData = response.data.data.map((item) => {
             return {
               courseId: item.course_id,
@@ -672,14 +682,14 @@ export default function ClassGrouping({
                   />
                 </div>
                 <div className="inputGroup" style={{ width: "24%" }}>
-                  <label>Grade</label>
+                  <label>Class</label>
                   <Select
                     name="grade"
                     value={gradeLabel}
                     onChange={handleSelectChangegrade}
                     options={gradeOptions}
                     styles={customStyles}
-                    placeholder="Select Subject"
+                    placeholder="Select Class"
                     className="dropdown-wrapper"
                     menuPosition="fixed"
                     menuShouldScrollIntoView={false}
@@ -703,7 +713,7 @@ export default function ClassGrouping({
                 </div>
 
                 <div className="inputGroup" style={{ width: "24%" }}>
-                  <label>Class</label>
+                  <label>Section</label>
                   <Select
                     name="className"
                     value={subjects} // Show selected classes only when editing
@@ -712,7 +722,7 @@ export default function ClassGrouping({
                     isMulti
                     components={{ MultiValueContainer }}
                     styles={customStyles}
-                    placeholder="Select Class"
+                    placeholder="Select Section"
                     className="dropdown-wrapper"
                     menuPosition="fixed"
                     menuShouldScrollIntoView={false}

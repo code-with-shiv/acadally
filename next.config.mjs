@@ -5,7 +5,7 @@ const nextConfig = {
     missingSuspenseWithCSRBailout: false,
   },
   images: {
-    domains: ['leap2.acadally.com'],
+    domains: ['api.acadally.com'],
 },
 
   webpack: (config, { isServer, webpack }) => {
