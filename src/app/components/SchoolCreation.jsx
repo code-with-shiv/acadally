@@ -106,7 +106,7 @@ export default function SchoolCreation({ schoolEditId }) {
   const [uploadImage, setUploadImage] = useState(null);
   const [isSubmitDisabled, setIsSubmitDisabled] = useState(true);
   const fileInputRef = useRef(null);
-  const [sessionStartDate,setSessionStartDate] = useState(null);
+  const [sessionStartDate, setSessionStartDate] = useState(null);
   const [isLoader, setIsLoader] = useState(false);
 
 
@@ -116,7 +116,12 @@ export default function SchoolCreation({ schoolEditId }) {
   const [isStartDateOpen, setIsStartDateOpen] = useState(false);
   const [isEndDateOpen, setIsEndDateOpen] = useState(false);
 
-  // Handlers for opening/closing the start date picker
+
+  // Define the min and max year for the session start date picker
+  const minStartDate = new Date(2021, 0, 1); // January 1, 2021
+  const maxStartDate = new Date(2028, 11, 31); // December 31, 2028
+
+
   const handleStartDateIconClick = () => {
     setIsStartDateOpen(!isStartDateOpen);
   };
@@ -155,22 +160,6 @@ export default function SchoolCreation({ schoolEditId }) {
     milestoneQuiz: true,
     remediationQuiz: true,
   });
-  // const notify = () => {
-  //   toast.success(' Wow so easy!', {
-  //     position: "bottom-center",
-  //     autoClose: 5000,
-  //     hideProgressBar: false,
-  //     closeOnClick: true,
-  //     pauseOnHover: true,
-  //     draggable: true,
-  //     progress: undefined,
-  //     theme: "colored",
-  //   });
-  // };
-
-    // Toast notification function
-   
-
 
   const academicSessions = [
     { label: "2021 - 2022", value: "2021-2022" },
@@ -190,8 +179,8 @@ export default function SchoolCreation({ schoolEditId }) {
     { label: "ICSE", value: "ICSE" },
   ];
   const checkAllFieldsEmpty = () => {
-    console.log("Check all fields",selectedImage); // Clear any previously selected start date
-    
+    console.log("Check all fields", selectedImage); // Clear any previously selected start date
+
     if (
       !schoolName &&
       !schoolCode &&
@@ -213,7 +202,7 @@ export default function SchoolCreation({ schoolEditId }) {
     }
   };
   const isSubmitDisabledfield = !(
-    console.log("Check all fields",selectedImage),
+    console.log("Check all fields", selectedImage),
     typeof schoolName == "string" &&
     /^[A-Za-z\s]+$/.test(schoolName.trim()) &&
     schoolName.trim() &&
@@ -236,7 +225,7 @@ export default function SchoolCreation({ schoolEditId }) {
   );
 
   useEffect(() => {
-    
+
     const fetchSchoolData = async () => {
       setIsLoader(true);
       try {
@@ -247,6 +236,7 @@ export default function SchoolCreation({ schoolEditId }) {
         });
         // setSchoolData(response.data);
         if (response.data.status_code == 200) {
+          console.log('imagedata', response.data.data.school_logo);
           setSchoolName(response.data.data.school_name);
           setSchoolCode(response.data.data.school_shortcode);
           setSchoolType(response.data.data.school_type);
@@ -314,7 +304,7 @@ export default function SchoolCreation({ schoolEditId }) {
 
   // Handle form submission
   const handleSubmit = async (nextres, schoolEditId) => {
-    
+
     setIsLoader(true);
     const formData = new FormData();
     formData.append("school_name", schoolName);
@@ -389,7 +379,7 @@ export default function SchoolCreation({ schoolEditId }) {
               setIsLoader(false);
             }
           }
-          
+
         } else {
           setIsLoader(true);
           const response = await axiosInstance.post("onboarding/schools/", formData, {
@@ -397,7 +387,7 @@ export default function SchoolCreation({ schoolEditId }) {
               "Content-Type": "multipart/form-data",
             },
           });
-          console.log('next',response);
+          console.log('next', response);
           if (response.status == 200 || response.status == 201) {
             setschoolId(response.data);
             if (nextres == 1) {
@@ -410,7 +400,7 @@ export default function SchoolCreation({ schoolEditId }) {
               setIsLoader(false);
             }
           }
-          
+
         }
       } catch (error) {
 
@@ -463,12 +453,12 @@ export default function SchoolCreation({ schoolEditId }) {
 
     // Extract the start year from the academic session value
     const startYear = selectedOption.value.split("-")[0];
-    console.log("startYear",startYear);
+    console.log("startYear", startYear);
     const computedStartDate = new Date(`${startYear}-01-01`); // Assuming sessions start on June 1st
-    console.log("computedStartDate",computedStartDate);
+    console.log("computedStartDate", computedStartDate);
     setSessionStartDate(computedStartDate);
-  //   setStartDate(null); // Clear any previously selected start date
-  // setEndDate(null);
+    //   setStartDate(null); // Clear any previously selected start date
+    // setEndDate(null);
   };
 
   const handleClearData = () => {
@@ -713,29 +703,32 @@ export default function SchoolCreation({ schoolEditId }) {
                 {/* {errors.academicSession && <span className="error">{errors.academicSession}</span>} */}
               </div>
             </div>
-            <div className="inputGroup">
+           <div className="inputGroup">
               <label>Session Start</label>
               <div className="datepicker-container">
                 <DatePicker
                   selected={startDate}
-                  // value={startDate}
                   onChange={(date) => setStartDate(date)}
                   placeholderText="Select Session Start"
                   dateFormat="dd MMMM yyyy"
                   className="select-dropdown"
                   showYearDropdown
                   scrollableYearDropdown
-                  open={isStartDateOpen}  // Control the visibility for the start date picker
+                  open={isStartDateOpen} // Control visibility for start date picker
                   onClickOutside={handleStartDateClickOutside}
                   onSelect={() => setIsStartDateOpen(false)}
                   onFocus={handleStartDateInputFocus}
-                  minDate={sessionStartDate}
+                  minDate={minStartDate} // Min date set to 2021-01-01
+                  maxDate={maxStartDate} // Max date set to 2028-12-31
                   disabled={!sessionStartDate}
                 />
+
                 <CiCalendar className="calendar-icon" onClick={handleStartDateIconClick} />
-                {/* {errors.startDate && <span className="error">{errors.startDate}</span>} */}
+                 {/* {errors.startDate && <span className="error">{errors.startDate}</span>} */}
               </div>
             </div>
+
+
             <div className="inputGroup">
               <label>Session End</label>
               <div className="datepicker-container">
@@ -746,18 +739,21 @@ export default function SchoolCreation({ schoolEditId }) {
                   dateFormat="dd MMMM yyyy"
                   className="select-dropdown"
                   showYearDropdown
-                  scrollableYearDropdown
-                  open={isEndDateOpen}  // Control the visibility for the end date picker
+                  open={isEndDateOpen} // Control visibility for end date picker
                   onClickOutside={handleEndDateClickOutside}
                   onSelect={() => setIsEndDateOpen(false)}
                   onFocus={handleEndDateInputFocus}
-                  minDate={startDate}
+                  maxDate={maxStartDate}
+                  minDate={startDate} // Min date for end date must be after start date
                   disabled={!startDate}
                 />
-                <CiCalendar className="calendar-icon" onClick={handleEndDateIconClick}  />
+                <CiCalendar className="calendar-icon" onClick={handleEndDateIconClick} />
                 {/* {errors.endDate && <span className="error">{errors.endDate}</span>} */}
               </div>
             </div>
+
+
+
           </div>
         </div>
         {/* <span style={{marginBottom:"20px"}}>Activity Types</span> */}
@@ -845,12 +841,12 @@ export default function SchoolCreation({ schoolEditId }) {
                 color: isSubmitDisabledfield ? 'white' : 'white',
                 cursor: isSubmitDisabledfield ? 'not-allowed' : 'pointer',
                 opacity: isSubmitDisabledfield ? 0.5 : 1,
+              
               }}
-             
+
             >
               Next
             </button>
-
             <ToastContainer
               position="bottom-center"
               autoClose={5000}
@@ -863,11 +859,11 @@ export default function SchoolCreation({ schoolEditId }) {
               pauseOnHover
               theme="colored"
             />
-            
+
           </div>
         </div>
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ''}
     </div>
   );
 }

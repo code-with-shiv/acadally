@@ -2,6 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
+import "../../../../public/style/student.css";
 import "../../../../public/style/login.css";
 import sliderimage from "../../../../public/images/student-sliderimg1.svg";
 import sliderimage2 from "../../../../public/images/student-sliderimg2.svg";
@@ -10,11 +11,11 @@ import ios from "../../../../public/images/ios-black.svg";
 import android from "../../../../public/images/android-black.svg";
 import logo from "../../../../public/images/orange-logo.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
-
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Loader from "../../components/Loader";
 import dynamic from 'next/dynamic';
+
 
 // Import the necessary CSS files
 import "owl.carousel/dist/assets/owl.carousel.css";

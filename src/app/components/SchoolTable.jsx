@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useTable, useSortBy } from "react-table";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import { CiFilter } from "react-icons/ci";
-import { IoIosAdd } from "react-icons/io";
+import { LuFilter } from "react-icons/lu";
+import { IoMdAdd } from "react-icons/io";
 import { RxCross2 } from "react-icons/rx";
 import { IoSearchOutline } from "react-icons/io5";
 import { TbCaretUpDownFilled } from "react-icons/tb";
@@ -95,13 +95,13 @@ export default function SchoolTable({ schools, setReqValue,isLoader,setIsLoader}
       <div className="table_head">
         <p>School Overview</p>
         <div className="table_head_right">
-          <button onClick={toggleFilter}>
+          <button onClick={toggleFilter} style={{width:'auto'}}>
             {" "}
-            <CiFilter /> Filter
+            <LuFilter /> Filter
           </button>
-          <button onClick={handleCreateSchool} className="link-button">
+          <button onClick={handleCreateSchool} className="link-button" style={{width:'auto'}}>
             {" "}
-            <IoIosAdd /> Create School
+            <IoMdAdd /> Create School
           </button>
         </div>
       </div>
