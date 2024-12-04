@@ -1,4 +1,5 @@
 "use client";
+// import '../../../../public/style/student.css';
 import React, { useEffect, useState } from "react";
 
 import Select from "react-select";
@@ -177,11 +178,11 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
     let totalGems = balanceData?.data?.cur_gems || 0;
 
     // console.log("totalGems", totalGems);
-
+    console.log("required_gem", required_gem);
     if (is_submit == false) {
       if (required_gem == -1) {
       } else {
-        if (totalGems > 0) {
+        if (totalGems >= required_gem) {
           // If there are enough gems, show the intended popup
           setShowPopup({ ...showPopup, [popupType]: true });
         } else {

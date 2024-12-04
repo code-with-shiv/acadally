@@ -1,4 +1,5 @@
 "use client";
+
 import React, { useState } from "react";
 import Image from "next/image";
 import Acadally_logo from "../../../public/images/acadallyLogo.svg";
@@ -19,7 +20,7 @@ export default function Sidebar({ isCollapsed, className }) {
   const handleClick = (section) => {
     // Navigate to a specific route based on the section clicked
     if (section == "Courses") {
-      router.push("/courses/list"); // Navigate to the courses page
+      router.push("/onboarding/course/list"); // Navigate to the courses page
     }else if(section == "Schools"){
       console.log("test");
       router.push("/onboarding");
@@ -47,7 +48,6 @@ export default function Sidebar({ isCollapsed, className }) {
             handleClick('Schools');
           }}
         >
-
           <Image src={School }  alt="Acadally logo" className="hover-img1"/>
           <p>Schools</p>
         </button>

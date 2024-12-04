@@ -1,4 +1,5 @@
 "use client";
+// import '../../../../public/style/student.css';
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Coin from "../../../../public/images/studentimg/Coin.svg";

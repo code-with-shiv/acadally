@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import Sidebar from '../components/studentcomponent/Sidebar';
 import MainContent from '../components/studentcomponent/MainContent';
 import RightSection from '../components/studentcomponent/RightSection';
-import '../../../public/style/student.css';
+
 import HomeAssignedChapter from '../components/studentcomponent/HomeAssignedChapter';
 import Progress from '../components/studentcomponent/Progress';
 import Quiz from './testenvironment/page';
@@ -29,12 +29,11 @@ export default function StudentWeb() {
   // setUserLoginvalue(userLoginData)
   const [UserLoginvalue, setUserLoginvalue] = useState('');
 
+  
 // Function to toggle the sidebar
 const toggleSidebar = () => {
   setIsSidebarCollapsed(!isSidebarCollapsed);
 };
-
-
 
 const { data: balanceData, loading: balanceLoading, error: balanceError } = useApi(
   {
@@ -158,7 +157,7 @@ const { data:progressData, loading:progressLoading, error:progressError, refetch
 );
 
 console.log('progressData',progressData);
-// if (loading || progressLoading) {
+// if (loading || progressLoading || loginLoading || subjectLoading || balanceLoading) {
 //   return <div>Loading...</div>;
 // }
 

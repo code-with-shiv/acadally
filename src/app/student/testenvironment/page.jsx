@@ -295,7 +295,7 @@ if (questions < 1) {
                                         ? ` ${responses.some(item => item.questionId === questions[index].questionId && item.selectedOption > -1) ? 'orange' : 'light-orange'}`
                                         : 'nav-btn'
                                 }`}
-                            
+
                                 // className={`nav-btn ${index === currentQuestionIndex ? 'active' : ''} ${responses.some(item => item.questionId === questions[index].questionId && item.selectedOption > -1) ? 'orange' : 'light-orange'}`}
                                 onClick={() => setCurrentQuestionIndex(index)}
                                 disabled={!responses.some(item => item.questionId === questions[index].questionId)} 

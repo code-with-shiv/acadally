@@ -22,7 +22,7 @@ export default function Courses() {
     const fetchCourses = async () => {
 
       try {
-        const result = await axiosInstance.get('courseslist/', {
+        const result = await axiosInstance.get('onboarding/courseslist/', {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',

@@ -15,10 +15,11 @@ import "../../../public/style/onboarding.css";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import axiosInstance from "../auth";
-
-export default function SchoolTable({ schools, setReqValue }) {
+import Loader from "../components/Loader";
+export default function SchoolTable({ schools, setReqValue,isLoader,setIsLoader}) {
   const router = useRouter();
   const data = React.useMemo(() => schools, [schools]);
+  // const [isLoader,setIsLoader] = useState(false);
   const columns = React.useMemo(
     () => [
       {
@@ -58,6 +59,7 @@ export default function SchoolTable({ schools, setReqValue }) {
             schoolShortcodeValue={row.original.school_shortcode}
             schoolBoardValue={row.original.school_board}
             setReqValue={setReqValue}
+            setIsLoader={setIsLoader}
           />
         ),
       },
@@ -78,6 +80,11 @@ export default function SchoolTable({ schools, setReqValue }) {
   const [selectedDate, setSelectedDate] = useState(null); // Date picker state
   const toggleFilter = () => setIsFilterOpen(!isFilterOpen);
 
+  const handleCreateSchool = () => {
+    setIsLoader(true)
+    router.push("/onboarding/createschool");
+  };
+
   return (
     <div className="right_content">
       {/* Dark overlay */}
@@ -92,10 +99,10 @@ export default function SchoolTable({ schools, setReqValue }) {
             {" "}
             <CiFilter /> Filter
           </button>
-          <Link href="/onboarding/createschool" className="link-button">
+          <button onClick={handleCreateSchool} className="link-button">
             {" "}
             <IoIosAdd /> Create School
-          </Link>
+          </button>
         </div>
       </div>
 
@@ -155,6 +162,7 @@ export default function SchoolTable({ schools, setReqValue }) {
           </tbody>
         </table>
       </div>
+      {isLoader ? <Loader /> : ''}
     </div>
   );
 }
@@ -278,6 +286,7 @@ const ActionMenu = ({
   schoolShortcodeValue,
   schoolBoardValue,
   setReqValue,
+  setIsLoader,
 }) => {
   const router = useRouter();
   const [openMenu, setOpenMenu] = useState(false);
@@ -299,6 +308,7 @@ const ActionMenu = ({
   }, []);
 
   const handleEdit = (schoolId) => {
+    setIsLoader(true);
     const editSchool = schoolId; // Get the value of the button
     router.push(`/onboarding/createschool?schoolEditId=${editSchool}`);
   };
@@ -309,11 +319,22 @@ const ActionMenu = ({
     schoolShortcodeValue,
     schoolBoardValue
   ) => {
+    setIsLoader(true);
     router.push(
       `/onboarding/createclass?schoolname=${schoolNameValue}&schoolcode=${schoolShortcodeValue}&board=${schoolBoardValue}&schoolid=${schoolId}`
     );
   };
 
+  const handleEditCourse = (
+    schoolId
+  ) => {
+    setIsLoader(true);
+    console.log(`Edit Course`,schoolId);
+    router.push(
+      `/onboarding/course/addchapter/${schoolId}`
+    );
+  };
+  // https://leap2.acadally.com/onboarding/course/addchapter/1
   const handleDelete = (schoolId) => {
     const deleteSchool = schoolId; // Get the value of the button
     const formData = new FormData();
@@ -360,11 +381,13 @@ const ActionMenu = ({
     schoolShortcodeValue,
     schoolBoardValue
   ) => {
+    setIsLoader(true);
     const editSchool = schoolId; // Get the value of the button
     router.push(
       `/onboarding/userdashboard?schoolEditId=${editSchool}&schoolName=${schoolNameValue}&schoolCode=${schoolShortcodeValue}&schoolBoard=${schoolBoardValue}`
     );
   };
+  // https://leap2.acadally.com/onboarding/course/addchapter/1
   return (
     <div className="action-buttons">
       <button
@@ -379,7 +402,10 @@ const ActionMenu = ({
       >
         Class
       </button>
-      <button onClick={() => console.log(`Edit ${schoolId}`)}>Course</button>
+      <button onClick={() => handleEditCourse(
+            schoolId,
+          )
+          }>Course</button>
       <button
         onClick={() =>
           usersEdit(

@@ -9,10 +9,17 @@ function Onboarding() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
   const [reqValue, setReqValue] = useState(0);
+  const [isLoader,setIsLoader] = useState(false);
   let formattedData = [];
   const { schoolDatas, loading, error } = useFetchSchoolData(reqValue);
-  
+  console.log('loading',loading);
+  // setIsLoader(loading);
+  useEffect(() => {
+    setIsLoader(loading);
+  }, [loading]);
+
   if (schoolDatas.status == 200 && schoolDatas.data.status_code == 200) {
+    console.log('schoolDatas',schoolDatas);
     const formatDate = (dateString) => {
       const date = new Date(dateString);
       return date.toLocaleDateString("en-GB", {
@@ -64,7 +71,7 @@ function Onboarding() {
       <div className={`main-content ${isCollapsed ? "expanded" : ""}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>
-          <SchoolTable schools={formattedData} setReqValue={setReqValue} />
+          <SchoolTable schools={formattedData} setReqValue={setReqValue} isLoader={isLoader} setIsLoader={setIsLoader} />
         </main>
       </div>
     </div>

@@ -39,12 +39,6 @@ export default function ClassCreation({
   const [reqValue, setReqValue] = useState(0);
   const [existSubject, setExistSubject] = useState([]);
   const [sectionPublicId, setSectionPublicId] = useState(0);
-
-
-
-
-
-
   const [className, setClassName] = useState(null);
   const [classNameLabel, setClassNameLabel] = useState([]);
   const [customClassName, setCustomClassName] = useState('');
@@ -79,14 +73,7 @@ export default function ClassCreation({
       alert('Please enter a valid class name');
     }
   };
-
-
-
-
-
-
   const router = useRouter();
-
   const handleSelectChange = (selectedOptions) => {
     // Map selected options to the desired format
     const formattedSubjects = selectedOptions
@@ -141,13 +128,18 @@ export default function ClassCreation({
           },
         }
       );
-      setReqValue(1);
+      // setReqValue(1);
+      setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
     } catch (error) {
-      setReqValue(1);
+      // setReqValue(1);
+      setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
+
       console.error("Error deleting class:", error);
       // Handle the error (show a message to the user, log it, etc.)
     }
-    setReqValue(1);
+    // setReqValue(1);
+    setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
+
     setDeleteModalVisible(false);
     setDeleteIndex(null);
   };
@@ -178,6 +170,7 @@ export default function ClassCreation({
           ];
           setClassNameLabel(options);
           setSectionSuffix(response.data.data.section_suffix);
+          console.log(response.data.data.section_suffix);
           const formattedSubjects = response.data.data.subjects
             .filter((item) => item.subject) // Filter out any objects with null or empty subjects
             .map((item) => ({
@@ -473,7 +466,9 @@ export default function ClassCreation({
           // Handle error (e.g., show an error message)
         }
       };
-      setReqValue(1);
+      // setReqValue(1);
+      setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
+
       setEditingIndex(1);
       createSection(); // Call the API when the component mounts
     } else if (buttonValue == 0) {
@@ -535,7 +530,9 @@ export default function ClassCreation({
           // Handle error (e.g., show an error message)
         }
       };
-      setReqValue(1);
+      // setReqValue(1);
+      setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
+
       setEditingIndex(null);
       editSection();
     }
@@ -553,6 +550,7 @@ export default function ClassCreation({
           }
         );
         if (response.status == 200) {
+          setReqValue(1);
           const formatLanguages = (languageString) => {
             try {
               // Convert the string representation to an actual array
@@ -589,9 +587,11 @@ export default function ClassCreation({
         // Handle error (e.g., show an error message)
       }
     };
-    setReqValue(0);
+    // setReqValue(0);
+    // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
+
     getSection(); // Call the API when the component mounts
-  }, [reqValue, schoolId,classData]);
+  }, [reqValue, schoolId]);
   const handleNumSectionsChange = (e) => {
     setNumSections(e.target.value);
   };
@@ -725,30 +725,30 @@ export default function ClassCreation({
                     menuPosition="fixed"
                   /> */}
 
-{/* <Select
+                  <Select
                     name="sectionSuffix"
                     value={sectionSuffix ? { value: sectionSuffix, label: sectionSuffix } : null} // Ensure the value is set correctly
-  onChange={(selectedOption) => setSectionSuffix(selectedOption.value)} // Only set the value (string)
-
-                    options={[{ value: "uppercase", label: "uppercase" },
-    { value: "lowercase", label: "lowercase" },
-    { value: "roman_upper", label: "roman_upper" },
-    { value: "roman_lower", label: "roman_lower" },]}
+                   onChange={(selectedOption) => setSectionSuffix(selectedOption.value)} 
+                   // Only set the value (string)
+                    options={[{ value: "numbers", label: "numbers" },{ value: "uppercase", label: "uppercase" },
+                   { value: "lowercase", label: "lowercase" },
+                   { value: "roman_upper", label: "roman_upper" },
+                   { value: "roman_lower", label: "roman_lower" },]}
                     placeholder="Select Section Suffix"
                     styles={customStyles}
                     components={{ DropdownIndicator }}
                     menuPosition="fixed"
                     // isDisabled={editingIndex !== null}
-                  /> */}
+                  />
 
-                   <input
+                   {/* <input
                     type="text"
                     name="sectionSuffix"
                     value={sectionSuffix}
                     onChange={(e) => setSectionSuffix(e.target.value)}
                     placeholder="Enter Section Suffix"
                     className="form-input"
-                  /> 
+                  /> */}
                 </div>
 
                 <div className="inputGroup">

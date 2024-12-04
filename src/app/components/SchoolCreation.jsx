@@ -144,6 +144,7 @@ export default function SchoolCreation({ schoolEditId }) {
   const router = useRouter();
 
   const handleGoBack = () => {
+    setIsLoader(true);
     router.back();
   };
 
@@ -470,6 +471,37 @@ export default function SchoolCreation({ schoolEditId }) {
   // setEndDate(null);
   };
 
+  const handleClearData = () => {
+    console.log('createSchool');
+
+    console.log('academicSession',academicSession);
+    console.log('board',board);
+    setSchoolName('');
+          setSchoolCode('');
+          setSchoolType('');
+          setBoard('');
+          setAddress('');
+          setLocation('');
+          setCountry('');
+          setPostCode('');
+          setAcademicSession(null);
+          setSessionStartDate(null);
+          setStartDate(null);
+          setEndDate(null);
+          setSelectedImage(null);
+          setActivityTypes({
+            readinessQuiz: true,
+            topicQuest: true,
+            videos: true,
+            milestoneQuiz: true,
+            remediationQuiz: true,
+          });
+        
+          console.log('academicSession1',academicSession);
+    // router.push("/onboarding/createschool");
+  };
+
+
   return (
     <div className="right_content">
       <div className="sch-creation-container">
@@ -568,9 +600,11 @@ export default function SchoolCreation({ schoolEditId }) {
                 <label>School Type</label>
                 <div className="select-container">
                   <Select
-                    value={schoolTypes.find(
-                      (type) => type.value === schoolType
-                    )}
+                    // value={schoolTypes.find(
+                    //   (type) => type.value === schoolType
+                    // )}
+                    value={schoolType ? schoolTypes.find(type => type.value === schoolType) : null}
+
                     // value={schoolType}
                     onChange={(selectedOption) =>
                       setSchoolType(selectedOption.value)
@@ -591,9 +625,11 @@ export default function SchoolCreation({ schoolEditId }) {
                 <label>Board</label>
                 <div className="select-container">
                   <Select
-                    value={boards.find(
-                      (boardvalue) => boardvalue.value === board
-                    )}
+                    // value={boards.find(
+                    //   (boardvalue) => boardvalue.value === board
+                    // )}
+                    value={board ? boards.find(boardvalue => boardvalue.value === board) : null}
+
                     onChange={(selectedOption) =>
                       setBoard(selectedOption.value)
                     }
@@ -661,9 +697,11 @@ export default function SchoolCreation({ schoolEditId }) {
               <label>Academic Session</label>
               <div className="select-container">
                 <Select
-                  value={academicSessions.find(
-                    (session) => session.value === academicSession
-                  )}
+                value={academicSession ? academicSessions.find(session => session.value === academicSession) : null}
+
+                  // value={academicSessions.find(
+                  //   (session) => session.value === academicSession
+                  // )}
                   onChange={handleAcademicSessionChange}
 
                   options={academicSessions}
@@ -775,7 +813,7 @@ export default function SchoolCreation({ schoolEditId }) {
         </div>
         <div className="buttonGroup">
           <div className="left">
-            <button className="cancelButton">Cancel</button>
+            <button className="cancelButton" onClick={handleClearData}>Cancel</button>
           </div>
           <div className="right">
             <button

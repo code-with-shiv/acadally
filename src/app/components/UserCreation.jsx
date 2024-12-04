@@ -29,6 +29,7 @@ export default function UserCreation({
   const [uploadProgress, setUploadProgress] = useState(0); // Store upload progress
   const [isUploading, setIsUploading] = useState(false); // Handle the uploading state
   const [isUploaded, setIsUploaded] = useState(false); // Handle the uploaded state
+  const [checkUploaded, setCheckUploaded] = useState(0);
   const [schoolSectionData, setSchoolSectionData] = useState([]);
   const [classOptions, setClassOptions] = useState([]);
   const [fileName, setFileName] = useState("");
@@ -72,11 +73,28 @@ export default function UserCreation({
     const file = event.target.files[0];
     // console.log('schoolId',schoolId);
     if (file) {
+      console.log('filename',file.name);
+      console.log('type',uploadType);
       setSelectedFile(file);
       setFileName(file.name);
 
       let colcheck = file.name.includes("Teacher") ? 2 : 1;
 
+    //  let checktype = file.name.includes("Create") ? 1 : 2;
+     let checktype = file.name.includes("Create") ? 1 : (file.name.includes("Update") ? 2 : 0);
+     setCheckUploaded(checktype);
+      // if(uploadType == 1){
+        
+      //   if(checktype ==1){
+      //     setCheckUploaded(true);
+      //   }
+      // }else if(uploadType == 2){
+      //    checktype = file.name.includes("Update") ? 1 : 0;
+      //    if(checktype ==1){
+      //     setCheckUploaded(true);
+      //   }
+      // }
+      // setCheckUploaded(true);
       SetColValue(colcheck);
       setIsUploading(true);
 
@@ -303,6 +321,7 @@ export default function UserCreation({
             "Content-Type": "application/json",
           },
         });
+        console.log('responssection',response);
         if (response.status == 200) {
           const totalTeachers = response.data.data.total_teachers;
           const totalStudents = response.data.data.total_students;
@@ -544,7 +563,8 @@ export default function UserCreation({
         </div>
 
         {/* File Upload Section */}
-        {!selectedFile ? (
+        {uploadType !== null && (
+        !selectedFile ? (
           <div className="upload-user-section">
             <div className="upload-form">
               <div className="file-upload-section">
@@ -632,9 +652,10 @@ export default function UserCreation({
               </div>
             )}
           </div>
+        )
         )}
 
-        {isUploaded && (
+        {(checkUploaded == uploadType) && isUploaded && (
           <Link
             href={`/onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType}`}
             className="nextButtonLink"
