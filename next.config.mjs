@@ -1,4 +1,36 @@
 
+// /** @type {import('next').NextConfig} */
+// const nextConfig = {
+//   experimental: {
+//     missingSuspenseWithCSRBailout: false,
+//   },
+//   images: {
+//     domains: ['api.acadally.com'],
+// },
+
+
+//   webpack: (config, { isServer, webpack }) => {
+//     if (!isServer) {  // Only add ProvidePlugin on the client-side
+//       config.plugins.push(
+//         new webpack.ProvidePlugin({
+//           $: 'jquery',
+//           jQuery: 'jquery',
+//           'window.jQuery': 'jquery',
+//         })
+//       );
+//     }
+//     return config;
+//   },
+// };
+
+// export default nextConfig;
+
+
+
+
+
+
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: {
@@ -9,7 +41,24 @@ const nextConfig = {
 },
 
   webpack: (config, { isServer, webpack }) => {
-    if (!isServer) {  // Only add ProvidePlugin on the client-side
+    // Disable CSS source maps in production (you can also disable for dev if you prefer)
+    if (!isServer) {
+      config.module.rules.forEach((rule) => {
+        if (rule.test && rule.test.toString().includes('css')) {
+          rule.use.forEach((use) => {
+            if (use.loader && use.loader.includes('css-loader')) {
+              use.options = {
+                ...use.options,
+                sourceMap: false,  // Disable CSS source maps
+              };
+            }
+          });
+        }
+      });
+    }
+
+    // Add ProvidePlugin for jQuery only on the client-side
+    if (!isServer) {
       config.plugins.push(
         new webpack.ProvidePlugin({
           $: 'jquery',
@@ -18,11 +67,32 @@ const nextConfig = {
         })
       );
     }
+
     return config;
   },
 };
 
 export default nextConfig;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // /** @type {import('next').NextConfig} */

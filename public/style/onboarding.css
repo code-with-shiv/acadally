@@ -1,3 +1,7 @@
+* {
+    user-select: none;
+}
+
 /* General reset and base styles */
 body,
 html {
@@ -46,15 +50,14 @@ html {
     width: 150px;
     height: 35px;
     float: right;
+    font-weight: 600;
     transition: all 0.3s ease;
     align-items: center;
     justify-content: center;
 }
 
-
-
-.nextButton:hover,
-.nextButtonLink:hover {
+.nextButton:active,
+.nextButtonLink:active {
     background-color: transparent;
     border: 1px solid #6166AE;
     color: #6166AE;
@@ -77,7 +80,7 @@ html {
     font-weight: 700;
 }
 
-.create-class-btn:hover {
+.create-class-btn:active {
     background-color: #6869b5;
 }
 
@@ -135,8 +138,7 @@ html {
 }
 
 
-.sidebar nav button.active,
-.sidebar nav button:hover {
+.sidebar nav button.active{
     border-left: 0.4vw solid #FF8A00;
     color: #FF8A00;
     font-weight: 700;
@@ -154,17 +156,14 @@ html {
     transition: all 0.3s ease;
 }
 
-.sidebar nav button:hover .hover-img1,
 .sidebar nav button.active .hover-img1 {
     content: url('../images/school.svg');
 }
 
-.sidebar nav button:hover .hover-img2,
 .sidebar nav button.active .hover-img2 {
     content: url('../images/Book.svg');
 }
 
-.sidebar nav button:hover,
 .sidebar nav button.active {
     border-left: 0.4vw solid #FF8A00;
     color: #FF8A00;
@@ -206,7 +205,6 @@ html {
     align-items: center;
     border-radius: 20px;
     position: relative;
-    width: 95%;
     z-index: 50;
     background-color: #fff;
     box-shadow: 0 1px 15px rgba(0, 0, 0, 0.1);
@@ -262,7 +260,7 @@ html {
 
 .main-content {
     position: fixed;
-    width: calc(100% - 21%);
+    width: calc(100% - 20%);
     margin-left: 17%;
     transition: margin-left 0.3s ease, width 0.3s ease;
 }
@@ -331,6 +329,7 @@ html {
     top: 2px;
     font-size: 20px;
     color: #ff8a00;
+    cursor: pointer;
 }
 
 .table th,
@@ -412,8 +411,8 @@ html {
 }
 
 
-.action-buttons button:hover,
-.action-buttons .action-link-button:hover {
+.action-buttons button:active,
+.action-buttons .action-link-button:active {
     background-color: #fff;
     color: #6166AE;
     border: 1px solid #6166AE;
@@ -468,7 +467,7 @@ html {
     transition: all 0.3s ease;
 }
 
-.table_head_right button:hover {
+.table_head_right button:active {
     background-color: #FF8A00;
     color: #fff;
 }
@@ -478,7 +477,7 @@ html {
     color: #fff;
 }
 
-.table_head_right .link-button:hover {
+.table_head_right .link-button:active {
     background-color: transparent;
     color: #FF8A00;
     border: 2px solid #FF8A00;
@@ -527,7 +526,7 @@ html {
     transition: all 0.3s ease;
 }
 
-.userPageLink:hover {
+.userPageLink:active {
     background-color: transparent;
     color: #FF8A00;
     border: 2px solid #FF8A00;
@@ -556,7 +555,7 @@ html {
     height: 25px;
 }
 
-.optionmenu div:hover {
+.optionmenu div:active {
     background-color: #FDE5CA;
     color: #ff8a00;
     font-weight: 600;
@@ -673,7 +672,7 @@ html {
     transition: background-color 0.3s ease;
 }
 
-.filter-footer button:hover {
+.filter-footer button:active {
     background-color: transparent;
     color: #6166AE;
     border: 2px solid #6166AE;
@@ -685,7 +684,7 @@ html {
     border: 2px solid #6166AE;
 }
 
-.filter-footer button:first-child:hover {
+.filter-footer button:first-child:active {
     background-color: #6166AE;
     color: white;
 }
@@ -1125,7 +1124,7 @@ label {
     font-weight: 600;
 }
 
-.cancelButton:hover {
+.cancelButton:active {
     background-color: #6166AE;
     color: #fff;
 }
@@ -1973,7 +1972,7 @@ select:focus {
     transition: all 0.3s ease;
 }
 
-.toggle-header span:hover {
+.toggle-header span:active {
     color: #6166AE;
     border-bottom: 4px solid #6166AE;
     font-weight: 700;
@@ -2145,8 +2144,8 @@ select:focus {
     margin-left: 10px;
 }
 
-.edit-icon:hover,
-.delete-icon:hover {
+.edit-icon:active,
+.delete-icon:active {
     color: #e57d00;
 }
 
@@ -2319,8 +2318,9 @@ select:focus {
     }
 
     .main-content {
-        left: 9%;
-        width: 90%;
+        /* left: 9%;
+        width: 90%; */
+        margin-left: 2.5%;
     }
 
     .sidebar.collapsed nav button p {
@@ -2467,7 +2467,7 @@ select:focus {
     transition: background-color 0.3s ease;
 }
 
-.login-button:hover {
+.login-button:active {
     background-color: transparent;
     color: #6166AE;
     border: 1px solid #6166AE;
@@ -2478,11 +2478,12 @@ select:focus {
     color: #6166AE;
     border: 1px solid #6166AE;
 }
+
 .other-submit {
-    background-color: var(--secondary);
-    color: var(--white);
+    background-color: #6166AE;
+    color: #fff;
     padding: 5px 15px;
-    border-radius: 10px;
-    border: 1px solid var(--secondary);
+    border-radius: 5px;
+    border: 1px solid #6166AE;
     cursor: pointer;
 }

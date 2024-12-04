@@ -5,7 +5,6 @@ import Select from 'react-select';
 import Link from 'next/link';
 import Image from 'next/image';
 import { RxCross2 } from "react-icons/rx";
-
 import TopSvg from '../../../../public/images/studentimg/top-svg.svg';
 import BtmSvg from '../../../../public/images/studentimg/btm-svg.svg';
 import Quiz from '../../../../public/images/studentimg/Quiz.svg';
