@@ -18,6 +18,7 @@ import redDelete from "../../../public/images/redDelet.svg";
 import { TbCaretUpDownFilled } from "react-icons/tb";
 import { useRouter } from "next/navigation";
 import axiosInstance from "../auth";
+import Loader from "../components/Loader";
 
 export default function TeacherStudentList({
   setCallApi,
@@ -26,6 +27,8 @@ export default function TeacherStudentList({
   schoolName,
   schoolCode,
   board,
+  setIsLoader,
+  isLoader
 }) {
   const teacherCount = allData.total_teacher_count;
   const studentCount = allData.total_students_count;
@@ -100,7 +103,7 @@ export default function TeacherStudentList({
   const columns = useMemo(() => {
     return isTeacherView
       ? teacherColumns(setCallApi, schoolId, schoolName, schoolCode, board)
-      : studentColumns(setCallApi, schoolId, schoolName, schoolCode, board);
+      : studentColumns(setCallApi, schoolId, schoolName, schoolCode, board,setIsLoader);
   }, [isTeacherView, schoolName]);
 
   const {
@@ -139,6 +142,7 @@ export default function TeacherStudentList({
   console.log("Selected User IDs: ", selectedUserIds);
 
   const handleGoBack = () => {
+    setIsLoader(true);
     router.back();
   };
 
@@ -163,7 +167,8 @@ export default function TeacherStudentList({
   };
 
   const handleDeleteAll = async () => {
-    let matchStringAll = `${typeDeleteAll} ${confirmTextAll}`;
+    console.log("schoolName", schoolName);
+    let matchStringAll = `${typeDeleteAll} ${schoolName}`;
     if (matchStringAll == confirmTextAll) {
       try {
         let data = {
@@ -183,9 +188,9 @@ export default function TeacherStudentList({
         );
         if (response.status == 200) {
           setCallApi((prev) => (prev == 0 ? 1 : 0));
-          console.log(`User ${typeDelete}d successfully`);
+          console.log(`User ${typeDeleteAll}d successfully`);
         } else {
-          console.error(`Failed to ${typeDelete} user`);
+          console.error(`Failed to ${typeDeleteAll} user`);
         }
       } catch (error) {
         console.error("An error occurred:", error);
@@ -196,7 +201,11 @@ export default function TeacherStudentList({
       setErrorConfirmAll(1);
     }
   };
-
+  const handleCreateUserOne = () => {
+    setIsLoader(true);
+    // const editSchool = schoolId; // Get the value of the button
+    router.push(`/onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`);
+  };
   return (
     <div className="right_content">
       {/* Header for switching between Student and Teacher View */}
@@ -213,14 +222,14 @@ export default function TeacherStudentList({
         </div>
 
         <div className="right-section" style={{ width: "160px" }}>
-          <Link
-            href="/teacherdetail"
+          <button
+            onClick={handleCreateUserOne}
             className="download-template-btn"
             style={{ padding: "10px 33px" }}
           >
             <IoAddSharp />
             Add User
-          </Link>
+          </button>
         </div>
       </div>
       {isFilterOpen && (
@@ -545,12 +554,15 @@ export default function TeacherStudentList({
                       </button>
                     </div>
                   </div>
+                  
                 </div>
+                
               </>
             )}
           </div>
         )}
       </div>
+      {isLoader ? <Loader /> : ''}
     </div>
   );
 }
@@ -561,7 +573,8 @@ const studentColumns = (
   schoolId,
   schoolName,
   schoolCode,
-  board
+  board,
+  setIsLoader
 ) => [
   {
     Header: "User Name",
@@ -610,6 +623,7 @@ const studentColumns = (
         schoolName={schoolName}
         schoolCode={schoolCode}
         board={board}
+        setIsLoader={setIsLoader}
       />
     ), // Pass props
   },
@@ -750,11 +764,14 @@ const ActionMenu = ({
   const username = row.original.username;
   // setCallApi(6);
   const handleDelete = async () => {
+    console.log("username",username);
     setShowDeleteModal(false);
 
-    let matchString = `${typeDelete} ${confirmText}`;
+    let matchString = `${typeDelete} ${username}`;
     console.log("matchString", matchString);
+    console.log("confirmText", confirmText);
     if (matchString == confirmText) {
+      console.log("done");
       try {
         let data = {
           user_ids: [userid],
@@ -800,6 +817,7 @@ const ActionMenu = ({
     setShowModal(true);
   };
 
+  // setIsLoader
   return (
     <div className="action-buttons" style={{ gap: "3px" }}>
       <Link

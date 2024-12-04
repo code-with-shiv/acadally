@@ -9,7 +9,7 @@ import Image from "next/image";
 import Papa from "papaparse";
 import CsvLogo from "../../../public/images/or.csv.svg";
 import axios from "axios";
-
+import Loader from "../components/Loader";
 // import { FaArrowLeft } from "react-icons/fa";
 import { FiFlag, FiEdit3 } from "react-icons/fi";
 import { useTable } from "react-table";
@@ -37,7 +37,7 @@ export default function UserCreation({
   const [sectionId, setSectionId] = useState(0);
   const [uploadType, setUploadType] = useState(null);
   const [colValue, SetColValue] = useState(1);
-
+  const [isLoader, setIsLoader] = useState(false);
   const router = useRouter();
   const uploadTypeOptions = [
     { value: 1, label: "Add New Only" },
@@ -470,6 +470,19 @@ export default function UserCreation({
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
     useTable({ columns, data });
   const allErrors = localStorage.getItem("allErrors");
+  // setIsLoader
+
+  const handleCreateUserOne = () => {
+    setIsLoader(true);
+    // const editSchool = schoolId; // Get the value of the button
+    router.push(`/onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`);
+  };
+
+  const handlePreview = () => {
+    setIsLoader(true);
+    // const editSchool = schoolId; // Get the value of the button
+    router.push(`/onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType}`);
+  };
 
   return (
     <div className="right_content">
@@ -524,13 +537,12 @@ export default function UserCreation({
             <span>Upload User</span>
           </div>
           <div className="right-section">
-            <Link
-              href={`/onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`}
-              className="onebyone"
+            <button onClick={handleCreateUserOne} className="onebyone"
               style={{ width: "170px" }}
             >
+              {/* /onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board} */}
               Create user one by one
-            </Link>
+            </button>
           </div>
         </div>
 
@@ -656,14 +668,14 @@ export default function UserCreation({
         )}
 
         {(checkUploaded == uploadType) && isUploaded && (
-          <Link
-            href={`/onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType}`}
-            className="nextButtonLink"
+          <button onClick={handlePreview}  className="nextButtonLink"
           >
+            {/* /onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType} */}
             Preview
-          </Link>
+          </button>
         )}
       </div>
+      {isLoader ? <Loader /> : ''}
     </div>
   );
 }

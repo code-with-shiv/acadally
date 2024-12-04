@@ -13,7 +13,7 @@ export default function StudentEditPage() {
   const searchParams = useSearchParams();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
-
+  const [isLoader, setIsLoader] = useState(false);
   const [schoolName, setSchoolName] = useState("");
   const [schoolCode, setSchoolCode] = useState("");
   const [schoolId, setSchoolid] = useState(0);
@@ -61,7 +61,9 @@ export default function StudentEditPage() {
   };
   useEffect(() => {
     const fetchTeachersStudents = async () => {
+      setIsLoader(true);
       try {
+        // onboarding/teachers_students/list/?class_id=[32]&course_id=8&school_id=7&onboarding_state=False
         const response = await axiosInstance.get(`onboarding/school/${schoolId}/teachers_students/`, {
           headers: {
             // 'Authorization': `Bearer ${token}`,  // Add Bearer token here
@@ -73,12 +75,15 @@ export default function StudentEditPage() {
           // const result = await response.json();
           console.log('response.data',response.data.data);
           setAllData(response.data.data);
+          setIsLoader(false);
           // setData(result); // Store the API response data in state
         } else {
           console.error('Failed to fetch data');
+          setIsLoader(false);
         }
       } catch (error) {
         console.error('Error:', error);
+        setIsLoader(false);
       }
     };
 if(schoolId > 0){
@@ -92,7 +97,7 @@ console.log('callApicallApicallApi',callApi);
       <div className={`main-content ${isCollapsed ? 'expanded' : ''}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>
-         <StudentEdit setCallApi={setCallApi} allData={allData} schoolId={schoolId} schoolName={schoolName} schoolCode={schoolCode} board={board}/>
+         <StudentEdit setCallApi={setCallApi} allData={allData} schoolId={schoolId} schoolName={schoolName} schoolCode={schoolCode} board={board} setIsLoader={setIsLoader} isLoader={isLoader}/>
         </main>
       </div>
     </div>

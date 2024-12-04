@@ -24,7 +24,7 @@ export default function CreateUser() {
   const schoolCodeParam = searchParams.get("schoolCode");
   const boardParam = searchParams.get("schoolBoard");
   const schoolidparam = searchParams.get("schoolEditId");
-
+  const [isLoader,setIsLoader] = useState(false);
   useEffect(() => {
     // Set state based on query parameters
     schoolNameParam ? setSchoolName(schoolNameParam) : "";
@@ -61,6 +61,7 @@ export default function CreateUser() {
   const OnboardingApiUrl = process.env.NEXT_PUBLIC_ONBOARDING_API_URL;
 
   useEffect(() => {
+    setIsLoader(true);
     // let apiUrl;
     // apiUrl = `${OnboardingApiUrl}schools/${schoolId}/sections/`;
     const apiCall = async () => {
@@ -85,8 +86,11 @@ export default function CreateUser() {
               total_students: item.total_students, // Use total_students from the data level
             }))
           );
+          setIsLoader(false);
         }
+        setIsLoader(false);
       } catch (error) {
+        setIsLoader(false);
         console.error("Error:", error);
       } finally {
       }
@@ -111,6 +115,8 @@ export default function CreateUser() {
             schoolName={schoolName}
             schoolCode={schoolCode}
             board={board}
+            setIsLoader={setIsLoader}
+            isLoader={isLoader}
           />
         </main>
       </div>
