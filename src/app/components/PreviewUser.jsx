@@ -624,12 +624,12 @@ console.log("tableData",tableData);
         </div>
         <div className="buttonGroup">
           <div className="left">
-            <button
+            {/* <button
               className="saveButton"
               style={{ color: "#E95436", fontSize: "12px" }}
             >
               Note: Username and Passwords will be created by the system only
-            </button>
+            </button> */}
           </div>
           <div className="right">
             <button

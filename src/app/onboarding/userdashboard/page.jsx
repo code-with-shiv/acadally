@@ -14,7 +14,7 @@ export default function CreateUser() {
   const [isSmallScreen, setIsSmallScreen] = useState(false);
   const [schoolName, setSchoolName] = useState("");
   const [schoolCode, setSchoolCode] = useState("");
-  const [schoolId, setSchoolid] = useState(1);
+  const [schoolId, setSchoolid] = useState(0);
   const [schoolSectionData, setSchoolSectionData] = useState([]);
   const [board, setBoard] = useState("");
   const [totalTeacher, setTotalTeacher] = useState(0);
@@ -92,7 +92,9 @@ export default function CreateUser() {
       }
     };
 
+    if(schoolId > 0){
     apiCall();
+    }
   }, [schoolId]);
 
   return (

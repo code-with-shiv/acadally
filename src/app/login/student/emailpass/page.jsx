@@ -91,8 +91,9 @@ function EmailPass() {
       localStorage.setItem("role", "student");
       localStorage.setItem("refreshToken", refresh);
       console.log('Login successful', access, refresh);
-      router.push('/student');
+      // router.push('/student');
         // Handle successful login here
+        window.location.href = "/student";  
       } else {
         setError(true);
         
