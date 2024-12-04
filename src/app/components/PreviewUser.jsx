@@ -7,6 +7,7 @@ import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import axiosInstance from "../auth";
 import { useRouter } from "next/navigation";
+import Loader from "../components/Loader";
 
 export default function PreviewUser({
   colValue,
@@ -30,6 +31,7 @@ export default function PreviewUser({
   const [dataLength, setDataLength] = useState(0);
   const [updateTable, setUpdateTable] = useState(0);
   const [errors, setError] = useState(0);
+  const [isLoader, setIsLoader] = useState(false);
   const router = useRouter();
   //   const [colValue, setUserType] = useState(1);
   const spanRef = useRef(null);
@@ -340,6 +342,7 @@ console.log("tableData",tableData);
     };
   }, [spanRef]);
   const handleUploadClick = async (value, userType, uploadType, schoolId) => {
+    setIsLoader(true);
     const actiontypevalue =
       uploadType == 1 ||
       uploadType == "null" ||
@@ -383,16 +386,19 @@ console.log("tableData",tableData);
 
         try {
           response = await JSON.parse(sanitizedData);
+          setIsLoader(false);
           // if(value == 1){
           //   // router.push('/createuser');
           //   router.back();
           // }
         } catch (error) {
           console.error("Error parsing JSON:", error);
+          setIsLoader(false);
           return;
         }
       } else {
         response = responseData.data;
+        setIsLoader(false);
       }
       console.log('responseresponse',response);
       if(response.status=='success' &&value == 1){
@@ -515,14 +521,17 @@ console.log("tableData",tableData);
         
           // setTableData(allRowsFormatted);
           console.log("All rows successfully saved to localStorage.");
+          setIsLoader(false);
         } catch (error) {
           console.error("Error saving to localStorage:", error);
+          setIsLoader(false);
         }
       }
       // Handle success, e.g., navigate or show success message
       // router.push('/createuser');
     } catch (error) {
       console.error("Error in API call:", error);
+      setIsLoader(false);
       // Handle error, e.g., show error message to the user
     }
   };
@@ -648,6 +657,7 @@ console.log("tableData",tableData);
           </div>
         </div>
       </div>
+      {isLoader ? <Loader /> : ''}
     </div>
   );
 }

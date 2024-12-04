@@ -7,6 +7,7 @@ import backgroundImage from "../../../public/images/login_bg.jpg";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import loginlogo from '../../../public/images/white_logo.svg';
 import { useRouter } from "next/navigation";
+import Loader from "../components/Loader";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_ONBOARDING_API_URL
 
@@ -15,7 +16,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [passwordShown, setPasswordShown] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-
+  const [isLoader, setIsLoader] = useState(false);
   const router = useRouter();
 
   const togglePasswordVisibility = () => {
@@ -23,6 +24,7 @@ export default function Login() {
   };
 
   const handleSubmit = async (event) => {
+    setIsLoader(true);
     event.preventDefault();
 
     const requestData = {
@@ -52,15 +54,16 @@ export default function Login() {
       localStorage.setItem("admin", "admin");
       console.log('Login successful', access, refresh);
       router.push('/onboarding');
-
-
+      // setIsLoader(false);
       } else {
         console.error("Login failed:", response.data);
         setErrorMessage("Invalid credentials or server error.");
+        setIsLoader(false);
       }
     } catch (error) {
       console.error("Error during login:", error);
       setErrorMessage("Something went wrong. Please try again.");
+      setIsLoader(false);
     }
   };
 
@@ -131,8 +134,10 @@ export default function Login() {
               Login to Continue
             </button>
           </form>
+          
         </div>
       </div>
+      {isLoader ? <Loader /> : ''}
     </div>
   );
 }

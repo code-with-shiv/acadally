@@ -12,6 +12,8 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import logs from "../../../public/images/logs.svg";
 import { RxCross2 } from "react-icons/rx";
+import Loader from "../components/Loader";
+
 export default function CreateUserOneByOne({
   sectionsCourses,
   classOptionData,
@@ -21,6 +23,8 @@ export default function CreateUserOneByOne({
   board,
   userid,
   userRole,
+  setIsLoader,
+  isLoader
 }) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -632,9 +636,15 @@ export default function CreateUserOneByOne({
     }
   }, [userRole, userid, classOptionData]); // Dependencies to watch for changes
   const handleGoBack = () => {
+    setIsLoader(true);
     router.back();
   };
-
+  // handleCreateUserOne
+  const handleBulkUpload = () => {
+    setIsLoader(true);
+    // const editSchool = schoolId; // Get the value of the button
+    router.push(`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&isClass=false`);
+  };
   return (
     <div className="right_content">
       <div className="sch-creation-container">
@@ -650,13 +660,12 @@ export default function CreateUserOneByOne({
         </div>
         {userid < 1 ? (
           <div className="right-section">
-            <Link
-              href="/onebyone"
+            <button onClick={handleBulkUpload}
               className="onebyone"
               style={{ width: "100px" }}
             >
               Bulk Creation
-            </Link>
+            </button>
           </div>
         ) : (
           ""
@@ -928,6 +937,7 @@ export default function CreateUserOneByOne({
           userName={userName}
         />
       )}
+      {isLoader ? <Loader /> : ''}
     </div>
   );
 }

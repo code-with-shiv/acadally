@@ -25,7 +25,7 @@ export default function CreateUserOneByOne() {
   const [classOptions, setClassOptions] = useState([]);
   const [classvalue, setClassvalue] = useState([]); 
   const [sectionsCourses, setSectionsCourses] = useState([]); 
-  
+  const [isLoader, setIsLoader] = useState(false);
   const schoolNameParam = searchParams.get('schoolName');
   const schoolCodeParam = searchParams.get('schoolCode');
   const boardParam = searchParams.get('schoolBoard');
@@ -74,8 +74,6 @@ export default function CreateUserOneByOne() {
   useEffect(() => {
 
     let apiUrl;
-    const yourBearerToken =
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzI5NjA4NzM1LCJpYXQiOjE3Mjk1NzI3MzUsImp0aSI6IjBjZDc5MDEzYzJkNDRmYWFhMGMzMzEzMTdkNzgxOGM1IiwidXNlcl9pZCI6MTR9.Q3Vjh6R1fO71P6mxEsHxOrCto8wZTPlI7nlC3jDuyw0";
       apiUrl =`onboarding/schools/${schoolId}/sections_courses/`;
       // apiUrl = '/api/onboarding/schools/';  // Use proxy path
       console.log('API URL:', apiUrl);
@@ -154,7 +152,7 @@ console.log("classclassOptionsoption", classOptions);
       <div className={`main-content ${isCollapsed ? 'expanded' : ''}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>
-          <CreateUser sectionsCourses={sectionsCourses} classOptionData={classOptions} schoolId={schoolId} schoolName={schoolName} schoolCode={schoolCode} board={board} userid={userid} userRole={userRole}/>
+          <CreateUser sectionsCourses={sectionsCourses} classOptionData={classOptions} schoolId={schoolId} schoolName={schoolName} schoolCode={schoolCode} board={board} userid={userid} userRole={userRole} setIsLoader={setIsLoader} isLoader={isLoader}/>
         </main>
       </div>
     </div>

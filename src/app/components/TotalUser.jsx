@@ -10,6 +10,8 @@ import { FiEdit3 } from "react-icons/fi";
 import Image from "next/image";
 import { FaCaretUp, FaCaretDown } from "react-icons/fa";
 import redDelete from "../../../public/images/redDelet.svg";
+import Loader from "../components/Loader";
+import { useRouter } from "next/navigation";
 export default function TotalUser({
   totalStudent,
   totalTeacher,
@@ -18,10 +20,13 @@ export default function TotalUser({
   schoolName,
   schoolCode,
   board,
+  setIsLoader,
+  isLoader
 }) {
   // Added searchInput state and filtering logic
   const [searchInput, setSearchInput] = useState(""); // State for search input
   // Filter the schoolSectionData by Class - Section field based on search input
+  const router = useRouter();
   const filteredData = useMemo(
     () =>
       schoolSectionData.filter((item) =>
@@ -55,6 +60,7 @@ export default function TotalUser({
             schoolName={schoolName}
             schoolCode={schoolCode}
             board={board}
+            setIsLoader={setIsLoader}
           />
         ),
       },
@@ -65,6 +71,19 @@ export default function TotalUser({
     useTable({ columns, data: filteredData }, useSortBy);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const toggleFilter = () => setIsFilterOpen(!isFilterOpen);
+
+  const handleBulkUpload = () => {
+    setIsLoader(true);
+    // const editSchool = schoolId; // Get the value of the button
+    router.push(`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&isClass=false`);
+  };
+
+  const handleUserList = () => {
+    setIsLoader(true);
+    // const editSchool = schoolId; // Get the value of the button
+    router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`);
+  };
+
   return (
     <div className="right_content">
       {isFilterOpen && (
@@ -89,16 +108,17 @@ export default function TotalUser({
               <span className="info-item-down">{board}</span>
             </div>
             <div className="right-section">
-              <Link
-                href={`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&isClass=false`}
+              <button onClick={handleBulkUpload}              
                 className="userPageLink"
               >
                 Bulk Upload
-              </Link>
-              <Link
-                href={`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`}
+              </button>
+                {/* // href={`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&isClass=false`} */}
+              <button onClick={ handleUserList}
+                
                 style={{ marginLeft: "30px" }}
               >
+                {/* href={`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`} */}
                 <FiEdit3
                   style={{
                     marginLeft: "30px",
@@ -107,7 +127,7 @@ export default function TotalUser({
                     fontSize: "20px",
                   }}
                 />
-              </Link>
+              </button>
             </div>
           </div>
         </div>
@@ -165,6 +185,7 @@ export default function TotalUser({
           </tbody>
         </table>
       </div>
+      {isLoader ? <Loader /> : ''}
     </div>
   );
 }
@@ -230,37 +251,56 @@ const FilterBox = ({ toggleFilter }) => {
 const ActionMenu = ({
   row,
   schoolSectionData,
-  setTableData,
+  // setTableData,
   schoolId,
   schoolName,
   schoolCode,
   board,
+ setIsLoader
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [confirmText, setConfirmText] = useState("");
+  const router = useRouter();
   const sectionName = row.original.section_name; // Use section for the delete confirmation
   const handleDelete = () => {
-    const newData = schoolSectionData.filter((_, index) => index !== row.index);
-    setTableData(newData);
+    console.log("Delete Confirmation");
+    // const newData = schoolSectionData.filter((_, index) => index !== row.index);
+    // // schoolSectionData(newData);
+    // console.log(newData);
     setShowModal(false);
   };
   const handleModalClose = () => {
     setShowModal(false);
   };
+
+  const handleBulkUploadAction = () => {
+    console.log("Upload");
+    setIsLoader(true);
+    // const editSchool = schoolId; // Get the value of the button
+    router.push(`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&section_name=${sectionName}`);
+  };
+
+  const handleUserListAction = () => {
+    console.log("Upload1");
+    setIsLoader(true);
+    // const editSchool = schoolId; // Get the value of the button
+    router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`);
+  };
+
   return (
     <div className="action-buttons">
-      <Link  href={`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&section_name=${sectionName}`} className="userPageLink">
+      <button onClick={handleBulkUploadAction}className="userPageLink">
         {" "}
         Create User
-      </Link>
-      <Link
-      href={`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`}
-
+      </button>
+      {/* /onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&section_name=${sectionName} */}
+      <button onClick={handleUserListAction}
+      // /onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}
         // href={`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&section_name=${sectionName}`} 
         style={{ marginLeft: "30px" }}
       >
         <FiEdit3 style={{ cursor: "pointer", color: "#3B3E98" }} />
-      </Link>
+      </button>
       <Image
         src={redDelete}
         alt="Delete"
@@ -299,7 +339,7 @@ const ActionMenu = ({
                 <button
                   onClick={handleDelete}
                   className="confirm-btn"
-                  disabled={confirmText !== `Delete ${sectionName}`}
+                  // disabled={confirmText !== `Delete ${sectionName}`}
                 >
                   Delete
                 </button>
