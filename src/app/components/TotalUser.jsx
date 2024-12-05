@@ -118,8 +118,7 @@ export default function TotalUser({
               </button>
                 {/* // href={`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&isClass=false`} */}
               <button onClick={ handleUserList}
-                
-                style={{ marginLeft: "30px" }}
+                className="simple-button"
               >
                 {/* href={`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`} */}
                 <FiEdit3
@@ -341,8 +340,8 @@ const ActionMenu = ({
   };
 
   return (
-    <div className="action-buttons">
-      <button onClick={handleBulkUploadAction}className="userPageLink">
+    <div  className="dfjc">
+      <button onClick={handleBulkUploadAction}className="userPageLink" >
         {" "}
         Create User
       </button>
@@ -350,18 +349,23 @@ const ActionMenu = ({
       <button onClick={handleUserListAction}
       // /onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}
         // href={`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&section_name=${sectionName}`} 
-        style={{ marginLeft: "30px" }}
+        className="simple-button"
       >
         <FiEdit3 style={{ cursor: "pointer", color: "#3B3E98" }} />
       </button>
+
+
       <Image
         src={redDelete}
         alt="Delete"
         width={20}
         height={24}
-        style={{ cursor: "pointer", marginLeft: "10px" }}
+        style={{ cursor: "pointer", }}
         onClick={() => setShowModal(true)}
       />
+
+
+
       {showModal && (
         <>
           <div className="modal-overlay" onClick={handleModalClose}>

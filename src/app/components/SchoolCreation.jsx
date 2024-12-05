@@ -824,6 +824,7 @@ export default function SchoolCreation({ schoolEditId }) {
                 color: isSubmitDisabledfield ? '#FF8A00' : '#FF8A00',
                 cursor: isSubmitDisabledfield ? 'not-allowed' : 'pointer',
                 opacity: isSubmitDisabledfield ? 0.5 : 1,
+                textDecoration:'underline'
               }}
 
             >

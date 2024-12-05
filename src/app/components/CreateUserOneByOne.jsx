@@ -662,7 +662,6 @@ export default function CreateUserOneByOne({
           <div className="right-section">
             <button onClick={handleBulkUpload}
               className="onebyone"
-              style={{ width: "100px" }}
             >
               Bulk Creation
             </button>
@@ -879,11 +878,13 @@ export default function CreateUserOneByOne({
               ""
             )}
             {userid > 0 ? (
-              <div className="formRow">
-                <div className="genpass" onClick={togglePasswordModal}>
-                  Regenerate New Password
+              <div className="formRow" style={{ marginTop: '35px' }}>
+                <div className="inputGroup">
+                    <div className="genpass" onClick={togglePasswordModal}> Regenerate New Password </div>
                 </div>
-                <div className="genpass">Send Previous Password</div>
+                <div className="inputGroup">
+                    <div className="genpass" style={{ textDecoration: 'underline' }}>Send Previous Password</div>
+                </div>
               </div>
             ) : (
               ""
@@ -897,7 +898,7 @@ export default function CreateUserOneByOne({
               <button className="cancelButton">Cancel</button>
             </div>
             <div className="right">
-              <button className="saveButton" onClick={handleSubmit}>
+              <button className="saveButton" onClick={handleSubmit} style={{ textDecoration: 'underline' }}>
                 Submit & Create New User
               </button>
               <ToastContainer
@@ -923,7 +924,7 @@ export default function CreateUserOneByOne({
               {/* <button className="cancelButton">Cancel</button> */}
             </div>
             <div className="right">
-              <button className="cancelButton" onClick={handleSubmit}>
+              <button className="nextButton" onClick={handleSubmit}>
                 Update Profile
               </button>
             </div>

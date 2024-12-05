@@ -73,18 +73,18 @@ export default function UserCreation({
     const file = event.target.files[0];
     // console.log('schoolId',schoolId);
     if (file) {
-      console.log('filename',file.name);
-      console.log('type',uploadType);
+      console.log('filename', file.name);
+      console.log('type', uploadType);
       setSelectedFile(file);
       setFileName(file.name);
 
       let colcheck = file.name.includes("Teacher") ? 2 : 1;
 
-    //  let checktype = file.name.includes("Create") ? 1 : 2;
-     let checktype = file.name.includes("Create") ? 1 : (file.name.includes("Update") ? 2 : 0);
-     setCheckUploaded(checktype);
+      //  let checktype = file.name.includes("Create") ? 1 : 2;
+      let checktype = file.name.includes("Create") ? 1 : (file.name.includes("Update") ? 2 : 0);
+      setCheckUploaded(checktype);
       // if(uploadType == 1){
-        
+
       //   if(checktype ==1){
       //     setCheckUploaded(true);
       //   }
@@ -309,7 +309,7 @@ export default function UserCreation({
       },
     }),
   };
-  
+
   useEffect(() => {
     let apiUrl;
 
@@ -321,7 +321,7 @@ export default function UserCreation({
             "Content-Type": "application/json",
           },
         });
-        console.log('responssection',response);
+        console.log('responssection', response);
         if (response.status == 200) {
           const totalTeachers = response.data.data.total_teachers;
           const totalStudents = response.data.data.total_students;
@@ -365,8 +365,8 @@ export default function UserCreation({
     const value = Array.isArray(selectedOptions)
       ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
       : selectedOptions
-      ? selectedOptions.value
-      : ""; // If it's an object, take the value
+        ? selectedOptions.value
+        : ""; // If it's an object, take the value
     setSectionId(value);
   };
 
@@ -538,7 +538,7 @@ export default function UserCreation({
           </div>
           <div className="right-section">
             <button onClick={handleCreateUserOne} className="onebyone"
-              style={{ width: "170px" }}
+              style={{ width: "auto" }}
             >
               {/* /onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board} */}
               Create user one by one
@@ -576,104 +576,119 @@ export default function UserCreation({
 
         {/* File Upload Section */}
         {uploadType !== null && (
-        !selectedFile ? (
-          <div className="upload-user-section">
-            <div className="upload-form">
-              <div className="file-upload-section">
-                <div
-                  className="file-upload-box"
-                  onClick={() => document.getElementById("fileInput").click()}
-                >
-                  <MdOutlineCloudUpload />
-                  <p>
-                    Drag your file(s) or <a href="#">Browse</a>
-                  </p>
-                  <span>Only supports Comma-Separated Value .CSV</span>
-                  <input
-                    type="file"
-                    id="fileInput"
-                    accept=".csv"
-                    style={{ display: "none" }}
-                    onChange={handleFileUpload}
+          !selectedFile ? (
+            <div className="upload-user-section">
+              <div className="upload-form">
+                <div className="file-upload-section">
+                  <div
+                    className="file-upload-box"
+                    onClick={() => document.getElementById("fileInput").click()}
+                  >
+                    <MdOutlineCloudUpload />
+                    <p>
+                      Drag your file(s) or <a href="#">Browse</a>
+                    </p>
+                    <span>Only supports Comma-Separated Value .CSV</span>
+                    <input
+                      type="file"
+                      id="fileInput"
+                      accept=".csv"
+                      style={{ display: "none" }}
+                      onChange={handleFileUpload}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="upload-user-section">
+              <div className="file-info">
+                <div className="file-info-left">
+                  <Image
+                    src={CsvLogo}
+                    alt="Export CSV"
+                    width={35}
+                    height={35}
+                    style={{ marginRight: "8px" }}
                   />
+                  <div className="file-info-leftside">
+                    <span className="file-name">{selectedFile.name}</span>
+                    <span className="file-size">
+                      {(selectedFile.size / 1024).toFixed(2)}kb
+                    </span>
+                  </div>
+                </div>
+                <div className="file-info-right" onClick={handleRemoveFile}>
+                  <RxCross2 />
                 </div>
               </div>
-            </div>
-          </div>
-        ) : (
-          <div className="upload-user-section">
-            <div className="file-info">
-              <div className="file-info-left">
-                <Image
-                  src={CsvLogo}
-                  alt="Export CSV"
-                  width={35}
-                  height={35}
-                  style={{ marginRight: "8px" }}
-                />
-                <div className="file-info-leftside">
-                  <span className="file-name">{selectedFile.name}</span>
-                  <span className="file-size">
-                    {(selectedFile.size / 1024).toFixed(2)}kb
-                  </span>
-                </div>
-              </div>
-              <div className="file-info-right" onClick={handleRemoveFile}>
-                <RxCross2 />
-              </div>
-            </div>
-            {isUploading && (
-              <div
-                className="progress-status"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                }}
-              >
+              {isUploading && (
                 <div
+                  className="progress-status"
                   style={{
-                    width: "100%",
-                    backgroundColor: "#e0e0e0",
-                    height: "8px",
-                    borderRadius: "4px",
-                    position: "relative",
-                    marginRight: "10px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
                   }}
                 >
                   <div
                     style={{
-                      width: `${uploadProgress}%`,
-                      height: "100%",
-                      backgroundColor: "#6166AE",
+                      width: "100%",
+                      backgroundColor: "#e0e0e0",
+                      height: "8px",
                       borderRadius: "4px",
-                      transition: "width 0.5s ease",
+                      position: "relative",
+                      marginRight: "10px",
                     }}
-                  ></div>
+                  >
+                    <div
+                      style={{
+                        width: `${uploadProgress}%`,
+                        height: "100%",
+                        backgroundColor: "#6166AE",
+                        borderRadius: "4px",
+                        transition: "width 0.5s ease",
+                      }}
+                    ></div>
+                  </div>
+                  <span
+                    style={{
+                      fontSize: "12px",
+                      color: "gray",
+                      minWidth: "40px",
+                      textAlign: "right",
+                    }}
+                  >
+                    {uploadProgress}%
+                  </span>
                 </div>
-                <span
-                  style={{
-                    fontSize: "12px",
-                    color: "gray",
-                    minWidth: "40px",
-                    textAlign: "right",
-                  }}
-                >
-                  {uploadProgress}%
-                </span>
-              </div>
-            )}
-          </div>
-        )
+              )}
+            </div>
+          )
         )}
 
-        {(checkUploaded == uploadType) && isUploaded && (
-          <button onClick={handlePreview}  className="nextButtonLink"
-          >
-            {/* /onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType} */}
-            Preview
-          </button>
-        )}
+
+        <div className="buttonGroup">
+          <div className="left">
+
+          </div>
+
+          <div className="right">
+            {(checkUploaded == uploadType) && isUploaded && (
+              <button onClick={handlePreview} className="nextButton"
+              >
+                {/* /onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType} */}
+                Preview
+              </button>
+            )}
+          </div>
+        </div>
+
+
+
+
+
+
       </div>
       {isLoader ? <Loader /> : ''}
     </div>
