@@ -27,6 +27,8 @@ export default function CreateUser() {
   const [isLoader,setIsLoader] = useState(false);
   const [sidebarActive, setSidebarActive] = useState("Schools");
   const [callApi, setCallApi] = useState(0);
+  const [appliedFilters, setAppliedFilters] = useState([]); 
+  console.log('home',appliedFilters);
   useEffect(() => {
     // Set state based on query parameters
     schoolNameParam ? setSchoolName(schoolNameParam) : "";
@@ -64,11 +66,25 @@ export default function CreateUser() {
 
   useEffect(() => {
     setIsLoader(true);
-    // let apiUrl;
-    // apiUrl = `${OnboardingApiUrl}schools/${schoolId}/sections/`;
+  //   let apiUrl;
+  //  let class_id = '';
+  //   if(appliedFilters.length > 0) {
+  //     // const array = [30];
+  //      class_id = appliedFilters.join(",");
+
+  //   }
+  //   if(class_id == ''){
+  //     apiUrl = `onboarding/schools/${schoolId}/sections/`;
+  //   }else{
+  //     apiUrl = `onboarding/schools/${schoolId}/sections/?class_id=${class_id}`;
+  //   }
+
+  let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
+const apiUrl = class_id ? `onboarding/schools/${schoolId}/sections/?class_id=${class_id}` : `onboarding/schools/${schoolId}/sections/`;
+
     const apiCall = async () => {
       try {
-        const response = await axiosInstance.get(`onboarding/schools/${schoolId}/sections/`, {
+        const response = await axiosInstance.get(apiUrl, {
           headers: {
             "Content-Type": "application/json",
             // Authorization: `Bearer ${yourBearerToken}`,
@@ -101,7 +117,9 @@ export default function CreateUser() {
     if(schoolId > 0){
     apiCall();
     }
-  }, [schoolId,callApi]);
+  }, [schoolId,callApi,appliedFilters]);
+
+
 
   return (
     <div className="container">
@@ -120,6 +138,8 @@ export default function CreateUser() {
             setIsLoader={setIsLoader}
             isLoader={isLoader}
             setCallApi={setCallApi}
+            setAppliedFilters={setAppliedFilters}
+            appliedFilters={appliedFilters}
           />
         </main>
       </div>

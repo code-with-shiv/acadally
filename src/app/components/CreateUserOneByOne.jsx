@@ -251,7 +251,8 @@ export default function CreateUserOneByOne({
     }
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (value) => {
+    console.log("valuevalue",value);
     // Construct the desired output
     // const baseURL = "https://leap2.acadally.com/onboarding/";
     if (userid < 1) {
@@ -304,6 +305,10 @@ export default function CreateUserOneByOne({
               progress: undefined,
               theme: "colored",
             });
+
+            if(value == 2){
+              router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`);
+            }
           }
         } else if (roleName === "teacher") {
           const classCourseAssociation = classLabel
@@ -348,6 +353,24 @@ export default function CreateUserOneByOne({
             teacherData,
             { headers }
           );
+
+          if (response.status == 200 || response.status == 201) {
+            const successMsg = response.data.message;
+            toast.success(successMsg, {
+              position: "bottom-center",
+              autoClose: 5000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "colored",
+            });
+
+            if(value == 2){
+              router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`);
+            }
+          }
         }
       } catch (error) {
         const errorval = error.response.data.message;
@@ -645,6 +668,32 @@ export default function CreateUserOneByOne({
     // const editSchool = schoolId; // Get the value of the button
     router.push(`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&isClass=false`);
   };
+
+
+  const sendPreviousPassword = async () => {
+    console.log('Sending previous password',userName);
+    // setLoading(true); // Set loading state to true when the API request starts
+    // setError(null); // Reset any previous errors
+    // setSuccess(null); // Reset any previous success messages
+
+    try {
+      const response = await axiosInstance.post('/onboarding/send-password/', {
+        username: userName, // Pass the username as 'dev'
+      });
+
+      // Handle the response (e.g., show a success message)
+      // setSuccess('Password sent successfully!');
+      console.log('send',response.data); // Log the response data if needed
+    } catch (error) {
+      // Handle the error (e.g., show an error message)
+      // setError('An error occurred while sending the password.');
+      console.error('fail',error); // Log the error for debugging purposes
+    } finally {
+      // setLoading(false); // Set loading state to false after the request is complete
+    }
+  };
+
+
   return (
     <div className="right_content">
       <div className="sch-creation-container">
@@ -883,7 +932,7 @@ export default function CreateUserOneByOne({
                     <div className="genpass" onClick={togglePasswordModal}> Regenerate New Password </div>
                 </div>
                 <div className="inputGroup">
-                    <div className="genpass" style={{ textDecoration: 'underline' }}>Send Previous Password</div>
+                    <div className="genpass" onClick={sendPreviousPassword} style={{ textDecoration: 'underline' }}>Send Previous Password</div>
                 </div>
               </div>
             ) : (
@@ -898,7 +947,9 @@ export default function CreateUserOneByOne({
               <button className="cancelButton">Cancel</button>
             </div>
             <div className="right">
-              <button className="saveButton" onClick={handleSubmit} style={{ textDecoration: 'underline' }}>
+              <button className="saveButton" onClick={() => handleSubmit(1)} 
+              // onClick={handleSubmit} 
+              style={{ textDecoration: 'underline' }}>
                 Submit & Create New User
               </button>
               <ToastContainer
@@ -913,9 +964,9 @@ export default function CreateUserOneByOne({
                 pauseOnHover
                 theme="colored"
               />
-              <Link href="/previewuser" className="nextButton">
+              <button onClick={() => handleSubmit(2)} className="nextButton">
                 Submit
-              </Link>
+              </button>
             </div>
           </div>
         ) : (
@@ -924,7 +975,9 @@ export default function CreateUserOneByOne({
               {/* <button className="cancelButton">Cancel</button> */}
             </div>
             <div className="right">
-              <button className="nextButton" onClick={handleSubmit}>
+              <button className="nextButton" onClick={() => handleSubmit(3)} 
+              // onClick={handleSubmit}
+              >
                 Update Profile
               </button>
             </div>

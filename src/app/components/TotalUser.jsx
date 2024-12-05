@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useTable, useSortBy } from "react-table";
 import { FiFilter } from "react-icons/fi";
@@ -23,8 +23,72 @@ export default function TotalUser({
   board,
   setIsLoader,
   isLoader,
-  setCallApi
+  setCallApi,
+  setAppliedFilters,
+  appliedFilters
 }) {
+
+
+  // const [appliedFilters, setAppliedFilters] = useState([]); 
+  const [classSection, setClassSection] = useState([]); 
+  // console.log('appliedFiltersappliedFilters',appliedFilters);
+  useEffect(() => {
+    setIsLoader(true);
+    // let apiUrl;
+    // apiUrl = `${OnboardingApiUrl}schools/${schoolId}/sections/`;
+    const apiCall = async () => {
+      try {
+        const response = await axiosInstance.get(`onboarding/schools/${schoolId}/sections_names/
+`, {
+          headers: {
+            "Content-Type": "application/json",
+            // Authorization: `Bearer ${yourBearerToken}`,
+          },
+        });
+        
+        if (response.status == 200) {
+
+          console.log('responsesection',response.data.data);
+
+          const convertToValueLabel = (data) => {
+            // Check if the input is an array
+            if (!Array.isArray(data)) {
+              console.error("Input is not an array.");
+              return [];
+            }
+          
+            // Convert the data
+            const formattedData = data.map((item) => ({
+              value: item.public_id,
+              label: item.section_name,
+            }));
+          
+            // Check if the array is empty
+            if (formattedData.length === 0) {
+              console.warn("No data found.");
+              return [];
+            }
+          
+            return formattedData;
+          };
+          const result = convertToValueLabel(response.data.data);
+          setClassSection(result);
+console.log('result',result);
+          setIsLoader(false);
+        }
+        setIsLoader(false);
+      } catch (error) {
+        setIsLoader(false);
+        console.error("Error:", error);
+      } finally {
+      }
+    };
+
+    if(schoolId > 0){
+    apiCall();
+    }
+  }, [schoolId]);
+
   // Added searchInput state and filtering logic
   const [searchInput, setSearchInput] = useState(""); // State for search input
   // Filter the schoolSectionData by Class - Section field based on search input
@@ -154,7 +218,9 @@ export default function TotalUser({
           </button>
         </div>
       </div>
-      {isFilterOpen && <FilterBox toggleFilter={toggleFilter} />}
+      {isFilterOpen && <FilterBox toggleFilter={toggleFilter} appliedFilters={appliedFilters}
+          setAppliedFilters={setAppliedFilters} classOptions={classSection} setCallApi={setCallApi}
+/>}
       <div className="table-wrapper" style={{ maxHeight: "55vh"  }}>
         <table {...getTableProps()} className="table">
           <thead>
@@ -191,46 +257,98 @@ export default function TotalUser({
     </div>
   );
 }
-// FilterBox Component with added Search Input (on the left side)
-const FilterBox = ({ toggleFilter }) => {
+
+
+// const classOptions = [
+//   { value: 23, label: "Class 6A" },
+//   { value: 45, label: "Class 7A" },
+//   { value: 6, label: "Class 8A" },
+//   { value: 98, label: "Class 6B" },
+//   { value: 89, label: "Class 6C" },
+//   { value: 7, label: "Class 6D" },
+//   { value: 11, label: "Class 7B" },
+//   { value: 21, label: "Class 7C" }
+// ];
+
+
+// // const classOptions = classes.map((className) => ({
+// //   value: className,
+// //   label: className,
+// // }));
+// console.log(classOptions);
+
+const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters,classOptions,setCallApi }) => {
+  console.log('classSectionclassSection',classOptions);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedClasses, setSelectedClasses] = useState(appliedFilters || []); // Initialize from applied filters
   const [showMoreClasses, setShowMoreClasses] = useState(false);
-  const classes = [
-    "Class 6A",
-    "Class 7A",
-    "Class 8A",
-    "Class 6B",
-    "Class 6C",
-    "Class 6D",
-    "Class 7B",
-    "Class 7C",
-  ];
+
+  // Filter classes based on search term
+  const filteredClasses = classOptions.filter((classOption) =>
+    classOption.label.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  // Handle checkbox selection
+  const handleCheckboxChange = (value) => {
+    setSelectedClasses((prevSelected) =>
+      prevSelected.includes(value)
+        ? prevSelected.filter((item) => item !== value)
+        : [...prevSelected, value]
+    );
+  };
+
+  // Handle Apply
+  const handleApply = () => {
+    if ([...selectedClasses].length > 0) {
+    setCallApi((prev) => (prev == 0 ? 1 : 0));
+    }
+    console.log('Apply',[...selectedClasses]);
+    setAppliedFilters([...selectedClasses]); // Persist the selection
+    toggleFilter(); // Close the modal
+  };
+
+  // Handle Reset
+  const handleReset = () => {
+    setSearchTerm("");
+    setCallApi((prev) => (prev == 0 ? 1 : 0));
+    setAppliedFilters([]);
+    setSelectedClasses([]);
+  };
+
   return (
     <div className="filter-box">
       <div className="filter-header">
         <span>Filter</span>
         <button onClick={toggleFilter} className="filter-cross">
-          <RxCross2 />
+          &#10006;
         </button>
       </div>
       <div className="filter-body">
-        <div className="filter-body-2">
-          <label>Class</label>
-          <div className="input-wrapper">
-            <IoSearchOutline className="icon" />
-            <input
-              type="text"
-              className="custom-input"
-              placeholder="Search class"
-            />
-          </div>
-          <div className="filter-options">
-            {classes
-              .slice(0, showMoreClasses ? classes.length : 5)
-              .map((className, index) => (
-                <label key={index}>
-                  <input type="checkbox" /> {className}
-                </label>
-              ))}
+        <label>Class</label>
+        <div className="input-wrapper">
+          <input
+            type="text"
+            className="custom-input"
+            placeholder="Search class"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+        <div className="filter-options">
+          {filteredClasses
+            .slice(0, showMoreClasses ? filteredClasses.length : 5) // Show more functionality
+            .map((classOption, index) => (
+              <label key={index}>
+                <input
+                  type="checkbox"
+                  value={classOption.value}
+                  checked={selectedClasses.includes(classOption.value)} // Retain checkbox state
+                  onChange={() => handleCheckboxChange(classOption.value)}
+                />
+                {classOption.label}
+              </label>
+            ))}
+          {filteredClasses.length > 5 && ( // Only show the button if there are more than 5 items
             <div className="show-more-container">
               <button
                 className="show-more-btn"
@@ -239,16 +357,223 @@ const FilterBox = ({ toggleFilter }) => {
                 {showMoreClasses ? "Show Less" : "Show More"}
               </button>
             </div>
-          </div>
+          )}
         </div>
       </div>
       <div className="filter-footer">
-        <button onClick={toggleFilter}>Reset</button>
-        <button onClick={toggleFilter}>Apply</button>
+        <button onClick={handleReset}>Reset</button>
+        <button onClick={handleApply}>Apply</button>
       </div>
     </div>
   );
 };
+
+
+// const FilterBox = ({ toggleFilter }) => {
+//   const [searchTerm, setSearchTerm] = useState("");
+//   const [selectedClasses, setSelectedClasses] = useState([]);
+//   const [appliedClasses, setAppliedClasses] = useState([]);
+
+//   // Filter classes based on search term
+//   const filteredClasses = classOptions.filter((classOption) =>
+//     classOption.label.toLowerCase().includes(searchTerm.toLowerCase())
+//   );
+
+//   // Handle checkbox selection
+//   const handleCheckboxChange = (value) => {
+//     setSelectedClasses((prevSelected) =>
+//       prevSelected.includes(value)
+//         ? prevSelected.filter((item) => item !== value)
+//         : [...prevSelected, value]
+//     );
+//   };
+
+//   // Handle Apply
+//   const handleApply = () => {
+//     setAppliedClasses(selectedClasses);
+//     toggleFilter(); // Close filter box if needed
+//   };
+
+//   // Handle Reset
+//   const handleReset = () => {
+//     setSearchTerm("");
+//     setSelectedClasses([]);
+//     setAppliedClasses([]);
+//   };
+
+//   return (
+//     <div className="filter-box">
+//       <div className="filter-header">
+//         <span>Filter</span>
+//         <button onClick={toggleFilter} className="filter-cross">
+//           &#10006;
+//         </button>
+//       </div>
+//       <div className="filter-body">
+//         <label>Class</label>
+//         <div className="input-wrapper">
+//           <input
+//             type="text"
+//             className="custom-input"
+//             placeholder="Search class"
+//             value={searchTerm}
+//             onChange={(e) => setSearchTerm(e.target.value)}
+//           />
+//         </div>
+//         <div className="filter-options">
+//           {filteredClasses.map((classOption, index) => (
+//             <label key={index}>
+//               <input
+//                 type="checkbox"
+//                 value={classOption.value}
+//                 checked={selectedClasses.includes(classOption.value)}
+//                 onChange={() => handleCheckboxChange(classOption.value)}
+//               />
+//               {classOption.label}
+//             </label>
+//           ))}
+//         </div>
+//       </div>
+//       <div className="filter-footer">
+//         <button onClick={handleReset}>Reset</button>
+//         <button onClick={handleApply}>Apply</button>
+//       </div>
+
+//       {/* Display Applied Filters for Debugging */}
+//       <div className="applied-filters">
+//         <strong>Applied Classes:</strong> {appliedClasses.join(", ")}
+//       </div>
+//     </div>
+//   );
+// };
+
+// const FilterBox = ({ toggleFilter }) => {
+//   const [showMoreClasses, setShowMoreClasses] = useState(false);
+//   const [searchQuery, setSearchQuery] = useState(""); // State for search input
+//   const classes = [
+//     "Class 6A",
+//     "Class 7A",
+//     "Class 8A",
+//     "Class 6B",
+//     "Class 6C",
+//     "Class 6D",
+//     "Class 7B",
+//     "Class 7C",
+//   ];
+
+//   // Filter classes based on search query
+//   const filteredClasses = classes.filter((className) =>
+//     className.toLowerCase().includes(searchQuery.toLowerCase())
+//   );
+
+//   return (
+//     <div className="filter-box">
+//       <div className="filter-header">
+//         <span>Filter</span>
+//         <button onClick={toggleFilter} className="filter-cross">
+//           <RxCross2 />
+//         </button>
+//       </div>
+//       <div className="filter-body">
+//         <div className="filter-body-2">
+//           <label>Class</label>
+//           <div className="input-wrapper">
+//             <IoSearchOutline className="icon" />
+//             <input
+//               type="text"
+//               className="custom-input"
+//               placeholder="Search class"
+//               value={searchQuery} // Bind input value to state
+//               onChange={(e) => setSearchQuery(e.target.value)} // Update state on change
+//             />
+//           </div>
+//           <div className="filter-options">
+//             {filteredClasses
+//               .slice(0, showMoreClasses ? filteredClasses.length : 5)
+//               .map((className, index) => (
+//                 <label key={index}>
+//                   <input type="checkbox" /> {className}
+//                 </label>
+//               ))}
+//             {filteredClasses.length > 5 && (
+//               <div className="show-more-container">
+//                 <button
+//                   className="show-more-btn"
+//                   onClick={() => setShowMoreClasses(!showMoreClasses)}
+//                 >
+//                   {showMoreClasses ? "Show Less" : "Show More"}
+//                 </button>
+//               </div>
+//             )}
+//           </div>
+//         </div>
+//       </div>
+//       <div className="filter-footer">
+//         <button onClick={toggleFilter}>Reset</button>
+//         <button onClick={toggleFilter}>Apply</button>
+//       </div>
+//     </div>
+//   );
+// };
+
+// FilterBox Component with added Search Input (on the left side)
+// const FilterBox = ({ toggleFilter }) => {
+//   const [showMoreClasses, setShowMoreClasses] = useState(false);
+//   const classes = [
+//     "Class 6A",
+//     "Class 7A",
+//     "Class 8A",
+//     "Class 6B",
+//     "Class 6C",
+//     "Class 6D",
+//     "Class 7B",
+//     "Class 7C",
+//   ];
+//   return (
+//     <div className="filter-box">
+//       <div className="filter-header">
+//         <span>Filter</span>
+//         <button onClick={toggleFilter} className="filter-cross">
+//           <RxCross2 />
+//         </button>
+//       </div>
+//       <div className="filter-body">
+//         <div className="filter-body-2">
+//           <label>Class</label>
+//           <div className="input-wrapper">
+//             <IoSearchOutline className="icon" />
+//             <input
+//               type="text"
+//               className="custom-input"
+//               placeholder="Search class"
+//             />
+//           </div>
+//           <div className="filter-options">
+//             {classes
+//               .slice(0, showMoreClasses ? classes.length : 5)
+//               .map((className, index) => (
+//                 <label key={index}>
+//                   <input type="checkbox" /> {className}
+//                 </label>
+//               ))}
+//             <div className="show-more-container">
+//               <button
+//                 className="show-more-btn"
+//                 onClick={() => setShowMoreClasses(!showMoreClasses)}
+//               >
+//                 {showMoreClasses ? "Show Less" : "Show More"}
+//               </button>
+//             </div>
+//           </div>
+//         </div>
+//       </div>
+//       <div className="filter-footer">
+//         <button onClick={toggleFilter}>Reset</button>
+//         <button onClick={toggleFilter}>Apply</button>
+//       </div>
+//     </div>
+//   );
+// };
 // ActionMenu Component with Delete Confirmation Modal
 const ActionMenu = ({
   row,
