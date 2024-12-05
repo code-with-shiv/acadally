@@ -1,3 +1,5 @@
+/* @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap'); */
+
 * {
     user-select: none;
 }
@@ -27,37 +29,18 @@ html {
     padding: 10px 20px;
     border: 1px solid #6166AE;
     border-radius: 15px;
-    font-size: var(--font-size-base);
+    font-size: 14px;
+    font-weight: 700;
     cursor: pointer;
     text-align: center;
     display: inline-block;
     text-decoration: none;
     line-height: 35px;
     width: 185px;
-    height: 55px;
     transition: all 0.3s ease;
+    font-family: 'Poppins', sans-serif !important;
 }
-
-.nextButtonLink {
-    background-color: #6166AE;
-    color: #fff;
-    padding: 10px 20px;
-    border: 1px solid #6166AE;
-    border-radius: 15px;
-    cursor: pointer;
-    display: flex;
-    text-decoration: none;
-    width: 150px;
-    height: 35px;
-    float: right;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    align-items: center;
-    justify-content: center;
-}
-
-.nextButton:active,
-.nextButtonLink:active {
+.nextButton:active {
     background-color: transparent;
     border: 1px solid #6166AE;
     color: #6166AE;
@@ -77,6 +60,7 @@ html {
     font-size: 16px;
     float: right;
     width: 220px;
+    transition: all 0.3s ease;
     font-weight: 700;
 }
 
@@ -138,7 +122,7 @@ html {
 }
 
 
-.sidebar nav button.active{
+.sidebar nav button.active {
     border-left: 0.4vw solid #FF8A00;
     color: #FF8A00;
     font-weight: 700;
@@ -171,11 +155,11 @@ html {
 }
 
 .sidebar.collapsed {
-    width: 8%;
+    width: 5%;
     /* border-radius: 15px; */
 }
 
-.sidebar.collapsed  nav{
+.sidebar.collapsed nav {
     margin-top: 30px;
 }
 
@@ -184,9 +168,10 @@ html {
 }
 
 .sidebar.collapsed nav button {
-    margin-bottom: 15px;
-    height: 50px;
+    margin-bottom: 10px;
+    height: 40px;
 }
+
 .sidebar.collapsed nav button img {
     width: 40%;
     padding: 5px;
@@ -266,8 +251,11 @@ html {
 }
 
 .main-content.expanded {
-    width: calc(100% - 13%);
-    margin-left: 9.5%;
+    /* width: calc(100% - 13%);
+    margin-left: 9.5%; */
+    width: calc(100% - 9.5%);
+    margin-left: 6.5%;
+
 }
 
 /* ------------------------------------------------------------ */
@@ -462,7 +450,7 @@ html {
     cursor: pointer;
     border: 2px solid #FF8A00;
     gap: 10px;
-    width: 135PX;
+    /* width: 135PX; */
     text-decoration: none;
     transition: all 0.3s ease;
 }
@@ -509,11 +497,15 @@ html {
     width: 100%;
 }
 
-.userPageLink {
+
+
+
+.userPageLink,
+.userPageLink-blue {
     display: flex;
     align-items: center;
-    padding: 5px 20px;
-    font-size: 12px;
+    padding: 7px 25px;
+    font-size: 14px;
     font-weight: 700;
     background-color: #FF8A00;
     color: #fff;
@@ -521,9 +513,15 @@ html {
     cursor: pointer;
     border: 2px solid #FF8A00;
     gap: 10px;
-    width: 75PX;
     text-decoration: none;
     transition: all 0.3s ease;
+    border-radius: 10px;
+}
+
+.userPageLink-blue {
+    background-color: #6166AE;
+    color: #fff;
+    border: 2px solid #6166AE;
 }
 
 .userPageLink:active {
@@ -531,6 +529,16 @@ html {
     color: #FF8A00;
     border: 2px solid #FF8A00;
 }
+
+.userPageLink-blue:active {
+    background-color: transparent;
+    color: #6166AE;
+    border: 2px solid #6166AE;
+}
+
+
+
+
 
 /* ===================================  */
 
@@ -983,7 +991,7 @@ input[type="checkbox"]:checked {
     position: relative;
 }
 
-.school_box p{
+.school_box p {
     text-align: center;
     font-weight: 700;
     font-size: 18px;
@@ -1044,7 +1052,7 @@ label {
 
 .inputGroup label {
     /* display: block; */
-    margin-bottom: 5px;
+    margin-bottom: 10px;
     font-weight: 800;
     font-size: 15px;
     color: #4a4a4a;
@@ -1391,194 +1399,25 @@ select:focus {
     border-radius: 50px;
     text-align: center;
     position: relative;
-    top: 35px;
-    width: 185px;
+    /* top: 35px; */
+    /* width: 185px; */
     height: 20px;
     cursor: pointer;
 }
 
 /* ================================================== */
 
-/* 
-.select-container {
-    max-width: 100%;
-    position: relative;
-}
-.select-container {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-.inputGroup .css-b62m3t-container {
-    width: 100%;
-    box-sizing: border-box;
-}
-.select-container .css-1uccc91-singleValue {
-    max-width: 100%;
-}
-
-.css-1rhbuit-multiValue {
-    display: inline-flex;
-}
-
-.css-1rhbuit-multiValue:nth-child(n+3) {
-    display: none;
-}
-
-.css-1rhbuit-multiValue:nth-child(2)::after {
-    content: "+ more";
-    display: inline-block;
-    color: #ff8a00;
-    margin-left: 10px;
-}
-
-.inputGroup .css-1rhbuit-multiValue:nth-child(n+3) {
-    display: none;
-}
-
-.inputGroup .css-1s2u09g-control {
-    max-height: 50px;
-    overflow: hidden;
-    white-space: nowrap;
-}
-
-.inputGroup .css-1s2u09g-control .css-1rhbuit-multiValue {
-    display: inline-flex;
-}
-
-.inputGroup .css-1rhbuit-multiValue:nth-child(2)::after {
-    content: "+ more";
-    color: #ff8a00;
-    margin-left: 5px;
-    font-size: 12px;
-}
-
-.css-1rhbuit-multiValue {
-    display: inline-flex;
-}
-
-.css-1rhbuit-multiValue:nth-child(n+3) {
-    display: none;
-}
-
-.css-1rhbuit-multiValue:nth-child(2)::after {
-    content: " + more";
-    display: inline-block;
-    color: #ff8a00;
-    margin-left: 10px;
-}
-
-.css-1hb7zxy-IndicatorsContainer {
-    display: none;
-}
-
-.css-1uccc91-singleValue {
-    border: none;
-}
-
-.css-1u9des2-indicatorSeparator {
-    display: none !important;
-}
-
-.css-1xc3v61-indicatorContainer {
-    padding-right: 10px;
-    color: #ff8a00;
-}
-
-.css-12jo7m5-MultiValue {
-    background-color: rgba(253, 229, 202, 1) !important;
-    border: 1px solid #ff8a00;
-    border-radius: 15px;
-}
-
-.css-12jo7m5-MultiValueLabel {
-    color: #ff8a00 !important;
-}
-
-.css-12jo7m5-MultiValueRemove {
-    display: none;
-}
-
-.css-1xc3v61-indicatorContainer .css-tj5bde-Svg {
-    display: none !important;
-}
-
-.css-1rhdc svg {
-    border: 1px solid;
-    border-radius: 50%;
-}
-
-.css-1xc3v61-indicatorContainer svg {
-    color: #ff8a00 !important;
-}
-
-.css-1n7v3ny-option--is-selected {
-    background-color: rgba(253, 229, 202, 1) !important;
-    color: #ff8a00 !important;
-}
-
-.css-1n7v3ny-option:hover {
-    background-color: rgba(253, 229, 202, 1) !important;
-    color: #ff8a00 !important;
-}
-
 .css-1dyz3mf {
     padding: 0px !important;
 }
 
-.css-3l8srn-indicatorContainer {
-    padding: 0 !important;
-}
-
-.css-1mmxhxa svg {
-    border: 1px solid #ff8a00;
-    border-radius: 50%;
-}
-
-.css-ajbsh svg {
-    font-size: 8px;
-    vertical-align: middle;
-    padding: 0px;
-    margin-left: 5px;
-    border: 1px solid;
-    border-radius: 50%;
-}
-
-.css-ajbsh svg {
-    margin-left: 0px !important;
-}
-
-.css-12dwfh9-multiValue {
-    background-color: #FDE5CA;
-    border: 1px solid #ff8a00;
-    border-radius: 49px;
-    color: #ff8a00;
-    font-size: 12px;
-    padding: 2px;
-}
-.css-19bb58m {
-    display: none !important;
-}
-
-
-.css-1xc3v61-indicatorContainer {
-    display: none !important;
-}
-
-.css-1v3v4yh-control {
+.css-hlgwow {
     padding: 0px !important;
 }
-.css-qr46ko {
-    text-align: left;
-    padding-bottom: 0px;
-    padding-top: 0px;
-}
 
-.css-1wy0on6 {
-    cursor: pointer;
+.css-4n5ps6-control {
+    padding: 10px !important;
 }
-
- */
 
 /* =============================================================== */
 
@@ -1828,6 +1667,7 @@ select:focus {
     padding: 10px 15px;
     border-radius: 5px;
     font-size: 15px;
+    font-weight: 700;
     cursor: pointer;
     border: none;
     text-decoration: none;
@@ -1837,7 +1677,7 @@ select:focus {
 }
 
 .download-template-btn svg {
-    font-size: 15px;
+    font-size: 24px;
 }
 
 /* Upload User Section */
@@ -2486,4 +2326,54 @@ select:focus {
     border-radius: 5px;
     border: 1px solid #6166AE;
     cursor: pointer;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ======================== Global ============================= */
+
+.dfjc {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    justify-content: center;
+}
+
+
+.simple-button {
+    text-decoration: none;
+    border: none;
+    background-color: transparent;
 }

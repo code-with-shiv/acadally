@@ -889,7 +889,7 @@ export default function ClassCreation({
             </div>
             <Link
               href={`/onboarding/classgrouping?schoolname=${schoolName}&schoolcode=${schoolCode}&board=${board}&schoolid=${schoolId}`}
-              className="nextButtonLink"
+              className="nextButton"
             >
               Save & Next
             </Link>

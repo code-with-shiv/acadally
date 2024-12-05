@@ -633,7 +633,7 @@ console.log("tableData",tableData);
             </tbody>
           </table>
         </div>
-        <div className="buttonGroup">
+        <div className="buttonGroup" style={{marginTop:"30px"}}>
           <div className="left">
             {/* <button
               className="saveButton"

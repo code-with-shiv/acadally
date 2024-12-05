@@ -838,7 +838,7 @@ export default function ClassGrouping({
                 className="confirm-btn"
                 value={deleteIndex}
               >
-                Publish
+                Delete
               </button>
             </div>
           </div>
