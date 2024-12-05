@@ -22,6 +22,7 @@ export default function StudentEditPage() {
   const [board, setBoard] = useState("");
   const [allData, setAllData] = useState([]);
   const [sidebarActive, setSidebarActive] = useState("Schools");
+  const [appliedFilters, setAppliedFilters] = useState([]); 
   const schoolNameParam = searchParams.get('schoolName');
   const schoolCodeParam = searchParams.get('schoolCode');
   const boardParam = searchParams.get('schoolBoard');
@@ -62,16 +63,40 @@ export default function StudentEditPage() {
       setIsCollapsed(!isCollapsed);
     }
   };
+
+  console.log('Togglingsidebar',appliedFilters);
   useEffect(() => {
 
-   
     const fetchTeachersStudents = async () => {
-      let apiUrl;
-      if(sectionId> 0){
-        apiUrl=`onboarding/teachers_students/list/?school_id=${schoolId}&class_id=${sectionId}`
-      }else{
-        apiUrl = `onboarding/teachers_students/list/?school_id=${schoolId}`
+        //     const apiUrl = sectionId > 0 
+  // ? `onboarding/teachers_students/list/?school_id=${schoolId}&class_id=${sectionId}` 
+  // : `onboarding/teachers_students/list/?school_id=${schoolId}`;
+      // let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
+
+
+      // let apiUrl;
+      // if(sectionId> 0){
+      //   apiUrl=`onboarding/teachers_students/list/?school_id=${schoolId}&class_id=${sectionId}`
+      // }else{
+      //   apiUrl = `onboarding/teachers_students/list/?school_id=${schoolId}`
+      // }
+
+      // if(class_id){
+      //    apiUrl=`onboarding/teachers_students/list/?school_id=${schoolId}&class_id=${class_id}`
+      // }
+
+      let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
+
+      let apiUrl = `onboarding/teachers_students/list/?school_id=${schoolId}`;
+
+      if (sectionId > 0 && class_id) {
+        apiUrl += `&class_id=${class_id}`;
+      } else if (sectionId > 0) {
+        apiUrl += `&class_id=${sectionId}`;
+      } else if (class_id) {
+        apiUrl += `&class_id=${class_id}`;
       }
+
       setIsLoader(true);
       console.log('schoolIdschoolId',schoolId);
       try {
@@ -102,7 +127,7 @@ export default function StudentEditPage() {
 if(schoolId > 0){
     fetchTeachersStudents();
 }
-  }, [schoolId,callApi,sectionId]);
+  }, [schoolId,callApi,sectionId,appliedFilters]);
 console.log('callApicallApicallApi',callApi);
   return (
     <div className='container'>
@@ -110,7 +135,8 @@ console.log('callApicallApicallApi',callApi);
       <div className={`main-content ${isCollapsed ? 'expanded' : ''}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>
-         <StudentEdit setCallApi={setCallApi} allData={allData} schoolId={schoolId} schoolName={schoolName} schoolCode={schoolCode} board={board} setIsLoader={setIsLoader} isLoader={isLoader}/>
+         <StudentEdit setCallApi={setCallApi} allData={allData} schoolId={schoolId} schoolName={schoolName} schoolCode={schoolCode} board={board} setIsLoader={setIsLoader} isLoader={isLoader} setAppliedFilters={setAppliedFilters}
+            appliedFilters={appliedFilters} sectionId={sectionId}/>
         </main>
       </div>
     </div>

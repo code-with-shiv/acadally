@@ -19,7 +19,9 @@ import { TbCaretUpDownFilled } from "react-icons/tb";
 import { useRouter } from "next/navigation";
 import axiosInstance from "../auth";
 import Loader from "../components/Loader";
-
+import axios from "axios";
+import { saveAs } from 'file-saver';
+import { parse } from 'json2csv'; 
 export default function TeacherStudentList({
   setCallApi,
   allData,
@@ -28,7 +30,10 @@ export default function TeacherStudentList({
   schoolCode,
   board,
   setIsLoader,
-  isLoader
+  isLoader,
+  setAppliedFilters,
+  appliedFilters,
+  sectionId
 }) {
   const teacherCount = allData.total_teacher_count;
   const studentCount = allData.total_students_count;
@@ -41,6 +46,67 @@ export default function TeacherStudentList({
 
   const router = useRouter();
 
+
+
+  const [classSection, setClassSection] = useState([]); 
+  // console.log('appliedFiltersappliedFilters',appliedFilters);
+  useEffect(() => {
+    setIsLoader(true);
+    // let apiUrl;
+    // apiUrl = `${OnboardingApiUrl}schools/${schoolId}/sections/`;
+    const apiCall = async () => {
+      try {
+        const response = await axiosInstance.get(`onboarding/schools/${schoolId}/sections_names/
+`, {
+          headers: {
+            "Content-Type": "application/json",
+            // Authorization: `Bearer ${yourBearerToken}`,
+          },
+        });
+        
+        if (response.status == 200) {
+
+          console.log('responsesection',response.data.data);
+
+          const convertToValueLabel = (data) => {
+            // Check if the input is an array
+            if (!Array.isArray(data)) {
+              console.error("Input is not an array.");
+              return [];
+            }
+          
+            // Convert the data
+            const formattedData = data.map((item) => ({
+              value: item.public_id,
+              label: item.section_name,
+            }));
+          
+            // Check if the array is empty
+            if (formattedData.length === 0) {
+              console.warn("No data found.");
+              return [];
+            }
+          
+            return formattedData;
+          };
+          const result = convertToValueLabel(response.data.data);
+          setClassSection(result);
+console.log('result1',result);
+          // setIsLoader(false);
+        }
+        // setIsLoader(false);
+      } catch (error) {
+        // setIsLoader(false);
+        console.error("Error:", error);
+      } finally {
+      }
+    };
+
+    if(schoolId > 0){
+    apiCall();
+    }
+  }, [schoolId]);
+
   useEffect(() => {
     setTotalTeacher(teacherCount);
     setTotalStudent(studentCount);
@@ -52,7 +118,9 @@ export default function TeacherStudentList({
         userid: teacher.user_id.user_id.toString(),
         firstname: teacher.user_id.first_name,
         lastname: teacher.user_id.last_name,
-        classsection: teacher.class_name,
+        classsection: teacher.class_course_association.length > 0
+        ? teacher.class_course_association.map(item => item.class_name).join(',')
+        : '',
         mobilenumber: teacher.user_id.phone_number, // Assuming Indian phone numbers
         email: teacher.user_id.email,
         onboardingstatus: teacher.is_active ? "Sent" : "Not Sent",
@@ -85,6 +153,7 @@ export default function TeacherStudentList({
 
   const [searchQuery, setSearchQuery] = useState(""); // Search query state
 
+  console.log('isTeacherViewisTeacherView',isTeacherView);
   // Filter the data based on search query
   const filteredData = useMemo(() => {
     const dataToFilter = isTeacherView ? allTeacherData : allStudentData;
@@ -213,6 +282,61 @@ export default function TeacherStudentList({
     router.push(`/onboarding/userdashboard/reshufflestudent?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`);
   };
   // setIsLoader
+
+
+  const handleExport = async () => {
+    let user_role = isTeacherView ? 'teacher' : 'student';
+
+
+    try {
+      // Make API call to get user data in JSON format
+      const response = await axiosInstance.get(`/onboarding/export/users/?school_id=${schoolId}&user_role=${user_role}`);
+      
+      // Check if response is successful
+      if (response.status === 200) {
+        // Convert JSON data to CSV
+        const csvData = parse(response.data.data); // Assuming the response data is an array of user data
+        
+        // Create a Blob object and trigger download
+        const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
+        saveAs(blob, `${user_role}_data.csv`); // Save as "user_data.csv"
+      } else {
+        console.error("Error fetching data:", response.status);
+      }
+    } catch (error) {
+      console.error("Error during API call:", error);
+    }
+  };
+
+
+  const handleOnboardingMessage = async () => {
+    console.log("username1111111");
+    console.log("isTeacherView",isTeacherView);
+    console.log("selectedUserIdsselectedUserIds",selectedUserIds);
+
+    let user_role = isTeacherView ? 'teacher' : 'student';
+
+    let users_id = selectedUserIds.length > 0 ? selectedUserIds.join(",") : '';
+
+    console.log('users_id',users_id);
+    console.log('user_role',user_role);
+    try {
+      // Make API call to get user data in JSON format
+      const response = await axiosInstance.post(`onboarding/send-onboarding-message/?user_ids=${users_id}&user_role=${user_role}`);
+      console.log('send msg',response);
+
+      // Check if response is successful
+      if (response.status === 200) {
+        // Convert JSON data to CSV
+        console.log('send msg1',response);
+      } else {
+        console.error("Error fetching data:", response.status);
+      }
+    } catch (error) {
+      console.error("Error during API call:", error);
+    }
+    
+  };
   return (
     <div className="right_content">
       {/* Header for switching between Student and Teacher View */}
@@ -242,7 +366,8 @@ export default function TeacherStudentList({
       {isFilterOpen && (
         <div className="overlay active" onClick={toggleFilter}></div>
       )}
-      {isFilterOpen && <FilterBox toggleFilter={toggleFilter} />}
+      {isFilterOpen && <FilterBox toggleFilter={toggleFilter} appliedFilters={appliedFilters}
+          setAppliedFilters={setAppliedFilters} classOptions={classSection} setCallApi={setCallApi} sectionId={sectionId}/>}
 
       {/* Create Table Header */}
       <div className="creation-wreaper">
@@ -362,6 +487,7 @@ export default function TeacherStudentList({
                 backgroundColor: "#FF8A00",
                 color: "#fff",
               }}
+              onClick={handleExport}
             >
               <MdOutlineFileDownload style={{ fontSize: "20px" }} /> Export
             </button>
@@ -451,7 +577,7 @@ export default function TeacherStudentList({
               />
               Delete Selected
             </button>
-            <button className="nextButton" style={{ width: "250px" }}>
+            <button onClick={() => handleOnboardingMessage()} className="nextButton" style={{ width: "250px" }}>
               Send Onboarding Message
             </button>
             {showDeleteModal && (
@@ -692,46 +818,233 @@ const teacherColumns = (
 ];
 
 // FilterBox Component
-const FilterBox = ({ toggleFilter }) => {
+// const FilterBox = ({ toggleFilter }) => {
+//   const [showMoreClasses, setShowMoreClasses] = useState(false);
+//   const classes = [
+//     "Class 6A",
+//     "Class 7A",
+//     "Class 8A",
+//     "Class 6B",
+//     "Class 6C",
+//     "Class 6D",
+//     "Class 7B",
+//     "Class 7C",
+//   ];
+
+//   return (
+//     <div className="filter-box">
+//       <div className="filter-header">
+//         <span>Filter</span>
+//         <button onClick={toggleFilter} className="filter-cross">
+//           <RxCross2 />
+//         </button>
+//       </div>
+//       <div className="filter-body">
+//         <div className="filter-body-2">
+//           <label>Class</label>
+//           <div className="input-wrapper">
+//             <IoSearchOutline className="icon" />
+//             <input
+//               type="text"
+//               className="custom-input"
+//               placeholder="Search class"
+//             />
+//           </div>
+//           <div className="filter-options">
+//             {classes
+//               .slice(0, showMoreClasses ? classes.length : 5)
+//               .map((className, index) => (
+//                 <label key={index}>
+//                   <input type="checkbox" /> {className}
+//                 </label>
+//               ))}
+//             <div className="show-more-container">
+//               <button
+//                 className="show-more-btn"
+//                 onClick={() => setShowMoreClasses(!showMoreClasses)}
+//               >
+//                 {showMoreClasses ? "Show Less" : "Show More"}
+//               </button>
+//             </div>
+//           </div>
+//         </div>
+//       </div>
+//       <div className="filter-footer">
+//         <button onClick={toggleFilter}>Reset</button>
+//         <button onClick={toggleFilter}>Apply</button>
+//       </div>
+//     </div>
+//   );
+// };
+
+// const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters,classOptions,setCallApi }) => {
+//   console.log('classSectionclassSection',classOptions);
+//   const [searchTerm, setSearchTerm] = useState("");
+//   const [selectedClasses, setSelectedClasses] = useState(appliedFilters || [31]); // Initialize from applied filters
+//   const [showMoreClasses, setShowMoreClasses] = useState(false);
+
+//   // Filter classes based on search term
+//   const filteredClasses = classOptions.filter((classOption) =>
+//     classOption.label.toLowerCase().includes(searchTerm.toLowerCase())
+//   );
+
+//   // Handle checkbox selection
+//   const handleCheckboxChange = (value) => {
+//     setSelectedClasses((prevSelected) =>
+//       prevSelected.includes(value)
+//         ? prevSelected.filter((item) => item !== value)
+//         : [...prevSelected, value]
+//     );
+//   };
+
+//   // Handle Apply
+//   const handleApply = () => {
+//     if ([...selectedClasses].length > 0) {
+//     setCallApi((prev) => (prev == 0 ? 1 : 0));
+//     }
+//     console.log('Apply',[...selectedClasses]);
+//     setAppliedFilters([...selectedClasses]); // Persist the selection
+//     toggleFilter(); // Close the modal
+//   };
+
+//   // Handle Reset
+//   const handleReset = () => {
+//     setSearchTerm("");
+//     setCallApi((prev) => (prev == 0 ? 1 : 0));
+//     setAppliedFilters([]);
+//     setSelectedClasses([]);
+//   };
+
+//   return (
+//     <div className="filter-box">
+//       <div className="filter-header">
+//         <span>Filter</span>
+//         <button onClick={toggleFilter} className="filter-cross">
+//           &#10006;
+//         </button>
+//       </div>
+//       <div className="filter-body">
+//         <label>Class</label>
+//         <div className="input-wrapper">
+//           <input
+//             type="text"
+//             className="custom-input"
+//             placeholder="Search class"
+//             value={searchTerm}
+//             onChange={(e) => setSearchTerm(e.target.value)}
+//           />
+//         </div>
+//         <div className="filter-options">
+//           {filteredClasses
+//             .slice(0, showMoreClasses ? filteredClasses.length : 5) // Show more functionality
+//             .map((classOption, index) => (
+//               <label key={index}>
+//                 <input
+//                   type="checkbox"
+//                   value={classOption.value}
+//                   checked={selectedClasses.includes(classOption.value)} // Retain checkbox state
+//                   onChange={() => handleCheckboxChange(classOption.value)}
+//                 />
+//                 {classOption.label}
+//               </label>
+//             ))}
+//           {filteredClasses.length > 5 && ( // Only show the button if there are more than 5 items
+//             <div className="show-more-container">
+//               <button
+//                 className="show-more-btn"
+//                 onClick={() => setShowMoreClasses(!showMoreClasses)}
+//               >
+//                 {showMoreClasses ? "Show Less" : "Show More"}
+//               </button>
+//             </div>
+//           )}
+//         </div>
+//       </div>
+//       <div className="filter-footer">
+//         <button onClick={handleReset}>Reset</button>
+//         <button onClick={handleApply}>Apply</button>
+//       </div>
+//     </div>
+//   );
+// };
+
+const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptions, setCallApi,sectionId }) => {
+  console.log('classSectionclassSection', classOptions);
+  console.log('sectionId', sectionId);
+  const [searchTerm, setSearchTerm] = useState("");
+  let sectionDefault = sectionId ? [parseInt(sectionId)]:[];
+  console.log('sectionDefault', sectionDefault);
+  // Initialize the selectedClasses with appliedFilters or default to [31]
+  const [selectedClasses, setSelectedClasses] = useState(appliedFilters.length > 0 ? appliedFilters : sectionDefault); // Default to 31 (Class 6B)
+  
   const [showMoreClasses, setShowMoreClasses] = useState(false);
-  const classes = [
-    "Class 6A",
-    "Class 7A",
-    "Class 8A",
-    "Class 6B",
-    "Class 6C",
-    "Class 6D",
-    "Class 7B",
-    "Class 7C",
-  ];
+
+  // Filter classes based on search term
+  const filteredClasses = classOptions.filter((classOption) =>
+    classOption.label.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  // Handle checkbox selection
+  const handleCheckboxChange = (value) => {
+    setSelectedClasses((prevSelected) =>
+      prevSelected.includes(value)
+        ? prevSelected.filter((item) => item !== value)
+        : [...prevSelected, value]
+    );
+  };
+
+  // Handle Apply
+  const handleApply = () => {
+    if ([...selectedClasses].length > 0) {
+      setCallApi((prev) => (prev === 0 ? 1 : 0));
+    }
+    console.log('Apply', [...selectedClasses]);
+    setAppliedFilters([...selectedClasses]); // Persist the selection
+    toggleFilter(); // Close the modal
+  };
+
+  // Handle Reset
+  const handleReset = () => {
+    setSearchTerm("");
+    setCallApi((prev) => (prev === 0 ? 1 : 0));
+    setAppliedFilters([]);
+    setSelectedClasses(sectionDefault); // Reset to default selection (Class 6B)
+  };
 
   return (
     <div className="filter-box">
       <div className="filter-header">
         <span>Filter</span>
         <button onClick={toggleFilter} className="filter-cross">
-          <RxCross2 />
+          &#10006;
         </button>
       </div>
       <div className="filter-body">
-        <div className="filter-body-2">
-          <label>Class</label>
-          <div className="input-wrapper">
-            <IoSearchOutline className="icon" />
-            <input
-              type="text"
-              className="custom-input"
-              placeholder="Search class"
-            />
-          </div>
-          <div className="filter-options">
-            {classes
-              .slice(0, showMoreClasses ? classes.length : 5)
-              .map((className, index) => (
-                <label key={index}>
-                  <input type="checkbox" /> {className}
-                </label>
-              ))}
+        <label>Class</label>
+        <div className="input-wrapper">
+          <input
+            type="text"
+            className="custom-input"
+            placeholder="Search class"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+        <div className="filter-options">
+          {filteredClasses
+            .slice(0, showMoreClasses ? filteredClasses.length : 5) // Show more functionality
+            .map((classOption, index) => (
+              <label key={index}>
+                <input
+                  type="checkbox"
+                  value={classOption.value}
+                  checked={selectedClasses.includes(classOption.value)} // Retain checkbox state
+                  onChange={() => handleCheckboxChange(classOption.value)}
+                />
+                {classOption.label}
+              </label>
+            ))}
+          {filteredClasses.length > 5 && ( // Only show the button if there are more than 5 items
             <div className="show-more-container">
               <button
                 className="show-more-btn"
@@ -740,16 +1053,17 @@ const FilterBox = ({ toggleFilter }) => {
                 {showMoreClasses ? "Show Less" : "Show More"}
               </button>
             </div>
-          </div>
+          )}
         </div>
       </div>
       <div className="filter-footer">
-        <button onClick={toggleFilter}>Reset</button>
-        <button onClick={toggleFilter}>Apply</button>
+        <button onClick={handleReset}>Reset</button>
+        <button onClick={handleApply}>Apply</button>
       </div>
     </div>
   );
 };
+
 
 // ActionMenu Component
 const ActionMenu = ({
@@ -826,6 +1140,10 @@ const ActionMenu = ({
   };
 
   // setIsLoader
+
+
+  
+
   return (
     <div className="action-buttons" style={{ gap: "3px" }}>
       <Link
