@@ -23,7 +23,7 @@ jobs:
         script: |
           cd ${{ secrets.deployment }}
           # Build the Docker image on the Azure VM 
-          # bash web-frontend.sh
+          bash web-frontend.sh
 
     - name: Send Slack Notification
       if: always()  # This ensures the notification is sent regardless of success or failure
