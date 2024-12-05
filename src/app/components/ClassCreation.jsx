@@ -138,7 +138,7 @@ export default function ClassCreation({
       // Handle the error (show a message to the user, log it, etc.)
     }
     // setReqValue(1);
-    setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
+    // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
 
     setDeleteModalVisible(false);
     setDeleteIndex(null);
@@ -592,6 +592,7 @@ export default function ClassCreation({
 
     getSection(); // Call the API when the component mounts
   }, [reqValue, schoolId]);
+  console.log('reqValue',reqValue);
   const handleNumSectionsChange = (e) => {
     setNumSections(e.target.value);
   };

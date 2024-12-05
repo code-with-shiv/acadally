@@ -18,22 +18,25 @@ export default function StudentEditPage() {
   const [schoolCode, setSchoolCode] = useState("");
   const [schoolId, setSchoolid] = useState(0);
   const [callApi, setCallApi] = useState(0);
+  const [sectionId, setSectionId] = useState(0);
   const [board, setBoard] = useState("");
   const [allData, setAllData] = useState([]);
-
+  const [sidebarActive, setSidebarActive] = useState("Schools");
   const schoolNameParam = searchParams.get('schoolName');
   const schoolCodeParam = searchParams.get('schoolCode');
   const boardParam = searchParams.get('schoolBoard');
   const schoolidparam = searchParams.get('schoolEditId');
-
+  const sectionidparam = searchParams.get('sectionId');
+  // sectionId
   useEffect(() => {
     // Set state based on query parameters
     (schoolNameParam)? setSchoolName(schoolNameParam):'';
     (schoolCodeParam)? setSchoolCode(schoolCodeParam):'';
     (boardParam) ? setBoard(boardParam):'';
     (schoolidparam) ? setSchoolid(schoolidparam):'';
+    (sectionidparam) ? setSectionId(sectionidparam):0;
 
-  }, [schoolNameParam, schoolCodeParam, boardParam,schoolidparam]);
+  }, [schoolNameParam, schoolCodeParam, boardParam,schoolidparam,sectionidparam]);
 
   // Handle screen width change
   useEffect(() => {
@@ -60,17 +63,27 @@ export default function StudentEditPage() {
     }
   };
   useEffect(() => {
+
+   
     const fetchTeachersStudents = async () => {
+      let apiUrl;
+      if(sectionId> 0){
+        apiUrl=`onboarding/teachers_students/list/?school_id=${schoolId}&class_id=${sectionId}`
+      }else{
+        apiUrl = `onboarding/teachers_students/list/?school_id=${schoolId}`
+      }
       setIsLoader(true);
+      console.log('schoolIdschoolId',schoolId);
       try {
         // onboarding/teachers_students/list/?class_id=[32]&course_id=8&school_id=7&onboarding_state=False
-        const response = await axiosInstance.get(`onboarding/school/${schoolId}/teachers_students/`, {
+        const response = await axiosInstance.get(apiUrl, {
           headers: {
             // 'Authorization': `Bearer ${token}`,  // Add Bearer token here
           },
         });
 
         console.log('response.testnew',response.data.data);
+        console.log('schoolIdschoolId',schoolId);
         if (response.status == 200) {
           // const result = await response.json();
           console.log('response.data',response.data.data);
@@ -89,11 +102,11 @@ export default function StudentEditPage() {
 if(schoolId > 0){
     fetchTeachersStudents();
 }
-  }, [schoolId,callApi]);
+  }, [schoolId,callApi,sectionId]);
 console.log('callApicallApicallApi',callApi);
   return (
     <div className='container'>
-      <Sidebar isCollapsed={isCollapsed} />
+      <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive}/>
       <div className={`main-content ${isCollapsed ? 'expanded' : ''}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>

@@ -12,7 +12,7 @@ export default function CreateUserOneByOne() {
     const searchParams = useSearchParams();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
-
+  const [sidebarActive, setSidebarActive] = useState("Schools");
 
   const [schoolName, setSchoolName] = useState("");
   const [schoolCode, setSchoolCode] = useState("");
@@ -148,7 +148,7 @@ export default function CreateUserOneByOne() {
 console.log("classclassOptionsoption", classOptions);
   return (
     <div className='container'>
-      <Sidebar isCollapsed={isCollapsed} />
+      <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive}/>
       <div className={`main-content ${isCollapsed ? 'expanded' : ''}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>

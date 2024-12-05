@@ -289,7 +289,7 @@ export default function AddChapter({ courseid }) {
             console.log('Fetching course data...');
             console.log(yourBearerToken);
             try {
-                const response = await axiosInstance.get(`/course/${courseid}/`, {
+                const response = await axiosInstance.get(`onboarding//course/${courseid}/`, {
                     method: 'GET',
                     headers: {
                         "Content-Type": "multipart/form-data",
@@ -466,7 +466,7 @@ export default function AddChapter({ courseid }) {
         };
 
         try {
-            const response = await axiosInstance.get(`/chapters/${courseid}/update/`, {
+            const response = await axiosInstance.get(`onboarding//chapters/${courseid}/update/`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',

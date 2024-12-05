@@ -25,6 +25,8 @@ export default function CreateUser() {
   const boardParam = searchParams.get("schoolBoard");
   const schoolidparam = searchParams.get("schoolEditId");
   const [isLoader,setIsLoader] = useState(false);
+  const [sidebarActive, setSidebarActive] = useState("Schools");
+  const [callApi, setCallApi] = useState(0);
   useEffect(() => {
     // Set state based on query parameters
     schoolNameParam ? setSchoolName(schoolNameParam) : "";
@@ -99,11 +101,11 @@ export default function CreateUser() {
     if(schoolId > 0){
     apiCall();
     }
-  }, [schoolId]);
+  }, [schoolId,callApi]);
 
   return (
     <div className="container">
-      <Sidebar isCollapsed={isCollapsed} />
+      <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive}/>
       <div className={`main-content ${isCollapsed ? "expanded" : ""}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>
@@ -117,6 +119,7 @@ export default function CreateUser() {
             board={board}
             setIsLoader={setIsLoader}
             isLoader={isLoader}
+            setCallApi={setCallApi}
           />
         </main>
       </div>

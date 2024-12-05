@@ -9,10 +9,10 @@ import School from "../../../public/images/schoolHover.svg";
 import Book from "../../../public/images/bookHover.svg";
 import { useRouter } from "next/navigation";
 
-export default function Sidebar({ isCollapsed, className }) {
+export default function Sidebar({ isCollapsed,sidebarActive}) {
   const router = useRouter(); // Initialize the router
 
-  const [active, setActive] = useState("Schools"); // Initialize active state
+  // const [active, setActive] = useState("Schools"); // Initialize active state
 
   // Toggle logo based on the isCollapsed state
   const logoSource = isCollapsed ? Acadally_collapsed_logo : Acadally_logo;
@@ -20,16 +20,18 @@ export default function Sidebar({ isCollapsed, className }) {
   const handleClick = (section) => {
     // Navigate to a specific route based on the section clicked
     if (section == "Courses") {
+      console.log("Courses");
       router.push("/onboarding/course/list"); // Navigate to the courses page
     }else if(section == "Schools"){
-      console.log("test");
+      console.log("Schools");
+      // console.log("Courses");
       router.push("/onboarding");
     }
     // You can add more conditions here for other sections if needed
   };
 
   return (
-    <div className={`sidebar ${isCollapsed ? "collapsed" : ""} ${className}`}>
+    <div className={`sidebar ${isCollapsed ? "collapsed" : ""}`}>
       {/* Add conditional class or inline style */}
       <Image
         src={logoSource}
@@ -43,18 +45,16 @@ export default function Sidebar({ isCollapsed, className }) {
       />
       <nav>
         <button
-          className={`sidenav_top ${active === "Schools" ? "active" : ""}`}
-          onClick={() => {setActive("Schools");
-            handleClick('Schools');
+          className={`sidenav_top ${sidebarActive === "Schools" ? "active" : ""}`}
+          onClick={() => {handleClick('Schools');
           }}
         >
           <Image src={School }  alt="Acadally logo" className="hover-img1"/>
           <p>Schools</p>
         </button>
         <button
-          className={`sidenav_top ${active === "Courses" ? "active" : ""}`}
-          onClick={() => {setActive("Courses");
-            handleClick('Courses');
+          className={`sidenav_top ${sidebarActive === "Courses" ? "active" : ""}`}
+          onClick={() => {handleClick('Courses');
           }}
         >
           <Image src={Book}  alt="Acadally logo" className="hover-img2"/>

@@ -11,7 +11,7 @@ import Courses from '../../../components/Courses';
 export default function Admin() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
-
+  const [sidebarActive, setSidebarActive] = useState("Courses");
   // Handle screen width change
   useEffect(() => {
     const handleResize = () => {
@@ -39,7 +39,7 @@ export default function Admin() {
 
   return (
     <div className="container">
-      <Sidebar isCollapsed={isCollapsed} />
+      <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive}/>
       <div className={`main-content ${isCollapsed ? 'expanded' : ''}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>

@@ -13,7 +13,7 @@ export default function CreateSchool() {
   const [schoolCode, setSchoolCode] = useState("");
   const [schoolId, setSchoolid] = useState(0);
   const [board, setBoard] = useState("");
-
+  const [sidebarActive, setSidebarActive] = useState("Schools");
   const searchParams = useSearchParams();
   const schoolNameParam = searchParams.get('schoolname');
   const schoolCodeParam = searchParams.get('schoolcode');
@@ -56,7 +56,7 @@ export default function CreateSchool() {
 
   return (
     <div className='container'>
-      <Sidebar isCollapsed={isCollapsed} />
+      <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive}/>
       <div className={`main-content ${isCollapsed ? 'expanded' : ''}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>

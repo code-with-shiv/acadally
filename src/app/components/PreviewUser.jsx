@@ -379,7 +379,7 @@ console.log("tableData",tableData);
         },
       });
       let response;
-
+      console.log('responseDataresponseData',responseData);
       if (typeof responseData.data === "string") {
         // Replace 'NaN' with 'null' to make it valid JSON
         const sanitizedData = responseData.data.replace(/NaN/g, "null");
@@ -457,13 +457,13 @@ console.log("tableData",tableData);
           }
           return applicableRows.map((row) => {
             const rowDetails = row.row_details || {};
-            const idOrCourse =
-              userType != 2
-                ? {
-                    admissionID:
-                      rowDetails.profile_field_admission_number || "",
-                  }
-                : null;
+            // const idOrCourse =
+            //   userType != 2
+            //     ? {
+            //         admissionID:
+            //           rowDetails.profile_field_admission_number || "",
+            //       }
+            //     : null;
 
             const actiontypevalue =
               uploadType == 1 || uploadType == null || uploadType == ""
@@ -483,7 +483,9 @@ console.log("tableData",tableData);
               errorType: "", // No errors for applicable rows
               actionType: actiontypevalue,
               coursecode: rowDetails.coursecode || "",
-              ...idOrCourse,
+              // ...idOrCourse,
+              admissionID:
+                      rowDetails.profile_field_admission_number || "",
               ...orusername,
               ...orpassowrd,
             };

@@ -10,6 +10,7 @@ function Onboarding() {
   const [isSmallScreen, setIsSmallScreen] = useState(false);
   const [reqValue, setReqValue] = useState(0);
   const [isLoader,setIsLoader] = useState(false);
+  const [sidebarActive, setSidebarActive] = useState("Schools");
   let formattedData = [];
   const { schoolDatas, loading, error } = useFetchSchoolData(reqValue);
   console.log('loading',loading);
@@ -66,8 +67,8 @@ function Onboarding() {
   };
 
   return (
-    <div className="container">
-      <Sidebar isCollapsed={isCollapsed} />
+    <div className="container" sidebarActive={sidebarActive}>
+      <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive}/>
       <div className={`main-content ${isCollapsed ? "expanded" : ""}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>
