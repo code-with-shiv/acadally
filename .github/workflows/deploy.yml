@@ -50,7 +50,7 @@ jobs:
         script: |
           cd /root/
           # Build the Docker image on the Azure VM
-          bash update.sh
+          bash web-update.sh
 
     - name: Send Slack Notification
       if: always()  # This ensures the notification is sent regardless of success or failure
