@@ -8,7 +8,7 @@ import '../../../../../public/style/onboarding.css';
 export default function Preview() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
-
+  const [sidebarActive, setSidebarActive] = useState("Schools");
   // Handle screen width change
   useEffect(() => {
     const handleResize = () => {
@@ -36,7 +36,7 @@ export default function Preview() {
 
   return (
     <div className='container'>
-      <Sidebar isCollapsed={isCollapsed} />
+      <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive}/>
       <div className={`main-content ${isCollapsed ? 'expanded' : ''}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>

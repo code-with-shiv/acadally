@@ -10,7 +10,7 @@ export default function Preview() {
     const searchParams = useSearchParams();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
-
+  const [sidebarActive, setSidebarActive] = useState("Schools");
   const [schoolName, setSchoolName] = useState("");
   const [schoolCode, setSchoolCode] = useState("");
   const [schoolId, setSchoolid] = useState(0);
@@ -63,7 +63,7 @@ export default function Preview() {
 
   return (
     <div className='container'>
-      <Sidebar isCollapsed={isCollapsed} />
+      <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive}/>
       <div className={`main-content ${isCollapsed ? 'expanded' : ''}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>

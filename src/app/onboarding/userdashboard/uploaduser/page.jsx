@@ -9,7 +9,7 @@ import { useSearchParams } from 'next/navigation';
 export default function UploadUser() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
-
+  const [sidebarActive, setSidebarActive] = useState("Schools");
   const searchParams = useSearchParams();
 
 
@@ -61,7 +61,7 @@ export default function UploadUser() {
   };
 
   return (
-    <div className='container'>
+    <div className='container' sidebarActive={sidebarActive}>
       <Sidebar isCollapsed={isCollapsed} />
       <div className={`main-content ${isCollapsed ? 'expanded' : ''}`}>
         <Header toggleSidebar={toggleSidebar} />

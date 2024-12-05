@@ -206,6 +206,13 @@ export default function TeacherStudentList({
     // const editSchool = schoolId; // Get the value of the button
     router.push(`/onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`);
   };
+
+  const handlereshuffle = () => {
+    setIsLoader(true);
+    // const editSchool = schoolId; // Get the value of the button
+    router.push(`/onboarding/userdashboard/reshufflestudent?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`);
+  };
+  // setIsLoader
   return (
     <div className="right_content">
       {/* Header for switching between Student and Teacher View */}
@@ -313,8 +320,9 @@ export default function TeacherStudentList({
             </button>
             {isTeacherView ? null : (
               <>
-                <Link
-                  href={`/onboarding/userdashboard/reshufflestudent?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board} `}
+              {/* handlereshuffle */}
+                <button onClick={handlereshuffle}
+                  // href={`/onboarding/userdashboard/reshufflestudent?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board} `}
                   style={{
                     width: "125px",
                     padding: "5px 10px",
@@ -328,7 +336,7 @@ export default function TeacherStudentList({
                   }}
                 >
                   <PiShuffleBold style={{ fontSize: "20px" }} /> Reshuffle
-                </Link>
+                </button>
                 <Link
                   href="/promotion"
                   style={{

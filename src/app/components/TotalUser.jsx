@@ -12,6 +12,7 @@ import { FaCaretUp, FaCaretDown } from "react-icons/fa";
 import redDelete from "../../../public/images/redDelet.svg";
 import Loader from "../components/Loader";
 import { useRouter } from "next/navigation";
+import axiosInstance from "../auth";
 export default function TotalUser({
   totalStudent,
   totalTeacher,
@@ -21,7 +22,8 @@ export default function TotalUser({
   schoolCode,
   board,
   setIsLoader,
-  isLoader
+  isLoader,
+  setCallApi
 }) {
   // Added searchInput state and filtering logic
   const [searchInput, setSearchInput] = useState(""); // State for search input
@@ -61,6 +63,7 @@ export default function TotalUser({
             schoolCode={schoolCode}
             board={board}
             setIsLoader={setIsLoader}
+            setCallApi={setCallApi}
           />
         ),
       },
@@ -256,18 +259,68 @@ const ActionMenu = ({
   schoolName,
   schoolCode,
   board,
- setIsLoader
+ setIsLoader,
+ setCallApi
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   const router = useRouter();
   const sectionName = row.original.section_name; // Use section for the delete confirmation
-  const handleDelete = () => {
+  console.log('row.original',row.original);
+  const sectionId = row.original.id;
+  console.log('sectionId',sectionId);
+  const handleDelete = async() => {
+    setShowModal(false);
     console.log("Delete Confirmation");
+    console.log(sectionName);
+    console.log(sectionId);
+    console.log(confirmText);
     // const newData = schoolSectionData.filter((_, index) => index !== row.index);
     // // schoolSectionData(newData);
     // console.log(newData);
-    setShowModal(false);
+    // setShowModal(false);
+
+    // console.log("username",username);
+    // setShowDeleteModal(false);
+    // setShowModal(false);
+    let matchString = `Delete ${sectionName}`;
+    // console.log("matchString", matchString);
+    // console.log("confirmText", confirmText);
+    if (matchString == confirmText) {
+      console.log("done");
+      try {
+        // let data = {
+        //   user_ids: [userid],
+        //   action: typeDelete.toUpperCase(),
+        // };
+        // Make the API call with axios
+        const response = await axiosInstance.delete(
+          `onboarding/sections/${sectionId}/delete/`,
+          // data, // data payload goes here as the second argument
+          {
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
+        console.log("response", response);
+        if (response.status == 200) {
+          setCallApi((prev) => (prev == 0 ? 1 : 0));
+          console.log(`User Delete Successfully`);
+        } else {
+          console.error(`Failed to Delete User`);
+        }
+        setShowModal(false);
+      } catch (error) {
+        console.error("An error occurred:", error);
+        setShowModal(false);
+      }
+      // setShowDeleteModal(false);
+      setShowModal(false);
+    } else {
+      // setErrorConfirm(1);
+    }
+
   };
   const handleModalClose = () => {
     setShowModal(false);
@@ -284,7 +337,7 @@ const ActionMenu = ({
     console.log("Upload1");
     setIsLoader(true);
     // const editSchool = schoolId; // Get the value of the button
-    router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`);
+    router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&sectionId=${sectionId}`);
   };
 
   return (

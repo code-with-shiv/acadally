@@ -52,7 +52,7 @@ function DraggableItem({ item, index, moveItem, type, children }) {
 const fetchFromAPI = async (query) => {
 
     try {
-        const result = await axiosInstance.get(`/template/structure/?${query}`, {
+        const result = await axiosInstance.get(`onboarding/template/structure/?${query}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',

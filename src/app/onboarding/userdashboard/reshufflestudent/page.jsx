@@ -11,7 +11,7 @@ export default function Reshuffling() {
   const [isSmallScreen, setIsSmallScreen] = useState(false);
   const [schoolId, setSchoolid] = useState(0);
   const schoolidparam = searchParams.get('schoolEditId');
-
+  const [sidebarActive, setSidebarActive] = useState("Schools");
   useEffect(() => {
     // Set state based on query parameters
     (schoolidparam) ? setSchoolid(schoolidparam):0;
@@ -46,12 +46,18 @@ export default function Reshuffling() {
 
   return (
     <div className='container'>
-      <Sidebar isCollapsed={isCollapsed} />
+      <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive}/>
       <div className={`main-content ${isCollapsed ? 'expanded' : ''}`}>
         <Header toggleSidebar={toggleSidebar} />
-        <main>
+        {/* <main>
             <ReshuffleStudent schoolId={schoolId}/>
+        </main> */}
+        {schoolId > 0 && ( // Only render ReshuffleStudent when schoolId is valid
+        <main>
+          <ReshuffleStudent schoolId={schoolId} />
         </main>
+      )}
+
       </div>
     </div>
   );
