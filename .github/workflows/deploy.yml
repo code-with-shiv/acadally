@@ -22,7 +22,7 @@ jobs:
         port: 22
         script: |
           cd ${{ secrets.deployment }}
-          # Build the Docker image on the Azure VM
+          # Build the Docker image on the Azure VM 1
           bash web-frontend.sh
 
     - name: Send Slack Notification
