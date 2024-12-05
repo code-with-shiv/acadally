@@ -6,6 +6,32 @@ on:
       - UserOnboarding
 
 jobs:
+  pre-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Deploy to Azure VM via SSH
+      uses: appleboy/ssh-action@v0.1.6
+      with:
+        host: ${{ secrets.AZURE_VM_Pre_HOST }}
+        username: ${{ secrets.AZURE_VM_USER }}
+        key: ${{ secrets.AZURE_VM_Pre_SSH_KEY }}
+        port: 22
+        script: |
+          cd ${{ secrets.deployment }}
+          # Build the Docker image on the Azure VM
+          bash web-frontend.sh
+
+    - name: Send Slack Notification
+      if: always()  # This ensures the notification is sent regardless of success or failure
+      run: |
+        STATUS=$([[ ${{ job.status }} == 'success' ]] && echo "Success" || echo "Failure")
+        curl -X POST -H 'Content-type: application/json' --data '{"text":"Pre-Deployment status for web-frontend branch '${{ github.ref }}' is '${STATUS}'."}' ${{ secrets.SLACK_WEBHOOK_URL }}
+
+
   deploy:
     runs-on: ubuntu-latest
 
@@ -21,9 +47,9 @@ jobs:
         key: ${{ secrets.AZURE_VM_SSH_KEY }}
         port: 22
         script: |
-          cd ${{ secrets.deployment }}
+          cd /root/
           # Build the Docker image on the Azure VM
-          bash web-frontend.sh
+          bash update.sh
 
     - name: Send Slack Notification
       if: always()  # This ensures the notification is sent regardless of success or failure
