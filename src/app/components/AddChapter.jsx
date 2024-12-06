@@ -587,7 +587,7 @@ export default function AddChapter({ courseid }) {
         console.log('Formatted chapters data:', formattedChaptersData);
 
         try {
-            const response = await fetch(`${leapApiUrl}chapters/${courseid}/create/`, {
+            const response = await fetch(`${leapApiUrl}onboarding/chapters/${courseid}/create/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
