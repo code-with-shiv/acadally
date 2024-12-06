@@ -5,6 +5,7 @@ import { useTable, useSortBy } from "react-table";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { LuFilter } from "react-icons/lu";
+import { CiCalendar } from "react-icons/ci";
 import { IoMdAdd } from "react-icons/io";
 import { RxCross2 } from "react-icons/rx";
 import { IoSearchOutline } from "react-icons/io5";
@@ -16,7 +17,7 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import axiosInstance from "../auth";
 import Loader from "../components/Loader";
-export default function SchoolTable({ schools, setReqValue,isLoader,setIsLoader}) {
+export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoader }) {
   const router = useRouter();
   const data = React.useMemo(() => schools, [schools]);
   // const [isLoader,setIsLoader] = useState(false);
@@ -79,7 +80,12 @@ export default function SchoolTable({ schools, setReqValue,isLoader,setIsLoader}
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null); // Date picker state
   const toggleFilter = () => setIsFilterOpen(!isFilterOpen);
+  const [startDate, setStartDate] = useState(null);
 
+
+
+
+  
   const handleCreateSchool = () => {
     setIsLoader(true)
     router.push("/onboarding/createschool");
@@ -95,11 +101,11 @@ export default function SchoolTable({ schools, setReqValue,isLoader,setIsLoader}
       <div className="table_head">
         <p>School Overview</p>
         <div className="table_head_right">
-          <button onClick={toggleFilter} style={{width:'auto'}}>
+          <button onClick={toggleFilter} style={{ width: 'auto' }}>
             {" "}
             <LuFilter /> Filter
           </button>
-          <button onClick={handleCreateSchool} className="link-button" style={{width:'auto'}}>
+          <button onClick={handleCreateSchool} className="link-button" style={{ width: 'auto' }}>
             {" "}
             <IoMdAdd /> Create School
           </button>
@@ -202,26 +208,60 @@ const FilterBox = ({ toggleFilter, selectedDate, setSelectedDate }) => (
       </div>
       <div className="filter-body-2">
         <label>Onboarding Date</label>
-        <div className="input-wrapper">
-          <DatePicker
-            selected={selectedDate}
-            onChange={(date) => setSelectedDate(date)}
-            placeholderText="Search date"
-            className="custom-input"
-            dateFormat="dd MMMM yyyy"
-            showMonthYearPicker
-            showFullMonthYearPicker
-          />
-          <IoSearchOutline className="icon" />
+
+        <div style={{margin:'25px 0'}}>
+          <label style={{marginBottom:'0px'}}>Start Date</label>
+          <div className="input-wrapper">
+
+            <DatePicker
+              selected={selectedDate}
+              onChange={(date) => setSelectedDate(date)}
+              placeholderText="Select Start date"
+              className="custom-input"
+              dateFormat="dd MMMM yyyy"
+              showYearDropdown
+              scrollableYearDropdown
+            />
+            <CiCalendar className="icon" />
+          </div>
         </div>
-        <div className="filter-options">
+
+        <div>
+
+          <label style={{marginBottom:'0px'}}>End Date</label>
+          <div className="input-wrapper">
+
+            <DatePicker
+              selected={selectedDate}
+              onChange={(date) => setSelectedDate(date)}
+              placeholderText="Select End date"
+              className="custom-input"
+              dateFormat="dd MMMM yyyy"
+              showYearDropdown
+              scrollableYearDropdown
+            />
+            <CiCalendar className="icon" />
+          </div>
+        </div>
+
+
+
+
+
+
+
+
+
+
+
+        {/* <div className="filter-options">
           <label>
             <input type="checkbox" /> 01 July 2024
           </label>
           <label>
             <input type="checkbox" /> 12 July 2024
           </label>
-        </div>
+        </div> */}
       </div>
     </div>
 
@@ -231,6 +271,12 @@ const FilterBox = ({ toggleFilter, selectedDate, setSelectedDate }) => (
     </div>
   </div>
 );
+
+
+
+
+
+
 
 // ClassroomCell Component with centered text and icon
 const ClassroomCell = ({ classroom }) => {
@@ -279,6 +325,12 @@ const ClassroomCell = ({ classroom }) => {
     </div>
   );
 };
+
+
+
+
+
+
 
 const ActionMenu = ({
   schoolId,
@@ -329,7 +381,7 @@ const ActionMenu = ({
     schoolId
   ) => {
     setIsLoader(true);
-    console.log(`Edit Course`,schoolId);
+    console.log(`Edit Course`, schoolId);
     router.push(
       `/onboarding/course/addchapter/${schoolId}`
     );
@@ -403,9 +455,9 @@ const ActionMenu = ({
         Class
       </button>
       <button onClick={() => handleEditCourse(
-            schoolId,
-          )
-          }>Course</button>
+        schoolId,
+      )
+      }>Course</button>
       <button
         onClick={() =>
           usersEdit(

@@ -177,6 +177,7 @@ export default function Courses() {
 const FilterBox = ({ toggleFilter }) => {
   const [showMoreSchools, setShowMoreSchools] = useState(false);
   const [showMoreClasses, setShowMoreClasses] = useState(false);
+
   const boards = ['CBSE', 'NCERT'];
   const schools = ['DPS Bangalore', 'Lorem Ipsum 1', 'Lorem Ipsum 2', 'Lorem Ipsum 3', 'Lorem Ipsum 4', 'Lorem Ipsum 5'];
   const classes = ['Class 6A', 'Class 7A', 'Class 8A', 'Class 6B', 'Class 6C', 'Class 6D', 'Class 7B', 'Class 7C'];
@@ -254,38 +255,131 @@ const FilterBox = ({ toggleFilter }) => {
 
 
 
-// ClassroomCell Component with centered text and icon for expanding classes
+
+
+
+
+
+
+// // ClassroomCell Component with centered text and icon for expanding classes
+// const ClassroomCell = ({ classroom }) => {
+//   const [isExpanded, setIsExpanded] = useState(false);
+//   const toggleExpand = () => setIsExpanded(!isExpanded);
+//   const classroomItems = classroom.split(', ');
+
+//   return (
+//     <div
+//       onClick={toggleExpand}
+//       style={{
+//         cursor: 'pointer',
+//         display: 'flex',
+//         justifyContent: 'center',
+//         alignItems: 'center',
+//         gap: '5px'
+//       }}
+//     >
+//       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+//         {isExpanded ? (
+//           classroomItems.map((item, idx) => (
+//             <div key={idx} style={{ textAlign: 'center' }}>{item}</div>
+//           ))
+//         ) : (
+//           <div>{classroomItems[0]}, +{classroomItems.length - 1} more</div>
+//         )}
+//       </div>
+//       <div>
+//         {isExpanded ? <FaAngleUp /> : <FaAngleDown />}
+//       </div>
+//     </div>
+//   );
+// };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ClassroomCell Component with centered text and icon
 const ClassroomCell = ({ classroom }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const toggleExpand = () => setIsExpanded(!isExpanded);
-  const classroomItems = classroom.split(', ');
+  const classroomItems = classroom.includes(", ")
+    ? classroom.split(", ")
+    : [classroom];
 
   return (
     <div
-      onClick={toggleExpand}
+      onClick={classroomItems.length > 1 ? toggleExpand : null} // Only toggle if more than one classroom
       style={{
-        cursor: 'pointer',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        gap: '5px'
+        cursor: classroomItems.length > 1 ? "pointer" : "default", // Pointer only if expandable
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        gap: "5px",
       }}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+        }}
+      >
         {isExpanded ? (
           classroomItems.map((item, idx) => (
-            <div key={idx} style={{ textAlign: 'center' }}>{item}</div>
+            <div key={idx} style={{ textAlign: "center" }}>
+              {item}
+            </div>
           ))
+        ) : classroomItems.length > 1 ? (
+          <div>
+            {classroomItems[0]}, +{classroomItems.length - 1} more
+          </div>
         ) : (
-          <div>{classroomItems[0]}, +{classroomItems.length - 1} more</div>
+          <div>{classroomItems[0]}</div> // Show single classroom without "more" text
         )}
       </div>
-      <div>
-        {isExpanded ? <FaAngleUp /> : <FaAngleDown />}
-      </div>
+      {classroomItems.length > 1 && ( // Only show the toggle icon if more than one classroom
+        <div>{isExpanded ? <FaAngleUp /> : <FaAngleDown />}</div>
+      )}
     </div>
   );
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // ActionMenu Component with Delete Confirmation Modal

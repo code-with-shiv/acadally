@@ -106,12 +106,13 @@ export default function SchoolCreation({ schoolEditId }) {
   const [uploadImage, setUploadImage] = useState(null);
   const [isSubmitDisabled, setIsSubmitDisabled] = useState(true);
   const fileInputRef = useRef(null);
-  const [sessionStartDate, setSessionStartDate] = useState(null);
+
   const [isLoader, setIsLoader] = useState(false);
 
 
   //  ----------- Datepicker ------------------ 
   const [startDate, setStartDate] = useState(null);
+  const [sessionStartDate, setSessionStartDate] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isStartDateOpen, setIsStartDateOpen] = useState(false);
   const [isEndDateOpen, setIsEndDateOpen] = useState(false);

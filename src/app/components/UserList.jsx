@@ -148,7 +148,7 @@ export default function StudentEdit() {
           <span>Edit User</span>
         </div>
 
-        <div className="right-section" style={{ width: "160px" }}>
+        <div className="right-section" style={{ width: "auto" }}>
           <Link
             href="/teacherdetail"
             className="download-template-btn"
