@@ -3,6 +3,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useTable, useSortBy } from "react-table";
 import { FiFilter } from "react-icons/fi";
+import { FaArrowLeft } from "react-icons/fa";
 import { RxCross2 } from "react-icons/rx";
 import { IoSearchOutline } from "react-icons/io5";
 import { TbCaretUpDownFilled } from "react-icons/tb";
@@ -134,6 +135,11 @@ console.log('result',result);
     ],
     [schoolSectionData, schoolId, schoolName, schoolCode, board]
   );
+
+  const handleGoBack = () => {
+    setIsLoader(true);
+    router.back();
+  };
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
     useTable({ columns, data: filteredData }, useSortBy);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -199,9 +205,24 @@ console.log('result',result);
         </div>
       </div>
       <div className="table_head" style={{ paddingTop: "0" }}>
-        <p>
+
+
+        {/* <p>
           Total Users ({totalStudent} + {totalTeacher})
-        </p>
+        </p> */}
+
+        <div className="left-section">
+          <button
+           onClick={handleGoBack}
+            style={{ border: "none", backgroundColor: "transparent" }}
+            className="link-button"
+          >
+            <FaArrowLeft />
+          </button>
+          <span> Total Users ({totalStudent} + {totalTeacher})</span>
+        </div>
+
+
         <div className="table_head_right">
           <div className="input-wrapper" style={{ top: "0" }}>
             <IoSearchOutline className="icon" />

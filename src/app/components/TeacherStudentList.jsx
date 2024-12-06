@@ -21,7 +21,7 @@ import axiosInstance from "../auth";
 import Loader from "../components/Loader";
 import axios from "axios";
 import { saveAs } from 'file-saver';
-import { parse } from 'json2csv'; 
+import { parse } from 'json2csv';
 export default function TeacherStudentList({
   setCallApi,
   allData,
@@ -44,11 +44,13 @@ export default function TeacherStudentList({
   const teacherDatas = allData.teachers;
   const studentDatas = allData.students;
 
+
+
   const router = useRouter();
 
 
 
-  const [classSection, setClassSection] = useState([]); 
+  const [classSection, setClassSection] = useState([]);
   // console.log('appliedFiltersappliedFilters',appliedFilters);
   useEffect(() => {
     setIsLoader(true);
@@ -63,10 +65,10 @@ export default function TeacherStudentList({
             // Authorization: `Bearer ${yourBearerToken}`,
           },
         });
-        
+
         if (response.status == 200) {
 
-          console.log('responsesection',response.data.data);
+          console.log('responsesection', response.data.data);
 
           const convertToValueLabel = (data) => {
             // Check if the input is an array
@@ -74,24 +76,24 @@ export default function TeacherStudentList({
               console.error("Input is not an array.");
               return [];
             }
-          
+
             // Convert the data
             const formattedData = data.map((item) => ({
               value: item.public_id,
               label: item.section_name,
             }));
-          
+
             // Check if the array is empty
             if (formattedData.length === 0) {
               console.warn("No data found.");
               return [];
             }
-          
+
             return formattedData;
           };
           const result = convertToValueLabel(response.data.data);
           setClassSection(result);
-console.log('result1',result);
+          console.log('result1', result);
           // setIsLoader(false);
         }
         // setIsLoader(false);
@@ -102,8 +104,8 @@ console.log('result1',result);
       }
     };
 
-    if(schoolId > 0){
-    apiCall();
+    if (schoolId > 0) {
+      apiCall();
     }
   }, [schoolId]);
 
@@ -119,8 +121,8 @@ console.log('result1',result);
         firstname: teacher.user_id.first_name,
         lastname: teacher.user_id.last_name,
         classsection: teacher.class_course_association.length > 0
-        ? teacher.class_course_association.map(item => item.class_name).join(',')
-        : '',
+          ? teacher.class_course_association.map(item => item.class_name).join(',')
+          : '',
         mobilenumber: teacher.user_id.phone_number, // Assuming Indian phone numbers
         email: teacher.user_id.email,
         onboardingstatus: teacher.is_active ? "Sent" : "Not Sent",
@@ -153,7 +155,7 @@ console.log('result1',result);
 
   const [searchQuery, setSearchQuery] = useState(""); // Search query state
 
-  console.log('isTeacherViewisTeacherView',isTeacherView);
+  console.log('isTeacherViewisTeacherView', isTeacherView);
   // Filter the data based on search query
   const filteredData = useMemo(() => {
     const dataToFilter = isTeacherView ? allTeacherData : allStudentData;
@@ -172,7 +174,7 @@ console.log('result1',result);
   const columns = useMemo(() => {
     return isTeacherView
       ? teacherColumns(setCallApi, schoolId, schoolName, schoolCode, board)
-      : studentColumns(setCallApi, schoolId, schoolName, schoolCode, board,setIsLoader);
+      : studentColumns(setCallApi, schoolId, schoolName, schoolCode, board, setIsLoader);
   }, [isTeacherView, schoolName]);
 
   const {
@@ -291,12 +293,12 @@ console.log('result1',result);
     try {
       // Make API call to get user data in JSON format
       const response = await axiosInstance.get(`/onboarding/export/users/?school_id=${schoolId}&user_role=${user_role}`);
-      
+
       // Check if response is successful
       if (response.status === 200) {
         // Convert JSON data to CSV
         const csvData = parse(response.data.data); // Assuming the response data is an array of user data
-        
+
         // Create a Blob object and trigger download
         const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
         saveAs(blob, `${user_role}_data.csv`); // Save as "user_data.csv"
@@ -311,31 +313,31 @@ console.log('result1',result);
 
   const handleOnboardingMessage = async () => {
     console.log("username1111111");
-    console.log("isTeacherView",isTeacherView);
-    console.log("selectedUserIdsselectedUserIds",selectedUserIds);
+    console.log("isTeacherView", isTeacherView);
+    console.log("selectedUserIdsselectedUserIds", selectedUserIds);
 
     let user_role = isTeacherView ? 'teacher' : 'student';
 
     let users_id = selectedUserIds.length > 0 ? selectedUserIds.join(",") : '';
 
-    console.log('users_id',users_id);
-    console.log('user_role',user_role);
+    console.log('users_id', users_id);
+    console.log('user_role', user_role);
     try {
       // Make API call to get user data in JSON format
       const response = await axiosInstance.post(`onboarding/send-onboarding-message/?user_ids=${users_id}&user_role=${user_role}`);
-      console.log('send msg',response);
+      console.log('send msg', response);
 
       // Check if response is successful
       if (response.status === 200) {
         // Convert JSON data to CSV
-        console.log('send msg1',response);
+        console.log('send msg1', response);
       } else {
         console.error("Error fetching data:", response.status);
       }
     } catch (error) {
       console.error("Error during API call:", error);
     }
-    
+
   };
   return (
     <div className="right_content">
@@ -352,7 +354,7 @@ console.log('result1',result);
           <span>Edit User</span>
         </div>
 
-        <div className="right-section" style={{ width: "160px" }}>
+        <div className="right-section" style={{ width: "auto" }}>
           <button
             onClick={handleCreateUserOne}
             className="download-template-btn"
@@ -367,7 +369,7 @@ console.log('result1',result);
         <div className="overlay active" onClick={toggleFilter}></div>
       )}
       {isFilterOpen && <FilterBox toggleFilter={toggleFilter} appliedFilters={appliedFilters}
-          setAppliedFilters={setAppliedFilters} classOptions={classSection} setCallApi={setCallApi} sectionId={sectionId}/>}
+        setAppliedFilters={setAppliedFilters} classOptions={classSection} setCallApi={setCallApi} sectionId={sectionId} />}
 
       {/* Create Table Header */}
       <div className="creation-wreaper">
@@ -426,7 +428,7 @@ console.log('result1',result);
           </p>
 
           <div className="table_head_right" style={{ justifyContent: "right" }}>
-            <div className="input-wrapper" style={{ top: "0", width: "33%" }}>
+            <div className="input-wrapper" style={{ top: "0", width: "28%" }}>
               <IoSearchOutline className="icon" />
               <input
                 type="text"
@@ -445,7 +447,7 @@ console.log('result1',result);
             </button>
             {isTeacherView ? null : (
               <>
-              {/* handlereshuffle */}
+                {/* handlereshuffle */}
                 <button onClick={handlereshuffle}
                   // href={`/onboarding/userdashboard/reshufflestudent?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board} `}
                   style={{
@@ -517,18 +519,18 @@ console.log('result1',result);
                           "classsection",
                           "email",
                         ].includes(column.id) && (
-                          <>
-                            {column.isSorted ? (
-                              column.isSortedDesc ? (
-                                <FaCaretDown />
+                            <>
+                              {column.isSorted ? (
+                                column.isSortedDesc ? (
+                                  <FaCaretDown />
+                                ) : (
+                                  <FaCaretUp />
+                                )
                               ) : (
-                                <FaCaretUp />
-                              )
-                            ) : (
-                              <TbCaretUpDownFilled />
-                            )}
-                          </>
-                        )}
+                                <TbCaretUpDownFilled />
+                              )}
+                            </>
+                          )}
                       </div>
                     </th>
                   ))}
@@ -682,15 +684,15 @@ console.log('result1',result);
                       <button
                         onClick={handleDeleteAll}
                         className="confirm-btn"
-                        // disabled={confirmText !== `Delete test`}
+                      // disabled={confirmText !== `Delete test`}
                       >
                         Delete
                       </button>
                     </div>
                   </div>
-                  
+
                 </div>
-                
+
               </>
             )}
           </div>
@@ -710,58 +712,58 @@ const studentColumns = (
   board,
   setIsLoader
 ) => [
-  {
-    Header: "User Name",
-    accessor: "username",
-  },
-  {
-    Header: "User ID",
-    accessor: "userid",
-  },
-  {
-    Header: "First Name",
-    accessor: "firstname",
-  },
-  {
-    Header: "Last Name",
-    accessor: "lastname",
-  },
-  {
-    Header: "Class - Section",
-    accessor: "classsection",
-  },
-  {
-    Header: "Mobile Number",
-    accessor: "mobilenumber",
-  },
-  {
-    Header: "Email ID",
-    accessor: "email",
-  },
-  {
-    Header: "Admission ID",
-    accessor: "admissionid",
-  },
-  {
-    Header: "Onboarding Status",
-    accessor: "onboardingstatus",
-  },
-  {
-    Header: "Action",
-    accessor: "action",
-    Cell: ({ row }) => (
-      <ActionMenu
-        row={row}
-        setCallApi={setCallApi}
-        schoolId={schoolId}
-        schoolName={schoolName}
-        schoolCode={schoolCode}
-        board={board}
-        setIsLoader={setIsLoader}
-      />
-    ), // Pass props
-  },
-];
+    {
+      Header: "User Name",
+      accessor: "username",
+    },
+    {
+      Header: "User ID",
+      accessor: "userid",
+    },
+    {
+      Header: "First Name",
+      accessor: "firstname",
+    },
+    {
+      Header: "Last Name",
+      accessor: "lastname",
+    },
+    {
+      Header: "Class - Section",
+      accessor: "classsection",
+    },
+    {
+      Header: "Mobile Number",
+      accessor: "mobilenumber",
+    },
+    {
+      Header: "Email ID",
+      accessor: "email",
+    },
+    {
+      Header: "Admission ID",
+      accessor: "admissionid",
+    },
+    {
+      Header: "Onboarding Status",
+      accessor: "onboardingstatus",
+    },
+    {
+      Header: "Action",
+      accessor: "action",
+      Cell: ({ row }) => (
+        <ActionMenu
+          row={row}
+          setCallApi={setCallApi}
+          schoolId={schoolId}
+          schoolName={schoolName}
+          schoolCode={schoolCode}
+          board={board}
+          setIsLoader={setIsLoader}
+        />
+      ), // Pass props
+    },
+  ];
 const teacherColumns = (
   setCallApi,
   schoolId,
@@ -769,53 +771,53 @@ const teacherColumns = (
   schoolCode,
   board
 ) => [
-  {
-    Header: "User Name",
-    accessor: "username",
-  },
-  {
-    Header: "User ID",
-    accessor: "userid",
-  },
-  {
-    Header: "First Name",
-    accessor: "firstname",
-  },
-  {
-    Header: "Last Name",
-    accessor: "lastname",
-  },
-  {
-    Header: "Class - Section",
-    accessor: "classsection",
-  },
-  {
-    Header: "Mobile Number",
-    accessor: "mobilenumber",
-  },
-  {
-    Header: "Email ID",
-    accessor: "email",
-  },
-  {
-    Header: "Onboarding Status",
-    accessor: "onboardingstatus",
-  },
-  {
-    Header: "Action",
-    accessor: "action",
-    Cell: ({ row }) => (
-      <ActionMenu
-        row={row}
-        setCallApi={setCallApi}
-        schoolId={schoolId}
-        schoolName={schoolName}
-        schoolCode={schoolCode}
-        board={board}
-      />
-    ), // Pass props
-  },
-];
+    {
+      Header: "User Name",
+      accessor: "username",
+    },
+    {
+      Header: "User ID",
+      accessor: "userid",
+    },
+    {
+      Header: "First Name",
+      accessor: "firstname",
+    },
+    {
+      Header: "Last Name",
+      accessor: "lastname",
+    },
+    {
+      Header: "Class - Section",
+      accessor: "classsection",
+    },
+    {
+      Header: "Mobile Number",
+      accessor: "mobilenumber",
+    },
+    {
+      Header: "Email ID",
+      accessor: "email",
+    },
+    {
+      Header: "Onboarding Status",
+      accessor: "onboardingstatus",
+    },
+    {
+      Header: "Action",
+      accessor: "action",
+      Cell: ({ row }) => (
+        <ActionMenu
+          row={row}
+          setCallApi={setCallApi}
+          schoolId={schoolId}
+          schoolName={schoolName}
+          schoolCode={schoolCode}
+          board={board}
+        />
+      ), // Pass props
+    },
+  ];
 
 // FilterBox Component
 // const FilterBox = ({ toggleFilter }) => {
@@ -968,15 +970,15 @@ const teacherColumns = (
 //   );
 // };
 
-const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptions, setCallApi,sectionId }) => {
+const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptions, setCallApi, sectionId }) => {
   console.log('classSectionclassSection', classOptions);
   console.log('sectionId', sectionId);
   const [searchTerm, setSearchTerm] = useState("");
-  let sectionDefault = sectionId ? [parseInt(sectionId)]:[];
+  let sectionDefault = sectionId ? [parseInt(sectionId)] : [];
   console.log('sectionDefault', sectionDefault);
   // Initialize the selectedClasses with appliedFilters or default to [31]
   const [selectedClasses, setSelectedClasses] = useState(appliedFilters.length > 0 ? appliedFilters : sectionDefault); // Default to 31 (Class 6B)
-  
+
   const [showMoreClasses, setShowMoreClasses] = useState(false);
 
   // Filter classes based on search term
@@ -1019,7 +1021,18 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptio
           &#10006;
         </button>
       </div>
-      <div className="filter-body">
+
+
+      {/* Board Filter */}
+      <div className='filter-body-1'>
+        <label>Onboarding Status </label>
+        <div className="filter-options">
+          <label><input type="checkbox" /> Sent</label>
+          <label><input type="checkbox" />Not Sent </label>
+        </div>
+      </div>
+
+      <div className="filter-body" style={{marginTop:'0px'}}>
         <label>Class</label>
         <div className="input-wrapper">
           <input
@@ -1086,7 +1099,7 @@ const ActionMenu = ({
   const username = row.original.username;
   // setCallApi(6);
   const handleDelete = async () => {
-    console.log("username",username);
+    console.log("username", username);
     setShowDeleteModal(false);
 
     let matchString = `${typeDelete} ${username}`;
@@ -1142,7 +1155,7 @@ const ActionMenu = ({
   // setIsLoader
 
 
-  
+
 
   return (
     <div className="action-buttons" style={{ gap: "3px" }}>
@@ -1182,7 +1195,7 @@ const ActionMenu = ({
                 className="confirm-btn"
                 style={{ borderRadius: "5px", margin: "5px" }}
                 onClick={() => handleUserAction("Delete")}
-                // onClick={() => { setShowDeleteModal(false); setShowModal(true); }}
+              // onClick={() => { setShowDeleteModal(false); setShowModal(true); }}
               >
                 {" "}
                 Delete
@@ -1252,7 +1265,7 @@ const ActionMenu = ({
                 <button
                   onClick={handleDelete}
                   className="confirm-btn"
-                  // disabled={confirmText !== `Delete ${sectionName}`}
+                // disabled={confirmText !== `Delete ${sectionName}`}
                 >
                   Delete
                 </button>

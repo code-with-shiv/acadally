@@ -65,7 +65,7 @@ export default function ClassCreation({
   const handleSubmitCustomClass = () => {
     if (customClassName.trim()) {
       const customOption = { value: customClassName, label: customClassName };
-      setClassName(customClassName); 
+      setClassName(customClassName);
       setClassNameLabel([customOption]); // Set custom class name in select
       setIsOtherSelected(false);
       setCustomClassName(''); // Clear input field after submit
@@ -562,7 +562,7 @@ export default function ClassCreation({
               return languageString; // Return the original string in case of error
             }
           };
-          console.log("responseresponseresponse",response)
+          console.log("responseresponseresponse", response)
           const extractedData = response.data.data.map((item) => {
             // Ensure item.subjects is an array or default to an empty array
             const subjects = Array.isArray(item.subjects)
@@ -592,7 +592,7 @@ export default function ClassCreation({
 
     getSection(); // Call the API when the component mounts
   }, [reqValue, schoolId]);
-  console.log('reqValue',reqValue);
+  console.log('reqValue', reqValue);
   const handleNumSectionsChange = (e) => {
     setNumSections(e.target.value);
   };
@@ -679,13 +679,13 @@ export default function ClassCreation({
                   />
 
                   {isOtherSelected && (
-                    <div style={{display:'flex', gap:'5px',  margin:'10px 0'}} >
+                    <div style={{ display: 'flex', gap: '5px', margin: '10px 0' }} >
                       <input
                         type="text"
                         value={customClassName}
                         onChange={handleCustomClassChange}
                         placeholder="Custom Class"
-                        // style={{margin:'15px 0'}}
+                      // style={{margin:'15px 0'}}
                       />
                       <button onClick={handleSubmitCustomClass} className="other-submit">Add</button>
                     </div>
@@ -708,7 +708,7 @@ export default function ClassCreation({
                   />
                 </div>
 
-                
+
                 <div className="inputGroup">
                   <label>Section Suffix</label>
 
@@ -729,20 +729,20 @@ export default function ClassCreation({
                   <Select
                     name="sectionSuffix"
                     value={sectionSuffix ? { value: sectionSuffix, label: sectionSuffix } : null} // Ensure the value is set correctly
-                   onChange={(selectedOption) => setSectionSuffix(selectedOption.value)} 
-                   // Only set the value (string)
-                    options={[{ value: "numbers", label: "numbers" },{ value: "uppercase", label: "uppercase" },
-                   { value: "lowercase", label: "lowercase" },
-                   { value: "roman_upper", label: "roman_upper" },
-                   { value: "roman_lower", label: "roman_lower" },]}
+                    onChange={(selectedOption) => setSectionSuffix(selectedOption.value)}
+                    // Only set the value (string)
+                    options={[{ value: "numbers", label: "numbers" }, { value: "uppercase", label: "uppercase" },
+                    { value: "lowercase", label: "lowercase" },
+                    { value: "roman_upper", label: "roman_upper" },
+                    { value: "roman_lower", label: "roman_lower" },]}
                     placeholder="Select Section Suffix"
                     styles={customStyles}
                     components={{ DropdownIndicator }}
                     menuPosition="fixed"
-                    // isDisabled={editingIndex !== null}
+                  // isDisabled={editingIndex !== null}
                   />
 
-                   {/* <input
+                  {/* <input
                     type="text"
                     name="sectionSuffix"
                     value={sectionSuffix}
@@ -887,12 +887,17 @@ export default function ClassCreation({
                 </tbody>
               </table>
             </div>
-            <Link
-              href={`/onboarding/classgrouping?schoolname=${schoolName}&schoolcode=${schoolCode}&board=${board}&schoolid=${schoolId}`}
-              className="nextButton"
-            >
-              Save & Next
-            </Link>
+
+            <div className="buttonGroup">
+              <div className="left"> </div>
+              <div className="right"><Link
+                href={`/onboarding/classgrouping?schoolname=${schoolName}&schoolcode=${schoolCode}&board=${board}&schoolid=${schoolId}`}
+                className="nextButton"
+              >
+                Save & Next
+              </Link></div>
+            </div>
+
           </>
         )}
       </div>
