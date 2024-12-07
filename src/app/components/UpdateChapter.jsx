@@ -281,13 +281,12 @@ export default function AddChapter({ courseid }) {
     useEffect(() => {
         const fetchCourseData = async () => {
             console.log('Fetching course data...');
-            console.log(yourBearerToken);
             try {
                 const response = await axiosInstance.get(`onboarding/course/${courseid}/`);
-                
+                console.log('Course Data:', response);
                 if (response.status == 200) {
 
-                    const course = response.data && response.data.length > 0 ? response.data[0] : null;
+                    const course = response.data.data && response.data.data.length > 0 ? response.data.data[0] : null;
 
                     if (course) {
                         setSchoolName(course.school_name || '');
@@ -453,21 +452,23 @@ export default function AddChapter({ courseid }) {
         };
 
         try {
-            const response = await axiosInstance.get(`onboarding//chapters/${courseid}/update/`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${yourBearerToken}`,
-                },
-                body: JSON.stringify(formattedChaptersData),
-            });
 
-            if (response.ok) {
-                toast.success('Course data submitted successfully!');
+
+            const response = await axiosInstance.put(`onboarding/chapters/${courseid}/update/`, formattedChaptersData);
+            if (response.status == 200) {
+                alert('Course data submitted successfully!');
+                // toast.success('Course data submitted successfully!');
                 setShowPreview(false);
             } else {
-                toast.error('Failed to submit course data. Please try again.');
+                alert('Failed to submit course data. Please try again.');
+                // toast.error('Failed to submit course data. Please try again.');
             }
+
+            // if (response.ok) {
+            //     toast.success('Course data submitted successfully!');
+            // } else {
+            //     toast.error('Failed to submit course data. Please try again.');
+            // }
         } catch (error) {
             console.error('Error submitting course data:', error);
         }
@@ -989,7 +990,7 @@ export default function AddChapter({ courseid }) {
                                         <p>No chapters yet</p>
                                     </div>
                                 )}
-                                <button onClick={handleSubmit} className='submit-btn'>Submit Course</button>
+                                <button onClick={handleSubmit} className='submit-btn nextButton'>Submit Course</button>
                             </div>
                         </div>
                     )}

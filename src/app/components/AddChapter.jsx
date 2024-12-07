@@ -582,6 +582,7 @@ export default function AddChapter({ courseid }) {
             const response = await axiosInstance.post(`onboarding/chapters/${courseid}/create/`, formattedChaptersData);
             if (response.status == 201) {
                 alert('Course data submitted successfully!');
+                setShowPreview(false);
                 // toast.success('Course data submitted successfully!');
             } else {
                 alert('Failed to submit course data. Please try again.');

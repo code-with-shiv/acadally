@@ -2377,3 +2377,8 @@ select:focus {
     border: none;
     background-color: transparent;
 }
+
+
+button.submit-btn {
+    float: right;
+}
