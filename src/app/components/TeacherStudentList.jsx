@@ -34,7 +34,8 @@ export default function TeacherStudentList({
   setAppliedFilters,
   appliedFilters,
   sectionId,
-  onboardingStatusApplied, setOnboardingStatusApplied
+  onboardingStatusApplied, setOnboardingStatusApplied,
+  rolevalue
 }) {
   const teacherCount = allData.total_teacher_count;
   const studentCount = allData.total_students_count;
@@ -45,7 +46,7 @@ export default function TeacherStudentList({
   const teacherDatas = allData.teachers;
   const studentDatas = allData.students;
 
-
+console.log('rolevalue',rolevalue);
 
   const router = useRouter();
 
@@ -149,10 +150,15 @@ export default function TeacherStudentList({
       setAllStudentData(transformedDataStudent);
     }
   }, [teacherDatas, studentDatas]);
-
-  const [isTeacherView, setIsTeacherView] = useState(false); // Toggle between student and teacher view
+console.log('rolevaluerolevaluerolevalue',rolevalue);
+  const [isTeacherView, setIsTeacherView] = useState(false ); // Toggle between student and teacher view
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const toggleFilter = () => setIsFilterOpen(!isFilterOpen);
+
+  useEffect(() => {
+    console.log('rolevaluerolevaluerolevalue', rolevalue);
+    setIsTeacherView(rolevalue == 2 ? true : false);
+  }, [rolevalue]); 
 
   const [searchQuery, setSearchQuery] = useState(""); // Search query state
 
@@ -646,10 +652,9 @@ export default function TeacherStudentList({
                     style={{ width: "400px" }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <h2>Delete Class-Section?</h2>
+                    <h2>{`${typeDeleteAll} Users ? `}</h2>
                     <p>
-                      The section will be permanently deleted with no chance of
-                      recovery. This cannot be undone.
+                    Your Users will be permanently deleted with no chance of recovery. this cannot be undone.
                     </p>
 
                     <p>
@@ -1265,10 +1270,9 @@ const ActionMenu = ({
               style={{ width: "400px" }}
               onClick={(e) => e.stopPropagation()}
             >
-              <h2>Delete Class-Section?</h2>
+              <h2>{`${typeDelete} ${role} ?`}</h2>
               <p>
-                The section will be permanently deleted with no chance of
-                recovery. This cannot be undone.
+                {`Your ${role} will be permanently deleted with no chance of recovery. this cannot be undone.`}
               </p>
 
               <p>

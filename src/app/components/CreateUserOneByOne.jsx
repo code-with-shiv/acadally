@@ -306,8 +306,24 @@ export default function CreateUserOneByOne({
               theme: "colored",
             });
 
+            setFirstName("");
+  setLastName("");
+  setUserName("");
+  setClassName("");
+  setSubjectName("");
+  setRoleName("");
+  setAdmissionNumber("");
+  setMobileNumber("");
+  setEmailId("");
+  setPassword("");
+  setSubjectLabel("");
+  setSubjectOptionData([]);
+  setRolelabel("");
+  setClassLabel([]);
+  setclassValue("");
+
             if(value == 2){
-              router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`);
+              router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&rolevalue=1`);
             }
           }
         } else if (roleName === "teacher") {
@@ -368,7 +384,7 @@ export default function CreateUserOneByOne({
             });
 
             if(value == 2){
-              router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`);
+              router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&rolevalue=2`);
             }
           }
         }
@@ -903,6 +919,7 @@ export default function CreateUserOneByOne({
                 <div className="inputGroup" style={{ position: "relative" }}>
                   <label>Password</label>
                   <input
+                  value={password} 
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter Password"
                     style={{ width: "99%", paddingRight: "40px" }}

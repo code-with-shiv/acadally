@@ -8,14 +8,15 @@ import axios from "axios";
 import axiosInstance from "../auth";
 import { useRouter } from "next/navigation";
 import Loader from "../components/Loader";
-
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 export default function PreviewUser({
   colValue,
   uploadType,
   schoolId,
   schoolName,
   schoolCode,
-  board,
+  board
 }) {
 
 
@@ -341,7 +342,9 @@ console.log("tableData",tableData);
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [spanRef]);
-  const handleUploadClick = async (value, userType, uploadType, schoolId) => {
+  const handleUploadClick = async (value, userType, uploadType, schoolId,schoolName,
+    schoolCode,
+    board) => {
     setIsLoader(true);
     const actiontypevalue =
       uploadType == 1 ||
@@ -401,9 +404,33 @@ console.log("tableData",tableData);
         setIsLoader(false);
       }
       console.log('responseresponse',response);
-      if(response.status=='success' &&value == 1){
+      console.log('testupload1');
+      if(response.status == 'success' && value == 1){
         // router.push('/createuser');
-        router.back();
+        console.log('testupload');
+
+        toast.success('CSV uploaded successfully.', {
+          position: "bottom-center",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "colored",
+        });
+        // router.back();
+        let role = userType == 2 ? 2 : 1;
+        setTimeout(() => {
+          // Redirect after the toast message
+          // router.back();
+
+          router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&rolevalue=${role}`);
+
+        }, 5000); // Wait for 5 seconds (same as toast autoClose)
+      
+        // return;
+        // router.back();
       }
       if (value == 2) {
         const transformAnomalyRows = (anomalyRows) => {
@@ -650,12 +677,27 @@ console.log("tableData",tableData);
                   errors > 0 ? 2 : 1,
                   colValue,
                   uploadType,
-                  schoolId
+                  schoolId,
+                  schoolName,
+  schoolCode,
+  board
                 )
               }
             >
               {errors > 0 ? "Validate Again" : "Upload"}
             </button>
+            <ToastContainer
+        position="bottom-center"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="colored"
+      />
           </div>
         </div>
       </div>

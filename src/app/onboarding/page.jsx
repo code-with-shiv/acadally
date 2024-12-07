@@ -5,6 +5,7 @@ import SchoolTable from "../components/SchoolTable";
 import Sidebar from "../components/Sidebar";
 import { useFetchSchoolData } from "../hooks/apiCall.js";
 import { parse } from "date-fns";
+import axiosInstance from "../auth";
 
 function Onboarding() {
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -17,8 +18,9 @@ function Onboarding() {
   const [startAppliedFilters, setStartAppliedFilters] = useState(null); 
   const [endAppliedFilters, setEndAppliedFilters] = useState(null); 
 
+  const [classSection, setClassSection] = useState([]); 
   let formattedData = [];
-  let classSection = [];
+  // let classSection = [];
   console.log();
 console.log("appliedFilters",appliedFilters);
 console.log("startAppliedFilters",startAppliedFilters ? parse(startAppliedFilters, "dd/MM/yyyy", new Date()):'check');
@@ -34,7 +36,6 @@ console.log("startAppliedFilters",startAppliedFilters ? parse(startAppliedFilter
 
 // console.log("endAppliedFilters",endAppliedFilters);
   const { schoolDatas, loading, error } = useFetchSchoolData(appliedFilters,startAppliedFilters,endAppliedFilters,reqValue);
-  // const [classSection, setClassSection] = useState([]); 
   console.log('loading',loading);
   // setIsLoader(loading);
   useEffect(() => {
@@ -51,6 +52,8 @@ console.log("startAppliedFilters",startAppliedFilters ? parse(startAppliedFilter
         year: "numeric",
       });
     };
+
+    if(schoolDatas.data.data.length > 0) {
     formattedData = schoolDatas.data.data.map((item) => ({
       id: item.public_id,
       name: item.school_name,
@@ -63,34 +66,34 @@ console.log("startAppliedFilters",startAppliedFilters ? parse(startAppliedFilter
       teachers: item.total_teachers,
       date: formatDate(item.session_start),
     }));
+  }
 
-
-    const convertToValueLabel = (data) => {
-      // Check if the input is an array
-      if (!Array.isArray(data)) {
-        console.error("Input is not an array.");
-        return [];
-      }
+//     const convertToValueLabel = (data) => {
+//       // Check if the input is an array
+//       if (!Array.isArray(data)) {
+//         console.error("Input is not an array.");
+//         return [];
+//       }
     
-      // Convert the data
-      const formattedDataschool = data.map((item) => ({
-        value: item.public_id,
-        label: item.school_name,
-      }));
+//       // Convert the data
+//       const formattedDataschool = data.map((item) => ({
+//         value: item.public_id,
+//         label: item.school_name,
+//       }));
     
-      // Check if the array is empty
-      if (formattedDataschool.length === 0) {
-        console.warn("No data found.");
-        return [];
-      }
+//       // Check if the array is empty
+//       if (formattedDataschool.length === 0) {
+//         console.warn("No data found.");
+//         return [];
+//       }
     
-      return formattedDataschool;
-    };
-    // if(classSection.length < 1){
-    classSection = convertToValueLabel(schoolDatas.data.data);
-  // }
-    // setClassSection(result);
- console.log('classSectionclassSection',classSection);
+//       return formattedDataschool;
+//     };
+//     // if(classSection.length < 1){
+//     classSection = convertToValueLabel(schoolDatas.data.data);
+//   // }
+//     // setClassSection(result);
+//  console.log('classSectionclassSection',classSection);
 
   }
   // Handle screen width change
@@ -118,6 +121,65 @@ console.log("startAppliedFilters",startAppliedFilters ? parse(startAppliedFilter
   };
 
   console.log('checking',classSection);
+
+  useEffect(() => {
+    console.log('test')
+    // setIsLoader(true);
+    // let apiUrl;
+    // apiUrl = `${OnboardingApiUrl}schools/${schoolId}/sections/`;
+    const apiCall = async () => {
+      try {
+        const response = await axiosInstance.get(`onboarding/schools/filter`, {
+          headers: {
+            "Content-Type": "application/json",
+            // Authorization: `Bearer ${yourBearerToken}`,
+          },
+        });
+
+        console.log("response2",response);
+        if (response.status == 200) {
+
+          console.log('responsesection', response.data.data);
+
+          const convertToValueLabel = (data) => {
+            // Check if the input is an array
+            if (!Array.isArray(data)) {
+              console.error("Input is not an array.");
+              return [];
+            }
+
+            // Convert the data
+            const formattedData1 = data.map((item) => ({
+              value: item.public_id,
+              label: item.school_name,
+            }));
+
+            // Check if the array is empty
+            if (formattedData1.length === 0) {
+              console.warn("No data found.");
+              return [];
+            }
+
+            return formattedData1;
+          };
+          const result1 = convertToValueLabel(response.data.data);
+          setClassSection(result1);
+          console.log('result1', result1);
+          // setIsLoader(false);
+        }
+        // setIsLoader(false);
+      } catch (error) {
+        // setIsLoader(false);
+        console.error("Error:", error);
+      } finally {
+      }
+    };
+
+    // if (schoolId > 0) {
+      apiCall();
+    // }
+  }, []);
+
   return (
     <div className="container" sidebarActive={sidebarActive}>
       <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive}/>
