@@ -40,44 +40,40 @@ import avtar from '../../../public/images/avatar.png';
 import { FiLogOut } from "react-icons/fi";
 import { FaChevronDown } from "react-icons/fa";
 import '../../../public/style/onboarding.css';
-
+// import { useEffect, useState } from 'react';
+import axiosInstance from '../auth';
 export default function Header({ toggleSidebar }) {
-  // State to manage dropdown visibility
-  const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  // Ref to detect clicks outside the dropdown
-  const dropdownRef = useRef(null);
+  const [username,setUsername]= useState('');
+  const [profileUrl,setProfileUrl]= useState(avtar);
+  
+  const fetchAdminDetails = async () => {
+    try {
+      const response = await axiosInstance.get(`onboarding/admin_details/`, {
+        headers: {
+          'Content-Type': 'application/json',
+          // Authorization: `Bearer ${localStorage.getItem('token')}`, // Replace with your token retrieval logic
+        },
+      });
 
-  // Toggle dropdown visibility
-  const handleDropdownToggle = () => {
-    setDropdownOpen(prevState => !prevState);
-  };
+      if(response.status == 200 ){
 
-  // Handle logout action
-  const handleLogout = () => {
-    // Implement your logout logic here
-    console.log('User logged out');
-    // For example, redirect to login page or clear authentication tokens
-  };
+        setProfileUrl(response.data.data.admin_dp);
+        setUsername(response.data.data.admin_name);
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setDropdownOpen(false);
       }
-    };
-    // Add event listener when dropdown is open
-    if (dropdownOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
+      console.log('Admin Details:', response);
+      return response.data;
+    } catch (error) {
+      console.error('Failed to fetch admin details:', error);
     }
-    // Clean up the event listener
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [dropdownOpen]);
-
-
+  };
+  
+  // Call the function where needed
+  useEffect(() => {
+    fetchAdminDetails();
+  }, []);
+  
   return (
     <header className="header">
       <div className='header_left'>
@@ -90,22 +86,11 @@ export default function Header({ toggleSidebar }) {
         />
         <p>Welcome to AcadAlly</p>
       </div>
-      <div className="user-info" ref={dropdownRef}>
+      <div className="user-info">
         {/* <Image src={bell} alt="Bell" className="bell_logo" /> */}
-        <Image src={avtar} alt="User Avatar" className="user-avatar" />
-        <p>John Doe</p>
-        <FaChevronDown
-          onClick={handleDropdownToggle}
-          style={{ cursor: 'pointer' , marginLeft:'10px' }}
-        />
-        {dropdownOpen && (
-          <div className="log-dropdown">
-            <button onClick={handleLogout} className="log-dropdown-item">
-            <FiLogOut />
-              LOG OUT
-            </button>
-          </div>
-        )}
+        <Image src={profileUrl} alt="User Avatar" width={100} height={100} className="user-avatar" />
+        <p>{username}</p>
+        <FaChevronDown />
       </div>
     </header>
   );

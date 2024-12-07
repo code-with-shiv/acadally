@@ -16,11 +16,15 @@ export default function StudentEditPage() {
   const [isLoader, setIsLoader] = useState(false);
   const [schoolName, setSchoolName] = useState("");
   const [schoolCode, setSchoolCode] = useState("");
-  const [schoolId, setSchoolid] = useState(0);
-  const [callApi, setCallApi] = useState(0);
-  const [sectionId, setSectionId] = useState(0);
+  const [schoolId, setSchoolid] = useState(0);    
   const [board, setBoard] = useState("");
+  const [sectionId, setSectionId] = useState(0);
+  const [callApi, setCallApi] = useState(0);
   const [allData, setAllData] = useState([]);
+  const [onboardingStatusApplied, setOnboardingStatusApplied] = useState({
+    sent: false,
+    notSent: false,
+  });
   const [sidebarActive, setSidebarActive] = useState("Schools");
   const [appliedFilters, setAppliedFilters] = useState([]); 
   const schoolNameParam = searchParams.get('schoolName');
@@ -29,6 +33,13 @@ export default function StudentEditPage() {
   const schoolidparam = searchParams.get('schoolEditId');
   const sectionidparam = searchParams.get('sectionId');
   // sectionId
+
+  console.log('onboardingStatusonboardingStatussent', onboardingStatusApplied.sent);
+console.log('onboardingStatusonboardingStatusnotSent', onboardingStatusApplied.notSent);
+
+
+  // console.log('onboardingStatusonboardingStatussent',onboardingStatus.sent);
+  // console.log('onboardingStatusonboardingStatussentnot',onboardingStatus.notsent);
   useEffect(() => {
     // Set state based on query parameters
     (schoolNameParam)? setSchoolName(schoolNameParam):'';
@@ -65,6 +76,9 @@ export default function StudentEditPage() {
   };
 
   console.log('Togglingsidebar',appliedFilters);
+
+
+
   useEffect(() => {
 
     const fetchTeachersStudents = async () => {
@@ -85,6 +99,40 @@ export default function StudentEditPage() {
       //    apiUrl=`onboarding/teachers_students/list/?school_id=${schoolId}&class_id=${class_id}`
       // }
 
+        // onboardingStatus.sent
+  // onboardingStatus.notSent
+  // let status;
+  // let onboarding_state;
+  // if(!onboardingStatus.sent && !onboardingStatus.notSent){
+  //   status = false;
+  // }else if(onboardingStatus.notSent){
+  //   status = true;
+  //   onboarding_state = onboardingStatus.sent
+  // }else if(onboardingStatus.notSent){
+  //   status = true;
+  //   onboarding_state = onboardingStatus.notSent
+  // }
+
+  // let status = onboardingStatusApplied.sent || onboardingStatusApplied.notSent;
+  // let onboarding_state = onboardingStatusApplied.sent 
+  // ? onboardingStatusApplied.sent 
+  // : onboardingStatusApplied.notSent;
+
+  let status =
+  onboardingStatusApplied.sent && onboardingStatusApplied.notSent
+    ? false
+    : onboardingStatusApplied.sent || onboardingStatusApplied.notSent;
+
+// let onboarding_state = onboardingStatusApplied.sent
+//   ? onboardingStatusApplied.sent
+//   : onboardingStatusApplied.notSent;
+let onboarding_state = onboardingStatusApplied.sent 
+  ? true 
+  : onboardingStatusApplied.notSent 
+  ? false 
+  : null; 
+
+
       let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
 
       let apiUrl = `onboarding/teachers_students/list/?school_id=${schoolId}`;
@@ -97,8 +145,13 @@ export default function StudentEditPage() {
         apiUrl += `&class_id=${class_id}`;
       }
 
+      if (status) {
+        apiUrl += `&onboarding_state=${onboarding_state}`;
+      }
+      
       setIsLoader(true);
       console.log('schoolIdschoolId',schoolId);
+      console.log('apiUrlapiUrlapiUrl',apiUrl);
       try {
         // onboarding/teachers_students/list/?class_id=[32]&course_id=8&school_id=7&onboarding_state=False
         const response = await axiosInstance.get(apiUrl, {
@@ -129,6 +182,8 @@ if(schoolId > 0){
 }
   }, [schoolId,callApi,sectionId,appliedFilters]);
 console.log('callApicallApicallApi',callApi);
+
+
   return (
     <div className='container'>
       <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive}/>
@@ -136,7 +191,7 @@ console.log('callApicallApicallApi',callApi);
         <Header toggleSidebar={toggleSidebar} />
         <main>
          <StudentEdit setCallApi={setCallApi} allData={allData} schoolId={schoolId} schoolName={schoolName} schoolCode={schoolCode} board={board} setIsLoader={setIsLoader} isLoader={isLoader} setAppliedFilters={setAppliedFilters}
-            appliedFilters={appliedFilters} sectionId={sectionId}/>
+            appliedFilters={appliedFilters} sectionId={sectionId} onboardingStatusApplied={onboardingStatusApplied} setOnboardingStatusApplied={setOnboardingStatusApplied}/>
         </main>
       </div>
     </div>

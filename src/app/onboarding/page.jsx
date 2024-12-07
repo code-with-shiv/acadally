@@ -4,6 +4,7 @@ import Header from "../components/Header";
 import SchoolTable from "../components/SchoolTable";
 import Sidebar from "../components/Sidebar";
 import { useFetchSchoolData } from "../hooks/apiCall.js";
+import { parse } from "date-fns";
 
 function Onboarding() {
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -11,8 +12,29 @@ function Onboarding() {
   const [reqValue, setReqValue] = useState(0);
   const [isLoader,setIsLoader] = useState(false);
   const [sidebarActive, setSidebarActive] = useState("Schools");
+  const [appliedFilters, setAppliedFilters] = useState([]); 
+
+  const [startAppliedFilters, setStartAppliedFilters] = useState(null); 
+  const [endAppliedFilters, setEndAppliedFilters] = useState(null); 
+
   let formattedData = [];
-  const { schoolDatas, loading, error } = useFetchSchoolData(reqValue);
+  let classSection = [];
+  console.log();
+console.log("appliedFilters",appliedFilters);
+console.log("startAppliedFilters",startAppliedFilters ? parse(startAppliedFilters, "dd/MM/yyyy", new Date()):'check');
+
+// const parseManualDate = (dateString) => {
+//   if (!dateString) return null; // Handle null or undefined gracefully
+//   const [day, month, year] = dateString.split("-").map(Number); // Split and convert to numbers
+//   return new Date(year, month - 1, day); // Month is zero-based
+// };
+
+// const parsedStartDate = parseManualDate(appliedFilters?.startDate);
+// console.log("Parsed Start Date (Manual):", parsedStartDate);
+
+// console.log("endAppliedFilters",endAppliedFilters);
+  const { schoolDatas, loading, error } = useFetchSchoolData(appliedFilters,startAppliedFilters,endAppliedFilters,reqValue);
+  // const [classSection, setClassSection] = useState([]); 
   console.log('loading',loading);
   // setIsLoader(loading);
   useEffect(() => {
@@ -41,6 +63,35 @@ function Onboarding() {
       teachers: item.total_teachers,
       date: formatDate(item.session_start),
     }));
+
+
+    const convertToValueLabel = (data) => {
+      // Check if the input is an array
+      if (!Array.isArray(data)) {
+        console.error("Input is not an array.");
+        return [];
+      }
+    
+      // Convert the data
+      const formattedDataschool = data.map((item) => ({
+        value: item.public_id,
+        label: item.school_name,
+      }));
+    
+      // Check if the array is empty
+      if (formattedDataschool.length === 0) {
+        console.warn("No data found.");
+        return [];
+      }
+    
+      return formattedDataschool;
+    };
+    // if(classSection.length < 1){
+    classSection = convertToValueLabel(schoolDatas.data.data);
+  // }
+    // setClassSection(result);
+ console.log('classSectionclassSection',classSection);
+
   }
   // Handle screen width change
   useEffect(() => {
@@ -66,13 +117,15 @@ function Onboarding() {
     }
   };
 
+  console.log('checking',classSection);
   return (
     <div className="container" sidebarActive={sidebarActive}>
       <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive}/>
       <div className={`main-content ${isCollapsed ? "expanded" : ""}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>
-          <SchoolTable schools={formattedData} setReqValue={setReqValue} isLoader={isLoader} setIsLoader={setIsLoader} />
+          <SchoolTable schools={formattedData} setReqValue={setReqValue} isLoader={isLoader} setIsLoader={setIsLoader} setAppliedFilters={setAppliedFilters}
+            appliedFilters={appliedFilters} classSection={classSection}  startAppliedFilters={startAppliedFilters} setStartAppliedFilters={setStartAppliedFilters}endAppliedFilters={endAppliedFilters} setEndAppliedFilters={setEndAppliedFilters}/>
         </main>
       </div>
     </div>

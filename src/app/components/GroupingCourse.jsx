@@ -198,6 +198,7 @@ export default function ClassGrouping({
         }
       };
       setReqValue(1);
+      // setCallApi((prev) => (prev == 0 ? 1 : 0));
       setCourseName("");
       setSectionClass([]);
       setSubjects([]);

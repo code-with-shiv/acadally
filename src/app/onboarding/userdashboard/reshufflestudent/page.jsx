@@ -10,14 +10,36 @@ export default function Reshuffling() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
   const [schoolId, setSchoolid] = useState(0);
-  const schoolidparam = searchParams.get('schoolEditId');
+
+  const [schoolName, setSchoolName] = useState("");
+  const [schoolCode, setSchoolCode] = useState("");
+  // const [schoolId, setSchoolid] = useState(0);    
+  const [board, setBoard] = useState("");
+
+  // const schoolidparam = searchParams.get('schoolEditId');
   const [sidebarActive, setSidebarActive] = useState("Schools");
+  const [appliedFilters, setAppliedFilters] = useState([]); 
+
+  const schoolNameParam = searchParams.get('schoolName');
+  const schoolCodeParam = searchParams.get('schoolCode');
+  const boardParam = searchParams.get('schoolBoard');
+  const schoolidparam = searchParams.get('schoolEditId');
+
+  // useEffect(() => {
+  //   // Set state based on query parameters
+  //   (schoolidparam) ? setSchoolid(schoolidparam):0;
+
+  // }, [schoolidparam]); // Depend on these parameters
+
+
   useEffect(() => {
     // Set state based on query parameters
-    (schoolidparam) ? setSchoolid(schoolidparam):0;
-
-  }, [schoolidparam]); // Depend on these parameters
-
+    (schoolNameParam)? setSchoolName(schoolNameParam):'';
+    (schoolCodeParam)? setSchoolCode(schoolCodeParam):'';
+    (boardParam) ? setBoard(boardParam):'';
+    (schoolidparam) ? setSchoolid(schoolidparam):'';
+    // (sectionidparam) ? setSectionId(sectionidparam):0;
+  }, [schoolNameParam, schoolCodeParam, boardParam,schoolidparam]);
   // Handle screen width change
   useEffect(() => {
     const handleResize = () => {
@@ -52,9 +74,10 @@ export default function Reshuffling() {
         {/* <main>
             <ReshuffleStudent schoolId={schoolId}/>
         </main> */}
-        {schoolId > 0 && ( // Only render ReshuffleStudent when schoolId is valid
+        {schoolId > 0 && ( // Only render ReshuffleStud           ent when schoolId is valid
         <main>
-          <ReshuffleStudent schoolId={schoolId} />
+          <ReshuffleStudent schoolId={schoolId} schoolName={schoolName} schoolCode={schoolCode} board={board} setAppliedFilters={setAppliedFilters}
+            appliedFilters={appliedFilters}/>
         </main>
       )}
 

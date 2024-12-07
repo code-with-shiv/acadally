@@ -17,7 +17,11 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import axiosInstance from "../auth";
 import Loader from "../components/Loader";
-export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoader }) {
+import { parse } from "date-fns";
+export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoader,setAppliedFilters,
+  appliedFilters,classSection,startAppliedFilters, setStartAppliedFilters,endAppliedFilters, setEndAppliedFilters }) {
+
+    console.log('classSection1',classSection);
   const router = useRouter();
   const data = React.useMemo(() => schools, [schools]);
   // const [isLoader,setIsLoader] = useState(false);
@@ -91,6 +95,7 @@ export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoade
     router.push("/onboarding/createschool");
   };
 
+  
   return (
     <div className="right_content">
       {/* Dark overlay */}
@@ -117,6 +122,9 @@ export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoade
           toggleFilter={toggleFilter}
           selectedDate={selectedDate}
           setSelectedDate={setSelectedDate}
+          appliedFilters={appliedFilters}
+          setAppliedFilters={setAppliedFilters} classOptions={classSection} setReqValue={setReqValue}
+          startAppliedFilters={startAppliedFilters} setStartAppliedFilters={setStartAppliedFilters}endAppliedFilters={endAppliedFilters} setEndAppliedFilters={setEndAppliedFilters}
         />
       )}
 
@@ -174,105 +182,276 @@ export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoade
 }
 
 // FilterBox Component
-const FilterBox = ({ toggleFilter, selectedDate, setSelectedDate }) => (
-  <div className="filter-box">
-    <div className="filter-header">
-      <span>Filter</span>
-      <button onClick={toggleFilter} className="filter-cross">
-        <RxCross2 />
-      </button>
-    </div>
+// const FilterBox = ({ toggleFilter, selectedDate, setSelectedDate }) => (
+//   <div className="filter-box">
+//     <div className="filter-header">
+//       <span>Filter</span>
+//       <button onClick={toggleFilter} className="filter-cross">
+//         <RxCross2 />
+//       </button>
+//     </div>
 
-    <div className="filter-body">
-      <div className="filter-body-1">
-        <label>School Name</label>
+//     <div className="filter-body">
+//       <div className="filter-body-1">
+//         <label>School Name</label>
+//         {/* <div className="input-wrapper">
+//           <IoSearchOutline className="icon" />
+//           <input
+//             type="text"
+//             className="custom-input"
+//             placeholder="Search school"
+//           />
+//         </div> */}
+//         {/* <div className="filter-options">
+//           <label>
+//             <input type="checkbox" /> DPS Bangalore
+//           </label>
+//           <label>
+//             <input type="checkbox" /> DPS New Delhi
+//           </label>
+//           <label>
+//             <input type="checkbox" /> DPS Gurugram
+//           </label>
+//         </div> */}
+//         <div className="input-wrapper">
+//           <input
+//             type="text"
+//             className="custom-input"
+//             placeholder="Search class"
+//             value={searchTerm}
+//             onChange={(e) => setSearchTerm(e.target.value)}
+//           />
+//         </div>
+//         <div className="filter-options">
+//           {filteredClasses
+//             .slice(0, showMoreClasses ? filteredClasses.length : 5) // Show more functionality
+//             .map((classOption, index) => (
+//               <label key={index}>
+//                 <input
+//                   type="checkbox"
+//                   value={classOption.value}
+//                   checked={selectedClasses.includes(classOption.value)} // Retain checkbox state
+//                   onChange={() => handleCheckboxChange(classOption.value)}
+//                 />
+//                 {classOption.label}
+//               </label>
+//             ))}
+//           {filteredClasses.length > 5 && ( // Only show the button if there are more than 5 items
+//             <div className="show-more-container">
+//               <button
+//                 className="show-more-btn"
+//                 onClick={() => setShowMoreClasses(!showMoreClasses)}
+//               >
+//                 {showMoreClasses ? "Show Less" : "Show More"}
+//               </button>
+//             </div>
+//           )}
+//         </div>
+//       </div>
+    //   <div className="filter-body-2">
+    //     <label>Onboarding Date</label>
+
+    //     <div style={{margin:'25px 0'}}>
+    //       <label style={{marginBottom:'0px'}}>Start Date</label>
+    //       <div className="input-wrapper">
+
+    //         <DatePicker
+    //           selected={selectedDate}
+    //           onChange={(date) => setSelectedDate(date)}
+    //           placeholderText="Select Start date"
+    //           className="custom-input"
+    //           dateFormat="dd MMMM yyyy"
+    //           showYearDropdown
+    //           scrollableYearDropdown
+    //         />
+    //         <CiCalendar className="icon" />
+    //       </div>
+    //     </div>
+
+    //     <div>
+
+    //       <label style={{marginBottom:'0px'}}>End Date</label>
+    //       <div className="input-wrapper">
+
+    //         <DatePicker
+    //           selected={selectedDate}
+    //           onChange={(date) => setSelectedDate(date)}
+    //           placeholderText="Select End date"
+    //           className="custom-input"
+    //           dateFormat="dd MMMM yyyy"
+    //           showYearDropdown
+    //           scrollableYearDropdown
+    //         />
+    //         <CiCalendar className="icon" />
+    //       </div>
+    //     </div>
+    //     {/* <div className="filter-options">
+    //       <label>
+    //         <input type="checkbox" /> 01 July 2024
+    //       </label>
+    //       <label>
+    //         <input type="checkbox" /> 12 July 2024
+    //       </label>
+    //     </div> */}
+    //   </div>
+    // </div>
+
+//     <div className="filter-footer">
+//       <button onClick={toggleFilter}>Reset</button>
+//       <button onClick={toggleFilter}>Apply</button>
+//     </div>
+//   </div>
+// );
+
+const FilterBox = ({ toggleFilter,selectedDate={selectedDate},
+  setSelectedDate={setSelectedDate}, appliedFilters, setAppliedFilters,classOptions,setReqValue,startAppliedFilters, setStartAppliedFilters,endAppliedFilters, setEndAppliedFilters }) => {
+  console.log('classSectionclassSection',classOptions);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedClasses, setSelectedClasses] = useState(appliedFilters || []); // Initialize from applied filters
+  const [showMoreClasses, setShowMoreClasses] = useState(false);
+
+
+  const [startDate, setStartDate] = useState(startAppliedFilters ? parse(startAppliedFilters, "dd/MM/yyyy", new Date()) : null);
+  const [endDate, setEndDate] = useState(endAppliedFilters ? parse(endAppliedFilters, "dd/MM/yyyy", new Date()) : null); //
+
+  // Filter classes based on search term
+  const filteredClasses = classOptions.filter((classOption) =>
+    classOption.label.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  // Handle checkbox selection
+  const handleCheckboxChange = (value) => {
+    setSelectedClasses((prevSelected) =>
+      prevSelected.includes(value)
+        ? prevSelected.filter((item) => item !== value)
+        : [...prevSelected, value]
+    );
+  };
+
+  // Handle Apply
+  const handleApply = () => {
+    // if ([...selectedClasses].length > 0) {
+    //   setReqValue((prev) => (prev == 0 ? 1 : 0));
+    // }
+    // console.log('Apply',[...selectedClasses]);
+    // setAppliedFilters([...selectedClasses]); // Persist the selection
+    // toggleFilter(); // Close the modal
+
+    console.log('startDatestartDatestartDate',startDate);
+    const filters = {
+      classes: [...selectedClasses],
+      startDate: startDate ? startDate.toLocaleDateString("en-GB") : null,
+      endDate: endDate ? endDate.toLocaleDateString("en-GB") : null,
+    };
+
+    if (filters.classes.length > 0 || filters.startDate || filters.endDate) {
+      setReqValue((prev) => (prev === 0 ? 1 : 0));
+    }
+
+    console.log("Filters Applied:", filters);
+    setAppliedFilters(filters.classes); // Persist the filters
+    setStartAppliedFilters(filters.startDate);
+    setEndAppliedFilters(filters.endDate);
+    toggleFilter(); // Close the modal
+
+  };
+
+  // Handle Reset
+  const handleReset = () => {
+    setSearchTerm("");
+    setStartDate(null);
+    setEndDate(null);
+    setReqValue((prev) => (prev == 0 ? 1 : 0));
+    setAppliedFilters([]);
+    setSelectedClasses([]);
+    setStartAppliedFilters(null);
+    setEndAppliedFilters(null);
+  };
+
+  return (
+    <div className="filter-box">
+      <div className="filter-header">
+        <span>Filter</span>
+        <button onClick={toggleFilter} className="filter-cross">
+          &#10006;
+        </button>
+      </div>
+      <div className="filter-body">
+        <label>Class</label>
         <div className="input-wrapper">
-          <IoSearchOutline className="icon" />
           <input
             type="text"
             className="custom-input"
-            placeholder="Search school"
+            placeholder="Search class"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
         <div className="filter-options">
-          <label>
-            <input type="checkbox" /> DPS Bangalore
-          </label>
-          <label>
-            <input type="checkbox" /> DPS New Delhi
-          </label>
-          <label>
-            <input type="checkbox" /> DPS Gurugram
-          </label>
+          {filteredClasses
+            .slice(0, showMoreClasses ? filteredClasses.length : 5) // Show more functionality
+            .map((classOption, index) => (
+              <label key={index}>
+                <input
+                  type="checkbox"
+                  value={classOption.value}
+                  checked={selectedClasses.includes(classOption.value)} // Retain checkbox state
+                  onChange={() => handleCheckboxChange(classOption.value)}
+                />
+                {classOption.label}
+              </label>
+            ))}
+          {filteredClasses.length > 5 && ( // Only show the button if there are more than 5 items
+            <div className="show-more-container">
+              <button
+                className="show-more-btn"
+                onClick={() => setShowMoreClasses(!showMoreClasses)}
+              >
+                {showMoreClasses ? "Show Less" : "Show More"}
+              </button>
+            </div>
+          )}
         </div>
-      </div>
-      <div className="filter-body-2">
-        <label>Onboarding Date</label>
 
-        <div style={{margin:'25px 0'}}>
-          <label style={{marginBottom:'0px'}}>Start Date</label>
-          <div className="input-wrapper">
+        <div className="filter-body-2">
+          <label>Onboarding Date</label>
+          <div style={{ margin: "25px 0" }}>
+            <label style={{ marginBottom: "0px" }}>Start Date</label>
+            <div className="input-wrapper">
+              <DatePicker
+                selected={startDate}
+                onChange={(date) => setStartDate(date)}
+                placeholderText="Select Start date"
+                className="custom-input"
+                dateFormat="dd-MM-yyyy"
+              />
+              <CiCalendar className="icon" />
+            </div>
+          </div>
 
-            <DatePicker
-              selected={selectedDate}
-              onChange={(date) => setSelectedDate(date)}
-              placeholderText="Select Start date"
-              className="custom-input"
-              dateFormat="dd MMMM yyyy"
-              showYearDropdown
-              scrollableYearDropdown
-            />
-            <CiCalendar className="icon" />
+          <div>
+            <label style={{ marginBottom: "0px" }}>End Date</label>
+            <div className="input-wrapper">
+              <DatePicker
+                selected={endDate}
+                onChange={(date) => setEndDate(date)}
+                placeholderText="Select End date"
+                className="custom-input"
+                dateFormat="dd-MM-yyyy"
+              />
+              <CiCalendar className="icon" />
+            </div>
           </div>
         </div>
 
-        <div>
-
-          <label style={{marginBottom:'0px'}}>End Date</label>
-          <div className="input-wrapper">
-
-            <DatePicker
-              selected={selectedDate}
-              onChange={(date) => setSelectedDate(date)}
-              placeholderText="Select End date"
-              className="custom-input"
-              dateFormat="dd MMMM yyyy"
-              showYearDropdown
-              scrollableYearDropdown
-            />
-            <CiCalendar className="icon" />
-          </div>
-        </div>
-
-
-
-
-
-
-
-
-
-
-
-        {/* <div className="filter-options">
-          <label>
-            <input type="checkbox" /> 01 July 2024
-          </label>
-          <label>
-            <input type="checkbox" /> 12 July 2024
-          </label>
-        </div> */}
+      </div>
+      <div className="filter-footer">
+        <button onClick={handleReset}>Reset</button>
+        <button onClick={handleApply}>Apply</button>
       </div>
     </div>
-
-    <div className="filter-footer">
-      <button onClick={toggleFilter}>Reset</button>
-      <button onClick={toggleFilter}>Apply</button>
-    </div>
-  </div>
-);
-
-
+  );
+};
 
 
 
