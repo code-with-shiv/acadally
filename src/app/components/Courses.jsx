@@ -11,27 +11,39 @@ import { FaCaretUp, FaCaretDown, FaAngleDown, FaAngleUp } from 'react-icons/fa';
 import { TbCaretUpDownFilled } from 'react-icons/tb';
 import Image from 'next/image';
 import axiosInstance from '../auth';
+import Loader from "../components/Loader";
 
 
 export default function Courses() {
   const [tableData, setTableData] = useState([]);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  // get school id from url 
+  const params = (new URL(document.location)).searchParams;
+  const school_id = params.get("school_id");
 
   useEffect(() => {
-    // Fetch API data
+    // Function to fetch courses
     const fetchCourses = async () => {
+      setLoading(true);  // Start loading
+      // setError(null);     // Reset previous errors
 
       try {
-        const result = await axiosInstance.get('onboarding/courseslist/', {
+        const url = school_id
+          ? `onboarding/courseslist/?school_id=${school_id}`
+          : 'onboarding/courseslist/'; // If no school_id, fetch all courses
+
+        const result = await axiosInstance.get(url, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
           },
         });
-        // const result = await response.json();
-        if (result.status === 200) {
-            console.log(" result z-",result.data.data);
-            const formattedData = result.data.data.map(course => ({
+
+        if (result.status === 200 && result.data?.data) {
+          console.log("Fetched result:", result.data.data);
+          const formattedData = result.data.data.map(course => ({
             id: course.course_id,
             short_code: course.short_code,
             courseName: course.course_name,
@@ -44,15 +56,21 @@ export default function Courses() {
           }));
           setTableData(formattedData);
         } else {
+          setError('Error fetching courses: Invalid response format');
           console.error('Error fetching courses:', result.message);
         }
-      } catch (error) {
-        console.error('Error fetching courses:', error);
+      } catch (err) {
+        setError('Error fetching courses: ' + err.message);
+        console.error('Error fetching courses:', err);
+      } finally {
+        setLoading(false); // End loading
       }
     };
 
+    // Clear data when school_id changes (or on first render)
+    setTableData([]);
     fetchCourses();
-  }, []);
+  }, [school_id]);
 
   const columns = useMemo(
     () => [
@@ -116,6 +134,7 @@ export default function Courses() {
 
   return (
     <div className="right_content">
+         {loading ? <Loader /> : ''}
       <div className="table_head">
         <p>Courses</p>
         <div className="table_head_right">
@@ -177,7 +196,6 @@ export default function Courses() {
 const FilterBox = ({ toggleFilter }) => {
   const [showMoreSchools, setShowMoreSchools] = useState(false);
   const [showMoreClasses, setShowMoreClasses] = useState(false);
-
   const boards = ['CBSE', 'NCERT'];
   const schools = ['DPS Bangalore', 'Lorem Ipsum 1', 'Lorem Ipsum 2', 'Lorem Ipsum 3', 'Lorem Ipsum 4', 'Lorem Ipsum 5'];
   const classes = ['Class 6A', 'Class 7A', 'Class 8A', 'Class 6B', 'Class 6C', 'Class 6D', 'Class 7B', 'Class 7C'];
@@ -255,131 +273,38 @@ const FilterBox = ({ toggleFilter }) => {
 
 
 
-
-
-
-
-
-
-// // ClassroomCell Component with centered text and icon for expanding classes
-// const ClassroomCell = ({ classroom }) => {
-//   const [isExpanded, setIsExpanded] = useState(false);
-//   const toggleExpand = () => setIsExpanded(!isExpanded);
-//   const classroomItems = classroom.split(', ');
-
-//   return (
-//     <div
-//       onClick={toggleExpand}
-//       style={{
-//         cursor: 'pointer',
-//         display: 'flex',
-//         justifyContent: 'center',
-//         alignItems: 'center',
-//         gap: '5px'
-//       }}
-//     >
-//       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-//         {isExpanded ? (
-//           classroomItems.map((item, idx) => (
-//             <div key={idx} style={{ textAlign: 'center' }}>{item}</div>
-//           ))
-//         ) : (
-//           <div>{classroomItems[0]}, +{classroomItems.length - 1} more</div>
-//         )}
-//       </div>
-//       <div>
-//         {isExpanded ? <FaAngleUp /> : <FaAngleDown />}
-//       </div>
-//     </div>
-//   );
-// };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// ClassroomCell Component with centered text and icon
+// ClassroomCell Component with centered text and icon for expanding classes
 const ClassroomCell = ({ classroom }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const toggleExpand = () => setIsExpanded(!isExpanded);
-  const classroomItems = classroom.includes(", ")
-    ? classroom.split(", ")
-    : [classroom];
+  const classroomItems = classroom.split(', ');
 
   return (
     <div
-      onClick={classroomItems.length > 1 ? toggleExpand : null} // Only toggle if more than one classroom
+      onClick={toggleExpand}
       style={{
-        cursor: classroomItems.length > 1 ? "pointer" : "default", // Pointer only if expandable
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        gap: "5px",
+        cursor: 'pointer',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: '5px'
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-        }}
-      >
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         {isExpanded ? (
           classroomItems.map((item, idx) => (
-            <div key={idx} style={{ textAlign: "center" }}>
-              {item}
-            </div>
+            <div key={idx} style={{ textAlign: 'center' }}>{item}</div>
           ))
-        ) : classroomItems.length > 1 ? (
-          <div>
-            {classroomItems[0]}, +{classroomItems.length - 1} more
-          </div>
         ) : (
-          <div>{classroomItems[0]}</div> // Show single classroom without "more" text
+          <div>{classroomItems[0]}, +{classroomItems.length - 1} more</div>
         )}
       </div>
-      {classroomItems.length > 1 && ( // Only show the toggle icon if more than one classroom
-        <div>{isExpanded ? <FaAngleUp /> : <FaAngleDown />}</div>
-      )}
+      <div>
+        {isExpanded ? <FaAngleUp /> : <FaAngleDown />}
+      </div>
     </div>
   );
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // ActionMenu Component with Delete Confirmation Modal
@@ -397,7 +322,6 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
   const handleModalClose = () => {
     setShowModal(false);
   };
-  console.log('row', row);
   return (
     <div className="action-buttons">
       {/* added condition on row.original.is_chapter_added if true then show view course else show update */}
