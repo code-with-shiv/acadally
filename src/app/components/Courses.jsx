@@ -12,16 +12,22 @@ import { TbCaretUpDownFilled } from 'react-icons/tb';
 import Image from 'next/image';
 import axiosInstance from '../auth';
 import Loader from "../components/Loader";
+import { useSearchParams } from 'next/navigation';
 
 
 export default function Courses() {
+  const searchParams = useSearchParams();
+  const [schoolId, setSchoolId] = useState(null); 
   const [tableData, setTableData] = useState([]);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // get school id from url 
-  const params = (new URL(document.location)).searchParams;
-  const school_id = params.get("school_id");
+
+  useEffect(() => {
+    // This will run only on the client side
+    const schoolIdFromURL = searchParams.get("school_id");
+    setSchoolId(schoolIdFromURL);
+  }, [searchParams]);
 
   useEffect(() => {
     // Function to fetch courses
@@ -30,8 +36,8 @@ export default function Courses() {
       // setError(null);     // Reset previous errors
 
       try {
-        const url = school_id
-          ? `onboarding/courseslist/?school_id=${school_id}`
+        const url = schoolId
+          ? `onboarding/courseslist/?school_id=${schoolId}`
           : 'onboarding/courseslist/'; // If no school_id, fetch all courses
 
         const result = await axiosInstance.get(url, {
@@ -70,7 +76,7 @@ export default function Courses() {
     // Clear data when school_id changes (or on first render)
     setTableData([]);
     fetchCourses();
-  }, [school_id]);
+  }, [schoolId]);
 
   const columns = useMemo(
     () => [
