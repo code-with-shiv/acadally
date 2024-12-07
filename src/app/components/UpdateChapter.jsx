@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { toast } from 'react-toastify';
 import { produce } from 'immer';
 import axiosInstance from '../auth';
+import Loader from "../components/Loader";
 
 
 const leapApiUrl = process.env.NEXT_PUBLIC_ONBOARDING_API_URL;
@@ -53,14 +54,7 @@ function DraggableItem({ item, index, moveItem, type, children }) {
 const fetchFromAPI = async (query) => {
 
     try {
-        const result = await axiosInstance.get(`/template/structure/?${query}`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${yourBearerToken}`, // Replace with actual token
-            },
-        });
-
+        const result = await axiosInstance.get(`onboarding/template/structure/?${query}`);
         return result.data.data;
     } catch (error) {
         console.error('Error fetching data:', error);
@@ -289,42 +283,35 @@ export default function AddChapter({ courseid }) {
             console.log('Fetching course data...');
             console.log(yourBearerToken);
             try {
-                const response = await axiosInstance.get(`onboarding//course/${courseid}/`, {
-                    method: 'GET',
-                    headers: {
-                        "Content-Type": "multipart/form-data",
-                    },
-                });        
+                const response = await axiosInstance.get(`onboarding/course/${courseid}/`);
+                
+                if (response.status == 200) {
 
-                if (!response.ok) {
-                    throw new Error('Failed to fetch course data');
-                }
+                    const course = response.data && response.data.length > 0 ? response.data[0] : null;
 
-                const result = await response.json();
-                const course = result.data && result.data.length > 0 ? result.data[0] : null;
+                    if (course) {
+                        setSchoolName(course.school_name || '');
+                        setCourseName(course.course_name || '');
 
-                if (course) {
-                    setSchoolName(course.school_name || '');
-                    setCourseName(course.course_name || '');
-
-                    if (course.chapters && course.chapters.length > 0) {
-                        const formattedChapters = course.chapters.map((chapter) => ({
-                            name: chapter.name,
-                            topics: chapter.topics.map((topic) => ({
-                                title: topic.name,
-                                learning_units: topic.learning_units 
-                                ? topic.learning_units.map((lu) => ({
-                                    id: lu.id,
-                                    name: lu.name
+                        if (course.chapters && course.chapters.length > 0) {
+                            const formattedChapters = course.chapters.map((chapter) => ({
+                                name: chapter.name,
+                                topics: chapter.topics.map((topic) => ({
+                                    title: topic.name,
+                                    learning_units: topic.learning_units 
+                                    ? topic.learning_units.map((lu) => ({
+                                        id: lu.id,
+                                        name: lu.name
+                                    }))
+                                    : []
                                 }))
-                                : []
-                            }))
-                        }));
-                        console.log('Formatted Chapters:', formattedChapters);
-                        setChapters(formattedChapters);
+                            }));
+                            console.log('Formatted Chapters:', formattedChapters);
+                            setChapters(formattedChapters);
+                        }
+                    } else {
+                        throw new Error('No course data found');
                     }
-                } else {
-                    throw new Error('No course data found');
                 }
 
                 setLoading(false);
@@ -803,6 +790,7 @@ export default function AddChapter({ courseid }) {
 
     return (
         <DndProvider backend={HTML5Backend}>
+          {loading ? <Loader /> : ''}
             <div className="right_content">
                 <div className="sch-creation-container">
                     <div className="left-section" >

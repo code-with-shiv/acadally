@@ -17,12 +17,20 @@ export default function Courses() {
   const [tableData, setTableData] = useState([]);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
+  // get school id from url 
+  const params = (new URL(document.location)).searchParams;
+  const school_id = params.get("school_id");
+
   useEffect(() => {
     // Fetch API data
     const fetchCourses = async () => {
 
       try {
-        const result = await axiosInstance.get('onboarding/courseslist/', {
+         const url = school_id 
+          ? `onboarding/courseslist/?school_id=${school_id}`
+          : 'onboarding/courseslist/'; // Use filtered URL if school_id exists
+
+        const result = await axiosInstance.get(url, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
@@ -303,7 +311,6 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
   const handleModalClose = () => {
     setShowModal(false);
   };
-  console.log('row', row);
   return (
     <div className="action-buttons">
       {/* added condition on row.original.is_chapter_added if true then show view course else show update */}
