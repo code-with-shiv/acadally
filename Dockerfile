@@ -14,7 +14,7 @@ COPY package.json package-lock.json ./
 
 # Clean up and install dependencies
 RUN rm -rf node_modules .cache
-RUN npm install
+RUN npm install --only=production
 RUN npm i sharp
 
 # Copy the rest of the application code
