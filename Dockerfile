@@ -9,6 +9,11 @@ ENV NEXT_PUBLIC_LEAP_API_URL=https://api.acadally.com/
 ENV NEXT_PUBLIC_ONBOARDING_API_URL=https://api.acadally.com/
 ENV NEXT_PUBLIC_STUDENT_API_URL=https://api.acadally.com/studentapis
 
+RUN apt-get update && apt-get install -y \
+  build-essential \
+  libvips-dev \
+  && rm -rf /var/lib/apt/lists/*
+  
 # Copy package files and install dependencies
 COPY package.json package-lock.json ./
 
@@ -21,7 +26,7 @@ RUN npm i sharp
 COPY . .
 
 # Build the Next.js app
-RUN npm run build
+RUN npm run build --verbose
 
 # Stage 2: Serve the app using a lightweight image
 FROM node:22-slim
