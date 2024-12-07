@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Acadally_logo from "../../../public/images/acadallyLogo.svg";
 import "../../../public/style/onboarding.css";
@@ -8,10 +8,13 @@ import Acadally_collapsed_logo from "../../../public/images/Acadally_Logo_collep
 import School from "../../../public/images/schoolHover.svg";
 import Book from "../../../public/images/bookHover.svg";
 import { useRouter } from "next/navigation";
+import axios from "axios";
+import axiosInstance from "../auth";
 
 export default function Sidebar({ isCollapsed,sidebarActive}) {
   const router = useRouter(); // Initialize the router
 
+ 
   // const [active, setActive] = useState("Schools"); // Initialize active state
 
   // Toggle logo based on the isCollapsed state
@@ -30,6 +33,7 @@ export default function Sidebar({ isCollapsed,sidebarActive}) {
     // You can add more conditions here for other sections if needed
   };
 
+  
   return (
     <div className={`sidebar ${isCollapsed ? "collapsed" : ""}`}>
       {/* Add conditional class or inline style */}

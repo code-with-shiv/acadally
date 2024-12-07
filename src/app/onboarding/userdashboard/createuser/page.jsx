@@ -20,7 +20,6 @@ export default function CreateUserOneByOne() {
   
   const [userid, setUserId] = useState(0);
   const [userRole, setUserRole] = useState('');
-
   const [board, setBoard] = useState("");
   const [classOptions, setClassOptions] = useState([]);
   const [classvalue, setClassvalue] = useState([]); 

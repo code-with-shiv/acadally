@@ -394,8 +394,8 @@ export default function CreateUserOneByOne({
       const updateStudentProfile = async () => {
         if (userRole == "student") {
           const data = {
-            last_name: firstName,
-            first_name: lastName,
+            first_name: firstName,
+            last_name: lastName,
             email: emailId,
             phone_number: mobileNumber,
             class_short_code: classValue,
@@ -705,7 +705,10 @@ export default function CreateUserOneByOne({
           >
             <FaArrowLeft />
           </button>
-          <span>Create User</span>
+          {/* <span>{userid < 0 ?'Create User':'Update User'}</span>
+           */}
+           <span>{userid < 1 ? 'Create User' : 'Update User'}</span>
+
         </div>
         {userid < 1 ? (
           <div className="right-section">

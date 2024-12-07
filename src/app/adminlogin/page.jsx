@@ -62,7 +62,7 @@ export default function Login() {
       }
     } catch (error) {
       console.error("Error during login:", error);
-      setErrorMessage("Something went wrong. Please try again.");
+      setErrorMessage("Invalid credentials or server error.");
       setIsLoader(false);
     }
   };

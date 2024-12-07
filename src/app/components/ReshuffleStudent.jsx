@@ -638,7 +638,12 @@ import axios from "axios";
 import { FaAngleDown } from "react-icons/fa6";
 import axiosInstance from "../auth";
 import { useRouter } from "next/navigation";
-export default function ReshuffleStudent({ schoolId }) {
+export default function ReshuffleStudent({ schoolId,schoolName,
+  schoolCode,
+  board,
+  setAppliedFilters,
+  appliedFilters
+}) {
   const [selectedClass, setSelectedClass] = useState({});
   const [isClassSelected, setIsClassSelected] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -653,11 +658,72 @@ export default function ReshuffleStudent({ schoolId }) {
   const [callApi, setCallApi] = useState(0);
   const [statusData, setStatusData] = useState([]);
   const [totalStudent, setTotalStudent] = useState(0);
+  const [classSection, setClassSection] = useState([]); 
   const router = useRouter();
   // Function to toggle modal
   const toggleModal = () => {
     setShowModal(!showModal);
   };
+
+ 
+  // console.log('appliedFiltersappliedFilters',appliedFilters);
+  useEffect(() => {
+    // setIsLoader(true);
+    // let apiUrl;
+    // apiUrl = `${OnboardingApiUrl}schools/${schoolId}/sections/`;
+    const apiCall = async () => {
+      try {
+        const response = await axiosInstance.get(`onboarding/schools/${schoolId}/sections_names/
+`, {
+          headers: {
+            "Content-Type": "application/json",
+            // Authorization: `Bearer ${yourBearerToken}`,
+          },
+        });
+        
+        if (response.status == 200) {
+
+          console.log('responsesection',response.data.data);
+
+          const convertToValueLabel = (data) => {
+            // Check if the input is an array
+            if (!Array.isArray(data)) {
+              console.error("Input is not an array.");
+              return [];
+            }
+          
+            // Convert the data
+            const formattedData = data.map((item) => ({
+              value: item.public_id,
+              label: item.section_name,
+            }));
+          
+            // Check if the array is empty
+            if (formattedData.length === 0) {
+              console.warn("No data found.");
+              return [];
+            }
+          
+            return formattedData;
+          };
+          const result = convertToValueLabel(response.data.data);
+          setClassSection(result);
+console.log('result',result);
+          // setIsLoader(false);
+        }
+        // setIsLoader(false);
+      } catch (error) {
+        // setIsLoader(false);
+        console.error("Error:", error);
+      } finally {
+      }
+    };
+
+    if(schoolId > 0){
+    apiCall();
+    }
+  }, [schoolId]);
+
   const customStyles = useMemo(
     () => ({
       control: (base) => ({
@@ -848,10 +914,16 @@ export default function ReshuffleStudent({ schoolId }) {
   };
 
   const reshuffleStudents = async () => {
+
+    console.log("appliedFiltersappliedFiltersappliedFilters",appliedFilters);
+    // let apiUrl = `onboarding/school/${schoolId}/reshuffle_students/`;
+
+    let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
+const apiUrl = class_id ? `onboarding/school/${schoolId}/reshuffle_students/?class_id=${class_id}` : `onboarding/school/${schoolId}/reshuffle_students/`;
     try {
       const response = await axiosInstance({
         method: "get", // Use 'post' if this API requires it
-        url: `onboarding/school/${schoolId}/reshuffle_students/`,
+        url: apiUrl,
         // headers: {
         //   'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzMwMDk0MjMwLCJpYXQiOjE3MzAwOTI0MzAsImp0aSI6IjczNWVhZTA0OWZkNzRjMDNiZDQxNDYyNzIzYjE0OTNlIiwidXNlcl9pZCI6MTR9.l7Q0isl6Jd8iswcFGuuEl1GRTWj-JpJtmdSrEdytSHo',
         //   'Content-Type': 'application/json',
@@ -1072,15 +1144,15 @@ export default function ReshuffleStudent({ schoolId }) {
             >
               <div className="info-item">
                 <span className="info-item-up">School Name</span>
-                <span className="info-item-down">DPS Bangalore</span>
+                <span className="info-item-down">{schoolName}</span>
               </div>
               <div className="info-item">
                 <span className="info-item-up">School Code</span>
-                <span className="info-item-down">111</span>
+                <span className="info-item-down">{schoolCode}</span>
               </div>
               <div className="info-item">
                 <span className="info-item-up">Academic Year</span>
-                <span className="info-item-down">2025 - 2026</span>
+                <span className="info-item-down">{board}</span>
               </div>
             </div>
           </div>
@@ -1103,7 +1175,8 @@ export default function ReshuffleStudent({ schoolId }) {
             </button>
           </div>
         </div>
-        {isFilterOpen && <FilterBox toggleFilter={toggleFilter} />}
+        {isFilterOpen && <FilterBox toggleFilter={toggleFilter} appliedFilters={appliedFilters}
+          setAppliedFilters={setAppliedFilters} classOptions={classSection} setCallApi={setCallApi} />}
         <table {...getTableProps()} className="table">
           <thead>
             {headerGroups.map((headerGroup, headerGroupIndex) => (
@@ -1212,45 +1285,78 @@ export default function ReshuffleStudent({ schoolId }) {
     </div>
   );
 }
-const FilterBox = ({ toggleFilter }) => {
+const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters,classOptions,setCallApi }) => {
+  console.log('classSectionclassSection',classOptions);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedClasses, setSelectedClasses] = useState(appliedFilters || []); // Initialize from applied filters
   const [showMoreClasses, setShowMoreClasses] = useState(false);
-  const classes = [
-    "Class 6A",
-    "Class 7A",
-    "Class 8A",
-    "Class 6B",
-    "Class 6C",
-    "Class 6D",
-    "Class 7B",
-    "Class 7C",
-  ];
+
+  // Filter classes based on search term
+  const filteredClasses = classOptions.filter((classOption) =>
+    classOption.label.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  // Handle checkbox selection
+  const handleCheckboxChange = (value) => {
+    setSelectedClasses((prevSelected) =>
+      prevSelected.includes(value)
+        ? prevSelected.filter((item) => item !== value)
+        : [...prevSelected, value]
+    );
+  };
+
+  // Handle Apply
+  const handleApply = () => {
+    if ([...selectedClasses].length > 0) {
+    setCallApi((prev) => (prev == 0 ? 1 : 0));
+    }
+    console.log('Apply',[...selectedClasses]);
+    setAppliedFilters([...selectedClasses]); // Persist the selection
+    toggleFilter(); // Close the modal
+  };
+
+  // Handle Reset
+  const handleReset = () => {
+    setSearchTerm("");
+    setCallApi((prev) => (prev == 0 ? 1 : 0));
+    setAppliedFilters([]);
+    setSelectedClasses([]);
+  };
+
   return (
     <div className="filter-box">
       <div className="filter-header">
         <span>Filter</span>
         <button onClick={toggleFilter} className="filter-cross">
-          <RxCross2 />
+          &#10006;
         </button>
       </div>
       <div className="filter-body">
-        <div className="filter-body-2">
-          <label>Class</label>
-          <div className="input-wrapper">
-            <IoSearchOutline className="icon" />
-            <input
-              type="text"
-              className="custom-input"
-              placeholder="Search class"
-            />
-          </div>
-          <div className="filter-options">
-            {classes
-              .slice(0, showMoreClasses ? classes.length : 5)
-              .map((className, index) => (
-                <label key={index}>
-                  <input type="checkbox" /> {className}
-                </label>
-              ))}
+        <label>Class</label>
+        <div className="input-wrapper">
+          <input
+            type="text"
+            className="custom-input"
+            placeholder="Search class"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+        <div className="filter-options">
+          {filteredClasses
+            .slice(0, showMoreClasses ? filteredClasses.length : 5) // Show more functionality
+            .map((classOption, index) => (
+              <label key={index}>
+                <input
+                  type="checkbox"
+                  value={classOption.value}
+                  checked={selectedClasses.includes(classOption.value)} // Retain checkbox state
+                  onChange={() => handleCheckboxChange(classOption.value)}
+                />
+                {classOption.label}
+              </label>
+            ))}
+          {filteredClasses.length > 5 && ( // Only show the button if there are more than 5 items
             <div className="show-more-container">
               <button
                 className="show-more-btn"
@@ -1259,12 +1365,12 @@ const FilterBox = ({ toggleFilter }) => {
                 {showMoreClasses ? "Show Less" : "Show More"}
               </button>
             </div>
-          </div>
+          )}
         </div>
       </div>
       <div className="filter-footer">
-        <button onClick={toggleFilter}>Reset</button>
-        <button onClick={toggleFilter}>Apply</button>
+        <button onClick={handleReset}>Reset</button>
+        <button onClick={handleApply}>Apply</button>
       </div>
     </div>
   );

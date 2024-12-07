@@ -33,7 +33,8 @@ export default function TeacherStudentList({
   isLoader,
   setAppliedFilters,
   appliedFilters,
-  sectionId
+  sectionId,
+  onboardingStatusApplied, setOnboardingStatusApplied
 }) {
   const teacherCount = allData.total_teacher_count;
   const studentCount = allData.total_students_count;
@@ -125,7 +126,7 @@ export default function TeacherStudentList({
           : '',
         mobilenumber: teacher.user_id.phone_number, // Assuming Indian phone numbers
         email: teacher.user_id.email,
-        onboardingstatus: teacher.is_active ? "Sent" : "Not Sent",
+        onboardingstatus: teacher.onboarding_state ? "Sent" : "Not Sent",
         roles: teacher.user_id.roles,
       }));
       setAllTeacherData(transformedDataTeacher);
@@ -141,7 +142,7 @@ export default function TeacherStudentList({
         mobilenumber: student.user_id.phone_number,
         email: student.user_id.email,
         admissionid: student.admission_number,
-        onboardingstatus: student.user_id.is_active ? "Sent" : "Not Sent",
+        onboardingstatus: student.onboarding_state ? "Sent" : "Not Sent",
         roles: student.user_id.roles,
       }));
 
@@ -337,7 +338,7 @@ export default function TeacherStudentList({
     } catch (error) {
       console.error("Error during API call:", error);
     }
-
+    setCallApi((prev) => (prev == 0 ? 1 : 0));
   };
   return (
     <div className="right_content">
@@ -369,7 +370,7 @@ export default function TeacherStudentList({
         <div className="overlay active" onClick={toggleFilter}></div>
       )}
       {isFilterOpen && <FilterBox toggleFilter={toggleFilter} appliedFilters={appliedFilters}
-        setAppliedFilters={setAppliedFilters} classOptions={classSection} setCallApi={setCallApi} sectionId={sectionId} />}
+          setAppliedFilters={setAppliedFilters} classOptions={classSection} setCallApi={setCallApi} sectionId={sectionId} onboardingStatusApplied={onboardingStatusApplied} setOnboardingStatusApplied={setOnboardingStatusApplied}/>}
 
       {/* Create Table Header */}
       <div className="creation-wreaper">
@@ -970,8 +971,14 @@ const teacherColumns = (
 //   );
 // };
 
-const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptions, setCallApi, sectionId }) => {
+const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptions, setCallApi,sectionId,onboardingStatusApplied, setOnboardingStatusApplied }) => {
   console.log('classSectionclassSection', classOptions);
+    // State for managing "Sent" and "Not Sent" checkboxes
+    const [onboardingStatus, setOnboardingStatus] = useState({
+      sent: onboardingStatusApplied?.sent || false,
+      notSent: onboardingStatusApplied?.notSent || false,    
+    });
+  
   console.log('sectionId', sectionId);
   const [searchTerm, setSearchTerm] = useState("");
   let sectionDefault = sectionId ? [parseInt(sectionId)] : [];
@@ -995,22 +1002,36 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptio
     );
   };
 
+   // Handle onboarding status change
+   const handleStatusChange = (status) => {
+    setOnboardingStatus((prevStatus) => ({
+      ...prevStatus,
+      [status]: !prevStatus[status],
+    }));
+  };
+
   // Handle Apply
   const handleApply = () => {
     if ([...selectedClasses].length > 0) {
       setCallApi((prev) => (prev === 0 ? 1 : 0));
     }
+    console.log('onboardingStatus',onboardingStatus);
     console.log('Apply', [...selectedClasses]);
     setAppliedFilters([...selectedClasses]); // Persist the selection
+
+    setOnboardingStatusApplied(onboardingStatus);
     toggleFilter(); // Close the modal
   };
 
   // Handle Reset
   const handleReset = () => {
+    
     setSearchTerm("");
     setCallApi((prev) => (prev === 0 ? 1 : 0));
     setAppliedFilters([]);
     setSelectedClasses(sectionDefault); // Reset to default selection (Class 6B)
+    setOnboardingStatusApplied({ sent: false, notSent: false }); // Reset onboarding status
+    console.log('onboardingStatus',onboardingStatus);
   };
 
   return (
@@ -1022,17 +1043,31 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptio
         </button>
       </div>
 
-
-      {/* Board Filter */}
       <div className='filter-body-1'>
         <label>Onboarding Status </label>
         <div className="filter-options">
-          <label><input type="checkbox" /> Sent</label>
-          <label><input type="checkbox" />Not Sent </label>
+          {/* <label><input type="checkbox" /> Sent</label>
+          <label><input type="checkbox" />Not Sent </label> */}
+          <label>
+            <input
+              type="checkbox"
+              checked={onboardingStatus.sent}
+              onChange={() => handleStatusChange("sent")}
+            /> 
+            Sent
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={onboardingStatus.notSent}
+              onChange={() => handleStatusChange("notSent")}
+            /> 
+            Not Sent
+          </label>
+
         </div>
       </div>
-
-      <div className="filter-body" style={{marginTop:'0px'}}>
+      <div className="filter-body">
         <label>Class</label>
         <div className="input-wrapper">
           <input
