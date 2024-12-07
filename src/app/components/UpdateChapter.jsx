@@ -13,7 +13,6 @@ import { useRouter } from "next/navigation";
 import { toast } from 'react-toastify';
 import { produce } from 'immer';
 import axiosInstance from '../auth';
-import Loader from "../components/Loader";
 
 
 const leapApiUrl = process.env.NEXT_PUBLIC_ONBOARDING_API_URL;
@@ -54,7 +53,14 @@ function DraggableItem({ item, index, moveItem, type, children }) {
 const fetchFromAPI = async (query) => {
 
     try {
-        const result = await axiosInstance.get(`onboarding/template/structure/?${query}`);
+        const result = await axiosInstance.get(`/template/structure/?${query}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${yourBearerToken}`, // Replace with actual token
+            },
+        });
+
         return result.data.data;
     } catch (error) {
         console.error('Error fetching data:', error);
@@ -281,36 +287,44 @@ export default function AddChapter({ courseid }) {
     useEffect(() => {
         const fetchCourseData = async () => {
             console.log('Fetching course data...');
+            console.log(yourBearerToken);
             try {
-                const response = await axiosInstance.get(`onboarding/course/${courseid}/`);
-                console.log('Course Data:', response);
-                if (response.status == 200) {
+                const response = await axiosInstance.get(`onboarding//course/${courseid}/`, {
+                    method: 'GET',
+                    headers: {
+                        "Content-Type": "multipart/form-data",
+                    },
+                });        
 
-                    const course = response.data.data && response.data.data.length > 0 ? response.data.data[0] : null;
+                if (!response.ok) {
+                    throw new Error('Failed to fetch course data');
+                }
 
-                    if (course) {
-                        setSchoolName(course.school_name || '');
-                        setCourseName(course.course_name || '');
+                const result = await response.json();
+                const course = result.data && result.data.length > 0 ? result.data[0] : null;
 
-                        if (course.chapters && course.chapters.length > 0) {
-                            const formattedChapters = course.chapters.map((chapter) => ({
-                                name: chapter.name,
-                                topics: chapter.topics.map((topic) => ({
-                                    title: topic.name,
-                                    learning_units: topic.learning_units 
-                                    ? topic.learning_units.map((lu) => ({
-                                        id: lu.id,
-                                        name: lu.name
-                                    }))
-                                    : []
+                if (course) {
+                    setSchoolName(course.school_name || '');
+                    setCourseName(course.course_name || '');
+
+                    if (course.chapters && course.chapters.length > 0) {
+                        const formattedChapters = course.chapters.map((chapter) => ({
+                            name: chapter.name,
+                            topics: chapter.topics.map((topic) => ({
+                                title: topic.name,
+                                learning_units: topic.learning_units 
+                                ? topic.learning_units.map((lu) => ({
+                                    id: lu.id,
+                                    name: lu.name
                                 }))
-                            }));
-                            console.log('Formatted Chapters:', formattedChapters);
-                            setChapters(formattedChapters);
-                        }
-                    } else {
-                        throw new Error('No course data found');
+                                : []
+                            }))
+                        }));
+                        console.log('Formatted Chapters:', formattedChapters);
+                        setChapters(formattedChapters);
                     }
+                } else {
+                    throw new Error('No course data found');
                 }
 
                 setLoading(false);
@@ -452,23 +466,21 @@ export default function AddChapter({ courseid }) {
         };
 
         try {
+            const response = await axiosInstance.get(`onboarding//chapters/${courseid}/update/`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${yourBearerToken}`,
+                },
+                body: JSON.stringify(formattedChaptersData),
+            });
 
-
-            const response = await axiosInstance.put(`onboarding/chapters/${courseid}/update/`, formattedChaptersData);
-            if (response.status == 200) {
-                alert('Course data submitted successfully!');
-                // toast.success('Course data submitted successfully!');
+            if (response.ok) {
+                toast.success('Course data submitted successfully!');
                 setShowPreview(false);
             } else {
-                alert('Failed to submit course data. Please try again.');
-                // toast.error('Failed to submit course data. Please try again.');
+                toast.error('Failed to submit course data. Please try again.');
             }
-
-            // if (response.ok) {
-            //     toast.success('Course data submitted successfully!');
-            // } else {
-            //     toast.error('Failed to submit course data. Please try again.');
-            // }
         } catch (error) {
             console.error('Error submitting course data:', error);
         }
@@ -791,7 +803,6 @@ export default function AddChapter({ courseid }) {
 
     return (
         <DndProvider backend={HTML5Backend}>
-          {loading ? <Loader /> : ''}
             <div className="right_content">
                 <div className="sch-creation-container">
                     <div className="left-section" >
@@ -990,7 +1001,7 @@ export default function AddChapter({ courseid }) {
                                         <p>No chapters yet</p>
                                     </div>
                                 )}
-                                <button onClick={handleSubmit} className='submit-btn nextButton'>Submit Course</button>
+                                <button onClick={handleSubmit} className='submit-btn'>Submit Course</button>
                             </div>
                         </div>
                     )}

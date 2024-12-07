@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import Header from '../../../../components/Header';
 import Sidebar from '../../../../components/Sidebar';
 import AddChapter from '../../../../components/AddChapter';
@@ -7,7 +7,7 @@ import { useWindowResize } from '../../../../hooks/useWindowResize'; // Import c
 
 export default function CourseDef({ params }) {
   const { isCollapsed, isSmallScreen, setIsCollapsed } = useWindowResize(); // Use custom hook for screen size handling
-
+  const [sidebarActive, setSidebarActive] = useState("Courses");
   const { courseid } = params;
 
   // Toggle sidebar on button click (but only if not on small screen)
@@ -19,7 +19,7 @@ export default function CourseDef({ params }) {
 
   return (
     <div className="container">
-      <Sidebar isCollapsed={isCollapsed} />
+      <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive}/>
       <div className={`main-content ${isCollapsed ? 'expanded' : ''}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>

@@ -562,7 +562,7 @@ const ActionMenu = ({
     setIsLoader(true);
     console.log(`Edit Course`, schoolId);
     router.push(
-      `/onboarding/course/list?school_id=${schoolId}`
+      `/onboarding/course/addchapter/${schoolId}`
     );
   };
   // https://leap2.acadally.com/onboarding/course/addchapter/1

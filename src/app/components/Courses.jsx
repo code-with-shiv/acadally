@@ -11,39 +11,27 @@ import { FaCaretUp, FaCaretDown, FaAngleDown, FaAngleUp } from 'react-icons/fa';
 import { TbCaretUpDownFilled } from 'react-icons/tb';
 import Image from 'next/image';
 import axiosInstance from '../auth';
-import Loader from "../components/Loader";
 
 
 export default function Courses() {
   const [tableData, setTableData] = useState([]);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
-
-  // get school id from url 
-  const params = (new URL(document.location)).searchParams;
-  const school_id = params.get("school_id");
 
   useEffect(() => {
-    // Function to fetch courses
+    // Fetch API data
     const fetchCourses = async () => {
-      setLoading(true);  // Start loading
-      // setError(null);     // Reset previous errors
 
       try {
-        const url = school_id
-          ? `onboarding/courseslist/?school_id=${school_id}`
-          : 'onboarding/courseslist/'; // If no school_id, fetch all courses
-
-        const result = await axiosInstance.get(url, {
+        const result = await axiosInstance.get('onboarding/courseslist/', {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
           },
         });
-
-        if (result.status === 200 && result.data?.data) {
-          console.log("Fetched result:", result.data.data);
-          const formattedData = result.data.data.map(course => ({
+        // const result = await response.json();
+        if (result.status === 200) {
+            console.log(" result z-",result.data.data);
+            const formattedData = result.data.data.map(course => ({
             id: course.course_id,
             short_code: course.short_code,
             courseName: course.course_name,
@@ -56,21 +44,15 @@ export default function Courses() {
           }));
           setTableData(formattedData);
         } else {
-          setError('Error fetching courses: Invalid response format');
           console.error('Error fetching courses:', result.message);
         }
-      } catch (err) {
-        setError('Error fetching courses: ' + err.message);
-        console.error('Error fetching courses:', err);
-      } finally {
-        setLoading(false); // End loading
+      } catch (error) {
+        console.error('Error fetching courses:', error);
       }
     };
 
-    // Clear data when school_id changes (or on first render)
-    setTableData([]);
     fetchCourses();
-  }, [school_id]);
+  }, []);
 
   const columns = useMemo(
     () => [
@@ -134,7 +116,6 @@ export default function Courses() {
 
   return (
     <div className="right_content">
-         {loading ? <Loader /> : ''}
       <div className="table_head">
         <p>Courses</p>
         <div className="table_head_right">
@@ -416,6 +397,7 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
   const handleModalClose = () => {
     setShowModal(false);
   };
+  console.log('row', row);
   return (
     <div className="action-buttons">
       {/* added condition on row.original.is_chapter_added if true then show view course else show update */}
