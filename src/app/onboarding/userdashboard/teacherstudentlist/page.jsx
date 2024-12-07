@@ -16,7 +16,8 @@ export default function StudentEditPage() {
   const [isLoader, setIsLoader] = useState(false);
   const [schoolName, setSchoolName] = useState("");
   const [schoolCode, setSchoolCode] = useState("");
-  const [schoolId, setSchoolid] = useState(0);    
+  const [schoolId, setSchoolid] = useState(0);   
+  const [rolevalue, setRolevalue] = useState(0);    
   const [board, setBoard] = useState("");
   const [sectionId, setSectionId] = useState(0);
   const [callApi, setCallApi] = useState(0);
@@ -32,6 +33,7 @@ export default function StudentEditPage() {
   const boardParam = searchParams.get('schoolBoard');
   const schoolidparam = searchParams.get('schoolEditId');
   const sectionidparam = searchParams.get('sectionId');
+  const rolevalueparam = searchParams.get('rolevalue');
   // sectionId
 
   console.log('onboardingStatusonboardingStatussent', onboardingStatusApplied.sent);
@@ -47,8 +49,9 @@ console.log('onboardingStatusonboardingStatusnotSent', onboardingStatusApplied.n
     (boardParam) ? setBoard(boardParam):'';
     (schoolidparam) ? setSchoolid(schoolidparam):'';
     (sectionidparam) ? setSectionId(sectionidparam):0;
+    (rolevalueparam) ? setRolevalue(rolevalueparam):1;
 
-  }, [schoolNameParam, schoolCodeParam, boardParam,schoolidparam,sectionidparam]);
+  }, [schoolNameParam, schoolCodeParam, boardParam,schoolidparam,sectionidparam,rolevalueparam]);
 
   // Handle screen width change
   useEffect(() => {
@@ -191,7 +194,7 @@ console.log('callApicallApicallApi',callApi);
         <Header toggleSidebar={toggleSidebar} />
         <main>
          <StudentEdit setCallApi={setCallApi} allData={allData} schoolId={schoolId} schoolName={schoolName} schoolCode={schoolCode} board={board} setIsLoader={setIsLoader} isLoader={isLoader} setAppliedFilters={setAppliedFilters}
-            appliedFilters={appliedFilters} sectionId={sectionId} onboardingStatusApplied={onboardingStatusApplied} setOnboardingStatusApplied={setOnboardingStatusApplied}/>
+            appliedFilters={appliedFilters} sectionId={sectionId} onboardingStatusApplied={onboardingStatusApplied} setOnboardingStatusApplied={setOnboardingStatusApplied} rolevalue={rolevalue}/>
         </main>
       </div>
     </div>

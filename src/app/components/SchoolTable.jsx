@@ -344,10 +344,10 @@ const FilterBox = ({ toggleFilter,selectedDate={selectedDate},
       endDate: endDate ? endDate.toLocaleDateString("en-GB") : null,
     };
 
-    if (filters.classes.length > 0 || filters.startDate || filters.endDate) {
-      setReqValue((prev) => (prev === 0 ? 1 : 0));
-    }
-
+    // if (filters.classes.length > 0 || filters.startDate || filters.endDate) {
+    //   setReqValue((prev) => (prev === 0 ? 1 : 0));
+    // }
+    setReqValue((prev) => (prev === 0 ? 1 : 0));
     console.log("Filters Applied:", filters);
     setAppliedFilters(filters.classes); // Persist the filters
     setStartAppliedFilters(filters.startDate);

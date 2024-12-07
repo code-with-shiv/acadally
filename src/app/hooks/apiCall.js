@@ -4,41 +4,36 @@ import axiosInstance from "../auth.js";
 
 export const useFetchSchoolData = (appliedFilters,startAppliedFilters,endAppliedFilters,reqValue) => {
 
-
-  // if (appliedFilters) {
-  //   apiUrl += `&class_id=${appliedFilters}`;
-  // }
-  //  if (startAppliedFilters) {
-  //   apiUrl += `&class_id=${sectionId}`;
-  // } 
-  // if (endAppliedFilters) {
-  //   apiUrl += `&class_id=${endAppliedFilters}`;
-  // }
-
   const [schoolDatas, setSchoolData] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const fetchSchoolData = useCallback(async () => {
     setLoading(true);
-    // console.log('axiosInstance',axiosInstance);
-    const requestBody = {
-      "schoolids":[2],
-      "start_date": "24-10-2024",
-      "end_date": "6-12-2024",
-      "school_name": "Delhi"
-    }; 
-    try {
-      const response = await axiosInstance.get("onboarding/schools/");
 
-      // const response = await axiosInstance.post(`onboarding/schools/`, requestBody, {
-      //   headers: {
-      //     'Content-Type': 'application/json',
-      //     // You can add other headers like Authorization if needed
-      //     // 'Authorization': 'Bearer YOUR_TOKEN'
-      //   }
-      // });
+    // `"${date}"`;
+    let school_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
+
+    let apiUrl = `onboarding/schools/?`; 
+    if (school_id) {
+      apiUrl += `&schoolids=${school_id}`;
+    }
+     if (startAppliedFilters) {
+      const formattedDate1= startAppliedFilters.replace(/\//g, "-");
+
+      apiUrl += `&start_date=${formattedDate1}`;
+    } 
+    if (endAppliedFilters) {
+      const formattedDate2= endAppliedFilters.replace(/\//g, "-");
+      apiUrl += `&end_date=${formattedDate2}`;
+    }
+
+   console.log('apiUrl',apiUrl);
+    try {
+      const response = await axiosInstance.get(`${apiUrl}`);
+      
   
+      // console.log("response11",response);
       // console.log('axiosInstance',response.config.url);
       if (response.status == 200) {
         setSchoolData(response);

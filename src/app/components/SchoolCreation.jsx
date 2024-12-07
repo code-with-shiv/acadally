@@ -719,7 +719,7 @@ export default function SchoolCreation({ schoolEditId }) {
                   onClickOutside={handleStartDateClickOutside}
                   onSelect={() => setIsStartDateOpen(false)}
                   onFocus={handleStartDateInputFocus}
-                  minDate={minStartDate} // Min date set to 2021-01-01
+                  minDate={sessionStartDate} // Min date set to 2021-01-01
                   maxDate={maxStartDate} // Max date set to 2028-12-31
                   disabled={!sessionStartDate}
                 />
@@ -767,6 +767,7 @@ export default function SchoolCreation({ schoolEditId }) {
                 name="readinessQuiz"
                 checked={activityTypes.readinessQuiz}
                 onChange={handleCheckboxChange}
+                disabled
               />{" "}
               Readiness Quiz
             </label>
@@ -794,6 +795,7 @@ export default function SchoolCreation({ schoolEditId }) {
                 name="milestoneQuiz"
                 checked={activityTypes.milestoneQuiz}
                 onChange={handleCheckboxChange}
+                disabled
               />{" "}
               Milestone Quiz
             </label>
