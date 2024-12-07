@@ -12,7 +12,6 @@ import { useRouter } from "next/navigation";
 import { toast } from 'react-toastify';
 import { produce } from 'immer';
 import axiosInstance from '../auth';
-import Loader from "../components/Loader";
 
 
 const leapApiUrl = process.env.NEXT_PUBLIC_ONBOARDING_API_URL;
@@ -53,7 +52,13 @@ function DraggableItem({ item, index, moveItem, type, children }) {
 const fetchFromAPI = async (query) => {
 
     try {
-        const result = await axiosInstance.get(`onboarding/template/structure/?${query}`);
+        const result = await axiosInstance.get(`onboarding/template/structure/?${query}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${yourBearerToken}`, // Replace with actual token
+            },
+        });
 
         return result.data.data;
     } catch (error) {
@@ -401,21 +406,26 @@ export default function AddChapter({ courseid }) {
     useEffect(() => {
         const fetchCourseData = async () => {
             try {
-                
-                
-                const response = await axiosInstance.get(`onboarding/course/${courseid}/`);
-                
-                if (response.status == 200) {
-                    const course = response.data.data && response.data.data.length > 0 ? response.data.data[0] : null;
+                const response = await fetch(`${leapApiUrl}course/${courseid}/`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${yourBearerToken}`,
+                    },
+                });
 
-                    console.log('zeeshan',course);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch course data');
+                }
 
-                    if (course) {
-                        setSchoolName(course.school_name || '');
-                        setCourseName(course.course_name || '');
-                    } else {
-                        throw new Error('No course data found');
-                    }
+                const result = await response.json();
+                const course = result.data && result.data.length > 0 ? result.data[0] : null;
+
+                if (course) {
+                    setSchoolName(course.school_name || '');
+                    setCourseName(course.course_name || '');
+                } else {
+                    throw new Error('No course data found');
                 }
 
                 setLoading(false);
@@ -560,7 +570,6 @@ export default function AddChapter({ courseid }) {
     };
 
     const handleSubmit = async () => {
-        setLoading(true);
         console.log('Submitting course data:', chapters);
         const formattedChaptersData = {
             chapters: chapters.map((chapter) => ({
@@ -578,22 +587,23 @@ export default function AddChapter({ courseid }) {
         console.log('Formatted chapters data:', formattedChaptersData);
 
         try {
+            const response = await fetch(`${leapApiUrl}onboarding/chapters/${courseid}/create/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${yourBearerToken}`,
+                },
+                body: JSON.stringify(formattedChaptersData),
+            });
 
-            const response = await axiosInstance.post(`onboarding/chapters/${courseid}/create/`, formattedChaptersData);
-            if (response.status == 201) {
-                alert('Course data submitted successfully!');
-                setShowPreview(false);
-                // toast.success('Course data submitted successfully!');
+            if (response.ok) {
+                toast.success('Course data submitted successfully!');
             } else {
-                alert('Failed to submit course data. Please try again.');
-                // toast.error('Failed to submit course data. Please try again.');
+                toast.error('Failed to submit course data. Please try again.');
             }
-
         } catch (error) {
             console.error('Error submitting course data:', error);
-        
         }
-        setLoading(false);
     };
 
     const [checkedLus, setCheckedLus] = useState(popupLus.map(() => false));
@@ -913,8 +923,7 @@ export default function AddChapter({ courseid }) {
     };
 
     return (
-        <DndProvider backend={HTML5Backend}>        
-          {loading ? <Loader /> : ''}
+        <DndProvider backend={HTML5Backend}>
             <div className="right_content">
                 <div className="sch-creation-container">
                     <div className="left-section" >
@@ -1159,7 +1168,7 @@ export default function AddChapter({ courseid }) {
                                         <p>No chapters yet</p>
                                     </div>
                                 )}
-                                <button onClick={handleSubmit} className='submit-btn nextButton'>Submit Course</button>
+                                <button onClick={handleSubmit} className='submit-btn'>Submit Course</button>
                             </div>
                         </div>
                     )}
