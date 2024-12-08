@@ -1,37 +1,3 @@
-// 'use client'
-// import Image from 'next/image';
-// import menu from '../../../public/images/openmenu.svg';
-// import bell from '../../../public/images/bell.svg';
-// import avtar from '../../../public/images/avatar.png';
-// import { FaChevronDown } from "react-icons/fa";
-// import '../../../public/style/onboarding.css';
-// export default function Header({ toggleSidebar }) {
-//   return (
-//     <header className="header">
-//       <div className='header_left'>
-//         <Image src={menu} alt="Menu Bar" className="menu" onClick={toggleSidebar}  style={{cursor:"pointer"}}/>
-//         <p>Welcome to AcadAlly</p>
-//       </div>
-//       <div className="user-info">
-//         {/* <Image src={bell} alt="Bell" className="bell_logo" /> */}
-//         <Image src={avtar} alt="User Avatar" className="user-avatar" />
-//         <p>John Doe</p>
-//         <FaChevronDown />
-//       </div>
-//     </header>
-//   );
-// }
-
-
-
-
-
-
-
-
-
-
-
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
@@ -92,7 +58,6 @@ export default function Header({ toggleSidebar }) {
     console.log('User logged out');
     localStorage.clear();
     router.push("/adminlogin");
-
     // For example, redirect to login page or clear authentication tokens
   };
   // Close dropdown when clicking outside
@@ -111,7 +76,6 @@ export default function Header({ toggleSidebar }) {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [dropdownOpen]);
-
   return (
     <header className="header">
       <div className='header_left'>
@@ -136,12 +100,12 @@ export default function Header({ toggleSidebar }) {
         <p>{username}</p>
         <FaChevronDown
           onClick={handleDropdownToggle}
-          style={{ cursor: 'pointer' , marginLeft:'10px' }}
+          style={{ cursor: 'pointer', marginLeft: '10px' }}
         />
         {dropdownOpen && (
           <div className="log-dropdown">
             <button onClick={handleLogout} className="log-dropdown-item">
-            <FiLogOut />
+              <FiLogOut />
               LOG OUT
             </button>
           </div>
@@ -150,3 +114,6 @@ export default function Header({ toggleSidebar }) {
     </header>
   );
 }
+
+
+
