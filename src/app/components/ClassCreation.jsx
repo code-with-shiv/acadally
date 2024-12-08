@@ -458,7 +458,9 @@ export default function ClassCreation({
           if (response.data.status_code == 201) {
             console.log(response.data);
           }
+          setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
         } catch (error) {
+          setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
           console.error(
             "Error calling API:",
             error.response?.data || error.message
@@ -467,7 +469,7 @@ export default function ClassCreation({
         }
       };
       // setReqValue(1);
-      setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
+      // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
 
       setEditingIndex(1);
       createSection(); // Call the API when the component mounts
@@ -521,8 +523,10 @@ export default function ClassCreation({
           if (response.data.status_code == 201) {
             console.log(response.data);
           }
+          setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
           // Handle success (e.g., show a success message or redirect)
         } catch (error) {
+          setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
           console.error(
             "Error calling API:",
             error.response?.data || error.message
@@ -531,7 +535,7 @@ export default function ClassCreation({
         }
       };
       // setReqValue(1);
-      setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
+      // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
 
       setEditingIndex(null);
       editSection();
@@ -550,7 +554,8 @@ export default function ClassCreation({
           }
         );
         if (response.status == 200) {
-          setReqValue(1);
+          // setReqValue(1);
+          
           const formatLanguages = (languageString) => {
             try {
               // Convert the string representation to an actual array
@@ -581,8 +586,10 @@ export default function ClassCreation({
           });
           setClassData(extractedData);
         }
+        setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
         // Handle success (e.g., show a success message or redirect)
       } catch (error) {
+        setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
         console.error("Error calling API:", error);
         // Handle error (e.g., show an error message)
       }
