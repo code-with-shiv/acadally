@@ -504,7 +504,7 @@ console.log('rolevaluerolevaluerolevalue',rolevalue);
         </div>
 
         {/* Table Content */}
-        <div className="table-wrapper">
+        <div className="table-wrapper" style={{ maxHeight:'calc(100vh - 200px)'}}>
           <table {...getTableProps()} className="table">
             <thead>
               {headerGroups.map((headerGroup, headerGroupIndex) => (
@@ -820,6 +820,7 @@ const teacherColumns = (
           schoolName={schoolName}
           schoolCode={schoolCode}
           board={board}
+          setIsLoader={setIsLoader}
         />
       ), // Pass props
     },
@@ -1072,7 +1073,8 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptio
 
         </div>
       </div>
-      <div className="filter-body">
+
+      <div className="filter-body" style={{ marginTop: '0px' }}>
         <label>Class</label>
         <div className="input-wrapper">
           <input
@@ -1126,6 +1128,7 @@ const ActionMenu = ({
   schoolName,
   schoolCode,
   board,
+  setIsLoader
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [confirmText, setConfirmText] = useState("");
@@ -1194,23 +1197,32 @@ const ActionMenu = ({
 
   // setIsLoader
 
+  const router = useRouter();
+  const handleUserEdit = () => {
+    // Logic for editing user details
 
+
+    setIsLoader(true);
+    router.push(`/onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&user=${userid}&role=${role}`
+    );
+  };
 
 
   return (
-    <div className="action-buttons" style={{ gap: "3px" }}>
-      <Link
-        href={`/onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&user=${userid}&role=${role}`}
+    <div className="dfjc" style={{ gap: "6px" }}>
+      <button
+        className="simple-button"
+        onClick={handleUserEdit}
       >
         <FiEdit3 style={{ cursor: "pointer", color: "#3B3E98" }} />
-      </Link>
+      </button>
 
       <Image
         src={redDelete}
         alt="Delete"
         width={20}
         height={24}
-        style={{ cursor: "pointer", marginLeft: "10px" }}
+        style={{ cursor: "pointer"}}
         onClick={() => setShowDeleteModal(true)}
       />
       {showDeleteModal && (

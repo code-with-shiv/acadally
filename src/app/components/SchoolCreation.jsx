@@ -145,8 +145,6 @@ export default function SchoolCreation({ schoolEditId }) {
   };
 
 
-
-
   const router = useRouter();
 
   const handleGoBack = () => {
@@ -161,7 +159,6 @@ export default function SchoolCreation({ schoolEditId }) {
     milestoneQuiz: true,
     remediationQuiz: true,
   });
-
   const academicSessions = [
     { label: "2025 - 2026", value: "2025-2026" },
     { label: "2026 - 2027", value: "2026-2027" },

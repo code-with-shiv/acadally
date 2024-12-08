@@ -242,7 +242,7 @@ console.log('result',result);
       {isFilterOpen && <FilterBox toggleFilter={toggleFilter} appliedFilters={appliedFilters}
           setAppliedFilters={setAppliedFilters} classOptions={classSection} setCallApi={setCallApi}
 />}
-      <div className="table-wrapper" style={{ maxHeight: "55vh"  }}>
+      <div className="table-wrapper" style={{ maxHeight: "50vh" , marginTop:'10px' }}>
         <table {...getTableProps()} className="table">
           <thead>
             {headerGroups.map((headerGroup, headerGroupIndex) => (

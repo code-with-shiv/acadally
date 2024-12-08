@@ -509,29 +509,30 @@ export default function UserCreation({
         </div>
       </div>
 
-      <div className="creation-wreaper">
-        <div className="create-classSection" style={{ margin: "10px 0" }}>
-          <div className="class-form">
-            <div
-              className="school-info"
-              style={{ border: "none", marginBottom: "0", paddingBottom: "0" }}
-            >
-              <div className="info-item">
-                <span className="info-item-up">School Name</span>
-                <span className="info-item-down">{schoolName}</span>
-              </div>
-              <div className="info-item">
-                <span className="info-item-up">School Code</span>
-                <span className="info-item-down">{schoolCode}</span>
-              </div>
-              <div className="info-item">
-                <span className="info-item-up">Board</span>
-                <span className="info-item-down">{board}</span>
-              </div>
+
+      <div className="create-classSection" style={{ margin: "10px 0" }}>
+        <div className="class-form">
+          <div
+            className="school-info"
+            style={{ border: "none", marginBottom: "0", paddingBottom: "0" }}
+          >
+            <div className="info-item">
+              <span className="info-item-up">School Name</span>
+              <span className="info-item-down">{schoolName}</span>
+            </div>
+            <div className="info-item">
+              <span className="info-item-up">School Code</span>
+              <span className="info-item-down">{schoolCode}</span>
+            </div>
+            <div className="info-item">
+              <span className="info-item-up">Board</span>
+              <span className="info-item-down">{board}</span>
             </div>
           </div>
         </div>
+      </div>
 
+      <div className="creation-wreaper">
         <div className="sch-creation-container">
           <div className="left-section">
             <span>Upload User</span>
@@ -545,6 +546,7 @@ export default function UserCreation({
             </button>
           </div>
         </div>
+
 
         <div className="create-classSection" style={{ margin: "10px 0" }}>
           <div className="formRow">

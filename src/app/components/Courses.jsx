@@ -22,7 +22,6 @@ export default function Courses() {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [loading, setLoading] = useState(true);
 
-
   useEffect(() => {
     // This will run only on the client side
     const schoolIdFromURL = searchParams.get("school_id");
@@ -61,6 +60,7 @@ export default function Courses() {
             is_chapter_added: course.is_chapter_added,
           }));
           setTableData(formattedData);
+
         } else {
           setError('Error fetching courses: Invalid response format');
           console.error('Error fetching courses:', result.message);
@@ -121,7 +121,11 @@ export default function Courses() {
         accessor: 'action',
         disableSortBy: true,
         Cell: ({ row }) => (
-          <ActionMenu row={row} tableData={tableData} setTableData={setTableData} />
+          <ActionMenu 
+          row={row} 
+          tableData={tableData} 
+          setTableData={setTableData}  
+         />
         ),
       },
     ],
@@ -193,6 +197,7 @@ export default function Courses() {
           </tbody>
         </table>
       </div>
+      {/* {isLoader ? <Loader /> : ''} */}
     </div>
   );
 }
@@ -275,10 +280,6 @@ const FilterBox = ({ toggleFilter }) => {
 };
 
 
-
-
-
-
 // ClassroomCell Component with centered text and icon for expanding classes
 const ClassroomCell = ({ classroom }) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -314,7 +315,7 @@ const ClassroomCell = ({ classroom }) => {
 
 
 // ActionMenu Component with Delete Confirmation Modal
-const ActionMenu = ({ row, tableData, setTableData }) => {
+const ActionMenu = ({ row, tableData, setTableData}) => {
   const [showModal, setShowModal] = useState(false);
   const [confirmText, setConfirmText] = useState('');
   const courseName = row.original.courseName;

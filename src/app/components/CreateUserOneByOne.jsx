@@ -370,6 +370,8 @@ export default function CreateUserOneByOne({
             { headers }
           );
 
+
+          
           if (response.status == 200 || response.status == 201) {
             const successMsg = response.data.message;
             toast.success(successMsg, {
@@ -757,7 +759,7 @@ export default function CreateUserOneByOne({
         )}
       </div>
 
-      <div className="creation-wreaper">
+    
         <div className="create-classSection" style={{ margin: "10px 0" }}>
           <div className="class-form">
             <div
@@ -779,7 +781,7 @@ export default function CreateUserOneByOne({
             </div>
           </div>
         </div>
-
+        <div className="creation-wreaper" style={{maxHeight:'50vh'}}>
         <div className="formSection">
           <div className="formGroup">
             <div className="formRow">

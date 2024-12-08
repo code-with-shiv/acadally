@@ -21,12 +21,12 @@ export default function PreviewUser({
 
 
   // const storedRows = JSON.parse(localStorage.getItem("allRows"));
-  const storedRows = typeof window !== "undefined" 
-  ? JSON.parse(localStorage.getItem("allRows")) 
-  : '';
+  const storedRows = typeof window !== "undefined"
+    ? JSON.parse(localStorage.getItem("allRows"))
+    : '';
 
-  const allErrors = typeof window !== "undefined" 
-  ? localStorage.getItem("allErrors"): '';
+  const allErrors = typeof window !== "undefined"
+    ? localStorage.getItem("allErrors") : '';
   const [editRowIndex, setEditRowIndex] = useState(null);
   const [tableData, setTableData] = useState(storedRows);
   const [dataLength, setDataLength] = useState(0);
@@ -37,15 +37,15 @@ export default function PreviewUser({
   //   const [colValue, setUserType] = useState(1);
   const spanRef = useRef(null);
   useEffect(() => {
-    
+
     // const storedRows = JSON.parse(localStorage.getItem("allRows")) || [];
-    const storedRows = typeof window !== "undefined" 
-  ? JSON.parse(localStorage.getItem("allRows")) || [] 
-  : [];
+    const storedRows = typeof window !== "undefined"
+      ? JSON.parse(localStorage.getItem("allRows")) || []
+      : [];
 
     setTableData(storedRows);
-    const storedRowsError = typeof window !== "undefined" 
-    ? localStorage.getItem("allErrors") : [];
+    const storedRowsError = typeof window !== "undefined"
+      ? localStorage.getItem("allErrors") : [];
 
     setError(storedRowsError);
   }, [updateTable]);
@@ -57,7 +57,7 @@ export default function PreviewUser({
   useEffect(() => {
     setError(allErrors);
   }, [allErrors]);
-console.log("tableData",tableData);
+  console.log("tableData", tableData);
   const columns = React.useMemo(
     () => [
       // ...(uploadType == 2 ? [{
@@ -82,37 +82,37 @@ console.log("tableData",tableData);
         ),
       },
       ...(uploadType == 1 ||
-      uploadType == 0 ||
-      uploadType == "" ||
-      uploadType == null ||
-      uploadType == "null"
+        uploadType == 0 ||
+        uploadType == "" ||
+        uploadType == null ||
+        uploadType == "null"
         ? [
-            {
-              Header: "Password",
-              accessor: "password",
-              Cell: ({ value, row }) => (
-                <span
-                  contentEditable={editRowIndex == row.index}
-                  suppressContentEditableWarning={true}
-                  // style={{ color: row.original.errorType ? 'red' : '#000' }}
-                  style={{
-                    color: row.original.errorType.includes("password")
-                      ? "red"
-                      : "#000",
-                  }}
-                  onBlur={(e) =>
-                    handleInputChange(
-                      row.index,
-                      "password",
-                      e.target.textContent
-                    )
-                  }
-                >
-                  {value}
-                </span>
-              ),
-            },
-          ]
+          {
+            Header: "Password",
+            accessor: "password",
+            Cell: ({ value, row }) => (
+              <span
+                contentEditable={editRowIndex == row.index}
+                suppressContentEditableWarning={true}
+                // style={{ color: row.original.errorType ? 'red' : '#000' }}
+                style={{
+                  color: row.original.errorType.includes("password")
+                    ? "red"
+                    : "#000",
+                }}
+                onBlur={(e) =>
+                  handleInputChange(
+                    row.index,
+                    "password",
+                    e.target.textContent
+                  )
+                }
+              >
+                {value}
+              </span>
+            ),
+          },
+        ]
         : []),
       {
         Header: "First Name",
@@ -323,10 +323,11 @@ console.log("tableData",tableData);
   };
 
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
-    useTable({ columns,
+    useTable({
+      columns,
       //  data: tableData 
       data: Array.isArray(tableData) ? tableData : [],
-      });
+    });
   useEffect(() => {
     const handleClickOutside = (event) => {
       // Check if the clicked element is outside the editable span
@@ -348,13 +349,13 @@ console.log("tableData",tableData);
     setIsLoader(true);
     const actiontypevalue =
       uploadType == 1 ||
-      uploadType == "null" ||
-      uploadType == null ||
-      uploadType == ""
+        uploadType == "null" ||
+        uploadType == null ||
+        uploadType == ""
         ? "False"
         : "True";
     // profile_field_admission_number
-    console.log("valuevalue",value);
+    console.log("valuevalue", value);
     const formattedData = {
       user_type: userType == 2 ? "teacher" : "student",
       isAddToDB: value == 2 ? false : true,
@@ -382,7 +383,7 @@ console.log("tableData",tableData);
         },
       });
       let response;
-      console.log('responseDataresponseData',responseData);
+      console.log('responseDataresponseData', responseData);
       if (typeof responseData.data === "string") {
         // Replace 'NaN' with 'null' to make it valid JSON
         const sanitizedData = responseData.data.replace(/NaN/g, "null");
@@ -451,15 +452,15 @@ console.log("tableData",tableData);
             // Ensure uploadType is defined
             const actiontypevalue =
               uploadType == 1 ||
-              uploadType == null ||
-              uploadType == "null" ||
-              uploadType == ""
+                uploadType == null ||
+                uploadType == "null" ||
+                uploadType == ""
                 ? "Create"
                 : "Update";
             const orusername = { username: rowDetails.username || "" };
-              // uploadType == 2 ? { username: rowDetails.username || "" } : null;
+            // uploadType == 2 ? { username: rowDetails.username || "" } : null;
             const orpassowrd = { password: rowDetails.password || "" }
-              // uploadType == 2 ? { password: rowDetails.password || "" } : null;
+            // uploadType == 2 ? { password: rowDetails.password || "" } : null;
             // Create a single row for each `anomalyRow`
             return {
               firstName: rowDetails.firstname || "",
@@ -497,9 +498,9 @@ console.log("tableData",tableData);
                 ? "Create"
                 : "Update";
             const orusername = { username: rowDetails.username || "" };
-              // uploadType == 2 ? { username: rowDetails.username || "" } : null;
-            const orpassowrd = { password: rowDetails.password || "" } ;
-              // uploadType == 2 ? { password: rowDetails.password || "" } : null;
+            // uploadType == 2 ? { username: rowDetails.username || "" } : null;
+            const orpassowrd = { password: rowDetails.password || "" };
+            // uploadType == 2 ? { password: rowDetails.password || "" } : null;
             return {
               firstName: rowDetails.firstname || "",
               lastName: rowDetails.lastname || "",
@@ -512,7 +513,7 @@ console.log("tableData",tableData);
               coursecode: rowDetails.coursecode || "",
               // ...idOrCourse,
               admissionID:
-                      rowDetails.profile_field_admission_number || "",
+                rowDetails.profile_field_admission_number || "",
               ...orusername,
               ...orpassowrd,
             };
@@ -540,14 +541,14 @@ console.log("tableData",tableData);
             setUpdateTable(1);
           }
 
-          typeof window !== "undefined" 
-          ? localStorage.setItem("allErrors", response.data.total_error_count) 
-          : '';
-        
-          typeof window !== "undefined" 
-          ? localStorage.setItem("allRows", JSON.stringify(allRowsFormatted))
-          : '';
-        
+          typeof window !== "undefined"
+            ? localStorage.setItem("allErrors", response.data.total_error_count)
+            : '';
+
+          typeof window !== "undefined"
+            ? localStorage.setItem("allRows", JSON.stringify(allRowsFormatted))
+            : '';
+
           // setTableData(allRowsFormatted);
           console.log("All rows successfully saved to localStorage.");
           setIsLoader(false);
@@ -660,7 +661,7 @@ console.log("tableData",tableData);
             </tbody>
           </table>
         </div>
-        <div className="buttonGroup" style={{marginTop:"30px"}}>
+        <div className="buttonGroup" style={{ marginTop: "30px" }}>
           <div className="left">
             {/* <button
               className="saveButton"
