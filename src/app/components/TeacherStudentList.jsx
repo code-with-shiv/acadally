@@ -180,7 +180,7 @@ console.log('rolevaluerolevaluerolevalue',rolevalue);
 
   const columns = useMemo(() => {
     return isTeacherView
-      ? teacherColumns(setCallApi, schoolId, schoolName, schoolCode, board,setIsLoader)
+      ? teacherColumns(setCallApi, schoolId, schoolName, schoolCode, board)
       : studentColumns(setCallApi, schoolId, schoolName, schoolCode, board, setIsLoader);
   }, [isTeacherView, schoolName]);
 
@@ -775,8 +775,7 @@ const teacherColumns = (
   schoolId,
   schoolName,
   schoolCode,
-  board,
-  setIsLoader
+  board
 ) => [
     {
       Header: "User Name",
@@ -1200,9 +1199,6 @@ const ActionMenu = ({
 
   const router = useRouter();
   const handleUserEdit = () => {
-    // Logic for editing user details
-
-
     setIsLoader(true);
     router.push(`/onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&user=${userid}&role=${role}`
     );

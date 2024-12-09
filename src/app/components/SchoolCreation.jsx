@@ -861,6 +861,7 @@ export default function SchoolCreation({ schoolEditId }) {
               theme="colored"
             />
 
+
           </div>
         </div>
       </div>

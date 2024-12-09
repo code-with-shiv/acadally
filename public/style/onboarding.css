@@ -1228,7 +1228,6 @@ label {
 .cancelButton {
     width: 185px;
     height: 55px;
-    font-weight: 600;
     background-color: transparent;
     border: 1.5px solid #6166AE;
     color: #6166AE;

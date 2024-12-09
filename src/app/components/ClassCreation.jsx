@@ -17,6 +17,12 @@ import axios from "axios";
 import csv_img from "../../../public/images/csvIcon.svg";
 import axiosInstance from "../auth";
 import { useRouter } from "next/navigation";
+import Loader from "../components/Loader";
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
+
+
 
 export default function ClassCreation({
   schoolId,
@@ -41,9 +47,14 @@ export default function ClassCreation({
   const [reqValue, setReqValue] = useState(0);
   const [existSubject, setExistSubject] = useState([]);
   const [sectionPublicId, setSectionPublicId] = useState(0);
- 
+
   const [customClassName, setCustomClassName] = useState('');
   const [isOtherSelected, setIsOtherSelected] = useState(false);
+  const [isLoader, setIsLoader] = useState(false);
+
+
+
+
 
   const handleClassNameChange = (selectedOption) => {
     if (selectedOption && selectedOption.value === '-1') {
@@ -93,6 +104,7 @@ export default function ClassCreation({
   };
 
   const handleGoBack = () => {
+    setIsLoader(true);
     router.back();
   };
 
@@ -373,9 +385,9 @@ export default function ClassCreation({
         accessor: "subjects",
         Cell: ({ value }) => {
           if (Array.isArray(value)) {
-            return value.join(", "); // Join if value is an array
+            return value.join(", ");
           }
-          return value; // Return as-is if not an array
+          return value;
         },
         disableSortBy: true,
       },
@@ -384,35 +396,42 @@ export default function ClassCreation({
         accessor: "languages",
         Cell: ({ value }) => {
           if (Array.isArray(value)) {
-            return value.join(", "); // Join if value is an array
+            return value.join(", ");
           }
-          return value; // Return as-is if not an array
+          return value; 
         },
         sortType: "basic",
       },
       {
         Header: "Action",
         accessor: "action",
-        Cell: ({ row }) => (
-          <>
-            <FiEdit3
-              style={{ color: "rgba(97, 102, 174, 1)", cursor: "pointer" }}
-              // onClick={() => handleEdit(row.index)}
-              onClick={() => handleEdit(row.original.public_id)}
-            />
-            <Image
-              src={delete_img}
-              alt="Delete"
-              width={20}
-              height={20}
-              style={{ cursor: "pointer", marginLeft: "10px" }}
-              // onClick={() => handleDelete(row.index)}
-              onClick={() => handleDelete(row.original.public_id)}
-            />
-          </>
-        ),
+        Cell: ({ row }) => {
+          const handleClickEdit = () => {
+            handleEdit(row.original.public_id);
+            const classSection = document.querySelector('.create-classSection');
+            if (classSection) {
+              classSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          };
+          return (
+            <>
+              <FiEdit3
+                style={{ color: "rgba(97, 102, 174, 1)", cursor: "pointer" }}
+                onClick={handleClickEdit}
+              />
+              <Image
+                src={delete_img}
+                alt="Delete"
+                width={20}
+                height={20}
+                style={{ cursor: "pointer", marginLeft: "10px" }}
+                onClick={() => handleDelete(row.original.public_id)}
+              />
+            </>
+          );
+        },
         disableSortBy: true,
-      },
+      }
     ],
     [handleDelete, handleEdit]
   );
@@ -426,6 +445,7 @@ export default function ClassCreation({
     );
 
   const handleSubmit = (e) => {
+
     e.preventDefault();
     if (buttonValue == 1) {
       const school_id = Number(schoolId);
@@ -459,19 +479,50 @@ export default function ClassCreation({
           if (response.data.status_code == 201) {
             setClassNameLabel([]);
             setNumSections('');
-             setSectionSuffix("");
-             setSubjects([]);
-             setLanguages([]);
-            console.log(response.data);
+            setSectionSuffix("");
+            setSubjects([]);
+            setLanguages([]);
+            console.log('test1', response.data);
+
+            toast.success(response.data.message, {
+              position: "bottom-center",
+              autoClose: 5000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "colored",
+              onClose: () => {
+              },
+            });
+
+
           }
-          
+
           setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
         } catch (error) {
           setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
+          console.log('test2', error);
+          console.log('1111111',error.response);
+          toast.error(error.response.data.message, {
+            position: "bottom-center",
+            autoClose: 5000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "colored",
+            onClose: () => {
+            },
+          });
+
           console.error(
             "Error calling API:",
             error.response?.data || error.message
           );
+
           // Handle error (e.g., show an error message)
         }
       };
@@ -527,24 +578,50 @@ export default function ClassCreation({
               },
             }
           );
-          console.log('check',response);
-          if (response.data.status_code == 201) {
-           
+          console.log('check', response);
+          if (response.data.status_code == 201 || response.data.status_code == 201) {
+
             console.log(response.data);
           }
+
+          toast.success(response.data.message, {
+            position: "bottom-center",
+            autoClose: 5000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "colored",
+            onClose: () => {
+            },
+          });
+
           setClassNameLabel([]);
           setNumSections('');
-           setSectionSuffix("");
-           setSubjects([]);
-           setLanguages([]);
+          setSectionSuffix("");
+          setSubjects([]);
+          setLanguages([]);
           setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
           // Handle success (e.g., show a success message or redirect)
         } catch (error) {
+          toast.error(error.response.data.message, {
+            position: "bottom-center",
+            autoClose: 5000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "colored",
+            onClose: () => {
+            },
+          });
           setClassNameLabel([]);
           setNumSections('');
-           setSectionSuffix("");
-           setSubjects([]);
-           setLanguages([]);
+          setSectionSuffix("");
+          setSubjects([]);
+          setLanguages([]);
           setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
           console.error(
             "Error calling API:",
@@ -560,9 +637,14 @@ export default function ClassCreation({
       editSection();
     }
   };
+
+
+
+
   useEffect(() => {
     // API call inside useEffect
     const getSection = async () => {
+      setIsLoader(true);
       try {
         const response = await axiosInstance.get(
           `onboarding/sections/?school_id=${schoolId}`,
@@ -574,7 +656,7 @@ export default function ClassCreation({
         );
         if (response.status == 200) {
           // setReqValue(1);
-          
+
           const formatLanguages = (languageString) => {
             try {
               // Convert the string representation to an actual array
@@ -611,6 +693,8 @@ export default function ClassCreation({
         setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
         console.error("Error calling API:", error);
         // Handle error (e.g., show an error message)
+      } finally {
+        setIsLoader(false);
       }
     };
     // setReqValue(0);
@@ -628,6 +712,15 @@ export default function ClassCreation({
   //   setClassName(selectedOptions ? selectedOptions.value : null);
   //   setClassNameLabel(selectedOptions);
   // };
+
+
+  const handleSaveAndNext = () => {
+    setIsLoader(true);
+    router.push(
+      `/onboarding/classgrouping?schoolname=${schoolName}&schoolcode=${schoolCode}&board=${board}&schoolid=${schoolId}`
+    );
+  };
+
 
   return (
     <div className="right_content">
@@ -757,10 +850,14 @@ export default function ClassCreation({
                     value={sectionSuffix ? { value: sectionSuffix, label: sectionSuffix } : null} // Ensure the value is set correctly
                     onChange={(selectedOption) => setSectionSuffix(selectedOption.value)}
                     // Only set the value (string)
-                    options={[{ value: "numbers", label: "numbers" }, { value: "uppercase", label: "uppercase" },
-                    { value: "lowercase", label: "lowercase" },
-                    { value: "roman_upper", label: "roman_upper" },
-                    { value: "roman_lower", label: "roman_lower" },]}
+                    options={[
+                      { value: "numbers", label: "numbers" },
+                      { value: "uppercase", label: "uppercase" },
+                      { value: "lowercase", label: "lowercase" },
+                      { value: "roman_upper", label: "roman_upper" },
+                      { value: "roman_lower", label: "roman_lower" },
+                    ]}
+
                     placeholder="Select Section Suffix"
                     styles={customStyles}
                     components={{ DropdownIndicator }}
@@ -841,6 +938,20 @@ export default function ClassCreation({
               >
                 {editingIndex !== null ? "Update Class" : "Create Class"}
               </button>
+              <ToastContainer
+                position="bottom-center"
+                autoClose={5000}
+                hideProgressBar={false}
+                newestOnTop={false}
+                closeOnClick
+                rtl={false}
+                pauseOnFocusLoss
+                draggable
+                pauseOnHover
+                theme="colored"
+              />
+
+
             </form>
           </div>
         </div>
@@ -914,14 +1025,20 @@ export default function ClassCreation({
               </table>
             </div>
 
+
+
             <div className="buttonGroup">
               <div className="left"> </div>
-              <div className="right"><Link
-                href={`/onboarding/classgrouping?schoolname=${schoolName}&schoolcode=${schoolCode}&board=${board}&schoolid=${schoolId}`}
-                className="nextButton"
-              >
-                Save & Next
-              </Link></div>
+              <div className="right">
+
+                <button
+                  onClick={() => handleSaveAndNext()}
+                  className="nextButton"
+                >
+                  Save & Next
+                </button>
+
+              </div>
             </div>
 
           </>
@@ -949,6 +1066,8 @@ export default function ClassCreation({
           </div>
         </div>
       )}
+
+      {isLoader ? <Loader /> : ''}
     </div>
   );
 }
