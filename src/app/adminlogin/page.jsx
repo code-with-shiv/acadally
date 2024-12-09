@@ -57,12 +57,12 @@ export default function Login() {
       // setIsLoader(false);
       } else {
         console.error("Login failed:", response.data);
-        setErrorMessage("Invalid credentials or server error.");
+        setErrorMessage("Invalid credentials");
         setIsLoader(false);
       }
     } catch (error) {
       console.error("Error during login:", error);
-      setErrorMessage("Invalid credentials or server error.");
+      setErrorMessage("Invalid credentials");
       setIsLoader(false);
     }
   };
