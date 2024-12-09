@@ -532,7 +532,7 @@ export default function UserCreation({
         </div>
       </div>
 
-      <div className="creation-wreaper">
+      <div className="creation-wreaper" style={{maxHeight:'50vh'}}>
         <div className="sch-creation-container">
           <div className="left-section">
             <span>Upload User</span>

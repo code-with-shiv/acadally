@@ -22,6 +22,11 @@ import export_img from "../../../public/images/csvIcon.svg";
 import axios from "axios";
 import axiosInstance from "../auth";
 import { useRouter } from "next/navigation";
+import Loader from "../components/Loader";
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
+
 
 export default function ClassGrouping({
   schoolId,
@@ -44,6 +49,7 @@ export default function ClassGrouping({
   const [subjectLabel, setSubjectlabel] = useState("");
   const [reqValue, setReqValue] = useState(0);
   const [subjects, setSubjects] = useState([]);
+  const [isLoader, setIsLoader] = useState(false);
 
   const [sectionPublicId, setSectionPublicId] = useState(0);
 
@@ -123,7 +129,7 @@ export default function ClassGrouping({
   };
 
 
-  
+
 
   const MultiValueContainer = ({ children, ...props }) => {
     const { selectProps, data } = props;
@@ -186,10 +192,39 @@ export default function ClassGrouping({
             response.data.status_code == 201 ||
             response.data.status_code == 200
           ) {
+
+            toast.success(response.data.message, {
+              position: "bottom-center",
+              autoClose: 5000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "colored",
+              onClose: () => {
+              },
+            });
+
+
+
             console.log(response.data);
           }
           // Handle success (e.g., show a success message or redirect)
         } catch (error) {
+          // console.log('error.response.data',error.response.data);
+          toast.error(error.response.data.message, {
+            position: "bottom-center",
+            autoClose: 5000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "colored",
+            onClose: () => {
+            },
+          });
           console.error(
             "Error calling API:",
             error.response?.data || error.message
@@ -225,10 +260,39 @@ export default function ClassGrouping({
             response.data.status_code == 201 ||
             response.data.status_code == 200
           ) {
+
+            toast.success(response.data.message, {
+              position: "bottom-center",
+              autoClose: 5000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "colored",
+              onClose: () => {
+              },
+            });
+
+
             console.log(response.data);
           }
           // Handle success (e.g., show a success message or redirect)
         } catch (error) {
+
+          toast.error(error.response.data.message, {
+            position: "bottom-center",
+            autoClose: 5000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "colored",
+            onClose: () => {
+            },
+          });
+
           console.error(
             "Error calling API:",
             error.response?.data || error.message
@@ -240,6 +304,7 @@ export default function ClassGrouping({
       setEditingIndex(null);
       editcourselist();
     }
+
   };
 
   const handleDeleteClass = useCallback(
@@ -314,6 +379,7 @@ export default function ClassGrouping({
       const sectionss = index.sections;
 
       const getSection = async () => {
+        // setIsLoader(true);
         try {
           const response = await axiosInstance.get(
             `onboarding/sections/?school_id=${schoolId}&grade=${firstNumber}&subject=${subjectname}`,
@@ -349,6 +415,8 @@ export default function ClassGrouping({
         } catch (error) {
           console.error("Error calling API:", error);
           // Handle error (e.g., show an error message)
+        } finally {
+          // setIsLoader(false);
         }
       };
 
@@ -450,24 +518,43 @@ export default function ClassGrouping({
       {
         Header: "Action",
         accessor: "action",
-        Cell: ({ row }) => (
-          <>
-            <FiEdit3
-              style={{ color: "rgba(97, 102, 174, 1)", cursor: "pointer" }}
-              onClick={() => handleEdit(row.original)}
-            />
-            <Image
-              src={delete_img}
-              alt="Delete"
-              width={20}
-              height={20}
-              style={{ cursor: "pointer", marginLeft: "10px" }}
-              onClick={() => handleDelete(row.original.courseId)} // Trigger the confirmation modal
-            />
-          </>
-        ),
+        Cell: ({ row }) => {
+          const handleClickEdit = () => {
+            handleEdit(row.original); // Edit action
+
+            // Scroll to the create-classSection div
+            const classSection = document.querySelector('.create-classSection');
+            if (classSection) {
+              classSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          };
+
+          return (
+            <>
+              <FiEdit3
+                style={{ color: "rgba(97, 102, 174, 1)", cursor: "pointer" }}
+                onClick={handleClickEdit}
+              />
+              <Image
+                src={delete_img}
+                alt="Delete"
+                width={20}
+                height={20}
+                style={{ cursor: "pointer", marginLeft: "10px" }}
+                onClick={() => handleDelete(row.original.courseId)} // Trigger the confirmation modal
+              />
+            </>
+          );
+        },
         disableSortBy: true,
-      },
+      }
+
+
+
+
+
+
+
     ],
     [handleDelete, handleEdit, handleDeleteClass]
   );
@@ -527,6 +614,7 @@ export default function ClassGrouping({
   };
   useEffect(() => {
     // API call inside useEffect
+    setIsLoader(true);
     const getCourseList = async () => {
       try {
         const response = await axiosInstance.get(
@@ -538,7 +626,7 @@ export default function ClassGrouping({
           }
         );
         if (response.status == 200) {
-          console.log('extractedData',response);
+          console.log('extractedData', response);
           const extractedData = response.data.data.map((item) => {
             return {
               courseId: item.course_id,
@@ -551,12 +639,17 @@ export default function ClassGrouping({
             };
           });
 
+
           setClassList(extractedData);
+          setIsLoader(false);
         }
         // Handle success (e.g., show a success message or redirect)
       } catch (error) {
+        setIsLoader(false);
         console.error("Error calling API:", error);
         // Handle error (e.g., show an error message)
+      } finally {
+        // setIsLoader(false);
       }
     };
     setReqValue(0);
@@ -566,6 +659,7 @@ export default function ClassGrouping({
   useEffect(() => {
     // API call inside useEffect
     const getSection = async () => {
+      // setIsLoader(true);
       try {
         const response = await axiosInstance.get(
           `onboarding/sections/?school_id=${schoolId}&grade=${gradeName}&subject=${subjectName}`,
@@ -588,6 +682,8 @@ export default function ClassGrouping({
       } catch (error) {
         console.error("Error calling API:", error);
         // Handle error (e.g., show an error message)
+      } finally {
+        // setIsLoader(false);
       }
     };
     // setReqValue(0);
@@ -599,8 +695,8 @@ export default function ClassGrouping({
     const value = Array.isArray(selectedOptions)
       ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
       : selectedOptions
-      ? selectedOptions.value
-      : ""; // If it's an object, take the value
+        ? selectedOptions.value
+        : ""; // If it's an object, take the value
     setSubjectName(value);
   };
 
@@ -609,8 +705,8 @@ export default function ClassGrouping({
     const value = Array.isArray(selectedOptions)
       ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
       : selectedOptions
-      ? selectedOptions.value
-      : ""; // If it's an object, take the value
+        ? selectedOptions.value
+        : ""; // If it's an object, take the value
     setGradeName(value);
   };
 
@@ -623,9 +719,12 @@ export default function ClassGrouping({
       sectionIds.length > 0
     );
   };
+
   const handleGoBack = () => {
+    setIsLoader(true);
     router.back();
   };
+
   return (
     <div className="right_content">
       <div className="sch-creation-container">
@@ -730,17 +829,34 @@ export default function ClassGrouping({
                   />
                 </div>
               </div>
+
               <button
                 type="submit"
                 className="create-class-btn"
                 value={editingIndex !== null ? 0 : 1}
                 onClick={(e) => setButtonValue(e.target.value)}
                 disabled={editingIndex !== null ? false : !isFormValid()}
+
               >
                 {editingIndex !== null
                   ? "Update Class & Course"
                   : "Group Class & Course"}
               </button>
+              <ToastContainer
+                position="bottom-center"
+                autoClose={5000}
+                hideProgressBar={false}
+                newestOnTop={false}
+                closeOnClick
+                rtl={false}
+                pauseOnFocusLoss
+                draggable
+                pauseOnHover
+                theme="colored"
+              />
+
+
+
             </form>
           </div>
         </div>
@@ -781,18 +897,18 @@ export default function ClassGrouping({
                             "subject.label",
                             "status",
                           ].includes(column.id) && (
-                            <span style={{ marginLeft: "5px" }}>
-                              {column.isSorted ? (
-                                column.isSortedDesc ? (
-                                  <FaCaretDown />
+                              <span style={{ marginLeft: "5px" }}>
+                                {column.isSorted ? (
+                                  column.isSortedDesc ? (
+                                    <FaCaretDown />
+                                  ) : (
+                                    <FaCaretUp />
+                                  )
                                 ) : (
-                                  <FaCaretUp />
-                                )
-                              ) : (
-                                <TbCaretUpDownFilled />
-                              )}
-                            </span>
-                          )}
+                                  <TbCaretUpDownFilled />
+                                )}
+                              </span>
+                            )}
                         </th>
                       ))}
                     </tr>
@@ -845,6 +961,7 @@ export default function ClassGrouping({
           </div>
         </div>
       )}
+      {isLoader ? <Loader /> : ''}
     </div>
   );
 }

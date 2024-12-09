@@ -17,7 +17,7 @@ import { useSearchParams } from 'next/navigation';
 
 export default function Courses() {
   const searchParams = useSearchParams();
-  const [schoolId, setSchoolId] = useState(null); 
+  const [schoolId, setSchoolId] = useState(null);
   const [tableData, setTableData] = useState([]);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -121,11 +121,11 @@ export default function Courses() {
         accessor: 'action',
         disableSortBy: true,
         Cell: ({ row }) => (
-          <ActionMenu 
-          row={row} 
-          tableData={tableData} 
-          setTableData={setTableData}  
-         />
+          <ActionMenu
+            row={row}
+            tableData={tableData}
+            setTableData={setTableData}
+          />
         ),
       },
     ],
@@ -144,7 +144,7 @@ export default function Courses() {
 
   return (
     <div className="right_content">
-         {loading ? <Loader /> : ''}
+      {loading ? <Loader /> : ''}
       <div className="table_head">
         <p>Courses</p>
         <div className="table_head_right">
@@ -280,42 +280,59 @@ const FilterBox = ({ toggleFilter }) => {
 };
 
 
-// ClassroomCell Component with centered text and icon for expanding classes
+// ClassroomCell Component with centered text and icon
 const ClassroomCell = ({ classroom }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const toggleExpand = () => setIsExpanded(!isExpanded);
-  const classroomItems = classroom.split(', ');
+  // const classroomItems = classroom.split(', ');
+  const classroomItems = classroom.includes(", ")
+    ? classroom.split(", ")
+    : [classroom];
 
   return (
     <div
-      onClick={toggleExpand}
+      onClick={classroomItems.length > 1 ? toggleExpand : null} // Only toggle if more than one classroom
       style={{
-        cursor: 'pointer',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        gap: '5px'
+        cursor: classroomItems.length > 1 ? "pointer" : "default", // Pointer only if expandable
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        gap: "5px",
       }}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+        }}
+      >
         {isExpanded ? (
           classroomItems.map((item, idx) => (
-            <div key={idx} style={{ textAlign: 'center' }}>{item}</div>
+            <div key={idx} style={{ textAlign: "center" }}>
+              {item}
+            </div>
           ))
+        ) : classroomItems.length > 1 ? (
+          <div>
+            {classroomItems[0]}, +{classroomItems.length - 1} more
+          </div>
         ) : (
-          <div>{classroomItems[0]}, +{classroomItems.length - 1} more</div>
+          <div>{classroomItems[0]}</div> // Show single classroom without "more" text
         )}
       </div>
-      <div>
-        {isExpanded ? <FaAngleUp /> : <FaAngleDown />}
-      </div>
+      {classroomItems.length > 1 && ( // Only show the toggle icon if more than one classroom
+        <div>{isExpanded ? <FaAngleUp /> : <FaAngleDown />}</div>
+      )}
     </div>
   );
 };
 
 
+
+
 // ActionMenu Component with Delete Confirmation Modal
-const ActionMenu = ({ row, tableData, setTableData}) => {
+const ActionMenu = ({ row, tableData, setTableData }) => {
   const [showModal, setShowModal] = useState(false);
   const [confirmText, setConfirmText] = useState('');
   const courseName = row.original.courseName;
@@ -334,12 +351,12 @@ const ActionMenu = ({ row, tableData, setTableData}) => {
       {/* added condition on row.original.is_chapter_added if true then show view course else show update */}
       {row.original.is_chapter_added ? (
         <Link href={`/onboarding/course/updatechapter/${row.original.id}`} passHref>
-        {/* <Link href="/onboarding/course/" passHref> */}
+          {/* <Link href="/onboarding/course/" passHref> */}
           <button className='update-chapter'>Update Course</button>
         </Link>
       ) : (
         <Link href={`/onboarding/course/addchapter/${row.original.id}`} passHref>
-        {/* <Link href="/onboarding/course/addchapter/" passHref> */}
+          {/* <Link href="/onboarding/course/addchapter/" passHref> */}
           <button className="create-chapter">Create Course</button>
         </Link>
       )}
@@ -355,7 +372,7 @@ const ActionMenu = ({ row, tableData, setTableData}) => {
       {showModal && (
         <>
           <div className="modal-overlay" onClick={handleModalClose}>
-            <div className="delete-modal" style={{width:"400px"}} onClick={(e) => e.stopPropagation()}>
+            <div className="delete-modal" style={{ width: "400px" }} onClick={(e) => e.stopPropagation()}>
               <h2>Delete Class?</h2>
               <p>Your class will be permanently deleted with no chance of recovery. This cannot be undone.</p>
               <p>
