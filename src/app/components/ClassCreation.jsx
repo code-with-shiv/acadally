@@ -24,23 +24,24 @@ export default function ClassCreation({
   schoolCode,
   board,
 }) {
+  // const [className, setClassName] = useState(null);
+  // const [classNameLabel, setClassNameLabel] = useState([]);
   const [classList, setClassList] = useState([]);
   const [editingIndex, setEditingIndex] = useState(null);
   const [isDeleteModalVisible, setDeleteModalVisible] = useState(false);
   const [deleteIndex, setDeleteIndex] = useState(null);
   const [classData, setClassData] = useState([]);
-  // const [className, setClassName] = useState(null);
-  // const [classNameLabel, setClassNameLabel] = useState([]);
   const [numSections, setNumSections] = useState("");
   const [sectionSuffix, setSectionSuffix] = useState("");
   const [subjects, setSubjects] = useState([]);
   const [languages, setLanguages] = useState([]);
+  const [className, setClassName] = useState(null);
+  const [classNameLabel, setClassNameLabel] = useState([]);
   const [buttonValue, setButtonValue] = useState("");
   const [reqValue, setReqValue] = useState(0);
   const [existSubject, setExistSubject] = useState([]);
   const [sectionPublicId, setSectionPublicId] = useState(0);
-  const [className, setClassName] = useState(null);
-  const [classNameLabel, setClassNameLabel] = useState([]);
+ 
   const [customClassName, setCustomClassName] = useState('');
   const [isOtherSelected, setIsOtherSelected] = useState(false);
 
@@ -456,8 +457,14 @@ export default function ClassCreation({
             }
           );
           if (response.data.status_code == 201) {
+            setClassNameLabel([]);
+            setNumSections('');
+             setSectionSuffix("");
+             setSubjects([]);
+             setLanguages([]);
             console.log(response.data);
           }
+          
           setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
         } catch (error) {
           setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
@@ -471,7 +478,7 @@ export default function ClassCreation({
       // setReqValue(1);
       // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
 
-      setEditingIndex(1);
+      // setEditingIndex(1);
       createSection(); // Call the API when the component mounts
     } else if (buttonValue == 0) {
       const school_id = Number(schoolId);
@@ -520,12 +527,24 @@ export default function ClassCreation({
               },
             }
           );
+          console.log('check',response);
           if (response.data.status_code == 201) {
+           
             console.log(response.data);
           }
+          setClassNameLabel([]);
+          setNumSections('');
+           setSectionSuffix("");
+           setSubjects([]);
+           setLanguages([]);
           setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
           // Handle success (e.g., show a success message or redirect)
         } catch (error) {
+          setClassNameLabel([]);
+          setNumSections('');
+           setSectionSuffix("");
+           setSubjects([]);
+           setLanguages([]);
           setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
           console.error(
             "Error calling API:",
@@ -586,7 +605,7 @@ export default function ClassCreation({
           });
           setClassData(extractedData);
         }
-        setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
+        // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
         // Handle success (e.g., show a success message or redirect)
       } catch (error) {
         setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));

@@ -377,12 +377,12 @@ const FilterBox = ({ toggleFilter,selectedDate={selectedDate},
         </button>
       </div>
       <div className="filter-body">
-        <label>Class</label>
+        <label>School Name</label>
         <div className="input-wrapper">
           <input
             type="text"
             className="custom-input"
-            placeholder="Search class"
+            placeholder="Search School Name"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
