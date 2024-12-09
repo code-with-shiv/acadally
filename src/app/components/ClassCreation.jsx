@@ -851,18 +851,23 @@ export default function ClassCreation({
                     onChange={(selectedOption) => setSectionSuffix(selectedOption.value)}
                     // Only set the value (string)
                     options={[
-                      { value: "numbers", label: "numbers" },
-                      { value: "uppercase", label: "uppercase" },
-                      { value: "lowercase", label: "lowercase" },
-                      { value: "roman_upper", label: "roman_upper" },
-                      { value: "roman_lower", label: "roman_lower" },
-                    ]}
-
+                    { value: "numbers", label: "numbers" }, 
+                    { value: "uppercase", label: "uppercase" },
+                    { value: "lowercase", label: "lowercase" },
+                    { value: "roman_upper", label: "roman_upper" },
+                    { value: "roman_lower", label: "roman_lower" },]}
                     placeholder="Select Section Suffix"
                     styles={customStyles}
                     components={{ DropdownIndicator }}
                     menuPosition="fixed"
                   // isDisabled={editingIndex !== null}
+
+          // 1, 2, 3
+          // A, B, C
+          // a, b, c
+          // I, II, III
+          // i, ii, iii
+
                   />
 
                   {/* <input
