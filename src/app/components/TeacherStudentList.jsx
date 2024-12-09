@@ -20,8 +20,13 @@ import { useRouter } from "next/navigation";
 import axiosInstance from "../auth";
 import Loader from "../components/Loader";
 import axios from "axios";
+
 import { saveAs } from 'file-saver';
 import { parse } from 'json2csv';
+
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
 export default function TeacherStudentList({
   setCallApi,
   allData,
@@ -37,6 +42,7 @@ export default function TeacherStudentList({
   onboardingStatusApplied, setOnboardingStatusApplied,
   rolevalue
 }) {
+
   const teacherCount = allData.total_teacher_count;
   const studentCount = allData.total_students_count;
   const [allStudentData, setAllStudentData] = useState([]);
@@ -46,11 +52,9 @@ export default function TeacherStudentList({
   const teacherDatas = allData.teachers;
   const studentDatas = allData.students;
 
-console.log('rolevalue',rolevalue);
+  console.log('rolevalue',rolevalue);
 
   const router = useRouter();
-
-
 
   const [classSection, setClassSection] = useState([]);
   // console.log('appliedFiltersappliedFilters',appliedFilters);
@@ -296,7 +300,6 @@ console.log('rolevaluerolevaluerolevalue',rolevalue);
   const handleExport = async () => {
     let user_role = isTeacherView ? 'teacher' : 'student';
 
-
     try {
       // Make API call to get user data in JSON format
       const response = await axiosInstance.get(`/onboarding/export/users/?school_id=${schoolId}&user_role=${user_role}`);
@@ -319,6 +322,7 @@ console.log('rolevaluerolevaluerolevalue',rolevalue);
 
 
   const handleOnboardingMessage = async () => {
+    setIsLoader(true);
     console.log("username1111111");
     console.log("isTeacherView", isTeacherView);
     console.log("selectedUserIdsselectedUserIds", selectedUserIds);
@@ -335,16 +339,46 @@ console.log('rolevaluerolevaluerolevalue',rolevalue);
       console.log('send msg', response);
 
       // Check if response is successful
-      if (response.status === 200) {
+      if (response.status == 200) {
         // Convert JSON data to CSV
+        setIsLoader(false);
         console.log('send msg1', response);
+        toast.success(response.data.message, {
+          position: "bottom-center",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "colored",
+          onClose: () => {
+          },
+        });
       } else {
         console.error("Error fetching data:", response.status);
       }
     } catch (error) {
+      setIsLoader(false);
+      toast.error(response.data.message, {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+        onClose: () => {
+        },
+      });
       console.error("Error during API call:", error);
     }
-    setCallApi((prev) => (prev == 0 ? 1 : 0));
+    // setCallApi((prev) => (prev == 0 ? 1 : 0));
+    setTimeout(() => {
+      setCallApi((prev) => (prev === 0 ? 1 : 0));
+    }, 4000); // 4000 milliseconds = 4 seconds
+    
   };
   return (
     <div className="right_content">
@@ -589,6 +623,18 @@ console.log('rolevaluerolevaluerolevalue',rolevalue);
             <button onClick={() => handleOnboardingMessage()} className="nextButton" style={{ width: "250px" }}>
               Send Onboarding Message
             </button>
+            <ToastContainer
+              position="bottom-center"
+              autoClose={5000}
+              hideProgressBar={false}
+              newestOnTop={false}
+              closeOnClick
+              rtl={false}
+              pauseOnFocusLoss
+              draggable
+              pauseOnHover
+              theme="colored"
+            />
             {showDeleteModal && (
               <div className="modal-overlay" onClick={handleModalClose}>
                 <div
@@ -753,6 +799,35 @@ const studentColumns = (
     {
       Header: "Onboarding Status",
       accessor: "onboardingstatus",
+     
+      Cell: ({ row }) => {
+        // Access the 'created' value from the row's original data
+        console.log('row.originalonboardingstatus',row.original);
+        const isCreated = (row.original.onboardingstatus == 'Sent') ? true : false;
+        // Return the JSX based on the condition
+        return (
+          <div>
+            {isCreated ? (
+              <div>
+                <span
+                  className="status-dot"
+                  style={{ backgroundColor: "#6FCF97", marginRight: "10px" }}
+                ></span>
+                Sent
+              </div>
+            ) : (
+              <div>
+                <span
+                  className="status-dot"
+                  style={{ backgroundColor: "#DC1500", marginRight: "10px" }}
+                ></span>
+                Not Sent
+              </div>
+            )}
+          </div>
+        );
+      },
+      
     },
     {
       Header: "Action",
@@ -808,6 +883,34 @@ const teacherColumns = (
     {
       Header: "Onboarding Status",
       accessor: "onboardingstatus",
+
+      Cell: ({ row }) => {
+        // Access the 'created' value from the row's original data
+        console.log('row.originalonboardingstatus',row.original);
+        const isCreated = (row.original.onboardingstatus == 'Sent') ? true : false;
+        // Return the JSX based on the condition
+        return (
+          <div>
+            {isCreated ? (
+              <div>
+                <span
+                  className="status-dot"
+                  style={{ backgroundColor: "#6FCF97", marginRight: "10px" }}
+                ></span>
+                Sent
+              </div>
+            ) : (
+              <div>
+                <span
+                  className="status-dot"
+                  style={{ backgroundColor: "#DC1500", marginRight: "10px" }}
+                ></span>
+                Not Sent
+              </div>
+            )}
+          </div>
+        );
+      },
     },
     {
       Header: "Action",
@@ -1142,6 +1245,7 @@ const ActionMenu = ({
   const username = row.original.username;
   // setCallApi(6);
   const handleDelete = async () => {
+    // setIsLoader(false);
     console.log("username", username);
     setShowDeleteModal(false);
 
@@ -1167,12 +1271,51 @@ const ActionMenu = ({
         );
         console.log("response", response);
         if (response.status == 200) {
-          setCallApi((prev) => (prev == 0 ? 1 : 0));
+          toast.success(response.data.message, {
+            position: "bottom-center",
+            autoClose: 5000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "colored",
+            onClose: () => {
+            },
+          });
+          // setCallApi((prev) => (prev == 0 ? 1 : 0));
+          setTimeout(() => {
+            setCallApi((prev) => (prev === 0 ? 1 : 0));
+          }, 4000);
           console.log(`User ${typeDelete}d successfully`);
+        //   toast.success(response.data.message, {
+        //   position: "bottom-center",
+        //   autoClose: 5000,
+        //   hideProgressBar: false,
+        //   closeOnClick: true,
+        //   pauseOnHover: true,
+        //   draggable: true,
+        //   progress: undefined,
+        //   theme: "colored",
+        //   onClose: () => {
+        //   },
+        // });
         } else {
           console.error(`Failed to ${typeDelete} user`);
         }
       } catch (error) {
+        toast.error(error.message, {
+          position: "bottom-center",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "colored",
+          onClose: () => {
+          },
+        });
         console.error("An error occurred:", error);
       }
       // setShowDeleteModal(false);
