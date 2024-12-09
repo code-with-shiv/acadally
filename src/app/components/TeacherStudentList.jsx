@@ -184,7 +184,7 @@ console.log('rolevaluerolevaluerolevalue',rolevalue);
 
   const columns = useMemo(() => {
     return isTeacherView
-      ? teacherColumns(setCallApi, schoolId, schoolName, schoolCode, board)
+      ? teacherColumns(setCallApi, schoolId, schoolName, schoolCode, board,setIsLoader)
       : studentColumns(setCallApi, schoolId, schoolName, schoolCode, board, setIsLoader);
   }, [isTeacherView, schoolName]);
 
@@ -850,7 +850,8 @@ const teacherColumns = (
   schoolId,
   schoolName,
   schoolCode,
-  board
+  board,
+  setIsLoader
 ) => [
     {
       Header: "User Name",
