@@ -689,7 +689,7 @@ export default function ClassCreation({
         // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
         // Handle success (e.g., show a success message or redirect)
       } catch (error) {
-        setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
+        // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
         console.error("Error calling API:", error);
         // Handle error (e.g., show an error message)
       } finally {
