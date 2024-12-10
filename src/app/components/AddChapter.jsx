@@ -1252,7 +1252,9 @@ export default function AddChapter({ courseid }) {
                                         <p>No chapters yet</p>
                                     </div>
                                 )}
-                                <button onClick={handleSubmit} className='submit-btn nextButton'>Submit Course</button>
+                                 {chapters?.length > 0 && (
+                                    <button onClick={handleSubmit} className='submit-btn nextButton'>Submit Course</button>
+                                )}
                             </div>
                         </div>
                     )}
@@ -1647,9 +1649,12 @@ export default function AddChapter({ courseid }) {
                         </div>
                     )}
                     {/* End Topic modal */}
-                    <button className="nextButton" onClick={handlePreviewToggle}>
-                        {showPreview ? 'Back to Edit' : 'Preview'}
-                    </button>
+                    {/* show preview button only when chapters are added */}
+                    {chapters?.length > 0 && (
+                        <button className="nextButton" onClick={handlePreviewToggle}>
+                            {showPreview ? 'Back to Edit' : 'Preview'}
+                        </button>
+                    )}
                 </div>
             </div>
         </DndProvider>
