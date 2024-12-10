@@ -252,7 +252,7 @@ export default function CreateUserOneByOne({
   };
 
   const handleSubmit = async (value) => {
-    console.log("valuevalue",value);
+    console.log("valuevalue", value);
     // Construct the desired output
     // const baseURL = "https://leap2.acadally.com/onboarding/";
     if (userid < 1) {
@@ -307,22 +307,22 @@ export default function CreateUserOneByOne({
             });
 
             setFirstName("");
-  setLastName("");
-  setUserName("");
-  setClassName("");
-  setSubjectName("");
-  setRoleName("");
-  setAdmissionNumber("");
-  setMobileNumber("");
-  setEmailId("");
-  setPassword("");
-  setSubjectLabel("");
-  setSubjectOptionData([]);
-  setRolelabel("");
-  setClassLabel([]);
-  setclassValue("");
+            setLastName("");
+            setUserName("");
+            setClassName("");
+            setSubjectName("");
+            setRoleName("");
+            setAdmissionNumber("");
+            setMobileNumber("");
+            setEmailId("");
+            setPassword("");
+            setSubjectLabel("");
+            setSubjectOptionData([]);
+            setRolelabel("");
+            setClassLabel([]);
+            setclassValue("");
 
-            if(value == 2){
+            if (value == 2) {
               router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&rolevalue=1`);
             }
           }
@@ -370,8 +370,6 @@ export default function CreateUserOneByOne({
             { headers }
           );
 
-
-          
           if (response.status == 200 || response.status == 201) {
             const successMsg = response.data.message;
             toast.success(successMsg, {
@@ -385,7 +383,7 @@ export default function CreateUserOneByOne({
               theme: "colored",
             });
 
-            if(value == 2){
+            if (value == 2) {
               router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&rolevalue=2`);
             }
           }
@@ -687,10 +685,13 @@ export default function CreateUserOneByOne({
     router.push(`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&isClass=false`);
   };
 
+  // ================================================
+  // ------------------------------------------------
 
   const sendPreviousPassword = async () => {
-    console.log('Sending previous password',userName);
-    // setLoading(true); // Set loading state to true when the API request starts
+
+    console.log('Sending previous password', userName);
+    setIsLoader(true); // Set loading state to true when the API request starts
     // setError(null); // Reset any previous errors
     // setSuccess(null); // Reset any previous success messages
 
@@ -701,13 +702,42 @@ export default function CreateUserOneByOne({
 
       // Handle the response (e.g., show a success message)
       // setSuccess('Password sent successfully!');
-      console.log('send',response.data); // Log the response data if needed
+      console.log('send', response); // Log the response data if needed
+
+      if (response.status == 200) {
+        const successMsg = response.data.status;
+        toast.success(successMsg, {
+          position: "bottom-center",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "colored",
+        });
+       
+      }
+      
+
     } catch (error) {
       // Handle the error (e.g., show an error message)
       // setError('An error occurred while sending the password.');
-      console.error('fail',error); // Log the error for debugging purposes
+      console.error('fail', error); // Log the error for debugging purposes
+      const errorval = error.response.data.status;
+      toast.error(errorval, {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+        // transition: Slide,
+      });
     } finally {
-      // setLoading(false); // Set loading state to false after the request is complete
+      setIsLoader(false);
     }
   };
 
@@ -725,7 +755,7 @@ export default function CreateUserOneByOne({
           </button>
           {/* <span>{userid < 0 ?'Create User':'Update User'}</span>
            */}
-           <span>{userid < 1 ? 'Create User' : 'Update User'}</span>
+          <span>{userid < 1 ? 'Create User' : 'Update User'}</span>
 
         </div>
         {userid < 1 ? (
@@ -759,29 +789,29 @@ export default function CreateUserOneByOne({
         )}
       </div>
 
-    
-        <div className="create-classSection" style={{ margin: "10px 0" }}>
-          <div className="class-form">
-            <div
-              className="school-info"
-              style={{ border: "none", marginBottom: "0", paddingBottom: "0" }}
-            >
-              <div className="info-item">
-                <span className="info-item-up">School Name</span>
-                <span className="info-item-down">{schoolName}</span>
-              </div>
-              <div className="info-item">
-                <span className="info-item-up">School Code</span>
-                <span className="info-item-down">{schoolCode}</span>
-              </div>
-              <div className="info-item">
-                <span className="info-item-up">Board</span>
-                <span className="info-item-down">{board}</span>
-              </div>
+
+      <div className="create-classSection" style={{ margin: "10px 0" }}>
+        <div className="class-form">
+          <div
+            className="school-info"
+            style={{ border: "none", marginBottom: "0", paddingBottom: "0" }}
+          >
+            <div className="info-item">
+              <span className="info-item-up">School Name</span>
+              <span className="info-item-down">{schoolName}</span>
+            </div>
+            <div className="info-item">
+              <span className="info-item-up">School Code</span>
+              <span className="info-item-down">{schoolCode}</span>
+            </div>
+            <div className="info-item">
+              <span className="info-item-up">Board</span>
+              <span className="info-item-down">{board}</span>
             </div>
           </div>
         </div>
-        <div className="creation-wreaper" style={{maxHeight:'50vh'}}>
+      </div>
+      <div className="creation-wreaper" style={{ maxHeight: '50vh' }}>
         <div className="formSection">
           <div className="formGroup">
             <div className="formRow">
@@ -921,7 +951,7 @@ export default function CreateUserOneByOne({
                 <div className="inputGroup" style={{ position: "relative" }}>
                   <label>Password</label>
                   <input
-                  value={password} 
+                    value={password}
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter Password"
                     style={{ width: "99%", paddingRight: "40px" }}
@@ -951,11 +981,24 @@ export default function CreateUserOneByOne({
             {userid > 0 ? (
               <div className="formRow" style={{ marginTop: '35px' }}>
                 <div className="inputGroup">
-                    <div className="genpass" onClick={togglePasswordModal}> Regenerate New Password </div>
+                  <div className="genpass" onClick={togglePasswordModal}> Regenerate New Password </div>
                 </div>
                 <div className="inputGroup">
-                    <div className="genpass" onClick={sendPreviousPassword} style={{ textDecoration: 'underline' }}>Send Previous Password</div>
+                  <div className="genpass" onClick={sendPreviousPassword} >Send Previous Password</div>
+                  
                 </div>
+                <ToastContainer
+                    position="bottom-center"
+                    autoClose={5000}
+                    hideProgressBar={false}
+                    newestOnTop={false}
+                    closeOnClick
+                    rtl={false}
+                    pauseOnFocusLoss
+                    draggable
+                    pauseOnHover
+                    theme="colored"
+                  />
               </div>
             ) : (
               ""
@@ -969,9 +1012,9 @@ export default function CreateUserOneByOne({
               <button className="cancelButton">Cancel</button>
             </div>
             <div className="right">
-              <button className="saveButton" onClick={() => handleSubmit(1)} 
-              // onClick={handleSubmit} 
-              style={{ textDecoration: 'underline' }}>
+              <button className="saveButton" onClick={() => handleSubmit(1)}
+                // onClick={handleSubmit} 
+                style={{ textDecoration: 'underline' }}>
                 Submit & Create New User
               </button>
               <ToastContainer
@@ -997,7 +1040,7 @@ export default function CreateUserOneByOne({
               {/* <button className="cancelButton">Cancel</button> */}
             </div>
             <div className="right">
-              <button className="nextButton" onClick={() => handleSubmit(3)} 
+              <button className="nextButton" onClick={() => handleSubmit(3)}
               // onClick={handleSubmit}
               >
                 Update Profile
@@ -1094,7 +1137,7 @@ const PasswordModal = ({ togglePasswordModal, userName }) => {
         // transition: Slide,
         onClose: () => {
           // Call togglePasswordModal when the toast is dismissed
-          togglePasswordModal();
+          // togglePasswordModal();
         },
       });
       // togglePasswordModal();

@@ -1511,6 +1511,12 @@ select:focus {
     /* width: 185px; */
     height: 20px;
     cursor: pointer;
+    border: 1px solid #6166AE;
+}
+
+.genpass:active {
+    background-color: #fff;
+    color: #6166AE;
 }
 
 /* ================================================== */
@@ -1579,8 +1585,9 @@ select:focus {
     font-size: 16px;
     display: flex;
     align-items: center;
+    justify-content: center;
     float: right;
-    width: 200px;
+    width: 175px;
 }
 
 .class-table td svg {

@@ -36,7 +36,7 @@ export default function ClassGrouping({
 }) {
   const [classList, setClassList] = useState([]);
   const [editingIndex, setEditingIndex] = useState(null);
-  const [showSubmitButton, setShowSubmitButton] = useState(false);
+  // const [showSubmitButton, setShowSubmitButton] = useState(false);
   const [isDeleteModalVisible, setDeleteModalVisible] = useState(false);
   const [deleteIndex, setDeleteIndex] = useState(null);
   const [sectionClass, setSectionClass] = useState([]);
@@ -725,6 +725,13 @@ export default function ClassGrouping({
     router.back();
   };
 
+  const handleSubmitHome = () => {
+    setIsLoader(true);
+    router.push(
+      `/onboarding`
+    );
+  };
+
   return (
     <div className="right_content">
       <div className="sch-creation-container">
@@ -855,8 +862,6 @@ export default function ClassGrouping({
                 theme="colored"
               />
 
-
-
             </form>
           </div>
         </div>
@@ -931,11 +936,14 @@ export default function ClassGrouping({
               </table>
             </div>
 
-            {showSubmitButton && (
-              <Link href="/coursetable" className="nextButton">
-                Submit
-              </Link>
-            )}
+            {/* {showSubmitButton && ( */}
+            <div className="buttonGroup">
+              <div className="left"> </div>
+              <div className="right">
+                <button className="nextButton" onClick={handleSubmitHome}> Submit </button>
+              </div>
+            </div>
+            {/* )} */}
           </>
         )}
       </div>
