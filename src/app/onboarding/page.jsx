@@ -64,7 +64,7 @@ console.log("startAppliedFilters",startAppliedFilters ? parse(startAppliedFilter
         .join(", "),
       students: item.total_students,
       teachers: item.total_teachers,
-      date: formatDate(item.session_start),
+      date: item.school_created_on,
     }));
   }
 

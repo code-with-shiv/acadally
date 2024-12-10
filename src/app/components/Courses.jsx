@@ -13,6 +13,9 @@ import Image from 'next/image';
 import axiosInstance from '../auth';
 import Loader from "../components/Loader";
 import { useSearchParams } from 'next/navigation';
+import { toast } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
+import "react-toastify/dist/ReactToastify.css";
 
 
 export default function Courses() {
@@ -255,6 +258,7 @@ export default function Courses() {
   return (
     <div className="right_content">
       {loading ? <Loader /> : ''}
+      <ToastContainer />
       <div className="table_head">
         <p>Courses</p>
         <div className="table_head_right">
@@ -391,7 +395,10 @@ export default function Courses() {
             {headerGroups.map((headerGroup) => (
               <tr {...headerGroup.getHeaderGroupProps()} key={headerGroup.id}>
                 {headerGroup.headers.map((column) => (
-                  <th {...column.getHeaderProps(column.getSortByToggleProps())} key={column.id}>
+                  <th
+                    {...column.getHeaderProps(column.getSortByToggleProps())}
+                    key={column.id}
+                  >
                     <div className="th-content">
                       {column.render('Header')}
                       {!column.disableSortBy && (
@@ -411,21 +418,30 @@ export default function Courses() {
           </thead>
 
           <tbody {...getTableBodyProps()} className="tbody_scroll">
-            {rows.map((row) => {
-              prepareRow(row);
-              return (
-                <tr {...row.getRowProps()} key={row.id}>
-                  {row.cells.map((cell) => (
-                    <td {...cell.getCellProps()} key={cell.column.id}>
-                      {cell.render('Cell')}
-                    </td>
-                  ))}
-                </tr>
-              );
-            })}
+            {rows.length > 0 ? (
+              rows.map((row) => {
+                prepareRow(row);
+                return (
+                  <tr {...row.getRowProps()} key={row.id}>
+                    {row.cells.map((cell) => (
+                      <td {...cell.getCellProps()} key={cell.column.id}>
+                        {cell.render('Cell')}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })
+            ) : (
+              <tr>
+                <td colSpan={headerGroups[0].headers.length} className="no-data-message">
+                  No courses available. Please check back later.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
+
       {/* {isLoader ? <Loader /> : ''} */}
     </div>
   );
@@ -493,10 +509,27 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
   const [confirmText, setConfirmText] = useState('');
   const courseName = row.original.courseName;
 
-  const handleDelete = () => {
-    const newData = tableData.filter((_, index) => index !== row.index);
-    setTableData(newData);
-    setShowModal(false);
+  const handleDelete = async () => {
+    try {
+      // Assuming row contains the course ID and the API URL is dynamic
+      const courseId = tableData[row.index].id; // Get the course ID from the current row
+      console.log('dfd', courseId);
+
+      const response = await axiosInstance.get(`onboarding/course/${courseId}/delete/`);
+
+      if (response.status === 200) {
+        // Remove the row from the tableData state only if the API call is successful
+        const newData = tableData.filter((_, index) => index !== row.index);
+        setTableData(newData);
+        setShowModal(false);
+        toast.success('Course deleted successfully!');
+      } else {
+        toast.error('Failed to delete the course. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error deleting course:', error);
+      toast.error('Failed to delete the course. Please try again.');
+    }
   };
 
   const handleModalClose = () => {

@@ -568,19 +568,6 @@ export default function AddChapter({ courseid }) {
     const handleSubmit = async () => {
         setLoading(true);
         console.log('Submitting course data:', chapters);
-        // const formattedChaptersData = {
-        //     chapters: chapters.map((chapter) => ({
-        //         name: chapter.name,
-        //         is_locked: false,
-        //         topics: chapter.topics.map((topic) => ({
-        //             name: topic.title,
-        //             // send only ids in learning_unit_ids with array format
-        //             learning_unit_ids: topic.learning_units.map((lu) => lu.id),
-        //             // learning_unit_ids: topic.learning_units.id || [],
-        //             // is_locked: false
-        //         })),
-        //     })),
-        // };
 
         const formattedChaptersData = {
             chapters: chapters.map((chapter, chapterIndex) => ({
@@ -612,7 +599,11 @@ export default function AddChapter({ courseid }) {
             if (response.status == 201) {
                 console.log('Course data submitted successfully!');
                 toast.success('Course data submitted successfully!');
-                setShowPreview(false);
+                // setShowPreview(false);
+                setTimeout(() => {
+                    router.push('/onboarding/course/list');
+                  }, 2000); // 2000ms = 2 seconds
+                // router.push('/onboarding/course/list');
             } else {
                 console.log('Failed to submit course data. Please try again.');
                 toast.error('Failed to submit course data. Please try again.');
@@ -1343,6 +1334,7 @@ export default function AddChapter({ courseid }) {
                                     </div>
                                 </div>
                                 <div className="topic-container">
+                                {loading ? <Loader /> : ''}
                                     <div className="topic-title" >
                                         <span style={{ color: '#FF8A00', display: 'flex', alignItems: 'center' }} >LU’s ({popupLus.length})</span>
                                         <div className="right-section lu-item">
@@ -1469,6 +1461,7 @@ export default function AddChapter({ courseid }) {
 
                                 {/* Display topics and their learning units */}
                                 <div className="chapters-section">
+                                {loading ? <Loader /> : ''}
                                     {PopupTopicLu.length > 0 &&
                                         PopupTopicLu.map((topic, topicIndex) => {
                                             const topicSelected = selectedTopics[`${topic.id}_all_selected`] || false;
@@ -1605,6 +1598,7 @@ export default function AddChapter({ courseid }) {
 
                                 {/* Display topics and their learning units */}
                                 <div className="chapters-section">
+                                {loading ? <Loader /> : ''}
                                     {PopupTopicLu.length > 0 &&
                                         PopupTopicLu.map((topic, topicIndex) => {
                                             const topicSelected = selectedTopics[`${topic.id}_all_selected`] || false;
