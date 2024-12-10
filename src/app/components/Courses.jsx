@@ -73,7 +73,12 @@ export default function Courses() {
         const response = await axiosInstance.get(url);
         if (response.status === 200) {
           setClasses(response.data.data);
-          setFilteredClasses(response.data.data);
+          
+          const uniqueClasses = Array.from(new Set(response.data.data.map(cls => cls.section_name))).map(section_name => {
+            return response.data.data.find(cls => cls.section_name === section_name);
+          });
+
+          setFilteredClasses(uniqueClasses);
         } else {
           setError('Failed to fetch classes');
         }
@@ -105,9 +110,16 @@ export default function Courses() {
         query += `board=${selectedBoards.join(',')}&`; // Include board(s) in query if available
       }
 
+      // if (selectedClasses.length > 0) {
+      //   query += `section_id=${selectedClasses.join(',')}&`; // Include section_id(s) in query if available
+      // }
+
       if (selectedClasses.length > 0) {
-        query += `section_id=${selectedClasses.join(',')}&`; // Include section_id(s) in query if available
-      }
+        // Join the selected classes and format them as a comma-separated string wrapped in double quotes
+        const sectionNamesQuery = selectedClasses.map(className => `"${className}"`).join(',');
+        query += `section_names=${sectionNamesQuery}&`; // Include section_names in query
+    }
+
 
       query = query.endsWith('&') ? query.slice(0, -1) : query;
 
@@ -151,7 +163,7 @@ export default function Courses() {
   // }, [searchParams]);
 
   const applyFilters = () => {
-
+    console.log('Selected selectedClasses:', selectedClasses);
     setSelectedBoards(selectedBoards);
     setSelectedSchools(selectedSchools);
     setSelectedClasses(selectedClasses);
@@ -356,11 +368,11 @@ export default function Courses() {
                   <label key={index}>
                     <input
                       type="checkbox"
-                      checked={selectedClasses.includes(cls.public_id)}
+                      checked={selectedClasses.includes(cls.section_name)}
                       onChange={() => {
-                        const updatedSelected = selectedClasses.includes(cls.public_id)
-                          ? selectedClasses.filter(id => id !== cls.public_id)
-                          : [...selectedClasses, cls.public_id];
+                        const updatedSelected = selectedClasses.includes(cls.section_name)
+                          ? selectedClasses.filter(id => id !== cls.section_name)
+                          : [...selectedClasses, cls.section_name];
                         setSelectedClasses(updatedSelected);
                       }}
                     />
