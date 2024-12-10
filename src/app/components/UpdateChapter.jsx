@@ -53,16 +53,6 @@ function DraggableItem({ item, index, moveItem, type, children }) {
     );
 }
 
-const fetchFromAPI = async (query) => {
-
-    try {
-        const result = await axiosInstance.get(`onboarding/template/structure/?${query}`);
-        return result.data.data;
-    } catch (error) {
-        console.error('Error fetching data:', error);
-        return null;
-    }
-};
 
 export default function AddChapter({ courseid }) {
 
@@ -103,6 +93,19 @@ export default function AddChapter({ courseid }) {
     const [CurrentTopicIndex, setCurrentTopicIndex] = useState(-1);
 
 
+    const fetchFromAPI = async (query) => {
+
+        setLoading(true);
+        try {
+            const result = await axiosInstance.get(`onboarding/template/structure/?${query}`);
+            setLoading(false);
+            return result.data.data;
+        } catch (error) {
+            console.error('Error fetching data:', error);
+            return null;
+        }
+    };
+    
     useEffect(() => {
         console.log('Popup Chapter Options updated: ', PopupChapterOptions);
     }, [PopupChapterOptions]);
@@ -1117,6 +1120,7 @@ export default function AddChapter({ courseid }) {
                                     </div>
                                 </div>
                                 <div className="topic-container">
+                                {loading ? <Loader /> : ''}
                                     <div className="topic-title" >
                                         <span style={{ color: '#FF8A00', display: 'flex', alignItems: 'center' }} >LU’s ({popupLus.length})</span>
                                         <div className="right-section lu-item">
@@ -1243,6 +1247,7 @@ export default function AddChapter({ courseid }) {
 
                                 {/* Display topics and their learning units */}
                                 <div className="chapters-section">
+                                {loading ? <Loader /> : ''}
                                     {PopupTopicLu.length > 0 &&
                                         PopupTopicLu.map((topic, topicIndex) => {
                                             const topicSelected = selectedTopics[`${topic.id}_all_selected`] || false;
@@ -1292,6 +1297,7 @@ export default function AddChapter({ courseid }) {
 
                     {showChapterModal && (
                         <div className="modal-overlay" onClick={toggleChapterModal}>
+
                             <div className="delete-modal" style={{ width: "800px", maxHeight: '80vh', overflowY: 'auto', scrollbarWidth: 'none' }} onClick={(e) => e.stopPropagation()}>
                                 <span style={{ margin: '0px', fontWeight: '800', fontSize: '25px', color: '#6166AE' }}>Add Existing Chapter</span>
                                 <div className="formRow" style={{ marginTop: '20px' }}>
@@ -1379,6 +1385,7 @@ export default function AddChapter({ courseid }) {
 
                                 {/* Display topics and their learning units */}
                                 <div className="chapters-section">
+                                    {loading ? <Loader /> : ''}
                                     {PopupTopicLu.length > 0 &&
                                         PopupTopicLu.map((topic, topicIndex) => {
                                             const topicSelected = selectedTopics[`${topic.id}_all_selected`] || false;
