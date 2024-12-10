@@ -21,62 +21,143 @@ export default function Courses() {
   const [tableData, setTableData] = useState([]);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [boards, setBoards] = useState(['CBSE', 'NCERT']); // To store the selected boards
+  const [selectedSections, setSelectedSections] = useState([]); // To store the selected sections
+
+  // States for filter data
+  const [schools, setSchools] = useState([]);  // To store the list of schools from the API
+  const [selectedSchools, setSelectedSchools] = useState([]); // To store selected schools
+  const [filteredSchools, setFilteredSchools] = useState([]); // To store filtered schools based on search
+  const [selectedBoards, setSelectedBoards] = useState([]); // <-- Add this line
+
+  const [classes, setClasses] = useState([]); // To store the classes fetched from API
+  const [selectedClasses, setSelectedClasses] = useState([]); // To store selected classes
+  const [filteredClasses, setFilteredClasses] = useState([]); // To store filtered classes based on search
+
+  const [searchQuerySchool, setSearchQuerySchool] = useState('');
+  const [searchQueryClass, setSearchQueryClass] = useState('');
+
+  const [showMoreSchools, setShowMoreSchools] = useState(false);
+  const [showMoreClasses, setShowMoreClasses] = useState(false);
+
+
 
   useEffect(() => {
-    // This will run only on the client side
-    const schoolIdFromURL = searchParams.get("school_id");
-    setSchoolId(schoolIdFromURL);
-  }, [searchParams]);
-
-  useEffect(() => {
-    // Function to fetch courses
-    const fetchCourses = async () => {
-      setLoading(true);  // Start loading
-      // setError(null);     // Reset previous errors
-
+    const fetchSchools = async () => {
       try {
-        const url = schoolId
-          ? `onboarding/courseslist/?school_id=${schoolId}`
-          : 'onboarding/courseslist/'; // If no school_id, fetch all courses
-
-        const result = await axiosInstance.get(url, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        });
-
-        if (result.status === 200 && result.data?.data) {
-          console.log("Fetched result:", result.data.data);
-          const formattedData = result.data.data.map(course => ({
-            id: course.course_id,
-            short_code: course.short_code,
-            courseName: course.course_name,
-            schoolName: course.school_name,
-            class: course.sections.map(section => section.section_name).join(', '),
-            subject: course.subject,
-            board: course.board,
-            updatedOn: new Date(course.updated_on).toLocaleDateString(),
-            is_chapter_added: course.is_chapter_added,
-          }));
-          setTableData(formattedData);
-
+        const response = await axiosInstance.get('onboarding/schools/filter');
+        if (response.status === 200) {
+          setSchools(response.data.data);
+          setFilteredSchools(response.data.data);
         } else {
-          setError('Error fetching courses: Invalid response format');
-          console.error('Error fetching courses:', result.message);
+          setError('Failed to fetch schools');
         }
       } catch (err) {
-        setError('Error fetching courses: ' + err.message);
-        console.error('Error fetching courses:', err);
-      } finally {
-        setLoading(false); // End loading
+        console.error('Error fetching schools:', err);
+      }
+    };
+    fetchSchools();
+  }, []);
+
+  useEffect(() => {
+    const fetchClasses = async () => {
+      try {
+        const url = schoolId
+          ? `onboarding/sections/?school_id=${schoolId}`
+          : 'onboarding/sections/'; // If no schoolId, fetch all sections
+
+        const response = await axiosInstance.get(url);
+        if (response.status === 200) {
+          setClasses(response.data.data);
+          setFilteredClasses(response.data.data);
+        } else {
+          setError('Failed to fetch classes');
+        }
+      } catch (err) {
+        setError('Error fetching classes: ' + err.message);
       }
     };
 
-    // Clear data when school_id changes (or on first render)
-    setTableData([]);
-    fetchCourses();
+    fetchClasses();
   }, [schoolId]);
+
+
+  const fetchCourses = async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      let query = '';
+
+      const schoolIdFromURL = searchParams.get("school_id");
+      console.log('schoolId:', schoolId);
+      if (selectedSchools.length > 0) {
+        query += `school_id=${selectedSchools.join(',')}&`; // Include selected schools
+      } else if (schoolIdFromURL) {
+        query += `school_id=${schoolIdFromURL}&`; // Include schoolId in query if available
+      }
+
+      if (selectedBoards.length > 0) {
+        query += `board=${selectedBoards.join(',')}&`; // Include board(s) in query if available
+      }
+
+      if (selectedClasses.length > 0) {
+        query += `section_id=${selectedClasses.join(',')}&`; // Include section_id(s) in query if available
+      }
+
+      query = query.endsWith('&') ? query.slice(0, -1) : query;
+
+      console.log('Query:', query);
+      const url = `onboarding/courseslist/?${query}`;
+      const result = await axiosInstance.get(url);
+
+      if (result.status === 200 && result.data?.data) {
+        const formattedData = result.data.data.map(course => ({
+          id: course.course_id,
+          short_code: course.short_code,
+          courseName: course.course_name,
+          schoolName: course.school_name,
+          class: course.sections.map(section => section.section_name).join(', '),
+          subject: course.subject,
+          board: course.board,
+          updatedOn: new Date(course.updated_on).toLocaleDateString(),
+          is_chapter_added: course.is_chapter_added,
+        }));
+        setTableData(formattedData);
+      } else {
+        setError('Error fetching courses: Invalid response format');
+        setTableData([]);
+      }
+    } catch (err) {
+      // setError('Error fetching courses: ' + err.message);
+      setTableData([]);
+    } finally {
+      setLoading(false); // End loading
+    }
+  };
+  useEffect(() => {
+    fetchCourses();
+  }, []);
+
+  // useEffect(() => {
+  //   const schoolIdFromURL = searchParams.get("school_id");
+  //   if (schoolIdFromURL) {
+  //     setSchoolId(schoolIdFromURL);
+  //   }
+  // }, [searchParams]);
+
+  const applyFilters = () => {
+
+    setSelectedBoards(selectedBoards);
+    setSelectedSchools(selectedSchools);
+    setSelectedClasses(selectedClasses);
+
+    fetchCourses();
+
+    toggleFilter();
+  };
+
 
   const columns = useMemo(
     () => [
@@ -140,8 +221,37 @@ export default function Courses() {
     prepareRow,
   } = useTable({ columns, data: tableData }, useFilters, useSortBy);
 
+  // Toggle the filter visibility
   const toggleFilter = () => setIsFilterOpen(!isFilterOpen);
 
+  // Handle search input change for schools
+  const handleSearchChangeSchool = (e) => {
+    const query = e.target.value.toLowerCase();
+    setSearchQuerySchool(query);
+    const filtered = schools.filter(school => school.school_name.toLowerCase().includes(query));
+    setFilteredSchools(filtered);
+  };
+
+  const handleSearchChangeClass = (e) => {
+    const query = e.target.value.toLowerCase();
+    setSearchQueryClass(query);
+    const filtered = classes.filter(cls => cls.section_name.toLowerCase().includes(query));
+    setFilteredClasses(filtered);
+  };
+
+  // Reset filters
+  const resetFilters = () => {
+    setSelectedSchools([]);
+    setSelectedClasses([]);
+    setSearchQuerySchool('');
+    setSearchQueryClass('');
+    setFilteredSchools(schools);
+    setFilteredClasses(classes);
+    setShowMoreSchools(false);
+    setShowMoreClasses(false);
+  };
+
+  // Apply filters
   return (
     <div className="right_content">
       {loading ? <Loader /> : ''}
@@ -149,11 +259,130 @@ export default function Courses() {
         <p>Courses</p>
         <div className="table_head_right">
           <button onClick={toggleFilter}><FiFilter /> Filter</button>
-          <Link href="/coursecreation" className="link-button"><FaPlus /> Create Course</Link>
+          {/* <Link href="/coursecreation" className="link-button"><FaPlus /> Create Course</Link> */}
         </div>
       </div>
 
-      {isFilterOpen && <FilterBox toggleFilter={toggleFilter} />}
+      {/* {isFilterOpen && <FilterBox toggleFilter={toggleFilter} schoolId={schoolId} />} */}
+      {isFilterOpen && (
+        <div className="filter-box">
+          <div className="filter-header">
+            <span>Filter</span>
+            <button onClick={toggleFilter} className="filter-cross"><RxCross2 /></button>
+          </div>
+
+          <div className="filter-body">
+            <div className="filter-body-1">
+              <label>Board</label>
+              <div className="filter-options">
+                {boards.map((board, index) => (
+                  <label key={index}>
+                    <input
+                      type="checkbox"
+                      checked={selectedBoards.includes(board)} // Update checked state based on selectedBoards
+                      onChange={() => {
+                        const updatedSelectedBoards = selectedBoards.includes(board)
+                          ? selectedBoards.filter(b => b !== board)
+                          : [...selectedBoards, board];
+                        setSelectedBoards(updatedSelectedBoards); // Update the selectedBoards state
+                      }}
+                    />
+                    {board}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="filter-body-1">
+              <label>School Name</label>
+              <div className="input-wrapper">
+                <IoSearchOutline className="icon" />
+                <input
+                  type="text"
+                  className="custom-input"
+                  placeholder="Search school"
+                  value={searchQuerySchool}
+                  onChange={handleSearchChangeSchool}
+                />
+              </div>
+              <div className="filter-options">
+                {loading && <p>Loading schools...</p>}
+                {error && <p>{error}</p>}
+
+                {filteredSchools.slice(0, showMoreSchools ? filteredSchools.length : 3).map((school, index) => (
+                  <label key={index}>
+                    <input
+                      type="checkbox"
+                      checked={selectedSchools.includes(school.public_id)}
+                      onChange={() => {
+                        const updatedSelected = selectedSchools.includes(school.public_id)
+                          ? selectedSchools.filter(id => id !== school.public_id)
+                          : [...selectedSchools, school.public_id];
+                        setSelectedSchools(updatedSelected);
+                        // fetchClasses(school.public_id); // Fetch classes when school is selected
+                      }}
+                    />
+                    {school.school_name}
+                  </label>
+                ))}
+
+                <div className="show-more-container">
+                  <button className="show-more-btn" onClick={() => setShowMoreSchools(!showMoreSchools)} >
+                    {showMoreSchools ? 'Show Less' : 'Show More'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Class Filter */}
+            <div className="filter-body-2">
+              <label>Class</label>
+              <div className="input-wrapper">
+                <IoSearchOutline className="icon" />
+                <input
+                  type="text"
+                  className="custom-input"
+                  placeholder="Search class"
+                  value={searchQueryClass}
+                  onChange={handleSearchChangeClass}
+                />
+              </div>
+              <div className="filter-options">
+                {filteredClasses.slice(0, showMoreClasses ? filteredClasses.length : 3).map((cls, index) => (
+                  <label key={index}>
+                    <input
+                      type="checkbox"
+                      checked={selectedClasses.includes(cls.public_id)}
+                      onChange={() => {
+                        const updatedSelected = selectedClasses.includes(cls.public_id)
+                          ? selectedClasses.filter(id => id !== cls.public_id)
+                          : [...selectedClasses, cls.public_id];
+                        setSelectedClasses(updatedSelected);
+                      }}
+                    />
+                    {cls.section_name}
+                  </label>
+                ))}
+
+                <div className="show-more-container">
+                  <button
+                    className="show-more-btn"
+                    onClick={() => setShowMoreClasses(!showMoreClasses)}
+                  >
+                    {showMoreClasses ? 'Show Less' : 'Show More'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="filter-footer">
+            <button onClick={resetFilters}>Reset</button>
+            <button onClick={applyFilters}>Apply</button>
+          </div>
+        </div>
+      )}
+
       {isFilterOpen && <div className="overlay active" onClick={toggleFilter}></div>}
 
       <div className="table-wrapper">
@@ -204,80 +433,7 @@ export default function Courses() {
 
 
 // FilterBox Component with Board, School Name, and Class filters
-const FilterBox = ({ toggleFilter }) => {
-  const [showMoreSchools, setShowMoreSchools] = useState(false);
-  const [showMoreClasses, setShowMoreClasses] = useState(false);
-  const boards = ['CBSE', 'NCERT'];
-  const schools = ['DPS Bangalore', 'Lorem Ipsum 1', 'Lorem Ipsum 2', 'Lorem Ipsum 3', 'Lorem Ipsum 4', 'Lorem Ipsum 5'];
-  const classes = ['Class 6A', 'Class 7A', 'Class 8A', 'Class 6B', 'Class 6C', 'Class 6D', 'Class 7B', 'Class 7C'];
 
-  return (
-    <div className="filter-box">
-      <div className="filter-header">
-        <span>Filter</span>
-        <button onClick={toggleFilter} className='filter-cross'><RxCross2 /></button>
-      </div>
-
-      <div className="filter-body">
-        {/* Board Filter */}
-        <div className='filter-body-1'>
-          <label>Board</label>
-          <div className="filter-options">
-            {boards.map((board, index) => (
-              <label key={index}><input type="checkbox" /> {board}</label>
-            ))}
-          </div>
-        </div>
-
-        {/* School Name Filter */}
-        <div className='filter-body-1'>
-          <label>School Name</label>
-          <div className="input-wrapper">
-            <IoSearchOutline className="icon" />
-            <input type="text" className="custom-input" placeholder="Search school" />
-          </div>
-          <div className="filter-options">
-            {schools.slice(0, showMoreSchools ? schools.length : 3).map((school, index) => (
-              <label key={index}><input type="checkbox" /> {school}</label>
-            ))}
-
-            <div className="show-more-container">
-              <button className="show-more-btn" onClick={() => setShowMoreSchools(!showMoreSchools)}>
-                {showMoreSchools ? 'Show Less' : 'Show More'}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Class Filter */}
-        <div className='filter-body-2'>
-          <label>Class</label>
-          <div className="input-wrapper">
-            <IoSearchOutline className="icon" />
-            <input type="text" className="custom-input" placeholder="Search class" />
-          </div>
-          <div className="filter-options">
-            {classes.slice(0, showMoreClasses ? classes.length : 3).map((className, index) => (
-              <label key={index}><input type="checkbox" /> {className}</label>
-            ))}
-            <div className="show-more-container">
-              <button className="show-more-btn" onClick={() => setShowMoreClasses(!showMoreClasses)}>
-                {showMoreClasses ? 'Show Less' : 'Show More'}
-              </button>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      <div className="filter-footer">
-        <button onClick={toggleFilter}>Reset</button>
-        <button onClick={toggleFilter}>Apply</button>
-      </div>
-
-    </div>
-  );
-};
 
 
 // ClassroomCell Component with centered text and icon
