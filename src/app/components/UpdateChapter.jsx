@@ -14,6 +14,8 @@ import { toast } from 'react-toastify';
 import { produce } from 'immer';
 import axiosInstance from '../auth';
 import Loader from "../components/Loader";
+import { ToastContainer } from 'react-toastify';
+import "react-toastify/dist/ReactToastify.css";
 
 
 const leapApiUrl = process.env.NEXT_PUBLIC_ONBOARDING_API_URL;
@@ -63,7 +65,7 @@ const fetchFromAPI = async (query) => {
 };
 
 export default function AddChapter({ courseid }) {
-    
+
     const [chapters, setChapters] = useState(null);
     const [visibleChapters, setVisibleChapters] = useState([]);
     const [PopupBoard, setPopupBoard] = useState(null);
@@ -297,12 +299,12 @@ export default function AddChapter({ courseid }) {
                                 name: chapter.name,
                                 topics: chapter.topics.map((topic) => ({
                                     title: topic.name,
-                                    learning_units: topic.learning_units 
-                                    ? topic.learning_units.map((lu) => ({
-                                        id: lu.id,
-                                        name: lu.name
-                                    }))
-                                    : []
+                                    learning_units: topic.learning_units
+                                        ? topic.learning_units.map((lu) => ({
+                                            id: lu.id,
+                                            name: lu.name
+                                        }))
+                                        : []
                                 }))
                             }));
                             console.log('Formatted Chapters:', formattedChapters);
@@ -336,58 +338,58 @@ export default function AddChapter({ courseid }) {
 
     const customStyles = {
         control: (base) => ({
-          ...base,
-          width: "100%",
-          padding: "8px",
-          borderColor: "#ccc",
-          boxShadow: "none",
-          borderRadius: "5px",
-          fontSize: "16px",
-          fontWeight: "500",
-          display: "flex",
-          alignItems: "center",
-          cursor: 'pointer',
-          '&:hover': {
-            borderColor: '#ccc',
-          },
+            ...base,
+            width: "100%",
+            padding: "8px",
+            borderColor: "#ccc",
+            boxShadow: "none",
+            borderRadius: "5px",
+            fontSize: "16px",
+            fontWeight: "500",
+            display: "flex",
+            alignItems: "center",
+            cursor: 'pointer',
+            '&:hover': {
+                borderColor: '#ccc',
+            },
         }),
         placeholder: (base) => ({
-          ...base,
-          color: "rgba(179, 179, 179, 1)",
-          fontWeight: "700",
-          fontSize: "16px",
-          overflow: "hidden",
-          whiteSpace: "nowrap",
-          textOverflow: "ellipsis",
+            ...base,
+            color: "rgba(179, 179, 179, 1)",
+            fontWeight: "700",
+            fontSize: "16px",
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+            textOverflow: "ellipsis",
         }),
         singleValue: (base) => ({
-          ...base,
-          color: "rgba(83, 83, 83, 1)",
-          fontWeight: "700",
-          fontSize: "16px",
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
+            ...base,
+            color: "rgba(83, 83, 83, 1)",
+            fontWeight: "700",
+            fontSize: "16px",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
         }),
         indicatorSeparator: () => ({
-          display: "none",
+            display: "none",
         }),
         dropdownIndicator: (base) => ({
-          ...base,
-          color: "#ff8a00",
-          padding: "0 8px",
+            ...base,
+            color: "#ff8a00",
+            padding: "0 8px",
         }),
         option: (styles, { isSelected }) => ({
-          ...styles,
-          backgroundColor: isSelected ? "rgba(253, 229, 202, 1)" : "#fff",
-          color: isSelected ? "#ff8a00" : "#000",
-          ":hover": {
-            backgroundColor: "rgba(253, 229, 202, 1)",
-            color: "#ff8a00",
-          },
+            ...styles,
+            backgroundColor: isSelected ? "rgba(253, 229, 202, 1)" : "#fff",
+            color: isSelected ? "#ff8a00" : "#000",
+            ":hover": {
+                backgroundColor: "rgba(253, 229, 202, 1)",
+                color: "#ff8a00",
+            },
         }),
-      };
-      
+    };
+
 
     useEffect(() => {
         if (Array.isArray(chapters) && chapters.length > 0) {
@@ -437,38 +439,41 @@ export default function AddChapter({ courseid }) {
 
     const handleSubmit = async () => {
         console.log('Submitting course data:', chapters);
+        
+        // Prepare formatted chapters data by filtering out unchecked units
         const formattedChaptersData = {
-            chapters: chapters.map((chapter) => ({
+            chapters: chapters.map((chapter, chapterIndex) => ({
                 name: chapter.name,
                 is_locked: false,
-                topics: chapter.topics.map((topic) => ({
+                topics: chapter.topics.map((topic, topicIndex) => ({
                     name: topic.title,
-                    // send only ids in learning_unit_ids with array format
-                    learning_unit_ids: topic.learning_units.map((lu) => lu.id),
-                    // learning_unit_ids: topic.learning_units.id || [],
-                    // is_locked: false
+                    // Filter out unchecked units using chapterIndex and topicIndex
+                    learning_unit_ids: topic.learning_units
+                        .filter((unit) =>
+                            !uncheckedUnitIds.some(
+                                (item) =>
+                                    item.chapterIndex === chapterIndex &&
+                                    item.topicIndex === topicIndex &&
+                                    item.unitId === unit.id
+                            )
+                        )
+                        .map((unit) => unit.id), // Get only the ids of the remaining units
                 })),
             })),
         };
-
+    
+        
+        console.log('Formatted chapters data:', formattedChaptersData);
         try {
-
-
             const response = await axiosInstance.put(`onboarding/chapters/${courseid}/update/`, formattedChaptersData);
-            if (response.status == 200) {
-                alert('Course data submitted successfully!');
-                // toast.success('Course data submitted successfully!');
+            if (response.status === 200) {
+                console.log('Course data submitted successfully!');
+                toast.success('Course data submitted successfully!');
                 setShowPreview(false);
             } else {
-                alert('Failed to submit course data. Please try again.');
-                // toast.error('Failed to submit course data. Please try again.');
+                console.log('Failed to submit course data. Please try again.');
+                toast.error('Failed to submit course data. Please try again.');
             }
-
-            // if (response.ok) {
-            //     toast.success('Course data submitted successfully!');
-            // } else {
-            //     toast.error('Failed to submit course data. Please try again.');
-            // }
         } catch (error) {
             console.error('Error submitting course data:', error);
         }
@@ -707,36 +712,36 @@ export default function AddChapter({ courseid }) {
 
     const handleAddNewTopic = (chapterIndex) => {
         console.log('chapterindex', chapterIndex);
-      
+
         const newTopicTitle = `New Topic ${chapters[chapterIndex].topics.length + 1}`;  // Dynamically generate topic name
-      
+
         const newTopic = {
-          title: newTopicTitle,
-          learning_units: [],  // Empty learning units
+            title: newTopicTitle,
+            learning_units: [],  // Empty learning units
         };
-      
+
         setChapters((prevChapters) => {
-          const updatedChapters = [...prevChapters];
-      
-          // Check if a topic with the same title already exists
-          const topicExists = updatedChapters[chapterIndex].topics.some(
-            (topic) => topic.title === newTopicTitle
-          );
-      
-          if (!topicExists) {
-            // Add the new topic if it doesn't exist
-            updatedChapters[chapterIndex].topics = [
-              ...updatedChapters[chapterIndex].topics,
-              newTopic
-            ];
-            console.log('New topic added:', newTopicTitle);
-          } else {
-            console.log('Topic with the same title already exists:', newTopicTitle);
-          }
-      
-          return updatedChapters;
+            const updatedChapters = [...prevChapters];
+
+            // Check if a topic with the same title already exists
+            const topicExists = updatedChapters[chapterIndex].topics.some(
+                (topic) => topic.title === newTopicTitle
+            );
+
+            if (!topicExists) {
+                // Add the new topic if it doesn't exist
+                updatedChapters[chapterIndex].topics = [
+                    ...updatedChapters[chapterIndex].topics,
+                    newTopic
+                ];
+                console.log('New topic added:', newTopicTitle);
+            } else {
+                console.log('Topic with the same title already exists:', newTopicTitle);
+            }
+
+            return updatedChapters;
         });
-      };
+    };
 
 
     const [editChapterIndex, setEditChapterIndex] = useState(null);
@@ -789,9 +794,42 @@ export default function AddChapter({ courseid }) {
         setChapters(updatedChapters);
     };
 
+    const [uncheckedUnitIds, setUncheckedUnitIds] = useState([]);
+
+    // Add a handler for checkbox change
+    const handleCheckboxChange = (chapterIndex, topicIndex, unitIndex) => {
+        setChapters((prevChapters) => {
+            const updatedChapters = [...prevChapters];
+            const unit = updatedChapters[chapterIndex].topics[topicIndex].learning_units[unitIndex];
+            const unitId = unit.id;  // Store the id of the unit
+            const unitChecked = !unit.checked;
+            unit.checked = unitChecked;
+
+            // If unchecked, add to uncheckedUnitIds array
+            if (!unitChecked) {
+                setUncheckedUnitIds((prevUncheckedUnitIds) => [
+                    ...prevUncheckedUnitIds,
+                    { chapterIndex, topicIndex, unitId },  // Store chapterIndex, topicIndex, and unitId
+                ]);
+            } else {
+                // If checked again, remove from uncheckedUnitIds
+                setUncheckedUnitIds((prevUncheckedUnitIds) =>
+                    prevUncheckedUnitIds.filter(
+                        (item) => item.chapterIndex !== chapterIndex || item.topicIndex !== topicIndex || item.unitId !== unitId
+                    )
+                );
+            }
+
+            return updatedChapters;
+        });
+    };
+
+    console.log('chapters ', chapters);
+
     return (
         <DndProvider backend={HTML5Backend}>
-          {loading ? <Loader /> : ''}
+            {loading ? <Loader /> : ''}
+            <ToastContainer />
             <div className="right_content">
                 <div className="sch-creation-container">
                     <div className="left-section" >
@@ -807,7 +845,7 @@ export default function AddChapter({ courseid }) {
 
                 <div className="creation-wreaper">
                     <div className="create-chapterdiv" style={{ display: showPreview ? 'none' : 'block' }}>
-                       
+
 
                         <div className="buttonGroup">
                             <div className="left">
@@ -902,17 +940,16 @@ export default function AddChapter({ courseid }) {
 
                                                     <div className={`learning-unit chapter-${chapterIndex}-topic-${topicIndex}`}>
                                                         {topic.learning_units.map((unit, unitIndex) => (
-                                                            <DraggableItem
-                                                                key={unitIndex}
-                                                                index={unitIndex}
-                                                                moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'LU', chapterIndex, topicIndex)}
-                                                                type="LU"
-                                                            >
+                                                            <DraggableItem key={unitIndex} index={unitIndex} moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'LU', chapterIndex, topicIndex)} type="LU">
                                                                 <div className="lu-item">
-                                                                    <span style={{ display: 'flex' }}><input type="checkbox" checked/> {unit.name}</span>
-                                                                    <div className="drag-handle">
-                                                                        <Image src="/images/drag-up.svg" alt="Drag LU" width={15} height={15} />
-                                                                    </div>
+                                                                    <span style={{ display: 'flex' }}>
+                                                                        <input
+                                                                            type="checkbox"
+                                                                            checked={unit.checked !== false} // Defaults to checked
+                                                                            onChange={() => handleCheckboxChange(chapterIndex, topicIndex, unitIndex)}
+                                                                        />
+                                                                        {unit.name}
+                                                                    </span>
                                                                 </div>
                                                             </DraggableItem>
                                                         ))}
@@ -967,19 +1004,27 @@ export default function AddChapter({ courseid }) {
                                                             <span>{topic.title}</span>
                                                         </div>
                                                         <div className="learning-unit">
-                                                            {topic.learning_units.map((unit, unitIndex) => (
-                                                                <DraggableItem
-                                                                    key={unitIndex}
-                                                                    index={unitIndex}
-                                                                    moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'LU', chapterIndex, topicIndex)}
-                                                                    type="LU"
-                                                                >
-                                                                    <div className="lu-item">
-                                                                        <span style={{ display: 'flex' }}>{unit.name}</span>
-                                                                    </div>
-                                                                </DraggableItem>
-                                                            ))}
+                                                            {topic.learning_units
+                                                                .filter((unit) =>
+                                                                    !uncheckedUnitIds.some(
+                                                                        (item) => item.chapterIndex === chapterIndex && item.topicIndex === topicIndex && item.unitId === unit.id
+                                                                    )
+                                                                )  // Filter out unchecked units for the specific chapter and topic
+                                                                .map((unit, unitIndex) => (
+                                                                    <DraggableItem
+                                                                        key={unitIndex}
+                                                                        index={unitIndex}
+                                                                        moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'LU', chapterIndex, topicIndex)}
+                                                                        type="LU"
+                                                                    >
+                                                                        <div className="lu-item">
+                                                                            <span style={{ display: 'flex' }}>{unit.name}</span>
+                                                                        </div>
+                                                                    </DraggableItem>
+                                                                ))}
                                                         </div>
+
+
                                                     </div>
                                                 </DraggableItem>
                                             ))}
