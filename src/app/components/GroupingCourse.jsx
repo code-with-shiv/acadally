@@ -617,8 +617,9 @@ export default function ClassGrouping({
     setIsLoader(true);
     const getCourseList = async () => {
       try {
+        // onboarding/courses/${schoolId}/
         const response = await axiosInstance.get(
-          `onboarding/courses/${schoolId}/`,
+          `onboarding/courseslist/?school_id=${schoolId}`,
           {
             headers: {
               "Content-Type": "application/json",
