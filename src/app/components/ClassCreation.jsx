@@ -610,7 +610,6 @@ export default function ClassCreation({
             autoClose: 5000,
             hideProgressBar: false,
             closeOnClick: true,
-            pauseOnHover: true,
             draggable: true,
             progress: undefined,
             theme: "colored",
@@ -1054,7 +1053,7 @@ export default function ClassCreation({
       {isDeleteModalVisible && (
         <div className="modal-overlay" onClick={cancelDelete}>
           <div className="delete-modal" onClick={(e) => e.stopPropagation()}>
-            <h2>Delete Classes?</h2>
+            <h2>Delete Class?</h2>
             <p>Are you sure you want to delete these classes?</p>
             <div className="modal-actions">
               <button onClick={cancelDelete} className="cancel-btn">
