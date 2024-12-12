@@ -18,7 +18,7 @@ const useApi = ({ url, method = 'GET', body = null, headers = {} }, dependencies
     setError(null);
 
     const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
-    const fullUrl = `${studentbaseUrl}${url}`;
+    const fullUrl = `${url}`;
     console.log('Full API URL:', fullUrl);
 
     try {

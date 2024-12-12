@@ -74,7 +74,20 @@ axiosInstance.interceptors.response.use(
       } catch (refreshError) {
         console.error("Failed to refresh token:", refreshError);
         // Redirect to login or handle logout
-        window.location.href = "/adminlogin"; // Change this to your login route
+        let roles = localStorage.getItem("role");
+        console.log(roles);
+
+        if (roles === "student") {
+          window.location.href = "/";
+        }else if (roles == "admin"){
+          window.location.href = "/";
+        }else if (roles == "teacher"){
+          window.location.href = "/";
+        }else{
+          window.location.href = "/adminlogin";
+        }
+
+         // Change this to your login route
         return Promise.reject(refreshError);
       }
     }

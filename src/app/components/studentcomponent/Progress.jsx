@@ -29,7 +29,7 @@ const Progress = ({progressData,setProgressChapterData,setProgressChapterDataTab
     const fetchChapterData = async (chapterId) => {
         try {
           const response = await axiosInstance.get(
-            `${studentbaseUrl}/get_student_report_data?course_id=43&chapter_id=147&tab=2`
+            `studentapis/get_student_report_data?course_id=43&chapter_id=147&tab=2`
           );
           // Access data from the Axios response
           const data = response.data;
@@ -57,7 +57,7 @@ const Progress = ({progressData,setProgressChapterData,setProgressChapterDataTab
               console.log('API Data set in state:', apiData);
               setProgressChapterDataTab(apiData);
               setProgressChapterData({
-                "status": "success",
+                "status": "Success",
                 "message": "Report generated successfully",
                 "data": {
                     "tab": {

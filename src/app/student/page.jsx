@@ -37,7 +37,7 @@ const toggleSidebar = () => {
 
 const { data: balanceData, loading: balanceLoading, error: balanceError } = useApi(
   {
-    url: `/get_balance`,
+    url: `studentapis/get_balance`,
   },
   [shouldFetchBalance]
 );
@@ -62,7 +62,7 @@ console.log('Balance Data:', balanceData);
      error: subjectError,
    } = useApi(
      {
-       url: `/get_subject_card`,
+       url: `studentapis/get_subject_card`,
      },
      [] // Empty dependency array to fetch once on component mount
    );
@@ -81,7 +81,7 @@ console.log('Balance Data:', balanceData);
 
 const { data, loading, error, refetch } = useApi(
   {
-    url: `/get_home_data?course_id=${courseId}`,
+    url: `studentapis/get_home_data?course_id=${courseId}`,
     // url: `/get_home_data?student_id=2&course_id=${courseId}`,
   },
   [courseId] // Re-run the API call when courseId changes
@@ -131,7 +131,7 @@ console.log('new',data);
   }, [reCall]); // This effect should run only once on mount (when the component is loaded)
 
 const { data: userLoginData, loading: loginLoading, error: loginError } = useApi(
-  { url: `/gamification_login` },
+  { url: `studentapis/gamification_login` },
   [] // Empty array to fetch once on mount
 );
 
@@ -150,17 +150,18 @@ console.log("coin",coin);
 
 const { data:progressData, loading:progressLoading, error:progressError, refetch:progressreRefetch } = useApi(
   {
-    url: `/get_progress_data?course_id=${courseId}`,
+    url: `studentapis/get_progress_data?course_id=${courseId}`,
     // url: `/get_home_data?student_id=2&course_id=${courseId}`,
   },
   [courseId] // Re-run the API call when courseId changes
 );
 
-console.log('progressData',progressData);
-// if (loading || progressLoading || loginLoading || subjectLoading || balanceLoading) {
-//   return <div>Loading...</div>;
-// }
+if (loading || progressLoading || loginLoading || subjectLoading || balanceLoading) {
+  return <div>Loading...</div>;
+}
 
+
+console.log('progressData',progressData);
 console.log('testactiveTab',activeTab);
 console.log('progressChapterData',progressChapterData);
   return (
@@ -174,7 +175,7 @@ console.log('progressChapterData',progressChapterData);
             {/* Pass valid data to HomeAssignedChapter */}
 
             {activeTab == 'home' && (
-  data && data.status == 'success' && data.data.default == true ? (
+  data && data.status == 'Success' && data.data.default == true ? (
     <MainContent />
   ) : (
     <HomeAssignedChapter
@@ -186,12 +187,12 @@ console.log('progressChapterData',progressChapterData);
   )
 ) }
 
-{activeTab == 'progress' && progressData && progressData.status == 'success' && progressChapterData.status !== 'success' &&(
+{activeTab == 'progress' && progressData && progressData.status == 'Success' && progressChapterData.status !== 'Success' &&(
   <Progress progressData={progressData} setProgressChapterData={setProgressChapterData} setProgressChapterDataTab={setProgressChapterDataTab} setProgressChapterRight={setProgressChapterRight}/>
   // <ProgressChapter />
 )}
 
-{activeTab == 'progress' && progressChapterData.status == 'success' &&(
+{activeTab == 'progress' && progressChapterData.status == 'Success' &&(
   // <Progress progressData={progressData} setProgressChapterData={setProgressChapterData}/>
   <ProgressChapter progressChapterData={progressChapterData} setProgressChapterData={setProgressChapterData} progressChapterDataTab={progressChapterDataTab} setProgressChapterRight={setProgressChapterRight}/>
 )}
@@ -200,11 +201,11 @@ console.log('progressChapterData',progressChapterData);
   <Resources />
 )}
 
-{activeTab == 'progress' && progressChapterData.status == 'success' &&(
+{activeTab == 'progress' && progressChapterData.status == 'Success' &&(
  <ProgressRight progressChapterData={progressChapterData} progressChapterDataTab={progressChapterDataTab} progressChapterRight={progressChapterRight}/>
 )}
 
-{progressChapterData.status !== 'success' &&(
+{progressChapterData.status !== 'Success' &&(
             <RightSection activeTab={activeTab} balanceData={balanceData} subjectData={subjectData} setCourseId={setCourseId} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} courseIdActive={courseId}/>
 )}
           </>
