@@ -1,4 +1,5 @@
 'use client';
+import '../../../../public/style/student.css';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -11,8 +12,8 @@ import Coin from '../../../../public/images/studentimg/Coin.svg';
 import Accuracy from '../../../../public/images/studentimg/Accuracy.svg';
 import Time from '../../../../public/images/studentimg/Time.svg';
 import Correct from '../../../../public/images/studentimg/Correct.svg';
-import '../../../../public/style/student.css';
-import { useSearchParams } from 'next/navigation';
+
+import { useRouter, useSearchParams } from 'next/navigation';
 import axiosInstance from '../../auth';
 // Component for rendering the question and handling quiz logic
 const Quiz = () => {
@@ -41,8 +42,9 @@ const Quiz = () => {
     const topicIdparam = searchParams.get('topicId');
     const popupTypeparam = searchParams.get('popupType');
     const schoolIdparam = searchParams.get('schoolId');
+    const router = useRouter();
     // console.log(schoolNameParam);
-
+    // localStorage.removeItem("quizResponses");
       useEffect(() => {
         // Set state based on query parameters
         (schoolIdparam)? setSchoolId(schoolIdparam):0;
@@ -52,6 +54,10 @@ const Quiz = () => {
         (topicIdparam)? setTopicId(topicIdparam):0;
         (popupTypeparam)? setPopupType(popupTypeparam):'';
       }, [chapterIdparam,courseIdparam,sectionIdparam,topicIdparam,popupTypeparam,schoolIdparam]); // Depend on these parameters
+      
+    //   console.log('sectionIdparam',schoolIdparam);
+    //   console.log('sectionIdparam',topicIdparam);
+    //   console.log('sectionIdparam',sectionIdparam);
       useEffect(() => {
         if(topicId > 0){
         let key = `${schoolId}_${topicId}`;
@@ -66,7 +72,9 @@ const Quiz = () => {
         console.log('point',point);
     }
 
+    // localStorage.removeItem(`quizResponses_${quizKey}`);
       useEffect(() => {
+        console.log('responseresponse');
         const fetchData = async () => {
             const apiParams = {
                 test_type: popupType == "Quest" ? "PE" : popupType == "Milestone" ? "CLT" : popupType == "Readiness" ? "CRQ" : '',
@@ -76,28 +84,52 @@ const Quiz = () => {
                 school_id: parseInt(schoolId,10),
                 topic_id: parseInt(topicId,10),
               };
-        console.log('apiParams', apiParams);
+
+          console.log('apiParams', apiParams);
+
           try {
             const response = await axiosInstance.get(
-              `${studentbaseUrl}/get_test_data`,
+              `studentapis/gen_or_get_save_data`,
               { params: apiParams } // Pass the variable here
             );
+
+            console.log('get_student_report_data', response.data.data);
+            console.log('get_student_report_data1', response.data.data.record);
             // if(testData){
+
                 const convertQuestions = (data) => {
-                    return data.data.question_set.map(question => {
-                        const { question_id, qdata } = question;
+
+                    return data.data.record.map(question => {
+                        const { question_id, qdata,option,time_taken } = question;
                         const { question: questionText, options } = qdata;
                         // Extract the options from the object and clean the HTML tags
                         const optionsArray = Object.values(options).map(option => option.replace(/<[^>]+>/g, '').trim());
                         return {
                             questionId: question_id.toString(),
+                            selectedOption: option,
+                            timeTaken: time_taken,
                             question: questionText.replace(/<[^>]+>/g, '').trim(),
                             options: optionsArray,
                             answer: optionsArray[0] // Assume the first option is the correct answer, modify based on your logic
                         };
                     });
+
                 };
+
                 const questionsdata = convertQuestions(response.data);
+
+                const extractedData = questionsdata.map(({ questionId, selectedOption, timeTaken }) => ({
+                    questionId,
+                    selectedOption,
+                    timeTaken,
+                  }));
+
+                  const storedResponses = localStorage.getItem(`quizResponses_${quizKey}`);
+                  if(!storedResponses || storedResponses.length < 1) {
+                  localStorage.setItem(`quizResponses_${quizKey}`, JSON.stringify(extractedData));
+
+                  console.log('extractedDataextractedData',extractedData);
+                  }
                 console.log('questionsdata1', questionsdata);
             // }
             setQuestion(questionsdata);
@@ -107,12 +139,14 @@ const Quiz = () => {
             setError(err.message); // Capture error message
           }
         };
-
+        if(schoolId > 0 && courseId > 0) {
         fetchData();
-      }, [schoolId]); // Empty dependency array ensures the effect runs only once
+        }
+      }, [schoolId,chapterId,sectionId,courseId,schoolId,topicId,popupType,quizKey]); // Empty dependency array ensures the effect runs only once
 
     // Handle next question
     const handleNextQuestion = () => {
+        
         if (currentQuestionIndex < questions.length - 1) {
             setCurrentQuestionIndex(currentQuestionIndex + 1);
             setSelectedOptionIndex(null);
@@ -135,7 +169,7 @@ const Quiz = () => {
         setShowResultPopup(true);
     };
 
-    const handleSaveQuiz = () => {
+    const handleSaveQuiz = async (value) => {
 
         let quiz_type = popupType == "Quest" ? "PE" : popupType == "Milestone" ? "CLT" : popupType == "Readiness" ? "CRQ" : '';
              let chapter_id = parseInt(chapterId,10);
@@ -159,11 +193,17 @@ const Quiz = () => {
             console.log(quizKey);
             const storedResponsessubmit = localStorage.getItem(`quizResponses_${quizKey}`);
             let submitparsedResponses= [];
+            let submitquizres= [];
             if (storedResponsessubmit) {
                  submitparsedResponses = JSON.parse(storedResponsessubmit);
                 console.log('submitparsedResponses', JSON.stringify(submitparsedResponses));
+                 submitquizres = submitparsedResponses.map(({ questionId, selectedOption, timeTaken }) => ({
+                    question_id: Number(questionId),
+                    option: selectedOption,
+                    time_taken: timeTaken,
+                  }));
+                  
             }
-
 
             const payload = {
                 school_id: school_id,
@@ -171,15 +211,53 @@ const Quiz = () => {
                 course_id: course_id,
                 chapter_id: chapter_id,
                 topic_id: topic_id,
-                reward_point: quizpoint,
+                reward_point: Number(quizpoint),
                 sequence: "",
-                submit_flag: false,
+                submit_flag: value,
                 test: {
                   quiz_type: quiz_type,
-                  responses: submitparsedResponses,
+                  responses: submitquizres,
                 },
               };
             console.log('payload',payload);
+
+            try {
+                const response = await axiosInstance.post(
+                    'studentapis/submit_test',
+                    payload,
+                    {
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                    }
+                );
+                console.log('API Response:', response.data);
+                 
+                if(value){
+                    setShowResultPopup(true);
+                }else{
+                    setShowResultPopup(false);
+                    router.push('/student');
+                }
+
+            } catch (error) {
+                // console.error('Error submitting quiz:', error);
+                if (error.response && error.response.status === 409) {
+                    console.log('Handled 409 error as successful response');
+                    // Treat 409 as 200, proceed with the success logic
+                    if (value) {
+                        setShowResultPopup(true);
+                    } else {
+                        setShowResultPopup(false);
+                    }
+                } else {
+                    // Handle other errors (network issues, server errors, etc.)
+                    console.error('Error submitting quiz:', error);
+                }
+            
+            }
+        
+            
             // setShowSubmitPopup(false);
             // setShowResultPopup(true);
     };
@@ -196,9 +274,11 @@ const Quiz = () => {
 
                 for (let i = questions.length - 1; i >= 0; i--) {
                     const { questionId } = questions[i]; // Current question's questionId
-                    
+
                     // Find the corresponding response in parsedResponses
                     const matchingResponse = parsedResponses.find((response) => response.questionId == questionId);
+                    if (matchingResponse && matchingResponse.selectedOption > -1) {
+
                     const questionIndex = questions.findIndex((question) => question.questionId === questionId);
 
                     if (matchingResponse) {
@@ -209,6 +289,8 @@ const Quiz = () => {
                       setCurrentQuestionIndex(questionIndex);
                       break; // Stop after finding the first match (from the end)
                     }
+                    
+                }
                   }
             }
         }, [quizKey,questions]);
@@ -217,24 +299,41 @@ const Quiz = () => {
 
             console.log('Check');
             const endTime = Date.now(); // Record the time when leaving the current question
-            const timeTaken = Math.floor((endTime - questionStartTime) / 1000);
+            // const timeTaken = Math.floor((endTime - questionStartTime) / 1000,1);
+
+            const timeTaken = Math.max(Math.floor((endTime - questionStartTime) / 1000), 1);
+
             console.log('questionStartTime',questionStartTime);
             console.log('endTime',endTime);
             console.log('timeTakentimeTaken',timeTaken);
 
             const questionId = questions[currentQuestionIndex].questionId;
-
+            setQuestionStartTime(Date.now());
             setResponses((prevResponses) => {
                 const updatedResponses = [...prevResponses];
-                console.log(`Responses: ${updatedResponses}`);
+                console.log(`Responses: `,updatedResponses);
                 const existingResponseIndex = updatedResponses.findIndex(
                     (response) => response.questionId === questionId
                 );
 
+                console.log('ResponsesexistingResponseIndex',existingResponseIndex);
+                console.log('indexindexindex',index);
+
                 if (existingResponseIndex >= 0) {
                     // Update the existing response
-                    if (!(updatedResponses[existingResponseIndex].selectedOption > -1 && clickRes === 'skip')) {
+                    // if (!(updatedResponses[existingResponseIndex].selectedOption > -1 && clickRes === 'skip')) {
+
+                    if (! (clickRes == 'skip')) {
+                        console.log('check1',index);
+                        console.log('check1',updatedResponses[existingResponseIndex].selectedOption);
+                        // if(updatedResponses[existingResponseIndex].selectedOption == index && index > -1){
+                        //     index = -1;
+                        // }
                         updatedResponses[existingResponseIndex].selectedOption = index;
+                    // }else{
+                    //     // if ()
+                    //     console.log('check2',index);
+                    //     // updatedResponses[existingResponseIndex].selectedOption = index;
                     }
                     console.log('newtime',updatedResponses[existingResponseIndex].timeTaken);
                     console.log('newtime1',timeTaken);
@@ -243,6 +342,7 @@ const Quiz = () => {
                     // Add a new response
                     updatedResponses.push({ questionId, selectedOption: index,timeTaken });
                 }
+
                 // Persist updated responses to localStorage
                 console.log('Persisted Responses:', JSON.stringify(updatedResponses));
                 localStorage.setItem(`quizResponses_${quizKey}`, JSON.stringify(updatedResponses));
@@ -250,14 +350,20 @@ const Quiz = () => {
                 return updatedResponses;
             });
         };
-    console.log('response',responses);
+
+    console.log('response');
     console.log('key',quizKey);
+
     // localStorage.removeItem(`quizResponses`);
+
 if (questions < 1) {
   return <div>Loading...</div>;
 }
+
 // localStorage.removeItem("quizResponses");
+
     return (
+        console.log('response2222',responses),
         <div className="quiz-container">
 
             <div className="progress-head">
@@ -289,22 +395,30 @@ if (questions < 1) {
                         {questions.map((_, index) => (
                             <button
                                 key={index}
+
                                 // className={`nav-btn ${index === currentQuestionIndex ? 'active' : ''}`}
-                                className={`${index === currentQuestionIndex ? 'active' : ''} ${
-                                    responses.some(item => item.questionId === questions[index].questionId)
-                                        ? ` ${responses.some(item => item.questionId === questions[index].questionId && item.selectedOption > -1) ? 'orange' : 'light-orange'}`
-                                        : 'nav-btn'
-                                }`}
+
+                                className={`${index == currentQuestionIndex ? 'active' : ''} ${
+                                    // console.log('responses11',responses.some(item => item.questionId == questions[index].questionId)),
+                                    // console.log('responses22',questions[index].questionId),
+                                    // console.log(),
+                                    responses.some(item => item.questionId == questions[index].questionId  && item.timeTaken > 0)
+                                        ? ` ${responses.some(item => item.questionId == questions[index].questionId && item.selectedOption > -1) ? 'orange' : 'light-orange'}`
+                                        : 'nav-btn' }`}
 
                                 // className={`nav-btn ${index === currentQuestionIndex ? 'active' : ''} ${responses.some(item => item.questionId === questions[index].questionId && item.selectedOption > -1) ? 'orange' : 'light-orange'}`}
+
                                 onClick={() => setCurrentQuestionIndex(index)}
-                                disabled={!responses.some(item => item.questionId === questions[index].questionId)} 
+                                disabled={`${responses.some(item => item.questionId == questions[index].questionId && item.timeTaken < 1) ? true : ''}`}
+
+
                             >
+
                                 {index + 1}
                             </button>
                         ))}
                     </div>
-
+                    {/* // disabled={!responses.some(item => item.questionId === questions[index].questionId)} */}
 
                     <div className="question-section-report">
                         <span><FiFlag /> Report</span>
@@ -320,7 +434,7 @@ if (questions < 1) {
                                 // className={`option-card ${selectedOptionIndex == index ? 'selected' : ''}`}
                                 // onClick={() => setSelectedOptionIndex(index)}
                                 className={`option-card ${responses.find(response => response.questionId === questions[currentQuestionIndex].questionId)?.selectedOption === index ? 'selected' : ''}`}
-
+                                
                                 onClick={() => {
                                     setSelectedOptionIndex((prevIndex) => {
                                       // Log the previous index for debugging
@@ -328,10 +442,52 @@ if (questions < 1) {
                                       console.log("index Index:", index);
                                         let value = -1;
                                       // Perform any logic with the previous value before updating
-                                      if (prevIndex !== index) {
+                                      console.log('prevIndex',prevIndex);
+                                      console.log('index',index);
+                                      console.log('value111111');
+
+                                     
+                                    
+                                    // if (currentResponse) {
+                                    //     console.log('Selected Option:', currentResponse.selectedOption);
+                                    // } else {
+                                    //     console.log('No matching response found for questionId:', questions[currentQuestionIndex].questionId);
+                                    // }
+                                    
+                                    const currentResponse = responses.find(
+                                        (response) => response.questionId === questions[currentQuestionIndex].questionId
+                                    );
+
+                                    if (prevIndex == null || prevIndex == undefined) {
+                                        
+                                        // const currentResponse = responses.find(
+                                        //     (response) => response.questionId === questions[currentQuestionIndex].questionId
+                                        // );
+
+                                        if (currentResponse) {
+                                            console.log('Selected Option:', currentResponse.selectedOption);
+                                            if(currentResponse.selectedOption == index && currentResponse.selectedOption > -1){
+                                                value = -1;
+                                            }else{
+                                                value = index;
+                                            }
+                                        } else {
+                                            console.log('No matching response found for questionId:', questions[currentQuestionIndex].questionId);
+                                        }
+                                        console.log("This is the first time setting the index");
+                                        // value = index; // Set the first value
+                                    } else if (currentResponse.selectedOption !== index ) {
+                                        console.log('prevIndexaaaa',prevIndex);
+                                        console.log('indexaaaa',index);
                                         value = index;
                                         console.log(`Index changed from ${prevIndex} to ${index}`);
+                                      }else{
+                                        console.log('Same index selected again');
+                                        
                                       }
+
+                                      
+
                                       console.log(`Value: ${value}`);
                                       // Return the new index
                                       handleCheckBox(value);
@@ -357,8 +513,9 @@ if (questions < 1) {
                     </button>
                     <button className={`${responses.find(response => response.questionId == questions[currentQuestionIndex].questionId)?.selectedOption > -1 ? 'selected-btn' : 'next-btn'}`}
                     onClick={() => {
-                        handleNextQuestion();
                         handleCheckBox(-1,'skip');
+                        handleNextQuestion();
+                        
                     }}
                 >
                         {currentQuestionIndex === questions.length - 1 ? 'Submit Quiz' : 'Next Question'}
@@ -381,7 +538,7 @@ if (questions < 1) {
 
                         <div className="quiz-popup-btn">
                             <button onClick={() => setShowSubmitPopup(false)} className="cancel-btn">Cancel</button>
-                            <button onClick={handleSaveQuiz} className="yes-btn">Save&Exit</button>
+                            <button onClick={ () => handleSaveQuiz(true)} className="yes-btn">Save&Exit</button>
                         </div>
                     </div>
                 </div>
@@ -395,8 +552,8 @@ if (questions < 1) {
                         <h3>Submit Quiz?</h3>
                         <p>Are you sure you want to submit this quiz?</p>
                         <div className="quiz-popup-btn">
-                            <button onClick={() => setSavePopup(false)} className="cancel-btn">Cancel</button>
-                            <button onClick={handleSaveQuiz} className="yes-btn">Yes</button>
+                            <button onClick={() => setSavePopup(false)} className="cancel-btn" >Cancel</button>
+                            <button onClick={ () => handleSaveQuiz(false)} className="yes-btn">Yes</button>
                         </div>
                     </div>
                 </div>

@@ -18,7 +18,7 @@ export default function StudentWeb() {
     error: subjectError,
   } = useApi(
     {
-      url: `/badge_profile?student_id=2`,
+      url: `studentapis/badge_profile?student_id=2`,
     },
     [] // Empty dependency array to fetch once on component mount
   );
