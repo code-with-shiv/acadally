@@ -52,7 +52,7 @@ export default function TeacherStudentList({
   const teacherDatas = allData.teachers;
   const studentDatas = allData.students;
 
-  console.log('rolevalue',rolevalue);
+  console.log('rolevalue', rolevalue);
 
   const router = useRouter();
 
@@ -154,15 +154,15 @@ export default function TeacherStudentList({
       setAllStudentData(transformedDataStudent);
     }
   }, [teacherDatas, studentDatas]);
-console.log('rolevaluerolevaluerolevalue',rolevalue);
-  const [isTeacherView, setIsTeacherView] = useState(false ); // Toggle between student and teacher view
+  console.log('rolevaluerolevaluerolevalue', rolevalue);
+  const [isTeacherView, setIsTeacherView] = useState(false); // Toggle between student and teacher view
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const toggleFilter = () => setIsFilterOpen(!isFilterOpen);
 
   useEffect(() => {
     console.log('rolevaluerolevaluerolevalue', rolevalue);
     setIsTeacherView(rolevalue == 2 ? true : false);
-  }, [rolevalue]); 
+  }, [rolevalue]);
 
   const [searchQuery, setSearchQuery] = useState(""); // Search query state
 
@@ -177,14 +177,15 @@ console.log('rolevaluerolevaluerolevalue',rolevalue);
         item.firstname.toLowerCase().includes(searchLower) ||
         item.lastname.toLowerCase().includes(searchLower) ||
         item.username.toLowerCase().includes(searchLower) ||
-        item.email.toLowerCase().includes(searchLower)
+        item.email.toLowerCase().includes(searchLower) ||
+        item.userid.searchLower
       );
     });
   }, [searchQuery, allStudentData, allTeacherData, isTeacherView]);
 
   const columns = useMemo(() => {
     return isTeacherView
-      ? teacherColumns(setCallApi, schoolId, schoolName, schoolCode, board,setIsLoader)
+      ? teacherColumns(setCallApi, schoolId, schoolName, schoolCode, board, setIsLoader)
       : studentColumns(setCallApi, schoolId, schoolName, schoolCode, board, setIsLoader);
   }, [isTeacherView, schoolName]);
 
@@ -208,10 +209,10 @@ console.log('rolevaluerolevaluerolevalue',rolevalue);
         {
           id: "selection",
           Header: ({ getToggleAllRowsSelectedProps }) => (
-            <input type="checkbox" {...getToggleAllRowsSelectedProps()} />
+            <input type="checkbox"  {...getToggleAllRowsSelectedProps()} style={{ marginLeft: '10px', marginTop: '5px' }} />
           ),
           Cell: ({ row }) => (
-            <input type="checkbox" {...row.getToggleRowSelectedProps()} />
+            <input type="checkbox" {...row.getToggleRowSelectedProps()} style={{ marginLeft: '10px', marginTop: '5px' }} />
           ),
         },
         ...columns,
@@ -378,7 +379,7 @@ console.log('rolevaluerolevaluerolevalue',rolevalue);
     setTimeout(() => {
       setCallApi((prev) => (prev === 0 ? 1 : 0));
     }, 4000); // 4000 milliseconds = 4 seconds
-    
+
   };
   return (
     <div className="right_content">
@@ -410,7 +411,7 @@ console.log('rolevaluerolevaluerolevalue',rolevalue);
         <div className="overlay active" onClick={toggleFilter}></div>
       )}
       {isFilterOpen && <FilterBox toggleFilter={toggleFilter} appliedFilters={appliedFilters}
-          setAppliedFilters={setAppliedFilters} classOptions={classSection} setCallApi={setCallApi} sectionId={sectionId} onboardingStatusApplied={onboardingStatusApplied} setOnboardingStatusApplied={setOnboardingStatusApplied}/>}
+        setAppliedFilters={setAppliedFilters} classOptions={classSection} setCallApi={setCallApi} sectionId={sectionId} onboardingStatusApplied={onboardingStatusApplied} setOnboardingStatusApplied={setOnboardingStatusApplied} />}
 
       {/* Create Table Header */}
       <div className="creation-wreaper">
@@ -538,7 +539,7 @@ console.log('rolevaluerolevaluerolevalue',rolevalue);
         </div>
 
         {/* Table Content */}
-        <div className="table-wrapper" style={{ maxHeight:'calc(100vh - 200px)'}}>
+        <div className="table-wrapper" style={{ maxHeight: 'calc(100vh - 200px)' }}>
           <table {...getTableProps()} className="table">
             <thead>
               {headerGroups.map((headerGroup, headerGroupIndex) => (
@@ -700,7 +701,7 @@ console.log('rolevaluerolevaluerolevalue',rolevalue);
                   >
                     <h2>{`${typeDeleteAll} Users ? `}</h2>
                     <p>
-                    Your Users will be permanently deleted with no chance of recovery. this cannot be undone.
+                      Your Users will be permanently deleted with no chance of recovery. this cannot be undone.
                     </p>
 
                     <p>
@@ -799,10 +800,10 @@ const studentColumns = (
     {
       Header: "Onboarding Status",
       accessor: "onboardingstatus",
-     
+
       Cell: ({ row }) => {
         // Access the 'created' value from the row's original data
-        console.log('row.originalonboardingstatus',row.original);
+        console.log('row.originalonboardingstatus', row.original);
         const isCreated = (row.original.onboardingstatus == 'Sent') ? true : false;
         // Return the JSX based on the condition
         return (
@@ -827,7 +828,7 @@ const studentColumns = (
           </div>
         );
       },
-      
+
     },
     {
       Header: "Action",
@@ -887,7 +888,7 @@ const teacherColumns = (
 
       Cell: ({ row }) => {
         // Access the 'created' value from the row's original data
-        console.log('row.originalonboardingstatus',row.original);
+        console.log('row.originalonboardingstatus', row.original);
         const isCreated = (row.original.onboardingstatus == 'Sent') ? true : false;
         // Return the JSX based on the condition
         return (
@@ -930,171 +931,22 @@ const teacherColumns = (
     },
   ];
 
-// FilterBox Component
-// const FilterBox = ({ toggleFilter }) => {
-//   const [showMoreClasses, setShowMoreClasses] = useState(false);
-//   const classes = [
-//     "Class 6A",
-//     "Class 7A",
-//     "Class 8A",
-//     "Class 6B",
-//     "Class 6C",
-//     "Class 6D",
-//     "Class 7B",
-//     "Class 7C",
-//   ];
 
-//   return (
-//     <div className="filter-box">
-//       <div className="filter-header">
-//         <span>Filter</span>
-//         <button onClick={toggleFilter} className="filter-cross">
-//           <RxCross2 />
-//         </button>
-//       </div>
-//       <div className="filter-body">
-//         <div className="filter-body-2">
-//           <label>Class</label>
-//           <div className="input-wrapper">
-//             <IoSearchOutline className="icon" />
-//             <input
-//               type="text"
-//               className="custom-input"
-//               placeholder="Search class"
-//             />
-//           </div>
-//           <div className="filter-options">
-//             {classes
-//               .slice(0, showMoreClasses ? classes.length : 5)
-//               .map((className, index) => (
-//                 <label key={index}>
-//                   <input type="checkbox" /> {className}
-//                 </label>
-//               ))}
-//             <div className="show-more-container">
-//               <button
-//                 className="show-more-btn"
-//                 onClick={() => setShowMoreClasses(!showMoreClasses)}
-//               >
-//                 {showMoreClasses ? "Show Less" : "Show More"}
-//               </button>
-//             </div>
-//           </div>
-//         </div>
-//       </div>
-//       <div className="filter-footer">
-//         <button onClick={toggleFilter}>Reset</button>
-//         <button onClick={toggleFilter}>Apply</button>
-//       </div>
-//     </div>
-//   );
-// };
 
-// const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters,classOptions,setCallApi }) => {
-//   console.log('classSectionclassSection',classOptions);
-//   const [searchTerm, setSearchTerm] = useState("");
-//   const [selectedClasses, setSelectedClasses] = useState(appliedFilters || [31]); // Initialize from applied filters
-//   const [showMoreClasses, setShowMoreClasses] = useState(false);
-
-//   // Filter classes based on search term
-//   const filteredClasses = classOptions.filter((classOption) =>
-//     classOption.label.toLowerCase().includes(searchTerm.toLowerCase())
-//   );
-
-//   // Handle checkbox selection
-//   const handleCheckboxChange = (value) => {
-//     setSelectedClasses((prevSelected) =>
-//       prevSelected.includes(value)
-//         ? prevSelected.filter((item) => item !== value)
-//         : [...prevSelected, value]
-//     );
-//   };
-
-//   // Handle Apply
-//   const handleApply = () => {
-//     if ([...selectedClasses].length > 0) {
-//     setCallApi((prev) => (prev == 0 ? 1 : 0));
-//     }
-//     console.log('Apply',[...selectedClasses]);
-//     setAppliedFilters([...selectedClasses]); // Persist the selection
-//     toggleFilter(); // Close the modal
-//   };
-
-//   // Handle Reset
-//   const handleReset = () => {
-//     setSearchTerm("");
-//     setCallApi((prev) => (prev == 0 ? 1 : 0));
-//     setAppliedFilters([]);
-//     setSelectedClasses([]);
-//   };
-
-//   return (
-//     <div className="filter-box">
-//       <div className="filter-header">
-//         <span>Filter</span>
-//         <button onClick={toggleFilter} className="filter-cross">
-//           &#10006;
-//         </button>
-//       </div>
-//       <div className="filter-body">
-//         <label>Class</label>
-//         <div className="input-wrapper">
-//           <input
-//             type="text"
-//             className="custom-input"
-//             placeholder="Search class"
-//             value={searchTerm}
-//             onChange={(e) => setSearchTerm(e.target.value)}
-//           />
-//         </div>
-//         <div className="filter-options">
-//           {filteredClasses
-//             .slice(0, showMoreClasses ? filteredClasses.length : 5) // Show more functionality
-//             .map((classOption, index) => (
-//               <label key={index}>
-//                 <input
-//                   type="checkbox"
-//                   value={classOption.value}
-//                   checked={selectedClasses.includes(classOption.value)} // Retain checkbox state
-//                   onChange={() => handleCheckboxChange(classOption.value)}
-//                 />
-//                 {classOption.label}
-//               </label>
-//             ))}
-//           {filteredClasses.length > 5 && ( // Only show the button if there are more than 5 items
-//             <div className="show-more-container">
-//               <button
-//                 className="show-more-btn"
-//                 onClick={() => setShowMoreClasses(!showMoreClasses)}
-//               >
-//                 {showMoreClasses ? "Show Less" : "Show More"}
-//               </button>
-//             </div>
-//           )}
-//         </div>
-//       </div>
-//       <div className="filter-footer">
-//         <button onClick={handleReset}>Reset</button>
-//         <button onClick={handleApply}>Apply</button>
-//       </div>
-//     </div>
-//   );
-// };
-
-const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptions, setCallApi,sectionId,onboardingStatusApplied, setOnboardingStatusApplied }) => {
+const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptions, setCallApi, sectionId, onboardingStatusApplied, setOnboardingStatusApplied }) => {
   console.log('classSectionclassSection', classOptions);
-    // State for managing "Sent" and "Not Sent" checkboxes
-    const [onboardingStatus, setOnboardingStatus] = useState({
-      sent: onboardingStatusApplied?.sent || false,
-      notSent: onboardingStatusApplied?.notSent || false,    
-    });
-  
+  // State for managing "Sent" and "Not Sent" checkboxes
+  const [onboardingStatus, setOnboardingStatus] = useState({
+    sent: onboardingStatusApplied?.sent || false,
+    notSent: onboardingStatusApplied?.notSent || false,
+  });
+
   console.log('sectionId', sectionId);
   const [searchTerm, setSearchTerm] = useState("");
   let sectionDefault = sectionId ? [parseInt(sectionId)] : [];
   console.log('sectionDefault', sectionDefault);
   // Initialize the selectedClasses with appliedFilters or default to [31]
-  const [selectedClasses, setSelectedClasses] = useState(appliedFilters.length > 0 ? appliedFilters : sectionDefault); // Default to 31 (Class 6B)
+  const [selectedClasses, setSelectedClasses] = useState(appliedFilters.length > 0 ? appliedFilters : []); // Default to 31 (Class 6B)
 
   const [showMoreClasses, setShowMoreClasses] = useState(false);
 
@@ -1112,8 +964,8 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptio
     );
   };
 
-   // Handle onboarding status change
-   const handleStatusChange = (status) => {
+  // Handle onboarding status change
+  const handleStatusChange = (status) => {
     setOnboardingStatus((prevStatus) => ({
       ...prevStatus,
       [status]: !prevStatus[status],
@@ -1125,7 +977,7 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptio
     if ([...selectedClasses].length > 0) {
       setCallApi((prev) => (prev === 0 ? 1 : 0));
     }
-    console.log('onboardingStatus',onboardingStatus);
+    console.log('onboardingStatus', onboardingStatus);
     console.log('Apply', [...selectedClasses]);
     setAppliedFilters([...selectedClasses]); // Persist the selection
 
@@ -1135,13 +987,13 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptio
 
   // Handle Reset
   const handleReset = () => {
-    
     setSearchTerm("");
     setCallApi((prev) => (prev === 0 ? 1 : 0));
     setAppliedFilters([]);
-    setSelectedClasses(sectionDefault); // Reset to default selection (Class 6B)
+    setSelectedClasses([]); // Reset to default selection (Class 6B)
     setOnboardingStatusApplied({ sent: false, notSent: false }); // Reset onboarding status
-    console.log('onboardingStatus',onboardingStatus);
+    setOnboardingStatus({ sent: false, notSent: false });
+    console.log('onboardingStatus', onboardingStatus);
   };
 
   return (
@@ -1163,7 +1015,7 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptio
               type="checkbox"
               checked={onboardingStatus.sent}
               onChange={() => handleStatusChange("sent")}
-            /> 
+            />
             Sent
           </label>
           <label>
@@ -1171,7 +1023,7 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptio
               type="checkbox"
               checked={onboardingStatus.notSent}
               onChange={() => handleStatusChange("notSent")}
-            /> 
+            />
             Not Sent
           </label>
 
@@ -1181,6 +1033,7 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptio
       <div className="filter-body" style={{ marginTop: '0px' }}>
         <label>Class</label>
         <div className="input-wrapper">
+          <IoSearchOutline className="icon" />
           <input
             type="text"
             className="custom-input"
@@ -1189,6 +1042,7 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptio
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
+
         <div className="filter-options">
           {filteredClasses
             .slice(0, showMoreClasses ? filteredClasses.length : 5) // Show more functionality
@@ -1289,18 +1143,18 @@ const ActionMenu = ({
             setCallApi((prev) => (prev === 0 ? 1 : 0));
           }, 4000);
           console.log(`User ${typeDelete}d successfully`);
-        //   toast.success(response.data.message, {
-        //   position: "bottom-center",
-        //   autoClose: 5000,
-        //   hideProgressBar: false,
-        //   closeOnClick: true,
-        //   pauseOnHover: true,
-        //   draggable: true,
-        //   progress: undefined,
-        //   theme: "colored",
-        //   onClose: () => {
-        //   },
-        // });
+          //   toast.success(response.data.message, {
+          //   position: "bottom-center",
+          //   autoClose: 5000,
+          //   hideProgressBar: false,
+          //   closeOnClick: true,
+          //   pauseOnHover: true,
+          //   draggable: true,
+          //   progress: undefined,
+          //   theme: "colored",
+          //   onClose: () => {
+          //   },
+          // });
         } else {
           console.error(`Failed to ${typeDelete} user`);
         }
@@ -1363,7 +1217,7 @@ const ActionMenu = ({
         alt="Delete"
         width={20}
         height={24}
-        style={{ cursor: "pointer"}}
+        style={{ cursor: "pointer" }}
         onClick={() => setShowDeleteModal(true)}
       />
       {showDeleteModal && (

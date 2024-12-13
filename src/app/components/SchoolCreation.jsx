@@ -119,9 +119,9 @@ export default function SchoolCreation({ schoolEditId }) {
 
 
   // Define the min and max year for the session start date picker
-  const minStartDate = new Date(2021, 0, 1); // January 1, 2021
-  const maxStartDate = new Date(2028, 11, 31); // December 31, 2028
-
+  const minStartDate = new Date(2021, 0, 1);
+  const maxStartDate = new Date(2028, 11, 31);
+  
 
   const handleStartDateIconClick = () => {
     setIsStartDateOpen(!isStartDateOpen);
@@ -133,6 +133,7 @@ export default function SchoolCreation({ schoolEditId }) {
     setIsStartDateOpen(false);
   };
 
+
   // Handlers for opening/closing the end date picker
   const handleEndDateIconClick = () => {
     setIsEndDateOpen(!isEndDateOpen);
@@ -143,6 +144,7 @@ export default function SchoolCreation({ schoolEditId }) {
   const handleEndDateClickOutside = () => {
     setIsEndDateOpen(false);
   };
+
 
 
   const router = useRouter();
@@ -163,8 +165,6 @@ export default function SchoolCreation({ schoolEditId }) {
     { label: "2025 - 2026", value: "2025-2026" },
     { label: "2026 - 2027", value: "2026-2027" },
     { label: "2027 - 2028", value: "2027-2028" },
-    // { label: "2026 - 2027", value: "2026-2027" },
-    
   ];
   const schoolTypes = [
     { label: "Paid", value: "Paid" },
@@ -253,13 +253,13 @@ export default function SchoolCreation({ schoolEditId }) {
             milestoneQuiz: response.data.data.enabled_features.is_enabled_CLT,
             remediationQuiz: response.data.data.enabled_features.is_enabled_PAA,
           });
-          console.log('testnew',response.data.data.school_logo);
+          console.log('testnew', response.data.data.school_logo);
         } else {
           console.log("Error response school data:", response.data);
         }
         setIsLoader(false);
       } catch (error) {
-        console.log('testerror',error.response.data.message);
+        console.log('testerror', error.response.data.message);
         console.error("Error fetching school data:", error);
         setIsLoader(false);
         toast.error(error.response.data.message, {
@@ -376,7 +376,6 @@ export default function SchoolCreation({ schoolEditId }) {
               setIsLoader(false);
             }
           }
-
         } else {
           setIsLoader(true);
           const response = await axiosInstance.post("onboarding/schools/", formData, {
@@ -401,7 +400,8 @@ export default function SchoolCreation({ schoolEditId }) {
         }
       } catch (error) {
 
-        console.log('testerror',error.response.data.message);
+        // console.log('testerror',error.response.data.message);
+
         console.error(
           "Error creating school:",
           error.response?.data || error.message
@@ -426,12 +426,41 @@ export default function SchoolCreation({ schoolEditId }) {
     createSchool();
   };
   // Handle checkbox change
+  // const handleCheckboxChange = (e) => {
+  //   setActivityTypes({
+  //     ...activityTypes,
+  //     [e.target.name]: e.target.checked,
+  //   });
+  // };
+
   const handleCheckboxChange = (e) => {
-    setActivityTypes({
-      ...activityTypes,
-      [e.target.name]: e.target.checked,
-    });
+    const { name, checked } = e.target;
+    
+    if (name === "topicQuest" || name === "remediationQuiz") {
+      // If either Topic Quest or Remediation Quiz is clicked, sync the other
+      if (checked) {
+        // If the checkbox is checked, set both to true
+        setActivityTypes(prevState => ({
+          ...prevState,
+          topicQuest: true,
+          remediationQuiz: true,
+        }));
+      } else {
+        // If the checkbox is unchecked, set both to false
+        setActivityTypes(prevState => ({
+          ...prevState,
+          topicQuest: false,
+          remediationQuiz: false,
+        }));
+      }
+    } else {
+      setActivityTypes(prevState => ({
+        ...prevState,
+        [name]: checked,
+      }));
+    }
   };
+
   const handleDivClick = () => {
     fileInputRef.current.click(); // Trigger click event on file input
   };
@@ -461,30 +490,30 @@ export default function SchoolCreation({ schoolEditId }) {
   const handleClearData = () => {
     console.log('createSchool');
 
-    console.log('academicSession',academicSession);
-    console.log('board',board);
+    console.log('academicSession', academicSession);
+    console.log('board', board);
     setSchoolName('');
-          setSchoolCode('');
-          setSchoolType('');
-          setBoard('');
-          setAddress('');
-          setLocation('');
-          setCountry('');
-          setPostCode('');
-          setAcademicSession(null);
-          setSessionStartDate(null);
-          setStartDate(null);
-          setEndDate(null);
-          setSelectedImage(null);
-          setActivityTypes({
-            readinessQuiz: true,
-            topicQuest: true,
-            videos: true,
-            milestoneQuiz: true,
-            remediationQuiz: true,
-          });
-        
-          console.log('academicSession1',academicSession);
+    setSchoolCode('');
+    setSchoolType('');
+    setBoard('');
+    setAddress('');
+    setLocation('');
+    setCountry('');
+    setPostCode('');
+    setAcademicSession(null);
+    setSessionStartDate(null);
+    setStartDate(null);
+    setEndDate(null);
+    setSelectedImage(null);
+    setActivityTypes({
+      readinessQuiz: true,
+      topicQuest: true,
+      videos: true,
+      milestoneQuiz: true,
+      remediationQuiz: true,
+    });
+
+    console.log('academicSession1', academicSession);
     // router.push("/onboarding/createschool");
   };
 
@@ -539,6 +568,7 @@ export default function SchoolCreation({ schoolEditId }) {
                     src={SchoolLogo}
                     alt="School logo"
                     className="school_logo"
+                    
                   />
                   <Image
                     src={SchoolCam}
@@ -685,13 +715,8 @@ export default function SchoolCreation({ schoolEditId }) {
               <label>Academic Session</label>
               <div className="select-container">
                 <Select
-                value={academicSession ? academicSessions.find(session => session.value === academicSession) : null}
-
-                  // value={academicSessions.find(
-                  //   (session) => session.value === academicSession
-                  // )}
+                  value={academicSession ? academicSessions.find(session => session.value === academicSession) : null}
                   onChange={handleAcademicSessionChange}
-
                   options={academicSessions}
                   placeholder="Select Academic Session"
                   styles={customStyles}
@@ -701,7 +726,7 @@ export default function SchoolCreation({ schoolEditId }) {
                 {/* {errors.academicSession && <span className="error">{errors.academicSession}</span>} */}
               </div>
             </div>
-           <div className="inputGroup">
+            <div className="inputGroup">
               <label>Session Start</label>
               <div className="datepicker-container">
                 <DatePicker
@@ -711,18 +736,16 @@ export default function SchoolCreation({ schoolEditId }) {
                   dateFormat="dd MMMM yyyy"
                   className="select-dropdown"
                   showYearDropdown
-                  scrollableYearDropdown
                   open={isStartDateOpen} // Control visibility for start date picker
                   onClickOutside={handleStartDateClickOutside}
                   onSelect={() => setIsStartDateOpen(false)}
                   onFocus={handleStartDateInputFocus}
-                  minDate={sessionStartDate} // Min date set to 2021-01-01
-                  maxDate={maxStartDate} // Max date set to 2028-12-31
+                  minDate={sessionStartDate}
+                  maxDate={maxStartDate}
                   disabled={!sessionStartDate}
                 />
-
                 <CiCalendar className="calendar-icon" onClick={handleStartDateIconClick} />
-                 {/* {errors.startDate && <span className="error">{errors.startDate}</span>} */}
+                {/* {errors.startDate && <span className="error">{errors.startDate}</span>} */}
               </div>
             </div>
 
@@ -789,6 +812,15 @@ export default function SchoolCreation({ schoolEditId }) {
             <label>
               <input
                 type="checkbox"
+                name="remediationQuiz"
+                checked={activityTypes.remediationQuiz}
+                onChange={handleCheckboxChange}
+              />{" "}
+              Remediation Quiz
+            </label>
+            <label>
+              <input
+                type="checkbox"
                 name="milestoneQuiz"
                 checked={activityTypes.milestoneQuiz}
                 onChange={handleCheckboxChange}
@@ -796,15 +828,7 @@ export default function SchoolCreation({ schoolEditId }) {
               />{" "}
               Milestone Quiz
             </label>
-            <label>
-              <input
-                type="checkbox"
-                name="remediationQuiz"
-                checked={activityTypes.remediationQuiz}
-                onChange={handleCheckboxChange}
-              />{" "}
-              Remediation Quiz
-            </label>
+
           </div>
         </div>
         <div className="buttonGroup">
@@ -824,7 +848,7 @@ export default function SchoolCreation({ schoolEditId }) {
                 color: isSubmitDisabledfield ? '#FF8A00' : '#FF8A00',
                 cursor: isSubmitDisabledfield ? 'not-allowed' : 'pointer',
                 opacity: isSubmitDisabledfield ? 0.5 : 1,
-                textDecoration:'underline'
+                textDecoration: 'underline'
               }}
 
             >
@@ -842,7 +866,7 @@ export default function SchoolCreation({ schoolEditId }) {
                 color: isSubmitDisabledfield ? 'white' : 'white',
                 cursor: isSubmitDisabledfield ? 'not-allowed' : 'pointer',
                 opacity: isSubmitDisabledfield ? 0.5 : 1,
-              
+
               }}
 
             >

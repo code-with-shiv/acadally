@@ -252,10 +252,12 @@ export default function CreateUserOneByOne({
   };
 
   const handleSubmit = async (value) => {
+    setIsLoader(true);
     console.log("valuevalue", value);
     // Construct the desired output
     // const baseURL = "https://leap2.acadally.com/onboarding/";
     if (userid < 1) {
+      console.log('1111');
       // const baseURL = "https://leap2.acadally.com/onboarding/";
       const headers = {
         "Content-Type": "application/json",
@@ -271,7 +273,24 @@ export default function CreateUserOneByOne({
         classShortCodes = []; // Fallback to an empty array if classValue is neither
       }
       try {
+        console.log('a');
+        if(roleName == ''){
+          setIsLoader(false);
+          toast.error("Role Can Not Be Empty", {
+            position: "bottom-center",
+            autoClose: 5000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "colored",
+            // transition: Slide,
+          });
+          return;
+        }
         if (roleName == "student") {
+          console.log('studenta');
           const studentData = {
             email: emailId,
             first_name: firstName,
@@ -325,8 +344,11 @@ export default function CreateUserOneByOne({
             if (value == 2) {
               router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&rolevalue=1`);
             }
+            setIsLoader(false);
           }
+          // setIsLoader(false);
         } else if (roleName === "teacher") {
+          console.log('teacherb');
           const classCourseAssociation = classLabel
             .map((item1) => {
               // Get all matching values from arr2 based on item1's label
@@ -386,10 +408,25 @@ export default function CreateUserOneByOne({
             if (value == 2) {
               router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&rolevalue=2`);
             }
+            setIsLoader(false);
           }
+     
         }
+        console.log('end');
       } catch (error) {
-        const errorval = error.response.data.message;
+        console.log('errorend',error);
+        setIsLoader(false);
+        let errorval;
+          
+          if(roleName == 'teacher'){
+             errorval =  error.response.data.message;
+             console.log('error.response',error.response);
+             console.log("error11",errorval);
+          }else{
+             errorval = error.response.data.message;
+             console.log("error11",errorval);
+          }
+        
         toast.error(errorval, {
           position: "bottom-center",
           autoClose: 5000,
@@ -401,6 +438,7 @@ export default function CreateUserOneByOne({
           theme: "colored",
           // transition: Slide,
         });
+
         console.error(
           "Error creating user:",
           error.response ? error.response.data : error.message
@@ -685,6 +723,25 @@ export default function CreateUserOneByOne({
     router.push(`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&isClass=false`);
   };
 
+  const handleCancle = () =>{
+
+            setFirstName("");
+            setLastName("");
+            setUserName("");
+            setClassName("");
+            setSubjectName("");
+            setRoleName("");
+            setAdmissionNumber("");
+            setMobileNumber("");
+            setEmailId("");
+            setPassword("");
+            setSubjectLabel("");
+            setSubjectOptionData([]);
+            setRolelabel("");
+            setClassLabel([]);
+            setclassValue("");
+
+  }
   // ================================================
   // ------------------------------------------------
 
@@ -834,10 +891,10 @@ export default function CreateUserOneByOne({
                 />
               </div>
               <div className="inputGroup">
-                <label>User Name</label>
+                <label>Username</label>
                 <input
                   type="text"
-                  placeholder="Enter User Name"
+                  placeholder="Enter Username"
                   value={userName}
                   onChange={(e) => setUserName(e.target.value)}
                 />
@@ -962,7 +1019,7 @@ export default function CreateUserOneByOne({
                     style={{
                       position: "absolute",
                       right: "15px",
-                      top: "55px",
+                      top: "60px",
                       transform: "translateY(-50%)",
                       cursor: "pointer",
                       color: "#FF8A00",
@@ -1009,7 +1066,7 @@ export default function CreateUserOneByOne({
         {userid < 1 ? (
           <div className="buttonGroup">
             <div className="left">
-              <button className="cancelButton">Cancel</button>
+              <button className="cancelButton" onClick={handleCancle}>Cancel</button>
             </div>
             <div className="right">
               <button className="saveButton" onClick={() => handleSubmit(1)}

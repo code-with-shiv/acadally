@@ -638,7 +638,7 @@ import axios from "axios";
 import { FaAngleDown } from "react-icons/fa6";
 import axiosInstance from "../auth";
 import { useRouter } from "next/navigation";
-export default function ReshuffleStudent({ schoolId,schoolName,
+export default function ReshuffleStudent({ schoolId, schoolName,
   schoolCode,
   board,
   setAppliedFilters,
@@ -658,14 +658,14 @@ export default function ReshuffleStudent({ schoolId,schoolName,
   const [callApi, setCallApi] = useState(0);
   const [statusData, setStatusData] = useState([]);
   const [totalStudent, setTotalStudent] = useState(0);
-  const [classSection, setClassSection] = useState([]); 
+  const [classSection, setClassSection] = useState([]);
   const router = useRouter();
   // Function to toggle modal
   const toggleModal = () => {
     setShowModal(!showModal);
   };
 
- 
+
   // console.log('appliedFiltersappliedFilters',appliedFilters);
   useEffect(() => {
     // setIsLoader(true);
@@ -680,10 +680,10 @@ export default function ReshuffleStudent({ schoolId,schoolName,
             // Authorization: `Bearer ${yourBearerToken}`,
           },
         });
-        
+
         if (response.status == 200) {
 
-          console.log('responsesection',response.data.data);
+          console.log('responsesection', response.data.data);
 
           const convertToValueLabel = (data) => {
             // Check if the input is an array
@@ -691,24 +691,24 @@ export default function ReshuffleStudent({ schoolId,schoolName,
               console.error("Input is not an array.");
               return [];
             }
-          
+
             // Convert the data
             const formattedData = data.map((item) => ({
               value: item.public_id,
               label: item.section_name,
             }));
-          
+
             // Check if the array is empty
             if (formattedData.length === 0) {
               console.warn("No data found.");
               return [];
             }
-          
+
             return formattedData;
           };
           const result = convertToValueLabel(response.data.data);
           setClassSection(result);
-console.log('result',result);
+          console.log('result', result);
           // setIsLoader(false);
         }
         // setIsLoader(false);
@@ -719,8 +719,8 @@ console.log('result',result);
       }
     };
 
-    if(schoolId > 0){
-    apiCall();
+    if (schoolId > 0) {
+      apiCall();
     }
   }, [schoolId]);
 
@@ -915,11 +915,11 @@ console.log('result',result);
 
   const reshuffleStudents = async () => {
 
-    console.log("appliedFiltersappliedFiltersappliedFilters",appliedFilters);
+    console.log("appliedFiltersappliedFiltersappliedFilters", appliedFilters);
     // let apiUrl = `onboarding/school/${schoolId}/reshuffle_students/`;
 
     let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
-const apiUrl = class_id ? `onboarding/school/${schoolId}/reshuffle_students/?class_id=${class_id}` : `onboarding/school/${schoolId}/reshuffle_students/`;
+    const apiUrl = class_id ? `onboarding/school/${schoolId}/reshuffle_students/?class_id=${class_id}` : `onboarding/school/${schoolId}/reshuffle_students/`;
     try {
       const response = await axiosInstance({
         method: "get", // Use 'post' if this API requires it
@@ -1129,7 +1129,7 @@ const apiUrl = class_id ? `onboarding/school/${schoolId}/reshuffle_students/?cla
       )}
       <div className="sch-creation-container">
         <div className="left-section">
-          <button onClick={handleGoBack}className="link-button">
+          <button onClick={handleGoBack} className="link-button">
             <FaArrowLeft />
           </button>
           <span>Reshuffle Students</span>
@@ -1194,18 +1194,18 @@ const apiUrl = class_id ? `onboarding/school/${schoolId}/reshuffle_students/?cla
                         "lastName",
                         "classSection",
                       ].includes(column.id) && (
-                        <span>
-                          {column.isSorted ? (
-                            column.isSortedDesc ? (
-                              <FaCaretDown />
+                          <span>
+                            {column.isSorted ? (
+                              column.isSortedDesc ? (
+                                <FaCaretDown />
+                              ) : (
+                                <FaCaretUp />
+                              )
                             ) : (
-                              <FaCaretUp />
-                            )
-                          ) : (
-                            <TbCaretUpDownFilled />
-                          )}
-                        </span>
-                      )}
+                              <TbCaretUpDownFilled />
+                            )}
+                          </span>
+                        )}
                     </div>
                   </th>
                 ))}
@@ -1285,8 +1285,8 @@ const apiUrl = class_id ? `onboarding/school/${schoolId}/reshuffle_students/?cla
     </div>
   );
 }
-const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters,classOptions,setCallApi }) => {
-  console.log('classSectionclassSection',classOptions);
+const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptions, setCallApi }) => {
+  console.log('classSectionclassSection', classOptions);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedClasses, setSelectedClasses] = useState(appliedFilters || []); // Initialize from applied filters
   const [showMoreClasses, setShowMoreClasses] = useState(false);
@@ -1308,9 +1308,9 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters,classOption
   // Handle Apply
   const handleApply = () => {
     if ([...selectedClasses].length > 0) {
-    setCallApi((prev) => (prev == 0 ? 1 : 0));
+      setCallApi((prev) => (prev == 0 ? 1 : 0));
     }
-    console.log('Apply',[...selectedClasses]);
+    console.log('Apply', [...selectedClasses]);
     setAppliedFilters([...selectedClasses]); // Persist the selection
     toggleFilter(); // Close the modal
   };
@@ -1334,6 +1334,7 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters,classOption
       <div className="filter-body">
         <label>Class</label>
         <div className="input-wrapper">
+          <IoSearchOutline className="icon" />
           <input
             type="text"
             className="custom-input"
