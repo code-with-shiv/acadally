@@ -8,6 +8,7 @@
     --highlight-color: #6FCF97;
     --font-poppins: 'Poppins', sans-serif;
 }
+
 * {
     margin: 0px;
     padding: 0px;
@@ -155,6 +156,7 @@
     margin-top: 10px;
     flex-grow: 1;
 }
+
 .navLink {
     width: 100%;
     display: flex;
@@ -170,24 +172,29 @@
     border: none;
     cursor: pointer;
 }
+
 .navLink svg {
     margin-right: 5px;
     font-size: 22px;
 }
+
 .navLink:hover {
     background-color: #fff;
     color: #FF8A00;
     font-weight: 700;
 }
+
 .navLink.active {
     background-color: #fff;
     color: #FF8A00;
     font-weight: 800;
 }
+
 button.navLink {
     outline: none;
     appearance: none;
 }
+
 .bottom-icons {
     position: relative;
     width: 100%;
@@ -1117,7 +1124,7 @@ button.navLink {
 
 .quiz-container {
     width: 100%;
-    height: 100vh;
+    height: 100%;
     background-color: rgba(255, 138, 0, 0.1);
     border-radius: 10px;
     padding: 20px;
@@ -1163,10 +1170,12 @@ button.navLink {
     padding: 20px;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
+
 .question-navigation {
     display: flex;
     gap: 10px;
 }
+
 /* .nav-btn {
     width: 40px;
     height: 40px;
@@ -1194,11 +1203,13 @@ button.navLink {
     background-color: #6FCF97;
     color: #fff;
 }
+
 .green.active {
     border: 2px solid #6FCF97;
     background-color: #C5ECD5;
     color: #6FCF97;
 }
+
 .red {
     width: 40px;
     height: 40px;
@@ -1209,6 +1220,7 @@ button.navLink {
     background-color: #FD6845;
     color: #fff;
 }
+
 .red.active {
     border: 2px solid #FD6845;
     background-color: #FFB8AA;
@@ -1225,6 +1237,7 @@ button.navLink {
     background-color: #949494;
     color: #fff;
 }
+
 .gray.active {
     border: 2px solid #949494;
     background-color: #B3B3B3;
@@ -1237,6 +1250,7 @@ button.navLink {
     justify-content: space-between;
     margin-bottom: 20px;
 }
+
 .question-section-report {
     display: flex;
     gap: 10px;
@@ -1244,22 +1258,27 @@ button.navLink {
     font-weight: 700;
     font-size: 15px;
 }
+
 .dfa {
     display: flex;
     align-items: center;
 }
+
 .question-section-report svg {
     font-size: 20px;
     margin-right: 5px;
 }
+
 .question-section-report span {
     display: flex;
     align-items: center;
     color: #FD6845;
 }
+
 .question-box {
     margin-bottom: 20px;
 }
+
 .question {
     padding: 15px;
     font-size: 15px;
@@ -1269,16 +1288,19 @@ button.navLink {
     font-weight: 700;
     color: #5E5E5E;
 }
+
 .question-segment {
     display: flex;
     gap: 10px;
     margin-bottom: 10px;
 }
+
 .question-segment span {
     font-size: 20px;
     font-weight: 700;
     color: #FF8A00;
 }
+
 .question-segment-img {
     width: 35px;
     height: 35px;
@@ -1289,6 +1311,7 @@ button.navLink {
     justify-content: center;
     border-radius: 5px;
 }
+
 .question-video-img {
     width: 35px;
     height: 35px;
@@ -1298,21 +1321,23 @@ button.navLink {
     justify-content: center;
     border-radius: 10px;
 }
-.question-video{
+
+.question-video {
     padding: 20px;
     border: 1px solid #6FCF97;
     margin: 20px 0;
     border-radius: 5px;
     box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.1);
 }
-.question-video-btn{
+
+.question-video-btn {
     display: flex;
     align-items: center;
     gap: 10px;
     font-size: 18px;
     font-weight: 600;
     color: #FF8A00;
-    padding: 10px 15px ;
+    padding: 10px 15px;
     border: 1px solid #FF8A00;
     border-radius: 10px;
 }
@@ -1323,6 +1348,7 @@ button.navLink {
     flex-direction: column;
     gap: 15px;
 }
+
 .option-card {
     display: flex;
     align-items: center;
@@ -1333,6 +1359,7 @@ button.navLink {
     cursor: pointer;
     transition: background-color 0.3s ease, border-color 0.3s ease;
 }
+
 .option-card span.option-label-box {
     display: flex;
     align-items: center;
@@ -1346,16 +1373,19 @@ button.navLink {
     font-size: 12px;
     color: #B3B3B3;
 }
+
 .option-card.selected {
     background-color: #C6E4FD;
     color: #3EA8FF;
     border: 1px solid #3EA8FF;
     border-bottom: 3px solid #3EA8FF;
 }
-    .option-card.selected .option-label-box {
+
+.option-card.selected .option-label-box {
     color: #3EA8FF;
     border: 1px solid #3EA8FF;
 }
+
 /* =========================== RED OPTION CARD ========================== */
 .red-card {
     border: 1px solid #E95436;
@@ -1363,16 +1393,19 @@ button.navLink {
     background-color: #FFB8AA;
     color: #E95436;
 }
-.red-card span.option-label-box{
+
+.red-card span.option-label-box {
     color: #E95436;
     border: 1px solid #E95436;
 }
+
 .red-card::after {
     content: "Your Answer";
     font-weight: bold;
     position: absolute;
     right: 60px;
 }
+
 /* ========================= GREEN OPTION CARD ========================== */
 .green-card {
     background-color: #C5ECD5;
@@ -1380,10 +1413,12 @@ button.navLink {
     border: 1px solid #6FCF97;
     border-bottom: 3px solid #6FCF97;
 }
-.green-card span.option-label-box  {
+
+.green-card span.option-label-box {
     color: #6FCF97;
     border: 1px solid #6FCF97;
 }
+
 .correctanswer::after {
     content: "Correct Answer";
     font-weight: bold;
@@ -1396,6 +1431,7 @@ button.navLink {
     font-size: 16px;
     color: #535353;
 }
+
 .button-section {
     display: flex;
     justify-content: space-between;
@@ -1422,6 +1458,8 @@ button.navLink {
 }
 
 .prev-btn,
+.feedback-btn-rgt,
+.feedback-btn-lft,
 .next-btn {
     padding: 10px 20px;
     border: none;
@@ -1434,6 +1472,21 @@ button.navLink {
     border: 1px solid #CC7700;
     border-bottom: 3px solid #CC7700;
 }
+
+.feedback-btn-rgt {
+    background-color: #FF8A00;
+    color: #FFF;
+}
+
+.feedback-btn-lft {
+    background-color: #B3B3B3;
+    cursor: not-allowed;
+    color: #fff;
+    border: 1px solid #949494;
+    border-bottom: 3px solid #949494;
+}
+
+
 
 .prev-btn:disabled {
     background-color: #B3B3B3;
@@ -1451,8 +1504,8 @@ button.navLink {
     border-bottom: 3px solid #949494;
 }
 
-.prev-btn:hover,
-.next-btn:hover {
+.prev-btn:active,
+.next-btn:active {
     background-color: #FF8A00;
     color: #fff;
 }
@@ -1731,7 +1784,7 @@ button.navLink {
 
 .nav-btn,
 .orange,
-.light-orange{
+.light-orange {
     width: 40px;
     height: 40px;
     font-weight: 700;
@@ -1741,50 +1794,26 @@ button.navLink {
     cursor: pointer;
     color: #FFFF;
 }
-.orange.active ,
-.light-orange.active ,
+
+.orange.active,
+.light-orange.active,
 .nav-btn.active {
     border: 2px solid #FF8A00;
     background-color: #FFF4E6;
     color: #FF8A00;
 }
+
 .orange {
     background-color: #FF8A00;
     border: 2px solid #FF8A00;
     color: #FFFF;
 }
-.light-orange{
+
+.light-orange {
     border: 2px solid #FFF4E6;
     background-color: #FFF4E6;
     color: #FF8A00;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1798,7 +1827,7 @@ button.navLink {
     transition: width 0.3s ease;
 }
 
-.profile-back-arrow ,
+.profile-back-arrow,
 .achievements-back-arrow {
     display: flex;
     gap: 20px;
@@ -1807,7 +1836,7 @@ button.navLink {
 }
 
 
-.profile-back-arrow h4 ,
+.profile-back-arrow h4,
 .achievements-back-arrow h4 {
     color: #535353;
     font-weight: 700;
@@ -1815,7 +1844,7 @@ button.navLink {
     margin: 0px;
 }
 
-.profile-back-arrow span ,
+.profile-back-arrow span,
 .achievements-back-arrow span {
     width: 45px;
     height: 45px;
@@ -1916,17 +1945,18 @@ button.navLink {
     border-radius: 10px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
+
 .achievements-badge-item {
     flex-direction: row;
     gap: 15px;
     align-items: center;
 }
 
-.achievements-badge-item span{
+.achievements-badge-item span {
     height: 55px;
 }
 
-.profile-badge-details{
+.profile-badge-details {
     display: flex;
     align-items: center;
     gap: 15px;
@@ -2014,7 +2044,7 @@ button.navLink {
 }
 
 .achievements-profile-background-1 {
-    background-image: url('../images/studentimg/1bg.png'); 
+    background-image: url('../images/studentimg/1bg.png');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
@@ -2027,13 +2057,13 @@ button.navLink {
 }
 
 .achievements-profile-background-2 {
-    background-image: url('../images/studentimg/2bg.png'); 
+    background-image: url('../images/studentimg/2bg.png');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
     padding: 10px;
     border-radius: 10px;
-    width: 70%; 
+    width: 70%;
     height: 200px;
     display: flex;
     justify-content: center;
@@ -2169,6 +2199,7 @@ button.navLink {
 .claim-btn:hover {
     background-color: #E68600;
 }
+
 .report-issue-options {
     display: flex;
     flex-direction: column;
@@ -2176,6 +2207,7 @@ button.navLink {
     margin: 20px 0;
     text-align: left;
 }
+
 .report-issue-options label {
     display: flex;
     align-items: center;
@@ -2183,6 +2215,7 @@ button.navLink {
     font-weight: 600;
     color: #5E5E5E;
 }
+
 .report-textarea {
     width: 100%;
     padding: 10px;
@@ -2193,6 +2226,7 @@ button.navLink {
     color: #94A3B8;
     resize: none;
 }
+
 /* ----------------------------------------- */
 /* =============== Checkbox ================ */
 /* ----------------------------------------- */

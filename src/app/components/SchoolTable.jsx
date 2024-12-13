@@ -18,10 +18,10 @@ import axios from "axios";
 import axiosInstance from "../auth";
 import Loader from "../components/Loader";
 import { parse } from "date-fns";
-export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoader,setAppliedFilters,
-  appliedFilters,classSection,startAppliedFilters, setStartAppliedFilters,endAppliedFilters, setEndAppliedFilters }) {
+export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoader, setAppliedFilters,
+  appliedFilters, classSection, startAppliedFilters, setStartAppliedFilters, endAppliedFilters, setEndAppliedFilters }) {
 
-    console.log('classSection1',classSection);
+  console.log('classSection1', classSection);
   const router = useRouter();
   const data = React.useMemo(() => schools, [schools]);
   // const [isLoader,setIsLoader] = useState(false);
@@ -89,13 +89,13 @@ export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoade
 
 
 
-  
+
   const handleCreateSchool = () => {
     setIsLoader(true)
     router.push("/onboarding/createschool");
   };
 
-  
+
   return (
     <div className="right_content">
       {/* Dark overlay */}
@@ -124,7 +124,7 @@ export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoade
           setSelectedDate={setSelectedDate}
           appliedFilters={appliedFilters}
           setAppliedFilters={setAppliedFilters} classOptions={classSection} setReqValue={setReqValue}
-          startAppliedFilters={startAppliedFilters} setStartAppliedFilters={setStartAppliedFilters}endAppliedFilters={endAppliedFilters} setEndAppliedFilters={setEndAppliedFilters}
+          startAppliedFilters={startAppliedFilters} setStartAppliedFilters={setStartAppliedFilters} endAppliedFilters={endAppliedFilters} setEndAppliedFilters={setEndAppliedFilters}
         />
       )}
 
@@ -159,21 +159,32 @@ export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoade
               </tr>
             ))}
           </thead>
-
           <tbody {...getTableBodyProps()} className="tbody_scroll">
-            {rows.map((row, rowIndex) => {
-              prepareRow(row);
-              return (
-                <tr {...row.getRowProps()} key={rowIndex}>
-                  {row.cells.map((cell, cellIndex) => (
-                    <td {...cell.getCellProps()} key={cellIndex}>
-                      {cell.render("Cell")}
-                    </td>
-                  ))}
-                </tr>
-              );
-            })}
+            {rows.length === 0 ? (
+              // If no rows, display the "No School Available" message
+              <tr>
+                <td colSpan={columns.length} className="no-data-message">
+                  No School is available. Please check back later.
+                </td>
+              </tr>
+            ) : (
+              // Render the rows as usual
+              rows.map((row, rowIndex) => {
+                prepareRow(row);
+                return (
+                  <tr {...row.getRowProps()} key={rowIndex}>
+                    {row.cells.map((cell, cellIndex) => (
+                      <td {...cell.getCellProps()} key={cellIndex}>
+                        {cell.render("Cell")}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })
+            )}
           </tbody>
+
+
         </table>
       </div>
       {isLoader ? <Loader /> : ''}
@@ -248,53 +259,53 @@ export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoade
 //           )}
 //         </div>
 //       </div>
-    //   <div className="filter-body-2">
-    //     <label>Onboarding Date</label>
+//   <div className="filter-body-2">
+//     <label>Onboarding Date</label>
 
-    //     <div style={{margin:'25px 0'}}>
-    //       <label style={{marginBottom:'0px'}}>Start Date</label>
-    //       <div className="input-wrapper">
+//     <div style={{margin:'25px 0'}}>
+//       <label style={{marginBottom:'0px'}}>Start Date</label>
+//       <div className="input-wrapper">
 
-    //         <DatePicker
-    //           selected={selectedDate}
-    //           onChange={(date) => setSelectedDate(date)}
-    //           placeholderText="Select Start date"
-    //           className="custom-input"
-    //           dateFormat="dd MMMM yyyy"
-    //           showYearDropdown
-    //           scrollableYearDropdown
-    //         />
-    //         <CiCalendar className="icon" />
-    //       </div>
-    //     </div>
+//         <DatePicker
+//           selected={selectedDate}
+//           onChange={(date) => setSelectedDate(date)}
+//           placeholderText="Select Start date"
+//           className="custom-input"
+//           dateFormat="dd MMMM yyyy"
+//           showYearDropdown
+//           scrollableYearDropdown
+//         />
+//         <CiCalendar className="icon" />
+//       </div>
+//     </div>
 
-    //     <div>
+//     <div>
 
-    //       <label style={{marginBottom:'0px'}}>End Date</label>
-    //       <div className="input-wrapper">
+//       <label style={{marginBottom:'0px'}}>End Date</label>
+//       <div className="input-wrapper">
 
-    //         <DatePicker
-    //           selected={selectedDate}
-    //           onChange={(date) => setSelectedDate(date)}
-    //           placeholderText="Select End date"
-    //           className="custom-input"
-    //           dateFormat="dd MMMM yyyy"
-    //           showYearDropdown
-    //           scrollableYearDropdown
-    //         />
-    //         <CiCalendar className="icon" />
-    //       </div>
-    //     </div>
-    //     {/* <div className="filter-options">
-    //       <label>
-    //         <input type="checkbox" /> 01 July 2024
-    //       </label>
-    //       <label>
-    //         <input type="checkbox" /> 12 July 2024
-    //       </label>
-    //     </div> */}
-    //   </div>
-    // </div>
+//         <DatePicker
+//           selected={selectedDate}
+//           onChange={(date) => setSelectedDate(date)}
+//           placeholderText="Select End date"
+//           className="custom-input"
+//           dateFormat="dd MMMM yyyy"
+//           showYearDropdown
+//           scrollableYearDropdown
+//         />
+//         <CiCalendar className="icon" />
+//       </div>
+//     </div>
+//     {/* <div className="filter-options">
+//       <label>
+//         <input type="checkbox" /> 01 July 2024
+//       </label>
+//       <label>
+//         <input type="checkbox" /> 12 July 2024
+//       </label>
+//     </div> */}
+//   </div>
+// </div>
 
 //     <div className="filter-footer">
 //       <button onClick={toggleFilter}>Reset</button>
@@ -303,12 +314,38 @@ export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoade
 //   </div>
 // );
 
-const FilterBox = ({ toggleFilter,selectedDate={selectedDate},
-  setSelectedDate={setSelectedDate}, appliedFilters, setAppliedFilters,classOptions,setReqValue,startAppliedFilters, setStartAppliedFilters,endAppliedFilters, setEndAppliedFilters }) => {
-  console.log('classSectionclassSection',classOptions);
+const FilterBox = ({ toggleFilter, selectedDate = { selectedDate },
+  setSelectedDate = { setSelectedDate }, appliedFilters, setAppliedFilters, classOptions, setReqValue, startAppliedFilters, setStartAppliedFilters, endAppliedFilters, setEndAppliedFilters }) => {
+  console.log('classSectionclassSection', classOptions);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedClasses, setSelectedClasses] = useState(appliedFilters || []); // Initialize from applied filters
   const [showMoreClasses, setShowMoreClasses] = useState(false);
+
+  //  ----------- Datepicker ------------------ 
+
+  const [isStartDateOpen, setIsStartDateOpen] = useState(false);
+  const [isEndDateOpen, setIsEndDateOpen] = useState(false);
+
+  const handleStartDateIconClick = () => {
+    setIsStartDateOpen(!isStartDateOpen);
+  };
+  const handleStartDateInputFocus = () => {
+    setIsStartDateOpen(true);
+  };
+  const handleStartDateClickOutside = () => {
+    setIsStartDateOpen(false);
+  };
+
+  // Handlers for opening/closing the end date picker
+  const handleEndDateIconClick = () => {
+    setIsEndDateOpen(!isEndDateOpen);
+  };
+  const handleEndDateInputFocus = () => {
+    setIsEndDateOpen(true);
+  };
+  const handleEndDateClickOutside = () => {
+    setIsEndDateOpen(false);
+  };
 
 
   const [startDate, setStartDate] = useState(startAppliedFilters ? parse(startAppliedFilters, "dd/MM/yyyy", new Date()) : null);
@@ -337,7 +374,7 @@ const FilterBox = ({ toggleFilter,selectedDate={selectedDate},
     // setAppliedFilters([...selectedClasses]); // Persist the selection
     // toggleFilter(); // Close the modal
 
-    console.log('startDatestartDatestartDate',startDate);
+    console.log('startDatestartDatestartDate', startDate);
     const filters = {
       classes: [...selectedClasses],
       startDate: startDate ? startDate.toLocaleDateString("en-GB") : null,
@@ -376,9 +413,10 @@ const FilterBox = ({ toggleFilter,selectedDate={selectedDate},
           &#10006;
         </button>
       </div>
-      <div className="filter-body">
+      <div className="filter-body" style={{marginBottom:'50px'}}>
         <label>School Name</label>
         <div className="input-wrapper">
+          <IoSearchOutline className="icon" />
           <input
             type="text"
             className="custom-input"
@@ -392,12 +430,14 @@ const FilterBox = ({ toggleFilter,selectedDate={selectedDate},
             .slice(0, showMoreClasses ? filteredClasses.length : 5) // Show more functionality
             .map((classOption, index) => (
               <label key={index}>
+
                 <input
                   type="checkbox"
                   value={classOption.value}
                   checked={selectedClasses.includes(classOption.value)} // Retain checkbox state
                   onChange={() => handleCheckboxChange(classOption.value)}
                 />
+
                 {classOption.label}
               </label>
             ))}
@@ -424,8 +464,14 @@ const FilterBox = ({ toggleFilter,selectedDate={selectedDate},
                 placeholderText="Select Start date"
                 className="custom-input"
                 dateFormat="dd-MM-yyyy"
+                showYearDropdown
+                scrollableYearDropdown
+                open={isStartDateOpen}
+                onClickOutside={handleStartDateClickOutside}
+                onSelect={() => setIsStartDateOpen(false)}
+                onFocus={handleStartDateInputFocus}
               />
-              <CiCalendar className="icon" />
+              <CiCalendar className="icon" onClick={handleStartDateIconClick} style={{ cursor: "pointer" }} />
             </div>
           </div>
 
@@ -438,8 +484,14 @@ const FilterBox = ({ toggleFilter,selectedDate={selectedDate},
                 placeholderText="Select End date"
                 className="custom-input"
                 dateFormat="dd-MM-yyyy"
+                showYearDropdown
+                scrollableYearDropdown
+                open={isEndDateOpen} // Control visibility for end date picker
+                onClickOutside={handleEndDateClickOutside}
+                onSelect={() => setIsEndDateOpen(false)}
+                onFocus={handleEndDateInputFocus}
               />
-              <CiCalendar className="icon" />
+              <CiCalendar className="icon" onClick={handleEndDateIconClick} style={{ cursor: "pointer" }} />
             </div>
           </div>
         </div>

@@ -460,10 +460,6 @@ export default function Courses() {
 }
 
 
-// FilterBox Component with Board, School Name, and Class filters
-
-
-
 // ClassroomCell Component with centered text and icon
 const ClassroomCell = ({ classroom }) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -566,7 +562,7 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
         alt="Delete"
         width={20}
         height={24}
-        style={{ cursor: 'pointer' }}
+        style={{ cursor: 'pointer' , marginRight:'10px'}}
         onClick={() => setShowModal(true)}
       />
 
@@ -574,8 +570,8 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
         <>
           <div className="modal-overlay" onClick={handleModalClose}>
             <div className="delete-modal" style={{ width: "400px" }} onClick={(e) => e.stopPropagation()}>
-              <h2>Delete Class?</h2>
-              <p>Your class will be permanently deleted with no chance of recovery. This cannot be undone.</p>
+              <h2>Delete Course ?</h2>
+              <p>Your course will be permanently deleted with no chance of recovery. This cannot be undone.</p>
               <p>
                 Type <strong>{`"Delete ${courseName}"`}</strong> to confirm:
               </p>

@@ -347,6 +347,7 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters,classOption
       <div className="filter-body">
         <label>Class</label>
         <div className="input-wrapper">
+        <IoSearchOutline className="icon" />
           <input
             type="text"
             className="custom-input"

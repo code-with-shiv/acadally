@@ -234,6 +234,7 @@ html {
     margin-left: 15px;
     width: 40px;
     height: 40px;
+    border-radius: 50%;
 }
 
 
@@ -830,7 +831,7 @@ html {
 
 .show-more-container {
     position: relative;
-    top: -25px;
+    top: -5px;
     display: flex;
     justify-content: flex-end;
     margin-top: 5px;
@@ -959,7 +960,7 @@ html {
     position: absolute;
     top: 30%;
     left: 70%;
-    width: 89px;
+    width: 93px;
     height: 2.5px;
     background-color: #838383;
     z-index: 0;
@@ -1084,6 +1085,8 @@ input[type="date"] {
   
 
 
+
+  
 
 
 
@@ -1588,6 +1591,7 @@ select:focus {
     justify-content: center;
     float: right;
     width: 175px;
+    cursor: pointer;
 }
 
 .class-table td svg {

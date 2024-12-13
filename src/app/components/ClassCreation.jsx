@@ -5,6 +5,7 @@ import { FiEdit3 } from "react-icons/fi";
 import { TbCaretUpDownFilled } from "react-icons/tb";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
+import Papa from "papaparse";
 import React, { useEffect, useState } from "react";
 import Select, { components } from "react-select";
 import { useTable, useSortBy } from "react-table";
@@ -118,11 +119,54 @@ export default function ClassCreation({
     );
   };
 
-  const handleExportPDF = () => {
-    const doc = new jsPDF();
-    doc.autoTable({ html: ".class-table" });
-    doc.save("classes.pdf");
+  // const handleExportPDF = () => {
+  //   const doc = new jsPDF();
+  //   doc.autoTable({ html: ".class-table" });
+  //   doc.save("classes.pdf");
+  // };
+
+
+
+
+
+  const handleExportCSV = () => {
+    // Get the table rows and cells dynamically from the HTML table
+    const table = document.querySelector(".class-table");
+    const rows = table.querySelectorAll("tr");
+
+    // Prepare an array to hold the table data
+    const csvData = [];
+
+    // Iterate through rows and extract cell data
+    rows.forEach((row, rowIndex) => {
+      const cells = row.querySelectorAll("th, td"); // Get both header and data cells
+      const rowData = [];
+      cells.forEach(cell => {
+        rowData.push(cell.innerText); // Add cell content to the rowData array
+      });
+      // Push the row data to the csvData array
+      csvData.push(rowData);
+    });
+
+
+
+    // Convert the csvData to a CSV string using Papa.unparse
+    const csvString = Papa.unparse(csvData);
+
+    // Create a Blob from the CSV string
+    const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+    // Create a link element to trigger the download
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", "Created_Classes.csv"); // Name of the downloaded file
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link); // Clean up
   };
+
+
 
   const handleDelete = useCallback((rowData) => {
     setDeleteIndex(rowData);
@@ -398,7 +442,7 @@ export default function ClassCreation({
           if (Array.isArray(value)) {
             return value.join(", ");
           }
-          return value; 
+          return value;
         },
         sortType: "basic",
       },
@@ -504,7 +548,7 @@ export default function ClassCreation({
         } catch (error) {
           setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
           console.log('test2', error);
-          console.log('1111111',error.response);
+          console.log('1111111', error.response);
           toast.error(error.response.data.message, {
             position: "bottom-center",
             autoClose: 5000,
@@ -867,22 +911,22 @@ export default function ClassCreation({
                     onChange={(selectedOption) => setSectionSuffix(selectedOption.value)}
                     // Only set the value (string)
                     options={[
-                    { value: "numbers", label: "numbers" }, 
-                    { value: "uppercase", label: "uppercase" },
-                    { value: "lowercase", label: "lowercase" },
-                    { value: "roman_upper", label: "roman_upper" },
-                    { value: "roman_lower", label: "roman_lower" },]}
+                      { value: "numbers", label: "numbers" },
+                      { value: "uppercase", label: "uppercase" },
+                      { value: "lowercase", label: "lowercase" },
+                      { value: "roman_upper", label: "roman_upper" },
+                      { value: "roman_lower", label: "roman_lower" },]}
                     placeholder="Select Section Suffix"
                     styles={customStyles}
                     components={{ DropdownIndicator }}
                     menuPosition="fixed"
                   // isDisabled={editingIndex !== null}
 
-          // 1, 2, 3
-          // A, B, C
-          // a, b, c
-          // I, II, III
-          // i, ii, iii
+                  // 1, 2, 3
+                  // A, B, C
+                  // a, b, c
+                  // I, II, III
+                  // i, ii, iii
 
                   />
 
@@ -982,7 +1026,7 @@ export default function ClassCreation({
             <div className="class-table-section">
               <div className="table-header">
                 <span>Total Classes </span>
-                <button className="export-btn" onClick={handleExportPDF}>
+                <button className="export-btn" onClick={handleExportCSV}>
                   <Image
                     src={csv_img}
                     alt="Export CSV"
@@ -1071,7 +1115,7 @@ export default function ClassCreation({
         <div className="modal-overlay" onClick={cancelDelete}>
           <div className="delete-modal" onClick={(e) => e.stopPropagation()}>
             <h2>Delete Class?</h2>
-            <p>Are you sure you want to delete these classes?</p>
+            <p>Are you sure you want to delete this class?</p>
             <div className="modal-actions">
               <button onClick={cancelDelete} className="cancel-btn">
                 Cancel

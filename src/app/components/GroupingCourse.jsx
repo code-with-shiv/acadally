@@ -13,6 +13,7 @@ import { MdClose } from "react-icons/md";
 import { TbCaretUpDownFilled } from "react-icons/tb";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
+import Papa from "papaparse";
 import React, { useState, useCallback, useEffect } from "react";
 import Select, { components } from "react-select";
 import { useTable, useSortBy } from "react-table";
@@ -50,7 +51,6 @@ export default function ClassGrouping({
   const [reqValue, setReqValue] = useState(0);
   const [subjects, setSubjects] = useState([]);
   const [isLoader, setIsLoader] = useState(false);
-
   const [sectionPublicId, setSectionPublicId] = useState(0);
 
   const router = useRouter();
@@ -127,7 +127,6 @@ export default function ClassGrouping({
       textOverflow: "ellipsis",
     }),
   };
-
 
 
 
@@ -580,11 +579,52 @@ export default function ClassGrouping({
     [schoolId]
   );
 
-  const handleExportPDF = () => {
-    const doc = new jsPDF();
-    doc.autoTable({ html: ".class-table" });
-    doc.save("grouped-classes.pdf");
+  // const handleExportPDF = () => {
+  //   const doc = new jsPDF();
+  //   doc.autoTable({ html: ".class-table" });
+  //   doc.save("grouped-classes.pdf");
+  // };
+
+
+  const handleExportCSV = () => {
+    // Get the table rows and cells dynamically from the HTML table
+    const table = document.querySelector(".class-table");
+    const rows = table.querySelectorAll("tr");
+
+    // Prepare an array to hold the table data
+    const csvData = [];
+
+    // Iterate through rows and extract cell data
+    rows.forEach((row, rowIndex) => {
+      const cells = row.querySelectorAll("th, td"); // Get both header and data cells
+      const rowData = [];
+      cells.forEach(cell => {
+        rowData.push(cell.innerText); // Add cell content to the rowData array
+      });
+      // Push the row data to the csvData array
+      csvData.push(rowData);
+    });
+
+
+
+    // Convert the csvData to a CSV string using Papa.unparse
+    const csvString = Papa.unparse(csvData);
+
+    // Create a Blob from the CSV string
+    const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+    // Create a link element to trigger the download
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", "Grouped-Courses.csv"); // Name of the downloaded file
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link); // Clean up
   };
+
+
+
 
   const subjectOptions = [
     { value: "Math", label: "Math" },
@@ -912,7 +952,7 @@ export default function ClassGrouping({
             <span>Class Creation</span>
             <div className="line active-line"></div>
           </div>
-          <div className="step">
+          <div className="step active">
             <div className="circle">3</div>
             <span>Class Grouping</span>
           </div>
@@ -980,12 +1020,12 @@ export default function ClassGrouping({
                 </div>
 
                 <div className="inputGroup" style={{ width: "24%" }}>
- ?V
+                <label>Section</label>
                   <Select
                     name="className"
-                    value={subjects} // Show selected classes only when editing
+                    value={subjects}
                     onChange={handleSelectChange}
-                    options={sectionClass} // Show options only when editing
+                    options={sectionClass}
                     isMulti
                     components={{ MultiValueContainer }}
                     styles={customStyles}
@@ -1031,7 +1071,7 @@ export default function ClassGrouping({
             <div className="class-table-section">
               <div className="table-header">
                 <span>Total Classes </span>
-                <button className="export-btn" onClick={handleExportPDF}>
+                <button className="export-btn" onClick={handleExportCSV}>
                   <Image
                     src={export_img}
                     alt="Export CSV"
@@ -1101,7 +1141,7 @@ export default function ClassGrouping({
             <div className="buttonGroup">
               <div className="left"> </div>
               <div className="right">
-                <button className="nextButton" onClick={handleSubmitHome}> Submit </button>
+                <button className="nextButton" onClick={handleSubmitHome}> Exit </button>
               </div>
             </div>
             {/* )} */}
@@ -1114,7 +1154,7 @@ export default function ClassGrouping({
         <div className="modal-overlay" onClick={cancelDelete}>
           <div className="delete-modal" onClick={(e) => e.stopPropagation()}>
             <h2>Delete Course?</h2>
-            <p>Are you sure you want to delete these classes?</p>
+            <p>Are you sure you want to delete this course?</p>
             <div className="modal-actions">
               <button onClick={cancelDelete} className="cancel-btn">
                 Cancel
