@@ -2036,12 +2036,23 @@ select:focus {
     color: #ff8a00;
 }
 
+/* .topic-container {
+    border-left: 5px solid #ff8a00;
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.1);
+    padding: 10px;
+    margin-top: 15px;
+    border-radius: 0 10px 10px 0;
+} */
+
 .topic-container {
     border-left: 5px solid #ff8a00;
     box-shadow: 0 1px 8px rgba(0, 0, 0, 0.1);
     padding: 10px;
     margin-top: 15px;
     border-radius: 0 10px 10px 0;
+    display: flex;
+    align-items: center;
+    gap: 15px;
 }
 
 .topic-title {
@@ -2050,21 +2061,14 @@ select:focus {
     justify-content: space-between;
     font-weight: 800;
     font-size: 22px;
-    margin-bottom: 5px;
+    margin-bottom: 15px;
     color: #6166AE;
 }
 
 .learning-unit {
-    padding-left: 30px;
+    width: 100%;
 }
 
-.lu-item {
-    display: flex;
-    align-items: center;
-    padding: 5px 0;
-    border-bottom: 1px solid #EDEDED;
-    justify-content: space-between;
-}
 
 .add-lu-btn {
     font-size: 14px;
@@ -2091,7 +2095,7 @@ select:focus {
     cursor: pointer;
     color: #ff8a00;
     font-size: 16px;
-    margin-left: 10px;
+    /* margin-left: 10px; */
 }
 
 .edit-icon:active,
@@ -2105,12 +2109,12 @@ select:focus {
 
 
 
-
 .lu-item {
     display: flex;
     align-items: center;
-    padding: 5px 0;
-    border-bottom: 1px solid #EDEDED;
+    padding: 8px 0;
+    /* border-bottom: 1px solid #EDEDED; */
+    border-top: 1px solid #EDEDED;
     justify-content: space-between;
 }
 
@@ -2123,9 +2127,29 @@ select:focus {
     border-bottom: 1px solid #EDEDED;
 }
 
+.edit-save-btn {
+    background-color: #ff8a00;
+    padding: 5px 15px;
+    border-radius: 20px;
+    border: 1px solid #FF8A00;
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+}
+.edit-save-btn:active {
+    background-color: transparent;
+    color: #FF8A00;
+}
 
-
-
+.edit-input-txt{
+    padding: 10px;         
+    font-size: 15px;   
+    border: 2px solid #ccc;
+    border-radius: 8px;    
+    background-color: transparent; 
+    transition: all 0.3s ease;
+    /* color:#ff8a00 ; */
+}
 
 
 

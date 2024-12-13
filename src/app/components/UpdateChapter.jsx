@@ -105,7 +105,7 @@ export default function AddChapter({ courseid }) {
             return null;
         }
     };
-    
+
     useEffect(() => {
         console.log('Popup Chapter Options updated: ', PopupChapterOptions);
     }, [PopupChapterOptions]);
@@ -448,7 +448,7 @@ export default function AddChapter({ courseid }) {
 
     const handleSubmit = async () => {
         console.log('Submitting course data:', chapters);
-        
+
         // Prepare formatted chapters data by filtering out unchecked units
         const formattedChaptersData = {
             chapters: chapters.map((chapter, chapterIndex) => ({
@@ -470,8 +470,8 @@ export default function AddChapter({ courseid }) {
                 })),
             })),
         };
-    
-        
+
+
         console.log('Formatted chapters data:', formattedChaptersData);
         try {
             const response = await axiosInstance.put(`onboarding/chapters/${courseid}/update/`, formattedChaptersData);
@@ -855,7 +855,6 @@ export default function AddChapter({ courseid }) {
                 <div className="creation-wreaper">
                     <div className="create-chapterdiv" style={{ display: showPreview ? 'none' : 'block' }}>
 
-
                         <div className="buttonGroup">
                             <div className="left">
                                 <h3>Chapters ({chapters?.length}) </h3>
@@ -891,9 +890,9 @@ export default function AddChapter({ courseid }) {
                                                 <Image src="/images/drag.svg" alt="Drag Chapter" width={30} height={30} />
                                             </div>
 
-                                            <div>
+                                            <div style={{ display: 'flex', gap: '10px' }}>
                                                 {editChapterIndex === chapterIndex ? (
-                                                    <button onClick={() => handleSaveClick(chapterIndex)}>Save</button>
+                                                    <button onClick={() => handleSaveClick(chapterIndex)} className='edit-save-btn'>Save</button>
                                                 ) : (
                                                     <FiEdit3
                                                         className="edit-icon"
@@ -901,6 +900,7 @@ export default function AddChapter({ courseid }) {
                                                         onClick={() => handleEditClick(chapterIndex, chapter.name)}
                                                     />
                                                 )}
+
                                                 <FiTrash2 className="delete-icon" style={{ fontSize: '20px' }} onClick={() => handleDeleteChapter(chapterIndex)} />
                                             </div>
                                         </div>
@@ -913,32 +913,8 @@ export default function AddChapter({ courseid }) {
                                                 type="TOPIC"
                                             >
                                                 <div className="topic-container">
-                                                    <div className="topic-title">
-                                                        {editTopic.chapterIndex === chapterIndex && editTopic.topicIndex === topicIndex ? (
-                                                            <input
-                                                                type="text"
-                                                                value={topicTitle}
-                                                                onChange={handleTopicInputChange} // Local state update for topics
-                                                                autoFocus
-                                                            />
-                                                        ) : (
-                                                            <span>{topic.title}</span>
-                                                        )}
-                                                        <div style={{ display: 'flex', alignItems: 'center' }}>
-                                                            <span className="add-lu-btn" onClick={() => lumodal(chapterIndex, topicIndex)}>Add NEW LU</span>
-                                                            {editTopic.chapterIndex === chapterIndex && editTopic.topicIndex === topicIndex ? (
-                                                                <button onClick={() => handleSaveTopicClick(chapterIndex, topicIndex)}>Save</button>
-                                                            ) : (
-                                                                <FiEdit3
-                                                                    className="edit-icon"
-                                                                    style={{ color: '#6166AE' }}
-                                                                    onClick={() => handleEditTopicClick(chapterIndex, topicIndex, topic.title)} // Enter topic edit mode
-                                                                />
-                                                            )}
-                                                            <FiTrash2 className="delete-icon" style={{ color: '#6166AE' }} onClick={() => handleDeleteTopic(chapterIndex, topicIndex)} />
-                                                        </div>
-                                                    </div>
-                                                    <div className="drag-handle" style={{ position: 'relative', top: '50px' }}>
+
+                                                    <div className="drag-handle">
                                                         <Image
                                                             src="/images/drag-up.svg"
                                                             alt="Drag Topic"
@@ -948,6 +924,32 @@ export default function AddChapter({ courseid }) {
                                                     </div>
 
                                                     <div className={`learning-unit chapter-${chapterIndex}-topic-${topicIndex}`}>
+                                                        <div className="topic-title">
+                                                            {editTopic.chapterIndex === chapterIndex && editTopic.topicIndex === topicIndex ? (
+                                                                <input
+                                                                    type="text"
+                                                                    value={topicTitle}
+                                                                    onChange={handleTopicInputChange} // Local state update for topics
+                                                                    autoFocus
+                                                                    className='edit-input-txt'
+                                                                />
+                                                            ) : (
+                                                                <span>{topic.title}</span>
+                                                            )}
+                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                                <span className="add-lu-btn" onClick={() => lumodal(chapterIndex, topicIndex)}>Add NEW LU</span>
+                                                                {editTopic.chapterIndex === chapterIndex && editTopic.topicIndex === topicIndex ? (
+                                                                    <button onClick={() => handleSaveTopicClick(chapterIndex, topicIndex)} className='edit-save-btn'>Save</button>
+                                                                ) : (
+                                                                    <FiEdit3
+                                                                        className="edit-icon"
+                                                                        style={{ color: '#6166AE' }}
+                                                                        onClick={() => handleEditTopicClick(chapterIndex, topicIndex, topic.title)} // Enter topic edit mode
+                                                                    />
+                                                                )}
+                                                                <FiTrash2 className="delete-icon" style={{ color: '#6166AE' }} onClick={() => handleDeleteTopic(chapterIndex, topicIndex)} />
+                                                            </div>
+                                                        </div>
                                                         {topic.learning_units.map((unit, unitIndex) => (
                                                             <DraggableItem key={unitIndex} index={unitIndex} moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'LU', chapterIndex, topicIndex)} type="LU">
                                                                 <div className="lu-item">
@@ -1126,7 +1128,7 @@ export default function AddChapter({ courseid }) {
                                     </div>
                                 </div>
                                 <div className="topic-container">
-                                {loading ? <Loader /> : ''}
+                                    {loading ? <Loader /> : ''}
                                     <div className="topic-title" >
                                         <span style={{ color: '#FF8A00', display: 'flex', alignItems: 'center' }} >LU’s ({popupLus.length})</span>
                                         <div className="right-section lu-item">
@@ -1253,7 +1255,7 @@ export default function AddChapter({ courseid }) {
 
                                 {/* Display topics and their learning units */}
                                 <div className="chapters-section">
-                                {loading ? <Loader /> : ''}
+                                    {loading ? <Loader /> : ''}
                                     {PopupTopicLu.length > 0 &&
                                         PopupTopicLu.map((topic, topicIndex) => {
                                             const topicSelected = selectedTopics[`${topic.id}_all_selected`] || false;
