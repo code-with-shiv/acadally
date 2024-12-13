@@ -608,7 +608,7 @@ export default function ClassCreation({
       });
       const formData = {
         subjects: result,
-        section_suffix,
+        // section_suffix,
         languages: formattedLanguages,
       };
       const editSection = async () => {
@@ -921,6 +921,7 @@ export default function ClassCreation({
                     components={{ DropdownIndicator }}
                     menuPosition="fixed"
                   // isDisabled={editingIndex !== null}
+                  isDisabled={editingIndex !== null}
 
                   // 1, 2, 3
                   // A, B, C
