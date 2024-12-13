@@ -685,6 +685,23 @@ export default function ClassCreation({
             };
           });
           setClassData(extractedData);
+
+            // Extract unique grades
+  const uniqueGrades = [...new Set(response.data.data.map((item) => item.grade))];
+
+  // Create gradeOptions in ascending order
+  const gradeOptions = uniqueGrades
+    .sort((a, b) => a - b) // Sort grades in ascending order
+    .map((grade) => ({
+      value: grade,
+      label: `Class ${grade}`,
+    }));
+
+  // Store gradeOptions in localStorage
+  localStorage.setItem('gradeOptions', JSON.stringify(gradeOptions));
+
+
+          console.log('grades1',gradeOptions);
         }
         // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
         // Handle success (e.g., show a success message or redirect)

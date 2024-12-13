@@ -157,11 +157,147 @@ export default function ClassGrouping({
     ) : null;
   };
 
+  // const handleSelectChange = (selectedOptions) => {
+  //   const valuesArray = selectedOptions.map((option) => option.value);
+  //   setSubjects(selectedOptions);
+  //   setSectionIds(valuesArray);
+
+    
+  // };
+
+  // const handleSelectChange = (selectedOptions) => {
+  //   if (selectedOptions.some(option => option.value === 'select_all')) {
+  //     // Check if "Select All" is already selected
+  //     const allSelected = selectedOptions.length !== sectionClass.length; // Include "Select All" in length check
+  //     const updatedOptions = allSelected 
+  //       ? sectionClass.filter(option => option.value !== 'select_all') // Select all except "Select All"
+  //       : []; // Deselect all
+  
+  //     const valuesArray = updatedOptions.map(option => option.value);
+  
+  //     setSubjects(updatedOptions);
+  //     setSectionIds(valuesArray);
+  //   } else {
+  //     // Normal case: Select specific options
+  //     const valuesArray = selectedOptions.map(option => option.value);
+  //     setSubjects(selectedOptions);
+  //     setSectionIds(valuesArray);
+  //   }
+  // };
+  
+  // const handleSelectChange = (selectedOptions) => {
+  //   console.log('testqq');
+  //   console.log('testqq',selectedOptions);
+  //   if (selectedOptions.some(option => option.value === 'select_all')) {
+  //     // Check if "Select All" is already selected
+  //     const allSelected = selectedOptions.length !== sectionClass.length; // Include "Select All" in length check
+  //     const updatedOptions = allSelected 
+  //       ? sectionClass // Include all options, including "Select All"
+  //       : []; // Deselect all
+  
+  //     setSubjects(updatedOptions); // Update subjects to include "Select All" when all are selected
+  //   } else {
+  //     // Normal case: Select specific options
+  //     setSubjects(selectedOptions); // Normal behavior for subjects
+  //   }
+  
+  //   // Always update sectionIds based on the specific selections (excluding "Select All")
+  //   const filteredOptions = selectedOptions.filter(option => option.value !== 'select_all');
+  //   const valuesArray = filteredOptions.map(option => option.value);
+  //   setSectionIds(valuesArray);
+
+  // };
+
   const handleSelectChange = (selectedOptions) => {
-    const valuesArray = selectedOptions.map((option) => option.value);
-    setSubjects(selectedOptions);
+    console.log('selectedOptions:', selectedOptions);
+
+    // Check if "Select All" is in the selected options before the update
+    const previouslySelected = subjects.some(option => option.value == 'select_all');
+    console.log('previouslySelected:', previouslySelected);
+    // If "Select All" is currently selected
+    const hasSelectAll = selectedOptions.some(option => option.value == 'select_all');
+
+    if (hasSelectAll) {
+      // If "Select All" is selected, update to select all sections (excluding "Select All")
+      const allSelected = selectedOptions.length !== sectionClass.length; // Check if not all sections are selected
+      // const updatedOptions = allSelected
+      //   ? sectionClass // Select all sections, including "Select All"
+      //   : []; // Deselect all sections
+
+      const updatedOptions = sectionClass;
+
+      setSubjects(updatedOptions); // Set selected subjects (all or none)
+      const filteredOptions = updatedOptions.filter(option => option.value !== 'select_all');
+    const valuesArray = filteredOptions.map(option => option.value);
+    console.log('valuesArray1',valuesArray);
     setSectionIds(valuesArray);
+    } else {
+      // Normal case: Select specific options without "Select All"
+      setSubjects(selectedOptions); // Set selected sections
+      const filteredOptions = selectedOptions.filter(option => option.value !== 'select_all');
+    const valuesArray = filteredOptions.map(option => option.value);
+    console.log('valuesArray2',valuesArray);
+    setSectionIds(valuesArray);
+    }
+  
+    // Update sectionIds based on selected options, excluding "Select All"
+    
+  
+    // Check if "Select All" has been deselected
+    if (previouslySelected && !hasSelectAll) {
+      console.log('Select All has been deselected.');
+      setSectionIds([]);
+      setSubjects([]);
+      // Handle logic when "Select All" is deselected
+      // For example, you can reset the selected sections or implement specific behavior
+    }
   };
+  
+
+  // const handleSelectChange = (selectedOptions) => {
+  //   console.log('selectedOptions:', selectedOptions);
+  
+  //   // Check if "Select All" is selected
+  //   const hasSelectAll = selectedOptions.some(option => option.value === 'select_all');
+  
+  //   if (hasSelectAll) {
+  //     // Check if all options are selected already
+  //     if (selectedOptions.length === sectionClass.length) {
+  //       // Deselect all if "Select All" is being deselected
+  //       setSubjects([]);
+  //       setSectionIds([]);
+  //     } else {
+  //       // Select all options including "Select All"
+  //       setSubjects(sectionClass);
+  //       setSectionIds(sectionClass.filter(option => option.value !== 'select_all').map(option => option.value));
+  //     }
+  //   } else {
+  //     // Normal case: Individual selection/deselection
+  //     const filteredOptions = selectedOptions.filter(option => option.value !== 'select_all');
+  
+  //     // Update state for individual selections
+  //     setSubjects(selectedOptions);
+  
+  //     // Exclude "Select All" in section IDs
+  //     setSectionIds(filteredOptions.map(option => option.value));
+  
+  //     // Automatically deselect "Select All" if not all options are selected
+  //     if (filteredOptions.length !== sectionClass.length - 1) {
+  //       const withoutSelectAll = sectionClass.filter(option => option.value !== 'select_all');
+  //       const isPartialSelection = filteredOptions.length < withoutSelectAll.length;
+  //       if (isPartialSelection) {
+  //         setSubjects(selectedOptions.filter(option => option.value !== 'select_all'));
+  //       }
+  //     }
+  //   }
+  // };
+  
+  
+  // if (!selectedOptions.length) {
+    //   // If nothing is selected, clear all
+    //   setSubjects([]); // Clear subjects
+    //   setSectionIds([]); // Clear sectionIds
+    // } 
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -380,6 +516,8 @@ export default function ClassGrouping({
 
       const getSection = async () => {
         // setIsLoader(true);
+        // console.log('firstNumber',firstNumber);
+        // console.log('subjectname',subjectname);
         try {
           const response = await axiosInstance.get(
             `onboarding/sections/?school_id=${schoolId}&grade=${firstNumber}&subject=${subjectname}`,
@@ -394,6 +532,8 @@ export default function ClassGrouping({
               value: section.public_id,
               label: section.section_name,
             }));
+
+
             setSectionClass(sections);
             // Split sections string into individual classes
             const selectedLabels = sectionss
@@ -451,20 +591,26 @@ export default function ClassGrouping({
     { value: "Science", label: "Science" },
     { value: "Art", label: "Art" },
   ];
-  const gradeOptions = [
-    { value: 1, label: "Class 1" },
-    { value: 2, label: "Class 2" },
-    { value: 3, label: "Class 3" },
-    { value: 4, label: "Class 4" },
-    { value: 5, label: "Class 5" },
-    { value: 6, label: "Class 6" },
-    { value: 7, label: "Class 7" },
-    { value: 8, label: "Class 8" },
-    { value: 9, label: "Class 9" },
-    { value: 10, label: "Class 10" },
-    { value: 11, label: "Class 11" },
-    { value: 12, label: "Class 12" },
-  ];
+
+  const classGrade = JSON.parse(localStorage.getItem('gradeOptions'));
+  console.log('classGrade',classGrade);
+  console.log('subjects',subjects);
+  console.log('sectionIds',sectionIds);
+  const gradeOptions = classGrade;
+  // const gradeOptions = [
+  //   { value: 1, label: "Class 1" },
+  //   { value: 2, label: "Class 2" },
+  //   { value: 3, label: "Class 3" },
+  //   { value: 4, label: "Class 4" },
+  //   { value: 5, label: "Class 5" },
+  //   { value: 6, label: "Class 6" },
+  //   { value: 7, label: "Class 7" },
+  //   { value: 8, label: "Class 8" },
+  //   { value: 9, label: "Class 9" },
+  //   { value: 10, label: "Class 10" },
+  //   { value: 11, label: "Class 11" },
+  //   { value: 12, label: "Class 12" },
+  // ];
 
   const columns = React.useMemo(
     () => [
@@ -661,6 +807,8 @@ export default function ClassGrouping({
     // API call inside useEffect
     const getSection = async () => {
       // setIsLoader(true);
+      console.log('subjectName',gradeName);
+      console.log('subjectName',subjectName);
       try {
         const response = await axiosInstance.get(
           `onboarding/sections/?school_id=${schoolId}&grade=${gradeName}&subject=${subjectName}`,
@@ -675,6 +823,7 @@ export default function ClassGrouping({
             value: section.public_id,
             label: section.section_name,
           }));
+          sections.unshift({ value: 'select_all', label: 'Select All' });
           setSectionClass(sections);
         } else {
           setSectionClass([]);
@@ -688,7 +837,11 @@ export default function ClassGrouping({
       }
     };
     // setReqValue(0);
+    if(gradeName && schoolId > 0 && subjectName ){
+
+    
     getSection(); // Call the API when the component mounts
+    }
   }, [gradeName, subjectName, schoolId]);
 
   const handleSelectChangelang = (selectedOptions) => {
@@ -732,7 +885,13 @@ export default function ClassGrouping({
       `/onboarding`
     );
   };
-
+  // const DropdownIndicator = (props) => {
+  //   return (
+  //     <components.DropdownIndicator {...props}>
+  //       <FaAngleDown color="#ff8a00" fontSize={"15px"} />
+  //     </components.DropdownIndicator>
+  //   );
+  // };
   return (
     <div className="right_content">
       <div className="sch-creation-container">
@@ -821,7 +980,7 @@ export default function ClassGrouping({
                 </div>
 
                 <div className="inputGroup" style={{ width: "24%" }}>
-                  <label>Section</label>
+ ?V
                   <Select
                     name="className"
                     value={subjects} // Show selected classes only when editing
@@ -835,6 +994,7 @@ export default function ClassGrouping({
                     menuPosition="fixed"
                     menuShouldScrollIntoView={false}
                   />
+
                 </div>
               </div>
 

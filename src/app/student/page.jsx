@@ -69,10 +69,11 @@ console.log('Balance Data:', balanceData);
 
   useEffect(() => {
     if (subjectData && subjectData.data.length > 0) {
-      console.log('test',subjectData);
+      console.log('testaa',subjectData);
       // Example logic: setting courseId based on the first item in subjectData
        const firstSubject = subjectData.data[0];
        console.log('firstSubject',firstSubject);
+       console.log('firstSubject',firstSubject.course_id);
       if (firstSubject.course_id) {
         setCourseId(firstSubject.course_id);
       }
@@ -88,6 +89,7 @@ const { data, loading, error, refetch } = useApi(
 );
 
 console.log('new',data);
+
   // API call to get balance
 
   useEffect(() => {
@@ -145,6 +147,10 @@ useEffect(() => {
 
 console.log('UserLoginvalue',UserLoginvalue);
 
+if(UserLoginvalue.status == 'Success') {
+  console.log('UserLoginvalue2',UserLoginvalue.data.student_id);
+  localStorage.setItem('user_id',UserLoginvalue.data.student_id);
+}
 const isDataValid = data && (Array.isArray(data) ? data.length > 0 : Object.keys(data).length > 0);
 console.log("coin",coin);
 

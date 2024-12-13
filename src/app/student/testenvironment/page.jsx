@@ -31,10 +31,22 @@ const Quiz = () => {
     const [topicId, setTopicId] = useState(0);
     const [schoolId, setSchoolId] = useState(0);
     const [popupType, setPopupType] = useState('');
+
+    const [popupCoin, setPopupCoin] = useState('');
+
+    const [popupAccuracy, setPopupAccuracy] = useState(0);
+    const [popupTotal, setPopupTotal] = useState(0);
+    const [popupCorrect, setPopupCorrect] = useState(0);
+
+    // total_time
+    const [popupTime, setPopupTime] = useState(0);
     const [quizKey, setQuizKey] = useState(0);
     const [questionStartTime, setQuestionStartTime] = useState(Date.now());
     const [testData, setTestData] = useState(null);
     const [error, setError] = useState(null);
+
+    const [popupTitle, setTitle] = useState('');
+
     const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
     const chapterIdparam = searchParams.get('chapterId');
     const courseIdparam = searchParams.get('courseId');
@@ -59,11 +71,12 @@ const Quiz = () => {
     //   console.log('sectionIdparam',topicIdparam);
     //   console.log('sectionIdparam',sectionIdparam);
       useEffect(() => {
+        let userid = localStorage.getItem('user_id');
         if(topicId > 0){
-        let key = `${schoolId}_${topicId}`;
+        let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
         setQuizKey(key);
         }else{
-        let key = `${schoolId}_${chapterId}`;
+        let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
         setQuizKey(key);
         }
       },[schoolId,topicId,chapterId])
@@ -164,10 +177,12 @@ const Quiz = () => {
     };
 
     // Handle submit confirmation
-    const handleSubmitQuiz = () => {
-        setShowSubmitPopup(false);
-        setShowResultPopup(true);
+    const handleContinue = () => {
+        // setShowSubmitPopup(false);
+        setShowResultPopup(false);
     };
+
+    // setShowResultPopup handleContinue
 
     const handleSaveQuiz = async (value) => {
 
@@ -232,9 +247,31 @@ const Quiz = () => {
                     }
                 );
                 console.log('API Response:', response.data);
-                 
+
                 if(value){
+                    // if(response.status == 'Success'){
+
+                    localStorage.setItem('quizfeedback'.response);
+
+                    console.log('test11');
+                    setTitle(response.data.data.title);
+                    setPopupCoin(response.data.data.coins);
+                    setPopupAccuracy(response.data.data.accuracy * 100);
+                    setPopupTotal(response.data.data.total);
+                    setPopupCorrect(response.data.data.correct);
+                    setPopupTime(response.data.data.total_time);
                     setShowResultPopup(true);
+
+                    console.log(response.data.data.title);
+                    console.log(response.data.data.coins);
+                    console.log(response.data.data.accuracy * 100);
+                    console.log(response.data.data.total);
+                    console.log(response.data.data.correct);
+                    console.log(response.data.data.total_time);
+                    
+
+                    
+                // }
                 }else{
                     setShowResultPopup(false);
                     router.push('/student');
@@ -570,42 +607,46 @@ if (questions < 1) {
                             </div>
                         </div>
 
-                        <h3 style={{ color: '#FF8A00' }}  >Quest Completed!</h3>
-                        <p style={{ fontSize: '15px', fontWeight: '700' }}>Rational numbers between two rational numbers and pattern involving rational numbers</p>
+                        <h3 style={{ color: '#FF8A00' }}  >{popupType} Completed!</h3>
+                        <p style={{ fontSize: '15px', fontWeight: '700' }}>{popupTitle}</p>
                         <Image src={QuizCoin} alt="Quiz Coin" style={{ position: 'relative', top: '-40px' }} />
 
                         <div className="popup-middle">
                             <p >You’ve earned</p>
                             <p style={{ color: '#FF8A00' }} ><span ><Image src={Coin} alt="Readiness" className="progress-show" width={25} height={25} />
-                                +100</span> discovery coins.</p>
+                                +{popupCoin}</span> discovery coins.</p>
                         </div >
 
                         <div className="quest-multibox" style={{ position: 'relative', top: '-40px' }} >
 
                             <div className="quest-multibox1">
                                 <Image src={Accuracy} alt="Accuracy" />
-                                <span>50%</span>
+                                <span>{popupAccuracy}%</span>
                                 <p>Accuracy</p>
                             </div>
 
+                            {/* setPopupTotal(response.data.data.total);
+                            setPopupCorrect(response.data.data.correct);
+                             */}
+
                             <div className="quest-multibox2">
                                 <Image src={Correct} alt="Correct" />
-                                <span>4/8</span>
+                                <span>{popupCorrect}/{popupTotal}</span>
                                 <p>Correct</p>
                             </div>
 
                             <div className="quest-multibox3">
                                 <Image src={Time} alt="Time" />
-                                <span>4 min 5 sec</span>
+                                <span>{popupTime}</span>
                                 <p>Time spent</p>
                             </div>
                         </div>
-                        <button className="continue-btn" style={{ width: '100%', position: 'relative', top: '-10px' }} >Continue</button>
+                        <button onClick={handleContinue} className="continue-btn" style={{ width: '100%', position: 'relative', top: '-10px' }} >Continue</button>
                     </div>
                 </div>
             )}
         </div>
     );
 };
-
+// setShowResultPopup handleContinue
 export default Quiz;

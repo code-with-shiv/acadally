@@ -2235,3 +2235,39 @@ input[type="checkbox"]:checked {
     border: 1px solid #CC7700;
     border-bottom: 3px solid #CC7700;
 }
+
+
+.feedback-head {
+    display: flex;
+    align-items: center;
+    margin-bottom: 25px;
+}
+.feedback-top-card {
+    justify-content: left;
+    gap: 15px;
+    border: none;
+    padding: 0px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: box-shadow 0.3s ease;
+}
+.banner {
+    padding: 15px;
+    margin-bottom: 30px;
+    text-align: center;
+    background-image: url('../images/studentimg/banner.png');
+    background-size: cover;
+    background-position: center;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+.banner p {
+    color: white;
+    width: 55%;
+    font-size: 24px;
+    font-weight: bold;
+    margin: 0 auto;
+    text-align: center;
+}
+
