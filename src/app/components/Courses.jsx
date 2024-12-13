@@ -25,7 +25,7 @@ export default function Courses() {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [boards, setBoards] = useState(['CBSE', 'NCERT']); // To store the selected boards
+  const [boards, setBoards] = useState(['CBSE']); // To store the selected boards
   const [selectedSections, setSelectedSections] = useState([]); // To store the selected sections
 
   // States for filter data
@@ -130,7 +130,7 @@ export default function Courses() {
       if (result.status === 200 && result.data?.data) {
         const formattedData = result.data.data.map(course => ({
           id: course.course_id,
-          short_code: course.short_code,
+          // short_code: course.short_code,
           courseName: course.course_name,
           schoolName: course.school_name,
           class: course.sections.map(section => section.section_name).join(', '),
@@ -181,10 +181,10 @@ export default function Courses() {
         accessor: 'id',
         disableSortBy: true,
       },
-      {
-        Header: 'Short Code',
-        accessor: 'short_code',
-      },
+      // {
+      //   Header: 'Short Code',
+      //   accessor: 'short_code',
+      // },
       {
         Header: 'Course Name',
         accessor: 'courseName',
@@ -264,6 +264,7 @@ export default function Courses() {
     setFilteredClasses(classes);
     setShowMoreSchools(false);
     setShowMoreClasses(false);
+    setSelectedBoards([]);
   };
 
   // Apply filters
@@ -554,7 +555,7 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
       ) : (
         <Link href={`/onboarding/course/addchapter/${row.original.id}`} passHref>
           {/* <Link href="/onboarding/course/addchapter/" passHref> */}
-          <button className="create-chapter">Create Course</button>
+          <button className="create-chapter">Create Now</button>
         </Link>
       )}
       <Image

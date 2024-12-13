@@ -95,10 +95,10 @@ export default function AddChapter({ courseid }) {
 
     const fetchFromAPI = async (query) => {
 
-        setLoading(true);
+        // setLoading(true);
         try {
             const result = await axiosInstance.get(`onboarding/template/structure/?${query}`);
-            setLoading(false);
+            // setLoading(false);
             return result.data.data;
         } catch (error) {
             console.error('Error fetching data:', error);
@@ -163,6 +163,7 @@ export default function AddChapter({ courseid }) {
     // Fetch chapters when a subject is selected
     useEffect(() => {
         if (PopupBoard && PopupPublication && PopupGrade && PopupSubject) {
+            setLoading(true);
             console.log('Fetching chapters...');
             setPopupChapter([]);
             const fetchPopupChapters = async () => {
@@ -181,6 +182,7 @@ export default function AddChapter({ courseid }) {
                 } catch (error) {
                     console.error('Error fetching chapters:', error);
                 }
+                setLoading(false);
             };
 
             fetchPopupChapters();
@@ -190,6 +192,8 @@ export default function AddChapter({ courseid }) {
     const handlePopupChapterChange = (selectedChapter) => {
         setPopupChapter(selectedChapter);
         console.log('Selected Chapter:', selectedChapter);
+
+        setLoading(true);
         const fetchTopics = async () => {
             try {
                 const response = await fetchFromAPI(`board=${PopupBoard.value}&publication=${PopupPublication.value}&grade=${PopupGrade.value}&subject=${PopupSubject.value}&chapterid=${selectedChapter.value}`);
@@ -206,6 +210,7 @@ export default function AddChapter({ courseid }) {
             } catch (error) {
                 console.error('Error fetching topics:', error);
             }
+            setLoading(false);
         };
 
         fetchTopics();
@@ -286,6 +291,7 @@ export default function AddChapter({ courseid }) {
     useEffect(() => {
         const fetchCourseData = async () => {
             console.log('Fetching course data...');
+            setLoading(true);
             try {
                 const response = await axiosInstance.get(`onboarding/course/${courseid}/`);
                 console.log('Course Data:', response);
@@ -852,7 +858,7 @@ export default function AddChapter({ courseid }) {
 
                         <div className="buttonGroup">
                             <div className="left">
-                                <h3>Chapters </h3>
+                                <h3>Chapters ({chapters?.length}) </h3>
                             </div>
                             <div className="right">
                                 <button className="saveButton" onClick={handleAddNewChapter}>Create New Chapter</button>
