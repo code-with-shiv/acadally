@@ -880,7 +880,7 @@ export default function AddChapter({ courseid }) {
                                                     type="text"
                                                     value={chapterName}
                                                     onChange={handleInputChange}
-                                                // autoFocus
+                                                    className='edit-input-txt-orange'
                                                 />
                                             ) : (
                                                 <span style={{ cursor: 'pointer' }}>{chapter.name}</span>
@@ -890,9 +890,9 @@ export default function AddChapter({ courseid }) {
                                                 <Image src="/images/drag.svg" alt="Drag Chapter" width={30} height={30} />
                                             </div>
 
-                                            <div style={{ display: 'flex', gap: '10px' }}>
+                                            <div style={{ display: 'flex',alignItems:'center' , gap: '10px' }}>
                                                 {editChapterIndex === chapterIndex ? (
-                                                    <button onClick={() => handleSaveClick(chapterIndex)} className='edit-save-btn'>Save</button>
+                                                    <button onClick={() => handleSaveClick(chapterIndex)} className='edit-save-btn-orange'>Save</button>
                                                 ) : (
                                                     <FiEdit3
                                                         className="edit-icon"
@@ -912,7 +912,7 @@ export default function AddChapter({ courseid }) {
                                                 moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'TOPIC', chapterIndex)}
                                                 type="TOPIC"
                                             >
-                                                <div className="topic-container">
+                                                <div className="topic-container" style={{display:'flex', alignItems:'center' , gap:'15px'}}>
 
                                                     <div className="drag-handle">
                                                         <Image
@@ -931,7 +931,7 @@ export default function AddChapter({ courseid }) {
                                                                     value={topicTitle}
                                                                     onChange={handleTopicInputChange} // Local state update for topics
                                                                     autoFocus
-                                                                    className='edit-input-txt'
+                                                                    className='edit-input-txt-blue'
                                                                 />
                                                             ) : (
                                                                 <span>{topic.title}</span>
@@ -939,7 +939,7 @@ export default function AddChapter({ courseid }) {
                                                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                                                 <span className="add-lu-btn" onClick={() => lumodal(chapterIndex, topicIndex)}>Add NEW LU</span>
                                                                 {editTopic.chapterIndex === chapterIndex && editTopic.topicIndex === topicIndex ? (
-                                                                    <button onClick={() => handleSaveTopicClick(chapterIndex, topicIndex)} className='edit-save-btn'>Save</button>
+                                                                    <button onClick={() => handleSaveTopicClick(chapterIndex, topicIndex)} className='edit-save-btn-blue'>Save</button>
                                                                 ) : (
                                                                     <FiEdit3
                                                                         className="edit-icon"
@@ -1010,7 +1010,7 @@ export default function AddChapter({ courseid }) {
                                                     moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'TOPIC', chapterIndex)}
                                                     type="TOPIC"
                                                 >
-                                                    <div className="topic-container">
+                                                    <div className="topic-container" style={{display:''}}>
                                                         <div className="topic-title">
                                                             <span>{topic.title}</span>
                                                         </div>
