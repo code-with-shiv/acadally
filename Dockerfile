@@ -17,7 +17,7 @@ RUN rm -rf node_modules .cache
 RUN npm install --only=production
 RUN npm i sharp
 
-# Copy the rest of the application code
+# Copy the rest of the application codes
 COPY . .
 
 # Build the Next.js app
