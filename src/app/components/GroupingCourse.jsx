@@ -532,7 +532,7 @@ export default function ClassGrouping({
               label: section.section_name,
             }));
 
-
+            sections.unshift({ value: 'select_all', label: 'Select All' });
             setSectionClass(sections);
             // Split sections string into individual classes
             const selectedLabels = sectionss
@@ -633,7 +633,7 @@ export default function ClassGrouping({
       CourseName: item.courseName,
       Subject: item.subject,
       Class: item.sections, // Use the full sections string
-      Created: item.created,
+      Status: item.created ? "Created" : "Not Created",
     }));
   
     // Convert the csvData to a CSV string using Papa.unparse
@@ -952,13 +952,14 @@ export default function ClassGrouping({
       `/onboarding`
     );
   };
-  // const DropdownIndicator = (props) => {
-  //   return (
-  //     <components.DropdownIndicator {...props}>
-  //       <FaAngleDown color="#ff8a00" fontSize={"15px"} />
-  //     </components.DropdownIndicator>
-  //   );
-  // };
+  const DropdownIndicator = (props) => {
+    return (
+      <components.DropdownIndicator {...props}>
+        <FaAngleDown color="#ff8a00" fontSize={"15px"} />
+      </components.DropdownIndicator>
+    );
+  };
+  
   return (
     <div className="right_content">
       <div className="sch-creation-container">
@@ -1054,13 +1055,27 @@ export default function ClassGrouping({
                     onChange={handleSelectChange}
                     options={sectionClass}
                     isMulti
-                    components={{ MultiValueContainer }}
+                    components={{ MultiValueContainer,DropdownIndicator }}
                     styles={customStyles}
                     placeholder="Select Section"
                     className="dropdown-wrapper"
                     menuPosition="fixed"
-                    menuShouldScrollIntoView={false}
+                    // menuShouldScrollIntoView={false}
+                    hideSelectedOptions={false}
                   />
+{/* 
+<Select
+                    name="language"
+                    value={languages}
+                    onChange={handleSelectChangelang}
+                    options={languageOptions}
+                    isMulti
+                    styles={customStyles}
+                    components={{ MultiValueContainer, DropdownIndicator }}
+                    placeholder="Select Language"
+                    hideSelectedOptions={false}
+                    menuPosition="fixed"
+                  /> */}
                 </div>
               </div>
 
