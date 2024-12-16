@@ -244,6 +244,7 @@ export default function CreateUserOneByOne({
         });
       });
       setSubjectOptionData(subjectOptions); // Update state with the final subject options
+      console.log('subjectOptions11',subjectOptions);
     } else {
       console.log("No matching classes found for the selected class codes.");
       // Handle case where no classes are found, e.g., clear subjects or show a message
@@ -251,6 +252,7 @@ export default function CreateUserOneByOne({
     }
   };
 
+  
   const handleSubmit = async (value) => {
     setIsLoader(true);
     console.log("valuevalue", value);
@@ -495,6 +497,7 @@ export default function CreateUserOneByOne({
             .filter((item) => item.course_code.length > 0); // Filter out items with empty course_code arrays
           // Final output in the required format
           const result2 = classCourseAssociation;
+          console.log('result2',result2);
           const modifiedData = result2.map((item) => {
             return {
               ...item, // Copy other properties
@@ -504,6 +507,8 @@ export default function CreateUserOneByOne({
               }),
             };
           });
+
+          console.log('modifiedData',modifiedData);
           const data = {
             last_name: firstName,
             first_name: lastName,
@@ -618,6 +623,7 @@ export default function CreateUserOneByOne({
           {}
         );
         const data = response.data;
+        console.log('checkdata',data);
         setLogsData(data.data.teacher_details.logs);
         setFirstName(data.data.user_details.first_name);
         setLastName(data.data.user_details.last_name);
@@ -625,6 +631,7 @@ export default function CreateUserOneByOne({
         setMobileNumber(data.data.user_details.phone_number);
         setAdmissionNumber(data.data.teacher_details.admission_number);
         setEmailId(data.data.user_details.email);
+
         const transformedData =
           data.data.teacher_details.class_course_association.map(
             ({ class_code, class_name }) => ({
@@ -632,6 +639,9 @@ export default function CreateUserOneByOne({
               label: class_name,
             })
           );
+
+        console.log('transformedData',transformedData);
+
         const formattedCourses =
           data.data.teacher_details.class_course_association.flatMap(
             (classItem) =>
@@ -640,7 +650,7 @@ export default function CreateUserOneByOne({
                 label: `${classItem.class_name} - ${course.course_name}`,
               }))
           );
-
+console.log('formattedCourses',formattedCourses);
         setSubjectLabel(formattedCourses);
         const classValues = data.data.teacher_details.class_codes;
         const subjectValues = data.data.teacher_details.course_codes;
@@ -650,6 +660,7 @@ export default function CreateUserOneByOne({
           transformedValues.includes(item.value)
         );
         setClassLabel(filteredClasses);
+        console.log('filteredClasses',filteredClasses);
         const classselectvalue = Array.isArray(filteredClasses)
           ? filteredClasses.map((option) => option.value).join(", ") // If it's an array, join the values into a string
           : filteredClasses
@@ -663,15 +674,16 @@ export default function CreateUserOneByOne({
         if (existingClasses.length > 0) {
           // If matching classes are found, map the subjects into the desired format
           // console
+          console.log('existingClasses',existingClasses);
           const subjectOptions = existingClasses.flatMap((existingClass) =>
             existingClass.subjects.map((subject) => ({
-              value: subject.course_code, // Use course_code or subject_name based on your requirement
+              value: `${existingClass.section_name} - ${subject.course_code}`, // Use course_code or subject_name based on your requirement
               label: `${existingClass.section_name} - ${subject.subject_name}`,
             }))
           );
 
           setSubjectOptionData(subjectOptions);
-
+          console.log('subjectOptions',subjectOptions);
           const filteredsubject = subjectOptions.filter((item) =>
             Array.isArray(subjectValues)
               ? subjectValues.includes(item.value)

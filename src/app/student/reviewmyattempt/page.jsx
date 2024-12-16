@@ -53,7 +53,8 @@ const [videoUrl, setVideoUrl] = useState('');
 
   const { data, loading, error } = useApi(
     {
-      url: `/review_my_attempt?student_id=2&test_type=CRQ&school_id=1&section_id=1&chapter_id=12&course_id=1`,
+      url: `studentapis/review_my_attempt?school_id=80&section_id=140&course_id=59&test_type=PE&chapter_id=319&topic_id=1106
+`,
     },
     []
   );
