@@ -116,7 +116,7 @@ export default function CreateUserOneByOne() {
                 label: item.section_name,
             }))
         ];
-        
+        console.log('classOptionsdata',classOptionsdata);
         setClassOptions(classOptionsdata);
 
         setSectionsCourses(response.data.data);

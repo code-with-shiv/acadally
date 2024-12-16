@@ -45,8 +45,11 @@ const Quiz = () => {
     const [testData, setTestData] = useState(null);
     const [error, setError] = useState(null);
 
-    const [popupTitle, setTitle] = useState('');
+    const [coinValue, setCoinValue] = useState(1000);
+    const [targetCoins, setTargetCoins] = useState(1100);
 
+    
+    const [popupTitle, setTitle] = useState('');
     const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
     const chapterIdparam = searchParams.get('chapterId');
     const courseIdparam = searchParams.get('courseId');
@@ -178,8 +181,12 @@ const Quiz = () => {
 
     // Handle submit confirmation
     const handleContinue = () => {
-        // setShowSubmitPopup(false);
+
+        setShowSubmitPopup(false);
         setShowResultPopup(false);
+
+        // school_id=80&section_id={sectionId}&course_id=59&test_type=PE&chapter_id=319&topic_id=1106
+         router.push(`/student/feedback?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${popupType}&chapter_id=${chapterId}&topic_id=${topicId}`);
     };
 
     // setShowResultPopup handleContinue
@@ -217,7 +224,6 @@ const Quiz = () => {
                     option: selectedOption,
                     time_taken: timeTaken,
                   }));
-                  
             }
 
             const payload = {
@@ -234,6 +240,7 @@ const Quiz = () => {
                   responses: submitquizres,
                 },
               };
+
             console.log('payload',payload);
 
             try {
@@ -249,14 +256,23 @@ const Quiz = () => {
                 console.log('API Response:', response.data);
 
                 if(value){
+
                     // if(response.status == 'Success'){
 
-                    localStorage.setItem('quizfeedback'.response);
+                    // localStorage.setItem('quizfeedback',response);
+                    localStorage.setItem('quizfeedback', JSON.stringify(response.data));
+
 
                     console.log('test11');
                     setTitle(response.data.data.title);
                     setPopupCoin(response.data.data.coins);
-                    setPopupAccuracy(response.data.data.accuracy * 100);
+
+                    let accuracy_num = (response.data.data.accuracy * 100)
+                    // parseFloat(number.toFixed(2));
+
+                    let accuracy_nums = parseFloat(accuracy_num.toFixed(2));
+                    console.log('accuracy_nums',accuracy_nums);
+                    setPopupAccuracy(accuracy_nums);
                     setPopupTotal(response.data.data.total);
                     setPopupCorrect(response.data.data.correct);
                     setPopupTime(response.data.data.total_time);
@@ -393,11 +409,34 @@ const Quiz = () => {
 
     // localStorage.removeItem(`quizResponses`);
 
+    
+useEffect(() => {
+    let interval;
+
+    // Increment coins one by one until targetCoins
+    if (coinValue < targetCoins) {
+        interval = setInterval(() => {
+            setCoinValue((prevValue) => {
+                if (prevValue < targetCoins) {
+                    return prevValue + 1; // Increment by 1
+                } else {
+                    clearInterval(interval); // Stop the interval when the target is reached
+                    return prevValue;
+                }
+            });
+        }, 50); // Adjust speed by changing the interval duration
+    }
+
+    return () => clearInterval(interval); // Clean up the interval
+}, [coinValue, targetCoins]); // Dependency ensures it reacts to changes in `coinValue` or `targetCoins`
+
 if (questions < 1) {
   return <div>Loading...</div>;
 }
 
 // localStorage.removeItem("quizResponses");
+
+
 
     return (
         console.log('response2222',responses),
@@ -603,7 +642,9 @@ if (questions < 1) {
                         <div style={{display:'flex', justifyContent:'right'}}>
                             <div className='cod-1' style={{ width:'20%' }} >
                                 <Image src={Coin} alt="Coin Icon" />
-                                <span>1000</span>
+                                {/* <span>1000</span> */}
+                                <span>{coinValue}</span>
+
                             </div>
                         </div>
 
