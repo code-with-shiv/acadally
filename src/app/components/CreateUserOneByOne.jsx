@@ -467,9 +467,38 @@ export default function CreateUserOneByOne({
               },
             });
             console.log("Student profile updated:", response.data);
+            setIsLoader(false);
+            const successMsg = response.data.message;
+            toast.success(successMsg, {
+              position: "bottom-center",
+              autoClose: 5000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "colored",
+            });
           } catch (error) {
+            setIsLoader(false);
+            const errorval =  error.response.data.message;
+            console.log('1111==',error.response.data.message);
+
+            
+            toast.error(errorval, {
+              position: "bottom-center",
+              autoClose: 5000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "colored",
+              // transition: Slide,
+            });
+            
             console.error("Error updating student profile:", error);
-          }
+          } 
         } else if (userRole == "teacher") {
           let classShortCodes;
           if (typeof classValue == "string") {
@@ -529,8 +558,34 @@ export default function CreateUserOneByOne({
                 //   'Authorization': `Bearer ${token}`
               },
             });
-            console.log("Student profile updated:", response.data);
+            console.log("Teacher profile updated:", response.data);
+
+            setIsLoader(false);
+            const successMsg = response.data.message;
+            toast.success(successMsg, {
+              position: "bottom-center",
+              autoClose: 5000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "colored",
+            });
           } catch (error) {
+            setIsLoader(false);
+           const errorval =  error.response.data.message;
+        toast.error(errorval, {
+          position: "bottom-center",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "colored",
+          // transition: Slide,
+        });
             console.error("Error updating student profile:", error);
           }
         }
