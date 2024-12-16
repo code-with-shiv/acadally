@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import "../../../../public/style/student.css";
@@ -18,6 +18,10 @@ import VideoCamera from "../../../../public/images/studentimg/VideoCamera.svg";
 import HexagonCheck from "../../../../public/images/studentimg/HexagonCheck.svg";
 import useApi from '../../hooks/studentApiCall.js';
 import axios from "axios";
+import { useRouter, useSearchParams } from "next/navigation";
+import axiosInstance from "../../auth";
+import DOMPurify from 'dompurify';
+
 // Component for rendering the question and handling quiz logic
 const Quiz = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -29,14 +33,44 @@ const Quiz = () => {
   const [showVideoPopup, setShowVideoPopup] = useState(false);
 //   setVideoUrl
 
-const [videoUrl, setVideoUrl] = useState('');
-  const [checkboxValues, setCheckboxValues] = useState({
-    typo_in_question: false,
-    wrong_answer: false,
-    image_not_visible: false,
-    mistake_in_solution: false,
-    technical_issue: false,
-  });
+const router = useRouter();
+    const searchParams = useSearchParams();
+
+    const [chapterId, setChapterId] = useState(0);
+    const [courseId, setCourseId] = useState(0);
+    const [sectionId, setSectionId] = useState(0);
+    const [topicId, setTopicId] = useState(0);
+    const [schoolId, setSchoolId] = useState(0);
+    const [popupType, setPopupType] = useState('');
+
+    const chapterIdparam = searchParams.get('chapter_id');
+    const courseIdparam = searchParams.get('course_id');
+    const sectionIdparam = searchParams.get('section_id');
+    const topicIdparam = searchParams.get('topic_id');
+    const popupTypeparam = searchParams.get('test_type');
+    const schoolIdparam = searchParams.get('school_id');
+
+    // console.log(schoolNameParam);
+    // localStorage.removeItem("quizResponses");
+
+      useEffect(() => {
+        // Set state based on query parameters
+        (schoolIdparam)? setSchoolId(schoolIdparam):0;
+        (chapterIdparam)? setChapterId(chapterIdparam):0;
+        (courseIdparam)? setCourseId(courseIdparam):0;
+        (sectionIdparam)? setSectionId(sectionIdparam):0;
+        (topicIdparam)? setTopicId(topicIdparam):0;
+        (popupTypeparam)? setPopupType(popupTypeparam):'';
+      }, [chapterIdparam,courseIdparam,sectionIdparam,topicIdparam,popupTypeparam,schoolIdparam]); //
+
+      const [videoUrl, setVideoUrl] = useState('');
+      const [checkboxValues, setCheckboxValues] = useState({
+      typo_in_question: false,
+      wrong_answer: false,
+      image_not_visible: false,
+      mistake_in_solution: false,
+      technical_issue: false,
+      });
 
   const [textareaValue, setTextareaValue] = useState("");
 
@@ -51,21 +85,37 @@ const [videoUrl, setVideoUrl] = useState('');
     setTextareaValue(e.target.value);
   };
 
+  
+console.log('schoolId',schoolId);
+console.log('sectionId',sectionId);
+console.log('topicId',topicId);
+  // const { data, loading, error } = useApi(
+  //   {
+  //     url: `studentapis/review_my_attempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${popupType}&chapter_id=${chapterId}&topic_id=${topicId}`,
+  //   },
+  //   []
+  // );
   const { data, loading, error } = useApi(
-    {
-      url: `studentapis/review_my_attempt?school_id=80&section_id=140&course_id=59&test_type=PE&chapter_id=319&topic_id=1106
-`,
-    },
+    schoolId > 0
+      ? {
+          url: `studentapis/review_my_attempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${popupType}&chapter_id=${chapterId}&topic_id=${topicId}`,
+        }
+      : '', // Prevent API call if condition is not met
     []
   );
-
+  
   let questions = [];
   if (data ) {
     questions = data.data.test.responses;
+    console.log("questions11",data.data);
     localStorage.setItem("review", true);
   }
+
+  
 console.log("questions",questions);
+
 //   console.log('data',data);
+
 
   // Handle next question
   const handleNextQuestion = () => {
@@ -94,6 +144,7 @@ console.log("questions",questions);
     setVideoUrl(currentQuestion.video_url);    
     console.log('setVideoUrl',videoUrl);
     setShowVideoPopup(true);
+
   };
 
   // Handle previous question
@@ -107,7 +158,9 @@ console.log("questions",questions);
   // Handle submit confirmation
   const handleSubmitQuiz = () => {
     setShowSubmitPopup(false);
-    setShowResultPopup(true);
+    setShowResultPopup(false);
+    router.push('/student');
+
   };
 
   const handleSubmit = async () => {
@@ -133,8 +186,8 @@ console.log("questions",questions);
             console.log('payload',payload);
             console.log('checkboxValues',checkboxValues);
     try {
-      const response = await axios.post(
-        "https://leap2.acadally.com/studentapis/report_issue",
+      const response = await axiosInstance.post(
+        `studentapis/report_issue`,
         payload,
         {
           headers: { "Content-Type": "application/json" },
@@ -150,7 +203,12 @@ console.log("questions",questions);
   if (loading) return <div>Loading...</div>;
   if (error) return <div>Error loading data</div>;
   if (!questions.length) return <div>No quiz data available</div>;
+
+  const handleGoHome =()=>{
+    router.push('/student');
+  }
   
+
   return (
     <div className="quiz-container">
       <div className="progress-head">
@@ -159,13 +217,16 @@ console.log("questions",questions);
         </div>
         <div className="progress-details" style={{ alignItems: "center" }}>
           <div className="progress-info">
-            <span>{data.data.test.quiz_type}</span>
-            <p>{data.data.test.name}</p>
+
+          {/* test_type: popupType == "Quest" ? "PE" : popupType == "Milestone" ? "CLT" : popupType == "Readiness" ? "CRQ" : '', */}
+            <span>{data.data.test.quiz_type == "PE" ? "Quest" : popupType == "CLT" ? "Milestone" : popupType == "CRQ" ? "Readiness" : ''}</span>
+
+            <p>{data.data.name}</p>
           </div>
           <div className="chapter-info">
-            <Link href="/" className="quit-btn">
+            <button onClick={handleGoHome} className="quit-btn">
               <RxCross1 /> Quit
-            </Link>
+            </button>
           </div>
         </div>
       </div>
@@ -198,8 +259,8 @@ console.log("questions",questions);
           <div className="question-section-report dfa">
             <p className="dfa">
               <MdOutlineWatchLater style={{ color: "#FF8A00" }} /> Time Spent on
-              this Question -{" "}
-              <span style={{ color: "#949494" }}> 1 min 3 sec</span>
+              this Question - {" "}
+              <span style={{ color: "#949494" }}> {questions[currentQuestionIndex].time_taken} </span>
             </p>
             <span onClick={handleReportClick} style={{ cursor: "pointer" }}>
               <FiFlag style={{ color: "#FD6845" }} /> Report
@@ -212,54 +273,39 @@ console.log("questions",questions);
             <div className="question-segment">
               <span className="question-segment-img">
                 {" "}
-                <Image src={BeginnerIcon} alt="Coin Icon" />
+                <Image src={questions[currentQuestionIndex].icon} width={40} height={40} alt="Coin Icon" />
               </span>
               <span>{questions[currentQuestionIndex].lu_name}</span>
             </div>
-            <p>{questions[currentQuestionIndex].qdata.question}</p>
+            {/* <p>{questions[currentQuestionIndex].qdata.question}</p> */}
+            <p dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(questions[currentQuestionIndex].qdata.question) }}></p>
+
           </div>
-
+          
           <div className="options">
-  {Object.values(questions[currentQuestionIndex].qdata.options).map((option, index) => {
-    const isCorrectAnswer = index === questions[currentQuestionIndex].qdata.correct_answer;
-    const isUserAnswer =  questions[currentQuestionIndex].answer;
-    const isUserOption =  questions[currentQuestionIndex].option;
-    console.log('isCorrectAnswer',isCorrectAnswer);
-    console.log('isUserAnswer',isUserAnswer);
-    console.log('isUserOption',isUserOption);
+                    {Object.values(questions[currentQuestionIndex].qdata.options).map((option, index) => {
+                  const isCorrectAnswer = index === questions[currentQuestionIndex].qdata.correct_answer;
+                  const isUserAnswer =  questions[currentQuestionIndex].answer;
+                  const isUserOption =  questions[currentQuestionIndex].option;
+                  console.log('isCorrectAnswer',isCorrectAnswer);
+                  console.log('isUserAnswer',isUserAnswer);
+                  console.log('isUserOption',isUserOption);
 
-    // let labelclass = '';
-    // let labelwrongclass = '';
-    // if( isCorrectAnswer){
-    //     if(isUserAnswer == 'correct' ){
-    //         labelclass = "green-card correctanswer";
-    //     }else if(isUserAnswer == 'wrong'){
-    //         labelclass = "green-card";
-    //     }else if(isUserAnswer == 'skip'){
-    //         labelclass = "green-card ";
-    //     }
+              let labelClass = '';
+          let labelWrongClass = '';
 
-    // }
-
-    //     if(isUserAnswer == 'wrong' && isUserOption == index){
-    //       labelwrongclass = 'red-card';
-    //     }
-
-    let labelClass = '';
-let labelWrongClass = '';
-
-// Set `labelClass` for the correct answer
-if (isCorrectAnswer) {
-  labelClass = "green-card"; // Default class for correct answers
-  if (isUserAnswer == 'correct') {
-    labelClass += " correctanswer"; // Add extra class for a correct user answer
-  }
-}
+          // Set `labelClass` for the correct answer
+          if (isCorrectAnswer) {
+            labelClass = "green-card"; // Default class for correct answers
+            if (isUserAnswer == 'correct') {
+              labelClass += " correctanswer"; // Add extra class for a correct user answer
+            }
+          }
 
 // Set `labelWrongClass` for the wrong user option
-if (isUserAnswer == 'wrong' && isUserOption === index) {
-  labelWrongClass = 'red-card';
-}
+            if (isUserAnswer == 'wrong' && isUserOption === index) {
+              labelWrongClass = 'red-card';
+            }
 
     return (
       <div
@@ -272,12 +318,17 @@ if (isUserAnswer == 'wrong' && isUserOption === index) {
         }}
       >
         <span className="option-label-box">{String.fromCharCode(65 + index)}</span>
-        <span className="option-text">{option}</span>
+        {/* <span className="option-text">{option}</span>
+         */}
+        <span
+          className="option-text"
+          dangerouslySetInnerHTML={{ __html: option }}
+        ></span>
+
       </div>
     );
   })}
 </div>
-
 
           <div className="question-video">
             <div className=" quiz-popup-btn">

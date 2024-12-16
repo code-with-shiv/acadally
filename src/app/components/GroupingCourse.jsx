@@ -586,46 +586,72 @@ export default function ClassGrouping({
   // };
 
 
+  // const handleExportCSV = () => {
+
+
+  //   // classList
+  //   // Get the table rows and cells dynamically from the HTML table
+  //   const table = document.querySelector(".class-table");
+  //   const rows = table.querySelectorAll("tr");
+
+  //   // Prepare an array to hold the table data
+  //   const csvData = [];
+
+  //   // Iterate through rows and extract cell data
+  //   rows.forEach((row, rowIndex) => {
+  //     const cells = row.querySelectorAll("th, td"); // Get both header and data cells
+  //     const rowData = [];
+  //     cells.forEach(cell => {
+  //       rowData.push(cell.innerText); // Add cell content to the rowData array
+  //     });
+  //     // Push the row data to the csvData array
+  //     csvData.push(rowData);
+  //   });
+
+
+
+  //   // Convert the csvData to a CSV string using Papa.unparse
+  //   const csvString = Papa.unparse(csvData);
+
+  //   // Create a Blob from the CSV string
+  //   const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+  //   // Create a link element to trigger the download
+  //   const link = document.createElement("a");
+  //   const url = URL.createObjectURL(blob);
+  //   link.setAttribute("href", url);
+  //   link.setAttribute("download", "Grouped-Courses.csv"); // Name of the downloaded file
+  //   link.style.visibility = "hidden";
+  //   document.body.appendChild(link);
+  //   link.click();
+  //   document.body.removeChild(link); // Clean up
+  // };
+
   const handleExportCSV = () => {
-    // Get the table rows and cells dynamically from the HTML table
-    const table = document.querySelector(".class-table");
-    const rows = table.querySelectorAll("tr");
-
-    // Prepare an array to hold the table data
-    const csvData = [];
-
-    // Iterate through rows and extract cell data
-    rows.forEach((row, rowIndex) => {
-      const cells = row.querySelectorAll("th, td"); // Get both header and data cells
-      const rowData = [];
-      cells.forEach(cell => {
-        rowData.push(cell.innerText); // Add cell content to the rowData array
-      });
-      // Push the row data to the csvData array
-      csvData.push(rowData);
-    });
-
-
-
+    // Prepare the data for CSV
+    const csvData = classList.map((item) => ({
+      CourseID: item.courseId,
+      CourseName: item.courseName,
+      Subject: item.subject,
+      Class: item.sections, // Use the full sections string
+      Created: item.created,
+    }));
+  
     // Convert the csvData to a CSV string using Papa.unparse
     const csvString = Papa.unparse(csvData);
-
+  
     // Create a Blob from the CSV string
     const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
     // Create a link element to trigger the download
     const link = document.createElement("a");
     const url = URL.createObjectURL(blob);
     link.setAttribute("href", url);
-    link.setAttribute("download", "Grouped-Courses.csv"); // Name of the downloaded file
+    link.setAttribute("download", "Grouped-Courses.csv");
     link.style.visibility = "hidden";
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link); // Clean up
+    document.body.removeChild(link);
   };
-
-
-
-
+  
   const subjectOptions = [
     { value: "Math", label: "Math" },
     { value: "Science", label: "Science" },
@@ -822,6 +848,7 @@ export default function ClassGrouping({
               sections: item.sections
                 .map((section) => section.section_name) // Map over sections and get each section_name
                 .join(", "),
+              sectionsArray: item.sections.map((section) => section.section_name),
               created: item.created, // Convert languages format
             };
           });

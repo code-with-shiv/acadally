@@ -11,9 +11,39 @@ import QuizCoin from '../../../../public/images/studentimg/quizcoin.svg';
 import ProficientIcon from '../../../../public/images/studentimg/ProficientIcon.svg';
 import BeginnerIcon from '../../../../public/images/studentimg/BeginnerIcon.svg';
 import DevelopingIcon from '../../../../public/images/studentimg/DevelopingIcon.svg';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 const Feedback = () => {
     const [quizFeedback, setQuizFeedback] = useState(null);
+
+    const router = useRouter();
+    const searchParams = useSearchParams();
+    const [chapterId, setChapterId] = useState(0);
+    const [courseId, setCourseId] = useState(0);
+    const [sectionId, setSectionId] = useState(0);
+    const [topicId, setTopicId] = useState(0);
+    const [schoolId, setSchoolId] = useState(0);
+    const [popupType, setPopupType] = useState('');
+
+    const chapterIdparam = searchParams.get('chapter_id');
+    const courseIdparam = searchParams.get('course_id');
+    const sectionIdparam = searchParams.get('section_id');
+    const topicIdparam = searchParams.get('topic_id');
+    const popupTypeparam = searchParams.get('test_type');
+    const schoolIdparam = searchParams.get('school_id');
+
+    // console.log(schoolNameParam);
+    // localStorage.removeItem("quizResponses");
+      useEffect(() => {
+        // Set state based on query parameters
+        (schoolIdparam)? setSchoolId(schoolIdparam):0;
+        (chapterIdparam)? setChapterId(chapterIdparam):0;
+        (courseIdparam)? setCourseId(courseIdparam):0;
+        (sectionIdparam)? setSectionId(sectionIdparam):0;
+        (topicIdparam)? setTopicId(topicIdparam):0;
+        (popupTypeparam)? setPopupType(popupTypeparam):'';
+      }, [chapterIdparam,courseIdparam,sectionIdparam,topicIdparam,popupTypeparam,schoolIdparam]); //
+
 
     useEffect(() => {
         if (typeof window !== 'undefined') {
@@ -25,6 +55,23 @@ const Feedback = () => {
     // school_id=80&section_id=140&course_id=59&test_type=PE&chapter_id=319&topic_id=1106
 
     console.log('quizFeedback',quizFeedback);
+
+   const handleGoHome = () => {
+        router.push('/student');
+    }
+
+    const handlereview = () => {
+
+        console.log('handleReview');
+        let quiz_type = popupType == "Quest" ? "PE" : popupType == "Milestone" ? "CLT" : popupType == "Readiness" ? "CRQ" : '';
+
+        console.log('schoolId',schoolId);
+        console.log('sectionId',sectionId);
+        console.log('courseId',courseId);
+
+        router.push(`/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&topic_id=${topicId}`);
+
+    }
     return (
         <div className="quiz-container">
             {quizFeedback && quizFeedback.status == 'Success' ? (
@@ -97,8 +144,8 @@ const Feedback = () => {
                     </div>
 
                     <div className="button-section">
-                        <button className="feedback-btn-lft">Go to journey</button>
-                        <button className="feedback-btn-rgt">Review my attempt</button>
+                        <button className="feedback-btn-lft" onClick={handleGoHome}>Go to journey</button>
+                        <button className="feedback-btn-rgt" onClick={handlereview}>Review my attempt</button>
                     </div>
                 </div>
             ) : (

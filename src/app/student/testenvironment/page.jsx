@@ -45,11 +45,13 @@ const Quiz = () => {
     const [testData, setTestData] = useState(null);
     const [error, setError] = useState(null);
 
-    const [coinValue, setCoinValue] = useState(1000);
-    const [targetCoins, setTargetCoins] = useState(1100);
+    const [coinValue, setCoinValue] = useState(0);
+    const [targetCoins, setTargetCoins] = useState(0);
 
     
     const [popupTitle, setTitle] = useState('');
+    const [quizTitle, setQuizTitle] = useState('');
+
     const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
     const chapterIdparam = searchParams.get('chapterId');
     const courseIdparam = searchParams.get('courseId');
@@ -112,7 +114,7 @@ const Quiz = () => {
             console.log('get_student_report_data', response.data.data);
             console.log('get_student_report_data1', response.data.data.record);
             // if(testData){
-
+                setQuizTitle(response.data.data.name);
                 const convertQuestions = (data) => {
 
                     return data.data.record.map(question => {
@@ -277,6 +279,9 @@ const Quiz = () => {
                     setPopupCorrect(response.data.data.correct);
                     setPopupTime(response.data.data.total_time);
                     setShowResultPopup(true);
+
+                    setCoinValue(response.data.data.balance.total_coins);
+                    setTargetCoins(response.data.data.balance.total_coins + response.data.data.coins);
 
                     console.log(response.data.data.title);
                     console.log(response.data.data.coins);
@@ -448,8 +453,8 @@ if (questions < 1) {
                 </div>
                 <div className="progress-details" style={{ alignItems: 'center' }}>
                     <div className="progress-info">
-                        <span>Quest</span>
-                        <p>Importance of Nutrients</p>
+                        <span>{popupType}</span>
+                        <p>{quizTitle}</p>
                     </div>
                     <div className="chapter-info">
                     <button
@@ -471,9 +476,6 @@ if (questions < 1) {
                         {questions.map((_, index) => (
                             <button
                                 key={index}
-
-                                // className={`nav-btn ${index === currentQuestionIndex ? 'active' : ''}`}
-
                                 className={`${index == currentQuestionIndex ? 'active' : ''} ${
                                     // console.log('responses11',responses.some(item => item.questionId == questions[index].questionId)),
                                     // console.log('responses22',questions[index].questionId),
@@ -486,18 +488,16 @@ if (questions < 1) {
 
                                 onClick={() => setCurrentQuestionIndex(index)}
                                 disabled={`${responses.some(item => item.questionId == questions[index].questionId && item.timeTaken < 1) ? true : ''}`}
-
-
                             >
-
                                 {index + 1}
                             </button>
                         ))}
                     </div>
+
                     {/* // disabled={!responses.some(item => item.questionId === questions[index].questionId)} */}
 
                     <div className="question-section-report">
-                        <span><FiFlag /> Report</span>
+                        {/* <span><FiFlag /> Report</span> */}
                     </div>
 
                 </div>
