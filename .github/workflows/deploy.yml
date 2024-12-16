@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - UserOnboarding
+      
+concurrency:
+  group: my-workflow-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   pre-deploy:
