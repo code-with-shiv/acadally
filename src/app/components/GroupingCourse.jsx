@@ -1034,7 +1034,6 @@ export default function ClassGrouping({
                     menuPosition="fixed"
                     menuShouldScrollIntoView={false}
                   />
-
                 </div>
               </div>
 

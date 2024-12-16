@@ -2050,9 +2050,7 @@ select:focus {
     padding: 10px;
     margin-top: 15px;
     border-radius: 0 10px 10px 0;
-    display: flex;
-    align-items: center;
-    gap: 15px;
+
 }
 
 .topic-title {
@@ -2078,7 +2076,7 @@ select:focus {
 }
 
 .create-topic-btn {
-    /* background-color: transparent; */
+    background-color: transparent;
     border: 1.5px solid #ff8a00;
     color: #ff8a00;
     padding: 5px 20px;
@@ -2127,7 +2125,8 @@ select:focus {
     border-bottom: 1px solid #EDEDED;
 }
 
-.edit-save-btn {
+.edit-save-btn-blue,
+.edit-save-btn-orange{
     background-color: #ff8a00;
     padding: 5px 15px;
     border-radius: 20px;
@@ -2136,21 +2135,48 @@ select:focus {
     font-size: 12px;
     cursor: pointer;
 }
-.edit-save-btn:active {
+
+.edit-save-btn-blue{
+    background-color: #6166AE;
+    border: 1px solid #6166AE;
+}
+.edit-save-btn-blue:active{
+    background-color: transparent;
+    color: #6166AE;
+}
+
+.edit-save-btn-orange:active {
     background-color: transparent;
     color: #FF8A00;
 }
 
-.edit-input-txt{
-    padding: 10px;         
+
+
+
+.edit-input-txt-blue{
+    padding: 5px 10px;         
     font-size: 15px;   
-    border: 2px solid #ccc;
+    border: 2px solid #6166AE;
     border-radius: 8px;    
     background-color: transparent; 
     transition: all 0.3s ease;
-    /* color:#ff8a00 ; */
+    font-weight: 800;
+    font-size: 22px;
+    color: #6166AE;
 }
 
+
+.edit-input-txt-orange {
+    padding: 5px 10px;
+    font-size: 15px;
+    border: 2px solid #ff8a00;
+    border-radius: 8px;
+    background-color: transparent;
+    transition: all 0.3s ease;
+    color: #ff8a00;
+    font-size: 20px;
+    font-weight: 800;
+}
 
 
 
@@ -2308,17 +2334,11 @@ select:focus {
     border: 1px solid #6166AE;
     cursor: pointer;
 }
-
-
-
-
-
-
-
-
-
-
-
+.error {
+        color: red;
+        font-size: 11px;
+        display: block;
+}
 
 
 /* ================== Responsive Design ================= */

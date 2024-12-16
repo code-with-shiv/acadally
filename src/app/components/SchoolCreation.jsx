@@ -121,7 +121,7 @@ export default function SchoolCreation({ schoolEditId }) {
   // Define the min and max year for the session start date picker
   const minStartDate = new Date(2021, 0, 1);
   const maxStartDate = new Date(2028, 11, 31);
-  
+
 
   const handleStartDateIconClick = () => {
     setIsStartDateOpen(!isStartDateOpen);
@@ -175,6 +175,47 @@ export default function SchoolCreation({ schoolEditId }) {
     { label: "CBSE", value: "CBSE" },
     { label: "ICSE", value: "ICSE" },
   ];
+
+
+
+
+
+  const validateField = (name, value) => {
+    let error = '';
+
+    // if (name === 'schoolName') {
+    //   if (!value.trim()) {
+    //     error = 'School Name is required.';
+    //   } else if (!/^[A-Za-z0-9\s]+$/.test(value.trim())) {
+    //     error = 'School Name must be alphanumeric.';
+    //   }
+    // }
+
+    if (name === 'schoolName') {
+      if (!value.trim()) {
+        error = 'School Name is required.';
+      } else if (!/^[A-Za-z0-9@_\-\s]+$/.test(value.trim())) {
+        error = 'School Name can only include letters, numbers, @, _, -, and spaces.';
+      }
+    }
+
+
+    if (name === 'postCode') {
+      if (!value.trim()) {
+        error = 'Post Code is required.';
+      } else if (!/^\d{6}$/.test(value.trim())) {
+        error = 'Post Code must be exactly 6 digits.';
+      }
+    }
+
+    setErrors(prev => ({ ...prev, [name]: error }));
+  };
+
+
+
+
+
+
   const checkAllFieldsEmpty = () => {
     console.log("Check all fields", selectedImage); // Clear any previously selected start date
 
@@ -199,9 +240,10 @@ export default function SchoolCreation({ schoolEditId }) {
     }
   };
   const isSubmitDisabledfield = !(
+    Object.values(errors).every(err => err === ''),
     console.log("Check all fields", selectedImage),
-    typeof schoolName == "string" &&
-    /^[A-Za-z\s]+$/.test(schoolName.trim()) &&
+    typeof schoolName === "string" &&
+    /^[A-Za-z0-9@_\-\s]+$/.test(schoolName.trim()) &&
     schoolName.trim() &&
     schoolCode.trim() &&
     schoolCode.trim().length >= 5 &&
@@ -435,7 +477,7 @@ export default function SchoolCreation({ schoolEditId }) {
 
   const handleCheckboxChange = (e) => {
     const { name, checked } = e.target;
-    
+
     if (name === "topicQuest" || name === "remediationQuiz") {
       // If either Topic Quest or Remediation Quiz is clicked, sync the other
       if (checked) {
@@ -568,7 +610,7 @@ export default function SchoolCreation({ schoolEditId }) {
                     src={SchoolLogo}
                     alt="School logo"
                     className="school_logo"
-                    
+
                   />
                   <Image
                     src={SchoolCam}
@@ -600,8 +642,10 @@ export default function SchoolCreation({ schoolEditId }) {
                   value={schoolName}
                   onChange={(e) => setSchoolName(e.target.value)}
                   required
+                  onBlur={(e) => validateField('schoolName', e.target.value)}
                 />
                 {/* {errors.schoolName && <span className="error">{errors.schoolName}</span>} */}
+                {errors.schoolName && <span className="error">{errors.schoolName}</span>}
               </div>
               <div className="inputGroup">
                 <label>School Code</label>
@@ -700,8 +744,10 @@ export default function SchoolCreation({ schoolEditId }) {
                   placeholder="Enter Post Code"
                   value={postCode}
                   onChange={(e) => setPostCode(e.target.value)}
+                  onBlur={(e) => validateField('postCode', e.target.value)}
                 />
                 {/* {errors.postCode && <span className="error">{errors.postCode}</span>} */}
+                {errors.postCode && <span className="error">{errors.postCode}</span>}
               </div>
               <div className="inputGroup"></div>
             </div>
