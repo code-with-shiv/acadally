@@ -323,6 +323,7 @@ export default function ClassGrouping({
               },
             }
           );
+          setReqValue((prev) => (prev == 0 ? 1 : 0));
           if (
             response.data.status_code == 201 ||
             response.data.status_code == 200
@@ -347,6 +348,7 @@ export default function ClassGrouping({
           }
           // Handle success (e.g., show a success message or redirect)
         } catch (error) {
+          setReqValue((prev) => (prev == 0 ? 1 : 0));
           // console.log('error.response.data',error.response.data);
           toast.error(error.response.data.message, {
             position: "bottom-center",
@@ -367,8 +369,9 @@ export default function ClassGrouping({
           // Handle error (e.g., show an error message)
         }
       };
-      setReqValue(1);
-      // setCallApi((prev) => (prev == 0 ? 1 : 0));
+      // setReqValue(1);
+      // setReqValue((prevValue) => 1 - prevValue);
+      // setReqValue((prev) => (prev == 0 ? 1 : 0));
       setCourseName("");
       setSectionClass([]);
       setSubjects([]);
@@ -390,7 +393,7 @@ export default function ClassGrouping({
               },
             }
           );
-
+          setReqValue((prev) => (prev == 0 ? 1 : 0));
           if (
             response.data.status_code == 201 ||
             response.data.status_code == 200
@@ -414,7 +417,7 @@ export default function ClassGrouping({
           }
           // Handle success (e.g., show a success message or redirect)
         } catch (error) {
-
+          setReqValue((prev) => (prev == 0 ? 1 : 0));
           toast.error(error.response.data.message, {
             position: "bottom-center",
             autoClose: 5000,
@@ -435,7 +438,8 @@ export default function ClassGrouping({
           // Handle error (e.g., show an error message)
         }
       };
-      setReqValue(1);
+      // setReqValue(1);
+      // setReqValue((prev) => (prev == 0 ? 1 : 0));
       setEditingIndex(null);
       editcourselist();
     }
@@ -469,13 +473,16 @@ export default function ClassGrouping({
           },
         }
       );
-      setReqValue(1);
+      // setReqValue(1);
+      setReqValue((prev) => (prev == 0 ? 1 : 0));
     } catch (error) {
-      setReqValue(1);
+      // setReqValue(1);
+      setReqValue((prev) => (prev == 0 ? 1 : 0));
       console.error("Error deleting class:", error);
       // Handle the error (show a message to the user, log it, etc.)
     }
-    setReqValue(1);
+    // setReqValue(1);
+    // setReqValue((prev) => (prev == 0 ? 1 : 0));
     setDeleteModalVisible(false);
     setDeleteIndex(null);
   };
@@ -866,7 +873,7 @@ export default function ClassGrouping({
         // setIsLoader(false);
       }
     };
-    setReqValue(0);
+    // setReqValue(0);
     // setReqValue((prevValue) => 1 - prevValue);
     getCourseList(); // Call the API when the component mounts
   }, [reqValue, schoolId]);
