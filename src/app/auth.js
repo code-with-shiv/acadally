@@ -77,7 +77,7 @@ axiosInstance.interceptors.response.use(
         let roles = localStorage.getItem("role");
         console.log(roles);
 
-        if (roles === "student") {
+        if (roles == "student") {
           window.location.href = "/";
         }else if (roles == "admin"){
           window.location.href = "/";

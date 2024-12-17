@@ -170,6 +170,7 @@ if (loading || progressLoading || loginLoading || subjectLoading || balanceLoadi
 console.log('progressData',progressData);
 console.log('testactiveTab',activeTab);
 console.log('progressChapterData',progressChapterData);
+console.log('courseIdcourseIdcourseId',courseId);
   return (
     <div className="student_container">
       <Sidebar setProgressChapterData={setProgressChapterData} isCollapsed={isSidebarCollapsed} activeTab={activeTab} setActiveTab={setActiveTab} toggleSidebar={toggleSidebar} balanceData={balanceData} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease}/>
@@ -194,7 +195,7 @@ console.log('progressChapterData',progressChapterData);
 ) }
 
 {activeTab == 'progress' && progressData && progressData.status == 'Success' && progressChapterData.status !== 'Success' &&(
-  <Progress progressData={progressData} setProgressChapterData={setProgressChapterData} setProgressChapterDataTab={setProgressChapterDataTab} setProgressChapterRight={setProgressChapterRight}/>
+  <Progress progressData={progressData} setProgressChapterData={setProgressChapterData} setProgressChapterDataTab={setProgressChapterDataTab} setProgressChapterRight={setProgressChapterRight} courseId={courseId}/>
   // <ProgressChapter />
 )}
 

@@ -10,21 +10,25 @@ import DevelopingIcon from '../../../../public/images/studentimg/DevelopingIcon.
 const ProgressRight = ({progressChapterData,progressChapterDataTab,progressChapterRight}) => {
 
     console.log('progressChapterDataTabprogressChapterDataTab',progressChapterDataTab);
+    console.log('progressChapterDataprogressChapterData',progressChapterData);
     let beginner_count = 0;
     let developing_count = 0;
     let proficient_count = 0;
 
+    if (progressChapterData.status == 'Success' && progressChapterData.data.tab_flag == true) {
+
     if(progressChapterRight == true){
 
-    beginner_count = progressChapterData.data.tab.beginner_count;
-    developing_count = progressChapterData.data.tab.developing_count;
-    proficient_count = progressChapterData.data.tab.proficient_count;
-    }else{
-
-    beginner_count = progressChapterDataTab.data.tab.beginner_count;
-    developing_count = progressChapterDataTab.data.tab.developing_count;
-    proficient_count = progressChapterDataTab.data.tab.proficient_count;
+        beginner_count = progressChapterData.data.tab.beginner_count ? progressChapterData.data.tab.beginner_count : 0;
+        developing_count = progressChapterData.data.tab.developing_count ? progressChapterData.data.tab.developing_count : 0;
+        proficient_count = progressChapterData.data.tab.proficient_count ? progressChapterData.data.tab.proficient_count: 0;
+        }else{
     
+        beginner_count = progressChapterDataTab.data.tab.beginner_count ? progressChapterDataTab.data.tab.beginner_count :0;
+        developing_count = progressChapterDataTab.data.tab.developing_count ? progressChapterDataTab.data.tab.developing_count : 0;
+        proficient_count = progressChapterDataTab.data.tab.proficient_count ? progressChapterDataTab.data.tab.proficient_count : 0;
+        
+        }
     }
     return (
         <div className="progress-right">
