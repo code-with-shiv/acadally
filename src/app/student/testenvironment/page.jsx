@@ -16,6 +16,7 @@ import Correct from '../../../../public/images/studentimg/Correct.svg';
 import { useRouter, useSearchParams } from 'next/navigation';
 import axiosInstance from '../../auth';
 // Component for rendering the question and handling quiz logic
+
 const Quiz = () => {
     const searchParams = useSearchParams();
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -42,6 +43,7 @@ const Quiz = () => {
     const [popupTime, setPopupTime] = useState(0);
     const [quizKey, setQuizKey] = useState(0);
     const [questionStartTime, setQuestionStartTime] = useState(Date.now());
+    console.log('questionStartTimequestionStartTime',questionStartTime);
     const [testData, setTestData] = useState(null);
     const [error, setError] = useState(null);
 
@@ -357,6 +359,7 @@ const Quiz = () => {
 
             console.log('Check');
             const endTime = Date.now(); // Record the time when leaving the current question
+
             // const timeTaken = Math.floor((endTime - questionStartTime) / 1000,1);
 
             const timeTaken = Math.max(Math.floor((endTime - questionStartTime) / 1000), 1);
@@ -486,7 +489,10 @@ if (questions < 1) {
 
                                 // className={`nav-btn ${index === currentQuestionIndex ? 'active' : ''} ${responses.some(item => item.questionId === questions[index].questionId && item.selectedOption > -1) ? 'orange' : 'light-orange'}`}
 
-                                onClick={() => setCurrentQuestionIndex(index)}
+                                // onClick={() => setCurrentQuestionIndex(index)}
+                                onClick={() => {setCurrentQuestionIndex(index);
+                                    handleCheckBox(-1,'skip');
+                                }}
                                 disabled={`${responses.some(item => item.questionId == questions[index].questionId && item.timeTaken < 1) ? true : ''}`}
                             >
                                 {index + 1}
@@ -582,7 +588,9 @@ if (questions < 1) {
                 <div className="button-section">
                     <button
                         className="prev-btn"
-                        onClick={handlePreviousQuestion}
+                        onClick={() => {handlePreviousQuestion;
+                            handleCheckBox(-1,'skip');
+                        }}
                         disabled={currentQuestionIndex === 0}
                     >
                         Previous Question

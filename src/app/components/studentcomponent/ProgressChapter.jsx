@@ -17,7 +17,11 @@ const ProgressChapter = ({progressChapterData,setProgressChapterData,progressCha
     const router = useRouter();
     // Dummy data for Chapter Readiness and Chapter Performance
     const readinessData = progressChapterData;
+    // console.log('progressChapterDataTab',progressChapterDataTab);
+
+    console.log('readinessData',readinessData.data.tab_flag);
     console.log('progressChapterDataTab',progressChapterDataTab);
+
     const performanceData = [
         {
             title: "Classification of triangles (based on sides)",
@@ -67,7 +71,6 @@ const ProgressChapter = ({progressChapterData,setProgressChapterData,progressCha
         console.log('router',router);
         setProgressChapterData([]);
         // router.back();
-
       };
 
     return (
@@ -77,7 +80,7 @@ const ProgressChapter = ({progressChapterData,setProgressChapterData,progressCha
                 <button  onClick={handleGoBack} style={{ display: 'flex' , border:'none' , backgroundColor:'transparent' }}>
                     <FiArrowLeft className="back-icon" />
                 </button>
-                <h2>{readinessData.data.tab.chapter_name}</h2>
+                <h2>{readinessData.data.tab_flag  ? readinessData.data.tab.chapter_name : ''}</h2>
             </div>
 
             {/* Tabs for Chapter Readiness and Performance */}
@@ -107,7 +110,7 @@ const ProgressChapter = ({progressChapterData,setProgressChapterData,progressCha
             <div className="content">
                 {activeTab === 'readiness' && (
                     <div className="readiness-content">
-                        {readinessData.data.tab.lu_list.map((item, index) => (
+                        {readinessData.data.tab_flag && readinessData.data.tab.lu_list.map((item, index) => (
                             <div key={index} className="chapter-item">
                                 <div className="chapter-icon">
                                     <Image src={ProficientIcon} alt="Chapter Icon" width={25} height={25} />
@@ -123,7 +126,7 @@ const ProgressChapter = ({progressChapterData,setProgressChapterData,progressCha
 
                 {activeTab === 'performance' && (
                     <div className="performance-content">
-                        {progressChapterDataTab.data.tab.topics.map((item, index) => (
+                        {progressChapterDataTab.data.tab_flag && progressChapterDataTab.data.tab.topics.map((item, index) => (
                             <div key={index} className={`chapter-item ${expandedIndexes.includes(index) ? 'expanded' : ''}`} style={{ flexDirection: 'column', alignItems: 'start' }}>
                                 <div className="chapter-header" onClick={() => toggleExpand(index)}>
                                     <div className="updown-icon">
@@ -163,7 +166,7 @@ const ProgressChapter = ({progressChapterData,setProgressChapterData,progressCha
                                      )}
 
                                      {item.review_test &&( 
-                                    <button className='action-btn  practice '>  Practice</button>
+                                    <button className='action-btn  practice '> Review</button>
                                      )}
                                     </div>
                                     )}

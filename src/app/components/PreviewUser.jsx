@@ -131,7 +131,7 @@ export default function PreviewUser({
               handleInputChange(row.index, "firstName", e.target.textContent)
             }
           >
-            {value}
+            {value || "\u00A0"}
           </span>
         ),
       },
@@ -152,7 +152,9 @@ export default function PreviewUser({
               handleInputChange(row.index, "lastName", e.target.textContent)
             }
           >
-            {value}
+            {/* {value} */}
+            {value || "\u00A0" /* Ensures non-empty space for editing */}
+
           </span>
         ),
       },
@@ -171,7 +173,7 @@ export default function PreviewUser({
               handleInputChange(row.index, "class", e.target.textContent)
             }
           >
-            {value}
+            {value || "\u00A0"}
           </span>
         ),
       },
@@ -190,7 +192,7 @@ export default function PreviewUser({
               handleInputChange(row.index, "role", e.target.textContent)
             }
           >
-            {value}
+            {value || "\u00A0"}
           </span>
         ),
       },
@@ -209,7 +211,7 @@ export default function PreviewUser({
               handleInputChange(row.index, "email", e.target.textContent)
             }
           >
-            {value}
+            {value || "\u00A0"}
           </span>
         ),
       },
@@ -227,7 +229,7 @@ export default function PreviewUser({
               handleInputChange(row.index, "mobile", e.target.textContent)
             }
           >
-            {value}
+            {value || "\u00A0"}
           </span>
         ),
       },
@@ -249,7 +251,7 @@ export default function PreviewUser({
               handleInputChange(row.index, "admissionID", e.target.textContent)
             }
           >
-            {value}
+            {value || "\u00A0"}
           </span>
         ),
       },
@@ -270,7 +272,7 @@ export default function PreviewUser({
               handleInputChange(row.index, "coursecode", e.target.textContent)
             }
           >
-            {value}
+            {value || "\u00A0"}
           </span>
         ),
       },
