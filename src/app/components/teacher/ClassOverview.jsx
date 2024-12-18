@@ -1,0 +1,358 @@
+'use client';
+import React, { useState, useEffect, PureComponent } from 'react';
+import Select from 'react-select';
+import { FiChevronDown } from 'react-icons/fi';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Label, Legend } from 'recharts';
+import Image from 'next/image';
+import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
+import 'react-circular-progressbar/dist/styles.css';
+import ProgressBar from '@ramonak/react-progress-bar';
+import Link from 'next/link';
+
+import PhysicsIcon from '../../../../public/images/teacher/Chemistry.svg';
+import MathsIcon from '../../../../public/images/teacher/Maths.svg';
+import BookAlt from '../../../../public/images/teacher/book-alt.svg';
+import DataAnalytics from '../../../../public/images/teacher/DataAnalyticsHover.svg';
+import { Chart } from "react-google-charts";
+
+import { useSearchParams } from "next/navigation";
+import { useTeacherClassOverview } from '../../hooks/teacher/useTeacherClassOverview';
+import { useChapterAssignTimeline } from '../../hooks/teacher/useChapterAssignTimeline';
+
+
+import ClassDropdown from "./ClassDropdown";
+
+const ClassOverview = () => {
+
+    const [selectedClass, setSelectedClass] = useState(null);
+    const [classId, setClassId] = useState(null);
+    const [courseId, setCourseId] = useState(null);
+
+    const [activeTab, setActiveTab] = useState("ongoing");
+    const [isClient, setIsClient] = useState(false);
+    const [classData, setClassData] = useState(null);
+
+
+    useEffect(() => {
+        const searchParams = new URLSearchParams(window.location.search);
+        const class_id = parseInt(searchParams.get('class_id'), 10);
+        const course_id = parseInt(searchParams.get('course_id'), 10);
+
+        if (class_id && course_id) {
+            setClassId(class_id);
+            setCourseId(course_id);
+        }
+    }, []);
+    
+    const { classOverview, loading: classOverviewLoading, error: classOverviewError } = useTeacherClassOverview(classId, courseId);
+    const { chapterTimeline, loading: chapterTimelineLoading, error: chapterTimelineError } = useChapterAssignTimeline(classId, courseId);
+
+
+    useEffect(() => {
+        setIsClient(true);
+    }, []);
+
+
+    const statsData = [
+        { title: "Total Students", value: classOverview?.students_count || 0, icon: PhysicsIcon, link: '/teacher/class_overview/students' },
+        { title: "Total Chapters", value: classOverview?.total_chapters_count || 0, icon: PhysicsIcon, link: '/teacher/class_overview/chapters' },
+        { title: "Upcoming Chapters", value: classOverview?.upcoming_chapters_count || 0, icon: MathsIcon, link: '/teacher/class_overview/upcoming_chapters' },
+        { title: "Completed Chapters", value: classOverview?.completed_chapters_count || 0, icon: MathsIcon, link: '/teacher/class_overview/completed_chapters' },
+    ];
+
+    const chapterData = activeTab === "ongoing" && classOverview?.ongoing_chapter
+        ? [
+            {
+                name: classOverview?.ongoing_chapter?.chapter_name || "N/A",
+                class: classOverview?.ongoing_chapter?.class_name || "N/A",
+                assignedTopics: `${classOverview?.ongoing_chapter?.assigned_topic_count || 0} / ${classOverview?.ongoing_chapter?.total_topic_count || 0}`,
+                learningIndex: classOverview?.ongoing_chapter?.Learning_index || 0,
+                completion: classOverview?.ongoing_chapter?.CR || 0,
+                icon: classOverview?.ongoing_chapter?.icon || MathsIcon
+            }
+        ]
+        : activeTab === "recent" && classOverview?.recent_ended_chapter
+            ? [
+                {
+                    name: classOverview?.recent_ended_chapter?.chapter_name || "N/A",
+                    class: classOverview?.recent_ended_chapter?.class_name || "N/A",
+                    assignedTopics: `${classOverview?.recent_ended_chapter?.assigned_topic_count || 0} / ${classOverview?.recent_ended_chapter?.total_topic_count || 0}`,
+                    learningIndex: classOverview?.recent_ended_chapter?.Learning_index || 0,
+                    completion: classOverview?.recent_ended_chapter?.CR || 0,
+                    icon: classOverview?.recent_ended_chapter?.icon || PhysicsIcon
+                }
+            ]
+            : [];
+
+
+    const barChartData = activeTab === "ongoing" ? [
+        {
+            name: 'Readiness',
+            Attempted: classOverview?.ongoing_chapter?.students_attempted_readiness?.length || 0,
+            NotAttempted: classOverview?.ongoing_chapter?.students_not_attempted_readiness?.length || 0
+        },
+        {
+            name: 'Quest',
+            Attempted: classOverview?.ongoing_chapter?.students_attempted_quest?.length || 0,
+            NotAttempted: classOverview?.ongoing_chapter?.students_not_attempted_quest?.length || 0
+        }
+    ] : [
+        {
+            name: 'Readiness',
+            Attempted: classOverview?.recent_ended_chapter?.students_attempted_readiness?.length || 0,
+            NotAttempted: classOverview?.recent_ended_chapter?.students_not_attempted_readiness?.length || 0
+        },
+        {
+            name: 'Quest',
+            Attempted: classOverview?.recent_ended_chapter?.students_attempted_quest?.length || 0,
+            NotAttempted: classOverview?.recent_ended_chapter?.students_not_attempted_quest?.length || 0
+        },
+        {
+            name: 'Milestone',
+            Attempted: classOverview?.recent_ended_chapter?.students_attempted_milestone?.length || 0,
+            NotAttempted: classOverview?.recent_ended_chapter?.students_not_attempted_milstone?.length || 0
+        }
+    ];
+
+    // Transform API response data into timelineData
+    const timelineData = React.useMemo(() => {
+        if (!Array.isArray(chapterTimeline) || chapterTimeline.length === 0) {
+            return [
+                [
+                    { type: "string", id: "Room" },
+                    { type: "string", id: "Name" },
+                    { type: "date", id: "Start" },
+                    { type: "date", id: "End" },
+                    { type: "string", role: "tooltip", p: { html: true } }, // Custom tooltip
+                ],
+            ];
+        }
+
+        const stripTime = (timestamp) => {
+            const date = new Date(timestamp * 1000);
+            return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        };
+        const formattedData = chapterTimeline.map((chapter) => [
+            "Start & End", // Static room name
+            chapter.chapter_name,
+            stripTime(chapter.start_date), // Start date
+            stripTime(chapter.end_date),   // End date
+            `<div style="padding: 10px;">
+                <strong>${chapter.chapter_name}</strong><br/>
+                <span>Start: ${stripTime(chapter.start_date).toLocaleDateString()}</span><br/>
+                <span>End: ${stripTime(chapter.end_date).toLocaleDateString()}</span>
+            </div>`, // Custom tooltip with only dates
+        ]);
+
+        return [
+            [
+                { type: "string", id: "Room" },
+                { type: "string", id: "Name" },
+                { type: "date", id: "Start" },
+                { type: "date", id: "End" },
+                { type: "string", role: "tooltip", p: { html: true } },
+            ],
+            ...formattedData,
+        ];
+    }, [chapterTimeline]);
+
+    // Timeline Chart Options
+    const timelineOptions = {
+        timeline: {
+            showRowLabels: false,
+            barLabelStyle: { fontSize: 18, color: "#3B3B3B", bold: false }, // Adjusted font size and color
+        },
+        avoidOverlappingGridLines: false,
+        tooltip: {
+            isHtml: true, // Allows for custom HTML tooltips
+        },
+        hAxis: {
+            format: "MMM dd", // Show only month and day
+        },
+    };
+
+    if (!isClient) {
+        return null;
+    }
+
+    // Handle class selection and update state
+    const handleClassSelect = (newClassId, newCourseId, selectedOption) => {
+        console.log("Selected Class:", newClassId);
+        setClassId(newClassId);
+        setCourseId(newCourseId);
+        setSelectedClass(selectedOption);  // Update selected class
+    };
+
+
+
+    return (
+        <div className="class-overview-container">
+            {/* Header Section */}
+            <div className="class-overview-header">
+                <div className="classheading" >
+                    <h2>Class Overview</h2>
+                </div>
+                <ClassDropdown onClassChange={handleClassSelect} />
+            </div>
+
+            <div className="stats-container">
+                {statsData.map((stat, index) => (
+                    <Link
+                        key={index}
+                        href={{
+                            pathname: stat.link,
+                            query: {
+                                class_id: classId,
+                                course_id: courseId,
+                            },
+                        }}
+                        passHref
+                    >
+                        <div className="stat-card" style={{ display: 'flex', gap: '15px', padding: '10px', cursor: 'pointer', width: '300px' }}>
+                            <div className="icon-container">
+                                <Image src={stat.icon} alt={stat.title} width={30} height={30} />
+                            </div>
+                            <div className="class-cont" style={{ textAlign: 'left' }}>
+                                <p className="class-students" style={{ fontSize: '13px' }}>{stat.title}</p>
+                                <h4 className="class-name" style={{ fontSize: '20px' }}>{stat.value}</h4>
+                            </div>
+                        </div>
+
+                    </Link>
+                ))}
+            </div>
+
+            <div className="toggle-section">
+                {/* Toggle Section */}
+                <div className="toggle-buttons" style={{ width: 'auto' }} >
+                    <button
+                        onClick={() => setActiveTab("ongoing")}
+                        className={`toggle-button ${activeTab === "ongoing" ? "active" : ""}`}
+                    >
+                        Ongoing Chapter
+                    </button>
+                    <button
+                        onClick={() => setActiveTab("ended")}
+                        className={`toggle-button ${activeTab === "ended" ? "active" : ""}`}
+                    >
+                        Last Ended Chapter
+                    </button>
+                </div>
+                <div className="toggle-section-right">
+                    <Image src={DataAnalytics} alt='Data Analytics Icon' width={25} height={25} />
+                    <span>View Grade - Section Reports</span>
+                </div>
+            </div>
+
+            {/* Chapter Card */}
+            <div className="chapter-container">
+                {chapterData.length === 0 ? (
+                    <div className="chapter-card" style={{ width: '25%' }}>
+                        <p>No chapter assigned yet</p>
+                    </div>
+                ) : (
+                    chapterData.map((chapter, index) => (
+                        <div key={index} className="chapter-card" style={{ width: '25%' }}>
+                            <div style={{ display: 'flex', gap: '10px' }}>
+                                <div className="icon-container">
+                                    <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={30} height={30} />
+                                </div>
+                                <div>
+                                    <h4 className="chapter-name">{chapter.name}</h4>
+                                    <p className="class-students">{chapter.class}</p>
+                                </div>
+                            </div>
+                            <p className="class-chapters">
+                                <Image src={BookAlt} alt='book' width={15} height={15} /> Assigned Topics: {chapter.assignedTopics}
+                            </p>
+
+                            <div className="progress-section">
+                                <div style={{ flex: 1 }}>
+                                    <div className="progress-header">
+                                        <p className="learning-index-label">Learning Index</p>
+                                        <span className="learning-index-percentage">{chapter.learningIndex}%</span>
+                                    </div>
+                                    <ProgressBar
+                                        completed={chapter.learningIndex}
+                                        height="10px"
+                                        bgColor="#6166AE"
+                                        baseBgColor="#e0e0e0"
+                                        isLabelVisible={false}
+                                        labelColor="#6166AE"
+                                        maxCompleted={100}
+                                    />
+                                </div>
+                                <div style={{ width: 50, height: 50 }}>
+                                    <CircularProgressbar
+                                        value={chapter.completion}
+                                        text={`${chapter.completion}%`}
+                                        styles={buildStyles({
+                                            textSize: '24px',
+                                            pathColor: '#6166AE',
+                                            textColor: '#6166AE',
+                                            trailColor: '#e0e0e0',
+                                        })}
+                                    />
+                                </div>
+                            </div>
+                            <div className="chapter-card-buttons">
+                                {activeTab === "ongoing" ? (
+                                    <button className="view-details-button">View Details</button>
+                                ) : (
+                                    <button className="view-report-button">View Report</button>
+                                )}
+                                {activeTab === "ongoing" && (
+                                    <button className="end-chapter-button">End Chapter</button>
+                                )}
+                            </div>
+                        </div>
+                    ))
+                )}
+
+
+                {/* Bar Chart Section */}
+                <div className="chart-container chapter-card" style={{ width: '75%' }} >
+                    <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <h3 className="chart-title">Student Not Attempted ({activeTab === "ongoing" ? "Ongoing Chapter" : "Last Ended Chapter"})</h3>
+                        <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                            <p><span style={{ backgroundColor: '#9DCA45' }}></span> Attempted</p>
+                            <p><span style={{ backgroundColor: '#FD6845' }}></span> Not Attempted</p>
+                        </div>
+                    </div>
+
+                    <ResponsiveContainer width="100%" height={190}>
+                        <BarChart data={barChartData} layout="vertical" barCategoryGap="10%" barSize={15}>
+                            <CartesianGrid horizontal={false} vertical={true} strokeDasharray="3 3" />
+                            <XAxis type="number" tick={{ fontSize: 12 }} domain={[0, 100]}>
+                                <Label
+                                    value="# of Students"
+                                    position="insideBottom"
+                                    offset={-5}
+                                    style={{ fill: '#6166AE', fontWeight: '700', textAnchor: 'middle' }}
+                                />
+                            </XAxis>
+                            <YAxis type="category" dataKey="name" tick={{ fontSize: 12, fontWeight: 'bold', color: '#949494' }} width={80} />
+                            <Tooltip />
+                            <Bar dataKey="Attempted" stackId="combined" fill="#9DCA45" />
+                            <Bar dataKey="NotAttempted" stackId="combined" fill="#FD6845" />
+                        </BarChart>
+                    </ResponsiveContainer>
+                </div>
+            </div>
+
+            {/* Gantt Chart Replacement Section */}
+            <div className="gantt-chart-container chapter-card" style={{ width: '100%', marginTop: '20px' }}>
+                <h3 style={{ marginBottom: '20px' }} >Chapter Assigning Timeline</h3>
+                <Chart
+                    chartType="Timeline"
+                    data={timelineData}
+                    width="100%"
+                    height="130px"
+                    options={timelineOptions}
+                />
+            </div>
+        </div>
+    );
+};
+
+export default ClassOverview;

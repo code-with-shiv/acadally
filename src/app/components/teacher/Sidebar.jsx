@@ -1,0 +1,98 @@
+'use client';
+import React, { useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+
+// Import your images
+import SchoolLogo from '../../../../public/images/teacher/SchoolLogo.svg';
+import ShortSchoolLogo from '../../../../public/images/teacher/ShortLogo.svg';
+import AcadAllyLogo from '../../../../public/images/teacher/AcadAllyLogo.svg';
+import Speed from '../../../../public/images/teacher/Speed.svg';
+import Assessment from '../../../../public/images/teacher/Assessment.svg';
+import DataAnalytics from '../../../../public/images/teacher/DataAnalytics.svg';
+import BookOpen from '../../../../public/images/teacher/BookOpen.svg';
+import Ellipse from '../../../../public/images/teacher/Ellipse.svg';
+import { useTeacher } from '../../context/TeacherContext';
+// import {useTeacherDetails} from "../../hooks/teacher/useTeacherDetails";
+import Skeleton from '../../components/Skeleton';
+import { useRouter, usePathname } from "next/navigation";
+
+const Sidebar = ({ isOpen, toggleSidebar }) => {
+    const router = useRouter();
+    const pathname = usePathname();
+    const pathSegments = pathname.split('/');
+    const currentPage = pathSegments[pathSegments.length - 1];
+
+    const [activeLink, setActiveLink] = useState("dashboard");
+    const { teacherData } = useTeacher();
+
+    const handleLinkClick = (link) => {
+        setActiveLink(link);
+        // handle if statement
+        if (link === 'dashboard') {
+            console.log('dashboard');
+            router.push('/teacher/');
+        } else if (link === 'classOverview') {
+            router.push('/teacher/class_overview');
+        }else if (link === 'reports') {
+            router.push('/teacher/reports');
+        }else if (link === 'lesson_plans') {
+            router.push('/teacher/lesson_plans');
+        }
+    };
+
+    return (
+        <div className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
+            {/* Sidebar Header */}
+            <div className="sidebar-header">
+                <div className="school-logo-container">
+                    {teacherData?.school_logo ? (
+                        <Image
+                            src={teacherData.school_logo}
+                            width={200}
+                            height={50}
+                            alt="School Logo"
+                        />
+                    ) : (
+                        <Skeleton width="200px" height="50px" />
+                    )}
+                </div>
+
+                <div className="sidebar-header-toptxt">
+                    <span>Powered By</span>
+                    <span className="logo"><Image src={AcadAllyLogo} alt="AcadAlly Logo" /></span>
+                </div>
+            </div>
+
+            {/* Sidebar Content */}
+            <div className="sidebar-content">
+                <Link href="dashboard" className={`navLink ${currentPage === 'dashboard' ? 'active' : ''}`}>
+                    <Image src={Speed} alt="Dashboard" className="hover-image1" />
+                    <span>Dashboard</span>
+                </Link>
+
+                <Link href="class_overview" className={`navLink ${currentPage === 'class_overview' ? 'active' : ''}`}>
+                    <Image src={Assessment} alt="Class Overview" className="hover-image2" />
+                    <span>Class Overview</span>
+                </Link>
+
+                <Link href="reports" className={`navLink ${currentPage === 'reports' ? 'active' : ''}`}>
+                    <Image src={DataAnalytics} alt="Reports" className="hover-image3" />
+                    <span>Reports</span>
+                </Link>
+
+                <Link href="lesson_plans" className={`navLink ${currentPage === 'lesson_plans' ? 'active' : ''}`}>
+                    <Image src={BookOpen} alt="Lesson Plans" className="hover-image4" />
+                    <span>Lesson Plans</span>
+                </Link>
+            </div>
+
+            {/* Toggle Button */}
+            <button className="toggle-sidebar" onClick={toggleSidebar}>
+                <Image src={Ellipse} alt="Expand Sidebar" className="toggle-icon" width={40} height={40} />
+            </button>
+        </div>
+    );
+};
+
+export default Sidebar;
