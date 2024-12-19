@@ -1,0 +1,252 @@
+
+import axiosInstance from '../auth';
+import { toast } from 'react-toastify';
+
+export const fetchTeacherDetails = async () => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/teacher_details/`)
+    return response.data; // Return the data directly
+  } catch (error) {
+    console.error('Error fetching teacher details:', error);
+    throw error;
+  }
+};
+
+export const fetchTeacherClasses = async () => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/classes/details/`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching teacher classes:', error);
+    throw error;
+  }
+}
+export const fetchTeacherAssignedChapter = async () => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/assigned_chapters/`);
+    return response.data
+  } catch (error) {
+    console.error('Error fetching teacher classes:', error);
+    throw error;
+  }
+}
+
+// fetch teacher class list with option grade and subject 
+export const fetchTeacherClassesList = async (grade, subject) => {
+  try {
+    console.log("grade:", grade, "subject:", subject);
+
+    let response;
+
+    // Check if grade and subject are provided
+    if (grade && subject) {
+      response = await axiosInstance.get(`/teacherapis/classes/list/?grade=${grade}&subject_name=${subject}`);
+    } else {
+      response = await axiosInstance.get(`/teacherapis/classes/list/`);
+    }
+
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching teacher classes:', error);
+    throw error;
+  }
+};
+
+export const fetchTeacherClassOverview = async (class_id, course_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/class/data/?class_id=${class_id}&course_id=${course_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching teacher classes:', error);
+    throw error;
+  }
+}
+
+export const fetchChapterAssignTimeline = async (class_id, course_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/chapters_assign_timeline/?class_id=${class_id}&course_id=${course_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching teacher classes:', error);
+    throw error;
+  }
+}
+
+export const fetchStudentsList = async (class_id, course_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/class/students/?class_id=${class_id}&course_id=${course_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching student list data:', error);
+    throw error;
+  }
+}
+
+export const fetchMilestonePopupData = async (class_id, course_id, chapter_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/milestone_popup_data/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching milestone popup data:', error);
+    throw error;
+  }
+}
+
+export const updateEndedChapter = async (chapterId, courseId, sectionId, isCLTAvailable) => {
+  try {
+    const payload = {
+      chapter_id: chapterId,
+      section_id: sectionId,
+      is_CLT_available: isCLTAvailable,
+    };
+
+    const response = await axiosInstance.patch('/teacherapis/end_assign_chapter/', payload);
+
+    if (response.status === 200 && response.data.status === 'success') {
+      toast.success(response.data.message || 'Chapter started successfully!');
+    } else {
+      toast.warning(response.data.message || 'Something went wrong, please try again.');
+    }
+    return response.data;
+
+  } catch (error) {
+
+    // Handle errors
+    if (error.response && error.response.data) {
+      // API-specific error messages
+      const apiMessage = error.response.data.message || 'Something went wrong.';
+      toast.error(apiMessage);
+    } else {
+      // General network or unexpected errors
+      console.error('Error updating ended chapter:', error);
+      toast.error('Failed to update the chapter. Please try again.');
+    }
+    throw error;
+  }
+};
+
+export const fetchUpcomingChapters = async (class_id, course_id) => {
+  try {
+    const response = await axiosInstance.get('/teacherapis/upcoming_chapters/?class_id=' + class_id + '&course_id=' + course_id);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching upcoming chapters:', error);
+    throw error;
+  }
+}
+
+export const fetchChapterList = async (class_id, course_id) => {
+  try {
+    const response = await axiosInstance.get('/teacherapis/all_chapters/?class_id=' + class_id + '&course_id=' + course_id);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter list:', error);
+    throw error;
+  }
+}
+
+export const fetchCompletedChapters = async (class_id, course_id) => {
+  try {
+    const response = await axiosInstance.get('/teacherapis/completed_chapters/?class_id=' + class_id + '&course_id=' + course_id);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter list:', error);
+    throw error;
+  }
+}
+
+export const fetchChapterData = async (class_id, course_id, chapter_id) => {
+  try {
+    const response = await axiosInstance.get(
+      `/teacherapis/chapter_data/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}`
+    );
+
+    if (response.status >= 200 && response.status < 300) {
+      toast.success(response.data.message || "Chapter data fetched successfully.");
+      return response.data;
+    } else {
+      toast.error(response.data?.message || "Unexpected response from server.");
+      throw new Error(response.data?.message || "Unexpected response status.");
+    }
+  } catch (error) {
+    console.error("Error fetching chapter data:", error);
+
+    if (error.response) {
+      const { status_code, message } = error.response.data;
+
+      switch (status_code) {
+        case 404:
+          toast.error(message || "Requested resource not found (404).");
+          break;
+        default:
+          toast.error(message || `Error: ${status_code}`);
+          break;
+      }
+    } else if (error.request) {
+      toast.error("Network error: No response received from server.");
+    } else {
+      toast.error("Unexpected error occurred. Please try again.");
+    }
+
+    throw error;
+  }
+};
+
+export const startChapter = async (class_id, course_id, chapter_id, payload) => {
+  try {
+
+    console.log('Sending API request with payload:', payload);
+
+    const response = await axiosInstance.post('/teacherapis/assign_chapter/', payload);
+
+    if (response.status >= 200 && response.status < 300) {
+      toast.success( response.data.message);
+    } else {
+      toast.error( response.data.message);
+    }
+    return response.data; 
+  } catch (error) {
+    toast.error( response.data.message);
+    throw error;
+  }
+};
+
+
+export const UpdateAssignChapter = async (payload) => {
+  try {
+
+    const response = await axiosInstance.patch('/teacherapis/update_assign_chapter/', payload);
+    console.log('API Response:', response);
+
+    if (response.status >= 200 && response.status < 300) {
+      toast.success( response.data.message);
+    } else {
+      toast.error( response.data.message);
+    }
+    return response.data;
+  
+  } catch (error) {
+  
+    console.error("Error fetching chapter data:", error);
+
+    if (error.response) {
+      const { status_code, message } = error.response.data;
+
+      switch (status_code) {
+        case 404:
+          toast.error(message || "Requested resource not found (404).");
+          break;
+        default:
+          toast.error(message || `Error: ${status_code}`);
+          break;
+      }
+    } else if (error.request) {
+      toast.error("Network error: No response received from server.");
+    } else {
+      toast.error("Unexpected error occurred. Please try again.");
+    }
+
+    throw error;
+  
+  }
+};

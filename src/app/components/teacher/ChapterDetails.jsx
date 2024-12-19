@@ -1,0 +1,593 @@
+
+'use client';
+import React, { useState, useEffect, use } from 'react';
+import Select from 'react-select';
+import { FiChevronDown, FiChevronRight } from 'react-icons/fi';
+import Image from 'next/image';
+import Left from '../../../../public/images/teacher/left.svg';
+import AssignmentIcon from '../../../../public/images/teacher/CRQ.svg';
+import VideoIcon from '../../../../public/images/teacher/CRQ.svg';
+import Up from '../../../../public/images/teacher/up.svg';
+import Down from '../../../../public/images/teacher/Down.svg';
+import DataAnalytics from '../../../../public/images/teacher/DataAnalyticsHover.svg';
+import { useSearchParams, useRouter } from "next/navigation";
+
+import { useChapterData } from '../../hooks/teacher/useChapterData';
+import { toast } from 'react-toastify';
+import { startChapter } from '../../api/teacherAPI';
+import ClassDropdown from "./ClassDropdown";
+import { updateEndedChapter } from '../../api/teacherAPI';
+import { UpdateAssignChapter } from '../../api/teacherAPI';
+import Loader from "../Loader";
+
+const Mensuration = () => {
+    const router = useRouter();
+    const [selectedClass, setSelectedClass] = useState(null);
+    const [expandedTopic, setExpandedTopic] = useState(null);
+    const [dueDate, setDueDate] = useState('');
+    const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+
+    const { ChapterData, loading, error, fetchData } = useChapterData();
+    const [isLoading, setIsLoading] = useState(false);
+    const [selectedTopicIds, setSelectedTopicIds] = useState([]);
+
+    const [chapterId, setChapterId] = useState(null);
+    const [classId, setClassId] = useState(null);
+    const [courseId, setCourseId] = useState(null);
+
+    const [isMilestoneVisible, setIsMilestoneVisible] = useState(false);
+
+    useEffect(() => {
+        const searchParams = new URLSearchParams(window.location.search);
+        const class_id = parseInt(searchParams.get('class_id'), 10);
+        const course_id = parseInt(searchParams.get('course_id'), 10);
+        const chapter_id = parseInt(searchParams.get('chapter_id'), 10);
+
+        if (class_id && course_id && chapter_id) {
+            setClassId(class_id);
+            setCourseId(course_id);
+            setChapterId(chapter_id);
+            fetchData(class_id, course_id, chapter_id);
+        }
+    }, []);
+
+    const openAssignModal = () => {
+        setIsAssignModalOpen(true);
+    };
+
+    // Function to close the modal
+    const closeAssignModal = () => {
+        setIsAssignModalOpen(false);
+    };
+
+    const handleDropdownChange = (selectedOption) => {
+        setSelectedClass(selectedOption);
+    };
+
+    const toggleTopic = (index) => {
+        setExpandedTopic(index === expandedTopic ? null : index);
+    };
+
+    const handleStartChapter = async () => {
+        setIsLoading(true);
+        console.log("chapter_id", chapterId, "course_id", courseId, "class_id", classId);
+        try {
+            const topic_ids = selectedTopicIds;
+            if (!topic_ids.length) {
+                console.warn('No topics selected, sending an empty topic_ids array');
+            }
+
+            const payload = {
+                chapter_id: chapterId,
+                course_id: courseId,
+                section_id: classId,
+                topic_ids,
+                ...(ChapterData.crq?.is_visible && { is_CRQ_available: true }),
+                ...(dueDate && { chapter_due_date: dueDate }),
+            };
+
+            const response = await startChapter(classId, courseId, chapterId, payload);
+
+            console.log('API Response:', response);
+
+        } catch (err) {
+            toast.error('Error starting chapter. Please try again.');
+            console.error('Error starting chapter:', err);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleAssignTopic = async () => {
+        setIsLoading(true);
+        console.log("chapter_id", chapterId, "course_id", courseId, "class_id", classId);
+        try {
+
+            const topic_ids = selectedTopicIds.filter(
+                (id) => !ChapterData?.topics?.find((topic) => topic.topic_id === id && topic.is_assigned)
+            );
+
+            // const topic_ids = selectedTopicIds;
+            if (!topic_ids.length) {
+                console.warn('No topics selected, sending an empty topic_ids array');
+            }
+
+            const payload = {
+                chapter_id: chapterId,
+                section_id: classId,
+                topic_ids,
+                ...(dueDate && { chapter_due_date: dueDate }),
+            };
+
+            const response = await UpdateAssignChapter(payload);
+
+            console.log('API Response:', response);
+
+            
+        } catch (err) {
+            console.error('Error assigning chapter:', err);
+        } finally {
+            setIsLoading(false);
+            setIsAssignModalOpen(false);
+        }
+    }
+
+    const handleTopicSelection = (event, topicId) => {
+        if (event.target.checked) {
+            setSelectedTopicIds(prevSelected => [...prevSelected, topicId]);
+        } else {
+            setSelectedTopicIds(prevSelected => prevSelected.filter(id => id !== topicId));
+        }
+    };
+
+    const customStyles = {
+        control: (base) => ({
+            ...base,
+            border: '1px solid #6166AE',
+            boxShadow: '0px 2px 5px rgba(0, 0, 0, 0.1)',
+            borderRadius: '8px',
+            padding: '5px',
+            cursor: 'pointer',
+            '&:hover': {
+                borderColor: '#6166AE',
+            },
+        }),
+
+        valueContainer: (base) => ({
+            ...base,
+            padding: '5px 15px',
+        }),
+        placeholder: (base) => ({
+            ...base,
+            color: '#949494',
+            fontSize: '16px',
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+            textOverflow: "ellipsis",
+        }),
+        singleValue: (base) => ({
+            ...base,
+            color: '#3B3B3B',
+            fontSize: '16px',
+        }),
+        dropdownIndicator: (base) => ({
+            ...base,
+            color: '#6166AE',
+        }),
+        indicatorSeparator: () => ({
+            display: 'none',
+        }),
+
+        option: (styles, { isSelected, isFocused }) => ({
+            ...styles,
+            backgroundColor: isSelected
+                ? 'rgba(253, 229, 202, 1)'
+                : isFocused
+                    ? 'rgba(246, 246, 246, 1)'
+                    : 'white',
+            color: isSelected ? '#6166AE' : '#000',
+            cursor: 'pointer',
+            ':hover': {
+                backgroundColor: 'rgba(253, 229, 202, 1)',
+                color: '#6166AE',
+            },
+        }),
+
+    };
+
+    const handleClassSelect = async (newSectionId, newCourseId, selectedOption) => {
+        if (newSectionId !== classId || newCourseId !== courseId) {
+            setClassId(newSectionId);
+            setCourseId(newCourseId);
+            setSelectedClass(selectedOption);
+
+            console.log("newSectionId", newSectionId, "newCourseId", newCourseId, "chapterId", chapterId);
+
+            const data = await fetchData(newSectionId, newCourseId, chapterId);
+            if (!data || Object.keys(data).length === 0) {
+                console.warn("Fetched data is empty. Resetting ChapterData.");
+            }
+        }
+    };
+
+    const openEndChapterModal = async () => {
+        setIsLoading(true);
+        console.log("chapter_id", chapterId, "course_id", courseId, "class_id", classId);
+
+        try {
+
+            const isCLTAvailable = true;
+            const response = await updateEndedChapter(chapterId, courseId, classId, isCLTAvailable);
+
+        } catch (err) {
+            console.error('Error Ended Chapter:', err);
+        } finally {
+            setIsLoading(false);
+            setIsAssignModalOpen(false);
+        }
+    };
+
+    useEffect(() => {
+        if (ChapterData?.topics?.length !== 0) {
+
+            const assignedTopicIds = ChapterData?.topics?.filter((topic) => topic.is_assigned).map((topic) => topic.topic_id);
+
+            if (assignedTopicIds?.length > 0) {
+                setSelectedTopicIds(assignedTopicIds);
+            }
+        }
+    }, [ChapterData?.topics]);
+
+    useEffect(() => {
+        if (ChapterData?.due_date) {
+            const formattedDate = new Date(ChapterData.due_date * 1000)
+                .toISOString()
+                .split("T")[0];
+            setDueDate(formattedDate);
+        }
+    }, [ChapterData]);
+
+    //  ChapterData?.all_topics_assigned true then isMilestoneCompleted will be true
+
+    useEffect(() => {
+        if (ChapterData?.all_topics_assigned === true) {
+            setIsMilestoneVisible(true);
+        }
+    }, [ChapterData]);
+    console.log('ChapterData', ChapterData);
+    return (
+        <div className="class-overview-container">
+            {loading ? <Loader /> : ''}
+            <div className="class-overview-header">
+                <div className="classheading">
+                    <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
+                        <Image src={Left} alt="Back Icon" width={20} height={20} />
+                    </span>
+                    <h2>{ChapterData?.chapter_name}</h2> {/* Display chapter name from API */}
+                </div>
+
+                <div style={{ display: 'flex', gap: '10px' }}>
+                    <div className="toggle-section-right">
+                        <Image src={DataAnalytics} alt="Data Analytics Icon" width={25} height={25} />
+                        <span>View Reports</span>
+                    </div>
+                    <ClassDropdown
+                        onClassChange={handleClassSelect}
+                        grade={ChapterData?.grade}
+                        subject={ChapterData?.subject}
+                    />
+                </div>
+            </div>
+
+            {ChapterData && Object.keys(ChapterData).length > 0 ? (
+                <>
+
+                    <div className="chart-section topic-title mb20">
+                        {ChapterData?.crq?.is_visible && (
+                            <>
+                                <div className="assignment">
+                                    <Image
+                                        src={AssignmentIcon}
+                                        className="icon-container"
+                                        alt="Assignment Icon"
+                                        width={20}
+                                        height={20}
+                                    />
+                                    <div className="df">
+                                        <p
+                                            className="chapter-name"
+                                            style={{ fontSize: '18px', color: '#6166AE' }}
+                                        >
+                                            {ChapterData?.crq?.name} {/* Display the CRQ name */}
+                                        </p>
+                                        <p className="subheading">
+                                            Mensuration -{' '}
+                                            <span style={{ color: '#6166AE', fontWeight: '600' }}>
+                                                {ChapterData?.crq?.questions_count} Questions
+                                            </span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <input
+                                    type="checkbox"
+                                    className="select-topic-checkbox"
+                                    defaultChecked={ChapterData?.crq?.is_assigned}
+                                    disabled={ChapterData?.crq?.is_disabled}
+                                    checked={ChapterData?.crq?.is_assigned}
+                                />
+                            </>
+                        )}
+                    </div>
+
+                    {/* Topics Section */}
+                    <div className="topics-section">
+                        <h3 className="section-title">Topics ({ChapterData?.topics.length})</h3>
+                        <div className="topics-container">
+                            {ChapterData?.topics?.map((topic, index) => (
+                                <div key={index} className="topic-item chart-section">
+                                    <div className="topic-header">
+                                        <div
+                                            className="topic-title"
+                                            onClick={() =>
+                                                setExpandedTopic(
+                                                    expandedTopic === index ? null : index
+                                                )
+                                            }
+                                        >
+                                            <Image
+                                                src={expandedTopic === index ? Up : Down}
+                                                className={`toggle-icon icon-container ${expandedTopic === index ? 'expanded' : ''
+                                                    }`}
+                                                alt={
+                                                    expandedTopic === index
+                                                        ? 'Collapse Icon'
+                                                        : 'Expand Icon'
+                                                }
+                                                width={20}
+                                                height={20}
+                                            />
+                                            <span
+                                                className="chapter-name"
+                                                style={{ fontSize: '18px', color: '#535353' }}
+                                            >
+                                                {topic.topic_name}
+                                            </span>
+                                        </div>
+                                        <div className="topic-info">
+                                            <div className="resources-info">
+                                                <span className="class-students fw">
+                                                    Assignment - {topic.assignments.length}
+                                                </span>
+                                                <span className="vertical-line"></span>
+                                                <span className="class-students fw">
+                                                    Multimedia - {topic.multimedias.length}
+                                                </span>
+                                            </div>
+                                            <div className='topic-status'>
+                                                {topic.topic_status === null ? (
+                                                    ''
+                                                    ) : topic.topic_status ? (
+                                                        <span className='assigned fw'>Assigned</span>
+                                                    ) : (
+                                                        <span className='unassigned fw'>Unassigned</span>   
+                                                    )
+                                                }
+                                            </div>
+                                            <input
+                                                type="checkbox"
+                                                className="select-topic-checkbox"
+                                                onChange={(e) =>
+                                                    handleTopicSelection(e, topic.topic_id)
+                                                }
+                                                checked={selectedTopicIds.includes(
+                                                    topic.topic_id
+                                                )}
+                                                disabled={topic.is_disabled}
+                                            />
+                                        </div>
+                                    </div>
+                                    {expandedTopic === index && (
+                                        <div className="topic-details">
+                                            {/* Assignments Section */}
+                                            {topic.assignments.length > 0 && (
+                                                <div className="assignments">
+                                                    <h4
+                                                        className="chapter-name"
+                                                        style={{
+                                                            fontSize: '14px',
+                                                            color: '#949494',
+                                                            margin: '10px 0',
+                                                        }}
+                                                    >
+                                                        Assignments
+                                                    </h4>
+                                                    {topic.assignments.map((assignment, idx) => (
+                                                        <div
+                                                            key={idx}
+                                                            className="assignment"
+                                                        >
+                                                            <Image
+                                                                src={AssignmentIcon}
+                                                                className="icon-container"
+                                                                alt="Assignment Icon"
+                                                                width={20}
+                                                                height={20}
+                                                            />
+                                                            <div className="df">
+                                                                <p
+                                                                    className="chapter-name"
+                                                                    style={{
+                                                                        fontSize: '18px',
+                                                                        color: '#6166AE',
+                                                                    }}
+                                                                >
+                                                                    {assignment.name}
+                                                                </p>
+                                                                <p className="subheading">
+                                                                    {assignment.description}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                            <br />
+                                            {/* Multimedia Section */}
+                                            {topic.multimedias.length > 0 && (
+                                                <div className="multimedia">
+                                                    <h4
+                                                        className="chapter-name"
+                                                        style={{
+                                                            fontSize: '14px',
+                                                            color: '#949494',
+                                                            margin: '10px 0',
+                                                        }}
+                                                    >
+                                                        Multimedia
+                                                    </h4>
+                                                    {topic.multimedias.map((media, idx) => (
+                                                        <div key={idx} className="media-item">
+                                                            <Image
+                                                                src={VideoIcon}
+                                                                className="icon-container"
+                                                                alt="Multimedia Icon"
+                                                                width={20}
+                                                                height={20}
+                                                            />
+                                                            <div className="df">
+                                                                <p
+                                                                    className="chapter-name"
+                                                                    style={{
+                                                                        fontSize: '18px',
+                                                                        color: '#6166AE',
+                                                                    }}
+                                                                >
+                                                                    {media.name}
+                                                                </p>
+                                                                <p className="subheading">
+                                                                    {media.description}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    
+                    {/* add condition if chapter_status is completed also */}
+                    {ChapterData?.chapter_status === 'ongoing' || ChapterData?.chapter_status === 'completed'  && (
+
+                        <div className="chart-section topic-title mb20" style={{ backgroundColor: 'rgba(97, 102, 174, 0.4)' }} >
+                            <div className="assignment">
+                                <p className="chapter-name" style={{ fontSize: '18px', color: '#383838' }} >
+                                    Has this chapter been completed in class?
+                                </p>
+                            </div>
+                            <label className="switch">
+                                {/* add condition if ChapterData.all_topics_assigned true then checked */}
+                                
+                                <input type="checkbox" className="select-topic-checkbox" onChange={(e) => setIsMilestoneVisible(e.target.checked)} checked={isMilestoneVisible}  disabled={ChapterData?.all_topics_assigned}/>
+                                
+                                
+                                <span className="slider"></span>
+                            </label>
+                        </div>
+                    )}
+                    {isMilestoneVisible && ChapterData?.clt && ChapterData?.clt.is_visible && (
+                        <>
+                            <h3 className="section-title">{ChapterData?.clt.name}</h3>
+                            <div className="chart-section topic-title mb20">
+                                <div className="assignment">
+                                    <Image src={AssignmentIcon} className="icon-container" alt="Assignment Icon" width={20} height={20} />
+                                    <div className='df'>
+                                        <p className="chapter-name" style={{ fontSize: '18px', color: '#6166AE' }}>{ChapterData?.clt.name}</p>
+                                        <p className="subheading">{ChapterData?.chapter_name} - <span style={{ color: '#6166AE', fontWeight: '600' }}>
+                                            {ChapterData?.clt.question_count ? ChapterData?.clt.question_count : 0} Questions</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="dfa" style={{ gap: "20px" }}>
+                                    <div className="due-date dfa" style={{ gap: "5px" }}>
+                                        <label htmlFor="due-date">Due Date</label>
+                                        <input
+                                            type="date"
+                                            id="due-date"
+                                            value={dueDate}
+                                            onChange={(e) => setDueDate(e.target.value)}
+                                        />
+                                    </div>
+                                    <input type="checkbox" className="select-topic-checkbox" disabled={ChapterData?.clt.is_disabled} checked={ChapterData?.clt.is_assigned} />
+                                </div>
+                            </div>
+                        </>
+                    )}
+                    <div className="action-section topic-title mt30">
+                        <div className="due-date df">
+                            {isMilestoneVisible ? null : (
+                                <>
+                                    <label htmlFor="due-date">Due Date</label>
+                                    <input
+                                        type="date"
+                                        id="due-date"
+                                        value={dueDate}
+                                        onChange={(e) => setDueDate(e.target.value)}
+                                    />
+                                </>
+                            )}
+                        </div>
+                        <button
+                            onClick={openAssignModal}
+                            className={isMilestoneVisible ? "modal-yes-button" : "start-task-button"}
+                            style={!isMilestoneVisible ? { marginTop: '25px', fontSize: '15px', padding: '10px 40px' } : {}}
+                        >
+                            {isMilestoneVisible
+                                ? "End Chapter"
+                                : ChapterData?.chapter_status === "ongoing"
+                                    ? "Assign Topic"
+                                    : "Start & Assign"}
+                        </button>
+                    </div>
+                    {isAssignModalOpen && (
+                        <div className="modal-overlay ">
+                            <div className="modal-content" style={{ padding: '20px' }}>
+                                <h2 style={{ color: '#6166AE' }}>Are you sure you want to {isMilestoneVisible ? 'end' : ChapterData?.chapter_status === "ongoing" ? 'assign topic in' : 'start & Assign'} this chapter?</h2>
+                                <div className="modal-buttons">
+                                    <button onClick={closeAssignModal} className="modal-no-button">No</button>
+                                    {/* call handleAssignTopic when chapter_status is ongoing */}
+                                    <button
+                                        onClick={
+                                            isMilestoneVisible
+                                                ? openEndChapterModal
+                                                : ChapterData.chapter_status === "ongoing"
+                                                    ? handleAssignTopic
+                                                    : handleStartChapter
+                                        }
+                                        className="modal-yes-button"
+                                    >
+                                        {isMilestoneVisible
+                                            ? "End Chapter"
+                                            : ChapterData.chapter_status === "ongoing"
+                                                ? "Assign Topic"
+                                                : "Assign Chapter"}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </>
+            ) : (
+                <div className="no-data">
+                    <p>No chapter data available.</p>
+                </div>
+            )}
+        </div>
+
+    );
+};
+
+export default Mensuration;

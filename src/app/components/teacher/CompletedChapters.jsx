@@ -1,0 +1,181 @@
+'use client';
+import React, { useState, useEffect } from 'react';
+import Select from 'react-select';
+import { FiChevronDown } from 'react-icons/fi';
+import Image from 'next/image';
+import Left from '../../../../public/images/teacher/left.svg';
+import Chapter from '../../../../public/images/teacher/Chapter.svg';
+import { useCompletedChapters } from '../../hooks/teacher/useCompletedChapters';
+import { useSearchParams, useRouter } from "next/navigation";
+import ClassDropdown from "./ClassDropdown";
+import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
+import ProgressBar from '@ramonak/react-progress-bar';
+import StartChapterModal from './modals/StartChapterModal';
+import { useChapterData } from '../../hooks/teacher/useChapterData';
+
+const CompletedChapters = () => {
+    const router = useRouter();
+    const [activeModal, setActiveModal] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedClass, setSelectedClass] = useState(null);
+    const [classId, setClassId] = useState(null); // Class ID for fetching data
+    const [courseId, setCourseId] = useState(null); // Course ID for fetching data
+
+    useEffect(() => {
+        const searchParams = new URLSearchParams(window.location.search);
+        const class_id = parseInt(searchParams.get('class_id'), 10);
+        const course_id = parseInt(searchParams.get('course_id'), 10);
+
+        if (class_id && course_id) {
+            setClassId(class_id);
+            setCourseId(course_id);
+        }
+    }, []);
+
+    const { CompletedChapters, loading: chaptersLoading, error: chaptersError } = useCompletedChapters(classId, courseId);
+    const { ChapterData, loading, error, fetchData } = useChapterData();
+
+    const handleClassSelect = (newSectionId, newCourseId, selectedOption) => {
+        setClassId(newSectionId);
+        setCourseId(newCourseId);
+        setSelectedClass(selectedOption);  // Update selected class
+    };
+
+    const chapterData = CompletedChapters?.chapters?.map((chapter) => ({
+        name: chapter.chapter_name,      // Topics count
+        completion_rate: chapter.completion_rate, // Assignments count
+        learning_index: chapter.learning_index   // Multimedia count
+    }));
+
+    const chapters_count = CompletedChapters?.chapters_count;
+
+
+    const handleStartChapterClick = (chapter) => {
+        setActiveModal('startChapter');
+        fetchData(classId, courseId, chapter.chapter_id, chapter.chapter_name);
+    };
+
+    const closeModal = () => {
+        setActiveModal(null);
+    };
+
+    const handleViewDetails = (chapterId, classId, courseId) => {
+        router.push(`/teacher/chapter_details?chapter_id=${chapterId}&class_id=${classId}&course_id=${courseId}`);
+      };
+    
+    return (
+        <div className="class-overview-container">
+            {/* Header Section */}
+            <div className="class-overview-header">
+                <div className="classheading">
+                    <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
+                        <Image src={Left} alt="Back Icon" width={20} height={20} />
+                    </span>
+                    <h2>Total Chapters ({chapters_count})</h2>
+                </div>
+
+                <ClassDropdown onClassChange={handleClassSelect} />
+            </div>
+
+            {/* Students Table Section */}
+            <div className="students-table-container">
+                <table className="students-table">
+                    <thead>
+                        <tr>
+                            <th>Chapter name</th>
+                            <th>Completion Rate (C.R.)</th>
+                            <th>Learning Index (L.I.)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {CompletedChapters?.chapters?.map((chapter, index) => (
+                            <tr key={index}>
+                                <td className="student-name">
+                                    <div className="student-info">
+                                        <div className="icon-container">
+                                            <Image src={Chapter} alt="Student Icon" width={30} height={30} />
+                                        </div>
+                                        <span className="class-name">{chapter.chapter_name}</span>
+                                    </div>
+                                </td>
+                                <td className="">
+                                    <div className="circular-progress-container">
+                                        <CircularProgressbar
+                                            value={chapter.completion_rate}
+                                            text={`${chapter.completion_rate}%`}
+                                            styles={buildStyles({
+                                                textSize: '24px',
+                                                pathColor: '#6166AE',
+                                                textColor: '#6166AE',
+                                                trailColor: '#e0e0e0',
+                                            })}
+                                        />
+                                    </div>
+                                </td>
+                                <td className="learning-index">
+                                    <div className="progress-header">
+                                        <span className="learning-index-label">Learning Index</span>
+                                        <span className="learning-index-percentage">{chapter.learning_index}%</span>
+                                    </div>
+                                    <ProgressBar
+                                        completed={chapter.learning_index}
+                                        height="10px"
+                                        bgColor="#6166AE"
+                                        baseBgColor="#e0e0e0"
+                                        isLabelVisible={false}
+                                        labelColor="#6166AE"
+                                        maxCompleted={100}
+                                    />
+                                </td>
+                                <td className="action">
+                                    {/* Conditionally render buttons based on chapter status */}
+                                    {chapter.status === "upcoming" && (
+                                        <>
+                                            <button
+                                                className="starting-button"
+                                                onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}
+                                            >
+                                                Manual Assign
+                                            </button>
+                                            <button
+                                                className="start-task-button"
+                                                onClick={() =>
+                                                    handleStartChapterClick({
+                                                        chapter_id: chapter.chapter_id,
+                                                        chapter_name: chapter.chapter_name,
+                                                    })
+                                                }
+                                            >
+                                                Start Chapter
+                                            </button>
+                                        </>
+                                    )}
+                                    {(chapter.status === "completed" || chapter.status === "ongoing") && (
+                                        <button
+                                            className="view-report-button"
+                                            onClick={() => handleViewReportClick(chapter.chapter_id)}
+                                        >
+                                            View Report
+                                        </button>
+                                    )}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+
+            {/* End Chapter Modal */}
+            {activeModal === 'startChapter' && (
+                <StartChapterModal
+                    isOpen={true}
+                    onClose={closeModal}
+                    ChapterData={ChapterData}
+                />
+            )}
+        </div>
+    );
+};
+
+export default CompletedChapters;

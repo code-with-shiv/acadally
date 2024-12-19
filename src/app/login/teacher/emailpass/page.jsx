@@ -25,6 +25,8 @@ import dynamic from 'next/dynamic';
 import "owl.carousel/dist/assets/owl.carousel.css";
 import "owl.carousel/dist/assets/owl.theme.default.css";
 
+import {useRouter } from "next/navigation";
+
 // Dynamic import of jQuery
 const loadJQueryAndOwlCarousel = async () => {
   const $ = (await import("jquery")).default;
@@ -38,6 +40,7 @@ const loadJQueryAndOwlCarousel = async () => {
 };
 
 function EmailPass() {
+  const router = useRouter();
   const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
@@ -93,7 +96,7 @@ function EmailPass() {
       localStorage.setItem("role", "teacher");
       localStorage.setItem("refreshToken", refresh);
       console.log('Login successful', access, refresh);
-      router.push('/teacher');
+      router.push('/teacher/dashboard');
         // Handle successful login here
       } else {
         setError(true);

@@ -1,0 +1,70 @@
+'use client';
+import React from 'react';
+import Image from 'next/image';
+
+import NotificationIcon from '../../../../public/images/teacher/Bell.svg';
+import UserProfilePicture from '../../../../public/images/teacher/Placeholder.svg';
+import SearchIcon from '../../../../public/images/teacher/Search.svg';
+
+import { useTeacher } from '../../context/TeacherContext';
+// import {useTeacherDetails} from "../../hooks/teacher/useTeacherDetails";
+import Skeleton from '../../components/Skeleton';
+
+
+const Header = ({ toggleSidebar }) => {
+  const { teacherData } = useTeacher();
+
+  return (
+    <div className="header">
+      <div className="header-title-section">
+        <h2 className="header-title">Dashboard</h2>
+        <p className="subheading">Welcome back to AcadAlly</p>
+      </div>
+
+      <div className="search-bar">
+        <div className="search-input-container">
+          <Image src={SearchIcon} alt="Search Icon" className="search-icon" />
+          <input
+            type="text"
+            placeholder="Search for class, chapter, reports and more."
+            className="search-input"
+          />
+        </div>
+      </div>
+
+      <div className="header-right-section">
+        <div className="notification-icon">
+          <Image src={NotificationIcon} alt="Notifications" />
+        </div>
+
+        <div className="user-profile">
+          {teacherData ? (
+            <>
+              <Image
+                src={teacherData.teacher_dp || UserProfilePicture}
+                alt="User Profile"
+                className="profile-picture"
+                width={40}
+                height={40}
+              />
+              <div className="user-info">
+                <p className="user-name">{teacherData.teacher_name}</p>
+                <p className="user-email">{teacherData.teacher_email}</p>
+              </div>
+            </>
+          ) : (
+            <>
+              <Skeleton width="40px" height="40px" borderRadius="10%" />
+              <div className="user-info" style={{ marginLeft: '5px' }}>
+                <Skeleton width="80px" height="20px" />
+                <Skeleton width="125px" height="15px" style={{ marginTop: '5px' }} />
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Header;
