@@ -31,15 +31,26 @@ export const fetchTeacherAssignedChapter = async () => {
   }
 }
 
-export const fetchTeacherClassesList = async () => {
+// fetch teacher class list with option grade and subject 
+export const fetchTeacherClassesList = async (grade, subject) => {
   try {
-    const response = await axiosInstance.get(`/teacherapis/classes/list/`);
+    console.log("grade:", grade, "subject:", subject);
+
+    let response;
+
+    // Check if grade and subject are provided
+    if (grade && subject) {
+      response = await axiosInstance.get(`/teacherapis/classes/list/?grade=${grade}&subject_name=${subject}`);
+    } else {
+      response = await axiosInstance.get(`/teacherapis/classes/list/`);
+    }
+
     return response.data;
   } catch (error) {
     console.error('Error fetching teacher classes:', error);
     throw error;
   }
-}
+};
 
 export const fetchTeacherClassOverview = async (class_id, course_id) => {
   try {
@@ -88,10 +99,28 @@ export const updateEndedChapter = async (chapterId, courseId, sectionId, isCLTAv
       section_id: sectionId,
       is_CLT_available: isCLTAvailable,
     };
+
     const response = await axiosInstance.patch('/teacherapis/end_assign_chapter/', payload);
+
+    if (response.status === 200 && response.data.status === 'success') {
+      toast.success(response.data.message || 'Chapter started successfully!');
+    } else {
+      toast.warning(response.data.message || 'Something went wrong, please try again.');
+    }
     return response.data;
+
   } catch (error) {
-    console.error('Error updating ended chapter:', error);
+
+    // Handle errors
+    if (error.response && error.response.data) {
+      // API-specific error messages
+      const apiMessage = error.response.data.message || 'Something went wrong.';
+      toast.error(apiMessage);
+    } else {
+      // General network or unexpected errors
+      console.error('Error updating ended chapter:', error);
+      toast.error('Failed to update the chapter. Please try again.');
+    }
     throw error;
   }
 };
@@ -128,33 +157,96 @@ export const fetchCompletedChapters = async (class_id, course_id) => {
 
 export const fetchChapterData = async (class_id, course_id, chapter_id) => {
   try {
-    const response = await axiosInstance.get('/teacherapis/chapter_data/?class_id=' + class_id + '&course_id=' + course_id + '&chapter_id=' + chapter_id);
-    //   console.log("response- zee ",response.data);
-    return response.data;
+    const response = await axiosInstance.get(
+      `/teacherapis/chapter_data/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}`
+    );
+
+    if (response.status >= 200 && response.status < 300) {
+      toast.success(response.data.message || "Chapter data fetched successfully.");
+      return response.data;
+    } else {
+      toast.error(response.data?.message || "Unexpected response from server.");
+      throw new Error(response.data?.message || "Unexpected response status.");
+    }
   } catch (error) {
-    console.error('Error fetching chapter data:', error);
+    console.error("Error fetching chapter data:", error);
+
+    if (error.response) {
+      const { status_code, message } = error.response.data;
+
+      switch (status_code) {
+        case 404:
+          toast.error(message || "Requested resource not found (404).");
+          break;
+        default:
+          toast.error(message || `Error: ${status_code}`);
+          break;
+      }
+    } else if (error.request) {
+      toast.error("Network error: No response received from server.");
+    } else {
+      toast.error("Unexpected error occurred. Please try again.");
+    }
+
     throw error;
   }
-}
+};
 
 export const startChapter = async (class_id, course_id, chapter_id, payload) => {
   try {
-    // Log the payload for debugging
+
     console.log('Sending API request with payload:', payload);
 
-    // Send the POST request using axiosInstance
     const response = await axiosInstance.post('/teacherapis/assign_chapter/', payload);
 
-    // Check if the response status is 2xx, and show success toast
     if (response.status >= 200 && response.status < 300) {
-      toast.success('Chapter started successfully!');
+      toast.success( response.data.message);
     } else {
-      // In case of an unexpected status code, show an error toast
-      toast.error('Failed to start chapter. Please try again.');
+      toast.error( response.data.message);
     }
-    return response.data; // Return the response data if successful
+    return response.data; 
   } catch (error) {
-    toast.error('Error starting chapter. Please try again.');
-    throw error; // Rethrow the error to propagate it to the caller
+    toast.error( response.data.message);
+    throw error;
+  }
+};
+
+
+export const UpdateAssignChapter = async (payload) => {
+  try {
+
+    const response = await axiosInstance.patch('/teacherapis/update_assign_chapter/', payload);
+    console.log('API Response:', response);
+
+    if (response.status >= 200 && response.status < 300) {
+      toast.success( response.data.message);
+    } else {
+      toast.error( response.data.message);
+    }
+    return response.data;
+  
+  } catch (error) {
+  
+    console.error("Error fetching chapter data:", error);
+
+    if (error.response) {
+      const { status_code, message } = error.response.data;
+
+      switch (status_code) {
+        case 404:
+          toast.error(message || "Requested resource not found (404).");
+          break;
+        default:
+          toast.error(message || `Error: ${status_code}`);
+          break;
+      }
+    } else if (error.request) {
+      toast.error("Network error: No response received from server.");
+    } else {
+      toast.error("Unexpected error occurred. Please try again.");
+    }
+
+    throw error;
+  
   }
 };

@@ -4,9 +4,9 @@ import Select from "react-select";
 import { FiChevronDown } from "react-icons/fi";
 import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList';
 
-const ClassDropdown = ({ onClassChange }) => {
-    // Fetching classes list internally
-    const { classesList, loading: classesLoading, error: classesError } = useTeacherClassesList();
+const ClassDropdown = ({ onClassChange, grade, subject }) => {
+
+    const { classesList, loading: classesLoading, error: classesError } = useTeacherClassesList(grade, subject);
 
     // Internal state for selected class
     const [selectedClass, setSelectedClass] = useState(null);
