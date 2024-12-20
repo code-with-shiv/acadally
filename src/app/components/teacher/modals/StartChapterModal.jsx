@@ -3,11 +3,11 @@ import { toast } from 'react-toastify'; // Importing toast
 import { startChapter } from '../../../api/teacherAPI'; // Importing the startChapter function
 
 const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => {
-    if (!isOpen) return null; // Don't render modal if it's not open
-
+    
     const [isLoading, setIsLoading] = useState(false);
     const [dueDate, setDueDate] = useState(''); // State for the due date
-
+    
+    if (!isOpen) return null; // Don't render modal if it's not open
     const handleStartChapter = async (class_id, course_id, chapter_id) => {
         setIsLoading(true);
 
