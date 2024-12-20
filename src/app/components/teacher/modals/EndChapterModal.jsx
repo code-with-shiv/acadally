@@ -7,9 +7,9 @@ import { updateEndedChapter } from '../../../api/teacherAPI';
 import { toast } from 'react-toastify'; // Importing toast
 
 const EndChapterModal = ({ isOpen, onClose, chapterData, loading, error }) => {
-    if (!isOpen) return null;
-
+    
     const [isMilestoneChecked, setIsMilestoneChecked] = useState(false); // State to track checkbox
+    if (!isOpen) return null;
 
     const handleCheckboxChange = (e) => {
         setIsMilestoneChecked(e.target.checked); // Update the state when checkbox is toggled
