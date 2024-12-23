@@ -1015,8 +1015,6 @@ export default function ClassCreation({
                 pauseOnHover
                 theme="colored"
               />
-
-
             </form>
           </div>
         </div>

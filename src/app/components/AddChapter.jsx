@@ -106,10 +106,10 @@ export default function AddChapter({ courseid }) {
         setLoading(true);
         try {
             const result = await axiosInstance.get(`onboarding/template/structure/?${query}`);
-    
+
             setLoading(false);
             return result.data.data;
-            
+
         } catch (error) {
             console.error('Error fetching data:', error);
             return null;
@@ -407,14 +407,14 @@ export default function AddChapter({ courseid }) {
     useEffect(() => {
         const fetchCourseData = async () => {
             try {
-                
-                
+
+
                 const response = await axiosInstance.get(`onboarding/course/${courseid}/`);
-                
+
                 if (response.status == 200) {
                     const course = response.data.data && response.data.data.length > 0 ? response.data.data[0] : null;
 
-                    console.log('zeeshan',course);
+                    console.log('zeeshan', course);
 
                     if (course) {
                         setSchoolName(course.school_name || '');
@@ -447,58 +447,58 @@ export default function AddChapter({ courseid }) {
 
     const customStyles = {
         control: (base) => ({
-          ...base,
-          width: "100%",
-          padding: "8px",
-          borderColor: "#ccc",
-          boxShadow: "none",
-          borderRadius: "5px",
-          fontSize: "16px",
-          fontWeight: "500",
-          display: "flex",
-          alignItems: "center",
-          cursor: 'pointer',
-          '&:hover': {
-            borderColor: '#ccc',
-          },
+            ...base,
+            width: "100%",
+            padding: "8px",
+            borderColor: "#ccc",
+            boxShadow: "none",
+            borderRadius: "5px",
+            fontSize: "16px",
+            fontWeight: "500",
+            display: "flex",
+            alignItems: "center",
+            cursor: 'pointer',
+            '&:hover': {
+                borderColor: '#ccc',
+            },
         }),
         placeholder: (base) => ({
-          ...base,
-          color: "rgba(179, 179, 179, 1)",
-          fontWeight: "700",
-          fontSize: "16px",
-          overflow: "hidden",
-          whiteSpace: "nowrap",
-          textOverflow: "ellipsis",
+            ...base,
+            color: "rgba(179, 179, 179, 1)",
+            fontWeight: "700",
+            fontSize: "16px",
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+            textOverflow: "ellipsis",
         }),
         singleValue: (base) => ({
-          ...base,
-          color: "rgba(83, 83, 83, 1)",
-          fontWeight: "700",
-          fontSize: "16px",
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
+            ...base,
+            color: "rgba(83, 83, 83, 1)",
+            fontWeight: "700",
+            fontSize: "16px",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
         }),
         indicatorSeparator: () => ({
-          display: "none",
+            display: "none",
         }),
         dropdownIndicator: (base) => ({
-          ...base,
-          color: "#ff8a00",
-          padding: "0 8px",
+            ...base,
+            color: "#ff8a00",
+            padding: "0 8px",
         }),
         option: (styles, { isSelected }) => ({
-          ...styles,
-          backgroundColor: isSelected ? "rgba(253, 229, 202, 1)" : "#fff",
-          color: isSelected ? "#ff8a00" : "#000",
-          ":hover": {
-            backgroundColor: "rgba(253, 229, 202, 1)",
-            color: "#ff8a00",
-          },
+            ...styles,
+            backgroundColor: isSelected ? "rgba(253, 229, 202, 1)" : "#fff",
+            color: isSelected ? "#ff8a00" : "#000",
+            ":hover": {
+                backgroundColor: "rgba(253, 229, 202, 1)",
+                color: "#ff8a00",
+            },
         }),
-      };
-      
+    };
+
 
     useEffect(() => {
         if (Array.isArray(chapters) && chapters.length > 0) {
@@ -595,14 +595,14 @@ export default function AddChapter({ courseid }) {
         try {
 
             const response = await axiosInstance.post(`onboarding/chapters/${courseid}/create/`, formattedChaptersData);
-          
+
             if (response.status == 201) {
                 console.log('Course data submitted successfully!');
                 toast.success('Course data submitted successfully!');
                 // setShowPreview(false);
                 setTimeout(() => {
                     router.push('/onboarding/course/list');
-                  }, 2000); // 2000ms = 2 seconds
+                }, 2000); // 2000ms = 2 seconds
                 // router.push('/onboarding/course/list');
             } else {
                 console.log('Failed to submit course data. Please try again.');
@@ -611,7 +611,7 @@ export default function AddChapter({ courseid }) {
 
         } catch (error) {
             console.error('Error submitting course data:', error);
-        
+
         }
         setLoading(false);
     };
@@ -852,36 +852,36 @@ export default function AddChapter({ courseid }) {
 
     const handleAddNewTopic = (chapterIndex) => {
         console.log('chapterindex', chapterIndex);
-      
+
         const newTopicTitle = `New Topic ${chapters[chapterIndex].topics.length + 1}`;  // Dynamically generate topic name
-      
+
         const newTopic = {
-          title: newTopicTitle,
-          learning_units: [],  // Empty learning units
+            title: newTopicTitle,
+            learning_units: [],  // Empty learning units
         };
-      
+
         setChapters((prevChapters) => {
-          const updatedChapters = [...prevChapters];
-      
-          // Check if a topic with the same title already exists
-          const topicExists = updatedChapters[chapterIndex].topics.some(
-            (topic) => topic.title === newTopicTitle
-          );
-      
-          if (!topicExists) {
-            // Add the new topic if it doesn't exist
-            updatedChapters[chapterIndex].topics = [
-              ...updatedChapters[chapterIndex].topics,
-              newTopic
-            ];
-            console.log('New topic added:', newTopicTitle);
-          } else {
-            console.log('Topic with the same title already exists:', newTopicTitle);
-          }
-      
-          return updatedChapters;
+            const updatedChapters = [...prevChapters];
+
+            // Check if a topic with the same title already exists
+            const topicExists = updatedChapters[chapterIndex].topics.some(
+                (topic) => topic.title === newTopicTitle
+            );
+
+            if (!topicExists) {
+                // Add the new topic if it doesn't exist
+                updatedChapters[chapterIndex].topics = [
+                    ...updatedChapters[chapterIndex].topics,
+                    newTopic
+                ];
+                console.log('New topic added:', newTopicTitle);
+            } else {
+                console.log('Topic with the same title already exists:', newTopicTitle);
+            }
+
+            return updatedChapters;
         });
-      };
+    };
 
 
     const [editChapterIndex, setEditChapterIndex] = useState(null);
@@ -966,9 +966,9 @@ export default function AddChapter({ courseid }) {
     };
 
     return (
-        <DndProvider backend={HTML5Backend}>        
-          {loading ? <Loader /> : ''}
-          <ToastContainer />
+        <DndProvider backend={HTML5Backend}>
+            {loading ? <Loader /> : ''}
+            <ToastContainer />
             <div className="right_content">
                 <div className="sch-creation-container">
                     <div className="left-section" >
@@ -1057,6 +1057,7 @@ export default function AddChapter({ courseid }) {
                                                     type="text"
                                                     value={chapterName}
                                                     onChange={handleInputChange}
+                                                    className='edit-input-txt-orange'
                                                 // autoFocus
                                                 />
                                             ) : (
@@ -1067,9 +1068,9 @@ export default function AddChapter({ courseid }) {
                                                 <Image src="/images/drag.svg" alt="Drag Chapter" width={30} height={30} />
                                             </div>
 
-                                            <div>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                                 {editChapterIndex === chapterIndex ? (
-                                                    <button onClick={() => handleSaveClick(chapterIndex)}>Save</button>
+                                                    <button onClick={() => handleSaveClick(chapterIndex)} className='edit-save-btn-orange'>Save</button>
                                                 ) : (
                                                     <FiEdit3
                                                         className="edit-icon"
@@ -1088,33 +1089,12 @@ export default function AddChapter({ courseid }) {
                                                 moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'TOPIC', chapterIndex)}
                                                 type="TOPIC"
                                             >
-                                                <div className="topic-container">
-                                                    <div className="topic-title">
-                                                        {editTopic.chapterIndex === chapterIndex && editTopic.topicIndex === topicIndex ? (
-                                                            <input
-                                                                type="text"
-                                                                value={topicTitle}
-                                                                onChange={handleTopicInputChange} // Local state update for topics
-                                                                autoFocus
-                                                            />
-                                                        ) : (
-                                                            <span>{topic.title}</span>
-                                                        )}
-                                                        <div style={{ display: 'flex', alignItems: 'center' }}>
-                                                            <span className="add-lu-btn" onClick={() => lumodal(chapterIndex, topicIndex)}>Add NEW LU</span>
-                                                            {editTopic.chapterIndex === chapterIndex && editTopic.topicIndex === topicIndex ? (
-                                                                <button onClick={() => handleSaveTopicClick(chapterIndex, topicIndex)}>Save</button>
-                                                            ) : (
-                                                                <FiEdit3
-                                                                    className="edit-icon"
-                                                                    style={{ color: '#6166AE' }}
-                                                                    onClick={() => handleEditTopicClick(chapterIndex, topicIndex, topic.title)} // Enter topic edit mode
-                                                                />
-                                                            )}
-                                                            <FiTrash2 className="delete-icon" style={{ color: '#6166AE' }} onClick={() => handleDeleteTopic(chapterIndex, topicIndex)} />
-                                                        </div>
-                                                    </div>
-                                                    <div className="drag-handle" style={{ position: 'relative', top: '50px' }}>
+
+
+
+                                                <div className="topic-container" style={{ display: 'flex', alignItems: 'center', gap: '15px' }} >
+
+                                                    <div className="drag-handle">
                                                         <Image
                                                             src="/images/drag-up.svg"
                                                             alt="Drag Topic"
@@ -1142,6 +1122,35 @@ export default function AddChapter({ courseid }) {
                                                     </div> */}
 
                                                     <div className={`learning-unit chapter-${chapterIndex}-topic-${topicIndex}`}>
+
+
+                                                        <div className="topic-title">
+                                                            {editTopic.chapterIndex === chapterIndex && editTopic.topicIndex === topicIndex ? (
+                                                                <input
+                                                                    type="text"
+                                                                    value={topicTitle}
+                                                                    onChange={handleTopicInputChange} // Local state update for topics
+                                                                    autoFocus
+                                                                    className='edit-input-txt-blue'
+                                                                />
+                                                            ) : (
+                                                                <span>{topic.title}</span>
+                                                            )}
+                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px'  }}>
+                                                                <span className="add-lu-btn" onClick={() => lumodal(chapterIndex, topicIndex)}>Add NEW LU</span>
+                                                                {editTopic.chapterIndex === chapterIndex && editTopic.topicIndex === topicIndex ? (
+                                                                    <button onClick={() => handleSaveTopicClick(chapterIndex, topicIndex)} className='edit-save-btn-blue' >Save</button>
+                                                                ) : (
+                                                                    <FiEdit3
+                                                                        className="edit-icon"
+                                                                        style={{ color: '#6166AE' }}
+                                                                        onClick={() => handleEditTopicClick(chapterIndex, topicIndex, topic.title)} // Enter topic edit mode
+                                                                    />
+                                                                )}
+                                                                <FiTrash2 className="delete-icon" style={{ color: '#6166AE' }} onClick={() => handleDeleteTopic(chapterIndex, topicIndex)} />
+                                                            </div>
+                                                        </div>
+
                                                         {topic.learning_units.map((unit, unitIndex) => (
                                                             <DraggableItem key={unitIndex} index={unitIndex} moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'LU', chapterIndex, topicIndex)} type="LU">
                                                                 <div className="lu-item">
@@ -1252,7 +1261,7 @@ export default function AddChapter({ courseid }) {
                                         <p>No chapters yet</p>
                                     </div>
                                 )}
-                                 {chapters?.length > 0 && (
+                                {chapters?.length > 0 && (
                                     <button onClick={handleSubmit} className='submit-btn nextButton'>Submit Course</button>
                                 )}
                             </div>
@@ -1336,7 +1345,7 @@ export default function AddChapter({ courseid }) {
                                     </div>
                                 </div>
                                 <div className="topic-container">
-                                {loading ? <Loader /> : ''}
+                                    {loading ? <Loader /> : ''}
                                     <div className="topic-title" >
                                         <span style={{ color: '#FF8A00', display: 'flex', alignItems: 'center' }} >LU’s ({popupLus.length})</span>
                                         <div className="right-section lu-item">
@@ -1463,7 +1472,7 @@ export default function AddChapter({ courseid }) {
 
                                 {/* Display topics and their learning units */}
                                 <div className="chapters-section">
-                                {loading ? <Loader /> : ''}
+                                    {loading ? <Loader /> : ''}
                                     {PopupTopicLu.length > 0 &&
                                         PopupTopicLu.map((topic, topicIndex) => {
                                             const topicSelected = selectedTopics[`${topic.id}_all_selected`] || false;
@@ -1600,7 +1609,7 @@ export default function AddChapter({ courseid }) {
 
                                 {/* Display topics and their learning units */}
                                 <div className="chapters-section">
-                                {loading ? <Loader /> : ''}
+                                    {loading ? <Loader /> : ''}
                                     {PopupTopicLu.length > 0 &&
                                         PopupTopicLu.map((topic, topicIndex) => {
                                             const topicSelected = selectedTopics[`${topic.id}_all_selected`] || false;

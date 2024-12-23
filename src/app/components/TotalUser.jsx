@@ -344,7 +344,7 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters,classOption
           &#10006;
         </button>
       </div>
-      <div className="filter-body">
+      <div className="filter-body" style={{paddingBottom:'40px'}}>
         <label>Class</label>
         <div className="input-wrapper">
         <IoSearchOutline className="icon" />
@@ -356,7 +356,7 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters,classOption
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        <div className="filter-options">
+        <div className="filter-options" >
           {filteredClasses
             .slice(0, showMoreClasses ? filteredClasses.length : 5) // Show more functionality
             .map((classOption, index) => (

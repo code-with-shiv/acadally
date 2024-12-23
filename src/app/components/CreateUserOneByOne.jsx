@@ -44,6 +44,12 @@ export default function CreateUserOneByOne({
   const [classValue, setclassValue] = useState("");
   const [logsData, setLogsData] = useState("");
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false); // State for password moda
+  
+  const [mobileNumberError, setMobileNumberError] = useState("");
+
+
+
+  
   // Toggle password modal
   const toggleLogs = () => setIsLogsOpen(!isLogsOpen);
   const togglePasswordModal = () =>
@@ -255,6 +261,26 @@ export default function CreateUserOneByOne({
   
   const handleSubmit = async (value) => {
     setIsLoader(true);
+
+
+    // Front-end email validation
+    const emailRegex = /^[a-z0-9._]+@[a-z]+\.[a-z]+$/;
+    if (!emailRegex.test(emailId)) {
+      setIsLoader(false);
+      toast.error("Please enter a valid email address.", {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+      });
+      return;
+    }
+
+
     console.log("valuevalue", value);
     // Construct the desired output
     // const baseURL = "https://leap2.acadally.com/onboarding/";
@@ -276,7 +302,7 @@ export default function CreateUserOneByOne({
       }
       try {
         console.log('a');
-        if(roleName == ''){
+        if (roleName == '') {
           setIsLoader(false);
           toast.error("Role Can Not Be Empty", {
             position: "bottom-center",
@@ -412,23 +438,23 @@ export default function CreateUserOneByOne({
             }
             setIsLoader(false);
           }
-     
+
         }
         console.log('end');
       } catch (error) {
-        console.log('errorend',error);
+        console.log('errorend', error);
         setIsLoader(false);
         let errorval;
-          
-          if(roleName == 'teacher'){
-             errorval =  error.response.data.message;
-             console.log('error.response',error.response);
-             console.log("error11",errorval);
-          }else{
-             errorval = error.response.data.message;
-             console.log("error11",errorval);
-          }
-        
+
+        if (roleName == 'teacher') {
+          errorval = error.response.data.message;
+          console.log('error.response', error.response);
+          console.log("error11", errorval);
+        } else {
+          errorval = error.response.data.message;
+          console.log("error11", errorval);
+        }
+
         toast.error(errorval, {
           position: "bottom-center",
           autoClose: 5000,
@@ -790,23 +816,23 @@ console.log('formattedCourses',formattedCourses);
     router.push(`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&isClass=false`);
   };
 
-  const handleCancle = () =>{
+  const handleCancle = () => {
 
-            setFirstName("");
-            setLastName("");
-            setUserName("");
-            setClassName("");
-            setSubjectName("");
-            setRoleName("");
-            setAdmissionNumber("");
-            setMobileNumber("");
-            setEmailId("");
-            setPassword("");
-            setSubjectLabel("");
-            setSubjectOptionData([]);
-            setRolelabel("");
-            setClassLabel([]);
-            setclassValue("");
+    setFirstName("");
+    setLastName("");
+    setUserName("");
+    setClassName("");
+    setSubjectName("");
+    setRoleName("");
+    setAdmissionNumber("");
+    setMobileNumber("");
+    setEmailId("");
+    setPassword("");
+    setSubjectLabel("");
+    setSubjectOptionData([]);
+    setRolelabel("");
+    setClassLabel([]);
+    setclassValue("");
 
   }
   // ================================================
@@ -840,9 +866,9 @@ console.log('formattedCourses',formattedCourses);
           progress: undefined,
           theme: "colored",
         });
-       
+
       }
-      
+
 
     } catch (error) {
       // Handle the error (e.g., show an error message)
@@ -1052,13 +1078,47 @@ console.log('formattedCourses',formattedCourses);
 
               <div className="inputGroup">
                 <label>Mobile Number</label>
-                <input
+                {/* <input
                   type="text"
                   placeholder="Enter Mobile Number"
                   value={mobileNumber}
                   onChange={(e) => setMobileNumber(e.target.value)}
+                /> */}
+
+
+
+
+                <input
+                  type="tel"
+                  placeholder="Enter Mobile Number"
+                  value={mobileNumber}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    // Allow only digits and limit to 10 characters
+                    if (/^\d{0,10}$/.test(value)) {
+                      setMobileNumber(value);
+                      // Real-time validation
+                      if (value.length !== 10 && value.length > 0) {
+                        setMobileNumberError("Mobile Number must be exactly 10 digits.");
+                      } else {
+                        setMobileNumberError("");
+                      }
+                    }
+                  }}
+                  maxLength={10} // Limit input to 10 characters
                 />
+                {mobileNumberError && (
+                  <span style={{ color: "red", fontSize: "12px" }}>
+                    {mobileNumberError}
+                  </span>
+                )}
+
+
+
               </div>
+
+
+
               <div className="inputGroup">
                 <label>Email ID</label>
                 <input
@@ -1109,20 +1169,20 @@ console.log('formattedCourses',formattedCourses);
                 </div>
                 <div className="inputGroup">
                   <div className="genpass" onClick={sendPreviousPassword} >Send Previous Password</div>
-                  
+
                 </div>
                 <ToastContainer
-                    position="bottom-center"
-                    autoClose={5000}
-                    hideProgressBar={false}
-                    newestOnTop={false}
-                    closeOnClick
-                    rtl={false}
-                    pauseOnFocusLoss
-                    draggable
-                    pauseOnHover
-                    theme="colored"
-                  />
+                  position="bottom-center"
+                  autoClose={5000}
+                  hideProgressBar={false}
+                  newestOnTop={false}
+                  closeOnClick
+                  rtl={false}
+                  pauseOnFocusLoss
+                  draggable
+                  pauseOnHover
+                  theme="colored"
+                />
               </div>
             ) : (
               ""

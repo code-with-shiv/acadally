@@ -106,7 +106,6 @@ export default function SchoolCreation({ schoolEditId }) {
   const [uploadImage, setUploadImage] = useState(null);
   const [isSubmitDisabled, setIsSubmitDisabled] = useState(true);
   const fileInputRef = useRef(null);
-
   const [isLoader, setIsLoader] = useState(false);
 
 
@@ -177,19 +176,16 @@ export default function SchoolCreation({ schoolEditId }) {
   ];
 
 
+const countryOptions = [
+  { label: "United States", value: "US" },
+  { label: "India", value: "IN" },
+  { label: "Canada", value: "CA" },
+];
 
 
 
   const validateField = (name, value) => {
     let error = '';
-
-    // if (name === 'schoolName') {
-    //   if (!value.trim()) {
-    //     error = 'School Name is required.';
-    //   } else if (!/^[A-Za-z0-9\s]+$/.test(value.trim())) {
-    //     error = 'School Name must be alphanumeric.';
-    //   }
-    // }
 
     if (name === 'schoolName') {
       if (!value.trim()) {
@@ -727,7 +723,7 @@ export default function SchoolCreation({ schoolEditId }) {
             </div>
 
             <div className="formRow">
-              <div className="inputGroup">
+              {/* <div className="inputGroup">
                 <label>Country</label>
                 <input
                   type="text"
@@ -735,8 +731,30 @@ export default function SchoolCreation({ schoolEditId }) {
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
                 />
+               </div>
+ */}
+
+
+              <div className="inputGroup">
+                <label htmlFor="country">Country</label>
+                <Select
+                  id="country"
+                  name="country"
+                  value={countryOptions.find((option) => option.value === country) || null}
+                  onChange={(selectedOption) => setCountry(selectedOption ? selectedOption.value : "")}
+                  options={countryOptions}
+                  placeholder="Select Country"
+                  styles={customStyles}
+                  components={{ DropdownIndicator }}
+                  menuPosition="fixed"
+                />
                 {/* {errors.country && <span className="error">{errors.country}</span>} */}
               </div>
+
+
+
+
+
               <div className="inputGroup">
                 <label>Post Code</label>
                 <input
