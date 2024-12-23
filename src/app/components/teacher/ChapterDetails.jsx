@@ -95,6 +95,7 @@ const Mensuration = () => {
             console.error('Error starting chapter:', err);
         } finally {
             setIsLoading(false);
+            setIsAssignModalOpen(false);
         }
     };
 
@@ -123,6 +124,11 @@ const Mensuration = () => {
 
             console.log('API Response:', response);
 
+            if (response.status >= 200 && response.status < 300) {
+                router.push(`/teacher/class_overview?class_id=${classId}&course_id=${courseId}`);
+            } else {
+                toast.error( response.data.message);
+            }
             
         } catch (err) {
             console.error('Error assigning chapter:', err);
@@ -218,7 +224,10 @@ const Mensuration = () => {
 
             const isCLTAvailable = true;
             const response = await updateEndedChapter(chapterId, courseId, classId, isCLTAvailable);
-
+            
+            if (response.status_code >= 200 && response.status_code < 300) {
+                router.push(`/teacher/class_overview?class_id=${classId}&course_id=${courseId}`);
+            }
         } catch (err) {
             console.error('Error Ended Chapter:', err);
         } finally {
@@ -480,7 +489,7 @@ const Mensuration = () => {
                     </div>
                     
                     {/* add condition if chapter_status is completed also */}
-                    {ChapterData?.chapter_status === 'ongoing' || ChapterData?.chapter_status === 'completed'  && (
+                    {(ChapterData?.chapter_status === 'ongoing' || ChapterData?.chapter_status === 'completed')  && (
 
                         <div className="chart-section topic-title mb20" style={{ backgroundColor: 'rgba(97, 102, 174, 0.4)' }} >
                             <div className="assignment">

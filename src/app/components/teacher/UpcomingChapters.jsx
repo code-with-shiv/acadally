@@ -10,6 +10,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import StartChapterModal from './modals/StartChapterModal';
 import { useChapterData } from '../../hooks/teacher/useChapterData';
 import ClassDropdown from "./ClassDropdown";
+import Skeleton from '../../components/Skeleton';
 
 const UpcomingChapter = () => {
     const router = useRouter();
@@ -29,10 +30,10 @@ const UpcomingChapter = () => {
             setCourseId(course_id);
         }
     }, []);
-    
+
     const { UpcomingChaptersList, loading: UpcomingChapterLoading, error: UpcomingChapterError } = useUpcomingChapters(classId, courseId);
     const { ChapterData, loading, error, fetchData } = useChapterData();
-    
+
     const chapterList = UpcomingChaptersList?.upcoming_chapters.map((chapter) => ({
         chapter_id: chapter.chapter_id,
         name: chapter.chapter_name,
@@ -44,24 +45,25 @@ const UpcomingChapter = () => {
     const upcoming_chapters_count = UpcomingChaptersList?.upcoming_chapters_count;
 
     const handleStartChapterClick = (chapter) => {
+        console.log("selectedClass", selectedClass);
         setActiveModal('startChapter');
-        fetchData(classId, courseId, chapter.chapter_id, chapter.chapter_name, selectedClass.label);
+        fetchData(classId, courseId, chapter.chapter_id, chapter.chapter_name);
     };
 
+    const handleClassSelect = (newSectionId, newCourseId, selectedOption) => {
+        setClassId(newSectionId);
+        setCourseId(newCourseId);
+        setSelectedClass(selectedOption);  // Update selected class
+    };
+ 
     const closeModal = () => {
         setActiveModal(null);
     };
 
     const handleViewDetails = (chapterId, classId, courseId) => {
         router.push(`/teacher/chapter_details?chapter_id=${chapterId}&class_id=${classId}&course_id=${courseId}`);
-      };
-
-
-      const handleClassSelect = (newSectionId, newCourseId, selectedOption) => {
-        setClassId(newSectionId);
-        setCourseId(newCourseId);
-        setSelectedClass(selectedOption);  // Update selected class
     };
+    
     return (
         <div className="class-overview-container">
             {/* Header Section */}
@@ -72,7 +74,7 @@ const UpcomingChapter = () => {
                     </span>
                     <h2>Upcoming Chapters ({upcoming_chapters_count})</h2>
                 </div>
-                
+
                 <ClassDropdown onClassChange={handleClassSelect} />
             </div>
 
@@ -88,38 +90,64 @@ const UpcomingChapter = () => {
                         </tr>
                     </thead>
                     <tbody>
-                        {chapterList?.map((chapter, index) => (
-                            <tr key={index}>
-                                <td className="student-name">
-                                    <div className="student-info">
-                                        <div className="icon-container">
-                                            <Image src={Chapter} alt="Student Icon" width={30} height={30} />
-                                        </div>
-                                        <span className="class-name">{chapter.name}</span>
-                                    </div>
-                                </td>
-                                <td className="learning-index">
-                                    <span className="class-students">{chapter.number}</span>
-                                </td>
-                                <td className="class-students">
-                                    <div className="resources-info">
-                                        <span> Assignment - {chapter.assignment}</span>
-                                        <span className="vertical-line"></span>
-                                        <span> Multimedia - {chapter.multimedia}</span>
-                                    </div>
-                                </td>
-                                <td className="action">
-                                    <button className="starting-button" onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId) }>Manual Assign</button>
 
-                                    <button className="start-task-button" onClick={() =>
-                                        handleStartChapterClick({
-                                            chapter_id: chapter.chapter_id,
-                                            chapter_name: chapter.name,
-                                        })
-                                    }>Start Chapter</button>
-                                </td>
-                            </tr>
-                        ))}
+                        {UpcomingChapterLoading ? (
+                            Array.from({ length: 5 }).map((_, index) => (
+                                <tr key={index}>
+                                    <td className="student-name">
+                                        <div className="student-info">
+                                            <div className="icon-container">
+                                                <Skeleton width="30px" height="30px" borderRadius="50%" />
+                                            </div>
+                                            <Skeleton width="100px" height="20px" style={{ marginLeft: '10px' }} />
+                                        </div>
+                                    </td>
+                                    <td className="concept-reach">
+                                        <Skeleton width="50px" height="50px" borderRadius="50%" />
+                                    </td>
+                                    <td className="learning-index">
+                                        <Skeleton width="80px" height="10px" style={{ marginBottom: '5px' }} />
+                                        <Skeleton width="100%" height="10px" />
+                                    </td>
+                                    <td className="class-students">
+                                        <Skeleton width="120px" height="15px" />
+                                    </td>
+                                </tr>
+                            ))
+                        ) : (
+                            chapterList?.map((chapter, index) => (
+                                <tr key={index}>
+                                    <td className="student-name">
+                                        <div className="student-info">
+                                            <div className="icon-container">
+                                                <Image src={Chapter} alt="Student Icon" width={30} height={30} />
+                                            </div>
+                                            <span className="class-name"  style={{ cursor: 'pointer' }}  onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.name}</span>
+                                        </div>
+                                    </td>
+                                    <td className="learning-index">
+                                        <span className="class-students">{chapter.number}</span>
+                                    </td>
+                                    <td className="class-students">
+                                        <div className="resources-info">
+                                            <span> Assignment - {chapter.assignment}</span>
+                                            <span className="vertical-line"></span>
+                                            <span> Multimedia - {chapter.multimedia}</span>
+                                        </div>
+                                    </td>
+                                    <td className="action">
+                                        <button className="starting-button" onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>Manual Assign</button>
+
+                                        <button className="start-task-button" onClick={() =>
+                                            handleStartChapterClick({
+                                                chapter_id: chapter.chapter_id,
+                                                chapter_name: chapter.name,
+                                            })
+                                        }>Start Chapter</button>
+                                    </td>
+                                </tr>
+                            ))
+                        )}
                     </tbody>
                 </table>
             </div>

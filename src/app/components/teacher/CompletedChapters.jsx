@@ -12,6 +12,7 @@ import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import ProgressBar from '@ramonak/react-progress-bar';
 import StartChapterModal from './modals/StartChapterModal';
 import { useChapterData } from '../../hooks/teacher/useChapterData';
+import Loader from "../Loader";
 
 const CompletedChapters = () => {
     const router = useRouter();
@@ -65,7 +66,7 @@ const CompletedChapters = () => {
     
     return (
         <div className="class-overview-container">
-            {/* Header Section */}
+            {chaptersLoading ? <Loader /> : ''}
             <div className="class-overview-header">
                 <div className="classheading">
                     <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
@@ -96,7 +97,7 @@ const CompletedChapters = () => {
                                         <div className="icon-container">
                                             <Image src={Chapter} alt="Student Icon" width={30} height={30} />
                                         </div>
-                                        <span className="class-name">{chapter.chapter_name}</span>
+                                        <p className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId) }>{chapter.chapter_name}</p>
                                     </div>
                                 </td>
                                 <td className="">
@@ -129,36 +130,9 @@ const CompletedChapters = () => {
                                     />
                                 </td>
                                 <td className="action">
-                                    {/* Conditionally render buttons based on chapter status */}
-                                    {chapter.status === "upcoming" && (
-                                        <>
-                                            <button
-                                                className="starting-button"
-                                                onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}
-                                            >
-                                                Manual Assign
-                                            </button>
-                                            <button
-                                                className="start-task-button"
-                                                onClick={() =>
-                                                    handleStartChapterClick({
-                                                        chapter_id: chapter.chapter_id,
-                                                        chapter_name: chapter.chapter_name,
-                                                    })
-                                                }
-                                            >
-                                                Start Chapter
-                                            </button>
-                                        </>
-                                    )}
-                                    {(chapter.status === "completed" || chapter.status === "ongoing") && (
-                                        <button
-                                            className="view-report-button"
-                                            onClick={() => handleViewReportClick(chapter.chapter_id)}
-                                        >
-                                            View Report
-                                        </button>
-                                    )}
+                                    <button className="view-report-button" onClick={() => handleViewReportClick(chapter.chapter_id)}>
+                                        View Report
+                                    </button>
                                 </td>
                             </tr>
                         ))}
