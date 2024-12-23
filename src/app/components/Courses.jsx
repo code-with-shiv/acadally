@@ -550,12 +550,12 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
       {row.original.is_chapter_added ? (
         <Link href={`/onboarding/course/updatechapter/${row.original.id}`} passHref>
           {/* <Link href="/onboarding/course/" passHref> */}
-          <button className='update-chapter'>Update Course</button>
+          <button className='update-create-chapter create-class-btn' style={{width:'115px'}}>Update Course</button>
         </Link>
       ) : (
         <Link href={`/onboarding/course/addchapter/${row.original.id}`} passHref>
           {/* <Link href="/onboarding/course/addchapter/" passHref> */}
-          <button className="create-chapter">Create Now</button>
+          <button className="update-create-chapter create-class-btn" style={{width:'115px', backgroundColor:'#ff8a00' , borderColor:'#ff8a00'}}>Create Now</button>
         </Link>
       )}
       <Image

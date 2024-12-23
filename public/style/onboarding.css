@@ -275,7 +275,7 @@ html {
 /* Hover state */
 .log-dropdown-item:active {
     background-color: #6166AE;
-    color: #fff; 
+    color: #fff;
 }
 
 .log-dropdown-item:active svg {
@@ -717,7 +717,8 @@ html {
     transform: translateY(-50%);
     color: #ff8a00;
 }
-.col-icon{
+
+.col-icon {
     right: 10px;
     left: auto;
 }
@@ -778,8 +779,8 @@ html {
 .due-date label {
     color: #383838;
     display: block;
-  }
-  
+}
+
 
 
 /* ======================= */
@@ -1077,16 +1078,16 @@ input[type="date"] {
     background-repeat: no-repeat;
     background-position: right 10px center;
     background-size: 20px 20px;
-  }
-  
-  input[type="date"]::-webkit-calendar-picker-indicator {
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
     opacity: 0;
-  }
-  
+}
 
 
 
-  
+
+
 
 
 
@@ -2126,7 +2127,7 @@ select:focus {
 }
 
 .edit-save-btn-blue,
-.edit-save-btn-orange{
+.edit-save-btn-orange {
     background-color: #ff8a00;
     padding: 5px 15px;
     border-radius: 20px;
@@ -2136,11 +2137,12 @@ select:focus {
     cursor: pointer;
 }
 
-.edit-save-btn-blue{
+.edit-save-btn-blue {
     background-color: #6166AE;
     border: 1px solid #6166AE;
 }
-.edit-save-btn-blue:active{
+
+.edit-save-btn-blue:active {
     background-color: transparent;
     color: #6166AE;
 }
@@ -2153,12 +2155,12 @@ select:focus {
 
 
 
-.edit-input-txt-blue{
-    padding: 5px 10px;         
-    font-size: 15px;   
+.edit-input-txt-blue {
+    padding: 5px 10px;
+    font-size: 15px;
     border: 2px solid #6166AE;
-    border-radius: 8px;    
-    background-color: transparent; 
+    border-radius: 8px;
+    background-color: transparent;
     transition: all 0.3s ease;
     font-weight: 800;
     font-size: 22px;
@@ -2334,10 +2336,15 @@ select:focus {
     border: 1px solid #6166AE;
     cursor: pointer;
 }
+
+.inputGroup input.error {
+    border-color: red;
+}
+
 .error {
-        color: red;
-        font-size: 11px;
-        display: block;
+    color: red;
+    font-size: 11px;
+    display: block;
 }
 
 

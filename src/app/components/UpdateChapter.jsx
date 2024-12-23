@@ -905,6 +905,10 @@ export default function AddChapter({ courseid }) {
                                             </div>
                                         </div>
 
+
+
+
+
                                         {visibleChapters[chapterIndex] && chapter.topics.map((topic, topicIndex) => (
                                             <DraggableItem
                                                 key={topicIndex}
@@ -1138,7 +1142,7 @@ export default function AddChapter({ courseid }) {
                                                 checked={isSelectAll}
                                                 onChange={handleSelectAllChange}
                                             />
-                                            <span style={{ fontWeight: '700', color: '#6166AE' }}>Select & Deselect Al</span>
+                                            <span style={{ fontWeight: '700', color: '#6166AE' }}>Select & Deselect All</span>
                                         </div>
                                     </div>
 

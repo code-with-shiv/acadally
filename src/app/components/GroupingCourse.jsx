@@ -1070,19 +1070,6 @@ export default function ClassGrouping({
                     // menuShouldScrollIntoView={false}
                     hideSelectedOptions={false}
                   />
-{/* 
-<Select
-                    name="language"
-                    value={languages}
-                    onChange={handleSelectChangelang}
-                    options={languageOptions}
-                    isMulti
-                    styles={customStyles}
-                    components={{ MultiValueContainer, DropdownIndicator }}
-                    placeholder="Select Language"
-                    hideSelectedOptions={false}
-                    menuPosition="fixed"
-                  /> */}
                 </div>
               </div>
 

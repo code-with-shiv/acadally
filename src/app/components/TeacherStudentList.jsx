@@ -506,7 +506,7 @@ export default function TeacherStudentList({
                 >
                   <PiShuffleBold style={{ fontSize: "20px" }} /> Reshuffle
                 </button>
-                <Link
+                <button
                   href="/promotion"
                   style={{
                     width: "125px",
@@ -521,7 +521,7 @@ export default function TeacherStudentList({
                   }}
                 >
                   <FiTrendingUp style={{ fontSize: "20px" }} /> Promotion
-                </Link>
+                </button>
               </>
             )}
             <button

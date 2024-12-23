@@ -461,7 +461,7 @@ const FilterBox = ({ toggleFilter, selectedDate = { selectedDate },
               <DatePicker
                 selected={startDate}
                 onChange={(date) => setStartDate(date)}
-                placeholderText="Select Start date"
+                placeholderText="Select Start date" 
                 className="custom-input"
                 dateFormat="dd-MM-yyyy"
                 showYearDropdown
@@ -470,8 +470,12 @@ const FilterBox = ({ toggleFilter, selectedDate = { selectedDate },
                 onClickOutside={handleStartDateClickOutside}
                 onSelect={() => setIsStartDateOpen(false)}
                 onFocus={handleStartDateInputFocus}
+                customInput={<input style={{ padding: "10px 40px 10px 10px" }} />}
               />
-              <CiCalendar className="icon" onClick={handleStartDateIconClick} style={{ cursor: "pointer" }} />
+              <CiCalendar 
+              className="icon" 
+              onClick={handleStartDateIconClick} 
+              style={{ cursor: "pointer", left:'auto' , right:'10px' }}  />
             </div>
           </div>
 
@@ -482,7 +486,9 @@ const FilterBox = ({ toggleFilter, selectedDate = { selectedDate },
                 selected={endDate}
                 onChange={(date) => setEndDate(date)}
                 placeholderText="Select End date"
+                style= {{padding:"10px 40px 10px 10px"}}
                 className="custom-input"
+              
                 dateFormat="dd-MM-yyyy"
                 showYearDropdown
                 scrollableYearDropdown
@@ -490,8 +496,9 @@ const FilterBox = ({ toggleFilter, selectedDate = { selectedDate },
                 onClickOutside={handleEndDateClickOutside}
                 onSelect={() => setIsEndDateOpen(false)}
                 onFocus={handleEndDateInputFocus}
+                customInput={<input style={{ padding: "10px 40px 10px 10px" }} />}
               />
-              <CiCalendar className="icon" onClick={handleEndDateIconClick} style={{ cursor: "pointer" }} />
+              <CiCalendar className="icon" onClick={handleEndDateIconClick} style={{ cursor: "pointer", left:'auto' , right:'10px' }} />
             </div>
           </div>
         </div>
