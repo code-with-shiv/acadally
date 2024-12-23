@@ -55,7 +55,6 @@ const Students = () => {
         }
     }, [class_id, course_id, classOptions]);
 
-    // Handle dropdown change
     const handleDropdownChange = (selectedOption) => {
         setSelectedClass(selectedOption);
         setSectionId(selectedOption.sectionId);
@@ -65,7 +64,7 @@ const Students = () => {
     const studentsData = studentsList?.students?.map((student) => ({
         name: student.student_name,
         conceptReach: student.completion_reach,
-        learningIndex: student.learning_index || 0, // Use 0 if learning_index is null
+        learningIndex: student.learning_index || 0,
         activityLog: student.activity_log,
     })) || [];
 
@@ -106,7 +105,6 @@ const Students = () => {
 
     return (
         <div className="class-overview-container">
-            {/* Header Section */}
             <div className="class-overview-header">
                 <div className="classheading" >
                     <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
@@ -127,8 +125,6 @@ const Students = () => {
                     />
                 </div>
             </div>
-
-            {/* Students Table Section */}
             <div className="students-table-container">
                 <table className="students-table">
                     <thead>

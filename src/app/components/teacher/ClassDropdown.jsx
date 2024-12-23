@@ -40,18 +40,26 @@ const ClassDropdown = ({ onClassChange, grade, subject }) => {
         const searchParams = new URLSearchParams(window.location.search);
         const class_id = parseInt(searchParams.get('class_id'), 10);
         const course_id = parseInt(searchParams.get('course_id'), 10);
-
+    
+        let classOption;
+    
+        // If class_id and course_id exist, find the matching option
         if (class_id && course_id) {
-            // setClassId(class_id);
-            // setCourseId(course_id);
-            const classOption = classOptions.find(
+            classOption = classOptions.find(
                 (option) => option.sectionId === class_id && option.courseId === course_id
             );
-            if (classOption) {
-                setSelectedClass(classOption);  // Set the selected class from URL params
-            }
         }
-    }, [classOptions]); // Re-run when classOptions change
+    
+        // If no match is found, select the first option in the list as fallback
+        if (!classOption && classOptions.length > 0) {
+            classOption = classOptions[0];
+        }
+    
+        // Set the selected class option if found
+        if (classOption) {
+            setSelectedClass(classOption);
+        }
+    }, [classOptions]);
 
     // Optionally handle loading and error states
     if (classesLoading) return <div>Loading classes...</div>;

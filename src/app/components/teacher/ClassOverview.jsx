@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, PureComponent } from 'react';
+import React, { useState, useEffect, PureComponent,useMemo } from 'react';
 import Select from 'react-select';
 import { FiChevronDown } from 'react-icons/fi';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Label, Legend } from 'recharts';
@@ -20,10 +20,14 @@ import { useTeacherClassOverview } from '../../hooks/teacher/useTeacherClassOver
 import { useChapterAssignTimeline } from '../../hooks/teacher/useChapterAssignTimeline';
 
 
-import ClassDropdown from "./ClassDropdown";
+// import ClassDropdown from "./ClassDropdown";
+import { useRouter } from "next/navigation";
+import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList';
+import Loader from "../Loader";
 
 const ClassOverview = () => {
 
+    const router = useRouter();
     const [selectedClass, setSelectedClass] = useState(null);
     const [classId, setClassId] = useState(null);
     const [courseId, setCourseId] = useState(null);
@@ -32,6 +36,19 @@ const ClassOverview = () => {
     const [isClient, setIsClient] = useState(false);
     const [classData, setClassData] = useState(null);
 
+
+    const { classesList, loading: classesLoading, error: classesError } = useTeacherClassesList('', '');
+
+
+    // Generate class options for the dropdown
+    const classOptions = useMemo(() => {
+        return classesList?.map((classData) => ({
+            value: classData.class_name,
+            label: classData.class_name,
+            sectionId: classData.section_id,
+            courseId: classData.course_id,
+        })) || [];
+    }, [classesList]); // Recalculate only when classesList changes
 
     useEffect(() => {
         const searchParams = new URLSearchParams(window.location.search);
@@ -42,7 +59,29 @@ const ClassOverview = () => {
             setClassId(class_id);
             setCourseId(course_id);
         }
-    }, []);
+    
+        let classOption;
+    
+        // If class_id and course_id exist, find the matching option
+        if (class_id && course_id) {
+            classOption = classOptions.find(
+                (option) => option.sectionId === class_id && option.courseId === course_id
+            );
+        }
+    
+        // If no match is found, select the first option in the list as fallback
+        if (!classOption && classOptions.length > 0) {
+            classOption = classOptions[0];
+            // set courseid and classid
+            setClassId(classOption.sectionId);
+            setCourseId(classOption.courseId);
+        }
+    
+        // Set the selected class option if found
+        if (classOption) {
+            setSelectedClass(classOption);
+        }
+    }, [classOptions]);
     
     const { classOverview, loading: classOverviewLoading, error: classOverviewError } = useTeacherClassOverview(classId, courseId);
     const { chapterTimeline, loading: chapterTimelineLoading, error: chapterTimelineError } = useChapterAssignTimeline(classId, courseId);
@@ -63,6 +102,7 @@ const ClassOverview = () => {
     const chapterData = activeTab === "ongoing" && classOverview?.ongoing_chapter
         ? [
             {
+                chapterId: classOverview?.ongoing_chapter?.chapter_id || 0,
                 name: classOverview?.ongoing_chapter?.chapter_name || "N/A",
                 class: classOverview?.ongoing_chapter?.class_name || "N/A",
                 assignedTopics: `${classOverview?.ongoing_chapter?.assigned_topic_count || 0} / ${classOverview?.ongoing_chapter?.total_topic_count || 0}`,
@@ -71,9 +111,10 @@ const ClassOverview = () => {
                 icon: classOverview?.ongoing_chapter?.icon || MathsIcon
             }
         ]
-        : activeTab === "recent" && classOverview?.recent_ended_chapter
+        : activeTab === "ended" && classOverview?.recent_ended_chapter
             ? [
                 {
+                    chapterId: classOverview?.recent_ended_chapter?.chapter_id || 0,
                     name: classOverview?.recent_ended_chapter?.chapter_name || "N/A",
                     class: classOverview?.recent_ended_chapter?.class_name || "N/A",
                     assignedTopics: `${classOverview?.recent_ended_chapter?.assigned_topic_count || 0} / ${classOverview?.recent_ended_chapter?.total_topic_count || 0}`,
@@ -156,6 +197,42 @@ const ClassOverview = () => {
         ];
     }, [chapterTimeline]);
 
+
+    const customStyles = {
+        control: (base) => ({
+            ...base,
+            border: '1px solid #6166AE',
+            boxShadow: '0px 2px 5px rgba(0, 0, 0, 0.1)',
+            borderRadius: '8px',
+            padding: '5px',
+            cursor: 'pointer',
+            '&:hover': {
+                borderColor: '#6166AE',
+            },
+        }),
+        valueContainer: (base) => ({
+            ...base,
+            padding: '5px 15px',
+        }),
+        placeholder: (base) => ({
+            ...base,
+            color: '#949494',
+            fontSize: '16px',
+        }),
+        singleValue: (base) => ({
+            ...base,
+            color: '#3B3B3B',
+            fontSize: '16px',
+        }),
+        dropdownIndicator: (base) => ({
+            ...base,
+            color: '#6166AE',
+        }),
+        indicatorSeparator: () => ({
+            display: 'none',
+        }),
+    };
+
     // Timeline Chart Options
     const timelineOptions = {
         timeline: {
@@ -176,51 +253,70 @@ const ClassOverview = () => {
     }
 
     // Handle class selection and update state
-    const handleClassSelect = (newClassId, newCourseId, selectedOption) => {
-        console.log("Selected Class:", newClassId);
-        setClassId(newClassId);
-        setCourseId(newCourseId);
-        setSelectedClass(selectedOption);  // Update selected class
+    const handleClassSelect = (selectedOption) => {
+        console.log("Selected Class:", selectedOption);
+        setClassId(selectedOption.sectionId);
+        setCourseId(selectedOption.courseId);
+        setSelectedClass(selectedOption);
     };
 
 
+    const handleViewDetails = (chapterId, classId, courseId) => {
+        router.push(`/teacher/chapter_details?chapter_id=${chapterId}&class_id=${classId}&course_id=${courseId}`);
+      };
+    
 
+      const handleNavigation = (link) => {
+        console.log("Navigating to:", link);
+        router.push(`${link}?class_id=${classId}&course_id=${courseId}`);
+    };
+
+    // console.log('classOverview', classOverview);
     return (
         <div className="class-overview-container">
-            {/* Header Section */}
+            {classesLoading || classOverviewLoading || chapterTimelineLoading ? <Loader /> : ''}        
             <div className="class-overview-header">
                 <div className="classheading" >
                     <h2>Class Overview</h2>
                 </div>
-                <ClassDropdown onClassChange={handleClassSelect} />
+                <div className="dropdown-container">
+                    <Select
+                        instanceId="class-select"
+                        value={selectedClass}
+                        onChange={handleClassSelect}
+                        options={classOptions}
+                        placeholder="Select Class"
+                        styles={customStyles}
+                        isSearchable={false}
+                        components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                    />
+                </div>
             </div>
 
             <div className="stats-container">
-                {statsData.map((stat, index) => (
-                    <Link
-                        key={index}
-                        href={{
-                            pathname: stat.link,
-                            query: {
-                                class_id: classId,
-                                course_id: courseId,
-                            },
-                        }}
-                        passHref
-                    >
-                        <div className="stat-card" style={{ display: 'flex', gap: '15px', padding: '10px', cursor: 'pointer', width: '300px' }}>
-                            <div className="icon-container">
-                                <Image src={stat.icon} alt={stat.title} width={30} height={30} />
-                            </div>
-                            <div className="class-cont" style={{ textAlign: 'left' }}>
-                                <p className="class-students" style={{ fontSize: '13px' }}>{stat.title}</p>
-                                <h4 className="class-name" style={{ fontSize: '20px' }}>{stat.value}</h4>
-                            </div>
-                        </div>
-
-                    </Link>
-                ))}
-            </div>
+            {statsData.map((stat, index) => (
+                <div
+                    key={index}
+                    className="stat-card"
+                    onClick={() => handleNavigation(stat.link)} // Handle navigation on card click
+                    style={{
+                        display: 'flex',
+                        gap: '15px',
+                        padding: '10px',
+                        cursor: 'pointer',
+                        width: '300px',
+                    }}
+                >
+                    <div className="icon-container">
+                        <Image src={stat.icon} alt={stat.title} width={30} height={30} />
+                    </div>
+                    <div className="class-cont" style={{ textAlign: 'left' }}>
+                        <p className="class-students" style={{ fontSize: '13px' }}>{stat.title}</p>
+                        <h4 className="class-name" style={{ fontSize: '20px' }}>{stat.value}</h4>
+                    </div>
+                </div>
+            ))}
+        </div>
 
             <div className="toggle-section">
                 {/* Toggle Section */}
@@ -297,7 +393,9 @@ const ClassOverview = () => {
                             </div>
                             <div className="chapter-card-buttons">
                                 {activeTab === "ongoing" ? (
-                                    <button className="view-details-button">View Details</button>
+                                     <button className="view-details-button" onClick={() => handleViewDetails(chapter.chapterId, classId, courseId) }>
+                                     View Details
+                                     </button>
                                 ) : (
                                     <button className="view-report-button">View Report</button>
                                 )}

@@ -12,6 +12,8 @@ import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import ProgressBar from '@ramonak/react-progress-bar';
 import StartChapterModal from './modals/StartChapterModal';
 import { useChapterData } from '../../hooks/teacher/useChapterData';
+// import Loader from "../Loader";
+import Skeleton from '../../components/Skeleton';
 
 const ChaptersList = () => {
     const router = useRouter();
@@ -62,11 +64,11 @@ const ChaptersList = () => {
 
     const handleViewDetails = (chapterId, classId, courseId) => {
         router.push(`/teacher/chapter_details?chapter_id=${chapterId}&class_id=${classId}&course_id=${courseId}`);
-      };
-    
+    };
+
     return (
         <div className="class-overview-container">
-            {/* Header Section */}
+            {/* {chaptersLoading ? <Loader /> : ''} */}
             <div className="class-overview-header">
                 <div className="classheading">
                     <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
@@ -90,79 +92,104 @@ const ChaptersList = () => {
                         </tr>
                     </thead>
                     <tbody>
-                        {ChaptersList?.chapters?.map((chapter, index) => (
-                            <tr key={index}>
-                                <td className="student-name">
-                                    <div className="student-info">
-                                        <div className="icon-container">
-                                            <Image src={Chapter} alt="Student Icon" width={30} height={30} />
+                        {chaptersLoading ? (
+                            Array.from({ length: 5 }).map((_, index) => (
+                                <tr key={index}>
+                                    <td className="student-name">
+                                        <div className="student-info">
+                                            <div className="icon-container">
+                                                <Skeleton width="30px" height="30px" borderRadius="50%" />
+                                            </div>
+                                            <Skeleton width="100px" height="20px" style={{ marginLeft: '10px' }} />
                                         </div>
-                                        <span className="class-name">{chapter.chapter_name}</span>
-                                    </div>
-                                </td>
-                                <td className="">
-                                    <div className="circular-progress-container">
-                                        <CircularProgressbar
-                                            value={chapter.completion_rate}
-                                            text={`${chapter.completion_rate}%`}
-                                            styles={buildStyles({
-                                                textSize: '24px',
-                                                pathColor: '#6166AE',
-                                                textColor: '#6166AE',
-                                                trailColor: '#e0e0e0',
-                                            })}
+                                    </td>
+                                    <td className="concept-reach">
+                                        <Skeleton width="50px" height="50px" borderRadius="50%" />
+                                    </td>
+                                    <td className="learning-index">
+                                        <Skeleton width="80px" height="10px" style={{ marginBottom: '5px' }} />
+                                        <Skeleton width="100%" height="10px" />
+                                    </td>
+                                    <td className="class-students">
+                                        <Skeleton width="120px" height="15px" />
+                                    </td>
+                                </tr>
+                            ))
+                        ) : (
+                            ChaptersList?.chapters?.map((chapter, index) => (
+                                <tr key={index}>
+                                    <td className="student-name">
+                                        <div className="student-info">
+                                            <div className="icon-container">
+                                                <Image src={Chapter} alt="Student Icon" width={30} height={30} />
+                                            </div>
+                                            <span className="class-name" style={{ cursor: 'pointer' }}  onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</span>
+                                        </div>
+                                    </td>
+                                    <td className="">
+                                        <div className="circular-progress-container">
+                                            <CircularProgressbar
+                                                value={chapter.completion_rate}
+                                                text={`${chapter.completion_rate}%`}
+                                                styles={buildStyles({
+                                                    textSize: '24px',
+                                                    pathColor: '#6166AE',
+                                                    textColor: '#6166AE',
+                                                    trailColor: '#e0e0e0',
+                                                })}
+                                            />
+                                        </div>
+                                    </td>
+                                    <td className="learning-index">
+                                        <div className="progress-header">
+                                            <span className="learning-index-label">Learning Index</span>
+                                            <span className="learning-index-percentage">{chapter.learning_index}%</span>
+                                        </div>
+                                        <ProgressBar
+                                            completed={chapter.learning_index}
+                                            height="10px"
+                                            bgColor="#6166AE"
+                                            baseBgColor="#e0e0e0"
+                                            isLabelVisible={false}
+                                            labelColor="#6166AE"
+                                            maxCompleted={100}
                                         />
-                                    </div>
-                                </td>
-                                <td className="learning-index">
-                                    <div className="progress-header">
-                                        <span className="learning-index-label">Learning Index</span>
-                                        <span className="learning-index-percentage">{chapter.learning_index}%</span>
-                                    </div>
-                                    <ProgressBar
-                                        completed={chapter.learning_index}
-                                        height="10px"
-                                        bgColor="#6166AE"
-                                        baseBgColor="#e0e0e0"
-                                        isLabelVisible={false}
-                                        labelColor="#6166AE"
-                                        maxCompleted={100}
-                                    />
-                                </td>
-                                <td className="action">
-                                    {/* Conditionally render buttons based on chapter status */}
-                                    {chapter.status === "upcoming" && (
-                                        <>
+                                    </td>
+                                    <td className="action">
+                                        {/* Conditionally render buttons based on chapter status */}
+                                        {chapter.status === "upcoming" && (
+                                            <>
+                                                <button
+                                                    className="starting-button"
+                                                    onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}
+                                                >
+                                                    Manual Assign
+                                                </button>
+                                                <button
+                                                    className="start-task-button"
+                                                    onClick={() =>
+                                                        handleStartChapterClick({
+                                                            chapter_id: chapter.chapter_id,
+                                                            chapter_name: chapter.chapter_name,
+                                                        })
+                                                    }
+                                                >
+                                                    Start Chapter
+                                                </button>
+                                            </>
+                                        )}
+                                        {(chapter.status === "completed" || chapter.status === "ongoing") && (
                                             <button
-                                                className="starting-button"
-                                                onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}
+                                                className="view-report-button"
+                                                onClick={() => handleViewReportClick(chapter.chapter_id)}
                                             >
-                                                Manual Assign
+                                                View Report
                                             </button>
-                                            <button
-                                                className="start-task-button"
-                                                onClick={() =>
-                                                    handleStartChapterClick({
-                                                        chapter_id: chapter.chapter_id,
-                                                        chapter_name: chapter.chapter_name,
-                                                    })
-                                                }
-                                            >
-                                                Start Chapter
-                                            </button>
-                                        </>
-                                    )}
-                                    {(chapter.status === "completed" || chapter.status === "ongoing") && (
-                                        <button
-                                            className="view-report-button"
-                                            onClick={() => handleViewReportClick(chapter.chapter_id)}
-                                        >
-                                            View Report
-                                        </button>
-                                    )}
-                                </td>
-                            </tr>
-                        ))}
+                                        )}
+                                    </td>
+                                </tr>
+                            ))
+                        )}
                     </tbody>
                 </table>
             </div>

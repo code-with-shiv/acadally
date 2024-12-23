@@ -22,6 +22,7 @@ import { useMilestonePopupData } from '../../hooks/teacher/useMilestonePopupData
 
 // import BaseModal from './modals/BaseModal';
 import EndChapterModal from './modals/EndChapterModal';
+import Loader from "../Loader";
 
 const criticalTasksData = [
   { title: "New Chapter Alert", description: "Have you started any new chapter in Class?", class: "6A - Maths" },
@@ -30,12 +31,6 @@ const criticalTasksData = [
   { title: "New Chapter Alert", description: "Have you started any new chapter in Class?", class: "6A - Maths" }
 ];
 
-
-const Loader = () => (
-  <div className="loader">
-    <p>Loading chapters...</p>
-  </div>
-);
 const MainContent = () => {
   const router = useRouter();
 
@@ -61,8 +56,8 @@ const MainContent = () => {
     classId: chapter.section_id,
     courseId: chapter.course_id,
     assignedTopics: `${chapter.assigned_topic_count} / ${chapter.total_topic_count}`,
-    learningIndex: chapter.Learning_index,
-    completion: chapter.CR,
+    learningIndex: chapter.learning_index,
+    completion: chapter.completion_rate,
     icon: chapter.icon,
   })) || [];
 
@@ -73,8 +68,8 @@ const MainContent = () => {
     classId: chapter.section_id,
     courseId: chapter.course_id,
     assignedTopics: `${chapter.assigned_topic_count} / ${chapter.total_topic_count}`,
-    learningIndex: chapter.Learning_index,
-    completion: chapter.CR,
+    learningIndex: chapter.learning_index,
+    completion: chapter.completion_rate,
     icon: chapter.icon,
   })) || [];
 
@@ -168,7 +163,8 @@ const MainContent = () => {
 
   return (
     <div className="main-content">
-      {/* My Classes Section */}
+
+      {classesLoading || assignedChapterLoading || loading ? <Loader /> : ''}        
       <div className="my-classes-section">
         <h3 className="section-title">My Classes</h3>
         <div className="classes-container">
@@ -238,10 +234,10 @@ const MainContent = () => {
 
       {/* Display Cards Based on Active Tab */}
       <div className="chapter-cards">
-        {assignedChapterLoading ? (
+        {/* {assignedChapterLoading ? (
           <Loader /> // Show loader only when assignedChapterLoading is true
-        ) : (
-          (activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData).map((chapter, index) => (
+        ) : ( */}
+          {(activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData).map((chapter, index) => (
             <div key={index} className="chapter-card">
               <div style={{ display: 'flex', gap: '10px' }}>
                 <div className="icon-container">
@@ -261,42 +257,51 @@ const MainContent = () => {
                 {/* Progress Bars */}
                 <div className="progress" style={{ display: 'flex', alignItems: 'center', gap: '20px', marginTop: '10px' }}>
                   {/* Horizontal Progress Bar for Learning Index */}
+                  {/* if learningIndex null then do not show  */}
                   <div style={{ flex: 1 }}>
-                    <div className="progress-header">
-                      <p className="learning-index-label">Learning Index</p>
-                      <span className="learning-index-percentage">{chapter.learningIndex}%</span>
-                    </div>
+                    {chapter.learningIndex === null ? null : (
+                      <>
+                        <div className="progress-header">
+                          <p className="learning-index-label">Learning Index</p>
+                          <span className="learning-index-percentage">{chapter.learningIndex}%</span>
+                        </div>
 
-                    <ProgressBar
-                      completed={chapter.learningIndex}
-                      height="10px"
-                      bgColor="#6166AE"
-                      baseBgColor="#e0e0e0"
-                      isLabelVisible={false}
-                      labelColor="#6166AE"
-                      maxCompleted={100}
-                    />
+                        <ProgressBar
+                          completed={chapter.learningIndex}
+                          height="10px"
+                          bgColor="#6166AE"
+                          baseBgColor="#e0e0e0"
+                          isLabelVisible={false}
+                          labelColor="#6166AE"
+                          maxCompleted={100}
+                        />
+                      </>
+                    )}
                   </div>
 
                   {/* Circular Progress Bar for Completion */}
-                  <div style={{ width: 50, height: 50 }}>
-                    <CircularProgressbar
-                      value={chapter.completion}
-                      text={`${chapter.completion}%`}
-                      styles={buildStyles({
-                        textSize: '24px',
-                        pathColor: `#6166AE`,
-                        textColor: '#6166AE',
-                        trailColor: '#e0e0e0',
-                      })}
-                    />
+                  
+                  {chapter.completion === null ? null : (
+                    <div style={{ width: 50, height: 50 }}>
+                      <CircularProgressbar
+                        value={chapter.completion}
+                        text={`${chapter.completion}%`}
+                        styles={buildStyles({
+                          textSize: '24px',
+                          pathColor: `#6166AE`,
+                          textColor: '#6166AE',
+                          trailColor: '#e0e0e0',
+                        })}
+                      />
                   </div>
+                  )}
+
                 </div>
 
                 <div className="chapter-card-buttons">
                   {activeTab === "ongoing" ? (
-                    <button className="view-details-button" onClick={() => handleViewDetails(chapter.id, chapter.classId, chapter.courseId) }>
-                    View Details
+                    <button className="view-details-button" onClick={() => handleViewDetails(chapter.id, chapter.classId, chapter.courseId)}>
+                      View Details
                     </button>
                   ) : (
                     <button className="view-report-button">View Report</button>
@@ -315,8 +320,8 @@ const MainContent = () => {
                 </div>
               </div>
             </div>
-          ))
-        )}
+           ))
+          }
       </div>
 
       {/* Chart Section and Critical Task Box */}
