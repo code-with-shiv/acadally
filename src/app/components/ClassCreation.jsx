@@ -280,6 +280,10 @@ export default function ClassCreation({
     { value: "Math", label: "Math" },
     { value: "Science", label: "Science" },
     { value: "Art", label: "Art" },
+    { value: "Physics", label: "Physics" },
+    { value: "Chemistry", label: "Chemistry" },
+    { value: "Biology", label: "Biology" },
+    { value: "Commerce", label: "Commerce" },,
   ];
 
   // const sectionSuffixOptions = [
