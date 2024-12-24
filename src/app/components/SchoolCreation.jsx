@@ -16,6 +16,14 @@ import { useRouter } from "next/navigation";
 import axiosInstance from "../auth";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import countries from "world-countries";
+
+// Map countries data to match react-select's expected format
+const countryOptions = countries.map((country) => ({
+  label: country.name.common,
+  value: country.cca2, // ISO Alpha-2 code
+}));
+
 
 
 // Custom Dropdown Indicator
@@ -108,6 +116,16 @@ export default function SchoolCreation({ schoolEditId }) {
   const fileInputRef = useRef(null);
   const [isLoader, setIsLoader] = useState(false);
 
+  const [selectedCountry, setSelectedCountry] = useState(null);
+
+  const handleChange = (selectedOption) => {
+    setSelectedCountry(selectedOption);
+    console.log("Selected country:", selectedOption);
+  };
+
+
+
+
 
   //  ----------- Datepicker ------------------ 
   const [startDate, setStartDate] = useState(null);
@@ -176,25 +194,27 @@ export default function SchoolCreation({ schoolEditId }) {
   ];
 
 
-const countryOptions = [
-  { label: "United States", value: "US" },
-  { label: "India", value: "IN" },
-  { label: "Canada", value: "CA" },
-];
-
 
 
   const validateField = (name, value) => {
     let error = '';
-
     if (name === 'schoolName') {
       if (!value.trim()) {
         error = 'School Name is required.';
-      } else if (!/^[A-Za-z0-9@_\-\s]+$/.test(value.trim())) {
-        error = 'School Name can only include letters, numbers, @, _, -, and spaces.';
+      } else if (!/^[A-Za-z0-9@_\-\.\s]+$/.test(value.trim())) {
+        error = 'School Name can only include letters, numbers, @, _, -, ., and spaces.';
       }
     }
 
+    if (name === 'schoolCode') {
+      if (!value.trim()) {
+        error = 'School Code is required.';
+      } else if (value.trim().length < 5) {
+        error = 'Must be at least 5 characters & only Alphanumeric allowed.';
+      } else if (!/^[A-Za-z0-9]+$/.test(value.trim())) {
+        error = 'Must be at least 5 characters & only Alphanumeric allowed.';
+      }
+    }
 
     if (name === 'postCode') {
       if (!value.trim()) {
@@ -650,8 +670,9 @@ const countryOptions = [
                   placeholder="School Code"
                   value={schoolCode}
                   onChange={(e) => setSchoolCode(e.target.value)}
+                  onBlur={(e) => validateField('schoolCode', e.target.value)}
                 />
-                {/* {errors.schoolCode && <span className="error">{errors.schoolCode}</span>} */}
+                {errors.schoolCode && <span className="error">{errors.schoolCode}</span>}
               </div>
 
               <div className="inputGroup">
@@ -741,6 +762,9 @@ const countryOptions = [
                   id="country"
                   name="country"
                   value={countryOptions.find((option) => option.value === country) || null}
+                  // onChange={handleChange}
+
+                  // value={selectedCountry.find((option) => option.value === country) || null}
                   onChange={(selectedOption) => setCountry(selectedOption ? selectedOption.value : "")}
                   options={countryOptions}
                   placeholder="Select Country"
@@ -763,8 +787,8 @@ const countryOptions = [
                   value={postCode}
                   onChange={(e) => setPostCode(e.target.value)}
                   onBlur={(e) => validateField('postCode', e.target.value)}
+                  maxLength={6}
                 />
-                {/* {errors.postCode && <span className="error">{errors.postCode}</span>} */}
                 {errors.postCode && <span className="error">{errors.postCode}</span>}
               </div>
               <div className="inputGroup"></div>
