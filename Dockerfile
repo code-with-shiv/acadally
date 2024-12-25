@@ -21,7 +21,7 @@ RUN npm i sharp
 COPY . .
 
 # Build the Next.js app
-RUN npm run build --trace
+RUN npm run build 
 
 # Stage 2: Serve the app using a lightweight image
 FROM node:22-slim
