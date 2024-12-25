@@ -10,10 +10,13 @@ import ProgressPlant from '../../../../public/images/studentimg/ProgressPlant.sv
 import useApi from '../../hooks/studentApiCall';
 import axios from 'axios';
 import axiosInstance from "../../auth";
+import { useRouter } from 'next/navigation';
 // const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
 //     const fullUrl = `${studentbaseUrl}${url}`;
 
 const Progress = ({progressData,setProgressChapterData,setProgressChapterDataTab,setProgressChapterRight,courseId}) => {
+
+    const router = useRouter();
     console.log('newprogressData',progressData);
     console.log('courseIdcourseIdcourseIdcourseIdcourseIdcourseIdcourseIdcourseId',courseId);
     const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
@@ -64,73 +67,29 @@ const Progress = ({progressData,setProgressChapterData,setProgressChapterDataTab
 
     const handleChapterClick = async (chapter) => {
         console.log(`Chapter clicked:`, chapter);
-        setProgressChapterRight(true);
-        // Add your logic here
-        // fetchChapterDataTab1(chapter);
-        try {
-            // Fetch data from API and wait for the response
-            const apiData = await fetchChapterDataTab1(chapter.id || chapter.chapter_id);
-            const apiData2 = await fetchChapterDataTab2(chapter.id || chapter.chapter_id);
-            // If API data is successfully fetched, set it in the state
-            if(apiData2){
-                setProgressChapterData(apiData2);
-                console.log('apiData2',apiData2);
-            }
-            if (apiData) {
-            //   setProgressChapterData(apiData);
-              console.log('API Data set in state:', apiData);
-              setProgressChapterDataTab(apiData);
-            //   setProgressChapterData({
-            //     "status": "Success",
-            //     "message": "Report generated successfully",
-            //     "data": {
-            //         "tab": {
-            //             "chapter_name": "Knowing Our Numbers1111",
-            //             "beginner_count": 2,
-            //             "developing_count": 0,
-            //             "proficient_count": 1,
-            //             "lu_list": [
-            //                 {
-            //                     "lu_id": "LU000159",
-            //                     "growth_state": "proficient",
-            //                     "growth_state_icon": "https://uat.acadally.com/local/webquiz/images/progress-proficient.svg",
-            //                     "lu_name": "Conversion of numbers between the Indian system of numeration and the International system of numeration",
-            //                     "lu_engage": 22,
-            //                     "lg_count": 0
-            //                 },
-            //                 {
-            //                     "lu_id": "LU005939",
-            //                     "growth_state": "beginner",
-            //                     "growth_state_icon": "https://uat.acadally.com/local/webquiz/images/progress-beginner.svg",
-            //                     "lu_name": "Definition of fats and its qualitative tests.",
-            //                     "lu_engage": 22,
-            //                     "lg_count": 1
-            //                 },
-            //                 {
-            //                     "lu_id": "LU005194",
-            //                     "growth_state": "beginner",
-            //                     "growth_state_icon": "https://uat.acadally.com/local/webquiz/images/progress-beginner.svg",
-            //                     "lu_name": "Hinge, pivotal, fixed, gliding, and ball and socket.",
-            //                     "lu_engage": 22,
-            //                     "lg_count": 1
-            //                 }
-            //             ]
-            //         },
-    
-            //         "tab_flag": true,
-            //         "chapter_status": "beginner",
-            //         "chapter_status_icon": "https://uat.acadally.com/local/webquiz/images/progress-beginner-first.svg",
-            //         "chapter_LI": 0.0,
-            //         "chapter_CR": 0.75
-            //     }
-            // }
-            // );
-            }
-          } catch (error) {
-            console.error('Error in handleChapterClick:', error);
-          }
+        // /student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&topicId=${topicId}&popupType=${popupType}
+        router.push(`/student/progresschapter?chapterid=${chapter.chapter_id}&courseid=${courseId}`);
+        // setProgressChapterRight(true);
+
+        // try {
+        //     // Fetch data from API and wait for the response
+        //     const apiData = await fetchChapterDataTab1(chapter.id || chapter.chapter_id);
+        //     const apiData2 = await fetchChapterDataTab2(chapter.id || chapter.chapter_id);
+        //     // If API data is successfully fetched, set it in the state
+        //     if(apiData2){
+        //         setProgressChapterData(apiData2);
+        //         console.log('apiData2',apiData2);
+        //     }
+        //     if (apiData) {
+        //     //   setProgressChapterData(apiData);
+        //       console.log('API Data set in state:', apiData);
+        //       setProgressChapterDataTab(apiData);
+        //     }
+        //   } catch (error) {
+        //     console.error('Error in handleChapterClick:', error);
+        //   }
       };
-      
+
     return (
         <div className="progress-container">
             <h2 className="progresstitle">All Chapters (8)</h2>
