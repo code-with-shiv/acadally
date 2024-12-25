@@ -177,6 +177,7 @@ const Quiz = () => {
 
     // Handle previous question
     const handlePreviousQuestion = () => {
+        console.log('currentQuestionIndex',currentQuestionIndex);
         if (currentQuestionIndex > 0) {
             setCurrentQuestionIndex(currentQuestionIndex - 1);
             setSelectedOptionIndex(null);
@@ -297,7 +298,8 @@ const Quiz = () => {
                 // }
                 }else{
                     setShowResultPopup(false);
-                    router.push('/student');
+                    // rewardAwarded
+                    router.back();
                 }
 
             } catch (error) {
@@ -588,7 +590,7 @@ if (questions < 1) {
                 <div className="button-section">
                     <button
                         className="prev-btn"
-                        onClick={() => {handlePreviousQuestion;
+                        onClick={() => {handlePreviousQuestion();
                             handleCheckBox(-1,'skip');
                         }}
                         disabled={currentQuestionIndex === 0}

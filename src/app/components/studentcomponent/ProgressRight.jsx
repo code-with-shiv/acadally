@@ -15,21 +15,21 @@ const ProgressRight = ({progressChapterData,progressChapterDataTab,progressChapt
     let developing_count = 0;
     let proficient_count = 0;
 
-    if (progressChapterData.status == 'Success' && progressChapterData.data.tab_flag == true) {
+    // if (progressChapterData.status == 'Success' && progressChapterData.data.tab_flag == true) {
 
     if(progressChapterRight == true){
 
-        beginner_count = progressChapterData.data.tab.beginner_count ? progressChapterData.data.tab.beginner_count : 0;
-        developing_count = progressChapterData.data.tab.developing_count ? progressChapterData.data.tab.developing_count : 0;
-        proficient_count = progressChapterData.data.tab.proficient_count ? progressChapterData.data.tab.proficient_count: 0;
+        beginner_count =  progressChapterData.data &&  progressChapterData.data.tab && progressChapterData.data.tab.beginner_count ? progressChapterData.data.tab.beginner_count : 0;
+        developing_count = progressChapterData.data && progressChapterData.data.tab && progressChapterData.data.tab.developing_count ? progressChapterData.data.tab.developing_count : 0;
+        proficient_count = progressChapterData.data && progressChapterData.data.tab && progressChapterData.data.tab.proficient_count ? progressChapterData.data.tab.proficient_count: 0;
         }else{
     
-        beginner_count = progressChapterDataTab.data.tab.beginner_count ? progressChapterDataTab.data.tab.beginner_count :0;
-        developing_count = progressChapterDataTab.data.tab.developing_count ? progressChapterDataTab.data.tab.developing_count : 0;
-        proficient_count = progressChapterDataTab.data.tab.proficient_count ? progressChapterDataTab.data.tab.proficient_count : 0;
+        beginner_count = progressChapterDataTab.data && progressChapterDataTab.data.tab && progressChapterDataTab.data.tab.beginner_count ? progressChapterDataTab.data.tab.beginner_count :0;
+        developing_count = progressChapterDataTab.data && progressChapterDataTab.data.tab && progressChapterDataTab.data.tab.developing_count ? progressChapterDataTab.data.tab.developing_count : 0;
+        proficient_count = progressChapterDataTab.data && progressChapterDataTab.data.tab && progressChapterDataTab.data.tab.proficient_count ? progressChapterDataTab.data.tab.proficient_count : 0;
         
         }
-    }
+    // }
     return (
         <div className="progress-right">
             {/* Beginner Card */}

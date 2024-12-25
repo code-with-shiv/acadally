@@ -27,13 +27,19 @@ import TreePopup from "../../../../public/images/studentimg/TreePopup.svg";
 import JinnyLamp from "../../../../public/images/studentimg/JinnyLamp.svg";
 import Oops from "../../../../public/images/studentimg/oops.svg";
 import Right from "../../../../public/images/studentimg/right.svg";
-const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall}) => {
+import PEillustration from "../../../../public/images/studentimg/PEillustration.svg";
+import ReviewAccuracy from "../../../../public/images/studentimg/reviewAccuracy.svg";
+import { useRouter } from "next/navigation";
+import popupImg from '../../../../public/images/studentimg/CoinSparc.svg';
+const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall,setLoginCall,loginCall}) => {
   // const [totalGems, setTotalGems] = useState(balanceData.data.cur_gems);
 //   console.log('userLoginData', userLoginData[0].data);
 //   response[0]?.data?.firstlogin
 // first_time
 // today_login_flag
 // const [reCall, setReCall] = useState(0);
+
+const router = useRouter();
 
   const [chapterName, setChapterName] = useState("");
   const [heading, setHeading] = useState("");
@@ -48,6 +54,17 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
   const [topicId, setTopicId] = useState(0);
   const [testUrl, setTestUrl] = useState('');
   const[schoolId,setschoolId] = useState(0);
+  const [reviewPopShow, setReviewPopShow] = useState(false);
+
+  const [noOfCorrect, setNoOfCorrect] = useState(0);
+  const [totalQuestion, setTotalQuestion] = useState(0);
+  const [percentage, setPercentage] = useState(0);
+  const [reviewPopClaimShow, setReviewPopClaimShow] = useState(false);
+  // reviewPopClaimShow
+  // no_of_correct,
+  // total_question,
+  // percentage
+
   const [showPopup, setShowPopup] = useState({
     Readiness: false,
     // Quest: false,
@@ -62,55 +79,87 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
     discoveryGems: false,
     welcomeback:false,
   });
+  // const [isPopupOpen, setIsPopupOpen] = useState(true);
+  
+
+
+  useEffect(() => {
+    // console.log("userLoginData",userLoginData);
+    // let firstTime = false;
+    // let todayLogin = false;
+
+    const storedReview = localStorage.getItem("review");
+    console.log("storedReviewstoredReviewstoredReview",storedReview);
+  if(storedReview){
+    setReviewPopClaimShow(true);
+  }
+  }, []);
 
   useEffect(() => {
     console.log("userLoginData",userLoginData);
     let firstTime = false;
     let todayLogin = false;
-    if (userLoginData) {
-        // Access first_time and today_login_flag safely
-        // const firstTime = userLoginData.data.first_time;
-        // const todayLogin = userLoginData.data.today_login_flag;
+
+  //   const storedReview = localStorage.getItem("review");
+
+  //   console.log("storedReviewstoredReviewstoredReview",storedReview);
+
   
-        // console.log("First Time Login:", firstTime);
-        // console.log("Today Login Flag:", todayLogin);
-        firstTime = userLoginData.data?.first_time;
-         todayLogin = userLoginData.data?.today_login_flag;
+  
+  // if(storedReview){
+  //   setReviewPopClaimShow(true);
+  // }
+
+  const storedData1 = localStorage.getItem("UserLoginvaluedata");
+
+  if (storedData1) {
+      const storedDatauserLoginData = JSON.parse(storedData1);
+      console.log('localStorage data:', storedDatauserLoginData);
+
+    if (storedDatauserLoginData) {
+
+        firstTime = storedDatauserLoginData.data?.first_time;
+         todayLogin = storedDatauserLoginData.data?.today_login_flag;
       } 
 
     console.log("firstTimefirstTime",firstTime);
     console.log("firstTimefirstTime",todayLogin);
     if (typeof window !== "undefined") {
-        localStorage.removeItem("firstTime");
-        localStorage.removeItem("todayLogin");
+        // localStorage.removeItem("firstTime");
+        // localStorage.removeItem("todayLogin");
       }
-    if (firstTime == true) {
+      // const storedReview = localStorage.getItem("review");
+    if (firstTime == true ) {
 
       setShowPopup((prevState) => ({ ...prevState, welcome: true }));
       if (typeof window !== "undefined") {
         // localStorage.setItem("firstTime", true);
       }
-    //   setReCall((prevState) => (prevState === 0 ? 1 : 0)); 
+    //   setReCall((prevState) => (prevState === 0 ? 1 : 0));
     } else if (todayLogin == true) {
       setShowPopup((prevState) => ({ ...prevState, welcomeback: true }));
       if (typeof window !== "undefined") {
         // localStorage.setItem("todayLogin", true);
       }
-    //   setReCall((prevState) => (prevState === 0 ? 1 : 0)); 
+    //   setReCall((prevState) => (prevState === 0 ? 1 : 0));
     } else {
 
       setShowPopup((prevState) => ({ ...prevState, welcomeback: false }));
       setShowPopup((prevState) => ({ ...prevState, welcome: false }));
 
       if (typeof window !== "undefined") {
-        localStorage.removeItem("firstTime");
-        localStorage.removeItem("todayLogin");
+        // localStorage.removeItem("firstTime");
+        // localStorage.removeItem("todayLogin");
       }
 
       //  setReCall((prevState) => (prevState === 0 ? 1 : 0));
     }
-  }, [userLoginData]);
+  }
+  }, [loginCall]);
 
+
+  // const storedReview = localStorage.getItem("review");
+  // localStorage.getItem('UserLoginvaluedata');
   const handleLoginClick = (value) => {
     console.log('firsttimedata',value);
 
@@ -121,7 +170,6 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
     }
 
     setReCall((prevState) => (prevState === 0 ? 1 : 0));
-
   };
 
   const handleIconClick = (
@@ -135,7 +183,17 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
     sectionId,
     courseId,
     topicId=0,
+    no_of_correct,
+    total_question,
+    percentage
   ) => {
+
+    setNoOfCorrect(no_of_correct);
+  setTotalQuestion(total_question);
+  setPercentage(percentage);
+  // totalQuestion
+  // noOfCorrect
+  // percentage
     // console.log("heading", heading);
     // console.log("popupType", popupType);
     localStorage.removeItem("reward_awarded");
@@ -191,7 +249,7 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
         }
       }
     } else {
-  
+      setReviewPopShow(true);
     }
   };
 
@@ -248,6 +306,9 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
         // discoveryCoins: false,
         // discoveryGems: false,
       });
+if(popupType == 'discoveryGems'){
+      localStorage.removeItem("UserLoginvaluedata");
+}
     setShowPopup((prevState) => ({
       ...prevState,
       [popupType]: false,
@@ -257,9 +318,55 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
 
   //   handleClosePopup = (popupType, nextPopupType = null) => { setShowPopup((prevState) => ({ ...prevState, [popupType]: false, ...(nextPopupType ? { [nextPopupType]: true } : {}), })); };
 
-//   console.log("================================", chapterData);
+  console.log("================================", chapterData);
   // console.log(data);
   // const [isEvenTopic, setIsEvenTopic] = useState(true);
+  const handleProgressRedirect = ()  =>{
+    let quiz_type = popType == "Quest" ? "PE" : popType == "Milestone" ? "CLT" : popType == "Readiness" ? "CRQ" : ''; 
+      router.push(`student/progresschapter?chapterid=${chapterId}&courseid=${courseId}&test_type=${quiz_type}`);
+
+  }
+  const handleReviewRedirect = () =>{
+    console.log("================================");
+
+    
+    console.log(schoolId);
+    console.log(courseId);
+    console.log(sectionId);
+    console.log(topicId);
+
+    let quiz_type = popType == "Quest" ? "PE" : popType == "Milestone" ? "CLT" : popType == "Readiness" ? "CRQ" : '';
+
+      router.push(`/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&topic_id=${topicId}`);
+    // console.log(schoolId);
+    // console.log(schoolId);
+    // console.log(schoolId);
+    // setChapterId(chapterId);
+    // setCourseId(courseId);
+    // setSectionId(sectionId);
+    // setTopicId(topicId);
+    // setChapterName(heading);
+    // setPopType(popupType);
+    // setRequiredgem(required_gem);
+    // setRewardawarded(reward_awarded);
+
+  }
+
+  const handleCloseClaimShow = () => {
+    const storedReviewClaim = localStorage.getItem("review");
+
+    // const storedReview = localStorage.getItem("review");
+    // const storedReview = localStorage.getItem("review");
+    console.log("11111111",storedReviewClaim);
+    if(storedReviewClaim){
+      console.log('2222',storedReviewClaim);
+       localStorage.setItem("storedReviewclaim",storedReviewClaim);
+       setReCall((prevState) => (prevState === 0 ? 1 : 0));
+      //  setReCall
+    }
+    localStorage.removeItem("review");
+    setReviewPopClaimShow(false);
+  }
   let isTopSvg = true;
   return (
     <div className="mainContent">
@@ -349,6 +456,10 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
                         chapter.chapter_id,
                         chapter.section_id,
                         chapter.course_id,
+                        0,
+                        chapter.crq[0].no_of_correct,
+                        chapter.crq[0].total_question,
+                        chapter.crq[0].percentage,
                         // chapter.crq[0].topics,
                       )
                     }
@@ -419,6 +530,9 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
                         chapter.section_id,
                         chapter.course_id,
                         topic.id,
+                        activity.no_of_correct,
+                        activity.total_question,
+                        activity.percentage,
 
                         
               )
@@ -516,6 +630,10 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
                           chapter.chapter_id,
                         chapter.section_id,
                         chapter.course_id,
+                        0,
+                        chapter.clt[0].no_of_correct,
+                        chapter.clt[0].total_question,
+                        chapter.clt[0].percentage,
                         )
                       }
                     >
@@ -603,6 +721,82 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
       {showPopup.discoveryGems && (
         <DiscoveryGemsPopupBox handleClosePopup={handleClosePopup} handleLoginClick={handleLoginClick}/>
       )}
+
+{reviewPopClaimShow && (
+                <div className="modal-overlay">
+                    <div className="modal-content">
+                        <div className="modal-body">
+                            <h2>Congratulations!</h2>
+                            {/* <p>You have earned a new badge!</p> */}
+                            <Image src={popupImg} alt="Badge Popup" className="popup-img" />
+                            <h3 className="modal-badge-title">
+                            <span>
+                            <Image src={Coin} alt="Discovery Coins" width={25} height={25} />+
+                            { localStorage.getItem("review")}
+                          </span>
+                            </h3>
+                            <p className="modal-badge-description">
+                            You’ve earned { localStorage.getItem("review")} discovery coins for reviewing your attempt.
+                            </p>
+                            <button className="claim-btn" onClick={handleCloseClaimShow} >Claim</button>
+                            
+                        </div>
+                    </div>
+                </div>
+            )}
+
+{reviewPopShow && (
+<div className="popup-overlay">
+        <div className="popup-box">
+            <div className="popup-header" style={{ justifyContent: 'left' }}>
+                <div className="popup-header-left">
+                    <h2>{popType}</h2>
+                    <span>{chapterName}</span>
+                </div>
+                
+                <button className="close-btn" onClick={() => setReviewPopShow(false)}> <RxCross2 /> </button>
+            </div>
+            <div className="popup-center">
+                <Image src={PEillustration} alt="Readiness Pink" className="progress-popup-icon" />
+            </div>
+            <div className="popup-content" style={{ marginTop: '0px' }}>
+                <h3>Hey Explorer!</h3>
+                <p>You have already attempted this quiz.</p>
+            </div>
+            <div className="accuracy-card">
+                <div className="accuracy-info">
+                    <div className="progress-p-icon previous-icon">
+                        <Image src={ReviewAccuracy} alt="Accuracy" width={30} height={30} />
+                    </div>
+                    <div className="accuracy-text">
+                        <span className="title">Accuracy</span>
+                        <span className="subtitle">{noOfCorrect}/{totalQuestion} Correct</span>
+                    </div>
+               
+  
+                </div>
+                <div className="accuracy-percentage">
+                    {percentage * 100}%
+                </div>
+            </div>
+            <div className="popup-footer">
+                <button onClick={() => {
+                  // setReviewPopShow(false)
+                  handleReviewRedirect();
+                  }} className="understood-btn gem-btn" >Review my attempt</button>
+                {/* <div className="three-dots"> */}
+                    <button style={{ color: '#FF8A00', fontWeight: '700', fontSize: '14' }} 
+
+                    onClick={() => {handleProgressRedirect()}}>View progress</button>
+
+                {/* </div> */}
+            </div>
+        </div>
+    </div>
+)}
+      {/* Popup Overlay */}
+     
+
     </div>
   );
 };
@@ -1061,8 +1255,11 @@ const WelcomeBackPopupBox = ({ handleClosePopup,handleLoginClick }) => (
             <div className="popup-footer">
                 <button className="circular-button-coin" onClick={() =>
                     {
+                    
                     handleLoginClick("todaylogin");
-                    handleClosePopup('discoveryGems', null)}
+                    handleClosePopup('discoveryGems', null);
+                     
+                  }
                 }>
                     <Image src={Right} alt="Coins Icon" width={40} height={40} />
                 </button>
@@ -1073,4 +1270,5 @@ const WelcomeBackPopupBox = ({ handleClosePopup,handleLoginClick }) => (
 
   );
 
+  
 export default HomeAssignedChapter;

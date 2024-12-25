@@ -133,8 +133,9 @@ export default function SchoolCreation({ schoolEditId }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isStartDateOpen, setIsStartDateOpen] = useState(false);
   const [isEndDateOpen, setIsEndDateOpen] = useState(false);
-
-
+  const [sessionEndDate, setSessionEndDate] = useState(null);
+  const [sessionEndDate2, setSessionEndDate2] = useState(null);
+  
   // Define the min and max year for the session start date picker
   const minStartDate = new Date(2021, 0, 1);
   const maxStartDate = new Date(2028, 11, 31);
@@ -537,10 +538,19 @@ export default function SchoolCreation({ schoolEditId }) {
 
     // Extract the start year from the academic session value
     const startYear = selectedOption.value.split("-")[0];
+    const endYear = selectedOption.value.split("-")[1];
+    console.log("endYear", endYear);
     console.log("startYear", startYear);
     const computedStartDate = new Date(`${startYear}-01-01`); // Assuming sessions start on June 1st
     console.log("computedStartDate", computedStartDate);
     setSessionStartDate(computedStartDate);
+    const computedEndDate = new Date(`${startYear}-12-31`); // Assuming sessions start on June 1st
+    
+    console.log("computedStartendDate", computedEndDate);
+
+    setSessionEndDate(computedEndDate);
+    const computedEndDate2 = new Date(`${endYear}-12-31`);
+    setSessionEndDate2(computedEndDate2);
     //   setStartDate(null); // Clear any previously selected start date
     // setEndDate(null);
   };
@@ -829,7 +839,7 @@ export default function SchoolCreation({ schoolEditId }) {
                   onSelect={() => setIsStartDateOpen(false)}
                   onFocus={handleStartDateInputFocus}
                   minDate={sessionStartDate}
-                  maxDate={maxStartDate}
+                  maxDate={sessionEndDate}
                   disabled={!sessionStartDate}
                 />
                 <CiCalendar className="calendar-icon" onClick={handleStartDateIconClick} />
@@ -852,7 +862,7 @@ export default function SchoolCreation({ schoolEditId }) {
                   onClickOutside={handleEndDateClickOutside}
                   onSelect={() => setIsEndDateOpen(false)}
                   onFocus={handleEndDateInputFocus}
-                  maxDate={maxStartDate}
+                  maxDate={sessionEndDate2}
                   minDate={startDate} // Min date for end date must be after start date
                   disabled={!startDate}
                 />
