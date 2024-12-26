@@ -21,7 +21,7 @@ import axios from "axios";
 import { useRouter, useSearchParams } from "next/navigation";
 import axiosInstance from "../../auth";
 import DOMPurify from "dompurify";
-
+import Loader from '../../components/studentcomponent/Loader';
 // Component for rendering the question and handling quiz logic
 const Quiz = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -31,6 +31,7 @@ const Quiz = () => {
   const [showReportPopup, setShowReportPopup] = useState(false);
   const [reportedQuestionId, setReportedQuestionId] = useState(0);
   const [showVideoPopup, setShowVideoPopup] = useState(false);
+  const [isLoader, setIsLoader] = useState(false);
   //   setVideoUrl
 
   const router = useRouter();
@@ -164,9 +165,11 @@ const Quiz = () => {
 
   // Handle submit confirmation
   const handleSubmitQuiz = () => {
+    setIsLoader(true);
     setShowSubmitPopup(false);
     setShowResultPopup(false);
-    router.push("/student");
+    router.back();
+    // router.push("/student");
   };
 
   const handleSubmit = async () => {
@@ -206,15 +209,18 @@ const Quiz = () => {
     }
   };
 
-  if (loading) return <div>Loading...</div>;
-  if (error) return <div>Error loading data</div>;
-  if (!questions.length) return <div>No quiz data available</div>;
+  // if (loading) return <div>Loading...</div>;
+  // if (error) return <div>Error loading data</div>;
+  if (!questions.length) return  <Loader />;
 
   const handleGoHome = () => {
-    router.push("/student");
+    setIsLoader(true);
+    router.back();
+    // router.push("/student");
   };
 
   return (
+    
     <div className="quiz-container">
       <div className="progress-head">
         <div className="progress-head-icon">
@@ -404,7 +410,7 @@ const Quiz = () => {
           </button>
         </div>
       </div>
-
+      {isLoader ? <Loader /> : ''}
       {/* Submit Confirmation Popup */}
       {showSubmitPopup && (
         <div className="popup-overlay">
@@ -427,7 +433,7 @@ const Quiz = () => {
                 Cancel
               </button>
               <button onClick={handleSubmitQuiz} className="yes-btn">
-                Yes
+              Finish review
               </button>
             </div>
           </div>

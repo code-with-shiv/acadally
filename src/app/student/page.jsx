@@ -12,7 +12,7 @@ import ProgressChapter from '../components/studentcomponent/ProgressChapter';
 import ProgressRight from '../components/studentcomponent/ProgressRight';
 import Resources from '../components/studentcomponent/Resources';
 import axiosInstance from '../auth';
-
+import Loader from "../components/studentcomponent/Loader";
 export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [courseId, setCourseId] = useState(0);
@@ -29,6 +29,7 @@ export default function StudentWeb() {
   const [progressChapterData, setProgressChapterData] = useState([]);
   const [progressChapterDataTab, setProgressChapterDataTab] = useState([]);
   const [progressChapterRight, setProgressChapterRight] = useState(true);
+  const [isLoader, setIsLoader] = useState(false);
   // setUserLoginvalue(userLoginData)
   const [UserLoginvalue, setUserLoginvalue] = useState([]);
 
@@ -41,12 +42,15 @@ export default function StudentWeb() {
   const [loading, setLoading] = useState(false);
   const [loginCall, setLoginCall] = useState(0);
   const [reCallCoins, setReCallCoins] = useState(1);
+  const [reCallCard, setReCallCard] = useState(1);
+
 // Function to toggle the sidebar
 const toggleSidebar = () => {
   setIsSidebarCollapsed(!isSidebarCollapsed);
 };
 
 useEffect(() => {
+  // setIsLoader(true);
   // Function to fetch balance data
   const fetchBalance = async () => {
     setBalanceLoading(true); // Start loading
@@ -58,6 +62,7 @@ useEffect(() => {
       setBalanceError(error); // Capture error
     } finally {
       setBalanceLoading(false); // Stop loading
+      // setIsLoader(false);
     }
   };
 
@@ -66,24 +71,26 @@ useEffect(() => {
 
    useEffect(() => {
     // Function to fetch balance data
+    // setIsLoader(true);
     const fetchSubjectCard = async () => {
       setCardLoading(true); // Start loading
       // setBalanceError(null); // Reset error
       console.log('in fetchSubjectCard');
       try {
         const response = await axiosInstance.get(`studentapis/get_subject_card`);
-        console.log('subject card',response);
+        console.log('testcard',response);
         setSubjectData(response.data); // Update with API data
       } catch (error) {
         // setBalanceError(error); // Capture error
         console.log(error);
       } finally {
         setCardLoading(false); // Stop loading
+        // setIsLoader(false);
       }
     };
   
     fetchSubjectCard(); // Call the API when the component mounts
-  }, []);
+  }, [reCallCard]);
 
 console.log('checksubject',subjectData);
 
@@ -104,6 +111,7 @@ console.log('checksubject',subjectData);
 
 useEffect(() => {
   // Function to fetch balance data
+  // setIsLoader(true);
   const fetchHomeData = async () => {
     setCardLoading(true); // Start loading
     // setBalanceError(null); // Reset error
@@ -117,6 +125,7 @@ useEffect(() => {
       console.log(error);
     } finally {
       setCardLoading(false); // Stop loading
+      // setIsLoader(false);
     }
   };
 
@@ -131,6 +140,7 @@ console.log('new',data);
 
   useEffect(() => {
     // Function to call the API
+    // setIsLoader(true);
     const fetchData = async () => {
       setLoading(true); // Set loading state
       try {
@@ -160,6 +170,7 @@ console.log('new',data);
         console.error('API call failed:', err); // Log the error
       } finally {
         setLoading(false); // Reset loading state
+        // setIsLoader(false);
       }
     };
 
@@ -249,7 +260,7 @@ console.log('courseIdcourseIdcourseId',courseId);
   return (
     <div className="student_container">
       <Sidebar isCollapsed={isSidebarCollapsed} activeTab={activeTab} setActiveTab={setActiveTab} toggleSidebar={toggleSidebar} balanceData={balanceData} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} increaseGemsValue={increaseGems}
-            decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance}/>
+            decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance} setIsLoader={setIsLoader}/>
       
       {/* const [coin, setCoin] = useState(false);
   const [gems, setGems] = useState(false);
@@ -276,13 +287,15 @@ console.log('courseIdcourseIdcourseId',courseId);
       setReCall={setReCall}
       LoginCall={setLoginCall}
       loginCall={loginCall}
+      setIsLoader={setIsLoader}
+      isLoader={isLoader}
     />
   )
 ) }
 
 {subjectData.status == 'Success' &&(
             <RightSection activeTab={activeTab} balanceData={balanceData} subjectData={subjectData} setCourseId={setCourseId} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} courseIdActive={courseId} increaseGemsValue={increaseGems}
-            decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance}/>
+            decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance} setReCallCard={setReCallCard} setIsLoader={setIsLoader}/>
 )}
           </>
         {/* ) : (
@@ -290,7 +303,7 @@ console.log('courseIdcourseIdcourseId',courseId);
         )} */}
 
       </div>
-
+      {isLoader ? <Loader /> : ''}
     </div>
     // <Quiz/>
   );

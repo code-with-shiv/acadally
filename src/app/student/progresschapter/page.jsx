@@ -33,6 +33,10 @@ export default function ProgressChpt() {
   const [progressChapterDataTab, setProgressChapterDataTab] = useState([]);
   const [progressChapterRight, setProgressChapterRight] = useState(true);
 
+ 
+  const [increaseGems, setIncreaseGems] = useState(false);
+  const [decreaseGems, setDecreaseGems] = useState(false);
+  const [reCallCoins, setReCallCoins] = useState(1);
   
   const [chapterId, setChapterId] = useState(0);
   const [testType, setTestType] = useState('');
@@ -128,7 +132,8 @@ export default function ProgressChpt() {
 
       {/* <Sidebar isCollapsed={isSidebarCollapsed} toggleSidebar={toggleSidebar} /> */}
 
-      <Sidebar isCollapsed={isSidebarCollapsed} activeTab={activeTab} setActiveTab={setActiveTab} toggleSidebar={toggleSidebar} balanceData={balanceData} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease}/>
+      <Sidebar isCollapsed={isSidebarCollapsed} activeTab={activeTab} setActiveTab={setActiveTab} toggleSidebar={toggleSidebar} balanceData={balanceData} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} increaseGemsValue={increaseGems}
+            decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance}/>
 
       <div className={`main-right-container ${isSidebarCollapsed ? 'collapsed' : ''}`}>
 
