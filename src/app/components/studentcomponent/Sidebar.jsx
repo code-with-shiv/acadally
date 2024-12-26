@@ -28,7 +28,8 @@ const Sidebar = ({isCollapsed,activeTab,setActiveTab, toggleSidebar,balanceData,
     decreaseGemsValue,
     setCoin,setGems,setDecreaseValue,setIncreaseGemsValue,
     reCallCoins,setReCallCoins,
-    setShouldFetchBalance,shouldFetchBalance
+    setShouldFetchBalance,shouldFetchBalance,
+    setIsLoader
   }) => {
 
     const [curGems, setCurGems] = useState(null);
@@ -46,13 +47,34 @@ const Sidebar = ({isCollapsed,activeTab,setActiveTab, toggleSidebar,balanceData,
     const [buyStatus, setBuyStatus] = useState(true);
     const [remainingCoinsStatus, setRemainingCoinsStatus] = useState(0);
     const [balanceDataFetch, setBalanceDataFetch] = useState(0);
-
+    const[studentData, setStudentData] = useState([]);
     const router = useRouter();
 console.log('aaaaaaa',curCoins);
     
+useEffect(() => {
+  const fetchStudentInfo = async () => {
+    try {
+      const response = await axiosInstance.get("studentapis/get_student_info");
+      if(response.data.status == "Success"){
+      setStudentData(response.data.data);
+      console.log('studentData',response.data.data); // Update with API data
+      }
+    } catch (err) {
+      console.error("Error fetching student info:", err);
+      // setError(err.message);
+    } finally {
+      // setIsLoading(false);
+    }
+  };
+
+  fetchStudentInfo();
+}, []);
+
     const handleGoBack = () => {
+      setIsLoader(true);
         router.push(
-            `/student/profile?student_id=1`
+            `/student/profile`
+            // `/student/profile?student_id=1`
           );
       };
       // className={`navLink ${activeTab === 'home' ? 'active' : ''}`} onClick={() => setActiveTab('home')}
@@ -162,7 +184,7 @@ const handleBuyGem = async () => {
 };
 
 const handleBuyGemsFromCoins = async() => {
-    
+  setIsLoader(true);
   console.log('handleBuyGems',gemCount);
 
   try {
@@ -187,6 +209,8 @@ const handleBuyGemsFromCoins = async() => {
     setIsPopupOpenBuy(false);
     console.error('Error converting coins to gems:', error.response ? error.response.data : error.message);
     throw error;
+  } finally {
+    setIsLoader(false);
   }
 }
       useEffect(() => {
@@ -399,9 +423,9 @@ useEffect(() => {
             <div className='side-top'>
                 <div className="userInfo" onClick={handleGoBack} 
                 style={{ cursor: 'pointer' }}>
-                    <Image src={User_img} alt="User Avatar" className="avatar" />
-                    <h3>Jane Doe</h3>
-                    <p>Delhi Public School Harni</p>
+                    <Image src={studentData.profile_url ? studentData.profile_url : User_img} alt="User Avatar" className="avatar" />
+                    <h3>{studentData.username}</h3>
+                    <p>{studentData.school_name}</p>
                 </div>
 
                 <div className="coin-diamond">
@@ -426,7 +450,7 @@ useEffect(() => {
                         )} */}
                          {curGems !== null ? curGems : "..."}
                         </span>
-                        <IoAddCircle onClick={handleBuyGem}/>
+                        <IoAddCircle onClick={handleBuyGem} style={{ cursor: "pointer"}}/>
                     </div>
                 </div>
             </div>

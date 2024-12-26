@@ -787,7 +787,8 @@ console.log('chapterIdparam',chapterId);
             setCurrentQuestionIndex(currentQuestionIndex + 1);
             setSelectedOptionIndex(null);
         } else {
-            setShowSubmitPopup(true);
+            // setShowSubmitPopup(true);
+            router.back();
         }
     };
 
@@ -840,14 +841,38 @@ const handleGoHome = () => {
             <div className="question-section">
                 <div className="question-section-header">
                     <div className="question-navigation">
-                        {responseData.map((_, index) => (
+                        {responseData.map((response, index) => (
+                            console.log('responseData1212',responseData),
                             <button
                                 key={index}
-                                className={`nav-btn ${index === currentQuestionIndex ? 'active' : ''}`}
+                                // className={`nav-btn ${index === currentQuestionIndex ? 'active' : ''}`}
+
+                                className={`${
+                                    response.answer == "wrong"
+                                                        ? "red"
+                                                        : response.answer == "correct"
+                                                        ? "green"
+                                                        : response.answer == "skip"
+                                                        ? "gray"
+                                                        : ""
+                                                    } ${index === currentQuestionIndex ? "active" : ""}`}
+
                                 onClick={() => setCurrentQuestionIndex(index)}
                             >
                                 {index + 1}
                             </button>
+
+// className={`${
+    //                   question.answer === "wrong"
+    //                     ? "red"
+    //                     : question.answer === "correct"
+    //                     ? "green"
+    //                     : question.answer === "skip"
+    //                     ? "gray"
+    //                     : ""
+    //                 } ${index === currentQuestionIndex ? "active" : ""}`}
+                            
+
                         ))}
                     </div>
 
@@ -873,54 +898,85 @@ const handleGoHome = () => {
                         {/* <p>{responseData[currentQuestionIndex].qdata.question}</p> */}
                     </div>
 
+
                     <div className="options">
-                    {/* responseData[0].qdata */}
-                        {/* {responseData[currentQuestionIndex].qdata?.options?.map((option, index) => (
-                            <div
-                                key={index}
-                                className={`option-card ${selectedOptionIndex === index ? 'selected' : ''}`}
-                                onClick={() => setSelectedOptionIndex(index)}
-                            >
-                                <span className="option-label-box">{String.fromCharCode(65 + index)}</span>
-                                <span className="option-text">{option}</span>
-                            </div>
-                        ))} */}
-                        {/* responseData[currentQuestionIndex]?.qdata?.options && */}
-                        {/* Array.isArray(responseData[currentQuestionIndex].qdata.options) && */}
-                        {/* {
-    (console.log('Inside map:', responseData[currentQuestionIndex]?.qdata?.options), 
-    responseData[currentQuestionIndex]?.qdata?.options.map((option, index) => (
-        <div
-            key={index}
-            className={`option-card ${selectedOptionIndex === index ? 'selected' : ''}`}
-            onClick={() => setSelectedOptionIndex(index)}
-        >
-            <span className="option-label-box">{String.fromCharCode(65 + index)}</span>
-            <span className="option-text">{option}</span>
-        </div>
-    )))
-} */}
-{
-    responseData[currentQuestionIndex]?.qdata?.options &&
+             {responseData[currentQuestionIndex]?.qdata?.options &&
     Array.isArray(Object.values(responseData[currentQuestionIndex].qdata.options)) &&
-    Object.values(responseData[currentQuestionIndex].qdata.options).map((option, index) => (
-        <div
-            key={index}
-            className={`option-card ${selectedOptionIndex === index ? 'selected' : ''}`}
-            onClick={() => setSelectedOptionIndex(index)}
-        >
-            <span className="option-label-box">{String.fromCharCode(65 + index)}</span>
-            {/* <span className="option-text">{option}</span> */}
-            <span
-                      className="option-text"
-                      dangerouslySetInnerHTML={{ __html: option }}
-                    ></span>
-        </div>
-    ))
-}
+    Object.values(responseData[currentQuestionIndex].qdata.options).map((option, index) => {
+                 console.log('testnew',responseData[currentQuestionIndex]);
+                 const isCorrectAnswer =
+                   index ===
+                   responseData[currentQuestionIndex].qdata.correct_answer;
+                 const isUserAnswer = responseData[currentQuestionIndex].answer;
+                 const isUserOption = responseData[currentQuestionIndex].option;
+                 console.log("isCorrectAnswer", isCorrectAnswer);
+                 console.log("isUserAnswer", isUserAnswer);
+                 console.log("isUserOption", isUserOption);
 
+                 let labelClass = "";
+                 let labelWrongClass = "";
 
-                    </div>
+                 // Set `labelClass` for the correct answer
+                 if (isCorrectAnswer) {
+                   labelClass = "green-card"; // Default class for correct answers
+                   if (isUserAnswer == "correct") {
+                     labelClass += " correctanswer"; // Add extra class for a correct user answer
+                   }
+                 }
+
+                 // Set `labelWrongClass` for the wrong user option
+                 if (isUserAnswer == "wrong" && isUserOption === index) {
+                   labelWrongClass = "red-card";
+                 }
+
+                 return (
+                   <div
+                     key={index}
+                     className={`option-card ${labelWrongClass} ${labelClass} 
+         `}
+                     style={{
+                     pointerEvents: "none", // Disable pointer interactions
+                       cursor: "not-allowed", // Change cursor to indicate disabled state
+                     }}
+                   >
+                     <span className="option-label-box">
+                       {String.fromCharCode(65 + index)}
+                     </span>
+                     {/* <span className="option-text">{option}</span>
+                    */}
+                     <span
+                       className="option-text"
+                       dangerouslySetInnerHTML={{ __html: option }}
+                     ></span>
+                   </div>
+                 );
+               }
+             )}
+           </div>
+
+           {/* <div className="options">
+                 
+                 {
+                     responseData[currentQuestionIndex]?.qdata?.options &&
+                     Array.isArray(Object.values(responseData[currentQuestionIndex].qdata.options)) &&
+                     Object.values(responseData[currentQuestionIndex].qdata.options).map((option, index) => (
+                         <div
+                             key={index}
+                             className={`option-card ${selectedOptionIndex === index ? 'selected' : ''}`}
+                             onClick={() => setSelectedOptionIndex(index)}
+                         >
+                             <span className="option-label-box">{String.fromCharCode(65 + index)}</span>
+                             {/* <span className="option-text">{option}</span> */}
+                             {/* <span
+                                       className="option-text"
+                                       dangerouslySetInnerHTML={{ __html: option }}
+                                     ></span>
+                         </div>
+                     ))
+                 } */}
+                 
+                 
+                                     {/* </div> */} 
 
                     {/* <div className='question-video'>
                         <div className="quiz-popup-btn">
@@ -951,8 +1007,11 @@ const handleGoHome = () => {
                     <button className="next-btn" onClick={handleNextQuestion}>
                         {currentQuestionIndex === responseData.length - 1 ? 'Submit Quiz' : 'Next Question'}
                     </button>
+                    {/* onClick={handleGoHome} */}
                 </div>
+
             </div>
+            
         </div>
     );
 };

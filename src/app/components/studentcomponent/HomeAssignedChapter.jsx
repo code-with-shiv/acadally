@@ -31,6 +31,7 @@ import PEillustration from "../../../../public/images/studentimg/PEillustration.
 import ReviewAccuracy from "../../../../public/images/studentimg/reviewAccuracy.svg";
 import { useRouter } from "next/navigation";
 import popupImg from '../../../../public/images/studentimg/CoinSparc.svg';
+import Loader from "../../components/studentcomponent/Loader";
 const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall,setLoginCall,loginCall}) => {
   // const [totalGems, setTotalGems] = useState(balanceData.data.cur_gems);
 //   console.log('userLoginData', userLoginData[0].data);
@@ -190,7 +191,12 @@ const router = useRouter();
 
     setNoOfCorrect(no_of_correct);
   setTotalQuestion(total_question);
-  setPercentage(percentage);
+  let accuracy_num = (percentage * 100)
+  // parseFloat(number.toFixed(2));
+
+  let accuracy_nums = parseFloat(accuracy_num.toFixed(2));
+  setPercentage(accuracy_nums);
+  console.log("chapterId,222",chapterId);
   // totalQuestion
   // noOfCorrect
   // percentage
@@ -368,11 +374,12 @@ if(popupType == 'discoveryGems'){
     setReviewPopClaimShow(false);
   }
   let isTopSvg = true;
+  // setIsLoader
   return (
     <div className="mainContent">
       {chapterData &&
         chapterData.data &&
-        chapterData.data.chapter_data &&
+        chapterData.data.chapter_data ? (
         chapterData.data.chapter_data.map((chapter) => (
           <div key={chapter.chapter_id}>
             <div className="sticky">
@@ -509,7 +516,6 @@ if(popupType == 'discoveryGems'){
     const currentSvg = isTopSvg ? TopSvg : BtmSvg;
     const currentPath = isTopSvg ? "stage-icon1" : "stage-icon2"; // Toggle icon path based on topic index
     isTopSvg = !isTopSvg; // Toggle image for the next activity
-
     return (
       <div key={activity.topic_id} className="stage">
         <div className={currentPath}>
@@ -533,8 +539,6 @@ if(popupType == 'discoveryGems'){
                         activity.no_of_correct,
                         activity.total_question,
                         activity.percentage,
-
-                        
               )
             }
           >
@@ -671,7 +675,10 @@ if(popupType == 'discoveryGems'){
               </>
             )}
           </div>
-        ))}
+        ))
+      ) : (
+        <Loader /> 
+      )}
       {/* Popups Section */}
       {(showPopup.Readiness || showPopup.Milestone || showPopup.Quest) && (
         <ReadinessPopupBox
@@ -776,7 +783,7 @@ if(popupType == 'discoveryGems'){
   
                 </div>
                 <div className="accuracy-percentage">
-                    {percentage * 100}%
+                    {percentage}%
                 </div>
             </div>
             <div className="popup-footer">
@@ -853,8 +860,20 @@ const ReadinessPopupBox = ({
           // onClick={() => handleClosePopup("Readiness")}
           className="understood-btn gem-btn"
         >
-          Start (Use {requiredgem}{" "}
-          <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> ){" "}
+          {/* Start (Use {requiredgem}{" "}
+          <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> ){" "} */}
+          {
+  requiredgem ? (
+    <> 
+      Start (Use {requiredgem}{" "}
+      <Image src={Gems} alt="Discovery Coins" width={20} height={20} />
+      )
+    </>
+  ) : (
+    "Resume"
+  )
+}
+
         </Link>
         <div className="three-dots">
           <span style={{ color: "#FD6845", fontWeight: "700", fontSize: "14" }}>

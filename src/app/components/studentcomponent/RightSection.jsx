@@ -29,7 +29,10 @@ const RightSection = ({
   decreaseGemsValue,
   setCoin,setGems,setDecreaseValue,setIncreaseGemsValue,
   reCallCoins,setReCallCoins,
-    setShouldFetchBalance,shouldFetchBalance
+  setShouldFetchBalance,
+  shouldFetchBalance,
+  setReCallCard,
+  setIsLoader
 }) => {
   const [activeCourseId, setActiveCourseId] = useState(null);
   const [fetchedCourseIds, setFetchedCourseIds] = useState(new Set());
@@ -329,8 +332,8 @@ console.log('testing count',`${curCoins} = ${decrease}`);
   
     return () => clearInterval(timer); // Cleanup interval on component unmount
   }, [curGems, increaseGems,reCallCoins]);
-  
-  console.log("================================================",initialGems);
+
+  console.log("===",initialGems);
   // useEffect(() => {
   //   let timer;
   //   localStorage.removeItem("firstTime");
@@ -366,12 +369,12 @@ console.log('testing count',`${curCoins} = ${decrease}`);
     return () => clearInterval(timer); // Cleanup interval on component unmount
   }, [curGems, decreaseGems]);
 
-  const handleCardClick = async (courseId, sectionId, message) => {
+  const handleCardClick = async (courseId, sectionId, message,setReCallCard,setIsLoader) => {
     console.log("handleCardClick1",courseId);
     console.log("handleCardClick2",courseId);
     // setActiveCourseId(courseId);
     setCourseId(courseId);
-
+    setIsLoader(true);
     console.log("courseId", courseId);
 
     if (message && !fetchedCourseIds.has(courseId)) {
@@ -399,15 +402,22 @@ console.log('testing count',`${curCoins} = ${decrease}`);
         } else {
           console.error("Error making API call:", error.message);
         }
+      } finally {
+        // setReCallCard();
+        setReCallCard((prevValue) => (prevValue == 1 ? 0 : 1));
+        setIsLoader(false);
+        
       }
     }
+    setIsLoader(false);
+    
   };
 
   // activeCourseId == subject.course_id
   console.log('courseIdActive',courseIdActive);
 
   const handleBuyGemsFromCoins = async() => {
-    
+    setIsLoader(true);
     console.log('handleBuyGems',gemCount);
 
     try {
@@ -431,6 +441,8 @@ console.log('testing count',`${curCoins} = ${decrease}`);
       setIsPopupOpenBuy(false);
       console.error('Error converting coins to gems:', error.response ? error.response.data : error.message);
       throw error;
+    } finally {
+      setIsLoader(false);
     }
   
   }
@@ -483,6 +495,7 @@ console.log('testing count',`${curCoins} = ${decrease}`);
       {/* Subject Cards */}
       {subjectData?.data.map((subject) => (
         console.log('subject.course_id',subject.course_id),
+        console.log('subject333',subject),
         <div
           key={subject.course_id}
           className={`card ${
@@ -492,19 +505,22 @@ console.log('testing count',`${curCoins} = ${decrease}`);
             handleCardClick(
               subject.course_id,
               subject.section_id,
-              subject.message
+              subject.message,
+              setReCallCard,
+              setIsLoader
             )
           }
         >
           <div className="cardimg">
             <Image
-              src={
-                subject.subject_name === "Maths"
-                  ? MathIcon
-                  : subject.subject_name === "Science"
-                  ? ScienceIcon
-                  : New
-              }
+              // src={
+              //   subject.subject_name === "Maths"
+              //     ? MathIcon
+              //     : subject.subject_name === "Science"
+              //     ? ScienceIcon
+              //     : New
+              // }
+              src={subject.icon}
               alt={`${subject.subject_name} Icon`}
               width={30}
               height={30}

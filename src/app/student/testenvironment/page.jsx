@@ -15,6 +15,7 @@ import Correct from '../../../../public/images/studentimg/Correct.svg';
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import axiosInstance from '../../auth';
+import Loader from '../../components/studentcomponent/Loader';
 // Component for rendering the question and handling quiz logic
 
 const Quiz = () => {
@@ -49,8 +50,8 @@ const Quiz = () => {
 
     const [coinValue, setCoinValue] = useState(0);
     const [targetCoins, setTargetCoins] = useState(0);
-
-    
+    const [responsesCheck, setResponsesCheck] = useState(false);
+    const [isLoader, setIsLoader] = useState(false);
     const [popupTitle, setTitle] = useState('');
     const [quizTitle, setQuizTitle] = useState('');
 
@@ -171,6 +172,32 @@ const Quiz = () => {
             setCurrentQuestionIndex(currentQuestionIndex + 1);
             setSelectedOptionIndex(null);
         } else {
+//             const hasNegativeSelection = data.some(item => item.selectedOption < 0);
+
+// console.log(hasNegativeSelection);  
+
+
+
+const finalData = JSON.parse(localStorage.getItem(`quizResponses_${quizKey}`));
+console.log('finalData', finalData);
+
+// Ensure finalData is an array before calling .some()
+if (Array.isArray(finalData)) {
+    const hasNegativeSelection = finalData.some(item => item.selectedOption < 0);
+    console.log('hasNegativeSelection',hasNegativeSelection);
+    setResponsesCheck(hasNegativeSelection);
+} else {
+    console.error('finalData is not an array');
+}
+
+//    const finalData = localStorage.getItem(`quizResponses_${quizKey}`);
+//     console.log('finalData',finalData);
+//     const hasNegativeSelection = finalData.some(item => item.selectedOption < 0);
+
+//     console.log(hasNegativeSelection);  
+    
+//         setResponsesCheck(hasNegativeSelection);
+
             setShowSubmitPopup(true);
         }
     };
@@ -186,7 +213,7 @@ const Quiz = () => {
 
     // Handle submit confirmation
     const handleContinue = () => {
-
+        setIsLoader(true);
         setShowSubmitPopup(false);
         setShowResultPopup(false);
 
@@ -197,7 +224,7 @@ const Quiz = () => {
     // setShowResultPopup handleContinue
 
     const handleSaveQuiz = async (value) => {
-
+        setIsLoader(true);
         let quiz_type = popupType == "Quest" ? "PE" : popupType == "Milestone" ? "CLT" : popupType == "Readiness" ? "CRQ" : '';
              let chapter_id = parseInt(chapterId,10);
              let section_id = parseInt(sectionId,10);
@@ -282,7 +309,7 @@ const Quiz = () => {
                     setPopupCorrect(response.data.data.correct);
                     setPopupTime(response.data.data.total_time);
                     setShowResultPopup(true);
-
+                    setIsLoader(false);
                     setCoinValue(response.data.data.balance.total_coins);
                     setTargetCoins(response.data.data.balance.total_coins + response.data.data.coins);
 
@@ -299,6 +326,7 @@ const Quiz = () => {
                 }else{
                     setShowResultPopup(false);
                     // rewardAwarded
+                    setIsLoader(true);
                     router.back();
                 }
 
@@ -419,7 +447,6 @@ const Quiz = () => {
 
     // localStorage.removeItem(`quizResponses`);
 
-    
 useEffect(() => {
     let interval;
 
@@ -441,12 +468,12 @@ useEffect(() => {
 }, [coinValue, targetCoins]); // Dependency ensures it reacts to changes in `coinValue` or `targetCoins`
 
 if (questions < 1) {
-  return <div>Loading...</div>;
+  return <Loader />;
 }
 
 // localStorage.removeItem("quizResponses");
 
-
+console.log("hhhhhresponsesCheck",responsesCheck);
 
     return (
         console.log('response2222',responses),
@@ -607,6 +634,7 @@ if (questions < 1) {
                         {currentQuestionIndex === questions.length - 1 ? 'Submit Quiz' : 'Next Question'}
                     </button>
                 </div>
+                {isLoader ? <Loader /> : ''}
             </div>
 
             {/* Submit Confirmation Popup */}
@@ -617,15 +645,17 @@ if (questions < 1) {
                         <h3>Submit Quiz?</h3>
                         <p>Are you sure you want to submit this quiz?</p>
 
+                        {responsesCheck && (
                         <div className="quiz-popup-red">
                             <p style={{ margin: '0px' }}>Attention!</p>
                             <p style={{ margin: '0px' }}>Any unanswered questions will be scored as zero.</p>
                         </div>
-
+                        )}
                         <div className="quiz-popup-btn">
                             <button onClick={() => setShowSubmitPopup(false)} className="cancel-btn">Cancel</button>
                             <button onClick={ () => handleSaveQuiz(true)} className="yes-btn">Save&Exit</button>
                         </div>
+                        
                     </div>
                 </div>
             )}

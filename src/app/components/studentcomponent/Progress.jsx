@@ -97,10 +97,10 @@ const Progress = ({progressData,setProgressChapterData,setProgressChapterDataTab
                 {progressData && progressData.data && progressData.data.map((chapter, index) => (
                     <button key={index} style={{ textDecoration: 'none',border: 'none',
                         background: 'none', 
-                        cursor: chapter.status === 'ongoing' || chapter.status === 'previous' ? 'pointer' : '',
+                        cursor: chapter.status === 'ongoing' || chapter.status === 'completed' ? 'pointer' : '',
 
                     }} onClick={() => {
-                            if (chapter.status === 'ongoing' || chapter.status === 'previous') {
+                            if (chapter.status === 'ongoing' || chapter.status === 'completed') {
                               handleChapterClick(chapter);
                             }
                           }}
@@ -108,7 +108,7 @@ const Progress = ({progressData,setProgressChapterData,setProgressChapterDataTab
                         <div className="chapterCard">
                             <div className="chapterInfo">
                                 {/* Use PreviousMaths icon for both Ongoing and Previous statuses */}
-                                {(chapter.status == 'ongoing' || chapter.status == 'previous') && (
+                                {(chapter.status == 'ongoing' || chapter.status == 'completed') && (
                                     <div className="progress-p-icon previous-icon">
                                         <Image src={OngoingMaths} alt="Ongoing-Previous Icon" className="avatar" />
                                     </div>
@@ -129,7 +129,7 @@ const Progress = ({progressData,setProgressChapterData,setProgressChapterDataTab
                                             <div className={
                                                 chapter.status === "ongoing"
                                                     ? "statusOngoing"
-                                                    : chapter.status === "previous"
+                                                    : chapter.status === "completed"
                                                         ? "statusOngoing"
                                                         : "statusPending"
                                             }>
@@ -144,7 +144,7 @@ const Progress = ({progressData,setProgressChapterData,setProgressChapterDataTab
                                 <Image src={chapter.growth_image_url} width={200} height={60} alt="Progress Tree" className="progress-tree" />
                             )}
                             {/* Add ProgressPlant image for previous chapters */}
-                            {chapter.status == 'previous' && (
+                            {chapter.status == 'completed' && (
                                 <Image src={chapter.growth_image_url} width={200} height={60} alt="Progress Plant" className="progress-plant" />
                             )}
                         </div>

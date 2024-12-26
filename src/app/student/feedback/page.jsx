@@ -12,7 +12,9 @@ import ProficientIcon from '../../../../public/images/studentimg/ProficientIcon.
 import BeginnerIcon from '../../../../public/images/studentimg/BeginnerIcon.svg';
 import DevelopingIcon from '../../../../public/images/studentimg/DevelopingIcon.svg';
 import { useRouter, useSearchParams } from 'next/navigation';
-
+import Loader from '../../components/studentcomponent/Loader';
+import popupImg from '../../../../public/images/studentimg/CoinSparc.svg';
+import Coin from "../../../../public/images/studentimg/Coin.svg";
 const Feedback = () => {
     const [quizFeedback, setQuizFeedback] = useState(null);
 
@@ -24,6 +26,8 @@ const Feedback = () => {
     const [topicId, setTopicId] = useState(0);
     const [schoolId, setSchoolId] = useState(0);
     const [popupType, setPopupType] = useState('');
+    const [isLoader, setIsLoader] = useState(false);
+    const [reviewPopClaimShow, setReviewPopClaimShow] = useState(false);
 
     const chapterIdparam = searchParams.get('chapter_id');
     const courseIdparam = searchParams.get('course_id');
@@ -57,11 +61,12 @@ const Feedback = () => {
     console.log('quizFeedback',quizFeedback);
 
    const handleGoHome = () => {
+    setIsLoader(true);
         router.push('/student');
     }
 
     const handlereview = () => {
-
+        setIsLoader(true);
         console.log('handleReview');
         let quiz_type = popupType == "Quest" ? "PE" : popupType == "Milestone" ? "CLT" : popupType == "Readiness" ? "CRQ" : '';
 
@@ -71,6 +76,28 @@ const Feedback = () => {
 
         router.push(`/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&topic_id=${topicId}`);
 
+    }
+
+    // const reviewData = localStorage.getItem("review");
+    // if(reviewData) {
+    //     setReviewPopClaimShow(true);
+    // }else{
+    //     setReviewPopClaimShow(false);
+    // }
+
+    useEffect(() => {
+        // Access localStorage only in the browser
+        const reviewData = localStorage.getItem("review");
+        if (reviewData) {
+            setReviewPopClaimShow(true);
+        } else {
+            setReviewPopClaimShow(false);
+        }
+    }, []); 
+    // console.log('reviewData',reviewData);
+    const handleCloseClaimShow = () => {
+        setReviewPopClaimShow(false);
+        localStorage.removeItem("review");
     }
     return (
         <div className="quiz-container">
@@ -151,6 +178,32 @@ const Feedback = () => {
             ) : (
                 <p>No feedback available. Please try again later.</p>
             )}
+             {isLoader ? <Loader /> : ''}
+
+             {reviewPopClaimShow && (
+                <div className="modal-overlay">
+                    <div className="modal-content">
+                        <div className="modal-body">
+                            <h2>Congratulations!</h2>
+                            {/* <p>You have earned a new badge!</p> */}
+                            <Image src={popupImg} alt="Badge Popup" className="popup-img" />
+                            <h3 className="modal-badge-title">
+                            <span>
+                            <Image src={Coin} alt="Discovery Coins" width={25} height={25} />+
+                            { localStorage.getItem("review")}
+                          </span>
+                            </h3>
+                            <p className="modal-badge-description">
+                            You’ve earned { localStorage.getItem("review")} discovery coins for reviewing your attempt.
+                            </p>
+                            <button className="claim-btn" onClick={handleCloseClaimShow} >Claim</button>
+                            {/* onClick={handleCloseClaimShow} */}
+                            {/* setReviewPopClaimShow */}
+                        </div>
+                    </div>
+                </div>
+            )}
+
         </div>
     );
 };
