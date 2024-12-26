@@ -92,14 +92,15 @@ export const fetchMilestonePopupData = async (class_id, course_id, chapter_id) =
   }
 }
 
-export const updateEndedChapter = async (chapterId, courseId, sectionId, isCLTAvailable) => {
+export const updateEndedChapter = async (chapterId, courseId, sectionId,topic_ids , isCLTAvailable) => {
   try {
     const payload = {
       chapter_id: chapterId,
       section_id: sectionId,
+      ...(topic_ids && topic_ids.length > 0 && { topic_ids }),
       is_CLT_available: isCLTAvailable,
     };
-
+    console.log("payload", payload);
     const response = await axiosInstance.patch('/teacherapis/end_assign_chapter/', payload);
 
     if (response.status === 200 && response.data.status === 'success') {

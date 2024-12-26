@@ -19,6 +19,7 @@ import ClassDropdown from "./ClassDropdown";
 import { updateEndedChapter } from '../../api/teacherAPI';
 import { UpdateAssignChapter } from '../../api/teacherAPI';
 import Loader from "../Loader";
+import Skeleton from '../../components/Skeleton';
 
 const Mensuration = () => {
     const router = useRouter();
@@ -35,7 +36,10 @@ const Mensuration = () => {
     const [classId, setClassId] = useState(null);
     const [courseId, setCourseId] = useState(null);
 
-    const [isMilestoneVisible, setIsMilestoneVisible] = useState(false);
+    const [isMilestoneVisible, setIsMilestoneVisible] = useState(ChapterData?.end_confirmation || false);
+    const [isCRQChecked, setIsCRQChecked] = useState(ChapterData?.crq?.is_assigned || false);
+    const [isCLTChecked, setIsCLTChecked] = useState(ChapterData?.clt?.is_assigned || false);
+
 
     useEffect(() => {
         const searchParams = new URLSearchParams(window.location.search);
@@ -82,7 +86,7 @@ const Mensuration = () => {
                 course_id: courseId,
                 section_id: classId,
                 topic_ids,
-                ...(ChapterData.crq?.is_visible && { is_CRQ_available: true }),
+                ...(isCRQChecked && { is_CRQ_available: true }),
                 ...(dueDate && { chapter_due_date: dueDate }),
             };
 
@@ -219,11 +223,13 @@ const Mensuration = () => {
     const openEndChapterModal = async () => {
         setIsLoading(true);
         console.log("chapter_id", chapterId, "course_id", courseId, "class_id", classId);
+        const topic_ids = selectedTopicIds.filter(
+            (id) => !ChapterData?.topics?.find((topic) => topic.topic_id === id && topic.is_assigned)
+        );
 
         try {
 
-            const isCLTAvailable = true;
-            const response = await updateEndedChapter(chapterId, courseId, classId, isCLTAvailable);
+            const response = await updateEndedChapter(chapterId, courseId, classId, topic_ids, isCLTChecked, isMilestoneVisible);
             
             if (response.status_code >= 200 && response.status_code < 300) {
                 router.push(`/teacher/class_overview?class_id=${classId}&course_id=${courseId}`);
@@ -264,9 +270,73 @@ const Mensuration = () => {
         }
     }, [ChapterData]);
     console.log('ChapterData', ChapterData);
+
+    const handleCheckboxChange = (e) => {
+        const isChecked = e.target.checked;
+
+        // Update the local state
+        setIsMilestoneVisible(isChecked);
+
+        // Optionally, send the updated state to the API or handle it elsewhere
+        console.log("Milestone checkbox toggled:", isChecked);
+    };
+
     return (
         <div className="class-overview-container">
-            {loading ? <Loader /> : ''}
+            {loading ? (
+        <>
+          {/* Skeleton for the header */}
+          <div className="class-overview-header">
+            <div className="classheading">
+              <Skeleton width={150} height={25} />
+            </div>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <div className="toggle-section-right">
+                <Skeleton circle width={25} height={25} />
+                <Skeleton width={120} height={20} />
+              </div>
+              <Skeleton width={200} height={40} />
+            </div>
+          </div>
+
+          {/* Skeleton for the CRQ section */}
+          <div className="chart-section topic-title mb20">
+            <Skeleton width="100%" height={50} />
+          </div>
+
+          {/* Skeleton for the Topics section */}
+          <div className="topics-section">
+            <h3 className="section-title">
+              <Skeleton width={150} height={20} />
+            </h3>
+            <div className="topics-container">
+              {Array.from({ length: 3 }).map((_, index) => (
+                <div key={index} className="topic-item chart-section">
+                  <div className="topic-header">
+                    <div className="topic-title">
+                      <Skeleton width={200} height={20} />
+                    </div>
+                    <div className="topic-info">
+                      <Skeleton width={150} height={15} />
+                    </div>
+                  </div>
+                  <div className="topic-details">
+                    <Skeleton width="90%" height={15} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Skeleton for the Action Section */}
+          <div className="action-section topic-title mt30">
+            <Skeleton width={150} height={40} style={{ marginRight: '10px' }} />
+            <Skeleton width={150} height={40} />
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Actual Data Rendering */}
             <div className="class-overview-header">
                 <div className="classheading">
                     <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
@@ -296,7 +366,7 @@ const Mensuration = () => {
                             <>
                                 <div className="assignment">
                                     <Image
-                                        src={AssignmentIcon}
+                                        src={ChapterData?.crq?.image}
                                         className="icon-container"
                                         alt="Assignment Icon"
                                         width={20}
@@ -317,13 +387,16 @@ const Mensuration = () => {
                                         </p>
                                     </div>
                                 </div>
-                                <input
+                                {ChapterData?.crq.is_checkbox_visible && (
+                                    <input
                                     type="checkbox"
                                     className="select-topic-checkbox"
                                     defaultChecked={ChapterData?.crq?.is_assigned}
                                     disabled={ChapterData?.crq?.is_disabled}
-                                    checked={ChapterData?.crq?.is_assigned}
-                                />
+                                    checked={isCRQChecked}
+                                    onChange={(e) => setIsCRQChecked(e.target.checked)} // Update state on change
+                                    />
+                                )}
                             </>
                         )}
                     </div>
@@ -498,11 +571,13 @@ const Mensuration = () => {
                                 </p>
                             </div>
                             <label className="switch">
-                                {/* add condition if ChapterData.all_topics_assigned true then checked */}
-                                
-                                <input type="checkbox" className="select-topic-checkbox" onChange={(e) => setIsMilestoneVisible(e.target.checked)} checked={isMilestoneVisible}  disabled={ChapterData?.all_topics_assigned}/>
-                                
-                                
+                                <input
+                                    type="checkbox"
+                                    className="select-topic-checkbox"
+                                    onChange={handleCheckboxChange} // Handle toggle
+                                    checked={isMilestoneVisible} // Bind to local state
+                                    disabled={ChapterData?.end_confirmation_disabled} // Dynamically disable based on API
+                                />
                                 <span className="slider"></span>
                             </label>
                         </div>
@@ -512,7 +587,7 @@ const Mensuration = () => {
                             <h3 className="section-title">{ChapterData?.clt.name}</h3>
                             <div className="chart-section topic-title mb20">
                                 <div className="assignment">
-                                    <Image src={AssignmentIcon} className="icon-container" alt="Assignment Icon" width={20} height={20} />
+                                    <Image src={ChapterData?.clt?.image} className="icon-container" alt="Assignment Icon" width={20} height={20} />
                                     <div className='df'>
                                         <p className="chapter-name" style={{ fontSize: '18px', color: '#6166AE' }}>{ChapterData?.clt.name}</p>
                                         <p className="subheading">{ChapterData?.chapter_name} - <span style={{ color: '#6166AE', fontWeight: '600' }}>
@@ -530,7 +605,17 @@ const Mensuration = () => {
                                             onChange={(e) => setDueDate(e.target.value)}
                                         />
                                     </div>
-                                    <input type="checkbox" className="select-topic-checkbox" disabled={ChapterData?.clt.is_disabled} checked={ChapterData?.clt.is_assigned} />
+                                    {/* add condition if ChapterData?.clt.is_checkbox_visible false then do not show checkbox */}
+                                    {ChapterData?.clt.is_checkbox_visible && 
+                                       <input
+                                        type="checkbox"
+                                        className="select-topic-checkbox"
+                                        defaultChecked={ChapterData?.clt?.is_assigned}
+                                        disabled={ChapterData?.clt?.is_disabled}
+                                        checked={isCLTChecked}
+                                        onChange={(e) => setIsCLTChecked(e.target.checked)} // Update state on change
+                                       />
+                                    }
                                 </div>
                             </div>
                         </>
@@ -594,8 +679,9 @@ const Mensuration = () => {
                     <p>No chapter data available.</p>
                 </div>
             )}
-        </div>
-
+        </>
+        )}
+    </div>
     );
 };
 
