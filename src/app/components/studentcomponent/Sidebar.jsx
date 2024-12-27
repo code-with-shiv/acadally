@@ -192,7 +192,7 @@ const handleBuyGemsFromCoins = async() => {
 
     console.log('API Response:', response.data);
     setIsPopupOpenBuy(false);
-    // setIncrease(); // State to control the increment
+    
     // setDecrease(gemCount * 50);
     // setIncreaseGems(gemCount);
     
@@ -229,14 +229,14 @@ const handleBuyGemsFromCoins = async() => {
           // setDecreaseGems(decreaseValue);
         }
         if (gemStatus) {
-          // setIncrease(increaseValue);
+          
           // setDecrease(decreaseValue);
           // increaseGemsValue,
           // decreaseGemsValue
           setIncreaseGems(increaseGemsValue);
           setDecreaseGems(decreaseGemsValue);
         }
-        // setIncrease(coinStatus);
+        
         // setDecrease(false);
         // setIncreaseGems(gemStatus);
         // setDecreaseGems(false);

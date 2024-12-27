@@ -32,7 +32,9 @@ const RightSection = ({
   setShouldFetchBalance,
   shouldFetchBalance,
   setReCallCard,
-  setIsLoader
+  setIsLoader,
+  callBuyHome,
+  setCallBuyHome
 }) => {
   const [activeCourseId, setActiveCourseId] = useState(null);
   const [fetchedCourseIds, setFetchedCourseIds] = useState(new Set());
@@ -192,34 +194,34 @@ const handleBuyGem = async () => {
 };
 
 // console.log('testdata1',balanceDataFetch);
-  useEffect(() => {
-    // coinStatus, gemStatus,increaseValue,decreaseValue
-    console.log("test");
-    console.log("checkvalue", coinStatus);
-    console.log(gemStatus);
-    console.log("checkvalue", increaseValue);
-    console.log(decreaseValue);
-    console.log("test");
+useEffect(() => {
+  // coinStatus, gemStatus,increaseValue,decreaseValue
+  console.log("test");
+  console.log("checkvalue", coinStatus);
+  console.log(gemStatus);
+  console.log("checkvalue", increaseValue);
+  console.log(decreaseValue);
+  console.log("test");
 
-    if (coinStatus) {
-      setIncrease(increaseValue);
-      setDecrease(decreaseValue);
-      // setIncreaseGems(increaseValue);
-      // setDecreaseGems(decreaseValue);
-    }
-    if (gemStatus) {
-      // setIncrease(increaseValue);
-      // setDecrease(decreaseValue);
-      // increaseGemsValue,
-      // decreaseGemsValue
-      setIncreaseGems(increaseGemsValue);
-      setDecreaseGems(decreaseGemsValue);
-    }
-    // setIncrease(coinStatus);
-    // setDecrease(false);
-    // setIncreaseGems(gemStatus);
-    // setDecreaseGems(false);
-  }, [coinStatus, gemStatus, increaseValue, decreaseValue]);
+  if (coinStatus) {
+    setIncrease(increaseValue);
+    setDecrease(decreaseValue);
+    // setIncreaseGems(increaseValue);
+    // setDecreaseGems(decreaseValue);
+  }
+  if (gemStatus) {
+    
+    // setDecrease(decreaseValue);
+    // increaseGemsValue,
+    // decreaseGemsValue
+    setIncreaseGems(increaseGemsValue);
+    setDecreaseGems(decreaseGemsValue);
+  }
+  
+  // setDecrease(false);
+  // setIncreaseGems(gemStatus);
+  // setDecreaseGems(false);
+}, [coinStatus, gemStatus, increaseValue, decreaseValue,increaseGemsValue,decreaseGemsValue]);
 
   const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
   console.log("coinStatus", coinStatus);
@@ -284,7 +286,10 @@ const handleBuyGem = async () => {
         // localStorage.removeItem("firstTime");
         // localStorage.removeItem("todayLogin");
       }
-      clearInterval(timer); // Stop incrementing when 100 is reached or increase is false
+      clearInterval(timer); 
+      if(increase){
+        setIncrease(false);
+      }// Stop incrementing when 100 is reached or increase is false
     }
 
     return () => clearInterval(timer); // Cleanup interval on component unmount
@@ -422,10 +427,10 @@ console.log('testing count',`${curCoins} = ${decrease}`);
 
     try {
       const response = await axiosInstance.get(`/studentapis/convert_coin_to_gems?gem_count=${gemCount}`);
-  
+
       console.log('API Response:', response.data);
       setIsPopupOpenBuy(false);
-      // setIncrease(); // State to control the increment
+
       // setDecrease(gemCount * 50);
       // setIncreaseGems(gemCount);
       setCoin(true);
@@ -443,6 +448,8 @@ console.log('testing count',`${curCoins} = ${decrease}`);
       throw error;
     } finally {
       setIsLoader(false);
+      setIsPopupOpenBuy(false);
+      setCallBuyHome(false);
     }
   
   }
@@ -535,7 +542,7 @@ console.log('testing count',`${curCoins} = ${decrease}`);
         </div>
       ))}
 
-{isPopupOpenBuy && (
+{(isPopupOpenBuy || callBuyHome) && (
                 <div className="popup-overlay">
                     <div className="popup-box">
                         <div className="popup-header buygem">

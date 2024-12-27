@@ -43,6 +43,7 @@ export default function StudentWeb() {
   const [loginCall, setLoginCall] = useState(0);
   const [reCallCoins, setReCallCoins] = useState(1);
   const [reCallCard, setReCallCard] = useState(1);
+  const [callBuyHome, setCallBuyHome] = useState(false);
 
 // Function to toggle the sidebar
 const toggleSidebar = () => {
@@ -289,13 +290,14 @@ console.log('courseIdcourseIdcourseId',courseId);
       loginCall={loginCall}
       setIsLoader={setIsLoader}
       isLoader={isLoader}
+      setCallBuyHome={setCallBuyHome}
     />
   )
 ) }
 
 {subjectData.status == 'Success' &&(
             <RightSection activeTab={activeTab} balanceData={balanceData} subjectData={subjectData} setCourseId={setCourseId} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} courseIdActive={courseId} increaseGemsValue={increaseGems}
-            decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance} setReCallCard={setReCallCard} setIsLoader={setIsLoader}/>
+            decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance} setReCallCard={setReCallCard} setIsLoader={setIsLoader} callBuyHome={callBuyHome} setCallBuyHome={setCallBuyHome}/>
 )}
           </>
         {/* ) : (

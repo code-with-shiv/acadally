@@ -32,7 +32,7 @@ import ReviewAccuracy from "../../../../public/images/studentimg/reviewAccuracy.
 import { useRouter } from "next/navigation";
 import popupImg from '../../../../public/images/studentimg/CoinSparc.svg';
 import Loader from "../../components/studentcomponent/Loader";
-const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall,setLoginCall,loginCall}) => {
+const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall,setLoginCall,loginCall,setCallBuyHome}) => {
   // const [totalGems, setTotalGems] = useState(balanceData.data.cur_gems);
 //   console.log('userLoginData', userLoginData[0].data);
 //   response[0]?.data?.firstlogin
@@ -186,9 +186,11 @@ const router = useRouter();
     topicId=0,
     no_of_correct,
     total_question,
-    percentage
+    percentage,locked
   ) => {
-
+if(chapterId == -1 || locked){
+  return;
+}
     setNoOfCorrect(no_of_correct);
   setTotalQuestion(total_question);
   let accuracy_num = (percentage * 100)
@@ -467,6 +469,7 @@ if(popupType == 'discoveryGems'){
                         chapter.crq[0].no_of_correct,
                         chapter.crq[0].total_question,
                         chapter.crq[0].percentage,
+                        chapter.crq_locked
                         // chapter.crq[0].topics,
                       )
                     }
@@ -638,6 +641,7 @@ if(popupType == 'discoveryGems'){
                         chapter.clt[0].no_of_correct,
                         chapter.clt[0].total_question,
                         chapter.clt[0].percentage,
+                        chapter.clt_locked,
                         )
                       }
                     >
@@ -705,7 +709,7 @@ if(popupType == 'discoveryGems'){
       {showPopup.Milestone && (
         <MilestonePopupBox handleClosePopup={handleClosePopup} />
       )} */}
-      {showPopup.OopsPopUp && <OopsPopUp handleClosePopup={handleClosePopup} />}
+      {showPopup.OopsPopUp && <OopsPopUp handleClosePopup={handleClosePopup} setCallBuyHome={setCallBuyHome}/>}
       {/* OopsPopUp */}
       {showPopup.magicLamp && (
         <MagicLampPopupBox handleClosePopup={handleClosePopup} />
@@ -889,7 +893,7 @@ const ReadinessPopupBox = ({
 {
   /* Quest Popup */
 }
-const OopsPopUp = ({ handleClosePopup }) => (
+const OopsPopUp = ({ handleClosePopup,setCallBuyHome }) => (
   <div className="popup-overlay">
     <div className="popup-box oops-popup">
       <Image
@@ -905,7 +909,10 @@ const OopsPopUp = ({ handleClosePopup }) => (
       </div>
       <div className="popup-footer">
         <button
-          onClick={() => handleClosePopup("OopsPopUp")}
+          onClick={() => {handleClosePopup("OopsPopUp");
+            setCallBuyHome(true);
+
+          }}
           className="understood-btn"
         >
           Buy Now

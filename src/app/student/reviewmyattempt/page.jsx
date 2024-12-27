@@ -242,7 +242,7 @@ const Quiz = () => {
             <p>{data.data.name}</p>
           </div>
           <div className="chapter-info">
-            <button onClick={handleGoHome} className="quit-btn">
+            <button onClick={() => setShowSubmitPopup(true)} className="quit-btn">
               <RxCross1 /> Quit
             </button>
           </div>
@@ -414,16 +414,16 @@ const Quiz = () => {
       {/* Submit Confirmation Popup */}
       {showSubmitPopup && (
         <div className="popup-overlay">
-          <div className="quiz-popup-box">
+          <div className="quiz-popup-box" style={{width: '350px'}}>
             <h3>Submit Quiz?</h3>
-            <p>Are you sure you want to submit this quiz?</p>
+            <p>Are you sure you want to quit?</p>
 
-            <div className="quiz-popup-red">
+            {/* <div className="quiz-popup-red">
               <p style={{ margin: "0px" }}>Attention!</p>
               <p style={{ margin: "0px" }}>
                 Any unanswered questions will be scored as zero.
               </p>
-            </div>
+            </div> */}
 
             <div className="quiz-popup-btn">
               <button
