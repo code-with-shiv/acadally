@@ -150,6 +150,7 @@ const Mensuration = () => {
         }
     };
 
+    
     const customStyles = {
         control: (base) => ({
             ...base,
@@ -191,19 +192,20 @@ const Mensuration = () => {
         option: (styles, { isSelected, isFocused }) => ({
             ...styles,
             backgroundColor: isSelected
-                ? 'rgba(253, 229, 202, 1)'
+                ? '#6166AE26'
                 : isFocused
                     ? 'rgba(246, 246, 246, 1)'
                     : 'white',
             color: isSelected ? '#6166AE' : '#000',
             cursor: 'pointer',
             ':hover': {
-                backgroundColor: 'rgba(253, 229, 202, 1)',
+                backgroundColor: '#6166AE26',
                 color: '#6166AE',
             },
         }),
 
     };
+
 
     const handleClassSelect = async (newSectionId, newCourseId, selectedOption) => {
         if (newSectionId !== classId || newCourseId !== courseId) {

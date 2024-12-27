@@ -571,7 +571,7 @@ console.log('testing count',`${curCoins} = ${decrease}`);
                                  */}
                        {buyStatus ? (
                       <>
-                        <p style={{ color: '#383838', fontSize: '13px', fontWeight: '700' }}>
+                        <p style={{ color: '#383838', fontSize: '13px', fontWeight: '700', marginBottom:'10px'  }}>
                           The cost of these {gemCount} gems equals {gemCount * 50} discovery points.
                         </p>
                         <p style={{ color: '#949494', fontSize: '14px' }}>
@@ -580,10 +580,10 @@ console.log('testing count',`${curCoins} = ${decrease}`);
                       </>
                     ) : (
                       <>
-                        <p style={{ color: '#383838', fontSize: '13px', fontWeight: '700' }}>
+                        <p style={{ color: '#FD6845', fontSize: '13px', fontWeight: '700' , marginBottom:'10px' }}>
                         Not enough discovery coins available.
                         </p>
-                        <p style={{ color: '#949494', fontSize: '14px' }}>
+                        <p style={{ color: '#FD6845', fontSize: '14px' }}>
                         You need {remainingCoinsStatus} more discovery coins to buy {buyMoreGems} gem.
                         {/* ${result.remaining_coins} */}
                         </p>

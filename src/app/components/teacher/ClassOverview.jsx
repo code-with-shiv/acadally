@@ -199,6 +199,7 @@ const ClassOverview = () => {
     }, [chapterTimeline]);
 
 
+    
     const customStyles = {
         control: (base) => ({
             ...base,
@@ -211,6 +212,7 @@ const ClassOverview = () => {
                 borderColor: '#6166AE',
             },
         }),
+
         valueContainer: (base) => ({
             ...base,
             padding: '5px 15px',
@@ -219,6 +221,9 @@ const ClassOverview = () => {
             ...base,
             color: '#949494',
             fontSize: '16px',
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+            textOverflow: "ellipsis",
         }),
         singleValue: (base) => ({
             ...base,
@@ -232,7 +237,24 @@ const ClassOverview = () => {
         indicatorSeparator: () => ({
             display: 'none',
         }),
+
+        option: (styles, { isSelected, isFocused }) => ({
+            ...styles,
+            backgroundColor: isSelected
+                ? '#6166AE26'
+                : isFocused
+                    ? 'rgba(246, 246, 246, 1)'
+                    : 'white',
+            color: isSelected ? '#6166AE' : '#000',
+            cursor: 'pointer',
+            ':hover': {
+                backgroundColor: '#6166AE26',
+                color: '#6166AE',
+            },
+        }),
+
     };
+
 
     // Timeline Chart Options
     const timelineOptions = {

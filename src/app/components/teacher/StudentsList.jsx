@@ -68,6 +68,7 @@ const Students = () => {
         activityLog: student.activity_log,
     })) || [];
 
+    
     const customStyles = {
         control: (base) => ({
             ...base,
@@ -80,6 +81,7 @@ const Students = () => {
                 borderColor: '#6166AE',
             },
         }),
+
         valueContainer: (base) => ({
             ...base,
             padding: '5px 15px',
@@ -88,6 +90,9 @@ const Students = () => {
             ...base,
             color: '#949494',
             fontSize: '16px',
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+            textOverflow: "ellipsis",
         }),
         singleValue: (base) => ({
             ...base,
@@ -101,7 +106,24 @@ const Students = () => {
         indicatorSeparator: () => ({
             display: 'none',
         }),
+
+        option: (styles, { isSelected, isFocused }) => ({
+            ...styles,
+            backgroundColor: isSelected
+                ? '#6166AE26'
+                : isFocused
+                    ? 'rgba(246, 246, 246, 1)'
+                    : 'white',
+            color: isSelected ? '#6166AE' : '#000',
+            cursor: 'pointer',
+            ':hover': {
+                backgroundColor: '#6166AE26',
+                color: '#6166AE',
+            },
+        }),
+
     };
+
 
     return (
         <div className="class-overview-container">
