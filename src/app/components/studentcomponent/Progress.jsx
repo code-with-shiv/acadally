@@ -11,6 +11,7 @@ import useApi from '../../hooks/studentApiCall';
 import axios from 'axios';
 import axiosInstance from "../../auth";
 import { useRouter } from 'next/navigation';
+import Loader from '../../components/studentcomponent/Loader';
 // const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
 //     const fullUrl = `${studentbaseUrl}${url}`;
 
@@ -69,25 +70,6 @@ const Progress = ({progressData,setProgressChapterData,setProgressChapterDataTab
         console.log(`Chapter clicked:`, chapter);
         // /student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&topicId=${topicId}&popupType=${popupType}
         router.push(`/student/progresschapter?chapterid=${chapter.chapter_id}&courseid=${courseId}`);
-        // setProgressChapterRight(true);
-
-        // try {
-        //     // Fetch data from API and wait for the response
-        //     const apiData = await fetchChapterDataTab1(chapter.id || chapter.chapter_id);
-        //     const apiData2 = await fetchChapterDataTab2(chapter.id || chapter.chapter_id);
-        //     // If API data is successfully fetched, set it in the state
-        //     if(apiData2){
-        //         setProgressChapterData(apiData2);
-        //         console.log('apiData2',apiData2);
-        //     }
-        //     if (apiData) {
-        //     //   setProgressChapterData(apiData);
-        //       console.log('API Data set in state:', apiData);
-        //       setProgressChapterDataTab(apiData);
-        //     }
-        //   } catch (error) {
-        //     console.error('Error in handleChapterClick:', error);
-        //   }
       };
 
     return (
@@ -151,6 +133,7 @@ const Progress = ({progressData,setProgressChapterData,setProgressChapterDataTab
                     </button>
                 ))}
             </div>
+            {/* <Loader />  */}
         </div>
     );
 };

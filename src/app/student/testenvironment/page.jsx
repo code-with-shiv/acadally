@@ -678,7 +678,7 @@ console.log("hhhhhresponsesCheck",responsesCheck);
             {/* Result Popup */}
             {showResultPopup && (
                 <div className="popup-overlay">
-                    <div className="quiz-popup-box" style={{ height: '97vh' }}  >
+                    <div className="quiz-popup-box" style={{ height: '97vh',width:'600px' }}  >
                         <div style={{display:'flex', justifyContent:'right'}}>
                             <div className='cod-1' style={{ width:'20%' }} >
                                 <Image src={Coin} alt="Coin Icon" />

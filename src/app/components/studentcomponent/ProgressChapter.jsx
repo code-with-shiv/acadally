@@ -13,6 +13,8 @@ import { RxCross2 } from "react-icons/rx";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Gems from "../../../../public/images/studentimg/Gems.svg";
 import ReadinessPink from "../../../../public/images/studentimg/ReadinessPink.svg";
+import AnalyzeCuate from '../../../../public/images/studentimg/AnalyzeCuate.png';
+
 const ProgressChapter = ({progressChapterData,progressChapterDataTab,setProgressChapterRight,testType,chapterId,courseId,balanceData}) => {
     
     // console.log('courseId',courseId);
@@ -192,7 +194,7 @@ const ProgressChapter = ({progressChapterData,progressChapterDataTab,setProgress
             <div className="content">
                 {activeTab === 'readiness' && (
                     <div className="readiness-content">
-                        {readinessData.data && readinessData.data.tab_flag && readinessData.data.tab.lu_list.map((item, index) => (
+                        {readinessData.data && readinessData.data.tab_flag ?( readinessData.data.tab.lu_list.map((item, index) => (
                             <div key={index} className="chapter-item">
                                 <div className="chapter-icon">
                                     <Image src={ProficientIcon} alt="Chapter Icon" width={25} height={25} />
@@ -201,13 +203,20 @@ const ProgressChapter = ({progressChapterData,progressChapterDataTab,setProgress
                                 </div>
                                 <span className="chapter-text">{item.lu_name}</span>
                             </div>
-                        ))}
+                        )) 
+                          ) : (<div className='quiz-unavailable'>
+                            <Image src={AnalyzeCuate} alt="Chapter Icon" width={300} height={300} />
+                            <h3>Quiz Unavailable</h3>
+                            <p>The chapter readiness quiz is not available for this chapter.</p>
+                        </div>)}
+
+                        
                     </div>
                 )}
 
                 {activeTab === 'performance' && (
                     <div className="performance-content">
-                        {progressChapterDataTab.data && progressChapterDataTab.data.tab_flag && progressChapterDataTab.data.tab.topics.map((item, index) => (
+                        {progressChapterDataTab.data && progressChapterDataTab.data.tab_flag ?( progressChapterDataTab.data.tab.topics.map((item, index) => (
                              console.log('item',item),
                            console.log('item',item.having_PE),
                             <div key={index} className={`chapter-item ${expandedIndexes.includes(index) ? 'expanded' : ''}`} style={{ flexDirection: 'column', alignItems: 'start' }}>
@@ -269,9 +278,26 @@ const ProgressChapter = ({progressChapterData,progressChapterDataTab,setProgress
                                     </div>
                                 )} */}
                             </div>
-                        ))}
+                        ))  ):(<div className='quiz-unavailable'>
+                            <Image src={AnalyzeCuate} alt="Chapter Icon" width={300} height={300} />
+                            <h3>Quiz Unavailable</h3>
+                            <p>The chapter readiness quiz is not available for this chapter.</p>
+                        </div>)}
                     </div>
                 )}
+                
+            {/* <div className='quiz-unavailable'>
+                <Image src={AnalyzeCuate} alt="Chapter Icon" width={300} height={300} />
+                <h3>Quiz Unavailable</h3>
+                <p>The chapter readiness quiz is not available for this chapter.</p>
+            </div> */}
+           
+
+
+
+
+
+
             </div>
             {questPopShow && (
             <div className="popup-overlay">
