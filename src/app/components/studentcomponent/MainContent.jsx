@@ -165,7 +165,7 @@ const MainContent = () => {
       {showPopup.tree && <TreePopupBox handleClosePopup={handleClosePopup} />}
 
 
-      {isLoader ? <Loader /> : ''}
+      {/* {isLoader ? <Loader /> : ''} */}
 
     </div >
   );
