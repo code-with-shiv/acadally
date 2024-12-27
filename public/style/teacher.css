@@ -147,7 +147,7 @@
     transition: background-color 0.3s ease, color 0.3s ease;
   }
   
-  .navLink:hover {
+  .navLink:active {
     background-color: white;
     color: #6166AE;
   }
@@ -157,22 +157,22 @@
     color: #6166AE;
   }
   
-  .navLink:hover .hover-image1 {
+  .navLink.active .hover-image1 {
     width: 30px;
-    content: url('../../public/images/teacher/SpeedHover.svg');
+    content: url('../../public/images/teacher/Speed.svg');
   }
   
-  .navLink:hover .hover-image2 {
+  .navLink.active .hover-image2 {
     width: 30px;
-    content: url('../../public/images/teacher/SpeedHover.svg');
+    content: url('../../public/images/teacher/AssessmentHover.svg');
   }
   
-  .navLink:hover .hover-image3 {
+  .navLink.active .hover-image3 {
     width: 30px;
     content: url('../../public/images/teacher/DataAnalyticsHover.svg');
   }
   
-  .navLink:hover .hover-image4 {
+  .navLink.active .hover-image4 {
     width: 30px;
     content: url('../../public/images/teacher/BookOpenHover.svg');
   }
@@ -240,7 +240,8 @@
   }
   
   .search-bar {
-    width: 52%;
+    /* width: 52%; */
+    width: 40%;
     margin-right: 20px;
   }
   

@@ -78,7 +78,7 @@
     width: 18%;
     transition: width 0.3s ease;
     /* overflow: hidden; */
-    z-index: 1;
+    /* z-index: 1; */
 }
 
 .side-top {
@@ -250,6 +250,7 @@ button.navLink {
     padding: 10px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     display: flex;
+    flex-direction: row;
     align-items: center;
     border-left: 7px solid #FF8A00;
     position: relative;
@@ -267,12 +268,16 @@ button.navLink {
 
 .discovery-card {
     background-image: linear-gradient(rgba(255, 255, 255, 1), rgba(206, 144, 0, 0.3));
-
+    display: flex;
+    flex-direction: row;
 }
 
 .gems-card {
     background-image: linear-gradient(rgba(255, 255, 255, 1), rgba(0, 167, 99, 0.3));
+    display: flex;
+    flex-direction: row;
 }
+
 
 .cardimg {
     display: flex;
@@ -368,6 +373,7 @@ button.navLink {
     font-size: 12px;
     font-weight: 700;
     color: #949494;
+    margin: 0px;
 }
 
 .progress-head-icon {
@@ -424,7 +430,7 @@ button.navLink {
     padding: 5px 20px;
     border-radius: 20px;
     text-decoration: none;
-    margin-bottom: 5px;
+    /* margin-bottom: 5px; */
     display: inline-block;
     border: 1px solid #FF8A00;
 }
@@ -436,7 +442,7 @@ button.navLink {
 
 .progress {
     padding-bottom: 40px;
-    width: 85%;
+    width: 100%;
     height: 100%;
     margin: 0 auto;
     display: flex;
@@ -448,6 +454,7 @@ button.navLink {
     position: relative;
     text-align: center;
     top: -20px;
+    z-index: -2;
 }
 
 .stage-icon1 p,
@@ -518,7 +525,8 @@ button.navLink {
 
 
 .sticky {
-    z-index: 2;
+    /* z-index: 2; */
+    z-index: 0;
     position: sticky;
     top: 0px;
 }
@@ -2343,6 +2351,7 @@ input[type="checkbox"]:checked {
 .equals {
     margin: 0 10px;
     font-size: 26px;
+    color: #535353;
 }
 .gem-purchase-section {
     text-align: center;
@@ -2475,7 +2484,7 @@ input[type="checkbox"]:checked {
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 1000;
+    z-index: 1000; 
     width: 100vw;
     height: 100vh;
     /* background: rgba(255, 255, 255, 0.7); */
@@ -2511,12 +2520,14 @@ input[type="checkbox"]:checked {
     border-color: #9DCA45 #9DCA45 transparent transparent;
     animation: rotationBack 0.7s linear infinite;
   }
+  
   .loader::before {
     width: calc(100px - 30px);
     height: calc(100px - 30px);
     border-color: #FFF #FFF transparent transparent;
     animation: rotation 2s linear infinite;
   }
+  
   @keyframes rotation {
     0% {
       transform: rotate(0deg);
@@ -2525,6 +2536,7 @@ input[type="checkbox"]:checked {
       transform: rotate(360deg);
     }
   }
+  
   @keyframes rotationBack {
     0% {
       transform: rotate(0deg);
@@ -2533,3 +2545,4 @@ input[type="checkbox"]:checked {
       transform: rotate(-360deg);
     }
   }
+  

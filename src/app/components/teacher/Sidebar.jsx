@@ -7,7 +7,7 @@ import Image from 'next/image';
 import SchoolLogo from '../../../../public/images/teacher/SchoolLogo.svg';
 import ShortSchoolLogo from '../../../../public/images/teacher/ShortLogo.svg';
 import AcadAllyLogo from '../../../../public/images/teacher/AcadAllyLogo.svg';
-import Speed from '../../../../public/images/teacher/Speed.svg';
+import Speed from '../../../../public/images/teacher/SpeedHover.svg';
 import Assessment from '../../../../public/images/teacher/Assessment.svg';
 import DataAnalytics from '../../../../public/images/teacher/DataAnalytics.svg';
 import BookOpen from '../../../../public/images/teacher/BookOpen.svg';

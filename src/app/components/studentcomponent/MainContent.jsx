@@ -49,7 +49,7 @@ const MainContent = () => {
     <div className="mainContent">
 
 
-      
+
       <div className='sticky'>
         <div className='progress-head'>
           <div className='progress-head-icon'>
@@ -134,7 +134,7 @@ const MainContent = () => {
           <Image src={TopSvg} alt="Top svg" className="progress-show responsive-svg" />
         </div>
 
-        <div className="stage" style={{top:'-40px', left:'30px'}}>
+        <div className="stage" style={{ top: '-40px', left: '30px' }}>
           <div className="stage-icon2">
             <span onClick={() => handleIconClick('plant')}>
               <Image src={Plant} alt="Plant" className="progress-icon" />
@@ -144,7 +144,7 @@ const MainContent = () => {
           <Image src={BtmSvg} alt="Bottom Svg" className="progress-show responsive-svg" />
         </div>
 
-        <div className="stage" style={{top:'-100px'}}>
+        <div className="stage" style={{ top: '-100px' }}>
           <div className="stage-icon1">
             <span onClick={() => handleIconClick('tree')}>
               <Image src={Tree} alt="Tree" className="progress-icon" />
@@ -163,10 +163,10 @@ const MainContent = () => {
       {showPopup.sapling && <SaplingPopupBox handleClosePopup={handleClosePopup} />}
       {showPopup.plant && <PlantPopupBox handleClosePopup={handleClosePopup} />}
       {showPopup.tree && <TreePopupBox handleClosePopup={handleClosePopup} />}
-    
-    
-    
-    
+
+
+      {isLoader ? <Loader /> : ''}
+
     </div >
   );
 };
@@ -258,7 +258,7 @@ const MagicLampPopupBox = ({ handleClosePopup }) => (
         <h2>Booster</h2>
         <button className="close-btn" onClick={() => handleClosePopup('magicLamp')}> <RxCross2 /> </button>
       </div>
-      <Image src={BoosterPopup} alt="BoosterPopup" className="progress-popup-icon"width={300}  />
+      <Image src={BoosterPopup} alt="BoosterPopup" className="progress-popup-icon" width={300} />
       <div className="popup-content">
         <p>A booster strengthens your understanding of a concept. Watch a short video and take a quiz to quickly bridge any learning gaps.</p>
       </div>
@@ -274,7 +274,7 @@ const MagicLampPopupBox = ({ handleClosePopup }) => (
   </div>
 );
 
-{/*  Sapling Popup  */}
+{/*  Sapling Popup  */ }
 const SaplingPopupBox = ({ handleClosePopup }) => (
   <div className="popup-overlay">
     <div className="popup-box">
@@ -284,7 +284,7 @@ const SaplingPopupBox = ({ handleClosePopup }) => (
       </div>
       <Image src={SaplingPopup} alt="SaplingPopup" className="progress-popup-icon" />
       <div className="popup-content">
-        <h3 style={{ color: '#5E5E5E' , marginBottom:'12px' }}>You are a beginner!</h3>
+        <h3 style={{ color: '#5E5E5E', marginBottom: '12px' }}>You are a beginner!</h3>
         <p> You are starting to understand the concept. Keep learning and practicing, and you can become proficient in this concept.</p>
       </div>
       <div className="popup-footer">
@@ -309,7 +309,7 @@ const PlantPopupBox = ({ handleClosePopup }) => (
       </div>
       <Image src={PlantPopup} alt="PlantPopup" className="progress-popup-icon" />
       <div className="popup-content">
-        <h3 style={{ color: '#5E5E5E', marginBottom:'12px' }}>You are developing!</h3>
+        <h3 style={{ color: '#5E5E5E', marginBottom: '12px' }}>You are developing!</h3>
         <p>You understand the basics and are making progress, but there&apos;s still room to grow.</p>
       </div>
       <div className="popup-footer">
@@ -334,7 +334,7 @@ const TreePopupBox = ({ handleClosePopup }) => (
       </div>
       <Image src={TreePopup} alt="TreePopup" className="progress-popup-icon" />
       <div className="popup-content">
-        <h3 style={{ color: '#5E5E5E', marginBottom:'12px' }}>You are Proficient!</h3>
+        <h3 style={{ color: '#5E5E5E', marginBottom: '12px' }}>You are Proficient!</h3>
         <p>A tree indicates you have a strong understanding of the sub-concept. You can easily apply your knowledge and skills effectively.</p>
       </div>
       <div className="popup-footer">
