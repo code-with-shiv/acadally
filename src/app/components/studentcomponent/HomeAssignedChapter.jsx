@@ -780,11 +780,9 @@ if(popupType == 'discoveryGems'){
                         <Image src={ReviewAccuracy} alt="Accuracy" width={30} height={30} />
                     </div>
                     <div className="accuracy-text">
-                        <span className="title">Accuracy</span>
-                        <span className="subtitle">{noOfCorrect}/{totalQuestion} Correct</span>
+                        <span className="title" style={{color:'#666666'}}>Accuracy</span>
+                        <span className="subtitle" style={{color:'#9A9A9A' , fontWeight:'700'}}>{noOfCorrect}/{totalQuestion} Correct</span>
                     </div>
-               
-  
                 </div>
                 <div className="accuracy-percentage">
                     {percentage}%
@@ -795,12 +793,8 @@ if(popupType == 'discoveryGems'){
                   // setReviewPopShow(false)
                   handleReviewRedirect();
                   }} className="understood-btn gem-btn" >Review my attempt</button>
-                {/* <div className="three-dots"> */}
-                    <button style={{ color: '#FF8A00', fontWeight: '700', fontSize: '14' }} 
-
+                    <button style={{ color: '#FF8A00', fontWeight: '800', fontSize: '14', backgroundColor:'transparent', border:'none' }} 
                     onClick={() => {handleProgressRedirect()}}>View progress</button>
-
-                {/* </div> */}
             </div>
         </div>
     </div>

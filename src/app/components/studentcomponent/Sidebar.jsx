@@ -171,15 +171,13 @@ const handleBuyGem = async () => {
               };
 
               // Example usage:
-              const gemCost = 50; // Cost of 1 gem in coins
-              const studentBalance = fetchcoins; // Example student balance
-
+              const gemCost = 50;
+              const studentBalance = fetchcoins;
               const moreGems = calculateMoreGems(gemCost, studentBalance);
               console.log('moreGems',moreGems);
 
               setBuyMoreGems(moreGems);
             console.log('show_msg',show_msg);
-            // Show the popup after fetching the balance
             setIsPopupOpenBuy(true);
 };
 
@@ -195,7 +193,6 @@ const handleBuyGemsFromCoins = async() => {
     
     // setDecrease(gemCount * 50);
     // setIncreaseGems(gemCount);
-    
     setCoin(true);
     setGems(true);
     setDecreaseValue(gemCount * 50);
