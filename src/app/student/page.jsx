@@ -66,7 +66,7 @@ export default function StudentWeb() {
   const chapterIdparam = searchParams.get('chapterId');
   const courseIdparam = searchParams.get('courseId');
   const statusparam = searchParams.get('status');
-
+  const [key, setKey] = useState(0);
     useEffect(() => {
       // Set state based on query parameters
       (chapterIdparam)? setNewChapterId(chapterIdparam):0;
@@ -440,7 +440,7 @@ const handleBuyGemsFromCoins = async() => {
   return (
     <div className="student_container">
       <Sidebar isCollapsed={isSidebarCollapsed} activeTab={activeTab} setActiveTab={setActiveTab} toggleSidebar={toggleSidebar} balanceData={balanceData} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} increaseGemsValue={increaseGems}
-            decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance} setIsLoader={setIsLoader} setIsPopupOpenBuy={setIsPopupOpenBuy} handleBuyGem={handleBuyGem}/>
+            decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance} setIsLoader={setIsLoader} setIsPopupOpenBuy={setIsPopupOpenBuy} handleBuyGem={handleBuyGem} setKey={setKey}/>
       
       {/* const [coin, setCoin] = useState(false);
   const [gems, setGems] = useState(false);
