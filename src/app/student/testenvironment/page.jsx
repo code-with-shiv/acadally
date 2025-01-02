@@ -319,15 +319,15 @@ if (Array.isArray(finalData)) {
                     console.log(response.data.data.total);
                     console.log(response.data.data.correct);
                     console.log(response.data.data.total_time);
-                    
-
-                    
                 // }
                 }else{
                     setShowResultPopup(false);
                     // rewardAwarded
                     setIsLoader(true);
-                    router.back();
+                    // router.back();
+
+                    router.push(`/student?courseId=${course_id}&chapterId=${chapter_id}`);
+
                 }
 
             } catch (error) {
@@ -344,10 +344,7 @@ if (Array.isArray(finalData)) {
                     // Handle other errors (network issues, server errors, etc.)
                     console.error('Error submitting quiz:', error);
                 }
-            
             }
-        
-            
             // setShowSubmitPopup(false);
             // setShowResultPopup(true);
     };
@@ -367,8 +364,8 @@ if (Array.isArray(finalData)) {
 
                     // Find the corresponding response in parsedResponses
                     const matchingResponse = parsedResponses.find((response) => response.questionId == questionId);
-                    if (matchingResponse && matchingResponse.selectedOption > -1) {
-
+                    if (matchingResponse && matchingResponse.timeTaken > 0) {
+                        // selectedOption
                     const questionIndex = questions.findIndex((question) => question.questionId === questionId);
 
                     if (matchingResponse) {
@@ -379,7 +376,7 @@ if (Array.isArray(finalData)) {
                       setCurrentQuestionIndex(questionIndex);
                       break; // Stop after finding the first match (from the end)
                     }
-                    
+            
                 }
                   }
             }

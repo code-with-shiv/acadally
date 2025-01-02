@@ -32,7 +32,8 @@ import ReviewAccuracy from "../../../../public/images/studentimg/reviewAccuracy.
 import { useRouter } from "next/navigation";
 import popupImg from '../../../../public/images/studentimg/CoinSparc.svg';
 import Loader from "../../components/studentcomponent/Loader";
-const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall,setLoginCall,loginCall,setCallBuyHome}) => {
+const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall,setLoginCall,loginCall,setCallBuyHome,newChapterId}) => {
+  console.log('newChapterId22',newChapterId);
   // const [totalGems, setTotalGems] = useState(balanceData.data.cur_gems);
 //   console.log('userLoginData', userLoginData[0].data);
 //   response[0]?.data?.firstlogin
@@ -188,6 +189,8 @@ const router = useRouter();
     total_question,
     percentage,locked
   ) => {
+
+    console.log('locked',locked);
 if(chapterId == -1 || locked){
   return;
 }
@@ -245,17 +248,19 @@ if(chapterId == -1 || locked){
 
     // console.log("totalGems", totalGems);
     console.log("required_gem", required_gem);
+    console.log("totalGems", totalGems);
+    console.log("is_submit", is_submit);
     if (is_submit == false) {
-      if (required_gem == -1) {
-      } else {
-        if (totalGems >= required_gem) {
+      // if (required_gem == -1) {
+      // } else {
+        // if (totalGems >= required_gem) {
           // If there are enough gems, show the intended popup
           setShowPopup({ ...showPopup, [popupType]: true });
-        } else {
-          // Otherwise, show the "OopsPopUp" (not enough gems)
-          setShowPopup({ ...showPopup, ["OopsPopUp"]: true });
-        }
-      }
+        // } else {
+        //   // Otherwise, show the "OopsPopUp" (not enough gems)
+        //   setShowPopup({ ...showPopup, ["OopsPopUp"]: true });
+        // }
+      // }
     } else {
       setReviewPopShow(true);
     }
@@ -377,6 +382,63 @@ if(popupType == 'discoveryGems'){
   }
   let isTopSvg = true;
   // setIsLoader
+
+//   useEffect(() => {
+// console.log("newChapterIdnewChapterId",newChapterId);
+//     if (newChapterId > 0) {
+//       const targetElement = document.getElementById(newChapterId);
+//       console.log("Target element:", targetElement); 
+//       if (targetElement) {
+//         targetElement.scrollIntoView({ behavior: "smooth" });
+//       }else{
+//         setTimeout(scrollToElement, 100); // Retry after 100ms
+//       }
+//     }
+//   }, [newChapterId]);
+
+// useEffect(() => {
+//   const scrollToElement = (newChapterId) => {
+//     console.log("newChapterIdnewChapterId11",newChapterId);
+//     const targetElement = document.getElementById(String(newChapterId));
+//     if (targetElement) {
+//       targetElement.scrollIntoView({ behavior: "smooth" });
+//     } else {
+//       console.log(`Element with ID  ${newChapterId} not found. Retrying...`);
+//       setTimeout(scrollToElement, 100); // Retry after 100ms
+//     }
+//   };
+// if(newChapterId > 0){
+//   console.log("newChapterId11",newChapterId);
+//   scrollToElement(newChapterId);
+// }
+
+// }, [newChapterId]);
+
+useEffect(() => {
+  const scrollToElement = (newChapterId) => {
+    console.log("Attempting to scroll to:", newChapterId); // Log value of newChapterId
+
+    if (newChapterId === undefined || newChapterId === null) {
+      console.log("newChapterId is undefined or null");
+      return;
+    }
+
+    const targetElement = document.getElementById(String(newChapterId));
+    if (targetElement) {
+      targetElement.scrollIntoView({ behavior: "smooth" });
+    } else {
+      console.log(`Element with ID ${newChapterId} not found. Retrying...`);
+      setTimeout(() => scrollToElement(newChapterId), 100); // Retry after 100ms
+    }
+  };
+
+  console.log("Before useEffect: newChapterId", newChapterId); // Ensure newChapterId is valid here
+
+  if (newChapterId && newChapterId > 0) {
+    scrollToElement(newChapterId);
+  }
+}, [newChapterId]);
+
   return (
     <div className="mainContent">
       {chapterData &&
@@ -384,7 +446,7 @@ if(popupType == 'discoveryGems'){
         chapterData.data.chapter_data ? (
         chapterData.data.chapter_data.map((chapter) => (
           <div key={chapter.chapter_id}>
-            <div className="sticky">
+            <div className="sticky" id={chapter.chapter_id}>
               <div className="progress-head">
                 <div
                   className="progress-head-icon"
@@ -455,7 +517,7 @@ if(popupType == 'discoveryGems'){
                         chapter.chapter_name,
                         chapter.chapter_id == -1
                           ? -1
-                          : chapter.crq[0].required_gem,
+                          : chapter.crq[0].is_open,
                         chapter.chapter_id == -1
                           ? -1
                           : chapter.crq[0].reward_awarded,
@@ -473,6 +535,8 @@ if(popupType == 'discoveryGems'){
                         // chapter.crq[0].topics,
                       )
                     }
+
+                    
                   >
                     <Image
                       src={chapter.crq[0].icon}
@@ -529,7 +593,7 @@ if(popupType == 'discoveryGems'){
                 topic.name,
                 chapter.chapter_id === -1
                   ? -1
-                  : activity.required_gem,
+                  : activity.is_topic_open,
                 chapter.chapter_id === -1
                   ? -1
                   : activity.reward_awarded,
@@ -628,7 +692,7 @@ if(popupType == 'discoveryGems'){
                           chapter.chapter_name,
                           chapter.chapter_id == -1
                             ? -1
-                            : chapter.clt[0].required_gem,
+                            : chapter.clt[0].is_open,
                           chapter.chapter_id == -1
                             ? -1
                             : chapter.clt[0].reward_awarded,
@@ -861,11 +925,13 @@ const ReadinessPopupBox = ({
           {/* Start (Use {requiredgem}{" "}
           <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> ){" "} */}
           {
-  requiredgem ? (
+  (requiredgem == false) ? (
     <> 
-      Start (Use {requiredgem}{" "}
+    
+      Start 
+      {/* (Use {requiredgem}{" "}
       <Image src={Gems} alt="Discovery Coins" width={20} height={20} />
-      )
+      ) */}
     </>
   ) : (
     "Resume"

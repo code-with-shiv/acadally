@@ -1009,9 +1009,7 @@ const handleGoHome = () => {
                     </button>
                     {/* onClick={handleGoHome} */}
                 </div>
-
             </div>
-            
         </div>
     );
 };
