@@ -78,7 +78,7 @@
     width: 18%;
     transition: width 0.3s ease;
     /* overflow: hidden; */
-    z-index: 2;
+    z-index: 1;
 }
 
 .side-top {

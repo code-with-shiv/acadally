@@ -329,7 +329,7 @@ const ProgressChapter = ({progressChapterData,progressChapterDataTab,setProgress
           className="understood-btn gem-btn"
         >
           {/* Start (Use {requiredgem}{" "} */}
-          Start 
+          Start
           {/* (Use {gems}{" "}
           <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> ){" "} */}
         </Link>
