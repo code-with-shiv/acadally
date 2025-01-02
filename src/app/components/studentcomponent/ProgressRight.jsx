@@ -5,10 +5,13 @@ import Link from 'next/link';
 import ProficientIcon from '../../../../public/images/studentimg/ProficientIcon.svg';
 import BeginnerIcon from '../../../../public/images/studentimg/BeginnerIcon.svg';
 import DevelopingIcon from '../../../../public/images/studentimg/DevelopingIcon.svg';
+import { useRouter } from 'next/navigation';
 
 
-const ProgressRight = ({progressChapterData,progressChapterDataTab,progressChapterRight}) => {
-
+const ProgressRight = ({progressChapterData,progressChapterDataTab,progressChapterRight,chapterId,courseId}) => {
+    const router = useRouter();
+    console.log('Rsection',chapterId);
+    console.log('Rsection',courseId);
     console.log('progressChapterDataTabprogressChapterDataTab',progressChapterDataTab);
     console.log('progressChapterDataprogressChapterData',progressChapterData);
     let beginner_count = 0;
@@ -30,9 +33,16 @@ const ProgressRight = ({progressChapterData,progressChapterDataTab,progressChapt
         
         }
     // }
+    const handleHomepage = () =>{
+        // console.log('test');
+        // console.log(chapterId);
+        router.push(`/student?courseId=${courseId}&chapterId=${chapterId}&status=1`);
+
+    }
     return (
         <div className="progress-right">
             {/* Beginner Card */}
+            
             <div className="progress-card">
                 <div className="progress-content">
                     <span className="progress-title">Beginner</span>
@@ -70,7 +80,7 @@ const ProgressRight = ({progressChapterData,progressChapterDataTab,progressChapt
             <div className="chapter-progress-card">
                 <div className="chapter-content">
                     <span>Your chapter progress</span>
-                    <Link href="./assignedchapter"className="journey-button"> View Journey</Link>
+                    <button className="journey-button" onClick={handleHomepage}> View Journey</button>
                 </div>
                 {/* <div className="chapter-illustration">
                     

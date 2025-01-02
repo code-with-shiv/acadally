@@ -29,7 +29,9 @@ const Sidebar = ({isCollapsed,activeTab,setActiveTab, toggleSidebar,balanceData,
     setCoin,setGems,setDecreaseValue,setIncreaseGemsValue,
     reCallCoins,setReCallCoins,
     setShouldFetchBalance,shouldFetchBalance,
-    setIsLoader
+    setIsLoader,
+    setIsPopupOpenBuy,
+    handleBuyGem
   }) => {
 
     const [curGems, setCurGems] = useState(null);
@@ -39,7 +41,7 @@ const Sidebar = ({isCollapsed,activeTab,setActiveTab, toggleSidebar,balanceData,
     const [increaseGems, setIncreaseGems] = useState(false); // State to control the increment for gems
     const [decreaseGems, setDecreaseGems] = useState(false); // State to control the decrement for gems
 
-    const [isPopupOpenBuy, setIsPopupOpenBuy] = useState(false);
+    // const [isPopupOpenBuy, setIsPopupOpenBuy] = useState(false);
     const [gemCount, setGemCount] = useState(1);
     const [initialCoin, setinitialCoin] = useState(0);
     const [initialGems, setinitialGems] = useState(0);
@@ -124,52 +126,53 @@ const handleGemChange = (increment) => {
 
 };
 
-const handleBuyGem = async () => {
-  const fetchBalance = async () => {
-    try {
-      const response = await axiosInstance.get(`studentapis/get_balance`);
-      console.log('testdata', response.data.status);
-      if (response.data.status === 'Success') {
-        setBalanceDataFetch(response.data.data.cur_coins); // Update with API data
-        return response.data.data.cur_coins; // Return the current coins
-      }
-      return 0; // Default to 0 if status is not success
-    } catch (error) {
-      console.error("Error fetching balance:", error);
-      return 0; // Return 0 on error
-    }
-  };
+// const handleBuyGem = async () => {
+//   const fetchBalance = async () => {
+//     try {
+//       const response = await axiosInstance.get(`studentapis/get_balance`);
+//       console.log('testdata', response.data.status);
+//       if (response.data.status === 'Success') {
+//         setBalanceDataFetch(response.data.data.cur_coins); // Update with API data
+//         return response.data.data.cur_coins; // Return the current coins
+//       }
+//       return 0; // Default to 0 if status is not success
+//     } catch (error) {
+//       console.error("Error fetching balance:", error);
+//       return 0; // Return 0 on error
+//     }
+//   };
 
-  const fetchcoins = await fetchBalance(); // Await the balance fetch
-  console.log("Fetched coins:", fetchcoins);
+//   const fetchcoins = await fetchBalance(); // Await the balance fetch
+//   console.log("Fetched coins:", fetchcoins);
 
-  let show_msg = true;
+//   let show_msg = true;
 
-  if (fetchcoins >= 50) {
-    show_msg = true;
-  } else {
-      show_msg = false;
-  }
-  setBuyStatus(show_msg);
-  // $remaining_coins = abs((50 * 1) - $student_balancedata);
-  //             if ($remaining_coins >= 50) {
-  //                 $more_gems = floor($remaining_coins / 50);
-  //             } else {
-  //                 $more_gems = 0;
-  //             }
+//   if (fetchcoins >= 50) {
+//     show_msg = true;
+//   } else {
+//       show_msg = false;
+//   }
+//   setBuyStatus(show_msg);
+//   // $remaining_coins = abs((50 * 1) - $student_balancedata);
+//   //             if ($remaining_coins >= 50) {
+//   //                 $more_gems = floor($remaining_coins / 50);
+//   //             } else {
+//   //                 $more_gems = 0;
+//   //             }
 
-              const calculateMoreGems = (gemCost, studentBalance) => {
-                const remainingCoins = Math.abs((gemCost * 1) - studentBalance);
-                setRemainingCoinsStatus(remainingCoins);
-                let moreGems = 0;
+//               const calculateMoreGems = (gemCost, studentBalance) => {
+//                 const remainingCoins = Math.abs((gemCost * 1) - studentBalance);
+//                 setRemainingCoinsStatus(remainingCoins);
+//                 let moreGems = 0;
 
-                if (remainingCoins >= gemCost) {
-                  moreGems = Math.floor(remainingCoins / gemCost);
-                }
+//                 if (remainingCoins >= gemCost) {
+//                   moreGems = Math.floor(remainingCoins / gemCost);
+//                 }
 
-                return moreGems;
-              };
+//                 return moreGems;
+//               };
 
+<<<<<<< Updated upstream
               // Example usage:
               const gemCost = 50;
               const studentBalance = fetchcoins;
@@ -180,6 +183,20 @@ const handleBuyGem = async () => {
             console.log('show_msg',show_msg);
             setIsPopupOpenBuy(true);
 };
+=======
+//               // Example usage:
+//               const gemCost = 50; // Cost of 1 gem in coins
+//               const studentBalance = fetchcoins; // Example student balance
+
+//               const moreGems = calculateMoreGems(gemCost, studentBalance);
+//               console.log('moreGems',moreGems);
+
+//               setBuyMoreGems(moreGems);
+//             console.log('show_msg',show_msg);
+//             // Show the popup after fetching the balance
+//             setIsPopupOpenBuy(true);
+// };
+>>>>>>> Stashed changes
 
 const handleBuyGemsFromCoins = async() => {
   setIsLoader(true);
@@ -403,10 +420,20 @@ useEffect(() => {
 }, [curGems, decreaseGems]);
 
     const handleRedirect = (path) => {
-      console.log('test path');
-      router.push(`/${path}`) // Redirect to the specified path
+      console.log('test path',path);
+// if(!path){
+//   router.push(`/student`);
+// }else{
+  router.push(`/${path}`); 
+// }
+     // Redirect to the specified path
     };
   
+    const handleBuyGemBuy = () => {
+      setIsPopupOpenBuy(true); // Open popup
+      handleBuyGem(); // Execute the logic passed as a parameter
+    };
+
     return (
         <div className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}>
             <div className="sidebar-toggle" onClick={toggleSidebar}>
@@ -420,7 +447,7 @@ useEffect(() => {
             <div className='side-top'>
                 <div className="userInfo" onClick={handleGoBack} 
                 style={{ cursor: 'pointer' }}>
-                    <Image src={studentData.profile_url ? studentData.profile_url : User_img} alt="User Avatar" className="avatar" />
+                    <Image src={studentData.profile_url ? studentData.profile_url : User_img} alt="User Avatar" className="avatar" width={20} height={20} />
                     <h3>{studentData.username}</h3>
                     <p>{studentData.school_name}</p>
                 </div>
@@ -447,7 +474,10 @@ useEffect(() => {
                         )} */}
                          {curGems !== null ? curGems : "..."}
                         </span>
-                        <IoAddCircle onClick={handleBuyGem} style={{ cursor: "pointer"}}/>
+                        <IoAddCircle 
+                        // onClick={handleBuyGem} 
+                        onClick={() => handleBuyGemBuy()}
+                        style={{ cursor: "pointer"}}/>
                     </div>
                 </div>
             </div>
@@ -483,82 +513,86 @@ useEffect(() => {
                 <Link href="/" className="bottom-cards"> <Image src={Faq} alt="Faq Icon" width={25} /></Link>
                 <Link href="/" className="bottom-cards"> <Image src={Help} alt="Help Icon" width={25} /></Link>
             </div>
-            {isPopupOpenBuy && (
-                <div className="popup-overlay">
-                    <div className="popup-box">
-                        <div className="popup-header buygem">
-                            <h2>Cost of a Gem</h2>
-                            <div className="gem-cost-section">
-                                <span className="gem-info">
-                                    <Image src={Gem} alt="Gem" width={35} height={35} />
-                                    <span className="text">1 gem</span>
-                                </span>
-                                <span className="equals">=</span>
-                                <span className="coin-info">
-                                    <Image src={CoinFrame} alt="Coins" width={50} height={50} />
-                                    <span className="text">50 coins</span>
-                                </span>
-                            </div>
-                        </div>
-                        <div className="popup-body" style={{ margin: '20px 0px' }}>
-                            <div className="gem-purchase-section">
-                                <div style={{ display: "flex", justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', paddingBottom: '20px', borderBottom: '1px solid #EDEDED' }}>
-                                    <label style={{ display: "flex", alignItems: 'center', gap: '5px', fontSize: '18px', fontWeight: '800', color: '#5E5E5E' }} >
-                                        <Image src={Gem} alt="Gems" width={30} height={30} />
-                                        Buy gem(s)
-                                    </label>
-                                    <div className="gem-counter">
-                                        <button onClick={() => handleGemChange(-1)}>-</button>
-                                        <span>{gemCount}</span>
-                                        <button onClick={() => handleGemChange(1)}>+</button>
-                                    </div>
-                                </div>
-
-                                {/* <p style={{ color: '#383838', fontSize: '13px', fontWeight: '700' }} >The cost of these {gemCount} gems equals {gemCount * gemCost} discovery points.</p>
-                                <p style={{ color: '#949494', fontSize: '14px' }} >You can buy 1 more gem(s) with the remaining discovery coins.</p>
-                                 */}
-                       {buyStatus ? (
-                      <>
-                        <p style={{ color: '#383838', fontSize: '13px', fontWeight: '700' }}>
-                          The cost of these {gemCount} gems equals {gemCount * 50} discovery points.
-                        </p>
-                        <p style={{ color: '#949494', fontSize: '14px' }}>
-                          You can buy {buyMoreGems} more gem(s) with the remaining discovery coins.
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <p style={{ color: '#383838', fontSize: '13px', fontWeight: '700' }}>
-                        Not enough discovery coins available.
-                        </p>
-                        <p style={{ color: '#949494', fontSize: '14px' }}>
-                        You need {remainingCoinsStatus} more discovery coins to buy {buyMoreGems} gem.
-                        {/* ${result.remaining_coins} */}
-                        </p>
-                      </>
-                    )}
-
-                            </div>
-                            <div className="quick-purchase-buttons">
-                                {[5, 10, 20, 25].map((amount) => (
-                                    <button key={amount} 
-                                    onClick={() =>{ setGemCount(amount)
-                                      handleGemChange(amount)
-                                    }}>
-                                        <Image src={Gem} alt="Gems" width={20} height={20} />
-                                        +{amount}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                        <div className="popup-footer">
-                            <button className="understood-btn" onClick={handleBuyGemsFromCoins} disabled={!buyStatus} >Buy Now</button>
-                        </div>
-                    </div>
-                </div>
-            )}
+           
         </div>
     );
 };
 
 export default Sidebar;
+
+
+
+// {isPopupOpenBuy && (
+//   <div className="popup-overlay">
+//       <div className="popup-box">
+//           <div className="popup-header buygem">
+//               <h2>Cost of a Gem</h2>
+//               <div className="gem-cost-section">
+//                   <span className="gem-info">
+//                       <Image src={Gem} alt="Gem" width={35} height={35} />
+//                       <span className="text">1 gem</span>
+//                   </span>
+//                   <span className="equals">=</span>
+//                   <span className="coin-info">
+//                       <Image src={CoinFrame} alt="Coins" width={50} height={50} />
+//                       <span className="text">50 coins</span>
+//                   </span>
+//               </div>
+//           </div>
+//           <div className="popup-body" style={{ margin: '20px 0px' }}>
+//               <div className="gem-purchase-section">
+//                   <div style={{ display: "flex", justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', paddingBottom: '20px', borderBottom: '1px solid #EDEDED' }}>
+//                       <label style={{ display: "flex", alignItems: 'center', gap: '5px', fontSize: '18px', fontWeight: '800', color: '#5E5E5E' }} >
+//                           <Image src={Gem} alt="Gems" width={30} height={30} />
+//                           Buy gem(s)
+//                       </label>
+//                       <div className="gem-counter">
+//                           <button onClick={() => handleGemChange(-1)}>-</button>
+//                           <span>{gemCount}</span>
+//                           <button onClick={() => handleGemChange(1)}>+</button>
+//                       </div>
+//                   </div>
+
+//                   {/* <p style={{ color: '#383838', fontSize: '13px', fontWeight: '700' }} >The cost of these {gemCount} gems equals {gemCount * gemCost} discovery points.</p>
+//                   <p style={{ color: '#949494', fontSize: '14px' }} >You can buy 1 more gem(s) with the remaining discovery coins.</p>
+//                    */}
+//          {buyStatus ? (
+//         <>
+//           <p style={{ color: '#383838', fontSize: '13px', fontWeight: '700' }}>
+//             The cost of these {gemCount} gems equals {gemCount * 50} discovery points.
+//           </p>
+//           <p style={{ color: '#949494', fontSize: '14px' }}>
+//             You can buy {buyMoreGems} more gem(s) with the remaining discovery coins.
+//           </p>
+//         </>
+//       ) : (
+//         <>
+//           <p style={{ color: '#383838', fontSize: '13px', fontWeight: '700' }}>
+//           Not enough discovery coins available.
+//           </p>
+//           <p style={{ color: '#949494', fontSize: '14px' }}>
+//           You need {remainingCoinsStatus} more discovery coins to buy {buyMoreGems} gem.
+//           {/* ${result.remaining_coins} */}
+//           </p>
+//         </>
+//       )}
+
+//               </div>
+//               <div className="quick-purchase-buttons">
+//                   {[5, 10, 20, 25].map((amount) => (
+//                       <button key={amount} 
+//                       onClick={() =>{ setGemCount(amount)
+//                         handleGemChange(amount)
+//                       }}>
+//                           <Image src={Gem} alt="Gems" width={20} height={20} />
+//                           +{amount}
+//                       </button>
+//                   ))}
+//               </div>
+//           </div>
+//           <div className="popup-footer">
+//               <button className="understood-btn" onClick={handleBuyGemsFromCoins} disabled={!buyStatus} >Buy Now</button>
+//           </div>
+//       </div>
+//   </div>
+// )}

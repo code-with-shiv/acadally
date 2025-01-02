@@ -18,6 +18,7 @@ import Loader from '../../components/studentcomponent/Loader';
 const Progress = ({progressData,setProgressChapterData,setProgressChapterDataTab,setProgressChapterRight,courseId}) => {
 
     const router = useRouter();
+    const [isLoader, setIsLoader] = useState(false);
     console.log('newprogressData',progressData);
     console.log('courseIdcourseIdcourseIdcourseIdcourseIdcourseIdcourseIdcourseId',courseId);
     const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
@@ -67,16 +68,22 @@ const Progress = ({progressData,setProgressChapterData,setProgressChapterDataTab
       };
 
     const handleChapterClick = async (chapter) => {
+        setIsLoader(true);
         console.log(`Chapter clicked:`, chapter);
         // /student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&topicId=${topicId}&popupType=${popupType}
         router.push(`/student/progresschapter?chapterid=${chapter.chapter_id}&courseid=${courseId}`);
       };
-
+console.log('newsdata',progressData);
+// if(progressData.data.length < 1) {
+//     return <Loader />
+//     // console.log('checking',progressData.data);
+    
+// }
     return (
         <div className="progress-container">
-            <h2 className="progresstitle">All Chapters (8)</h2>
+            <h2 className="progresstitle">All Chapters ({progressData.data.length})</h2>
             <div className="chapterList">
-                {progressData && progressData.data && progressData.data.map((chapter, index) => (
+                {progressData && progressData.data ? ( progressData.data.map((chapter, index) => (
                     <button key={index} style={{ textDecoration: 'none',border: 'none',
                         background: 'none', 
                         cursor: chapter.status === 'ongoing' || chapter.status === 'completed' ? 'pointer' : '',
@@ -131,9 +138,10 @@ const Progress = ({progressData,setProgressChapterData,setProgressChapterDataTab
                             )}
                         </div>
                     </button>
-                ))}
+                ))
+                ):(<Loader /> )}
             </div>
-            {/* <Loader />  */}
+            {isLoader ? <Loader /> : ''}
         </div>
     );
 };

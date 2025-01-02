@@ -2592,87 +2592,37 @@ input[type="checkbox"]:checked {
     font-size: 16px;
 }
 
-
-
-.number {
-    font-size: 50px;
-    font-weight: 900;
-    color: white;
-    text-shadow:
-        3px 0 orange,
-        -3px 0 orange,
-        0 3px orange,
-        0 -3px orange,
-        2px 2px orange,
-        -2px -2px orange,
-        -2px 2px orange,
-        2px -2px orange;
+.popover {
+    background-color: #FFF;
+    max-width: 300px;
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
-
-
-
-
-
-
-
-
-.stage-icon1 p,
-.stage-icon2 p {
+.popover-content {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.popover-lock-icon {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+.popover-title {
     font-size: 16px;
-    font-weight: 900;
+    font-weight: 800;
+    margin: 0;
     color: #5E5E5E;
-    margin-top: 20px;
-    margin-left: 5px;
 }
-
-
-.Booster-stage-icon1,
-.Booster-stage-icon2 {
-    position: relative;
-    top: 50px;
-    left: 10%;
-    display: flex;
-    width: 50px;
-    cursor: pointer;
-}
-
-.Booster-stage-icon2 {
-    top: 5px;
-    left: 80%;
-}
-
-.stage-icon1,
-.stage-icon2 {
-    position: relative;
-    top: 45px;
-    left: 12%;
-    display: flex;
-    width: 50px;
-    cursor: pointer;
-}
-
-.stage-icon2 {
-    top: 10px;
-    left: 77%;
+.popover-text {
+    font-size: 14px;
+    color: #B3B3B3;
+    margin: 5px 0 0;
 }
 
 
 
-.stage-icon1 p,
-.stage-icon2 p {
-    font-size: 16px;
-    font-weight: 900;
-    color: #5E5E5E;
-    margin-top: 20px;
-    margin-left: 5px;
-}
 
-.stage-icon1,
-.stage-icon2 {
-    position: relative;
-    top: 45px;
-    left: 12%;
-    display: flex;
-    width: 50px;
-    cursor: pointer;
-}
+

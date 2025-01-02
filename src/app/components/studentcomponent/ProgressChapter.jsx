@@ -14,7 +14,7 @@ import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Gems from "../../../../public/images/studentimg/Gems.svg";
 import ReadinessPink from "../../../../public/images/studentimg/ReadinessPink.svg";
 import AnalyzeCuate from '../../../../public/images/studentimg/AnalyzeCuate.png';
-
+import Loader from '../../components/studentcomponent/Loader';
 const ProgressChapter = ({progressChapterData,progressChapterDataTab,setProgressChapterRight,testType,chapterId,courseId,balanceData}) => {
     
     // console.log('courseId',courseId);
@@ -30,6 +30,7 @@ const ProgressChapter = ({progressChapterData,progressChapterDataTab,setProgress
     const [subHeading, setSubHeading] = useState('');
     const [gems, setGems] = useState('');
     const [testUrl, setTestUrl] = useState('');
+    const[isLoader, setIsloader] = useState(false);
     // setHeading setSubHeading
     const router = useRouter();
     // Dependency array ensures the effect runs when chapterId or courseId changes
@@ -121,22 +122,23 @@ const ProgressChapter = ({progressChapterData,progressChapterDataTab,setProgress
     console.log();
     // setQuestPopShow(true);
         if (is_topic_submit == false) {
-            if (required_gem == -1) {
-            } else {
-              if (totalGems >= required_gem) {
+            // if (required_gem == -1) {
+            // } else {
+            //   if (totalGems >= required_gem) {
                 setQuestPopShow(true);
                 // If there are enough gems, show the intended popup
                 // setShowPopup({ ...showPopup, [popupType]: true });
-              } else {
-                // Otherwise, show the "OopsPopUp" (not enough gems)
-                // setShowPopup({ ...showPopup, ["OopsPopUp"]: true });
-              }
-            }
+            //   } else {
+            //     // Otherwise, show the "OopsPopUp" (not enough gems)
+            //     // setShowPopup({ ...showPopup, ["OopsPopUp"]: true });
+            //   }
+            // }
           }
       
       }
 
       const handleReviewQuestQuiz = (topic_id,topic_name,school_id,section_id,lu_ids_on_that_topic)  => {
+        setIsloader(true);
     //    console.log(`${topic_id}==${topic_name}==${school_id}===${section_id}===${lu_ids_on_that_topic}`);
     //    /student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&topicId=${topicId}&popupType=Quest
     router.push(`/student/reviewquestion?schoolId=${school_id}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${section_id}&topicId=${topic_id}&lu_ids=${lu_ids_on_that_topic}`);
@@ -233,7 +235,8 @@ const ProgressChapter = ({progressChapterData,progressChapterDataTab,setProgress
                                                 {item.lu_list.map((detail, idx) => (
                                                     <div key={idx} className="detail-item">
                                                         <div className="chapter-icon">
-                                                            <Image src={BeginnerIcon} alt="Chapter Icon" width={25} height={25} />
+                                                            <Image src={detail.growth_state_icon} alt={detail.growth_state
+} width={25}                                                height={25} />
                                                         </div>
                                                         <span className="detail-text">{detail.lu_name}</span>
                                                     </div>
@@ -281,24 +284,12 @@ const ProgressChapter = ({progressChapterData,progressChapterDataTab,setProgress
                         ))  ):(<div className='quiz-unavailable'>
                             <Image src={AnalyzeCuate} alt="Chapter Icon" width={300} height={300} />
                             <h3>Quiz Unavailable</h3>
-                            <p>The chapter readiness quiz is not available for this chapter.</p>
+                            <p>The chapter quest quiz is not available for this chapter.</p>
                         </div>)}
                     </div>
                 )}
-                
-            {/* <div className='quiz-unavailable'>
-                <Image src={AnalyzeCuate} alt="Chapter Icon" width={300} height={300} />
-                <h3>Quiz Unavailable</h3>
-                <p>The chapter readiness quiz is not available for this chapter.</p>
-            </div> */}
-           
-
-
-
-
-
-
-            </div>
+                {isLoader ? <Loader />: ''}
+                    </div>
             {questPopShow && (
             <div className="popup-overlay">
     <div className="popup-box">
@@ -338,8 +329,9 @@ const ProgressChapter = ({progressChapterData,progressChapterDataTab,setProgress
           className="understood-btn gem-btn"
         >
           {/* Start (Use {requiredgem}{" "} */}
-          Start (Use {gems}{" "}
-          <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> ){" "}
+          Start 
+          {/* (Use {gems}{" "}
+          <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> ){" "} */}
         </Link>
         <div className="three-dots">
           <span style={{ color: "#FD6845", fontWeight: "700", fontSize: "14" }}>
