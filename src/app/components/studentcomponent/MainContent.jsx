@@ -181,7 +181,9 @@ const ReadinessPopupBox = ({ handleClosePopup }) => (
         <h2>Readiness</h2>
         <button className="close-btn" onClick={() => handleClosePopup('readiness')}> <RxCross2 /> </button>
       </div>
-      <Image src={ReadinessPopup} alt="ReadinessPopup" className="progress-popup-icon" />
+      <div className='dfa'>
+        <Image src={ReadinessPopup} alt="ReadinessPopup" className="progress-popup-icon" />
+      </div>
       <div className="popup-content">
         <p>A readiness quiz assesses your knowledge before starting a new chapter.</p>
         <p>This quiz is assigned at the beginning of each new chapter.</p>
@@ -206,7 +208,9 @@ const QuestPopupBox = ({ handleClosePopup }) => (
         <h2>Quest</h2>
         <button className="close-btn" onClick={() => handleClosePopup('quest')}> <RxCross2 /> </button>
       </div>
+      <div className='dfa'>
       <Image src={QuestPopup} alt="QuestPopup" className="progress-popup-icon" />
+      </div>
       <div className="popup-content">
         <p>A Quest assesses your understanding of a topic. </p>
         <p>Take this quiz when you&apos;ve learnt the topic in class.</p>
@@ -231,7 +235,8 @@ const MilestonePopupBox = ({ handleClosePopup }) => (
         <h2>Milestone</h2>
         <button className="close-btn" onClick={() => handleClosePopup('milestone')}> <RxCross2 /> </button>
       </div>
-      <Image src={MilestonePopup} alt="MilestonePopup" className="progress-popup-icon" />
+      <div className='dfa'><Image src={MilestonePopup} alt="MilestonePopup" className="progress-popup-icon" /></div>
+      
       <div className="popup-content">
         <p>A milestone assesses your knowledge of a chapter.</p>
         <p>After finishing all the quests, take this quiz to see how much you&apos;ve learned.</p>
@@ -258,7 +263,8 @@ const MagicLampPopupBox = ({ handleClosePopup }) => (
         <h2>Booster</h2>
         <button className="close-btn" onClick={() => handleClosePopup('magicLamp')}> <RxCross2 /> </button>
       </div>
-      <Image src={BoosterPopup} alt="BoosterPopup" className="progress-popup-icon" width={300} />
+      <div className='dfa'><Image src={BoosterPopup} alt="BoosterPopup" className="progress-popup-icon" width={300} /></div>
+      
       <div className="popup-content">
         <p>A booster strengthens your understanding of a concept. Watch a short video and take a quiz to quickly bridge any learning gaps.</p>
       </div>
@@ -282,7 +288,7 @@ const SaplingPopupBox = ({ handleClosePopup }) => (
         <h2>Sapling</h2>
         <button className="close-btn" onClick={() => handleClosePopup('sapling')}> <RxCross2 /> </button>
       </div>
-      <Image src={SaplingPopup} alt="SaplingPopup" className="progress-popup-icon" />
+      <div className='dfa'><Image src={SaplingPopup} alt="SaplingPopup" className="progress-popup-icon" /></div>
       <div className="popup-content">
         <h3 style={{ color: '#5E5E5E', marginBottom: '12px' }}>You are a beginner!</h3>
         <p> You are starting to understand the concept. Keep learning and practicing, and you can become proficient in this concept.</p>
@@ -307,7 +313,8 @@ const PlantPopupBox = ({ handleClosePopup }) => (
         <h2>Plant</h2>
         <button className="close-btn" onClick={() => handleClosePopup('plant')}> <RxCross2 /> </button>
       </div>
-      <Image src={PlantPopup} alt="PlantPopup" className="progress-popup-icon" />
+      <div className='dfa'><Image src={PlantPopup} alt="PlantPopup" className="progress-popup-icon" /></div>
+    
       <div className="popup-content">
         <h3 style={{ color: '#5E5E5E', marginBottom: '12px' }}>You are developing!</h3>
         <p>You understand the basics and are making progress, but there&apos;s still room to grow.</p>
@@ -332,7 +339,7 @@ const TreePopupBox = ({ handleClosePopup }) => (
         <h2>Tree</h2>
         <button className="close-btn" onClick={() => handleClosePopup('tree')}> <RxCross2 /> </button>
       </div>
-      <Image src={TreePopup} alt="TreePopup" className="progress-popup-icon" />
+      <div className='dfa'> <Image src={TreePopup} alt="TreePopup" className="progress-popup-icon" /></div>
       <div className="popup-content">
         <h3 style={{ color: '#5E5E5E', marginBottom: '12px' }}>You are Proficient!</h3>
         <p>A tree indicates you have a strong understanding of the sub-concept. You can easily apply your knowledge and skills effectively.</p>

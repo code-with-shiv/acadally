@@ -1,9 +1,12 @@
 'use client';
+
 import React, { useEffect, useState } from 'react';
 import Sidebar from '../components/studentcomponent/Sidebar';
 import MainContent from '../components/studentcomponent/MainContent';
 import RightSection from '../components/studentcomponent/RightSection';
 
+// import 'bootstrap/dist/css/bootstrap.min.css';
+// import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import HomeAssignedChapter from '../components/studentcomponent/HomeAssignedChapter';
 import Progress from '../components/studentcomponent/Progress';
 import Quiz from './testenvironment/page';

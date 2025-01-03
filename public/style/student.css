@@ -1,6 +1,6 @@
-* {
+/* * {
     user-select: none;
-}
+} */
 
 :root {
     --primary-color: #FF8A00;
@@ -15,6 +15,12 @@
     font-family: var(--font-poppins);
     box-sizing: border-box;
 }
+
+
+
+
+
+
 
 .student_container {
     display: flex;
@@ -69,7 +75,8 @@
 
 
 .sidebar {
-    position: fixed;
+    /* position: fixed; */
+    position: absolute;
     display: flex;
     flex-direction: column;
     background-color: #FF8A00;
@@ -222,6 +229,8 @@ button.navLink {
 
 /* ========================================== */
 
+
+.boostrightSection,
 .rightSection,
 .progress-right {
     position: fixed;
@@ -237,6 +246,21 @@ button.navLink {
     z-index: 1;
 }
 
+.boostrightSection {
+    padding: 60px;
+    width: 32%;
+}
+
+.boostresponsive-svg,
+.responsive-svg {
+    width: 100%;
+    max-width: 700px;
+    height: auto;
+}
+
+.boostresponsive-svg {
+    max-width: 850px;
+}
 
 
 
@@ -339,7 +363,7 @@ button.navLink {
 
 /* ========================================== */
 
-
+.boostmainContent,
 .mainContent,
 .progress-container,
 .progress-chapter-container {
@@ -353,7 +377,10 @@ button.navLink {
     transition: width 0.3s ease;
 }
 
-
+.boostmainContent {
+    padding: 60px;
+    width: 75%;
+}
 
 .progress-head {
     padding: 15px;
@@ -444,43 +471,13 @@ button.navLink {
 .progress {
     /* padding-bottom: 40px; */
     width: 100%;
-    height: 100%;
+    /* height: 100%; */
     margin: 0 auto;
     display: flex;
     flex-direction: column;
     background-color: transparent;
 }
 
-.stage {
-    position: relative;
-    text-align: center;
-    top: -20px;
-    z-index: 0;
-}
-
-.stage-icon1 p,
-.stage-icon2 p {
-    font-size: 16px;
-    font-weight: 900;
-    color: #5E5E5E;
-    margin-top: 20px;
-    margin-left: 5px;
-}
-
-.stage-icon1,
-.stage-icon2 {
-    position: relative;
-    top: 45px;
-    left: 12%;
-    display: flex;
-    width: 180px;
-    cursor: pointer;
-}
-
-.stage-icon2 {
-    top: 10px;
-    left: 77%;
-}
 
 .icon {
     font-size: 36px;
@@ -710,7 +707,7 @@ button.navLink {
     flex-direction: column;
     align-items: center;
 }
-
+.Booster-start-btn,
 .understood-btn {
     background-color: #ff8a00;
     color: #fff;
@@ -723,6 +720,11 @@ button.navLink {
     font-size: 18px;
     font-weight: 700;
     text-decoration: none;
+}
+
+.Booster-start-btn{
+    background-color: #3EA8FF;
+    border-bottom: 4px solid #C6E4FD;
 }
 
 .gem-btn {
@@ -1272,6 +1274,7 @@ button.navLink {
 .dfa {
     display: flex;
     align-items: center;
+    justify-content: center;
 }
 
 .question-section-report svg {
@@ -1496,6 +1499,20 @@ button.navLink {
     border-bottom: 3px solid #949494;
 }
 
+
+.popup-box {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
 
 
 .prev-btn:disabled {
@@ -2350,12 +2367,17 @@ input[type="checkbox"]:checked {
 } */
 .gem-info {
     color: #00A763;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .coin-info {
     color: #D8A633;
+    display: flex;
     gap: 1px;
     flex-direction: column;
+    align-items: center;
 }
 
 .equals {
@@ -2572,9 +2594,9 @@ input[type="checkbox"]:checked {
     100% {
         transform: rotate(-360deg);
     }
-  }
-  
-  .quiz-unavailable {
+}
+
+.quiz-unavailable {
     width: 100%;
     height: 80%;
     display: flex;
@@ -2582,17 +2604,88 @@ input[type="checkbox"]:checked {
     justify-content: center;
     flex-direction: column;
 }
+
 .quiz-unavailable h3 {
     color: #535353;
     font-size: 28px;
     font-weight: 700;
 }
+
 .quiz-unavailable p {
     color: #666666;
     font-size: 16px;
 }
 
-.popover {
+.number {
+    font-size: 50px;
+    font-weight: 900;
+    color: white;
+    text-shadow:
+        3px 0 orange,
+        -3px 0 orange,
+        0 3px orange,
+        0 -3px orange,
+        2px 2px orange,
+        -2px -2px orange,
+        -2px 2px orange,
+        2px -2px orange;
+}
+
+.stage {
+    position: relative;
+    text-align: center;
+    top: -20px;
+    z-index: 0;
+}
+
+.stage-icon1,
+.stage-icon2 {
+    position: relative;
+    top: 45px;
+    left: 12%;
+    display: flex;
+    width: 50px;
+    cursor: pointer;
+}
+
+.stage-icon2 {
+    top: 10px;
+    left: 77%;
+}
+
+.Booster-stage-icon1 p,
+.Booster-stage-icon2 p,
+.stage-icon1 p,
+.stage-icon2 p {
+    font-size: 16px;
+    font-weight: 900;
+    color: #5E5E5E;
+    margin-top: 20px;
+    margin-left: 5px;
+}
+
+.booster_container {
+    display: flex;
+    height: 100vh;
+    background-color: rgba(62, 168, 255, 0.14);
+}
+
+.Booster-stage-icon1,
+.Booster-stage-icon2 {
+    position: relative;
+    top: 50px;
+    left: 10%;
+    display: flex;
+    width: 50px;
+    cursor: pointer;
+}
+
+.Booster-stage-icon2 {
+    top: 5px;
+    left: 80%;
+}
+
+ .popover {
     background-color: #FFF;
     max-width: 300px;
     padding: 15px;
@@ -2600,29 +2693,32 @@ input[type="checkbox"]:checked {
     border-radius: 10px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
+
 .popover-content {
     display: flex;
     align-items: center;
     gap: 5px;
 }
+
 .popover-lock-icon {
     width: 40px;
     height: 40px;
     object-fit: contain;
 }
+
 .popover-title {
     font-size: 16px;
     font-weight: 800;
     margin: 0;
     color: #5E5E5E;
 }
+
 .popover-text {
     font-size: 14px;
     color: #B3B3B3;
     margin: 5px 0 0;
 }
 
-
-
-
-
+.col1{
+  color: #3EA8FF !important;
+}
