@@ -124,7 +124,7 @@ useEffect(() => {
     };
   
     fetchSubjectCard(); // Call the API when the component mounts
-  }, [reCallCard]);
+  }, [reCallCard,key]);
 
 console.log('checksubject',subjectData);
 
@@ -143,7 +143,7 @@ console.log('checksubject',subjectData);
       }
     }
     console.log('testaa',subjectData);
-  }, [subjectData]);
+  }, [subjectData,key]);
 
 
 useEffect(() => {
@@ -178,7 +178,7 @@ useEffect(() => {
   if(courseId > 0){
   fetchHomeData();
   } // Call the API when the component mounts
-}, [courseId,newChapterId,chapterStatus,newCourseId]);
+}, [courseId,newChapterId,chapterStatus,newCourseId,key]);
 
 console.log('new',data);
 
