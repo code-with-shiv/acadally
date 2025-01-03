@@ -135,7 +135,7 @@ export default function SchoolCreation({ schoolEditId }) {
   const [isEndDateOpen, setIsEndDateOpen] = useState(false);
   const [sessionEndDate, setSessionEndDate] = useState(null);
   const [sessionEndDate2, setSessionEndDate2] = useState(null);
-  
+
   // Define the min and max year for the session start date picker
   const minStartDate = new Date(2021, 0, 1);
   const maxStartDate = new Date(2028, 11, 31);
@@ -545,7 +545,7 @@ export default function SchoolCreation({ schoolEditId }) {
     console.log("computedStartDate", computedStartDate);
     setSessionStartDate(computedStartDate);
     const computedEndDate = new Date(`${startYear}-12-31`); // Assuming sessions start on June 1st
-    
+
     console.log("computedStartendDate", computedEndDate);
 
     setSessionEndDate(computedEndDate);

@@ -153,7 +153,7 @@ const ReadinessPopupBox = ({ handleClosePopup }) => (
                 <h2>Readiness</h2>
                 <button className="close-btn" onClick={() => handleClosePopup('readiness')}> <RxCross2 /> </button>
             </div>
-            <Image src={ReadinessPopup} alt="ReadinessPopup" className="progress-popup-icon" />
+            <div className='dfa'> <Image src={ReadinessPopup} alt="ReadinessPopup" className="progress-popup-icon" /></div>
             <div className="popup-content">
                 <p>A readiness quiz assesses your knowledge before starting a new chapter.</p>
                 <p>This quiz is assigned at the beginning of each new chapter.</p>
@@ -178,7 +178,8 @@ const QuestPopupBox = ({ handleClosePopup }) => (
                 <h2>Quest</h2>
                 <button className="close-btn" onClick={() => handleClosePopup('quest')}> <RxCross2 /> </button>
             </div>
-            <Image src={QuestPopup} alt="QuestPopup" className="progress-popup-icon" />
+            <div className='dfa'><Image src={QuestPopup} alt="QuestPopup" className="progress-popup-icon" /></div>
+            
             <div className="popup-content">
                 <p>A Quest assesses your understanding of a topic. </p>
                 <p>Take this quiz when you&apos;ve learnt the topic in class.</p>
@@ -203,7 +204,8 @@ const MilestonePopupBox = ({ handleClosePopup }) => (
                 <h2>Milestone</h2>
                 <button className="close-btn" onClick={() => handleClosePopup('milestone')}> <RxCross2 /> </button>
             </div>
-            <Image src={MilestonePopup} alt="MilestonePopup" className="progress-popup-icon" />
+            <div className='dfa'><Image src={MilestonePopup} alt="MilestonePopup" className="progress-popup-icon" /></div>
+           
             <div className="popup-content">
                 <p>A milestone assesses your knowledge of a chapter.</p>
                 <p>After finishing all the quests, take this quiz to see how much you&apos;ve learned.</p>
@@ -230,7 +232,8 @@ const MagicLampPopupBox = ({ handleClosePopup }) => (
                 <h2>Booster</h2>
                 <button className="close-btn" onClick={() => handleClosePopup('magicLamp')}> <RxCross2 /> </button>
             </div>
-            <Image src={BoosterPopup} alt="BoosterPopup" className="progress-popup-icon" />
+            <div className='dfa'><Image src={BoosterPopup} alt="BoosterPopup" className="progress-popup-icon" /></div>
+          
             <div className="popup-content">
                 <p>A booster strengthens your understanding of a concept. Watch a short video and take a quiz to quickly bridge any learning gaps.</p>
             </div>

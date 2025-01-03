@@ -161,7 +161,7 @@ export default function ClassGrouping({
   //   setSubjects(selectedOptions);
   //   setSectionIds(valuesArray);
 
-    
+
   // };
 
   // const handleSelectChange = (selectedOptions) => {
@@ -171,9 +171,9 @@ export default function ClassGrouping({
   //     const updatedOptions = allSelected 
   //       ? sectionClass.filter(option => option.value !== 'select_all') // Select all except "Select All"
   //       : []; // Deselect all
-  
+
   //     const valuesArray = updatedOptions.map(option => option.value);
-  
+
   //     setSubjects(updatedOptions);
   //     setSectionIds(valuesArray);
   //   } else {
@@ -183,7 +183,7 @@ export default function ClassGrouping({
   //     setSectionIds(valuesArray);
   //   }
   // };
-  
+
   // const handleSelectChange = (selectedOptions) => {
   //   console.log('testqq');
   //   console.log('testqq',selectedOptions);
@@ -193,13 +193,13 @@ export default function ClassGrouping({
   //     const updatedOptions = allSelected 
   //       ? sectionClass // Include all options, including "Select All"
   //       : []; // Deselect all
-  
+
   //     setSubjects(updatedOptions); // Update subjects to include "Select All" when all are selected
   //   } else {
   //     // Normal case: Select specific options
   //     setSubjects(selectedOptions); // Normal behavior for subjects
   //   }
-  
+
   //   // Always update sectionIds based on the specific selections (excluding "Select All")
   //   const filteredOptions = selectedOptions.filter(option => option.value !== 'select_all');
   //   const valuesArray = filteredOptions.map(option => option.value);
@@ -227,21 +227,21 @@ export default function ClassGrouping({
 
       setSubjects(updatedOptions); // Set selected subjects (all or none)
       const filteredOptions = updatedOptions.filter(option => option.value !== 'select_all');
-    const valuesArray = filteredOptions.map(option => option.value);
-    console.log('valuesArray1',valuesArray);
-    setSectionIds(valuesArray);
+      const valuesArray = filteredOptions.map(option => option.value);
+      console.log('valuesArray1', valuesArray);
+      setSectionIds(valuesArray);
     } else {
       // Normal case: Select specific options without "Select All"
       setSubjects(selectedOptions); // Set selected sections
       const filteredOptions = selectedOptions.filter(option => option.value !== 'select_all');
-    const valuesArray = filteredOptions.map(option => option.value);
-    console.log('valuesArray2',valuesArray);
-    setSectionIds(valuesArray);
+      const valuesArray = filteredOptions.map(option => option.value);
+      console.log('valuesArray2', valuesArray);
+      setSectionIds(valuesArray);
     }
-  
+
     // Update sectionIds based on selected options, excluding "Select All"
-    
-  
+
+
     // Check if "Select All" has been deselected
     if (previouslySelected && !hasSelectAll) {
       console.log('Select All has been deselected.');
@@ -251,14 +251,14 @@ export default function ClassGrouping({
       // For example, you can reset the selected sections or implement specific behavior
     }
   };
-  
+
 
   // const handleSelectChange = (selectedOptions) => {
   //   console.log('selectedOptions:', selectedOptions);
-  
+
   //   // Check if "Select All" is selected
   //   const hasSelectAll = selectedOptions.some(option => option.value === 'select_all');
-  
+
   //   if (hasSelectAll) {
   //     // Check if all options are selected already
   //     if (selectedOptions.length === sectionClass.length) {
@@ -273,13 +273,13 @@ export default function ClassGrouping({
   //   } else {
   //     // Normal case: Individual selection/deselection
   //     const filteredOptions = selectedOptions.filter(option => option.value !== 'select_all');
-  
+
   //     // Update state for individual selections
   //     setSubjects(selectedOptions);
-  
+
   //     // Exclude "Select All" in section IDs
   //     setSectionIds(filteredOptions.map(option => option.value));
-  
+
   //     // Automatically deselect "Select All" if not all options are selected
   //     if (filteredOptions.length !== sectionClass.length - 1) {
   //       const withoutSelectAll = sectionClass.filter(option => option.value !== 'select_all');
@@ -290,13 +290,13 @@ export default function ClassGrouping({
   //     }
   //   }
   // };
-  
-  
+
+
   // if (!selectedOptions.length) {
-    //   // If nothing is selected, clear all
-    //   setSubjects([]); // Clear subjects
-    //   setSectionIds([]); // Clear sectionIds
-    // } 
+  //   // If nothing is selected, clear all
+  //   setSubjects([]); // Clear subjects
+  //   setSectionIds([]); // Clear sectionIds
+  // } 
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -375,7 +375,11 @@ export default function ClassGrouping({
       setCourseName("");
       setSectionClass([]);
       setSubjects([]);
-      createSection(); // Call the API when the component mounts
+      setGradeName("");
+      setGradeNamelabel(null);
+      setSubjectName("");
+      setSubjectlabel(null);
+      createSection();
     } else if (buttonValue == 0) {
       const formData = {
         course_name: courseName,
@@ -442,6 +446,14 @@ export default function ClassGrouping({
       // setReqValue((prev) => (prev == 0 ? 1 : 0));
       setEditingIndex(null);
       editcourselist();
+
+      setCourseName("");
+      setSectionClass([]);
+      setSubjects([]);
+      // setGradeName("");
+      setGradeNamelabel(null);
+      // setSubjectName("");
+      setSubjectlabel(null);
     }
 
   };
@@ -642,10 +654,10 @@ export default function ClassGrouping({
       Class: item.sections, // Use the full sections string
       Status: item.created ? "Created" : "Not Created",
     }));
-  
+
     // Convert the csvData to a CSV string using Papa.unparse
     const csvString = Papa.unparse(csvData);
-  
+
     // Create a Blob from the CSV string
     const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
     // Create a link element to trigger the download
@@ -658,7 +670,7 @@ export default function ClassGrouping({
     link.click();
     document.body.removeChild(link);
   };
-  
+
   const subjectOptions = [
     { value: "Math", label: "Math" },
     { value: "Science", label: "Science" },
@@ -666,9 +678,9 @@ export default function ClassGrouping({
   ];
 
   const classGrade = JSON.parse(localStorage.getItem('gradeOptions'));
-  console.log('classGrade',classGrade);
-  console.log('subjects',subjects);
-  console.log('sectionIds',sectionIds);
+  console.log('classGrade', classGrade);
+  console.log('subjects', subjects);
+  console.log('sectionIds', sectionIds);
   const gradeOptions = classGrade;
   // const gradeOptions = [
   //   { value: 1, label: "Class 1" },
@@ -881,8 +893,8 @@ export default function ClassGrouping({
     // API call inside useEffect
     const getSection = async () => {
       // setIsLoader(true);
-      console.log('subjectName',gradeName);
-      console.log('subjectName',subjectName);
+      console.log('subjectName', gradeName);
+      console.log('subjectName', subjectName);
       try {
         const response = await axiosInstance.get(
           `onboarding/sections/?school_id=${schoolId}&grade=${gradeName}&subject=${subjectName}`,
@@ -911,10 +923,10 @@ export default function ClassGrouping({
       }
     };
     // setReqValue(0);
-    if(gradeName && schoolId > 0 && subjectName ){
+    if (gradeName && schoolId > 0 && subjectName) {
 
-    
-    getSection(); // Call the API when the component mounts
+
+      getSection(); // Call the API when the component mounts
     }
   }, [gradeName, subjectName, schoolId]);
 
@@ -966,7 +978,7 @@ export default function ClassGrouping({
       </components.DropdownIndicator>
     );
   };
-  
+
   return (
     <div className="right_content">
       <div className="sch-creation-container">
@@ -1055,14 +1067,14 @@ export default function ClassGrouping({
                 </div>
 
                 <div className="inputGroup" style={{ width: "24%" }}>
-                <label>Section</label>
+                  <label>Section</label>
                   <Select
                     name="className"
                     value={subjects}
                     onChange={handleSelectChange}
                     options={sectionClass}
                     isMulti
-                    components={{ MultiValueContainer,DropdownIndicator }}
+                    components={{ MultiValueContainer, DropdownIndicator }}
                     styles={customStyles}
                     placeholder="Select Section"
                     className="dropdown-wrapper"

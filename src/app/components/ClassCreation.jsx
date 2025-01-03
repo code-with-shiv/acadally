@@ -283,7 +283,7 @@ export default function ClassCreation({
     { value: "Physics", label: "Physics" },
     { value: "Chemistry", label: "Chemistry" },
     { value: "Biology", label: "Biology" },
-    { value: "Commerce", label: "Commerce" },,
+    { value: "Commerce", label: "Commerce" }, ,
   ];
 
   // const sectionSuffixOptions = [
@@ -702,54 +702,59 @@ export default function ClassCreation({
           }
         );
         if (response.status == 200) {
+          console.log('responce test', response.data.data)
           // setReqValue(1);
-
-          const formatLanguages = (languageString) => {
-            try {
-              // Convert the string representation to an actual array
-              const parsedArray = JSON.parse(languageString.replace(/'/g, '"'));
-              // Join the array into a string
-              return parsedArray.join(", ");
-            } catch (error) {
-              console.error("Failed to parse languages:", error);
-              return languageString; // Return the original string in case of error
-            }
-          };
-          console.log("responseresponseresponse", response)
-          const extractedData = response.data.data.map((item) => {
-            // Ensure item.subjects is an array or default to an empty array
-            const subjects = Array.isArray(item.subjects)
-              ? item.subjects.map((sub) => sub.subject) // Convert subjects to an array of subject names
-              : item.subjects
-                ? [item.subjects]
-                : []; // Handle single subject case, or set to empty array if null
-            return {
-              public_id: item.public_id,
-              subjects: subjects, // Will always be an array
-              section_name: item.section_name,
-              grade: item.grade,
-              class_code: item.class_code,
-              languages: formatLanguages(item.languages), // Convert languages format
+          if (response.data.data.length > 0) {
+            const formatLanguages = (languageString) => {
+              try {
+                // Convert the string representation to an actual array
+                const parsedArray = JSON.parse(languageString.replace(/'/g, '"'));
+                // Join the array into a string
+                return parsedArray.join(", ");
+              } catch (error) {
+                console.error("Failed to parse languages:", error);
+                return languageString; // Return the original string in case of error
+              }
             };
-          });
-          setClassData(extractedData);
+            console.log("responseresponseresponse", response)
+            const extractedData = response.data.data.map((item) => {
+              // Ensure item.subjects is an array or default to an empty array
+              const subjects = Array.isArray(item.subjects)
+                ? item.subjects.map((sub) => sub.subject) // Convert subjects to an array of subject names
+                : item.subjects
+                  ? [item.subjects]
+                  : []; // Handle single subject case, or set to empty array if null
+              return {
+                public_id: item.public_id,
+                subjects: subjects, // Will always be an array
+                section_name: item.section_name,
+                grade: item.grade,
+                class_code: item.class_code,
+                languages: formatLanguages(item.languages), // Convert languages format
+              };
+            });
+            setClassData(extractedData);
 
             // Extract unique grades
-  const uniqueGrades = [...new Set(response.data.data.map((item) => item.grade))];
+            const uniqueGrades = [...new Set(response.data.data.map((item) => item.grade))];
 
-  // Create gradeOptions in ascending order
-  const gradeOptions = uniqueGrades
-    .sort((a, b) => a - b) // Sort grades in ascending order
-    .map((grade) => ({
-      value: grade,
-      label: `Class ${grade}`,
-    }));
+            // Create gradeOptions in ascending order
+            const gradeOptions = uniqueGrades
+              .sort((a, b) => a - b) // Sort grades in ascending order
+              .map((grade) => ({
+                value: grade,
+                label: `Class ${grade}`,
+              }));
 
-  // Store gradeOptions in localStorage
-  localStorage.setItem('gradeOptions', JSON.stringify(gradeOptions));
+            // Store gradeOptions in localStorage
+            localStorage.setItem('gradeOptions', JSON.stringify(gradeOptions));
 
 
-          console.log('grades1',gradeOptions);
+            console.log('grades1', gradeOptions);
+          } else {
+            localStorage.removeItem('gradeOptions');
+            setClassData([]);
+          }
         }
         // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
         // Handle success (e.g., show a success message or redirect)
@@ -924,7 +929,8 @@ export default function ClassCreation({
                     styles={customStyles}
                     components={{ DropdownIndicator }}
                     menuPosition="fixed"
-                  // isDisabled={editingIndex !== null}
+
+                    isDisabled={editingIndex !== null}
 
                   // 1, 2, 3
                   // A, B, C
