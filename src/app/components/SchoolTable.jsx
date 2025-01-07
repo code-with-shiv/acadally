@@ -554,10 +554,10 @@ const ClassroomCell = ({ classroom }) => {
             {classroomItems[0]}, +{classroomItems.length - 1} more
           </div>
         ) : (
-          <div>{classroomItems[0]}</div> // Show single classroom without "more" text
+          <div>{classroomItems[0]}</div>
         )}
       </div>
-      {classroomItems.length > 1 && ( // Only show the toggle icon if more than one classroom
+      {classroomItems.length > 1 && (
         <div>{isExpanded ? <FaAngleUp /> : <FaAngleDown />}</div>
       )}
     </div>
