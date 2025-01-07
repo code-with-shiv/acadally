@@ -495,15 +495,15 @@ const handleBuyGemsFromCoins = async() => {
                         <div className="popup-header buygem">
                             <h2>Cost of a Gem</h2>
                             <div className="gem-cost-section">
-                                <span className="gem-info">
+                                <div className="gem-info">
                                     <Image src={Gem} alt="Gem" width={35} height={35} />
                                     <span className="text">1 gem</span>
-                                </span>
-                                <span className="equals">=</span>
-                                <span className="coin-info">
+                                </div>
+                                <div className="equals">=</div>
+                                <div className="coin-info">
                                     <Image src={CoinFrame} alt="Coins" width={50} height={50} />
                                     <span className="text">50 coins</span>
-                                </span>
+                                </div>
                             </div>
                         </div>
                         <div className="popup-body" style={{ margin: '20px 0px' }}>

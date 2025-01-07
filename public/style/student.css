@@ -469,15 +469,23 @@ button.navLink {
 }
 
 .progress {
-    /* padding-bottom: 40px; */
+    padding-bottom: 20px;
     width: 100%;
-    /* height: 100%; */
+    height: 100%;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
     background-color: transparent;
 }
 
+.std-progress {
+    padding-bottom: 20px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background-color: transparent;
+}
 
 .icon {
     font-size: 36px;
@@ -527,6 +535,7 @@ button.navLink {
     z-index: 1;
     position: sticky;
     top: 0px;
+    margin-bottom: 20px;
 }
 
 /* =========================================  */
@@ -2634,7 +2643,6 @@ input[type="checkbox"]:checked {
 .stage {
     position: relative;
     text-align: center;
-    top: -20px;
     z-index: 0;
 }
 
@@ -2644,7 +2652,7 @@ input[type="checkbox"]:checked {
     top: 45px;
     left: 12%;
     display: flex;
-    width: 50px;
+    width: 175px;
     cursor: pointer;
 }
 

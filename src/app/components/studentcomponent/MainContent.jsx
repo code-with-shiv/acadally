@@ -1,5 +1,5 @@
 'use client';
-// import '../../../../public/style/student.css';
+import '../../../../public/style/student.css';
 import React, { useState } from 'react';
 import Select from 'react-select';
 import Link from 'next/link';
@@ -62,7 +62,7 @@ const MainContent = () => {
         </div>
       </div>
 
-      <div className="progress">
+      <div className="std-progress">
         <div className="stage">
           <div className="stage-icon1">
             <span onClick={() => handleIconClick('readiness')}>
@@ -106,7 +106,7 @@ const MainContent = () => {
             <p>Milestone</p>
           </div>
           <Image src={TopSvg} alt="Top svg" className="progress-show responsive-svg" />
-          <Image src={MagicLamp} alt="Magic Lamp" style={{ position: 'relative', left: '40%' }} onClick={() => handleIconClick('magicLamp')} />
+          <Image src={MagicLamp} alt="Magic Lamp" style={{ position: 'relative', left: '36%' }} onClick={() => handleIconClick('magicLamp')} />
         </div>
       </div>
 
@@ -123,7 +123,7 @@ const MainContent = () => {
       </div>
 
 
-      <div className="progress">
+      <div className="std-progress">
         <div className="stage">
           <div className="stage-icon1">
             <span onClick={() => handleIconClick('sapling')}>
