@@ -17,7 +17,7 @@ import Resources from '../components/studentcomponent/Resources';
 import axiosInstance from '../auth';
 import Loader from "../components/studentcomponent/Loader";
 import { useSearchParams } from 'next/navigation';
-
+import { RxCross2 } from "react-icons/rx";
 import Gem from "../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../public/images/studentimg/CoinFrame.svg";
 import Image from 'next/image';
@@ -205,7 +205,7 @@ console.log('new',data);
           console.log(response.data);
           localStorage.setItem('UserLoginvaluedata',JSON.stringify(response.data));
           // setLoginCall
-          setLoginCall((prevState) => (prevState === 0 ? 1 : 0));
+          // setLoginCall((prevState) => (prevState === 0 ? 1 : 0));
           // setUserLoginvalue(response);
           console.log('1111');
          } // Store the API response data
@@ -217,6 +217,7 @@ console.log('new',data);
       } finally {
         setLoading(false); // Reset loading state
         // setIsLoader(false);
+        setLoginCall((prevState) => (prevState === 0 ? 1 : 0));
       }
     };
 
@@ -440,6 +441,14 @@ const handleBuyGemsFromCoins = async() => {
   }
 
 }
+
+const handleOverlayClick = (e) => {
+  if (e.target.classList.contains('popup-overlay')) {
+    setIsPopupOpenBuy(false);
+    setCallBuyHome(false);
+  }
+};
+
   return (
     <div className="student_container">
       <Sidebar isCollapsed={isSidebarCollapsed} activeTab={activeTab} setActiveTab={setActiveTab} toggleSidebar={toggleSidebar} balanceData={balanceData} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} increaseGemsValue={increaseGems}
@@ -488,10 +497,16 @@ const handleBuyGemsFromCoins = async() => {
         )} */}
 
       </div>
+
+       {/* <div className="popup-header">
+                <button className="close-btn" onClick={() => setIsPopupOpenBuy(false)}> <RxCross2 /> </button>
+            </div> */}
+
       {isLoader ? <Loader /> : ''}
       {(isPopupOpenBuy || callBuyHome) && (
-                <div className="popup-overlay">
+                <div className="popup-overlay" onClick={handleOverlayClick}>
                     <div className="popup-box">
+                   
                         <div className="popup-header buygem">
                             <h2>Cost of a Gem</h2>
                             <div className="gem-cost-section">

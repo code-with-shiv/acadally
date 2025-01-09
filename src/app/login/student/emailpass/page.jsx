@@ -307,7 +307,7 @@ function EmailPass() {
                       onClick={togglePasswordVisibility}
                       className="toggle-password"
                     >
-                      <i className={showPassword ? "fa fa-eye-slash" : "fa fa-eye"} style={{ color: '#FF8A00' }}
+                      <i className={showPassword ? "fa fa-eye" : "fa fa-eye-slash"} style={{ color: '#FF8A00' }}
 
                       ></i>
                     </span>

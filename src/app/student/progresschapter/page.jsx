@@ -7,7 +7,7 @@ import ProgressRight from '../../components/studentcomponent/ProgressRight';
 import axiosInstance from '../../auth';
 import { useSearchParams } from 'next/navigation';
 import Loader from '../../components/studentcomponent/Loader';
-
+import { RxCross2 } from "react-icons/rx";
 import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from 'next/image';
@@ -54,6 +54,11 @@ export default function ProgressChpt() {
   const [gemCount, setGemCount] = useState(1);
   const [callBuyHome, setCallBuyHome] = useState(false);
   const [key, setKey] = useState(0);
+  const [showBeginner, setShowBeginner] = useState(true);
+  const [showProficient, setShowProficient] = useState(true);
+  const [showDeveloping, setShowDeveloping] = useState(true);
+  const [showList, setShowList] = useState(false);
+  const[showKey,setShowKey]=useState(0);
   const chapterIdparam = searchParams.get('chapterid');
   const courseIdparam = searchParams.get('courseid');
   const testTypeparam = searchParams.get('test_type');
@@ -286,9 +291,10 @@ const handleBuyGemsFromCoins = async() => {
 
       <div className={`main-right-container ${isSidebarCollapsed ? 'collapsed' : ''}`}>
 
+
       {/* {activeTab == 'progress' && progressChapterData.status == 'Success' &&( */}
       {progressChapterData && progressChapterData.status == 'Success' && progressChapterDataTab && progressChapterDataTab.status == 'Success' ? (
-  <ProgressChapter progressChapterData={progressChapterData} progressChapterDataTab={progressChapterDataTab} setProgressChapterRight={setProgressChapterRight} testType={testType} chapterId={chapterId} courseId={courseId} balanceData={balanceData}/>
+  <ProgressChapter progressChapterData={progressChapterData} progressChapterDataTab={progressChapterDataTab} setProgressChapterRight={setProgressChapterRight} testType={testType} chapterId={chapterId} courseId={courseId} balanceData={balanceData} showBeginner={showBeginner} setShowBeginner={setShowBeginner} showProficient={showProficient} setShowProficient={setShowProficient} showDeveloping={showDeveloping} setShowDeveloping={setShowDeveloping} showList={showList} setShowList={setShowList} progressChapterRight={progressChapterRight} showKey={showKey} setShowKey={setShowKey}/>
 ) :  <Loader /> }
 
   {/* {activeTab == 'progress' && progressData && progressData.status == 'Success' ? (
@@ -296,7 +302,7 @@ const handleBuyGemsFromCoins = async() => {
   // <ProgressChapter />
 ) :  <Loader /> } */}
 
-  <ProgressRight progressChapterData={progressChapterData} progressChapterDataTab={progressChapterDataTab} progressChapterRight={progressChapterRight} chapterId={chapterId} courseId={courseId}/>
+  <ProgressRight progressChapterData={progressChapterData} progressChapterDataTab={progressChapterDataTab} progressChapterRight={progressChapterRight} chapterId={chapterId} courseId={courseId} showBeginner={showBeginner} setShowBeginner={setShowBeginner} showProficient={showProficient} setShowProficient={setShowProficient} showDeveloping={showDeveloping} setShowDeveloping={setShowDeveloping} setShowList={setShowList} showKey={showKey} setShowKey={setShowKey}/>
 
         {/* <ProgressChapter/>
 
@@ -304,6 +310,9 @@ const handleBuyGemsFromCoins = async() => {
          {(isPopupOpenBuy || callBuyHome) && (
                 <div className="popup-overlay">
                     <div className="popup-box">
+                    <div className="popup-header">
+                <button className="close-btn" onClick={() => setIsPopupOpenBuy(false)}> <RxCross2 /> </button>
+            </div>
                         <div className="popup-header buygem">
                             <h2>Cost of a Gem</h2>
                             <div className="gem-cost-section">

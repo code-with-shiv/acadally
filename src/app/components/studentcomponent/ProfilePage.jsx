@@ -12,6 +12,7 @@ const ProfilePage = ({ subjectData }) => {
     const router = useRouter();
     const handleBadgeClick = (badge) => {
         console.log("Badge clicked:", badge);
+        console.log(`/student/achievements?type_of_badge=${badge}`);
         router.push(
             `/student/achievements?type_of_badge=${badge}`
           );

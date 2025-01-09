@@ -1,5 +1,5 @@
 `use client`;
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import ProficientIcon from '../../../../public/images/studentimg/ProficientIcon.svg';
@@ -7,8 +7,10 @@ import BeginnerIcon from '../../../../public/images/studentimg/BeginnerIcon.svg'
 import DevelopingIcon from '../../../../public/images/studentimg/DevelopingIcon.svg';
 import { useRouter } from 'next/navigation';
 
+const ProgressRight = ({progressChapterData,progressChapterDataTab,progressChapterRight,chapterId,courseId,showBeginner,setShowBeginner,showProficient,setShowProficient,showDeveloping,setShowDeveloping,setShowList,showKey,setShowKey}) => {
 
-const ProgressRight = ({progressChapterData,progressChapterDataTab,progressChapterRight,chapterId,courseId}) => {
+    
+
     const router = useRouter();
     console.log('Rsection',chapterId);
     console.log('Rsection',courseId);
@@ -39,11 +41,41 @@ const ProgressRight = ({progressChapterData,progressChapterDataTab,progressChapt
         router.push(`/student?courseId=${courseId}&chapterId=${chapterId}&status=1`);
 
     }
+
+    const handleshow = (id) => {
+        if (progressChapterRight) return;
+        //showKey progress-card-report
+        // setVisibleCard((prev) => (prev === id ? null : id)); // Toggle visibility
+            setShowKey((prev) => (prev == id ? 0 : id));
+            console.log('setVisibleCard1',showKey);
+            console.log('setVisibleCard2',id);
+            setShowList(true);
+        if(showKey == id){
+            setShowBeginner(true);
+            setShowProficient(true);
+            setShowDeveloping(true);
+        }else{
+        if(id == 1){
+            setShowBeginner(true);
+            setShowProficient(false);
+            setShowDeveloping(false);
+        }else if(id == 2){
+            setShowBeginner(false);
+            setShowProficient(false);
+            setShowDeveloping(true);
+        }else if(id == 3){
+            setShowBeginner(false);
+            setShowProficient(true);
+            setShowDeveloping(false);
+        }
+    }
+      };
+
     return (
         <div className="progress-right">
             {/* Beginner Card */}
-            
-            <div className="progress-card">
+            {/* showKey progress-card-report */}
+            <div className= {(showKey == 1) ? "progress-card-report" : "progress-card"} onClick={() => handleshow(1)}>
                 <div className="progress-content">
                     <span className="progress-title">Beginner</span>
                     <span className="progress-count">{beginner_count}</span>
@@ -55,7 +87,7 @@ const ProgressRight = ({progressChapterData,progressChapterDataTab,progressChapt
             </div>
 
             {/* Developing Card */}
-            <div className="progress-card">
+            <div className= {(showKey == 2) ? "progress-card-report" : "progress-card"} onClick={() => handleshow(2)}>
                 <div className="progress-content">
                     <span className="progress-title">Developing</span>
                     <span className="progress-count">{developing_count}</span>
@@ -66,7 +98,7 @@ const ProgressRight = ({progressChapterData,progressChapterDataTab,progressChapt
             </div>
 
             {/* Proficient Card */}
-            <div className="progress-card">
+            <div className= {(showKey == 3) ? "progress-card-report" : "progress-card"} onClick={() => handleshow(3)}>
                 <div className="progress-content">
                     <span className="progress-title">Proficient</span>
                     <span className="progress-count">{proficient_count}</span>

@@ -305,7 +305,7 @@ function Createnewpassword() {
                     >
                       <i
                         className={
-                          showPassword ? "fa fa-eye-slash" : "fa fa-eye"
+                          showPassword ? "fa fa-eye" : "fa fa-eye-slash"
                         } style={{ color: '#FF8A00' }}
                       ></i>
                     </span>
