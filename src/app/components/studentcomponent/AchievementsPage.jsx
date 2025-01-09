@@ -5,8 +5,10 @@ import Image from 'next/image';
 import backArrowImg from '../../../../public/images/studentimg/left.svg';
 import mainImg from '../../../../public/images/studentimg/Main-img.svg';
 import popupImg from '../../../../public/images/studentimg/popup-img.svg';
+import { useRouter } from 'next/navigation';
 
 const AchievementsPage = ({ subjectData }) => {
+    const router = useRouter();
     const [showModal, setShowModal] = useState(false);
 
     const handleShowModal = () => {
@@ -17,11 +19,14 @@ const AchievementsPage = ({ subjectData }) => {
         setShowModal(false);
     };
 
+    const handleback = () => {
+        router.back();
+    };
     return (
         <div className="achievements-container">
             <div className="achievements-back-arrow">
-                <span>
-                    <Image src={backArrowImg} alt="Back" />
+                <span style={{cursor: 'pointer'}}>
+                    <Image src={backArrowImg} alt="Back" onClick={handleback}/>
                 </span>
                 <h4>You’ve collected this badge in:</h4>
             </div>

@@ -6,7 +6,7 @@ import Progress from '../../components/studentcomponent/Progress';
 import RightSection from '../../components/studentcomponent/RightSection';
 import axiosInstance from '../../auth';
 import Loader from '../../components/studentcomponent/Loader';
-
+import { RxCross2 } from "react-icons/rx";
 import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from 'next/image';
@@ -276,7 +276,7 @@ const handleBuyGemsFromCoins = async() => {
   return (
     <div className="student_container">
 
-       <Sidebar isCollapsed={isSidebarCollapsed} activeTab={activeTab} setActiveTab={setActiveTab} toggleSidebar={toggleSidebar} balanceData={balanceData} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} increaseGemsValue={increaseGems} decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance} setIsPopupOpenBuy={setIsPopupOpenBuy} handleBuyGem={handleBuyGem} setKey={setKey}/>
+       <Sidebar isCollapsed={isSidebarCollapsed} activeTab={activeTab} setActiveTab={setActiveTab} toggleSidebar={toggleSidebar} balanceData={balanceData} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} increaseGemsValue={increaseGems} decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance} setIsLoader={setIsLoader} setIsPopupOpenBuy={setIsPopupOpenBuy} handleBuyGem={handleBuyGem} setKey={setKey}/>
 
       <div className={`main-right-container ${isSidebarCollapsed ? 'collapsed' : ''}`}>
 {/*       
@@ -298,6 +298,9 @@ const handleBuyGemsFromCoins = async() => {
       {(isPopupOpenBuy || callBuyHome) && (
                 <div className="popup-overlay">
                     <div className="popup-box">
+                    <div className="popup-header">
+                <button className="close-btn" onClick={() => setIsPopupOpenBuy(false)}> <RxCross2 /> </button>
+            </div>
                         <div className="popup-header buygem">
                             <h2>Cost of a Gem</h2>
                             <div className="gem-cost-section">

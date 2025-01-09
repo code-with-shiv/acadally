@@ -2368,25 +2368,19 @@ input[type="checkbox"]:checked {
     width: 100%;
 }
 
-/* .gem-info,
-.coin-info {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-} */
 .gem-info {
     color: #00A763;
-    display: flex;
+    /* display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 8px; */
 }
 
 .coin-info {
     color: #D8A633;
-    display: flex;
+    /* display: flex;
     gap: 1px;
     flex-direction: column;
-    align-items: center;
+    align-items: center; */
 }
 
 .equals {
@@ -2729,4 +2723,17 @@ input[type="checkbox"]:checked {
 
 .col1{
   color: #3EA8FF !important;
+}
+
+
+.progress-card-report {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #FFFFFF;
+    padding: 10px 15px;
+    border-radius: 7px;
+    border: 1px solid #FF8A00;
+    border-bottom: 4px solid #FF8A00;
+    transition: box-shadow 0.3s ease;
 }

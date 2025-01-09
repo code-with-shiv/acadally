@@ -43,7 +43,7 @@ const Quiz = () => {
   const [topicId, setTopicId] = useState(0);
   const [schoolId, setSchoolId] = useState(0);
   const [popupType, setPopupType] = useState("");
-
+  const [quizKey, setQuizKey] = useState('');
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
   const sectionIdparam = searchParams.get("section_id");
@@ -102,6 +102,24 @@ const Quiz = () => {
   //   },
   //   []
   // );
+
+  useEffect(() => {
+    let userid = localStorage.getItem('user_id');
+    if(topicId > 0){
+    let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
+    setQuizKey(key);
+    }else{
+    let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
+    setQuizKey(key);
+    }
+  },[schoolId,topicId,chapterId])
+
+  useEffect(() => {
+    if(quizKey){
+    localStorage.removeItem(`quizResponses_${quizKey}`);
+    }
+  },[quizKey])
+
   const { data, loading, error } = useApi(
     schoolId > 0
       ? {
@@ -405,7 +423,7 @@ const Quiz = () => {
           </button>
           <button className="next-btn" onClick={handleNextQuestion}>
             {currentQuestionIndex === questions.length - 1
-              ? "Submit Quiz"
+              ? "Finish Review"
               : "Next Question"}
           </button>
         </div>

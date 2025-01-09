@@ -101,7 +101,7 @@ const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall
     console.log("userLoginData", userLoginData);
     let firstTime = false;
     let todayLogin = false;
-
+console.log("loginCallloginCall", loginCall);
     //   const storedReview = localStorage.getItem("review");
 
     //   console.log("storedReviewstoredReviewstoredReview",storedReview);
@@ -464,9 +464,9 @@ useEffect(() => {
                     <p>{chapter.due_date}</p>
                   </div>
                   <div className="chapter-info">
-                    <Link href="/" className="previous-chapter-btn">
+                    <button className="previous-chapter-btn">
                       {chapter.status}
-                    </Link>
+                    </button>
                     <div
                       style={{
                         display: "flex",
@@ -691,7 +691,7 @@ useEffect(() => {
                           chapter.chapter_name,
                           chapter.chapter_id == -1
                             ? -1
-                            : chapter.clt[0].is_open,
+                            : chapter.clt[0].is_clt_open,
                           chapter.chapter_id == -1
                             ? -1
                             : chapter.clt[0].reward_awarded,
@@ -1198,7 +1198,7 @@ const WelcomePopupBox = ({ handleClosePopup }) => (
           onClick={() => handleClosePopup("welcome", "discoveryCoins")}
           className="understood-btn"
         >
-          I Understand
+          Start
         </button>
       </div>
     </div>
