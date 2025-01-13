@@ -32,7 +32,8 @@ const Sidebar = ({isCollapsed,activeTab,setActiveTab, toggleSidebar,balanceData,
     setIsLoader,
     setIsPopupOpenBuy,
     handleBuyGem,
-    setKey
+    setKey,
+    setUserName
   }) => {
 
     const [curGems, setCurGems] = useState(null);
@@ -60,6 +61,7 @@ useEffect(() => {
       const response = await axiosInstance.get("studentapis/get_student_info");
       if(response.data.status == "Success"){
       setStudentData(response.data.data);
+      setUserName(response.data.data.username);
       console.log('studentData',response.data.data); // Update with API data
       }
     } catch (err) {

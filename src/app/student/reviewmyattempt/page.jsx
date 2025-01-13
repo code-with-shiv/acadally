@@ -433,7 +433,7 @@ const Quiz = () => {
       {showSubmitPopup && (
         <div className="popup-overlay">
           <div className="quiz-popup-box" style={{width: '350px'}}>
-            <h3>Submit Quiz?</h3>
+            <h3>Quit ?</h3>
             <p>Are you sure you want to quit?</p>
 
             {/* <div className="quiz-popup-red">
@@ -451,7 +451,7 @@ const Quiz = () => {
                 Cancel
               </button>
               <button onClick={handleSubmitQuiz} className="yes-btn">
-              Finish review
+              Yes
               </button>
             </div>
           </div>

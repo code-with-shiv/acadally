@@ -704,7 +704,7 @@ const ReviewQuestion = () => {
   const [topicId, setTopicId] = useState(0);
   const [schoolId, setSchoolId] = useState(0);
   const [luIds, setLuIds] = useState("");
-  const[quizKey, setQuizKey] = useState('');
+  // const[quizKey, setQuizKey] = useState('');
 
   const chapterIdparam = searchParams.get("chapterId");
   const courseIdparam = searchParams.get("courseId");
@@ -733,22 +733,22 @@ console.log('chapterIdparam',chapterId);
     schoolIdparam,
   ]); //
 
-  useEffect(() => {
-    let userid = localStorage.getItem('user_id');
-    if(topicId > 0){
-    let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
-    setQuizKey(key);
-    }else{
-    let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
-    setQuizKey(key);
-    }
-  },[schoolId,topicId,chapterId])
+  // useEffect(() => {
+  //   let userid = localStorage.getItem('user_id');
+  //   if(topicId > 0){
+  //   let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
+  //   setQuizKey(key);
+  //   }else{
+  //   let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
+  //   setQuizKey(key);
+  //   }
+  // },[schoolId,topicId,chapterId])
 
-  useEffect(() => {
-    if(quizKey){
-    localStorage.removeItem(`quizResponses_${quizKey}`);
-    }
-  },[quizKey])
+  // useEffect(() => {
+  //   if(quizKey){
+  //   localStorage.removeItem(`quizResponses_${quizKey}`);
+  //   }
+  // },[quizKey])
 
     useEffect(() => {
     const fetchReviewQuestions = async () => {

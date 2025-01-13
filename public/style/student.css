@@ -1142,6 +1142,10 @@ button.navLink {
     max-width: 700px;
     height: auto;
 }
+.feedback-box-cont{
+    height: 100vh;
+    background-color: rgba(255, 138, 0, 0.1);
+}
 
 .quiz-container {
     width: 100%;
