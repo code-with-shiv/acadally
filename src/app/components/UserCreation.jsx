@@ -34,6 +34,7 @@ export default function UserCreation({
   const [classOptions, setClassOptions] = useState([]);
   const [fileName, setFileName] = useState("");
   const [classLabel, setClasslabel] = useState([]);
+  const [selectTemplateValue, setSelectTemplatevalue] = useState([]);
   const [sectionId, setSectionId] = useState(0);
   const [uploadType, setUploadType] = useState(null);
   const [colValue, SetColValue] = useState(1);
@@ -44,12 +45,6 @@ export default function UserCreation({
     { value: 2, label: "Update Existing Only" },
   ];
 
-
-
-
-
-
-  
   // Function to download CSV template
   const handleDownloadTemplate = () => {
     // Define CSV content (template data)
@@ -74,12 +69,6 @@ export default function UserCreation({
     link.click();
     document.body.removeChild(link); // Clean up
   };
-
-
-
-
-
-
 
   const handleFileUpload = async (event) => {
     const file = event.target.files[0];
@@ -496,6 +485,14 @@ export default function UserCreation({
     router.push(`/onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType}`);
   };
 
+  const selectTemplate = [
+    { value: 1, label: "Create Student" },
+    { value: 2, label: "Create Teacher" },
+    { value: 3, label: "Update Student" },
+    { value: 4, label: "Update Teacher" },
+    { value: 5, label: "Create Student Class-wise" }
+  ];
+
   return (
     <div className="right_content">
       <div className="sch-creation-container">
@@ -510,7 +507,24 @@ export default function UserCreation({
           <span>Create User</span>
         </div>
 
-        <div className="right-section">
+        {/* <div className="right-section">
+          <button
+            className="download-template-btn"
+            onClick={handleDownloadTemplate}
+          >
+            <MdOutlineFileDownload />
+            Download Template
+          </button>
+        </div> */}
+        <div className="right-section" style={{gap:'10px'}}>
+          <Select
+            value={selectTemplateValue}
+            // onChange={handleSelectClass}
+            options={selectTemplate}
+            styles={customStyles}
+            placeholder="Select Template"
+            menuPosition="fixed"
+          />
           <button
             className="download-template-btn"
             onClick={handleDownloadTemplate}
@@ -519,6 +533,7 @@ export default function UserCreation({
             Download Template
           </button>
         </div>
+
       </div>
 
 
