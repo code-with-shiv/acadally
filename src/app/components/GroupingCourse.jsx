@@ -27,8 +27,6 @@ import Loader from "../components/Loader";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-
-
 export default function ClassGrouping({
   schoolId,
   schoolName,
@@ -647,8 +645,10 @@ export default function ClassGrouping({
 
   const handleExportCSV = () => {
     // Prepare the data for CSV
+    console.log('export111',classList);
     const csvData = classList.map((item) => ({
       CourseID: item.courseId,
+      courseCode:item.courseCode,
       CourseName: item.courseName,
       Subject: item.subject,
       Class: item.sections, // Use the full sections string
@@ -862,6 +862,7 @@ export default function ClassGrouping({
           const extractedData = response.data.data.map((item) => {
             return {
               courseId: item.course_id,
+              courseCode:item.short_code,
               courseName: item.course_name,
               subject: item.subject,
               sections: item.sections
