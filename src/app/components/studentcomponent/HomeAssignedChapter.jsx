@@ -32,7 +32,7 @@ import ReviewAccuracy from "../../../../public/images/studentimg/reviewAccuracy.
 import { useRouter } from "next/navigation";
 import popupImg from '../../../../public/images/studentimg/CoinSparc.svg';
 import Loader from "../../components/studentcomponent/Loader";
-const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall,setLoginCall,loginCall,setCallBuyHome,newChapterId}) => {
+const HomeAssignedChapter = ({ chapterData, balanceData,userLoginData, setReCall,setLoginCall,loginCall,setCallBuyHome,newChapterId,userName}) => {
   console.log('newChapterId22',newChapterId);
   // const [totalGems, setTotalGems] = useState(balanceData.data.cur_gems);
   //   console.log('userLoginData', userLoginData[0].data);
@@ -786,7 +786,7 @@ useEffect(() => {
         <WelcomePopupBox handleClosePopup={handleClosePopup} />
       )}
       {showPopup.welcomeback && (
-        <WelcomeBackPopupBox handleClosePopup={handleClosePopup} handleLoginClick={handleLoginClick} />
+        <WelcomeBackPopupBox handleClosePopup={handleClosePopup} handleLoginClick={handleLoginClick} userName={userName}/>
       )}
       {/* WelcomeBackPopupBox */}
       {showPopup.discoveryCoins && (
@@ -1322,7 +1322,7 @@ const DiscoveryGemsPopupBox = ({ handleClosePopup, handleLoginClick }) => (
 );
 
 
-const WelcomeBackPopupBox = ({ handleClosePopup, handleLoginClick }) => (
+const WelcomeBackPopupBox = ({ handleClosePopup, handleLoginClick,userName }) => (
   <div className="popup-overlay">
     <div className="popup-box bg-gradian" style={{
       backgroundColor: '#FFFFFF',
@@ -1331,7 +1331,7 @@ const WelcomeBackPopupBox = ({ handleClosePopup, handleLoginClick }) => (
       backgroundPosition: 'center',
     }}>
       <div className="popup-header">
-        <h2 style={{ color: '#CE9000' }}> Welcome back, Supriya</h2>
+        <h2 style={{ color: '#CE9000' }}> Welcome back, {userName}</h2>
       </div>
       <div className="rewards-container" style={{ width: '70%', minHeight: '150px' }}>
         <div className="coin-reward-item">

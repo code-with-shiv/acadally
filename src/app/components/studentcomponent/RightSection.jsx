@@ -15,6 +15,8 @@ import axiosInstance from "../../auth";
 import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 
+import info from "../../../../public/images/studentimg/info.svg";
+
 const RightSection = ({
   activeTab,
   balanceData,
@@ -27,8 +29,12 @@ const RightSection = ({
   courseIdActive,
   increaseGemsValue,
   decreaseGemsValue,
-  setCoin,setGems,setDecreaseValue,setIncreaseGemsValue,
-  reCallCoins,setReCallCoins,
+  setCoin,
+  setGems,
+  setDecreaseValue,
+  setIncreaseGemsValue,
+  reCallCoins,
+  setReCallCoins,
   setShouldFetchBalance,
   shouldFetchBalance,
   setReCallCard,
@@ -37,7 +43,9 @@ const RightSection = ({
   setCallBuyHome,
   chapterStatus,
   setIsPopupOpenBuy,
-  handleBuyGem
+  handleBuyGem,
+  setInfoCoin,
+  setInfoGems
 }) => {
   const [activeCourseId, setActiveCourseId] = useState(null);
   const [fetchedCourseIds, setFetchedCourseIds] = useState(new Set());
@@ -57,174 +65,178 @@ const RightSection = ({
   const [balanceDataFetch, setBalanceDataFetch] = useState(0);
   // const [balanceLoading, setBalanceLoading] = useState(false);
   // const [balanceError, setBalanceError] = useState(null);
-console.log('aaa',increaseValue);
+  console.log("aaa", increaseValue);
 
   const gemCost = 50; // Define the cost of one gem
   const handleClosePopup = () => {
     setIsPopupOpenBuy(false);
-};
-console.log("increaseGemsValue",increaseGemsValue);
-console.log("decreaseGemsValue",decreaseGemsValue);
+  };
+  console.log("increaseGemsValue", increaseGemsValue);
+  console.log("decreaseGemsValue", decreaseGemsValue);
 
-// const handleBuyGem = () =>{
+  // const handleBuyGem = () =>{
 
-//   const fetchBalance = async () => {
-//     // setBalanceLoading(true); // Start loading
-//     // setBalanceError(null); // Reset error
-//     try {
-//       const response = await axiosInstance.get(`studentapis/get_balance`);
-//       console.log('testdata',response.data.status);
-//       // response.data.data.cur_coins
-//       if( response.data.status == 'Success' ){
-//         setBalanceDataFetch(response.data.data.cur_coins); // Update with API data
+  //   const fetchBalance = async () => {
+  //     // setBalanceLoading(true); // Start loading
+  //     // setBalanceError(null); // Reset error
+  //     try {
+  //       const response = await axiosInstance.get(`studentapis/get_balance`);
+  //       console.log('testdata',response.data.status);
+  //       // response.data.data.cur_coins
+  //       if( response.data.status == 'Success' ){
+  //         setBalanceDataFetch(response.data.data.cur_coins); // Update with API data
 
-//       }
-//      return response.data.data.cur_coins;
-//     } catch (error) {
-//       // setBalanceError(error); // Capture error
-//       return 0;
-//     } finally {
-//       // setBalanceLoading(false); // Stop loading
-//     }
-//   };
+  //       }
+  //      return response.data.data.cur_coins;
+  //     } catch (error) {
+  //       // setBalanceError(error); // Capture error
+  //       return 0;
+  //     } finally {
+  //       // setBalanceLoading(false); // Stop loading
+  //     }
+  //   };
 
-//   const fetchcoins = await fetchBalance(); // Call the API when the component mounts
+  //   const fetchcoins = await fetchBalance(); // Call the API when the component mounts
 
-//   setIsPopupOpenBuy(true);
-// }
+  //   setIsPopupOpenBuy(true);
+  // }
 
-// const handleGemChange = (increment) => {
-//   if (gemCount + increment >= 1) {
-//     let totalCount =gemCount + increment;
-//       setGemCount(gemCount + increment);
-  
-//   console.log('balanceDataFetchcount',balanceDataFetch); // Update with API data
+  // const handleGemChange = (increment) => {
+  //   if (gemCount + increment >= 1) {
+  //     let totalCount =gemCount + increment;
+  //       setGemCount(gemCount + increment);
 
+  //   console.log('balanceDataFetchcount',balanceDataFetch); // Update with API data
 
-//   let show_msg = true;
-//   let count_val = (gemCount + increment) * 50;
-//   if (balanceDataFetch >= count_val) {
-//     show_msg = true;
-//   } else {
-//     show_msg = false;
-//   }
-//   setBuyStatus(show_msg);
-//   console.log('show_msgincre',show_msg);
-  
+  //   let show_msg = true;
+  //   let count_val = (gemCount + increment) * 50;
+  //   if (balanceDataFetch >= count_val) {
+  //     show_msg = true;
+  //   } else {
+  //     show_msg = false;
+  //   }
+  //   setBuyStatus(show_msg);
+  //   console.log('show_msgincre',show_msg);
 
-//               const calculateMoreGems = (gemCost, studentBalance,totalCount) => {
-//                 const remainingCoins = Math.abs((gemCost * totalCount) - studentBalance);
-//                 setRemainingCoinsStatus(remainingCoins);
-//                 let moreGems = 0;
+  //               const calculateMoreGems = (gemCost, studentBalance,totalCount) => {
+  //                 const remainingCoins = Math.abs((gemCost * totalCount) - studentBalance);
+  //                 setRemainingCoinsStatus(remainingCoins);
+  //                 let moreGems = 0;
 
-//                 if (remainingCoins >= gemCost) {
-//                   moreGems = Math.floor(remainingCoins / gemCost);
-//                 }
+  //                 if (remainingCoins >= gemCost) {
+  //                   moreGems = Math.floor(remainingCoins / gemCost);
+  //                 }
 
-//                 return moreGems;
-//               };
+  //                 return moreGems;
+  //               };
 
-//               // Example usage:
-//               const gemCost = 50; // Cost of 1 gem in coins
-//               const studentBalance = balanceDataFetch; // Example student balance
+  //               // Example usage:
+  //               const gemCost = 50; // Cost of 1 gem in coins
+  //               const studentBalance = balanceDataFetch; // Example student balance
 
-//               const moreGems = calculateMoreGems(gemCost, studentBalance,totalCount);
-//               console.log('moreGems',moreGems);
+  //               const moreGems = calculateMoreGems(gemCost, studentBalance,totalCount);
+  //               console.log('moreGems',moreGems);
 
-//               setBuyMoreGems(moreGems);
-//             console.log('show_msg',show_msg);
-//             }
+  //               setBuyMoreGems(moreGems);
+  //             console.log('show_msg',show_msg);
+  //             }
 
-// };
+  // };
 
-// const handleBuyGem = async () => {
-//   const fetchBalance = async () => {
-//     try {
-//       const response = await axiosInstance.get(`studentapis/get_balance`);
-//       console.log('testdata', response.data.status);
-//       if (response.data.status === 'Success') {
-//         setBalanceDataFetch(response.data.data.cur_coins); // Update with API data
-//         return response.data.data.cur_coins; // Return the current coins
-//       }
-//       return 0; // Default to 0 if status is not success
-//     } catch (error) {
-//       console.error("Error fetching balance:", error);
-//       return 0; // Return 0 on error
-//     }
-//   };
+  // const handleBuyGem = async () => {
+  //   const fetchBalance = async () => {
+  //     try {
+  //       const response = await axiosInstance.get(`studentapis/get_balance`);
+  //       console.log('testdata', response.data.status);
+  //       if (response.data.status === 'Success') {
+  //         setBalanceDataFetch(response.data.data.cur_coins); // Update with API data
+  //         return response.data.data.cur_coins; // Return the current coins
+  //       }
+  //       return 0; // Default to 0 if status is not success
+  //     } catch (error) {
+  //       console.error("Error fetching balance:", error);
+  //       return 0; // Return 0 on error
+  //     }
+  //   };
 
-//   const fetchcoins = await fetchBalance(); // Await the balance fetch
-//   console.log("Fetched coins:", fetchcoins);
+  //   const fetchcoins = await fetchBalance(); // Await the balance fetch
+  //   console.log("Fetched coins:", fetchcoins);
 
-//   let show_msg = true;
+  //   let show_msg = true;
 
-//   if (fetchcoins >= 50) {
-//     show_msg = true;
-//   } else {
-//       show_msg = false;
-//   }
-//   setBuyStatus(show_msg);
-//   // $remaining_coins = abs((50 * 1) - $student_balancedata);
-//   //             if ($remaining_coins >= 50) {
-//   //                 $more_gems = floor($remaining_coins / 50);
-//   //             } else {
-//   //                 $more_gems = 0;
-//   //             }
+  //   if (fetchcoins >= 50) {
+  //     show_msg = true;
+  //   } else {
+  //       show_msg = false;
+  //   }
+  //   setBuyStatus(show_msg);
+  //   // $remaining_coins = abs((50 * 1) - $student_balancedata);
+  //   //             if ($remaining_coins >= 50) {
+  //   //                 $more_gems = floor($remaining_coins / 50);
+  //   //             } else {
+  //   //                 $more_gems = 0;
+  //   //             }
 
-//               const calculateMoreGems = (gemCost, studentBalance) => {
-//                 const remainingCoins = Math.abs((gemCost * 1) - studentBalance);
-//                 setRemainingCoinsStatus(remainingCoins);
-//                 let moreGems = 0;
+  //               const calculateMoreGems = (gemCost, studentBalance) => {
+  //                 const remainingCoins = Math.abs((gemCost * 1) - studentBalance);
+  //                 setRemainingCoinsStatus(remainingCoins);
+  //                 let moreGems = 0;
 
-//                 if (remainingCoins >= gemCost) {
-//                   moreGems = Math.floor(remainingCoins / gemCost);
-//                 }
+  //                 if (remainingCoins >= gemCost) {
+  //                   moreGems = Math.floor(remainingCoins / gemCost);
+  //                 }
 
-//                 return moreGems;
-//               };
+  //                 return moreGems;
+  //               };
 
-//               // Example usage:
-//               const gemCost = 50; // Cost of 1 gem in coins
-//               const studentBalance = fetchcoins; // Example student balance
+  //               // Example usage:
+  //               const gemCost = 50; // Cost of 1 gem in coins
+  //               const studentBalance = fetchcoins; // Example student balance
 
-//               const moreGems = calculateMoreGems(gemCost, studentBalance);
-//               console.log('moreGems',moreGems);
+  //               const moreGems = calculateMoreGems(gemCost, studentBalance);
+  //               console.log('moreGems',moreGems);
 
-//               setBuyMoreGems(moreGems);
-//             console.log('show_msg',show_msg);
-//             // Show the popup after fetching the balance
-//             setIsPopupOpenBuy(true);
-// };
+  //               setBuyMoreGems(moreGems);
+  //             console.log('show_msg',show_msg);
+  //             // Show the popup after fetching the balance
+  //             setIsPopupOpenBuy(true);
+  // };
 
-// console.log('testdata1',balanceDataFetch);
-useEffect(() => {
-  // coinStatus, gemStatus,increaseValue,decreaseValue
-  console.log("test");
-  console.log("checkvalue", coinStatus);
-  console.log(gemStatus);
-  console.log("checkvalue", increaseValue);
-  console.log(decreaseValue);
-  console.log("test");
+  // console.log('testdata1',balanceDataFetch);
+  useEffect(() => {
+    // coinStatus, gemStatus,increaseValue,decreaseValue
+    console.log("test");
+    console.log("checkvalue", coinStatus);
+    console.log(gemStatus);
+    console.log("checkvalue", increaseValue);
+    console.log(decreaseValue);
+    console.log("test");
 
-  if (coinStatus) {
-    setIncrease(increaseValue);
-    setDecrease(decreaseValue);
-    // setIncreaseGems(increaseValue);
-    // setDecreaseGems(decreaseValue);
-  }
-  if (gemStatus) {
-    
-    // setDecrease(decreaseValue);
-    // increaseGemsValue,
-    // decreaseGemsValue
-    setIncreaseGems(increaseGemsValue);
-    setDecreaseGems(decreaseGemsValue);
-  }
-  
-  // setDecrease(false);
-  // setIncreaseGems(gemStatus);
-  // setDecreaseGems(false);
-}, [coinStatus, gemStatus, increaseValue, decreaseValue,increaseGemsValue,decreaseGemsValue]);
+    if (coinStatus) {
+      setIncrease(increaseValue);
+      setDecrease(decreaseValue);
+      // setIncreaseGems(increaseValue);
+      // setDecreaseGems(decreaseValue);
+    }
+    if (gemStatus) {
+      // setDecrease(decreaseValue);
+      // increaseGemsValue,
+      // decreaseGemsValue
+      setIncreaseGems(increaseGemsValue);
+      setDecreaseGems(decreaseGemsValue);
+    }
+
+    // setDecrease(false);
+    // setIncreaseGems(gemStatus);
+    // setDecreaseGems(false);
+  }, [
+    coinStatus,
+    gemStatus,
+    increaseValue,
+    decreaseValue,
+    increaseGemsValue,
+    decreaseGemsValue,
+  ]);
 
   const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
   console.log("coinStatus", coinStatus);
@@ -246,40 +258,43 @@ useEffect(() => {
   // Set curCoins and curGems to balanceData values only if they haven't been set yet
   useEffect(() => {
     if (balanceData?.data?.cur_coins !== undefined && curCoins === null) {
-      const review_coin= localStorage.getItem("review");
-      if(review_coin > 0){
-        setCurCoins(balanceData?.data?.cur_coins - review_coin ); // Set curCoins to balanceData value only once
+      const review_coin = localStorage.getItem("review");
+      if (review_coin > 0) {
+        setCurCoins(balanceData?.data?.cur_coins - review_coin); // Set curCoins to balanceData value only once
         setinitialCoin(balanceData?.data?.cur_coins - review_coin);
-      }else{
+      } else {
         setCurCoins(balanceData?.data?.cur_coins); // Set curCoins to balanceData value only once
         setinitialCoin(balanceData?.data?.cur_coins);
       }
-      
     }
     if (balanceData?.data?.cur_gems !== undefined && curGems === null) {
       setCurGems(balanceData?.data?.cur_gems); // Set curGems to balanceData value only once
       setinitialGems(balanceData?.data?.cur_gems);
-      console.log('check balanceData new',balanceData?.data?.cur_gems);
+      console.log("check balanceData new", balanceData?.data?.cur_gems);
     }
-  }, [shouldFetchBalance,balanceData, curCoins, curGems]);
+  }, [shouldFetchBalance, balanceData, curCoins, curGems]);
 
   // Auto-increment curCoins only if increase is true and curCoins is less than 100
   useEffect(() => {
-        localStorage.removeItem("firstTime");
-        localStorage.removeItem("todayLogin");
-        localStorage.removeItem("storedReviewclaim");
+    localStorage.removeItem("firstTime");
+    localStorage.removeItem("todayLogin");
+    localStorage.removeItem("storedReviewclaim");
 
-        // localStorage.removeItem("review");
-        // localStorage.removeItem("todayLogin");
+    // localStorage.removeItem("review");
+    // localStorage.removeItem("todayLogin");
 
     let timer;
 
-    console.log('initialCoin1',initialCoin);
-    console.log('curCoinscurCoins',curCoins);
-    console.log('initialCoin1increase',increase);
+    console.log("initialCoin1", initialCoin);
+    console.log("curCoinscurCoins", curCoins);
+    console.log("initialCoin1increase", increase);
 
-    if (increase && curCoins !== null && curCoins < (initialCoin+ Number(increase))) {
-      console.log('initialCoin+increase');
+    if (
+      increase &&
+      curCoins !== null &&
+      curCoins < initialCoin + Number(increase)
+    ) {
+      console.log("initialCoin+increase");
       timer = setInterval(() => {
         setCurCoins((prevCoins) => Math.min(prevCoins + 1)); // Increment by 1 but not above 100
       }, 100); // Adjust interval as needed (100ms here)
@@ -289,33 +304,33 @@ useEffect(() => {
         // localStorage.removeItem("firstTime");
         // localStorage.removeItem("todayLogin");
       }
-      clearInterval(timer); 
-      if(increase){
+      clearInterval(timer);
+      if (increase) {
         setIncrease(false);
-      }// Stop incrementing when 100 is reached or increase is false
+      } // Stop incrementing when 100 is reached or increase is false
     }
 
     return () => clearInterval(timer); // Cleanup interval on component unmount
   }, [curCoins, increase]); // Only run when curCoins or increase changes
 
   useEffect(() => {
-console.log('testing count',`${curCoins} = ${decrease}`);
+    console.log("testing count", `${curCoins} = ${decrease}`);
     let timer;
-    if (decrease && curCoins !== null && curCoins > (initialCoin - decrease)) {
+    if (decrease && curCoins !== null && curCoins > initialCoin - decrease) {
       timer = setInterval(() => {
         setCurCoins((prevCoins) => Math.max(prevCoins - 1, 0)); // Decrement by 1 but not below 0
       }, 100); // Adjust interval as needed (100ms here)
     } else {
       clearInterval(timer);
-      if(decrease){
+      if (decrease) {
         setinitialCoin(initialCoin - decrease);
-      }// Stop the timer if conditions are not met // Stop decrementing when 0 is reached or decrease is false
+      } // Stop the timer if conditions are not met // Stop decrementing when 0 is reached or decrease is false
     }
 
     return () => clearInterval(timer); // Cleanup interval on component unmount
-  }, [curCoins, decrease,reCallCoins]); // Only run when curCoins or decrease changes
+  }, [curCoins, decrease, reCallCoins]); // Only run when curCoins or decrease changes
 
-  console.log('testing count 22',`${curCoins} = ${decrease}`);
+  console.log("testing count 22", `${curCoins} = ${decrease}`);
   // decreaseGemsValue
   // Auto-increment curGems only if increaseGems is true and curGems is less than 100
 
@@ -324,24 +339,24 @@ console.log('testing count',`${curCoins} = ${decrease}`);
     localStorage.removeItem("firstTime");
     localStorage.removeItem("todayLogin");
     // increaseGems
-    console.log('initialGemsnew',initialGems);
-    console.log('initialGemsnew',initialGems);
-    if (increaseGems && curGems < (initialGems+increaseGems)) {
+    console.log("initialGemsnew", initialGems);
+    console.log("initialGemsnew", initialGems);
+    if (increaseGems && curGems < initialGems + increaseGems) {
       timer = setInterval(() => {
         setCurGems((prevGems) => Math.min(prevGems + 1)); // Increment by 1 but not above 100
       }, 100); // Adjust interval as needed (100ms here)
     } else {
       clearInterval(timer);
-      if(increaseGems){
+      if (increaseGems) {
         setinitialGems(initialGems + increaseGems);
       } // Stop the timer if conditions are not met // Stop decrementing when 0 is reached or decreaseGems is false
       // setinitialGems(initialGems+increaseGems) // Stop incrementing when 100 is reached or increaseGems is false
     }
-  
-    return () => clearInterval(timer); // Cleanup interval on component unmount
-  }, [curGems, increaseGems,reCallCoins]);
 
-  console.log("===",initialGems);
+    return () => clearInterval(timer); // Cleanup interval on component unmount
+  }, [curGems, increaseGems, reCallCoins]);
+
+  console.log("===", initialGems);
   // useEffect(() => {
   //   let timer;
   //   localStorage.removeItem("firstTime");
@@ -356,7 +371,7 @@ console.log('testing count',`${curCoins} = ${decrease}`);
   //       setCurGems((prevGems) => Math.min(prevGems + 1)); // Increment by 1 but not above 100
   //     }, 100); // Adjust interval as needed (100ms here)
   //   } else {
-  //     clearInterval(timer); 
+  //     clearInterval(timer);
   //     setinitialGems(initialGems+increaseGems)// Stop incrementing when 100 is reached or increaseGems is false
   //   }
 
@@ -377,9 +392,15 @@ console.log('testing count',`${curCoins} = ${decrease}`);
     return () => clearInterval(timer); // Cleanup interval on component unmount
   }, [curGems, decreaseGems]);
 
-  const handleCardClick = async (courseId, sectionId, message,setReCallCard,setIsLoader) => {
-    console.log("handleCardClick1",courseId);
-    console.log("handleCardClick2",courseId);
+  const handleCardClick = async (
+    courseId,
+    sectionId,
+    message,
+    setReCallCard,
+    setIsLoader
+  ) => {
+    console.log("handleCardClick1", courseId);
+    console.log("handleCardClick2", courseId);
     // setActiveCourseId(courseId);
     setCourseId(courseId);
     // setIsLoader(true);
@@ -414,15 +435,13 @@ console.log('testing count',`${curCoins} = ${decrease}`);
         // setReCallCard();
         setReCallCard((prevValue) => (prevValue == 1 ? 0 : 1));
         setIsLoader(false);
-        
       }
     }
     // setIsLoader(false);
-    
   };
 
   // activeCourseId == subject.course_id
-  console.log('courseIdActive',courseIdActive);
+  console.log("courseIdActive", courseIdActive);
 
   // const handleBuyGemsFromCoins = async() => {
   //   setIsLoader(true);
@@ -454,7 +473,7 @@ console.log('testing count',`${curCoins} = ${decrease}`);
   //     setIsPopupOpenBuy(false);
   //     setCallBuyHome(false);
   //   }
-  
+
   // }
   const handleBuyGemBuy = () => {
     setIsPopupOpenBuy(true); // Open popup
@@ -477,7 +496,11 @@ console.log('testing count',`${curCoins} = ${decrease}`);
           <Image src={Coin} alt="Discovery Coins" width={30} height={30} />
         </div>
         <div className="card-content">
-          <span>Discovery Coins</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+            <span>Discovery Coins</span>
+            <Image src={info} style={{'cursor': 'pointer'}} alt="Discovery Coins" width={20} height={20} onClick={()=>setInfoCoin(true)}/>
+          </div>
+
           <p style={{ color: "#CE9000" }}>
             {curCoins !== null ? curCoins : "Loading..."}{" "}
             {/* Display the incrementing value of curCoins */}
@@ -495,69 +518,78 @@ console.log('testing count',`${curCoins} = ${decrease}`);
           <Image src={Gems} alt="Gems" width={30} height={30} />
         </div>
         <div className="card-content">
-          <span>Gems</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+            <span>Gems</span>
+            <Image src={info} style={{'cursor': 'pointer'}} alt="Discovery Coins" width={20} height={20} onClick={ ()=>setInfoGems(true)}/>
+          </div>
           <p style={{ color: "#00A763" }}>
             {curGems !== null ? curGems : "Loading..."}
           </p>
         </div>
-        <button className="buy-button"
-        onClick={() => handleBuyGemBuy()}
-        // onClick={() => handleBuyGem()}
-        >Buy</button>
+        <button
+          className="buy-button"
+          onClick={() => handleBuyGemBuy()}
+          // onClick={() => handleBuyGem()}
+        >
+          Buy
+        </button>
         <Image src={MtGems} alt="Multi Gems" className="mlt" />
       </div>
-        {!chapterStatus && (
-          <>
-      <div className="line"></div>
-      {subjectData?.data.map((subject) => (
-        console.log('subject.course_id',subject.course_id),
-        console.log('subject333',subject),
-        <div
-          key={subject.course_id}
-          className={`card ${
-            courseIdActive == subject.course_id ? "active" : ""
-          }`}
-          onClick={() =>
-            handleCardClick(
-              subject.course_id,
-              subject.section_id,
-              subject.message,
-              setReCallCard,
-              setIsLoader
+      {!chapterStatus && (
+        <>
+          <div className="line"></div>
+          {subjectData?.data.map(
+            (subject) => (
+              console.log("subject.course_id", subject.course_id),
+              console.log("subject333", subject),
+              (
+                <div
+                  key={subject.course_id}
+                  className={`card ${
+                    courseIdActive == subject.course_id ? "active" : ""
+                  }`}
+                  onClick={() =>
+                    handleCardClick(
+                      subject.course_id,
+                      subject.section_id,
+                      subject.message,
+                      setReCallCard,
+                      setIsLoader
+                    )
+                  }
+                >
+                  <div className="cardimg">
+                    <Image
+                      // src={
+                      //   subject.subject_name === "Maths"
+                      //     ? MathIcon
+                      //     : subject.subject_name === "Science"
+                      //     ? ScienceIcon
+                      //     : New
+                      // }
+                      src={subject.icon}
+                      alt={`${subject.subject_name} Icon`}
+                      width={30}
+                      height={30}
+                    />
+                  </div>
+                  <div className="card-content">
+                    <span>{subject.subject_name}</span>
+                    {subject.message && (
+                      <h4 className="new-label">{subject.message}</h4>
+                    )}
+                  </div>
+                </div>
+              )
             )
-          }
-        >
-          <div className="cardimg">
-            <Image
-              // src={
-              //   subject.subject_name === "Maths"
-              //     ? MathIcon
-              //     : subject.subject_name === "Science"
-              //     ? ScienceIcon
-              //     : New
-              // }
-              src={subject.icon}
-              alt={`${subject.subject_name} Icon`}
-              width={30}
-              height={30}
-            />
-          </div>
-          <div className="card-content">
-            <span>{subject.subject_name}</span>
-            {subject.message && (
-              <h4 className="new-label">{subject.message}</h4>
-            )}
-          </div>
-        </div>
-      ))}
-      </>
-    )}
+          )}
+        </>
+      )}
     </div>
   );
 };
 
 export default RightSection;
-
 
 // {(isPopupOpenBuy || callBuyHome) && (
 //   <div className="popup-overlay">
@@ -617,7 +649,7 @@ export default RightSection;
 //               </div>
 //               <div className="quick-purchase-buttons">
 //                   {[5, 10, 20, 25].map((amount) => (
-//                       <button key={amount} 
+//                       <button key={amount}
 //                       onClick={() =>{ setGemCount(amount)
 //                         handleGemChange(amount)
 //                       }}>

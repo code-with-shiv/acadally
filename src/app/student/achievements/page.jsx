@@ -41,6 +41,7 @@ export default function StudentWeb() {
   const [gemCount, setGemCount] = useState(1);
   const [callBuyHome, setCallBuyHome] = useState(false);
   const [key, setKey] = useState(0);
+  const [userName, setUserName] = useState('');
   // Function to toggle the sidebar
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -215,21 +216,27 @@ export default function StudentWeb() {
 
 console.log(subjectData);
 
+const handleOverlayClick = (e) => {
+  if (e.target.classList.contains('popup-overlay')) {
+    setIsPopupOpenBuy(false);
+    setCallBuyHome(false);
+  }
+};
   return (
     <div className="student_container">
       {/* <Sidebar isCollapsed={isSidebarCollapsed} toggleSidebar={toggleSidebar} /> */}
 
-      <Sidebar isCollapsed={isSidebarCollapsed} activeTab={activeTab} setActiveTab={setActiveTab} toggleSidebar={toggleSidebar} balanceData={balanceData} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} increaseGemsValue={increaseGems} decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance} setIsLoader={setIsLoader} setIsPopupOpenBuy={setIsPopupOpenBuy} handleBuyGem={handleBuyGem} setKey={setKey}/>
+      <Sidebar isCollapsed={isSidebarCollapsed} activeTab={activeTab} setActiveTab={setActiveTab} toggleSidebar={toggleSidebar} balanceData={balanceData} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} increaseGemsValue={increaseGems} decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance} setIsLoader={setIsLoader} setIsPopupOpenBuy={setIsPopupOpenBuy} handleBuyGem={handleBuyGem} setKey={setKey} setUserName={setUserName}/>
       <div className={`main-right-container ${isSidebarCollapsed ? 'collapsed' : ''}`}>
         <AchievementsPage subjectData={subjectData}/>
       </div>
 
       {(isPopupOpenBuy) && (
-                <div className="popup-overlay">
+                <div className="popup-overlay" onClick={handleOverlayClick}>
                     <div className="popup-box">
-                    <div className="popup-header">
+                    {/* <div className="popup-header">
                 <button className="close-btn" onClick={() => setIsPopupOpenBuy(false)}> <RxCross2 /> </button>
-            </div>
+            </div> */}
                         <div className="popup-header buygem">
                             <h2>Cost of a Gem</h2>
                             <div className="gem-cost-section">

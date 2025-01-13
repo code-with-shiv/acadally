@@ -11,6 +11,14 @@ import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from 'next/image';
 
+import Coin from "../../../../public/images/studentimg/Coin.svg";
+import Gems from "../../../../public/images/studentimg/Gems.svg";
+import PlantPopup from "../../../../public/images/studentimg/PlantPopup.svg";
+import TreePopup from "../../../../public/images/studentimg/TreePopup.svg";
+import JinnyLamp from "../../../../public/images/studentimg/JinnyLamp.svg";
+import Oops from "../../../../public/images/studentimg/oops.svg";
+import Right from "../../../../public/images/studentimg/right.svg";
+
 export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
@@ -43,6 +51,9 @@ export default function StudentWeb() {
   const [gemCount, setGemCount] = useState(1);
   const [callBuyHome, setCallBuyHome] = useState(false);
   const [key, setKey] = useState(0);
+  const [infoCoin, setInfoCoin] = useState(false);
+  const [infoGems, setInfoGems] = useState(false);
+  const [userName, setUserName] = useState('');
   // Function to toggle the sidebar
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -273,10 +284,16 @@ const handleBuyGemsFromCoins = async() => {
   }
 
 }
+const handleOverlayClick = (e) => {
+  if (e.target.classList.contains('popup-overlay')) {
+    setIsPopupOpenBuy(false);
+    setCallBuyHome(false);
+  }
+};
   return (
     <div className="student_container">
 
-       <Sidebar isCollapsed={isSidebarCollapsed} activeTab={activeTab} setActiveTab={setActiveTab} toggleSidebar={toggleSidebar} balanceData={balanceData} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} increaseGemsValue={increaseGems} decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance} setIsLoader={setIsLoader} setIsPopupOpenBuy={setIsPopupOpenBuy} handleBuyGem={handleBuyGem} setKey={setKey}/>
+       <Sidebar isCollapsed={isSidebarCollapsed} activeTab={activeTab} setActiveTab={setActiveTab} toggleSidebar={toggleSidebar} balanceData={balanceData} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} increaseGemsValue={increaseGems} decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance} setIsLoader={setIsLoader} setIsPopupOpenBuy={setIsPopupOpenBuy} handleBuyGem={handleBuyGem} setKey={setKey} setUserName={setUserName}/>
 
       <div className={`main-right-container ${isSidebarCollapsed ? 'collapsed' : ''}`}>
 {/*       
@@ -291,16 +308,16 @@ const handleBuyGemsFromCoins = async() => {
 {subjectData.status == 'Success' &&(
             // <RightSection activeTab={activeTab} balanceData={balanceData} subjectData={subjectData} setCourseId={setCourseId} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} courseIdActive={courseId}/>
             <RightSection activeTab={activeTab} balanceData={balanceData} subjectData={subjectData} setCourseId={setCourseId} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} courseIdActive={courseId} increaseGemsValue={increaseGems}
-            decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance} setIsPopupOpenBuy={setIsPopupOpenBuy} handleBuyGem={handleBuyGem}/>
+            decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance} setIsPopupOpenBuy={setIsPopupOpenBuy} handleBuyGem={handleBuyGem} setInfoCoin={setInfoCoin} setInfoGems={setInfoGems}/>
 )}
  {/* {isLoader ? <Loader /> : ''} */}
       </div>
       {(isPopupOpenBuy || callBuyHome) && (
-                <div className="popup-overlay">
+                <div className="popup-overlay" onClick={handleOverlayClick}>
                     <div className="popup-box">
-                    <div className="popup-header">
+                    {/* <div className="popup-header">
                 <button className="close-btn" onClick={() => setIsPopupOpenBuy(false)}> <RxCross2 /> </button>
-            </div>
+            </div> */}
                         <div className="popup-header buygem">
                             <h2>Cost of a Gem</h2>
                             <div className="gem-cost-section">
@@ -376,6 +393,117 @@ const handleBuyGemsFromCoins = async() => {
                     </div>
                 </div>
             )}
+
+{infoCoin && (
+            <div className="popup-overlay">
+                <div
+                  className="popup-box bg-gradian"
+                  style={{
+                    backgroundColor: "#FFFFFF",
+                    backgroundImage: `url('../images/studentimg/coin-bg.png')`,
+                    backgroundRepeat: "no-repeat",
+                    backgroundPosition: "center",
+                  }}
+                >
+                  <div className="popup-header">
+                    <h2 style={{ color: "#CE9000" }}> Discovery Coins</h2>
+                  </div>
+                  <div
+                    className="rewards-container"
+                    style={{ width: "70%", minHeight: "150px" }}
+                  >
+                    <div className="coin-reward-item">
+                      <Image
+                        src={Coin}
+                        alt="Coins Icon"
+                        width={80}
+                        height={80}
+                        style={{ maxHeight: "100px", maxWidth: "100px" }}
+                      />
+                    </div>
+                  </div>
+                  <div className="popup-content" style={{ marginTop: "20px" }}>
+                    <p style={{ fontSize: "12px", fontWeight: "700" }}>
+                      You can earn these by exploring fun activities like quizzes, watching
+                      videos, or reviewing your attempts.
+                    </p>
+                    <p
+                      style={{
+                        fontSize: "12px",
+                        fontWeight: "700",
+                        color: "#CE9000",
+                        margin: "20px 0",
+                      }}
+                    >
+                      The more you explore, the more coins you collect!
+                    </p>
+                  </div>
+                  <div className="popup-footer">
+                    <button
+                      className="circular-button-coin"
+                      onClick={() => setInfoCoin(false)}
+                    >
+                      <Image src={Right} alt="Coins Icon" width={40} height={40} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+              )}
+{infoGems && (
+<div className="popup-overlay">
+    <div
+      className="popup-box bg-gradian"
+      style={{
+        backgroundColor: "#FFFFFF",
+        backgroundImage: `url('../images/studentimg/gems-bg.png')`,
+        backgroundRepeat: "no-repeat",
+        backgroundPosition: "center",
+      }}
+    >
+      <div className="popup-header">
+        <h2 style={{ color: "#00A763" }}> Discovery Gems</h2>
+      </div>
+      <div
+        className="rewards-container"
+        style={{ width: "70%", minHeight: "150px" }}
+      >
+        <div className="gems-reward-item">
+          <Image
+            src={Gems}
+            alt="Gems Icon"
+            width={80}
+            height={80}
+            style={{ maxHeight: "100px", maxWidth: "100px" }}
+          />
+        </div>
+      </div>
+      <div className="popup-content" style={{ marginTop: "20px" }}>
+        <p style={{ fontSize: "12px", fontWeight: "700" }}>
+          You can earn these by exploring fun activities like quizzes, watching
+          videos, or reviewing your attempts.
+        </p>
+        <p
+          style={{
+            fontSize: "12px",
+            fontWeight: "700",
+            color: "#00A763",
+            margin: "20px 0",
+          }}
+        >
+          The more you explore, the more coins you collect!
+        </p>
+      </div>
+      <div className="popup-footer">
+        <button className="circular-button-gems"
+          onClick={() => {setInfoGems(false)}}
+
+        >
+          <Image src={Right} alt="Coins Icon" width={40} height={40} />{" "}
+        </button>
+      </div>
+    </div>
+  </div>
+  )}
     </div>
   );
 }

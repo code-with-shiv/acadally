@@ -662,8 +662,8 @@ console.log("hhhhhresponsesCheck",responsesCheck);
                 <div className="popup-overlay">
 
                     <div className="quiz-popup-box">
-                        <h3>Submit Quiz?</h3>
-                        <p>Are you sure you want to save & quit this quiz?</p>
+                        <h3>Quit Quiz?</h3>
+                        <p>Are you sure you want to quit this quiz?</p>
                         <div className="quiz-popup-btn">
                             <button onClick={() => setSavePopup(false)} className="cancel-btn" >Cancel</button>
                             <button onClick={ () => handleSaveQuiz(false)} className="yes-btn">Yes</button>
