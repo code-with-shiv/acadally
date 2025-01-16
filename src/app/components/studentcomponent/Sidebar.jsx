@@ -325,7 +325,7 @@ setKey((prevKey) => prevKey + 1);
             <div className='side-top'>
                 <div className="userInfo" onClick={handleGoBack} 
                 style={{ cursor: 'pointer' }}>
-                    <Image src={studentData.profile_url ? studentData.profile_url : User_img} alt="User Avatar" className="avatar" width={20} height={20} />
+                    <Image src={studentData.profile_url ? studentData.profile_url : User_img} alt="User Avatar" className="avatar" width={50} height={50} />
                     <h3>{studentData.username}</h3>
                     <p>{studentData.school_name}</p>
                 </div>

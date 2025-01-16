@@ -15,7 +15,6 @@ import logo from "../../../../../public/images/orange-logo.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import Loader from "../../../components/Loader";
-import dynamic from 'next/dynamic';
 // Import the necessary CSS files
 import "owl.carousel/dist/assets/owl.carousel.css";
 import "owl.carousel/dist/assets/owl.theme.default.css";
@@ -40,11 +39,10 @@ function EmailPass() {
   const [submit, setSubmit] = useState(false);
   const [error, setError] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
-  
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const name = searchParams.get("username");
-
   const [showPassword, setShowPassword] = useState(false);
 
   const togglePasswordVisibility = () => {
@@ -78,25 +76,14 @@ function EmailPass() {
       });
 
       if (response.status === 200) {
-        console.log(response.data);
-
         setError(false);
-
-        console.log("Login successful", response.data);
-        // Handle success: redirect, store tokens, etc.
         const { access, refresh } = response.data;
-        console.log('Login successful', access, refresh);
-      // Store tokens in localStorage (or sessionStorage if you prefer)
-      localStorage.setItem("accessToken", access);
-      localStorage.setItem("role", "student");
-      localStorage.setItem("refreshToken", refresh);
-      console.log('Login successful', access, refresh);
-      router.push('/student');
-        // Handle successful login here
-        // window.location.href = "/student";
+        localStorage.setItem("accessToken", access);
+        localStorage.setItem("role", "student");
+        localStorage.setItem("refreshToken", refresh);
+        router.push("/student");
       } else {
         setError(true);
-        
       }
       setIsLoader(false);
     } catch (error) {
@@ -104,7 +91,6 @@ function EmailPass() {
       setIsLoader(false);
       console.error("Error:", error);
     } finally {
-      // setIsLoader(false);
       setSubmit(false);
     }
   };
@@ -176,93 +162,91 @@ function EmailPass() {
 
   return (
     <div className="container-fluid p-0">
-    <div className="wrapper  custom-height student-login">
-
-      <div className="owl-carousel owl-theme" id="slide-bg">
-        <div className="item slide" id="slide1">
+      <div className="wrapper  custom-height student-login">
+        <div className="owl-carousel owl-theme" id="slide-bg">
+          <div className="item slide" id="slide1"></div>
+          <div className="item slide" id="slide2"></div>
+          <div className="item slide" id="slide3"></div>
         </div>
-        <div className="item slide" id="slide2">
-        </div>
-        <div className="item slide" id="slide3">
-        </div>
-      </div>
-          <div className="row">
-            <div className="col-7">
-              <div className="owl-carousel owl-theme" id="slide-content">
-                <div className="item">
-                  <div className="left-side">
-                    <div className="title">
-                      <h1 className="green-text">Grow Smarter, Day by Day!</h1>
-                      <p>
-                        See your progress unfold and feel proud of each
-                        milestone. Celebrate your journey to success!
-                      </p>
-                    </div>
-                    <div className="img">
-                      <Image
-                        src={sliderimage}
-                        alt="Teacher and students illustration"
-                        className="img-slider1"
-                        style={{ width: "100%", height: "auto" }} 
-                        priority
-                      />
-                    </div>
+        <div className="row">
+          <div className="col-7">
+            <div className="owl-carousel owl-theme" id="slide-content">
+              <div className="item">
+                <div className="left-side">
+                  <div className="title">
+                    <h1 className="green-text">Grow Smarter, Day by Day!</h1>
+                    <p>
+                      See your progress unfold and feel proud of each milestone.
+                      Celebrate your journey to success!
+                    </p>
+                  </div>
+                  <div className="img">
+                    <Image
+                      src={sliderimage}
+                      alt="Teacher and students illustration"
+                      className="img-slider1"
+                      style={{ width: "100%", height: "auto" }}
+                      priority
+                    />
                   </div>
                 </div>
-                <div className="item">
-                  <div className="left-side">
-                    <div className="title">
-                      <h1 className="orange-text">
-                        Find Your Academic Superpower!
-                      </h1>
-                      <p>
-                        Uncover the best path for you and excel with
-                        personalized guidance. Discover the hero within your
-                        studies!
-                      </p>
-                    </div>
-                    <div className="img">
-                      <Image
-                        src={sliderimage2}
-                        alt="Teacher and students illustration"
-                        className="img-slider2"
-                        style={{ width: "100%", height: "auto" }} 
-                        priority
-                      />
-                    </div>
+              </div>
+              <div className="item">
+                <div className="left-side">
+                  <div className="title">
+                    <h1 className="orange-text">
+                      Find Your Academic Superpower!
+                    </h1>
+                    <p>
+                      Uncover the best path for you and excel with personalized
+                      guidance. Discover the hero within your studies!
+                    </p>
+                  </div>
+                  <div className="img">
+                    <Image
+                      src={sliderimage2}
+                      alt="Teacher and students illustration"
+                      className="img-slider2"
+                      style={{ width: "100%", height: "auto" }}
+                      priority
+                    />
                   </div>
                 </div>
-                <div className="item">
-                  <div className="left-side">
-                    <div className="title">
-                      <h1 className="red-text">
-                        Learn with Joy, Free from Judgement!
-                      </h1>
-                      <p>
-                        Experience a fun and supportive environment where every
-                        mistake is a chance to grow and every effort is
-                        appreciated.
-                      </p>
-                    </div>
-                    <div className="img">
-                      <Image
-                        src={sliderimage3}
-                        alt="Teacher and students illustration"
-                        className="img-slider3"
-                        style={{ width: "100%", height: "auto" }} 
-                        priority
-                      />
-                    </div>
+              </div>
+              <div className="item">
+                <div className="left-side">
+                  <div className="title">
+                    <h1 className="red-text">
+                      Learn with Joy, Free from Judgement!
+                    </h1>
+                    <p>
+                      Experience a fun and supportive environment where every
+                      mistake is a chance to grow and every effort is
+                      appreciated.
+                    </p>
+                  </div>
+                  <div className="img">
+                    <Image
+                      src={sliderimage3}
+                      alt="Teacher and students illustration"
+                      className="img-slider3"
+                      style={{ width: "100%", height: "auto" }}
+                      priority
+                    />
                   </div>
                 </div>
               </div>
             </div>
+          </div>
 
           <div className="col-5">
             <div className="right-side">
               <div className="login-box mobileotp-box">
                 <div className="logo">
-                  <Image src={logo} alt="AcadAlly Logo" style={{ width: "100%", height: "auto" }} 
+                  <Image
+                    src={logo}
+                    alt="AcadAlly Logo"
+                    style={{ width: "100%", height: "auto" }}
                   />
                   <p>The Ultimate Learning Companion</p>
                 </div>
@@ -307,8 +291,11 @@ function EmailPass() {
                       onClick={togglePasswordVisibility}
                       className="toggle-password"
                     >
-                      <i className={showPassword ? "fa fa-eye" : "fa fa-eye-slash"} style={{ color: '#FF8A00' }}
-
+                      <i
+                        className={
+                          showPassword ? "fa fa-eye" : "fa fa-eye-slash"
+                        }
+                        style={{ color: "#FF8A00" }}
                       ></i>
                     </span>
                   </div>
@@ -341,17 +328,23 @@ function EmailPass() {
                 </form>
               </div>
               <div className="download-app">
-                <p>For Best Experience Download AcadAlly Teacher App</p>
-                <Image src={ios} alt="iOS QR Code" style={{ width: "100%", height: "auto" }} 
+                <p>For Best Experience Download AcadAlly Student App</p>
+                <Image
+                  src={ios}
+                  alt="iOS QR Code"
+                  style={{ width: "100%", height: "auto" }}
                 />
-                <Image src={android} alt="Android QR Code" style={{ width: "100%", height: "auto" }} 
+                <Image
+                  src={android}
+                  alt="Android QR Code"
+                  style={{ width: "100%", height: "auto" }}
                 />
               </div>
             </div>
           </div>
         </div>
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }

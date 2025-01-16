@@ -4,9 +4,6 @@ import React, { useEffect, useState } from 'react';
 import Sidebar from '../components/studentcomponent/Sidebar';
 import MainContent from '../components/studentcomponent/MainContent';
 import RightSection from '../components/studentcomponent/RightSection';
-
-// import 'bootstrap/dist/css/bootstrap.min.css';
-// import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import HomeAssignedChapter from '../components/studentcomponent/HomeAssignedChapter';
 import Progress from '../components/studentcomponent/Progress';
 import Quiz from './testenvironment/page';
@@ -112,12 +109,9 @@ useEffect(() => {
 }, [shouldFetchBalance]); 
 
    useEffect(() => {
-    // Function to fetch balance data
-    // setIsLoader(true);
+
     const fetchSubjectCard = async () => {
       setCardLoading(true); // Start loading
-      // setBalanceError(null); // Reset error
-      console.log('in fetchSubjectCard');
       try {
         const response = await axiosInstance.get(`studentapis/get_subject_card`);
         console.log('testcard',response);
@@ -134,8 +128,6 @@ useEffect(() => {
     fetchSubjectCard(); // Call the API when the component mounts
   }, [reCallCard,key]);
 
-console.log('checksubject',subjectData);
-
   useEffect(() => {
     if (subjectData && subjectData.data && subjectData.data.length > 0) {
       console.log('testaa',subjectData);
@@ -150,22 +142,18 @@ console.log('checksubject',subjectData);
       setCourseId(newCourseId);
       }
     }
-    console.log('testaa',subjectData);
   }, [subjectData,key]);
 
 
 useEffect(() => {
   // Function to fetch balance data
-  // setIsLoader(true);
   const fetchHomeData = async () => {
     setCardLoading(true); // Start loading
-    // setBalanceError(null); // Reset error
-    console.log('in fetchSubjectCard');
     try {
       let apiurl ;
       if(chapterStatus){
         setCourseId(newCourseId);
-        // newChapterId,chapterStatus,newCourseId
+        
         apiurl = `studentapis/get_home_data?course_id=${newCourseId}&chapter_id=${newChapterId}`
       }else{
        
@@ -175,11 +163,11 @@ useEffect(() => {
       console.log('subject card',response);
       setData(response.data); // Update with API data
     } catch (error) {
-      // setBalanceError(error); // Capture error
+    
       console.log(error);
     } finally {
       setCardLoading(false); // Stop loading
-      // setIsLoader(false);
+    
     }
   };
 
@@ -200,14 +188,12 @@ console.log('new',data);
       try {
         const response = await axiosInstance.get(`studentapis/gamification_login`);
         console.log('testnew',response);
-        // if (UserLoginvalue.data && UserLoginvalue.data.data && UserLoginvalue.data.data.length > 0) {
+
         console.log('newcheckdata',UserLoginvalue);
         console.log('localStoragelocalStorage',localStorage.getItem('UserLoginvaluedata'));
 
         const storedLoginData  =JSON.parse(localStorage.getItem('UserLoginvaluedata'));
-        // localStorage.removeItem('UserLoginvaluedata');
-        // !storedLoginData || 
-        // storedLoginData.data && (storedLoginData.data.today_login_flag == false || storedLoginData.data.first_time == false
+
         if(response.data.data && (response.data.data.today_login_flag == true || response.data.data.first_time == true)){
           console.log('222222222222');
           console.log(response.data);
@@ -425,10 +411,6 @@ const handleBuyGemsFromCoins = async() => {
 
     console.log('API Response:', response.data);
     setIsPopupOpenBuy(false);
-
-    // setDecrease(gemCount * 50);
-    // setIncreaseGems(gemCount);
-
     setCoin(true);
     setGems(true);
     setDecrease(gemCount * 50);
@@ -461,20 +443,9 @@ const handleOverlayClick = (e) => {
     <div className="student_container">
       <Sidebar isCollapsed={isSidebarCollapsed} activeTab={activeTab} setActiveTab={setActiveTab} toggleSidebar={toggleSidebar} balanceData={balanceData} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} increaseGemsValue={increaseGems}
             decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance} setIsLoader={setIsLoader} setIsPopupOpenBuy={setIsPopupOpenBuy} handleBuyGem={handleBuyGem} setKey={setKey} setUserName={setUserName}/>
-      
-      {/* const [coin, setCoin] = useState(false);
-  const [gems, setGems] = useState(false);
-
-  const [increase, setIncrease] = useState(0);
-  const [decrease, setDecrease] = useState(0);
-  const [increaseGems, setIncreaseGems] = useState(false);
-  const [decreaseGems, setDecreaseGems] = useState(false); */}
 
       <div className={`main-right-container ${isSidebarCollapsed ? 'collapsed' : ''}`}>
-        {/* <MainContent/> */}
-        {/* {isDataValid ? ( */}
           <>
-            {/* Pass valid data to HomeAssignedChapter */}
 
             {activeTab == 'home' && (
   data && data.status == 'Success' && data.data.default == true ? (

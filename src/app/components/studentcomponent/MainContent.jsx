@@ -37,6 +37,14 @@ const MainContent = () => {
     tree: false,
   });
 
+
+  // const [showPopup1, setShowPopup1] = useState({
+  //   welcome: false,
+  //   discoveryCoins: false,
+  //   discoveryGems: false,
+  //   welcomeback: false,
+  // });
+
   const handleIconClick = (popupType) => {
     setShowPopup({ ...showPopup, [popupType]: true });
   };

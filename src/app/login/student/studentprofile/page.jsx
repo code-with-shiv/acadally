@@ -1,22 +1,20 @@
 "use client";
-
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import dynamic from "next/dynamic";
 import "../../../../../public/style/login.css";
 import sliderimage from "../../../../../public/images/student-sliderimg1.svg";
 import sliderimage2 from "../../../../../public/images/student-sliderimg2.svg";
 import sliderimage3 from "../../../../../public/images/student-sliderimg3.svg";
 import ios from "../../../../../public/images/ios-black.svg";
 import android from "../../../../../public/images/android-black.svg";
-import profile from "../../../../../public/images/profile.png";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
-
+import Loader from "../../../components/Loader";
 // Import the necessary CSS files
 import "owl.carousel/dist/assets/owl.carousel.css";
 import "owl.carousel/dist/assets/owl.theme.default.css";
+import axios from "axios";
 
 // Dynamic import of jQuery
 const loadJQueryAndOwlCarousel = async () => {
@@ -31,6 +29,38 @@ const loadJQueryAndOwlCarousel = async () => {
 };
 
 function StudentProfile() {
+  const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
+  const [userData, setUserData] = useState(null);
+  const [error, setError] = useState(null);
+  const [isLoader, setIsLoader] = useState(false);
+  const [userId, setUserId] = useState(0);
+  const [activeCard, setActiveCard] = useState(null);
+  const [userNumber, setUserNumber] = useState("");
+  const [userEmail, setUserEmail] = useState("");
+  const [userAction, setUserAction] = useState("");
+  const searchParams = useSearchParams();
+  const mobile = searchParams.get("data");
+  const action = searchParams.get("action");
+
+  const router = useRouter();
+
+  useEffect(() => {
+    if (mobile) {
+      const isNumeric = (str) => /^\d+$/.test(str);
+
+      if (isNumeric(mobile)) {
+        setUserNumber(mobile);
+      } else {
+        setUserEmail(mobile);
+      }
+    }
+  }, [mobile]);
+
+  useEffect(() => {
+    if (action) {
+      setUserAction(action);
+    }
+  }, [action]);
 
   useEffect(() => {
     const initializeCarousel = async () => {
@@ -96,6 +126,98 @@ function StudentProfile() {
       initializeCarousel();
     }
   }, []);
+
+  useEffect(() => {
+    // Define the API call function
+    const fetchData = async () => {
+      setIsLoader(true);
+      let value;
+      if (userEmail !== "") {
+        value = { email: userEmail };
+      } else if (userNumber !== "") {
+        value = { phone_number: userNumber };
+      }
+      try {
+        const response = await axios.get(
+          `${leapApiUrl}onboarding/users/list/`,
+          {
+            params: value, // Query parameters
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        if (response.status == 200) {
+          setUserData(response.data); // Save the API response data
+        }
+      } catch (err) {
+        setError(err); // Save error if API call fails
+      } finally {
+        setIsLoader(false); // Set loading to false after API call
+      }
+    };
+
+    fetchData();
+  }, [userEmail, userNumber]);
+
+  const handlelogin = (userid, index) => {
+    setUserId(userid);
+    setActiveCard(index);
+  };
+
+  const handleSubmit = async () => {
+    if (userAction == "loginuserlist") {
+      let login_token = localStorage.getItem("access_token_login");
+      try {
+        const response = await axios.post(
+          `${leapApiUrl}onboarding/change_profile/`,
+          { user_id: userId },
+          {
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${login_token}`,
+            },
+          }
+        );
+        if (response.status == 200) {
+          localStorage.setItem("accessToken", response.data.access);
+          localStorage.setItem("role", "student");
+          localStorage.setItem("refreshToken", response.data.refresh);
+          router.push("/student");
+        }
+      } catch (error) {
+        console.error("Error:", error);
+      }
+    } else if (userAction == "forgetusername") {
+      let value;
+      if (userEmail !== "") {
+        value = userEmail;
+      } else if (userNumber !== "") {
+        value = userNumber;
+      }
+
+      try {
+        const response = await axios.post(
+          `${leapApiUrl}onboarding/request-reset-username/`,
+          { user_id: userId },
+          {
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        if (response.status == 200) {
+          router.push(
+            `/login/student/mobileotp?data=${userId}&action=forgot&label=${value}`
+          );
+        }
+      } catch (error) {
+        console.error("Error:", error);
+      }
+    }
+  };
 
   return (
     <div className="container-fluid p-0">
@@ -177,54 +299,39 @@ function StudentProfile() {
                 </div>
                 <div className="profile-box">
                   <div className="row gx-2 w-100 mb-xxl-4 mb-xl-3 mb-2">
-                    <div className="col-sm-12">
-                      <div className="profile-card active">
-                        <div className="profile-img">
-                          <Image src={profile} alt="Profile-img" />
+                    {userData &&
+                      userData.data &&
+                      userData.data.map((item, index) => (
+                        <div
+                          className="col-sm-12"
+                          key={index}
+                          style={{ cursor: "pointer" }}
+                          onClick={() => handlelogin(item.user_id, index)}
+                        >
+                          {/* active */}
+                          <div
+                            className={`profile-card ${
+                              activeCard === index ? "active" : ""
+                            }`}
+                          >
+                            <div className="profile-img">
+                              <Image
+                                src={item.image}
+                                alt="Profile-img"
+                                width={50}
+                                height={50}
+                              />
+                            </div>
+                            <div className="profile-details">
+                              <h2>{item.name}</h2>
+                              <p>
+                                {item.class} - {item.admission_no}
+                              </p>
+                              <span>{item.school_name}</span>
+                            </div>
+                          </div>
                         </div>
-                        <div className="profile-details">
-                          <h2>Mridul Sachdeva</h2>
-                          <p>className 7B</p>
-                          <span>Delhi Public School</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-sm-12">
-                      <div className="profile-card">
-                        <div className="profile-img">
-                          <Image src={profile} alt="Profile-img" />
-                        </div>
-                        <div className="profile-details">
-                          <h2>Mridul Sachdeva</h2>
-                          <p>className 7B</p>
-                          <span>Delhi Public School</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-sm-12">
-                      <div className="profile-card">
-                        <div className="profile-img">
-                          <Image src={profile} alt="Profile-img" />
-                        </div>
-                        <div className="profile-details">
-                          <h2>Mridul Sachdeva</h2>
-                          <p>className 7B</p>
-                          <span>Delhi Public School</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-sm-12">
-                      <div className="profile-card">
-                        <div className="profile-img">
-                          <Image src={profile} alt="Profile-img" />
-                        </div>
-                        <div className="profile-details">
-                          <h2>Mridul Sachdeva</h2>
-                          <p>className 7B</p>
-                          <span>Delhi Public School</span>
-                        </div>
-                      </div>
-                    </div>
+                      ))}
                   </div>
                 </div>
                 <div className="row w-100">
@@ -234,7 +341,13 @@ function StudentProfile() {
                     </button>
                   </div>
                   <div className="col-sm-6">
-                    <button type="submit">Submit</button>
+                    <button
+                      type="submit"
+                      onClick={handleSubmit}
+                      disabled={userId < 1}
+                    >
+                      Submit
+                    </button>
                   </div>
                 </div>
               </div>
@@ -247,6 +360,7 @@ function StudentProfile() {
           </div>
         </div>
       </div>
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }

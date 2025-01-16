@@ -214,16 +214,16 @@ const handleGemChange = (increment) => {
   console.log('balanceDataFetchcount',balanceDataFetch); // Update with API data
 
 
-  let show_msg = true;
-  let count_val = (gemCount + increment) * 50;
-  if (balanceDataFetch >= count_val) {
-    show_msg = true;
-  } else {
-    show_msg = false;
-  }
-  setBuyStatus(show_msg);
-  console.log('show_msgincre',show_msg);
-  
+            let show_msg = true;
+            let count_val = (gemCount + increment) * 50;
+
+            if (balanceDataFetch >= count_val) {
+              show_msg = true;
+            } else {
+              show_msg = false;
+            }
+            setBuyStatus(show_msg);
+            console.log('show_msgincre',show_msg);
 
               const calculateMoreGems = (gemCost, studentBalance,totalCount) => {
                 const remainingCoins = Math.abs((gemCost * totalCount) - studentBalance);
@@ -303,14 +303,14 @@ const handleOverlayClick = (e) => {
 {activeTab == 'progress' && progressData && progressData.status == 'Success' ? (
   <Progress progressData={progressData} courseId={courseId}/>
   // <ProgressChapter />
-) :  <Loader /> }
-
+) :  '' }
+{/* <Loader /> } */}
 {subjectData.status == 'Success' &&(
             // <RightSection activeTab={activeTab} balanceData={balanceData} subjectData={subjectData} setCourseId={setCourseId} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} courseIdActive={courseId}/>
             <RightSection activeTab={activeTab} balanceData={balanceData} subjectData={subjectData} setCourseId={setCourseId} coinStatus={coin} gemStatus={gems} increaseValue={increase} decreaseValue={decrease} courseIdActive={courseId} increaseGemsValue={increaseGems}
             decreaseGemsValue={decreaseGems} setCoin={setCoin} setGems={setGems} setDecreaseValue={setDecrease} setIncreaseGemsValue={setIncreaseGems} reCallCoins={reCallCoins} setReCallCoins={setReCallCoins} setShouldFetchBalance={setShouldFetchBalance} shouldFetchBalance={shouldFetchBalance} setIsPopupOpenBuy={setIsPopupOpenBuy} handleBuyGem={handleBuyGem} setInfoCoin={setInfoCoin} setInfoGems={setInfoGems}/>
 )}
- {/* {isLoader ? <Loader /> : ''} */}
+ {isLoader ? <Loader /> : ''}
       </div>
       {(isPopupOpenBuy || callBuyHome) && (
                 <div className="popup-overlay" onClick={handleOverlayClick}>

@@ -1,6 +1,4 @@
 "use client";
-
-import Link from "next/link";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import "../../../../../public/style/login.css";
@@ -11,16 +9,9 @@ import ios from "../../../../../public/images/ios.svg";
 import android from "../../../../../public/images/android.svg";
 import logo from "../../../../../public/images/logo.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
-// import OwlCarousel from "react-owl-carousel";
-// import "owl.carousel/dist/assets/owl.carousel.css";
-// import "owl.carousel/dist/assets/owl.theme.default.css";
-// import $ from "jquery";
-// import "owl.carousel";
-import { useSearchParams } from "next/navigation";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Loader from "../../../components/Loader";
-import dynamic from 'next/dynamic';
 
 // Import the necessary CSS files
 import "owl.carousel/dist/assets/owl.carousel.css";
@@ -53,14 +44,14 @@ function Forgotusername() {
     router.back();
   };
 
-const handleUsernameChange = (e) => {
+  const handleUsernameChange = (e) => {
     setUserName(e.target.value);
     if (e.target.value === "") {
       setError(false);
     }
     setIsDisabled(e.target.value.trim() === "");
   };
-  
+
   const loginhandler = (e) => {
     e.preventDefault();
     setSubmit(true);
@@ -140,49 +131,40 @@ const handleUsernameChange = (e) => {
       let userdata;
       let requestdata;
       if (isNumeric(username)) {
-      //   apiUrl = "https://leap-uat.acadally.com/new_service/api/check-phone-number/";
-        requestdata ={ phone_number: username };
+        requestdata = { phone_number: username };
         userdata = { phone_number: username };
         setIsString(true);
       } else {
-        // apiUrl = "https://leap-uat.acadally.com/new_service/api/check-username/";
-        requestdata ={ email: username };
+        requestdata = { email: username };
         userdata = { username: username };
         setIsString(false);
       }
 
       const apiCall = async () => {
         try {
-          // const response = await axios.post(apiUrl, userdata, {
-          //   headers: {
-          //     "Content-Type": "application/json",
-          //   },
-          // });
-          // if (response.data.valid) {
-            
-              const requestresponse = await axios.post(`${leapApiUrl}onboarding/request-reset-username/`, requestdata, {
-                headers: {
-                  "Content-Type": "application/json",
-                },
-              });
-              if (requestresponse.status === 200) {
-                setError(false);
-                 router.push(`/login/teacher/mobileotp?data=${username}&action=forgot`);
-              } else {
-                setError(true);
-                console.log(requestresponse.data);
-                // console.error("Failed to generate OTP:", requestresponse.data.message);
-              }
-          // } else {
-          //   setError(true);
-          //   setIsLoader(false);
-          // }
+          const requestresponse = await axios.post(
+            `${leapApiUrl}onboarding/request-reset-username/`,
+            requestdata,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          );
+          if (requestresponse.status == 200) {
+            setError(false);
+            router.push(
+              `/login/teacher/mobileotp?data=${username}&action=forgot`
+            );
+          } else {
+            setError(true);
+            console.log(requestresponse.data);
+          }
         } catch (error) {
           setError(true);
           console.error("Error:", error);
           setIsLoader(false);
         } finally {
-          // setIsLoader(false);
           setSubmit(false);
         }
       };
@@ -217,7 +199,7 @@ const handleUsernameChange = (e) => {
                       src={sliderimage}
                       alt="Teacher and students illustration"
                       className="img-slider1"
-                      style={{ width: "100%", height: "auto" }} 
+                      style={{ width: "100%", height: "auto" }}
                       priority
                     />
                   </div>
@@ -237,7 +219,7 @@ const handleUsernameChange = (e) => {
                       src={sliderimage2}
                       alt="Teacher and students illustration"
                       className="img-slider2"
-                      style={{ width: "100%", height: "auto" }} 
+                      style={{ width: "100%", height: "auto" }}
                       priority
                     />
                   </div>
@@ -257,7 +239,7 @@ const handleUsernameChange = (e) => {
                       src={sliderimage3}
                       alt="Teacher and students illustration"
                       className="img-slider3"
-                      style={{ width: "100%", height: "auto" }} 
+                      style={{ width: "100%", height: "auto" }}
                       priority
                     />
                   </div>
@@ -269,7 +251,10 @@ const handleUsernameChange = (e) => {
             <div className="right-side">
               <div className="login-box mobileotp-box">
                 <div className="logo">
-                  <Image src={logo} alt="" style={{ width: "100%", height: "auto" }} 
+                  <Image
+                    src={logo}
+                    alt=""
+                    style={{ width: "100%", height: "auto" }}
                   />
                   <p>The Ultimate Learning Companion</p>
                 </div>
@@ -281,7 +266,11 @@ const handleUsernameChange = (e) => {
                       username
                     </p>
                   </div>
-                  <div className={`label2 label-anime ${error ? "error-input" : ""}`}>
+                  <div
+                    className={`label2 label-anime ${
+                      error ? "error-input" : ""
+                    }`}
+                  >
                     <input
                       type="text"
                       id="username"
@@ -293,15 +282,20 @@ const handleUsernameChange = (e) => {
                     <label>Enter Registered Mobile Number or Email ID</label>
                     {error && (
                       <span>
-                        {isString ? "Invalid mobile number or not registered" : "Invalid email id or not registered"}
+                        {isString
+                          ? "Invalid mobile number or not registered"
+                          : "Invalid email id or not registered"}
                       </span>
                     )}
-                    
                   </div>
                   <div className="space-110"></div>
                   <div className="row w-100">
                     <div className="col-sm-6">
-                      <button type="submit" className="cancel" onClick={handleGoBack}>
+                      <button
+                        type="submit"
+                        className="cancel"
+                        onClick={handleGoBack}
+                      >
                         Cancel
                       </button>
                     </div>
@@ -317,16 +311,22 @@ const handleUsernameChange = (e) => {
               </div>
               <div className="download-app">
                 <p>For Best Experience Download AcadAlly Teacher App</p>
-                <Image src={ios} alt="QR Code" style={{ width: "100%", height: "auto" }} 
+                <Image
+                  src={ios}
+                  alt="QR Code"
+                  style={{ width: "100%", height: "auto" }}
                 />
-                <Image src={android} alt="QR Code" style={{ width: "100%", height: "auto" }} 
+                <Image
+                  src={android}
+                  alt="QR Code"
+                  style={{ width: "100%", height: "auto" }}
                 />
               </div>
             </div>
           </div>
         </div>
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }

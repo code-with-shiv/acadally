@@ -10,17 +10,11 @@ import ios from "../../../../../public/images/ios.svg";
 import android from "../../../../../public/images/android.svg";
 import logo from "../../../../../public/images/logo.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
-// import OwlCarousel from "react-owl-carousel";
-// import "owl.carousel/dist/assets/owl.carousel.css";
-// import "owl.carousel/dist/assets/owl.theme.default.css";
-// import $ from "jquery";
-// import "owl.carousel";
 import { useSearchParams } from "next/navigation";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import Loader from "../../../components/Loader";
-import dynamic from 'next/dynamic';
 
 // Import the necessary CSS files
 import "owl.carousel/dist/assets/owl.carousel.css";
@@ -50,7 +44,7 @@ function Createnewpassword() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const userparam = searchParams.get("data");
-  
+
   const [showPassword, setShowPassword] = useState(false);
   const [showPassword1, setShowPassword1] = useState(false);
   const togglePasswordVisibility = () => {
@@ -156,7 +150,7 @@ function Createnewpassword() {
       if (newPassword === confirmPassword) {
         let apiUrl;
         let userdata;
-        apiUrl =`${leapApiUrl}onboarding/reset-password/`;
+        apiUrl = `${leapApiUrl}onboarding/reset-password/`;
 
         userdata = { new_password: confirmPassword, username: username };
         const apiCall = async () => {
@@ -166,7 +160,6 @@ function Createnewpassword() {
                 "Content-Type": "application/json",
               },
             });
-            console.log(response);
             if (response.status === 200) {
               setError(false);
               router.push(`/login/teacher/createdpassword`);
@@ -178,7 +171,6 @@ function Createnewpassword() {
             setIsLoader(false);
             console.error("Error:", error);
           } finally {
-            // setIsLoader(false);
             setSubmit(false);
           }
         };
@@ -218,7 +210,7 @@ function Createnewpassword() {
                       src={sliderimage}
                       alt="Teacher and students illustration"
                       className="img-slider1"
-                      style={{ width: "100%", height: "auto" }} 
+                      style={{ width: "100%", height: "auto" }}
                       priority
                     />
                   </div>
@@ -238,7 +230,7 @@ function Createnewpassword() {
                       src={sliderimage2}
                       alt="Teacher and students illustration"
                       className="img-slider2"
-                      style={{ width: "100%", height: "auto" }} 
+                      style={{ width: "100%", height: "auto" }}
                       priority
                     />
                   </div>
@@ -258,7 +250,7 @@ function Createnewpassword() {
                       src={sliderimage3}
                       alt="Teacher and students illustration"
                       className="img-slider3"
-                      style={{ width: "100%", height: "auto" }} 
+                      style={{ width: "100%", height: "auto" }}
                       priority
                     />
                   </div>
@@ -270,7 +262,10 @@ function Createnewpassword() {
             <div className="right-side">
               <div className="login-box mobileotp-box">
                 <div className="logo">
-                  <Image src={logo} alt="" style={{ width: "100%", height: "auto" }} 
+                  <Image
+                    src={logo}
+                    alt=""
+                    style={{ width: "100%", height: "auto" }}
                   />
                   <p>The Ultimate Learning Companion</p>
                 </div>
@@ -338,16 +333,22 @@ function Createnewpassword() {
               </div>
               <div className="download-app">
                 <p>For Best Experience Download AcadAlly Teacher App</p>
-                <Image src={ios} alt="QR Code" style={{ width: "100%", height: "auto" }} 
+                <Image
+                  src={ios}
+                  alt="QR Code"
+                  style={{ width: "100%", height: "auto" }}
                 />
-                <Image src={android} alt="QR Code" style={{ width: "100%", height: "auto" }} 
+                <Image
+                  src={android}
+                  alt="QR Code"
+                  style={{ width: "100%", height: "auto" }}
                 />
               </div>
             </div>
           </div>
         </div>
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }

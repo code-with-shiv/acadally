@@ -13,7 +13,6 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Loader from "../../components/Loader";
-import dynamic from 'next/dynamic';
 
 // Import the necessary CSS files
 import "owl.carousel/dist/assets/owl.carousel.css";
@@ -33,18 +32,15 @@ const loadJQueryAndOwlCarousel = async () => {
 
 function Teacher() {
   const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
-console.log(leapApiUrl);
   const [username, setUsername] = useState("");
   const [isDisabled, setIsDisabled] = useState(true);
   const [submit, setSubmit] = useState(false);
   const [error, setError] = useState(false);
   const [isString, setIsString] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
-  const [userrole, setUserRole] = useState('teacher');
+  const [errorMsg, setErrorMsg] = useState("");
+  const [userrole, setUserRole] = useState("teacher");
   const router = useRouter();
-// Dynamically import OwlCarousel to ensure it's client-side only
-// const OwlCarousel = dynamic(() => import("react-owl-carousel"), { ssr: false });
 
   const handleUsernameChange = (e) => {
     setUsername(e.target.value);
@@ -65,7 +61,6 @@ console.log(leapApiUrl);
 
       const slider1 = $("#slide-content");
       const slider2 = $("#slide-bg");
-
       let slider1FirstSlideIndex;
       let prevIndex = 0;
 
@@ -125,26 +120,15 @@ console.log(leapApiUrl);
   }, []);
 
   useEffect(() => {
-    
     if (submit) {
       setIsLoader(true);
       const isNumeric = (str) => /^\d+$/.test(str);
 
       let apiUrl;
       let userdata;
-
-      // if (isNumeric(username)) {
-        apiUrl =`${leapApiUrl}onboarding/check-credential/`;
-        userdata = { credentials: username,role: userrole };
-        console.log(userdata);
-      console.log(apiUrl);
-        isNumeric(username) ? setIsString(true) : setIsString(false);
-      // } else {
-      //   apiUrl =`${leapApiUrl}new_service/api/check-username/`;
-      //   console.log(apiUrl);
-      //   userdata = { username: username };
-      //   setIsString(false);
-      // }
+      apiUrl = `${leapApiUrl}onboarding/check-credential/`;
+      userdata = { credentials: username, role: userrole };
+      isNumeric(username) ? setIsString(true) : setIsString(false);
 
       const apiCall = async () => {
         try {
@@ -161,6 +145,7 @@ console.log(leapApiUrl);
                 `${leapApiUrl}onboarding/generate-otp-for-login/`,
                 {
                   phone_number: username,
+                  role: userrole,
                 },
                 {
                   headers: {
@@ -168,7 +153,7 @@ console.log(leapApiUrl);
                   },
                 }
               );
-              if (otpResponse.status === 200) {
+              if (otpResponse.status == 200) {
                 localStorage.removeItem("otp-timer-start");
                 router.push(
                   `/login/teacher/mobileotp?data=${username}&action=login`
@@ -183,11 +168,10 @@ console.log(leapApiUrl);
               router.push(`/login/teacher/emailpass?username=${username}`);
             }
           } else {
-            console.log(isString);
-            if(isNumeric(username)){
-              setErrorMsg('Invalid mobile number or not registered');
-            }else{
-              setErrorMsg('Invalid username or not registered');
+            if (isNumeric(username)) {
+              setErrorMsg("Invalid mobile number or not registered");
+            } else {
+              setErrorMsg("Invalid username or not registered");
             }
             setError(true);
             setIsLoader(false);
@@ -195,15 +179,12 @@ console.log(leapApiUrl);
         } catch (error) {
           setIsLoader(false);
           setError(true);
-          setErrorMsg('Network Issue');
-          console.log('check error');
+          setErrorMsg("Network Issue");
           console.error("Error:", error);
         } finally {
-          // setIsLoader(false);
           setSubmit(false);
         }
       };
-
       apiCall();
     }
   }, [submit, username, router]);
@@ -254,7 +235,7 @@ console.log(leapApiUrl);
                         src={sliderimage2}
                         alt="Teacher and students illustration"
                         className="img-slider2"
-                        style={{ width: "100%", height: "auto" }} 
+                        style={{ width: "100%", height: "auto" }}
                         priority
                       />
                     </div>
@@ -276,7 +257,7 @@ console.log(leapApiUrl);
                         src={sliderimage3}
                         alt="Teacher and students illustration"
                         className="img-slider3"
-                        style={{ width: "100%", height: "auto" }} 
+                        style={{ width: "100%", height: "auto" }}
                         priority
                       />
                     </div>
@@ -288,7 +269,11 @@ console.log(leapApiUrl);
               <div className="right-side">
                 <div className="login-box">
                   <div className="logo">
-                    <Image src={logo} alt="" style={{ width: "100%", height: "auto" }}  />
+                    <Image
+                      src={logo}
+                      alt=""
+                      style={{ width: "100%", height: "auto" }}
+                    />
                     <p>The Ultimate Learning Companion</p>
                   </div>
                   <form onSubmit={loginhandler}>
@@ -313,10 +298,7 @@ console.log(leapApiUrl);
                         required
                       />
                       <label>Enter Mobile Number or Username</label>
-                      {error && (
-                        // <span>{isString? "Invalid mobile number or not registered": "Invalid username or not registered"}</span>
-                        <span>{errorMsg}</span>
-                      )}
+                      {error && <span>{errorMsg}</span>}
                     </div>
                     <Link href="/login/teacher/forgotusername">
                       Forgot Username?
@@ -333,15 +315,23 @@ console.log(leapApiUrl);
                 </div>
                 <div className="download-app">
                   <p>For Best Experience Download AcadAlly Teacher App</p>
-                  <Image src={ios} alt="QR Code" style={{ width: "100%", height: "auto" }} />
-                  <Image src={android} alt="QR Code" style={{ width: "100%", height: "auto" }} />
+                  <Image
+                    src={ios}
+                    alt="QR Code"
+                    style={{ width: "100%", height: "auto" }}
+                  />
+                  <Image
+                    src={android}
+                    alt="QR Code"
+                    style={{ width: "100%", height: "auto" }}
+                  />
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </>
   );
 }

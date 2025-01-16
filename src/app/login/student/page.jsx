@@ -14,8 +14,6 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Loader from "../../components/Loader";
-import dynamic from 'next/dynamic';
-
 
 // Import the necessary CSS files
 import "owl.carousel/dist/assets/owl.carousel.css";
@@ -41,10 +39,10 @@ function Student() {
   const [error, setError] = useState(false);
   const [isString, setIsString] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
-  const [userrole, setUserRole] = useState('student');
+  const [errorMsg, setErrorMsg] = useState("");
+  const [userrole, setUserRole] = useState("student");
   const router = useRouter();
-  
+
   const handleUsernameChange = (e) => {
     setUsername(e.target.value);
     if (e.target.value === "") {
@@ -131,22 +129,9 @@ function Student() {
       let apiUrl;
       let userdata;
 
-      apiUrl =`${leapApiUrl}onboarding/check-credential/`;
-        userdata = { credentials: username,role: userrole };
-      console.log(apiUrl);
-        isNumeric(username) ? setIsString(true) : setIsString(false);
-
-      // if (isNumeric(username)) {
-      //   apiUrl =
-      //     "https://leap-uat.acadally.com/new_service/api/check-phone-number/";
-      //   userdata = { phone_number: username };
-      //   setIsString(true);
-      // } else {
-      //   apiUrl =
-      //     "https://leap-uat.acadally.com/new_service/api/check-username/";
-      //   userdata = { username: username };
-      //   setIsString(false);
-      // }
+      apiUrl = `${leapApiUrl}onboarding/check-credential/`;
+      userdata = { credentials: username, role: userrole };
+      isNumeric(username) ? setIsString(true) : setIsString(false);
 
       const apiCall = async () => {
         try {
@@ -155,13 +140,15 @@ function Student() {
               "Content-Type": "application/json",
             },
           });
-          if (response.status === 200 && response.data.valid) {
+
+          if (response.status == 200 && response.data.valid) {
             setError(false);
             if (isNumeric(username)) {
               const otpResponse = await axios.post(
                 `${leapApiUrl}onboarding/generate-otp-for-login/`,
                 {
                   phone_number: username,
+                  role: userrole,
                 },
                 {
                   headers: {
@@ -183,45 +170,37 @@ function Student() {
             } else {
               router.push(`/login/student/emailpass?username=${username}`);
             }
-            // setIsLoader(false);
           } else {
-            if(isNumeric(username)){
-              setErrorMsg('Invalid mobile number or not registered');
-            }else{
-              setErrorMsg('Invalid username or not registered');
-            }            
+            if (isNumeric(username)) {
+              setErrorMsg("Invalid mobile number or not registered");
+            } else {
+              setErrorMsg("Invalid username or not registered");
+            }
             setIsLoader(false);
             setError(true);
           }
-          
         } catch (error) {
           setError(true);
-          setErrorMsg('Network Issue');
+          setErrorMsg("Network Issue");
           console.error("Error:", error);
           setIsLoader(false);
         } finally {
           setSubmit(false);
-          // setIsLoader(false);
         }
       };
-
       apiCall();
     }
   }, [submit, username, router]);
 
   return (
     <>
-     <div className="container-fluid p-0">
-    <div className="wrapper  custom-height student-login">
-
-      <div className="owl-carousel owl-theme" id="slide-bg">
-        <div className="item slide" id="slide1">
-        </div>
-        <div className="item slide" id="slide2">
-        </div>
-        <div className="item slide" id="slide3">
-        </div>
-      </div>
+      <div className="container-fluid p-0">
+        <div className="wrapper  custom-height student-login">
+          <div className="owl-carousel owl-theme" id="slide-bg">
+            <div className="item slide" id="slide1"></div>
+            <div className="item slide" id="slide2"></div>
+            <div className="item slide" id="slide3"></div>
+          </div>
           <div className="row">
             <div className="col-7">
               <div className="owl-carousel owl-theme" id="slide-content">
@@ -239,7 +218,7 @@ function Student() {
                         src={sliderimage}
                         alt="Teacher and students illustration"
                         className="img-slider1"
-                        style={{ width: "100%", height: "auto" }} 
+                        style={{ width: "100%", height: "auto" }}
                         priority
                       />
                     </div>
@@ -262,7 +241,7 @@ function Student() {
                         src={sliderimage2}
                         alt="Teacher and students illustration"
                         className="img-slider2"
-                        style={{ width: "100%", height: "auto" }} 
+                        style={{ width: "100%", height: "auto" }}
                         priority
                       />
                     </div>
@@ -285,7 +264,7 @@ function Student() {
                         src={sliderimage3}
                         alt="Teacher and students illustration"
                         className="img-slider3"
-                        style={{ width: "100%", height: "auto" }} 
+                        style={{ width: "100%", height: "auto" }}
                         priority
                       />
                     </div>
@@ -297,7 +276,10 @@ function Student() {
               <div className="right-side">
                 <div className="login-box">
                   <div className="logo">
-                    <Image src={logo} alt="" style={{ width: "100%", height: "auto" }} 
+                    <Image
+                      src={logo}
+                      alt=""
+                      style={{ width: "100%", height: "auto" }}
                     />
                     <p>The Ultimate Learning Companion</p>
                   </div>
@@ -346,9 +328,15 @@ function Student() {
                 </div>
                 <div className="download-app">
                   <p>For Best Experience Download AcadAlly Student App</p>
-                  <Image src={ios} alt="QR Code" style={{ width: "100%", height: "auto" }} 
+                  <Image
+                    src={ios}
+                    alt="QR Code"
+                    style={{ width: "100%", height: "auto" }}
                   />
-                  <Image src={android} alt="QR Code" style={{ width: "100%", height: "auto" }} 
+                  <Image
+                    src={android}
+                    alt="QR Code"
+                    style={{ width: "100%", height: "auto" }}
                   />
                 </div>
               </div>
@@ -356,7 +344,7 @@ function Student() {
           </div>
         </div>
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </>
   );
 }

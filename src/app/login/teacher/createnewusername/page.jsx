@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import "../../../../../public/style/login.css";
@@ -11,16 +10,10 @@ import ios from "../../../../../public/images/ios.svg";
 import android from "../../../../../public/images/android.svg";
 import logo from "../../../../../public/images/logo.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
-// import OwlCarousel from "react-owl-carousel";
-// import "owl.carousel/dist/assets/owl.carousel.css";
-// import "owl.carousel/dist/assets/owl.theme.default.css";
-// import $ from "jquery";
-// import "owl.carousel";
 import { useSearchParams } from "next/navigation";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Loader from "../../../components/Loader";
-import dynamic from 'next/dynamic';
 
 // Import the necessary CSS files
 import "owl.carousel/dist/assets/owl.carousel.css";
@@ -50,21 +43,21 @@ function Createnewusername() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const userparam = searchParams.get("data");
-  
+
   useEffect(() => {
     if (userparam) {
       setUserName(userparam);
     }
   }, [userparam]);
 
-const handleUsernameChange = (e) => {
+  const handleUsernameChange = (e) => {
     setNewUsername(e.target.value);
     if (e.target.value === "") {
       setError(false);
     }
     setIsDisabled(e.target.value.trim() === "");
   };
-  
+
   const loginhandler = (e) => {
     e.preventDefault();
     setSubmit(true);
@@ -145,10 +138,10 @@ const handleUsernameChange = (e) => {
 
       apiUrl = `${leapApiUrl}onboarding/reset-username/`;
       if (isNumeric(username)) {
-        userdata = { new_username: newUsername,phone_number: username };
+        userdata = { new_username: newUsername, phone_number: username };
         setIsString(true);
       } else {
-        userdata = { new_username: newUsername,email: username };
+        userdata = { new_username: newUsername, email: username };
         setIsString(false);
       }
 
@@ -159,10 +152,9 @@ const handleUsernameChange = (e) => {
               "Content-Type": "application/json",
             },
           });
-          if (response.status === 200) {
+          if (response.status == 200) {
             setError(false);
-              
-              router.push(`/login/teacher/createdusername`);
+            router.push(`/login/teacher/createdusername`);
           } else {
             setIsLoader(false);
             setError(true);
@@ -172,7 +164,6 @@ const handleUsernameChange = (e) => {
           setIsLoader(false);
           console.error("Error:", error);
         } finally {
-          // setIsLoader(false);
           setSubmit(false);
         }
       };
@@ -207,7 +198,7 @@ const handleUsernameChange = (e) => {
                       src={sliderimage}
                       alt="Teacher and students illustration"
                       className="img-slider1"
-                      style={{ width: "100%", height: "auto" }} 
+                      style={{ width: "100%", height: "auto" }}
                       priority
                     />
                   </div>
@@ -227,7 +218,7 @@ const handleUsernameChange = (e) => {
                       src={sliderimage2}
                       alt="Teacher and students illustration"
                       className="img-slider2"
-                      style={{ width: "100%", height: "auto" }} 
+                      style={{ width: "100%", height: "auto" }}
                       priority
                     />
                   </div>
@@ -247,7 +238,7 @@ const handleUsernameChange = (e) => {
                       src={sliderimage3}
                       alt="Teacher and students illustration"
                       className="img-slider3"
-                      style={{ width: "100%", height: "auto" }} 
+                      style={{ width: "100%", height: "auto" }}
                       priority
                     />
                   </div>
@@ -259,33 +250,50 @@ const handleUsernameChange = (e) => {
             <div className="right-side">
               <div className="login-box mobileotp-box">
                 <div className="logo">
-                  <Image src={logo} alt="" style={{ width: "100%", height: "auto" }} 
+                  <Image
+                    src={logo}
+                    alt=""
+                    style={{ width: "100%", height: "auto" }}
                   />
                   <p>The Ultimate Learning Companion</p>
                 </div>
                 <form onSubmit={loginhandler}>
-                                <div className="form-title mb-4">
-                                    <h2>Create New Username</h2>
-                                </div>
-                                <div className="label2 label-anime">
-                                    <input type="text" id="createnewusername" className="formselect"
-                                        name="createnewusername" onChange={handleUsernameChange} required />
-                                    <label>Create new Username</label>
-                                </div>
-                                <div className="space-150"></div>
-                                <button type="submit">Submit</button>
+                  <div className="form-title mb-4">
+                    <h2>Create New Username</h2>
+                  </div>
+                  <div className="label2 label-anime">
+                    <input
+                      type="text"
+                      id="createnewusername"
+                      className="formselect"
+                      name="createnewusername"
+                      onChange={handleUsernameChange}
+                      required
+                    />
+                    <label>Create new Username</label>
+                  </div>
+                  <div className="space-150"></div>
+                  <button type="submit">Submit</button>
                 </form>
               </div>
               <div className="download-app">
                 <p>For Best Experience Download AcadAlly Teacher App</p>
-                <Image src={ios} alt="QR Code" style={{ width: "100%", height: "auto" }} />
-                <Image src={android} alt="QR Code" style={{ width: "100%", height: "auto" }} />
+                <Image
+                  src={ios}
+                  alt="QR Code"
+                  style={{ width: "100%", height: "auto" }}
+                />
+                <Image
+                  src={android}
+                  alt="QR Code"
+                  style={{ width: "100%", height: "auto" }}
+                />
               </div>
             </div>
           </div>
         </div>
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }
