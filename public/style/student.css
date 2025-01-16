@@ -1918,10 +1918,12 @@ button.navLink {
     border-radius: 10px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     text-align: center;
+    /* display: flex;
+    flex-direction: column; */
 }
 
 .profile-image {
-    margin: 25px 0;
+    /* margin: 25px 0; */
     width: 120px;
     height: 120px;
 }
@@ -1931,6 +1933,7 @@ button.navLink {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
+    width: 100%;
 }
 
 .profile-class-edit span {
@@ -1952,6 +1955,7 @@ button.navLink {
 }
 
 .profile-name {
+    margin: 0px;
     margin-top: 10px;
     font-size: 20px;
     color: #FF8A00;

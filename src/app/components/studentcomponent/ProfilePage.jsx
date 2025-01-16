@@ -37,7 +37,7 @@ const ProfilePage = ({ subjectData }) => {
                     <div className="profile-content">
                         {/* Profile Card Section */}
                         <div className="profile-card-container">
-                            <div className="profile-card">
+                            <div className="profile-card" style={{ display: 'flex', flexDirection: 'column' }}>
                                 <div className="profile-class-edit">
                                     <p className="profile-class-circle">{subjectData.data.badge_data.class_name}</p>
                                     <span>

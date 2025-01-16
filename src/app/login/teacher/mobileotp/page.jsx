@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
-import React, { useEffect, useState} from "react";
+import React, { useEffect, useState } from "react";
 import "../../../../../public/style/login.css";
 import sliderimage from "../../../../../public/images/sliderimage.svg";
 import sliderimage2 from "../../../../../public/images/sliderimage2.svg";
@@ -11,16 +10,10 @@ import ios from "../../../../../public/images/ios.svg";
 import android from "../../../../../public/images/android.svg";
 import logo from "../../../../../public/images/logo.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
-// import OwlCarousel from "react-owl-carousel";
-// import "owl.carousel/dist/assets/owl.carousel.css";
-// import "owl.carousel/dist/assets/owl.theme.default.css";
-// import $ from "jquery";
-// import "owl.carousel";
 import { useSearchParams } from "next/navigation";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Loader from "../../../components/Loader";
-import dynamic from 'next/dynamic';
 
 // Import the necessary CSS files
 import "owl.carousel/dist/assets/owl.carousel.css";
@@ -66,10 +59,9 @@ function MobileOtp() {
 
       if (isNumeric(mobile)) {
         setUserNumber(mobile);
-      }else{
+      } else {
         setUserEmail(mobile);
       }
-
     }
   }, [mobile]);
 
@@ -82,7 +74,6 @@ function MobileOtp() {
   useEffect(() => {
     const initializeCarousel = async () => {
       const $ = await loadJQueryAndOwlCarousel();
-
       const slider1 = $("#slide-content");
       const slider2 = $("#slide-bg");
 
@@ -210,23 +201,38 @@ function MobileOtp() {
   }, [seconds, minutes]);
 
   useEffect(() => {
-    
     if (submit) {
       setIsLoader(true);
       let apiUrl;
       let userdata;
-      if(action == 'login'){
-       apiUrl = `${leapApiUrl}onboarding/login/`;
-       userdata = { phone_number: userNumber, otp: userOtp.join("") };
-      }else if(action == 'forgot'){
-        if(userNumber !== ''){
-          userdata = { phone_number: userNumber, otp: userOtp.join(""),request_type:'username' };
-        }else if(userEmail !== ''){
-          userdata = { email: userEmail, otp: userOtp.join(""),request_type:'username' };
+      if (action == "login") {
+        apiUrl = `${leapApiUrl}onboarding/login/`;
+        userdata = {
+          phone_number: userNumber,
+          otp: userOtp.join(""),
+          role: "teacher",
+        };
+      } else if (action == "forgot") {
+        if (userNumber !== "") {
+          userdata = {
+            credential: userNumber,
+            otp: userOtp.join(""),
+            request_type: "username",
+          };
+        } else if (userEmail !== "") {
+          userdata = {
+            credential: userEmail,
+            otp: userOtp.join(""),
+            request_type: "username",
+          };
         }
         apiUrl = `${leapApiUrl}onboarding/verify-otp/`;
-      }else if(action == 'forgotpassword'){
-        userdata = { username: userEmail, otp: userOtp.join(""),request_type:'password' };
+      } else if (action == "forgotpassword") {
+        userdata = {
+          username: userEmail,
+          otp: userOtp.join(""),
+          request_type: "password",
+        };
         apiUrl = `${leapApiUrl}onboarding/verify-otp/`;
       }
       const apiCall = async () => {
@@ -237,17 +243,24 @@ function MobileOtp() {
             },
           });
           if (response.status === 200) {
-            console.log(response.data);
             setOtpError(false);
-            if(action == 'forgot'){
-              // router.push(`/login/teacher/createnewusername`);
-              if(userNumber !== ''){
-              router.push(`/login/teacher/createnewusername?data=${userNumber}`);
-              }else if(userEmail !== ''){
-                router.push(`/login/teacher/createnewusername?data=${userEmail}`);
+            if (action == "forgot") {
+              if (userNumber !== "") {
+                router.push(
+                  `/login/teacher/createnewusername?data=${userNumber}`
+                );
+              } else if (userEmail !== "") {
+                router.push(
+                  `/login/teacher/createnewusername?data=${userEmail}`
+                );
               }
-            }else if(action == 'forgotpassword'){
+            } else if (action == "forgotpassword") {
               router.push(`/login/teacher/createnewpassword?data=${userEmail}`);
+            } else if (action == "login") {
+              localStorage.setItem("accessToken", response.data.access);
+              localStorage.setItem("role", "teacher");
+              localStorage.setItem("refreshToken", response.data.refresh);
+              router.push("/teacher/dashboard");
             }
           } else {
             setOtpError(true);
@@ -258,7 +271,6 @@ function MobileOtp() {
           setIsLoader(false);
           console.error("Error:", error);
         } finally {
-          // setIsLoader(false);
           setSubmit(false);
         }
       };
@@ -267,8 +279,56 @@ function MobileOtp() {
     }
   }, [submit]);
 
-  return (
+  const handleApiCall = async () => {
+    try {
+      // Make your API call here
+      const apiCall = async () => {
+        try {
+          const isNumeric = (str) => /^\d+$/.test(str);
+          if (isNumeric(userNumber)) {
+            const otpResponse = await axios.post(
+              `${leapApiUrl}onboarding/generate-otp-for-login/`,
+              {
+                phone_number: userNumber,
+                role: "teacher",
+              },
+              {
+                headers: {
+                  "Content-Type": "application/json",
+                },
+              }
+            );
+            if (otpResponse.status === 200) {
+              console.log("otp send");
+            } else {
+              console.error(
+                "Failed to generate OTP:",
+                otpResponse.data.message
+              );
+            }
+          }
+        } catch (error) {
+          console.error("Error:", error);
+        } finally {
+          setSubmit(false);
+        }
+      };
 
+      apiCall();
+      // Restart the timer
+      localStorage.setItem("otp-timer-start", Date.now().toString());
+      setMinutes(0);
+      setSeconds(59);
+      setResendDisabled(true);
+    } catch (error) {
+      console.error("Error calling API:", error);
+    }
+  };
+
+  const handleResendOtp = () => {
+    handleApiCall();
+  };
+  return (
     <div className="container-fluid p-0">
       <div className="wrapper custom-height">
         <div className="owl-carousel owl-theme" id="slide-bg">
@@ -289,9 +349,13 @@ function MobileOtp() {
                     </p>
                   </div>
                   <div className="img">
-                    <Image src={sliderimage} alt="Teacher and students illustration" className="img-slider1"
-                    style={{ width: "100%", height: "auto" }} 
-                    priority />
+                    <Image
+                      src={sliderimage}
+                      alt="Teacher and students illustration"
+                      className="img-slider1"
+                      style={{ width: "100%", height: "auto" }}
+                      priority
+                    />
                   </div>
                 </div>
               </div>
@@ -299,12 +363,19 @@ function MobileOtp() {
                 <div className="left-side">
                   <div className="title">
                     <h1 className="orange-text">See Every Success</h1>
-                    <p>Take pride as you watch your students grow and achieve new milestones each day.</p>
+                    <p>
+                      Take pride as you watch your students grow and achieve new
+                      milestones each day.
+                    </p>
                   </div>
                   <div className="img">
-                    <Image src={sliderimage2} alt="Teacher and students illustration" className="img-slider2" 
-                    style={{ width: "100%", height: "auto" }} 
-                    priority/>
+                    <Image
+                      src={sliderimage2}
+                      alt="Teacher and students illustration"
+                      className="img-slider2"
+                      style={{ width: "100%", height: "auto" }}
+                      priority
+                    />
                   </div>
                 </div>
               </div>
@@ -312,12 +383,19 @@ function MobileOtp() {
                 <div className="left-side">
                   <div className="title">
                     <h1 className="red-text">Embrace the Future of Teaching</h1>
-                    <p>Unlock the power of technology with AcadAlly, making your leap into the digital age inspiring and effortless.</p>
+                    <p>
+                      Unlock the power of technology with AcadAlly, making your
+                      leap into the digital age inspiring and effortless.
+                    </p>
                   </div>
                   <div className="img">
-                    <Image src={sliderimage3} alt="Teacher and students illustration" className="img-slider3" 
-                    style={{ width: "100%", height: "auto" }} 
-                    priority/>
+                    <Image
+                      src={sliderimage3}
+                      alt="Teacher and students illustration"
+                      className="img-slider3"
+                      style={{ width: "100%", height: "auto" }}
+                      priority
+                    />
                   </div>
                 </div>
               </div>
@@ -327,13 +405,20 @@ function MobileOtp() {
             <div className="right-side">
               <div className="login-box mobileotp-box">
                 <div className="logo">
-                  <Image src={logo} alt="" style={{ width: "100%", height: "auto" }} />
+                  <Image
+                    src={logo}
+                    alt=""
+                    style={{ width: "100%", height: "auto" }}
+                  />
                   <p>The Ultimate Learning Companion</p>
                 </div>
                 <form onSubmit={loginhandler}>
                   <div className="form-title">
                     <h2>Enter Verification Code</h2>
-                    <p>Please enter the 6-digit code sent to your registered mobile number and email id</p>
+                    <p>
+                      Please enter the 6-digit code sent to your registered
+                      mobile number and email id
+                    </p>
                   </div>
                   <div className="detail">
                     {/* <p>{userEmail} | {userNumber}</p> */}
@@ -341,17 +426,24 @@ function MobileOtp() {
                     {userEmail && <p>{userEmail}</p>}
                     {userNumber && <p>{userNumber}</p>}
                   </div>
-                  <div className={`row gx-2 pb-2 w-75 ${otpError ? 'error-input' : ''}`}>
-                    
-                    <div className={`label2 ${otpError ? 'error-input' : ''}`}>
-
+                  <div
+                    className={`row gx-2 pb-2 w-75 ${
+                      otpError ? "error-input" : ""
+                    }`}
+                  >
+                    <div className={`label2 ${otpError ? "error-input" : ""}`}>
                       <label htmlFor="">Verification code</label>
                     </div>
                     {userOtp.map((digit, i) => (
-                      <div key={i} className={`col-2 ${otpError ? 'error-input' : ''}`}>
+                      <div
+                        key={i}
+                        className={`col-2 ${otpError ? "error-input" : ""}`}
+                      >
                         <input
                           id={`otp-input-${i}`}
-                          className={`otp-letter-input formselect ${otpError ? "error-border" : ""}`}
+                          className={`otp-letter-input formselect ${
+                            otpError ? "error-border" : ""
+                          }`}
                           type="text"
                           value={digit}
                           onChange={(e) => handleChange(e, i)}
@@ -360,36 +452,75 @@ function MobileOtp() {
                         />
                       </div>
                     ))}
-                    { otpError &&(<span>Invalid OTP</span>)}
+                    {otpError && <span>Invalid OTP</span>}
                   </div>
 
                   <div className="row w-100 mt-xxl-5 mt-xl-4 mt-3">
                     <div className="col-sm-6">
-                      <button type="button" className="cancel" onClick={handleGoBack}>Cancel</button>
+                      <button
+                        type="button"
+                        className="cancel"
+                        onClick={handleGoBack}
+                      >
+                        Cancel
+                      </button>
                     </div>
                     <div className="col-sm-6">
                       <button type="submit">Submit</button>
                     </div>
                   </div>
-                  <div className="otp" style={{ display: (action=='login') ? 'block' : 'none' }}>
-                    <p>Resend - {minutes < 10 ? `0${minutes}` : minutes}:{seconds < 10 ? `0${seconds}` : seconds}</p>
+                  <div
+                    className="otp"
+                    style={{ display: action == "login" ? "block" : "none" }}
+                  >
+                    <p
+                      onClick={() => {
+                        if (!resendDisabled) {
+                          handleResendOtp();
+                        }
+                      }}
+                      style={{
+                        color: resendDisabled ? "gray" : "blue",
+                        cursor: resendDisabled ? "not-allowed" : "pointer",
+                        pointerEvents: resendDisabled ? "none" : "auto",
+                      }}
+                    >
+                      Resend - {minutes < 10 ? `0${minutes}` : minutes}:
+                      {seconds < 10 ? `0${seconds}` : seconds}
+                    </p>
                   </div>
-                  <div className="help" style={{ display: (action=='forgot' || action=='forgotpassword' ) ? 'block' : 'none' }}>
-                      <p>Need Help Logging In?</p>
-                      <a href="/help.html">Click Here</a>
+                  <div
+                    className="help"
+                    style={{
+                      display:
+                        action == "forgot" || action == "forgotpassword"
+                          ? "block"
+                          : "none",
+                    }}
+                  >
+                    <p>Need Help Logging In?</p>
+                    <a href="/help.html">Click Here</a>
                   </div>
                 </form>
               </div>
               <div className="download-app">
                 <p>For Best Experience Download AcadAlly Teacher App</p>
-                <Image src={ios} alt="QR Code" style={{ width: "100%", height: "auto" }} />
-                <Image src={android} alt="QR Code" style={{ width: "100%", height: "auto" }} />
+                <Image
+                  src={ios}
+                  alt="QR Code"
+                  style={{ width: "100%", height: "auto" }}
+                />
+                <Image
+                  src={android}
+                  alt="QR Code"
+                  style={{ width: "100%", height: "auto" }}
+                />
               </div>
             </div>
           </div>
         </div>
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }

@@ -9,13 +9,7 @@ import ios from "../../../../../public/images/ios.svg";
 import android from "../../../../../public/images/android.svg";
 import greentick from "../../../../../public/images/greentick.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
-// import OwlCarousel from "react-owl-carousel";
-// import "owl.carousel/dist/assets/owl.carousel.css";
-// import "owl.carousel/dist/assets/owl.theme.default.css";
-// import $ from "jquery";
-// import "owl.carousel";
 import { useRouter } from "next/navigation";
-import dynamic from 'next/dynamic';
 
 // Import the necessary CSS files
 import "owl.carousel/dist/assets/owl.carousel.css";
@@ -35,7 +29,7 @@ const loadJQueryAndOwlCarousel = async () => {
 
 function Createdusername() {
   const router = useRouter();
-  
+
   const loginhandler = () => {
     router.push(`/login/teacher`);
   };
@@ -131,7 +125,7 @@ function Createdusername() {
                       src={sliderimage}
                       alt="Teacher and students illustration"
                       className="img-slider1"
-                      style={{ width: "100%", height: "auto" }} 
+                      style={{ width: "100%", height: "auto" }}
                       priority
                     />
                   </div>
@@ -151,7 +145,7 @@ function Createdusername() {
                       src={sliderimage2}
                       alt="Teacher and students illustration"
                       className="img-slider2"
-                      style={{ width: "100%", height: "auto" }} 
+                      style={{ width: "100%", height: "auto" }}
                       priority
                     />
                   </div>
@@ -171,7 +165,7 @@ function Createdusername() {
                       src={sliderimage3}
                       alt="Teacher and students illustration"
                       className="img-slider3"
-                      style={{ width: "100%", height: "auto" }} 
+                      style={{ width: "100%", height: "auto" }}
                       priority
                     />
                   </div>
@@ -183,7 +177,10 @@ function Createdusername() {
             <div className="right-side">
               <div className="login-box createduser-box">
                 <div className="logodone">
-                  <Image src={greentick} alt="" style={{ width: "100%", height: "auto" }} 
+                  <Image
+                    src={greentick}
+                    alt=""
+                    style={{ width: "100%", height: "auto" }}
                   />
                 </div>
                 <div className="form-title">
@@ -197,9 +194,15 @@ function Createdusername() {
               </div>
               <div className="download-app">
                 <p>For Best Experience Download AcadAlly Teacher App</p>
-                <Image src={ios} alt="QR Code" style={{ width: "100%", height: "auto" }} 
+                <Image
+                  src={ios}
+                  alt="QR Code"
+                  style={{ width: "100%", height: "auto" }}
                 />
-                <Image src={android} alt="QR Code" style={{ width: "100%", height: "auto" }} 
+                <Image
+                  src={android}
+                  alt="QR Code"
+                  style={{ width: "100%", height: "auto" }}
                 />
               </div>
             </div>

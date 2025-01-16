@@ -54,7 +54,7 @@ console.log("startAppliedFilters",startAppliedFilters ? parse(startAppliedFilter
     };
 
     if(schoolDatas.data.data.length > 0) {
-    formattedData = schoolDatas.data.data.map((item) => ({
+    formattedData = schoolDatas.data.data.slice(0, 10).map((item) => ({
       id: item.public_id,
       name: item.school_name,
       school_shortcode: item.school_shortcode,

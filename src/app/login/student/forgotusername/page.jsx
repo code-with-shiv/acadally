@@ -1,6 +1,4 @@
 "use client";
-
-import Link from "next/link";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import "../../../../../public/style/login.css";
@@ -11,16 +9,10 @@ import ios from "../../../../../public/images/ios-black.svg";
 import android from "../../../../../public/images/android-black.svg";
 import logo from "../../../../../public/images/orange-logo.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
-// import OwlCarousel from "react-owl-carousel";
-// import "owl.carousel/dist/assets/owl.carousel.css";
-// import "owl.carousel/dist/assets/owl.theme.default.css";
-// import $ from "jquery";
-// import "owl.carousel";
 import { useSearchParams } from "next/navigation";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Loader from "../../../components/Loader";
-import dynamic from 'next/dynamic';
 
 // Import the necessary CSS files
 import "owl.carousel/dist/assets/owl.carousel.css";
@@ -48,19 +40,19 @@ function Forgotusername() {
   const [isLoader, setIsLoader] = useState(false);
   const [isString, setIsString] = useState(false);
   const router = useRouter();
-  
+
   const handleGoBack = () => {
     router.back();
   };
-  
-const handleUsernameChange = (e) => {
+
+  const handleUsernameChange = (e) => {
     setUserName(e.target.value);
     if (e.target.value === "") {
       setError(false);
     }
     setIsDisabled(e.target.value.trim() === "");
   };
-  
+
   const loginhandler = (e) => {
     e.preventDefault();
     setSubmit(true);
@@ -139,48 +131,46 @@ const handleUsernameChange = (e) => {
       let apiUrl;
       let userdata;
       let requestdata;
+
       if (isNumeric(username)) {
-        // apiUrl = "https://leap-uat.acadally.com/new_service/api/check-phone-number/";
-      requestdata ={ phone_number: username };
-        userdata = { phone_number: username };
+        requestdata = { phone_number: username };
+        userdata = { credentials: username, role: "student" };
         setIsString(true);
       } else {
-        // apiUrl = "https://leap-uat.acadally.com/new_service/api/check-username/";
-        requestdata ={ email: username };
-        userdata = { username: username };
+        requestdata = { email: username };
+        userdata = { credentials: username, role: "student" };
         setIsString(false);
       }
 
       const apiCall = async () => {
         try {
-          // const response = await axios.post(apiUrl, userdata, {
-          //   headers: {
-          //     "Content-Type": "application/json",
-          //   },
-          // });
-          // if (response.status === 200 && response.data.valid) {
-            setError(false);
-              const requestresponse = await axios.post(`${leapApiUrl}onboarding/request-reset-username/`, requestdata, {
-                headers: {
-                  "Content-Type": "application/json",
-                },
-              });
-              if (requestresponse.status === 200) {
-                 router.push(`/login/student/mobileotp?data=${username}&action=forgot`);
-              } else {
-                setError(true);
-                console.error("Failed to generate OTP:", requestresponse);
-              }
-          // } else {
-          //   setError(true);
-          //   setIsLoader(false);
-          // }
+          const requestresponse = await axios.post(
+            `${leapApiUrl}onboarding/check-credential/`,
+            userdata,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          );
+          setError(false);
+          if (requestresponse.status == 200 && requestresponse.data.valid) {
+            router.push(
+              `/login/student/studentprofile?data=${username}&action=forgetusername`
+            );
+          } else {
+            router.push(
+              `/login/student/studentprofile?data=${username}&action=forgetusername`
+            );
+            setError(true);
+            console.error("Failed to generate OTP:", requestresponse);
+          }
         } catch (error) {
           setError(true);
           console.error("Error:", error);
           setIsLoader(false);
         } finally {
-          // setIsLoader(false);
+          setIsLoader(false);
           setSubmit(false);
         }
       };
@@ -190,92 +180,90 @@ const handleUsernameChange = (e) => {
 
   return (
     <div className="container-fluid p-0">
-    <div className="wrapper  custom-height student-login">
-
-      <div className="owl-carousel owl-theme" id="slide-bg">
-        <div className="item slide" id="slide1">
+      <div className="wrapper  custom-height student-login">
+        <div className="owl-carousel owl-theme" id="slide-bg">
+          <div className="item slide" id="slide1"></div>
+          <div className="item slide" id="slide2"></div>
+          <div className="item slide" id="slide3"></div>
         </div>
-        <div className="item slide" id="slide2">
-        </div>
-        <div className="item slide" id="slide3">
-        </div>
-      </div>
-          <div className="row">
-            <div className="col-7">
-              <div className="owl-carousel owl-theme" id="slide-content">
-                <div className="item">
-                  <div className="left-side">
-                    <div className="title">
-                      <h1 className="green-text">Grow Smarter, Day by Day!</h1>
-                      <p>
-                        See your progress unfold and feel proud of each
-                        milestone. Celebrate your journey to success!
-                      </p>
-                    </div>
-                    <div className="img">
-                      <Image
-                        src={sliderimage}
-                        alt="Teacher and students illustration"
-                        className="img-slider1"
-                        style={{ width: "100%", height: "auto" }} 
-                        priority
-                      />
-                    </div>
+        <div className="row">
+          <div className="col-7">
+            <div className="owl-carousel owl-theme" id="slide-content">
+              <div className="item">
+                <div className="left-side">
+                  <div className="title">
+                    <h1 className="green-text">Grow Smarter, Day by Day!</h1>
+                    <p>
+                      See your progress unfold and feel proud of each milestone.
+                      Celebrate your journey to success!
+                    </p>
+                  </div>
+                  <div className="img">
+                    <Image
+                      src={sliderimage}
+                      alt="Teacher and students illustration"
+                      className="img-slider1"
+                      style={{ width: "100%", height: "auto" }}
+                      priority
+                    />
                   </div>
                 </div>
-                <div className="item">
-                  <div className="left-side">
-                    <div className="title">
-                      <h1 className="orange-text">
-                        Find Your Academic Superpower!
-                      </h1>
-                      <p>
-                        Uncover the best path for you and excel with
-                        personalized guidance. Discover the hero within your
-                        studies!
-                      </p>
-                    </div>
-                    <div className="img">
-                      <Image
-                        src={sliderimage2}
-                        alt="Teacher and students illustration"
-                        className="img-slider2"
-                        style={{ width: "100%", height: "auto" }} 
-                        priority
-                      />
-                    </div>
+              </div>
+              <div className="item">
+                <div className="left-side">
+                  <div className="title">
+                    <h1 className="orange-text">
+                      Find Your Academic Superpower!
+                    </h1>
+                    <p>
+                      Uncover the best path for you and excel with personalized
+                      guidance. Discover the hero within your studies!
+                    </p>
+                  </div>
+                  <div className="img">
+                    <Image
+                      src={sliderimage2}
+                      alt="Teacher and students illustration"
+                      className="img-slider2"
+                      style={{ width: "100%", height: "auto" }}
+                      priority
+                    />
                   </div>
                 </div>
-                <div className="item">
-                  <div className="left-side">
-                    <div className="title">
-                      <h1 className="red-text">
-                        Learn with Joy, Free from Judgement!
-                      </h1>
-                      <p>
-                        Experience a fun and supportive environment where every
-                        mistake is a chance to grow and every effort is
-                        appreciated.
-                      </p>
-                    </div>
-                    <div className="img">
-                      <Image
-                        src={sliderimage3}
-                        alt="Teacher and students illustration"
-                        className="img-slider3"
-                        style={{ width: "100%", height: "auto" }} 
-                        priority
-                      />
-                    </div>
+              </div>
+              <div className="item">
+                <div className="left-side">
+                  <div className="title">
+                    <h1 className="red-text">
+                      Learn with Joy, Free from Judgement!
+                    </h1>
+                    <p>
+                      Experience a fun and supportive environment where every
+                      mistake is a chance to grow and every effort is
+                      appreciated.
+                    </p>
+                  </div>
+                  <div className="img">
+                    <Image
+                      src={sliderimage3}
+                      alt="Teacher and students illustration"
+                      className="img-slider3"
+                      style={{ width: "100%", height: "auto" }}
+                      priority
+                    />
                   </div>
                 </div>
               </div>
             </div>
+          </div>
           <div className="col-5">
             <div className="right-side">
               <div className="login-box mobileotp-box">
                 <div className="logo">
-                  <Image src={logo} alt="" style={{ width: "100%", height: "auto" }} 
+                  <Image
+                    src={logo}
+                    alt=""
+                    style={{ width: "100%", height: "auto" }}
                   />
                   <p>The Ultimate Learning Companion</p>
                 </div>
@@ -287,7 +275,11 @@ const handleUsernameChange = (e) => {
                       username
                     </p>
                   </div>
-                  <div className={`label2 label-anime ${error ? "error-input" : ""}`}>
+                  <div
+                    className={`label2 label-anime ${
+                      error ? "error-input" : ""
+                    }`}
+                  >
                     <input
                       type="text"
                       id="username"
@@ -299,15 +291,20 @@ const handleUsernameChange = (e) => {
                     <label>Enter Registered Mobile Number or Email ID</label>
                     {error && (
                       <span>
-                        {isString ? "Invalid mobile number or not registered" : "Invalid email id or not registered"}
+                        {isString
+                          ? "Invalid mobile number or not registered"
+                          : "Invalid email id or not registered"}
                       </span>
                     )}
-                    
                   </div>
                   <div className="space-110"></div>
                   <div className="row w-100">
                     <div className="col-sm-6">
-                      <button type="submit" className="cancel" onClick={handleGoBack}>
+                      <button
+                        type="submit"
+                        className="cancel"
+                        onClick={handleGoBack}
+                      >
                         Cancel
                       </button>
                     </div>
@@ -322,17 +319,23 @@ const handleUsernameChange = (e) => {
                 </form>
               </div>
               <div className="download-app">
-                <p>For Best Experience Download AcadAlly Teacher App</p>
-                <Image src={ios} alt="QR Code" style={{ width: "100%", height: "auto" }} 
+                <p>For Best Experience Download AcadAlly Student App</p>
+                <Image
+                  src={ios}
+                  alt="QR Code"
+                  style={{ width: "100%", height: "auto" }}
                 />
-                <Image src={android} alt="QR Code" style={{ width: "100%", height: "auto" }} 
+                <Image
+                  src={android}
+                  alt="QR Code"
+                  style={{ width: "100%", height: "auto" }}
                 />
               </div>
             </div>
           </div>
         </div>
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }
