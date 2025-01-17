@@ -10,27 +10,15 @@ export default function Reshuffling() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
   const [schoolId, setSchoolid] = useState(0);
-
   const [schoolName, setSchoolName] = useState("");
   const [schoolCode, setSchoolCode] = useState("");
-  // const [schoolId, setSchoolid] = useState(0);    
   const [board, setBoard] = useState("");
-
-  // const schoolidparam = searchParams.get('schoolEditId');
   const [sidebarActive, setSidebarActive] = useState("Schools");
-  const [appliedFilters, setAppliedFilters] = useState([]); 
-
+  const [appliedFilters, setAppliedFilters] = useState([]);
   const schoolNameParam = searchParams.get('schoolName');
   const schoolCodeParam = searchParams.get('schoolCode');
   const boardParam = searchParams.get('schoolBoard');
   const schoolidparam = searchParams.get('schoolEditId');
-
-  // useEffect(() => {
-  //   // Set state based on query parameters
-  //   (schoolidparam) ? setSchoolid(schoolidparam):0;
-
-  // }, [schoolidparam]); // Depend on these parameters
-
 
   useEffect(() => {
     // Set state based on query parameters

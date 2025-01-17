@@ -1,10 +1,10 @@
-'use client'
-import React, { useState, useEffect } from 'react';
-import Header from '../../components/Header';
-import Sidebar from '../../components/Sidebar';
-import '../../../../public/style/onboarding.css';
-import GroupingCourse from '../../components/GroupingCourse';
-import { useSearchParams } from 'next/navigation';
+"use client";
+import React, { useState, useEffect } from "react";
+import Header from "../../components/Header";
+import Sidebar from "../../components/Sidebar";
+import "../../../../public/style/onboarding.css";
+import GroupingCourse from "../../components/GroupingCourse";
+import { useSearchParams } from "next/navigation";
 
 export default function CreateSchool() {
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -15,20 +15,19 @@ export default function CreateSchool() {
   const [board, setBoard] = useState("");
   const [sidebarActive, setSidebarActive] = useState("Schools");
   const searchParams = useSearchParams();
-  const schoolNameParam = searchParams.get('schoolname');
-  const schoolCodeParam = searchParams.get('schoolcode');
-  const boardParam = searchParams.get('board');
-  const schoolidparam = searchParams.get('schoolid');
+  const schoolNameParam = searchParams.get("schoolname");
+  const schoolCodeParam = searchParams.get("schoolcode");
+  const boardParam = searchParams.get("board");
+  const schoolidparam = searchParams.get("schoolid");
 
   useEffect(() => {
     // Set state based on query parameters
-    (schoolNameParam)? setSchoolName(schoolNameParam):'';
-    (schoolCodeParam)? setSchoolCode(schoolCodeParam):'';
-    (boardParam) ? setBoard(boardParam):'';
-    (schoolidparam) ? setSchoolid(schoolidparam):'';
+    schoolNameParam ? setSchoolName(schoolNameParam) : "";
+    schoolCodeParam ? setSchoolCode(schoolCodeParam) : "";
+    boardParam ? setBoard(boardParam) : "";
+    schoolidparam ? setSchoolid(schoolidparam) : "";
   }, [schoolNameParam, schoolCodeParam, boardParam]); // Depend on these parameters
 
-  
   // Handle screen width change
   useEffect(() => {
     const handleResize = () => {
@@ -41,10 +40,10 @@ export default function CreateSchool() {
       }
     };
 
-    window.addEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
     handleResize(); // Trigger once on mount to set the initial state
 
-    return () => window.removeEventListener('resize', handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   // Toggle sidebar on button click (but only if not on small screen)
@@ -55,12 +54,17 @@ export default function CreateSchool() {
   };
 
   return (
-    <div className='container'>
-      <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive}/>
-      <div className={`main-content ${isCollapsed ? 'expanded' : ''}`}>
+    <div className="container">
+      <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive} />
+      <div className={`main-content ${isCollapsed ? "expanded" : ""}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>
-          <GroupingCourse schoolId={schoolId} schoolName={schoolName} schoolCode={schoolCode} board={board}/>
+          <GroupingCourse
+            schoolId={schoolId}
+            schoolName={schoolName}
+            schoolCode={schoolCode}
+            board={board}
+          />
         </main>
       </div>
     </div>

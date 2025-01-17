@@ -1,30 +1,35 @@
 "use client";
 import React, { useState, useRef, useEffect } from "react";
-import Link from "next/link";
 import { useTable, useSortBy } from "react-table";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { LuFilter } from "react-icons/lu";
 import { CiCalendar } from "react-icons/ci";
 import { IoMdAdd } from "react-icons/io";
-import { RxCross2 } from "react-icons/rx";
 import { IoSearchOutline } from "react-icons/io5";
 import { TbCaretUpDownFilled } from "react-icons/tb";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { FaAngleDown, FaAngleUp, FaCaretUp, FaCaretDown } from "react-icons/fa";
 import "../../../public/style/onboarding.css";
 import { useRouter } from "next/navigation";
-import axios from "axios";
 import axiosInstance from "../auth";
 import Loader from "../components/Loader";
 import { parse } from "date-fns";
-export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoader, setAppliedFilters,
-  appliedFilters, classSection, startAppliedFilters, setStartAppliedFilters, endAppliedFilters, setEndAppliedFilters }) {
-
-  console.log('classSection1', classSection);
+export default function SchoolTable({
+  schools,
+  setReqValue,
+  isLoader,
+  setIsLoader,
+  setAppliedFilters,
+  appliedFilters,
+  classSection,
+  startAppliedFilters,
+  setStartAppliedFilters,
+  endAppliedFilters,
+  setEndAppliedFilters,
+}) {
   const router = useRouter();
   const data = React.useMemo(() => schools, [schools]);
-  // const [isLoader,setIsLoader] = useState(false);
   const columns = React.useMemo(
     () => [
       {
@@ -86,7 +91,7 @@ export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoade
   const toggleFilter = () => setIsFilterOpen(!isFilterOpen);
   const [startDate, setStartDate] = useState(null);
   const handleCreateSchool = () => {
-    setIsLoader(true)
+    setIsLoader(true);
     router.push("/onboarding/createschool");
   };
   return (
@@ -99,11 +104,15 @@ export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoade
       <div className="table_head">
         <p>School Overview</p>
         <div className="table_head_right">
-          <button onClick={toggleFilter} style={{ width: 'auto' }}>
+          <button onClick={toggleFilter} style={{ width: "auto" }}>
             {" "}
             <LuFilter /> Filter
           </button>
-          <button onClick={handleCreateSchool} className="link-button" style={{ width: 'auto' }}>
+          <button
+            onClick={handleCreateSchool}
+            className="link-button"
+            style={{ width: "auto" }}
+          >
             {" "}
             <IoMdAdd /> Create School
           </button>
@@ -116,8 +125,13 @@ export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoade
           selectedDate={selectedDate}
           setSelectedDate={setSelectedDate}
           appliedFilters={appliedFilters}
-          setAppliedFilters={setAppliedFilters} classOptions={classSection} setReqValue={setReqValue}
-          startAppliedFilters={startAppliedFilters} setStartAppliedFilters={setStartAppliedFilters} endAppliedFilters={endAppliedFilters} setEndAppliedFilters={setEndAppliedFilters}
+          setAppliedFilters={setAppliedFilters}
+          classOptions={classSection}
+          setReqValue={setReqValue}
+          startAppliedFilters={startAppliedFilters}
+          setStartAppliedFilters={setStartAppliedFilters}
+          endAppliedFilters={endAppliedFilters}
+          setEndAppliedFilters={setEndAppliedFilters}
         />
       )}
 
@@ -176,24 +190,29 @@ export default function SchoolTable({ schools, setReqValue, isLoader, setIsLoade
               })
             )}
           </tbody>
-
-
         </table>
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }
 
-const FilterBox = ({ toggleFilter, selectedDate = { selectedDate },
-  setSelectedDate = { setSelectedDate }, appliedFilters, setAppliedFilters, classOptions, setReqValue, startAppliedFilters, setStartAppliedFilters, endAppliedFilters, setEndAppliedFilters }) => {
-  console.log('classSectionclassSection', classOptions);
+const FilterBox = ({
+  toggleFilter,
+  selectedDate = { selectedDate },
+  setSelectedDate = { setSelectedDate },
+  appliedFilters,
+  setAppliedFilters,
+  classOptions,
+  setReqValue,
+  startAppliedFilters,
+  setStartAppliedFilters,
+  endAppliedFilters,
+  setEndAppliedFilters,
+}) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedClasses, setSelectedClasses] = useState(appliedFilters || []); // Initialize from applied filters
   const [showMoreClasses, setShowMoreClasses] = useState(false);
-
-  //  ----------- Datepicker ------------------ 
-
   const [isStartDateOpen, setIsStartDateOpen] = useState(false);
   const [isEndDateOpen, setIsEndDateOpen] = useState(false);
 
@@ -218,9 +237,16 @@ const FilterBox = ({ toggleFilter, selectedDate = { selectedDate },
     setIsEndDateOpen(false);
   };
 
-
-  const [startDate, setStartDate] = useState(startAppliedFilters ? parse(startAppliedFilters, "dd/MM/yyyy", new Date()) : null);
-  const [endDate, setEndDate] = useState(endAppliedFilters ? parse(endAppliedFilters, "dd/MM/yyyy", new Date()) : null); //
+  const [startDate, setStartDate] = useState(
+    startAppliedFilters
+      ? parse(startAppliedFilters, "dd/MM/yyyy", new Date())
+      : null
+  );
+  const [endDate, setEndDate] = useState(
+    endAppliedFilters
+      ? parse(endAppliedFilters, "dd/MM/yyyy", new Date())
+      : null
+  ); //
 
   // Filter classes based on search term
   const filteredClasses = classOptions.filter((classOption) =>
@@ -237,7 +263,6 @@ const FilterBox = ({ toggleFilter, selectedDate = { selectedDate },
   };
 
   const handleApply = () => {
-
     const filters = {
       classes: [...selectedClasses],
       startDate: startDate ? startDate.toLocaleDateString("en-GB") : null,
@@ -271,7 +296,7 @@ const FilterBox = ({ toggleFilter, selectedDate = { selectedDate },
           &#10006;
         </button>
       </div>
-      <div className="filter-body" style={{marginBottom:'50px'}}>
+      <div className="filter-body" style={{ marginBottom: "50px" }}>
         <label>School Name</label>
         <div className="input-wrapper">
           <IoSearchOutline className="icon" />
@@ -288,7 +313,6 @@ const FilterBox = ({ toggleFilter, selectedDate = { selectedDate },
             .slice(0, showMoreClasses ? filteredClasses.length : 5) // Show more functionality
             .map((classOption, index) => (
               <label key={index}>
-
                 <input
                   type="checkbox"
                   value={classOption.value}
@@ -319,7 +343,7 @@ const FilterBox = ({ toggleFilter, selectedDate = { selectedDate },
               <DatePicker
                 selected={startDate}
                 onChange={(date) => setStartDate(date)}
-                placeholderText="Select Start date" 
+                placeholderText="Select Start date"
                 className="custom-input"
                 dateFormat="dd-MM-yyyy"
                 showYearDropdown
@@ -328,12 +352,15 @@ const FilterBox = ({ toggleFilter, selectedDate = { selectedDate },
                 onClickOutside={handleStartDateClickOutside}
                 onSelect={() => setIsStartDateOpen(false)}
                 onFocus={handleStartDateInputFocus}
-                customInput={<input style={{ padding: "10px 40px 10px 10px" }} />}
+                customInput={
+                  <input style={{ padding: "10px 40px 10px 10px" }} />
+                }
               />
-              <CiCalendar 
-              className="icon" 
-              onClick={handleStartDateIconClick} 
-              style={{ cursor: "pointer", left:'auto' , right:'10px' }}  />
+              <CiCalendar
+                className="icon"
+                onClick={handleStartDateIconClick}
+                style={{ cursor: "pointer", left: "auto", right: "10px" }}
+              />
             </div>
           </div>
 
@@ -344,7 +371,7 @@ const FilterBox = ({ toggleFilter, selectedDate = { selectedDate },
                 selected={endDate}
                 onChange={(date) => setEndDate(date)}
                 placeholderText="Select End date"
-                style= {{padding:"10px 40px 10px 10px"}}
+                style={{ padding: "10px 40px 10px 10px" }}
                 className="custom-input"
                 dateFormat="dd-MM-yyyy"
                 showYearDropdown
@@ -353,13 +380,18 @@ const FilterBox = ({ toggleFilter, selectedDate = { selectedDate },
                 onClickOutside={handleEndDateClickOutside}
                 onSelect={() => setIsEndDateOpen(false)}
                 onFocus={handleEndDateInputFocus}
-                customInput={<input style={{ padding: "10px 40px 10px 10px" }} />}
+                customInput={
+                  <input style={{ padding: "10px 40px 10px 10px" }} />
+                }
               />
-              <CiCalendar className="icon" onClick={handleEndDateIconClick} style={{ cursor: "pointer", left:'auto' , right:'10px' }} />
+              <CiCalendar
+                className="icon"
+                onClick={handleEndDateIconClick}
+                style={{ cursor: "pointer", left: "auto", right: "10px" }}
+              />
             </div>
           </div>
         </div>
-
       </div>
       <div className="filter-footer">
         <button onClick={handleReset}>Reset</button>
@@ -373,7 +405,6 @@ const FilterBox = ({ toggleFilter, selectedDate = { selectedDate },
 const ClassroomCell = ({ classroom }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const toggleExpand = () => setIsExpanded(!isExpanded);
-  // const classroomItems = classroom.split(', ');
   const classroomItems = classroom.includes(", ")
     ? classroom.split(", ")
     : [classroom];
@@ -460,14 +491,10 @@ const ActionMenu = ({
     );
   };
 
-  const handleEditCourse = (
-    schoolId
-  ) => {
+  const handleEditCourse = (schoolId) => {
     setIsLoader(true);
     console.log(`Edit Course`, schoolId);
-    router.push(
-      `/onboarding/course/list?school_id=${schoolId}`
-    );
+    router.push(`/onboarding/course/list?school_id=${schoolId}`);
   };
 
   const handleDelete = (schoolId) => {
@@ -478,7 +505,6 @@ const ActionMenu = ({
     async function delete_School() {
       function logFormData(formData) {
         for (const [key, value] of formData.entries()) {
-          // console.log(`${key}:`, value);
         }
       }
       logFormData(formData);
@@ -522,7 +548,6 @@ const ActionMenu = ({
       `/onboarding/userdashboard?schoolEditId=${editSchool}&schoolName=${schoolNameValue}&schoolCode=${schoolShortcodeValue}&schoolBoard=${schoolBoardValue}`
     );
   };
-  // https://leap2.acadally.com/onboarding/course/addchapter/1
   return (
     <div className="action-buttons">
       <button
@@ -537,10 +562,7 @@ const ActionMenu = ({
       >
         Class
       </button>
-      <button onClick={() => handleEditCourse(
-        schoolId,
-      )
-      }>Course</button>
+      <button onClick={() => handleEditCourse(schoolId)}>Course</button>
       <button
         onClick={() =>
           usersEdit(

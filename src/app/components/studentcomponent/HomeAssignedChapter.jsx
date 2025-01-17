@@ -1,32 +1,22 @@
 "use client";
-// import '../../../../public/style/student.css';
+import "../../../../public/style/student.css";
 import React, { useEffect, useState } from "react";
-
-import Select from "react-select";
 import Link from "next/link";
 import Image from "next/image";
 import { RxCross2 } from "react-icons/rx";
-
 import TopSvg from "../../../../public/images/studentimg/top-svg.svg";
 import BtmSvg from "../../../../public/images/studentimg/btm-svg.svg";
 import GoldBox from "../../../../public/images/studentimg/GoldBox.svg";
 import OngoingMaths from "../../../../public/images/studentimg/OngoingMaths.svg";
 import MagicLamp from "../../../../public/images/studentimg/MagicLamp.svg";
-import Readiness from "../../../../public/images/studentimg/Readiness.svg";
-import Quest from "../../../../public/images/studentimg/Quest.svg";
-import Milestone from "../../../../public/images/studentimg/Milestone.svg";
-import Lock from "../../../../public/images/studentimg/Lock.svg";
-import locked from "../../../../public/images/studentimg/locked.svg";
 import ReadinessPink from "../../../../public/images/studentimg/ReadinessPink.svg";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Gems from "../../../../public/images/studentimg/Gems.svg";
-import GreenTick from "../../../../public/images/studentimg/GreenTick.svg";
 import ReadinessBlue from "../../../../public/images/studentimg/ReadinessBlue.svg";
 import PlantPopup from "../../../../public/images/studentimg/PlantPopup.svg";
 import TreePopup from "../../../../public/images/studentimg/TreePopup.svg";
 import JinnyLamp from "../../../../public/images/studentimg/JinnyLamp.svg";
 import Oops from "../../../../public/images/studentimg/oops.svg";
-import Right from "../../../../public/images/studentimg/right.svg";
 import PEillustration from "../../../../public/images/studentimg/PEillustration.svg";
 import ReviewAccuracy from "../../../../public/images/studentimg/reviewAccuracy.svg";
 import { useRouter } from "next/navigation";
@@ -43,14 +33,10 @@ const HomeAssignedChapter = ({
   newChapterId,
   userName,
 }) => {
-  console.log("newChapterId22", newChapterId);
-
   const router = useRouter();
-
   const [chapterName, setChapterName] = useState("");
   const [heading, setHeading] = useState("");
   const [subHeading, setSubHeading] = useState("");
-
   const [requiredgem, setRequiredgem] = useState("");
   const [rewardawarded, setRewardawarded] = useState(0);
   const [popType, setPopType] = useState("");
@@ -61,7 +47,6 @@ const HomeAssignedChapter = ({
   const [testUrl, setTestUrl] = useState("");
   const [schoolId, setschoolId] = useState(0);
   const [reviewPopShow, setReviewPopShow] = useState(false);
-
   const [noOfCorrect, setNoOfCorrect] = useState(0);
   const [totalQuestion, setTotalQuestion] = useState(0);
   const [percentage, setPercentage] = useState(0);
@@ -88,37 +73,6 @@ const HomeAssignedChapter = ({
       setReviewPopClaimShow(true);
     }
   }, []);
-
-  useEffect(() => {
-    let firstTime = false;
-    let todayLogin = false;
-    const storedData1 = localStorage.getItem("UserLoginvaluedata");
-    if (storedData1) {
-      const storedDatauserLoginData = JSON.parse(storedData1);
-
-      if (storedDatauserLoginData) {
-        firstTime = storedDatauserLoginData.data?.first_time;
-        todayLogin = storedDatauserLoginData.data?.today_login_flag;
-      }
-      if (firstTime == true) {
-        setShowPopup((prevState) => ({ ...prevState, welcome: true }));
-      } else if (todayLogin == true) {
-        setShowPopup((prevState) => ({ ...prevState, welcomeback: true }));
-      } else {
-      }
-    }
-
-  }, [loginCall]);
-
-  const handleLoginClick = (value) => {
-    if (value == "firsttime") {
-      localStorage.setItem("firstTime", true);
-    } else if (value == "todaylogin") {
-      localStorage.setItem("todayLogin", true);
-    }
-
-    setReCall((prevState) => (prevState === 0 ? 1 : 0));
-  };
 
   const handleIconClick = (
     popupType,
@@ -235,28 +189,20 @@ const HomeAssignedChapter = ({
 
   useEffect(() => {
     const scrollToElement = (newChapterId) => {
-      console.log("Attempting to scroll to:", newChapterId); // Log value of newChapterId
-
       if (newChapterId === undefined || newChapterId === null) {
-        console.log("newChapterId is undefined or null");
         return;
       }
-
       const targetElement = document.getElementById(String(newChapterId));
       if (targetElement) {
         targetElement.scrollIntoView({ behavior: "smooth" });
       } else {
-        console.log(`Element with ID ${newChapterId} not found. Retrying...`);
         setTimeout(() => scrollToElement(newChapterId), 100); // Retry after 100ms
       }
     };
-
     if (newChapterId && newChapterId > 0) {
       scrollToElement(newChapterId);
     }
   }, [newChapterId]);
-
-  // console.log(showPopup.welcome);
   return (
     <div className="mainContent">
       {chapterData && chapterData.data && chapterData.data.chapter_data ? (
@@ -354,7 +300,7 @@ const HomeAssignedChapter = ({
                       src={chapter.crq[0].icon}
                       width={80}
                       height={80}
-                      //   alt="Quest"
+                        alt="Image"
                       className="progress-icon"
                     />
                   </span>
@@ -363,16 +309,17 @@ const HomeAssignedChapter = ({
                 </div>
                 <Image
                   src={isTopSvg ? TopSvg : BtmSvg}
-                  //   alt="Top svg"
+                    alt="Top svg"
                   className="progress-show responsive-svg"
+                  priority
                 />
                 {(isTopSvg = !isTopSvg)}{" "}
                 {/* Toggle the image for the next chapter */}
               </div>
             )}
-            {chapter?.topics?.map((topic) => {
+            {chapter?.topics?.map((topic,index) => {
               return (
-                <div key={topic.id} className="progress">
+                <div key={index} className="progress">
                   <div className="topic-name-container">
                     <div className="topicline"></div>
                     <div className="topic-name-box">{topic.name}</div>
@@ -391,7 +338,7 @@ const HomeAssignedChapter = ({
                           : "stage-icon2"; // Toggle icon path based on topic index
                         isTopSvg = !isTopSvg; // Toggle image for the next activity
                         return (
-                          <div key={activity.topic_id} className="stage">
+                          <div key={index} className="stage">
                             <div className={currentPath}>
                               <span
                                 onClick={() =>
@@ -421,6 +368,7 @@ const HomeAssignedChapter = ({
                                   width={80}
                                   height={80}
                                   className="progress-icon"
+                                  alt="Image"
                                 />
                               </span>
                               <p>{activity.module_name}</p>
@@ -428,6 +376,7 @@ const HomeAssignedChapter = ({
                             <Image
                               src={currentSvg}
                               className="progress-show responsive-svg"
+                              alt="Image"
                             />
                           </div>
                         );
@@ -438,10 +387,10 @@ const HomeAssignedChapter = ({
 
             {chapter.clt && chapter.clt.length > 0 && (
               <>
-                <div class="topic-name-container">
-                  <div class="topicline"></div>
-                  <div class="topic-name-box">Topic Name</div>
-                  <div class="topicline"></div>
+                <div className="topic-name-container">
+                  <div className="topicline"></div>
+                  <div className="topic-name-box">Topic Name</div>
+                  <div className="topicline"></div>
                 </div>
                 <div className="stage">
                   <div className={isTopSvg ? "stage-icon1" : "stage-icon2"}>
@@ -473,7 +422,7 @@ const HomeAssignedChapter = ({
                         src={chapter.clt[0].icon}
                         width={80}
                         height={80}
-                        // alt="Milestone"
+                        alt="Image"
                         className="progress-icon"
                       />
                     </span>
@@ -483,12 +432,13 @@ const HomeAssignedChapter = ({
                     src={isTopSvg ? TopSvg : BtmSvg}
                     alt="Bottom Svg"
                     className="progress-show responsive-svg"
+                    priority
                   />
                   {chapter.paa && chapter.paa.length > 0 && (
                     <Image
                       className={isTopSvg ? "magicright" : "magicleft"}
                       src={MagicLamp}
-                      //   alt="Magic Lamp"
+                        alt="Magic Lamp"
                       style={{
                         position: "relative",
                         left: "-35%",
@@ -535,32 +485,11 @@ const HomeAssignedChapter = ({
       )}
       {showPopup.plant && <PlantPopupBox handleClosePopup={handleClosePopup} />}
       {showPopup.tree && <TreePopupBox handleClosePopup={handleClosePopup} />}
-      {showPopup.welcome && (
-        <WelcomePopupBox handleClosePopup={handleClosePopup} />
-      )}
-      {showPopup.welcomeback && (
-        <WelcomeBackPopupBox
-          handleClosePopup={handleClosePopup}
-          handleLoginClick={handleLoginClick}
-          userName={userName}
-        />
-      )}
-      {/* WelcomeBackPopupBox */}
-      {showPopup.discoveryCoins && (
-        <DiscoveryCoinsPopupBox handleClosePopup={handleClosePopup} />
-      )}{" "}
-      {showPopup.discoveryGems && (
-        <DiscoveryGemsPopupBox
-          handleClosePopup={handleClosePopup}
-          handleLoginClick={handleLoginClick}
-        />
-      )}
       {reviewPopClaimShow && (
         <div className="modal-overlay">
           <div className="modal-content">
             <div className="modal-body">
               <h2>Congratulations!</h2>
-
               <Image src={popupImg} alt="Badge Popup" className="popup-img" />
               <h3 className="modal-badge-title">
                 <span>
@@ -935,215 +864,4 @@ const TreePopupBox = ({ handleClosePopup }) => (
     </div>
   </div>
 );
-
-const WelcomePopupBox = ({ handleClosePopup }) => (
-  <div className="popup-overlay">
-    <div
-      className="popup-box bg-gradian"
-      style={{
-        backgroundColor: "#FFFFFF",
-        backgroundImage: `url('../imgs/studentimg/bg-gradian.png')`,
-        backgroundSize: "cover",
-        backgroundRepeat: "no-repeat",
-      }}
-    >
-      <div className="popup-header">
-        <h2>Welcome to AcadAlly!</h2>
-      </div>
-      <div className="popup-content" style={{ marginTop: "20px" }}>
-        <p>A Quest assesses your understanding of a topic.</p>
-        <p>Take this quiz when you&apos;ve learnt the topic in class.</p>
-      </div>
-      <div className="rewards-container">
-        <div className="coin-reward-item">
-          <Image src={Coin} alt="Coins Icon" width={50} height={50} />
-          <span>+10 Coins</span>
-        </div>
-        <div className="gems-reward-item">
-          <Image src={Gems} alt="Gems Icon" width={50} height={50} />
-          <span>+50 Gems</span>
-        </div>
-      </div>
-      <div className="popup-footer">
-        <button
-          onClick={() => handleClosePopup("welcome", "discoveryCoins")}
-          className="understood-btn"
-        >
-          Start
-        </button>
-      </div>
-    </div>
-  </div>
-);
-
-// Discovery Coins Popup Box Code Section
-const DiscoveryCoinsPopupBox = ({ handleClosePopup }) => (
-  <div className="popup-overlay">
-    <div
-      className="popup-box bg-gradian"
-      style={{
-        backgroundColor: "#FFFFFF",
-        backgroundImage: `url('../images/studentimg/coin-bg.png')`,
-        backgroundRepeat: "no-repeat",
-        backgroundPosition: "center",
-      }}
-    >
-      <div className="popup-header">
-        <h2 style={{ color: "#CE9000" }}> Discovery Coins</h2>
-      </div>
-      <div
-        className="rewards-container"
-        style={{ width: "70%", minHeight: "150px" }}
-      >
-        <div className="coin-reward-item">
-          <Image
-            src={Coin}
-            alt="Coins Icon"
-            width={80}
-            height={80}
-            style={{ maxHeight: "100px", maxWidth: "100px" }}
-          />
-        </div>
-      </div>
-      <div className="popup-content" style={{ marginTop: "20px" }}>
-        <p style={{ fontSize: "12px", fontWeight: "700" }}>
-          You can earn these by exploring fun activities like quizzes, watching
-          videos, or reviewing your attempts.
-        </p>
-        <p
-          style={{
-            fontSize: "12px",
-            fontWeight: "700",
-            color: "#CE9000",
-            margin: "20px 0",
-          }}
-        >
-          The more you explore, the more coins you collect!
-        </p>
-      </div>
-      <div className="popup-footer">
-        <button
-          className="circular-button-coin"
-          onClick={() => handleClosePopup("discoveryCoins", "discoveryGems")}
-        >
-          <Image src={Right} alt="Coins Icon" width={40} height={40} />
-        </button>
-      </div>
-    </div>
-  </div>
-);
-// Discovery Gems Popup Box Code Section
-const DiscoveryGemsPopupBox = ({ handleClosePopup, handleLoginClick }) => (
-  <div className="popup-overlay">
-    <div
-      className="popup-box bg-gradian"
-      style={{
-        backgroundColor: "#FFFFFF",
-        backgroundImage: `url('../images/studentimg/gems-bg.png')`,
-        backgroundRepeat: "no-repeat",
-        backgroundPosition: "center",
-      }}
-    >
-      <div className="popup-header">
-        <h2 style={{ color: "#00A763" }}> Discovery Gems</h2>
-      </div>
-      <div
-        className="rewards-container"
-        style={{ width: "70%", minHeight: "150px" }}
-      >
-        <div className="gems-reward-item">
-          <Image
-            src={Gems}
-            alt="Gems Icon"
-            width={80}
-            height={80}
-            style={{ maxHeight: "100px", maxWidth: "100px" }}
-          />
-        </div>
-      </div>
-      <div className="popup-content" style={{ marginTop: "20px" }}>
-        <p style={{ fontSize: "12px", fontWeight: "700" }}>
-          You can earn these by exploring fun activities like quizzes, watching
-          videos, or reviewing your attempts.
-        </p>
-        <p
-          style={{
-            fontSize: "12px",
-            fontWeight: "700",
-            color: "#00A763",
-            margin: "20px 0",
-          }}
-        >
-          The more you explore, the more coins you collect!
-        </p>
-      </div>
-      <div className="popup-footer">
-        <button
-          className="circular-button-gems"
-          onClick={() => {
-            handleLoginClick("firsttime");
-            handleClosePopup("discoveryGems", null);
-          }}
-        >
-          <Image src={Right} alt="Coins Icon" width={40} height={40} />{" "}
-        </button>
-      </div>
-    </div>
-  </div>
-);
-
-const WelcomeBackPopupBox = ({
-  handleClosePopup,
-  handleLoginClick,
-  userName,
-}) => (
-  <div className="popup-overlay">
-    <div
-      className="popup-box bg-gradian"
-      style={{
-        backgroundColor: "#FFFFFF",
-        backgroundImage: `url('../images/studentimg/coin-bg.png')`,
-        backgroundRepeat: "no-repeat",
-        backgroundPosition: "center",
-      }}
-    >
-      <div className="popup-header">
-        <h2 style={{ color: "#CE9000" }}> Welcome back, {userName}</h2>
-      </div>
-      <div
-        className="rewards-container"
-        style={{ width: "70%", minHeight: "150px" }}
-      >
-        <div className="coin-reward-item">
-          <Image
-            src={Coin}
-            alt="Coins Icon"
-            width={80}
-            height={80}
-            style={{ maxHeight: "100px", maxWidth: "100px" }}
-          />
-          <span>+10 Coins</span>
-        </div>
-      </div>
-      <div className="popup-content" style={{ marginTop: "20px" }}>
-        <p style={{ fontSize: "12px", fontWeight: "700" }}>
-          You can earn these by exploring fun activities like quizzes, watching
-          videos, or reviewing your attempts.
-        </p>
-      </div>
-      <div className="popup-footer">
-        <button
-          className="circular-button-coin"
-          onClick={() => {
-            handleLoginClick("todaylogin");
-            handleClosePopup("discoveryGems", null);
-          }}
-        >
-          <Image src={Right} alt="Coins Icon" width={40} height={40} />
-        </button>
-      </div>
-    </div>
-  </div>
-);
-
 export default HomeAssignedChapter;

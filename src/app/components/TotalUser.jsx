@@ -4,12 +4,9 @@ import Link from "next/link";
 import { useTable, useSortBy } from "react-table";
 import { FiFilter } from "react-icons/fi";
 import { FaArrowLeft } from "react-icons/fa";
-import { RxCross2 } from "react-icons/rx";
 import { IoSearchOutline } from "react-icons/io5";
-import { TbCaretUpDownFilled } from "react-icons/tb";
 import { FiEdit3 } from "react-icons/fi";
 import Image from "next/image";
-import { FaCaretUp, FaCaretDown } from "react-icons/fa";
 import redDelete from "../../../public/images/redDelet.svg";
 import Loader from "../components/Loader";
 import { useRouter } from "next/navigation";
@@ -26,55 +23,45 @@ export default function TotalUser({
   isLoader,
   setCallApi,
   setAppliedFilters,
-  appliedFilters
+  appliedFilters,
 }) {
-
-
-  // const [appliedFilters, setAppliedFilters] = useState([]); 
-  const [classSection, setClassSection] = useState([]); 
-  // console.log('appliedFiltersappliedFilters',appliedFilters);
+  const [classSection, setClassSection] = useState([]);
   useEffect(() => {
     setIsLoader(true);
-    // let apiUrl;
-    // apiUrl = `${OnboardingApiUrl}schools/${schoolId}/sections/`;
     const apiCall = async () => {
       try {
-        const response = await axiosInstance.get(`onboarding/schools/${schoolId}/sections_names/
-`, {
-          headers: {
-            "Content-Type": "application/json",
-            // Authorization: `Bearer ${yourBearerToken}`,
-          },
-        });
-        
+        const response = await axiosInstance.get(
+          `onboarding/schools/${schoolId}/sections_names/
+`,
+          {
+            headers: {
+              "Content-Type": "application/json",
+              // Authorization: `Bearer ${yourBearerToken}`,
+            },
+          }
+        );
         if (response.status == 200) {
-
-          console.log('responsesection',response.data.data);
-
           const convertToValueLabel = (data) => {
             // Check if the input is an array
             if (!Array.isArray(data)) {
               console.error("Input is not an array.");
               return [];
             }
-          
             // Convert the data
             const formattedData = data.map((item) => ({
               value: item.public_id,
               label: item.section_name,
             }));
-          
+
             // Check if the array is empty
             if (formattedData.length === 0) {
               console.warn("No data found.");
               return [];
             }
-          
             return formattedData;
           };
           const result = convertToValueLabel(response.data.data);
           setClassSection(result);
-console.log('result',result);
           setIsLoader(false);
         }
         setIsLoader(false);
@@ -84,15 +71,13 @@ console.log('result',result);
       } finally {
       }
     };
-
-    if(schoolId > 0){
-    apiCall();
+    if (schoolId > 0) {
+      apiCall();
     }
   }, [schoolId]);
 
   // Added searchInput state and filtering logic
   const [searchInput, setSearchInput] = useState(""); // State for search input
-  // Filter the schoolSectionData by Class - Section field based on search input
   const router = useRouter();
   const filteredData = useMemo(
     () =>
@@ -144,17 +129,18 @@ console.log('result',result);
     useTable({ columns, data: filteredData }, useSortBy);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const toggleFilter = () => setIsFilterOpen(!isFilterOpen);
-
   const handleBulkUpload = () => {
     setIsLoader(true);
-    // const editSchool = schoolId; // Get the value of the button
-    router.push(`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&isClass=false`);
+    router.push(
+      `/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&isClass=false`
+    );
   };
 
   const handleUserList = () => {
     setIsLoader(true);
-    // const editSchool = schoolId; // Get the value of the button
-    router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`);
+    router.push(
+      `/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`
+    );
   };
 
   return (
@@ -181,16 +167,10 @@ console.log('result',result);
               <span className="info-item-down">{board}</span>
             </div>
             <div className="right-section">
-              <button onClick={handleBulkUpload}              
-                className="userPageLink"
-              >
+              <button onClick={handleBulkUpload} className="userPageLink">
                 Bulk Upload
               </button>
-                {/* // href={`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&isClass=false`} */}
-              <button onClick={ handleUserList}
-                className="simple-button"
-              >
-                {/* href={`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`} */}
+              <button onClick={handleUserList} className="simple-button">
                 <FiEdit3
                   style={{
                     marginLeft: "30px",
@@ -205,24 +185,19 @@ console.log('result',result);
         </div>
       </div>
       <div className="table_head" style={{ paddingTop: "0" }}>
-
-
-        {/* <p>
-          Total Users ({totalStudent} + {totalTeacher})
-        </p> */}
-
         <div className="left-section">
           <button
-           onClick={handleGoBack}
+            onClick={handleGoBack}
             style={{ border: "none", backgroundColor: "transparent" }}
             className="link-button"
           >
             <FaArrowLeft />
           </button>
-          <span> Total Users ({totalStudent} + {totalTeacher})</span>
+          <span>
+            {" "}
+            Total Users ({totalStudent} + {totalTeacher})
+          </span>
         </div>
-
-
         <div className="table_head_right">
           <div className="input-wrapper" style={{ top: "0" }}>
             <IoSearchOutline className="icon" />
@@ -239,10 +214,19 @@ console.log('result',result);
           </button>
         </div>
       </div>
-      {isFilterOpen && <FilterBox toggleFilter={toggleFilter} appliedFilters={appliedFilters}
-          setAppliedFilters={setAppliedFilters} classOptions={classSection} setCallApi={setCallApi}
-/>}
-      <div className="table-wrapper" style={{ maxHeight: "50vh" , marginTop:'10px' }}>
+      {isFilterOpen && (
+        <FilterBox
+          toggleFilter={toggleFilter}
+          appliedFilters={appliedFilters}
+          setAppliedFilters={setAppliedFilters}
+          classOptions={classSection}
+          setCallApi={setCallApi}
+        />
+      )}
+      <div
+        className="table-wrapper"
+        style={{ maxHeight: "50vh", marginTop: "10px" }}
+      >
         <table {...getTableProps()} className="table">
           <thead>
             {headerGroups.map((headerGroup, headerGroupIndex) => (
@@ -274,36 +258,22 @@ console.log('result',result);
           </tbody>
         </table>
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }
 
-
-// const classOptions = [
-//   { value: 23, label: "Class 6A" },
-//   { value: 45, label: "Class 7A" },
-//   { value: 6, label: "Class 8A" },
-//   { value: 98, label: "Class 6B" },
-//   { value: 89, label: "Class 6C" },
-//   { value: 7, label: "Class 6D" },
-//   { value: 11, label: "Class 7B" },
-//   { value: 21, label: "Class 7C" }
-// ];
-
-
-// // const classOptions = classes.map((className) => ({
-// //   value: className,
-// //   label: className,
-// // }));
-// console.log(classOptions);
-
-const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters,classOptions,setCallApi }) => {
-  console.log('classSectionclassSection',classOptions);
+const FilterBox = ({
+  toggleFilter,
+  appliedFilters,
+  setAppliedFilters,
+  classOptions,
+  setCallApi,
+}) => {
+  console.log("classSectionclassSection", classOptions);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedClasses, setSelectedClasses] = useState(appliedFilters || []); // Initialize from applied filters
   const [showMoreClasses, setShowMoreClasses] = useState(false);
-
   // Filter classes based on search term
   const filteredClasses = classOptions.filter((classOption) =>
     classOption.label.toLowerCase().includes(searchTerm.toLowerCase())
@@ -321,9 +291,9 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters,classOption
   // Handle Apply
   const handleApply = () => {
     if ([...selectedClasses].length > 0) {
-    setCallApi((prev) => (prev == 0 ? 1 : 0));
+      setCallApi((prev) => (prev == 0 ? 1 : 0));
     }
-    console.log('Apply',[...selectedClasses]);
+    console.log("Apply", [...selectedClasses]);
     setAppliedFilters([...selectedClasses]); // Persist the selection
     toggleFilter(); // Close the modal
   };
@@ -344,10 +314,10 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters,classOption
           &#10006;
         </button>
       </div>
-      <div className="filter-body" style={{paddingBottom:'40px'}}>
+      <div className="filter-body" style={{ paddingBottom: "40px" }}>
         <label>Class</label>
         <div className="input-wrapper">
-        <IoSearchOutline className="icon" />
+          <IoSearchOutline className="icon" />
           <input
             type="text"
             className="custom-input"
@@ -356,7 +326,7 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters,classOption
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        <div className="filter-options" >
+        <div className="filter-options">
           {filteredClasses
             .slice(0, showMoreClasses ? filteredClasses.length : 5) // Show more functionality
             .map((classOption, index) => (
@@ -390,212 +360,6 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters,classOption
   );
 };
 
-
-// const FilterBox = ({ toggleFilter }) => {
-//   const [searchTerm, setSearchTerm] = useState("");
-//   const [selectedClasses, setSelectedClasses] = useState([]);
-//   const [appliedClasses, setAppliedClasses] = useState([]);
-
-//   // Filter classes based on search term
-//   const filteredClasses = classOptions.filter((classOption) =>
-//     classOption.label.toLowerCase().includes(searchTerm.toLowerCase())
-//   );
-
-//   // Handle checkbox selection
-//   const handleCheckboxChange = (value) => {
-//     setSelectedClasses((prevSelected) =>
-//       prevSelected.includes(value)
-//         ? prevSelected.filter((item) => item !== value)
-//         : [...prevSelected, value]
-//     );
-//   };
-
-//   // Handle Apply
-//   const handleApply = () => {
-//     setAppliedClasses(selectedClasses);
-//     toggleFilter(); // Close filter box if needed
-//   };
-
-//   // Handle Reset
-//   const handleReset = () => {
-//     setSearchTerm("");
-//     setSelectedClasses([]);
-//     setAppliedClasses([]);
-//   };
-
-//   return (
-//     <div className="filter-box">
-//       <div className="filter-header">
-//         <span>Filter</span>
-//         <button onClick={toggleFilter} className="filter-cross">
-//           &#10006;
-//         </button>
-//       </div>
-//       <div className="filter-body">
-//         <label>Class</label>
-//         <div className="input-wrapper">
-//           <input
-//             type="text"
-//             className="custom-input"
-//             placeholder="Search class"
-//             value={searchTerm}
-//             onChange={(e) => setSearchTerm(e.target.value)}
-//           />
-//         </div>
-//         <div className="filter-options">
-//           {filteredClasses.map((classOption, index) => (
-//             <label key={index}>
-//               <input
-//                 type="checkbox"
-//                 value={classOption.value}
-//                 checked={selectedClasses.includes(classOption.value)}
-//                 onChange={() => handleCheckboxChange(classOption.value)}
-//               />
-//               {classOption.label}
-//             </label>
-//           ))}
-//         </div>
-//       </div>
-//       <div className="filter-footer">
-//         <button onClick={handleReset}>Reset</button>
-//         <button onClick={handleApply}>Apply</button>
-//       </div>
-
-//       {/* Display Applied Filters for Debugging */}
-//       <div className="applied-filters">
-//         <strong>Applied Classes:</strong> {appliedClasses.join(", ")}
-//       </div>
-//     </div>
-//   );
-// };
-
-// const FilterBox = ({ toggleFilter }) => {
-//   const [showMoreClasses, setShowMoreClasses] = useState(false);
-//   const [searchQuery, setSearchQuery] = useState(""); // State for search input
-//   const classes = [
-//     "Class 6A",
-//     "Class 7A",
-//     "Class 8A",
-//     "Class 6B",
-//     "Class 6C",
-//     "Class 6D",
-//     "Class 7B",
-//     "Class 7C",
-//   ];
-
-//   // Filter classes based on search query
-//   const filteredClasses = classes.filter((className) =>
-//     className.toLowerCase().includes(searchQuery.toLowerCase())
-//   );
-
-//   return (
-//     <div className="filter-box">
-//       <div className="filter-header">
-//         <span>Filter</span>
-//         <button onClick={toggleFilter} className="filter-cross">
-//           <RxCross2 />
-//         </button>
-//       </div>
-//       <div className="filter-body">
-//         <div className="filter-body-2">
-//           <label>Class</label>
-//           <div className="input-wrapper">
-//             <IoSearchOutline className="icon" />
-//             <input
-//               type="text"
-//               className="custom-input"
-//               placeholder="Search class"
-//               value={searchQuery} // Bind input value to state
-//               onChange={(e) => setSearchQuery(e.target.value)} // Update state on change
-//             />
-//           </div>
-//           <div className="filter-options">
-//             {filteredClasses
-//               .slice(0, showMoreClasses ? filteredClasses.length : 5)
-//               .map((className, index) => (
-//                 <label key={index}>
-//                   <input type="checkbox" /> {className}
-//                 </label>
-//               ))}
-//             {filteredClasses.length > 5 && (
-//               <div className="show-more-container">
-//                 <button
-//                   className="show-more-btn"
-//                   onClick={() => setShowMoreClasses(!showMoreClasses)}
-//                 >
-//                   {showMoreClasses ? "Show Less" : "Show More"}
-//                 </button>
-//               </div>
-//             )}
-//           </div>
-//         </div>
-//       </div>
-//       <div className="filter-footer">
-//         <button onClick={toggleFilter}>Reset</button>
-//         <button onClick={toggleFilter}>Apply</button>
-//       </div>
-//     </div>
-//   );
-// };
-
-// FilterBox Component with added Search Input (on the left side)
-// const FilterBox = ({ toggleFilter }) => {
-//   const [showMoreClasses, setShowMoreClasses] = useState(false);
-//   const classes = [
-//     "Class 6A",
-//     "Class 7A",
-//     "Class 8A",
-//     "Class 6B",
-//     "Class 6C",
-//     "Class 6D",
-//     "Class 7B",
-//     "Class 7C",
-//   ];
-//   return (
-//     <div className="filter-box">
-//       <div className="filter-header">
-//         <span>Filter</span>
-//         <button onClick={toggleFilter} className="filter-cross">
-//           <RxCross2 />
-//         </button>
-//       </div>
-//       <div className="filter-body">
-//         <div className="filter-body-2">
-//           <label>Class</label>
-//           <div className="input-wrapper">
-//             <IoSearchOutline className="icon" />
-//             <input
-//               type="text"
-//               className="custom-input"
-//               placeholder="Search class"
-//             />
-//           </div>
-//           <div className="filter-options">
-//             {classes
-//               .slice(0, showMoreClasses ? classes.length : 5)
-//               .map((className, index) => (
-//                 <label key={index}>
-//                   <input type="checkbox" /> {className}
-//                 </label>
-//               ))}
-//             <div className="show-more-container">
-//               <button
-//                 className="show-more-btn"
-//                 onClick={() => setShowMoreClasses(!showMoreClasses)}
-//               >
-//                 {showMoreClasses ? "Show Less" : "Show More"}
-//               </button>
-//             </div>
-//           </div>
-//         </div>
-//       </div>
-//       <div className="filter-footer">
-//         <button onClick={toggleFilter}>Reset</button>
-//         <button onClick={toggleFilter}>Apply</button>
-//       </div>
-//     </div>
-//   );
-// };
 // ActionMenu Component with Delete Confirmation Modal
 const ActionMenu = ({
   row,
@@ -605,54 +369,30 @@ const ActionMenu = ({
   schoolName,
   schoolCode,
   board,
- setIsLoader,
- setCallApi
+  setIsLoader,
+  setCallApi,
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   const router = useRouter();
   const sectionName = row.original.section_name; // Use section for the delete confirmation
-  console.log('row.original',row.original);
   const sectionId = row.original.id;
-  console.log('sectionId',sectionId);
-  const handleDelete = async() => {
+  const handleDelete = async () => {
     setShowModal(false);
-    console.log("Delete Confirmation");
-    console.log(sectionName);
-    console.log(sectionId);
-    console.log(confirmText);
-    // const newData = schoolSectionData.filter((_, index) => index !== row.index);
-    // // schoolSectionData(newData);
-    // console.log(newData);
-    // setShowModal(false);
-
-    // console.log("username",username);
-    // setShowDeleteModal(false);
-    // setShowModal(false);
     let matchString = `Delete ${sectionName}`;
-    // console.log("matchString", matchString);
-    // console.log("confirmText", confirmText);
     if (matchString == confirmText) {
-      console.log("done");
       try {
-        // let data = {
-        //   user_ids: [userid],
-        //   action: typeDelete.toUpperCase(),
-        // };
         // Make the API call with axios
         const response = await axiosInstance.delete(
           `onboarding/sections/${sectionId}/delete/`,
-          // data, // data payload goes here as the second argument
           {
             headers: {
               "Content-Type": "application/json",
             },
           }
         );
-        console.log("response", response);
         if (response.status == 200) {
           setCallApi((prev) => (prev == 0 ? 1 : 0));
-          console.log(`User Delete Successfully`);
         } else {
           console.error(`Failed to Delete User`);
         }
@@ -661,58 +401,46 @@ const ActionMenu = ({
         console.error("An error occurred:", error);
         setShowModal(false);
       }
-      // setShowDeleteModal(false);
       setShowModal(false);
     } else {
-      // setErrorConfirm(1);
     }
-
   };
   const handleModalClose = () => {
     setShowModal(false);
   };
 
   const handleBulkUploadAction = () => {
-    console.log("Upload");
     setIsLoader(true);
-    // const editSchool = schoolId; // Get the value of the button
-    router.push(`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&section_name=${sectionName}`);
+    router.push(
+      `/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&section_name=${sectionName}`
+    );
   };
 
   const handleUserListAction = () => {
-    console.log("Upload1");
     setIsLoader(true);
-    // const editSchool = schoolId; // Get the value of the button
-    router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&sectionId=${sectionId}`);
+    router.push(
+      `/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&sectionId=${sectionId}`
+    );
   };
 
   return (
-    <div  className="dfjc">
-      <button onClick={handleBulkUploadAction}className="userPageLink" >
+    <div className="dfjc">
+      <button onClick={handleBulkUploadAction} className="userPageLink">
         {" "}
         Create User
       </button>
-      {/* /onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&section_name=${sectionName} */}
-      <button onClick={handleUserListAction}
-      // /onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}
-        // href={`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&section_name=${sectionName}`} 
-        className="simple-button"
-      >
+      <button onClick={handleUserListAction} className="simple-button">
         <FiEdit3 style={{ cursor: "pointer", color: "#3B3E98" }} />
       </button>
-
 
       <Image
         src={redDelete}
         alt="Delete"
         width={20}
         height={24}
-        style={{ cursor: "pointer", }}
+        style={{ cursor: "pointer" }}
         onClick={() => setShowModal(true)}
       />
-
-
-
       {showModal && (
         <>
           <div className="modal-overlay" onClick={handleModalClose}>
@@ -740,11 +468,7 @@ const ActionMenu = ({
                 <button onClick={handleModalClose} className="cancel-btn">
                   Cancel
                 </button>
-                <button
-                  onClick={handleDelete}
-                  className="confirm-btn"
-                  // disabled={confirmText !== `Delete ${sectionName}`}
-                >
+                <button onClick={handleDelete} className="confirm-btn">
                   Delete
                 </button>
               </div>
