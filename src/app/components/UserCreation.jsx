@@ -8,9 +8,7 @@ import { RxCross2 } from "react-icons/rx";
 import Image from "next/image";
 import Papa from "papaparse";
 import CsvLogo from "../../../public/images/or.csv.svg";
-import axios from "axios";
 import Loader from "../components/Loader";
-// import { FaArrowLeft } from "react-icons/fa";
 import { FiFlag, FiEdit3 } from "react-icons/fi";
 import { useTable } from "react-table";
 import React from "react";
@@ -72,30 +70,17 @@ export default function UserCreation({
 
   const handleFileUpload = async (event) => {
     const file = event.target.files[0];
-    // console.log('schoolId',schoolId);
     if (file) {
-      console.log('filename', file.name);
-      console.log('type', uploadType);
       setSelectedFile(file);
       setFileName(file.name);
 
       let colcheck = file.name.includes("Teacher") ? 2 : 1;
-
-      //  let checktype = file.name.includes("Create") ? 1 : 2;
-      let checktype = file.name.includes("Create") ? 1 : (file.name.includes("Update") ? 2 : 0);
+      let checktype = file.name.includes("Create")
+        ? 1
+        : file.name.includes("Update")
+        ? 2
+        : 0;
       setCheckUploaded(checktype);
-      // if(uploadType == 1){
-
-      //   if(checktype ==1){
-      //     setCheckUploaded(true);
-      //   }
-      // }else if(uploadType == 2){
-      //    checktype = file.name.includes("Update") ? 1 : 0;
-      //    if(checktype ==1){
-      //     setCheckUploaded(true);
-      //   }
-      // }
-      // setCheckUploaded(true);
       SetColValue(colcheck);
       setIsUploading(true);
 
@@ -105,7 +90,6 @@ export default function UserCreation({
           if (prevProgress >= 100) {
             clearInterval(fakeUploadProgress);
             setIsUploading(false);
-            // setIsUploaded(true);
             return 100;
           }
           return prevProgress + 20;
@@ -114,7 +98,6 @@ export default function UserCreation({
 
       const formData = new FormData();
       formData.append("file", file);
-
       let classSegment;
       if (colcheck == 2) {
         classSegment = "";
@@ -141,7 +124,6 @@ export default function UserCreation({
         if (typeof responseData.data === "string") {
           // Replace 'NaN' with 'null' to make it valid JSON
           const sanitizedData = responseData.data.replace(/NaN/g, "null");
-
           try {
             response = JSON.parse(sanitizedData);
           } catch (error) {
@@ -154,7 +136,6 @@ export default function UserCreation({
 
         if (responseData.status == 200) {
           setIsUploaded(true);
-          console.log("Upload Success:", response.data.anomaly_rows);
           const transformAnomalyRows = (anomalyRows) => {
             if (!Array.isArray(anomalyRows)) {
               console.error("anomalyRows is not an array:", anomalyRows);
@@ -235,15 +216,12 @@ export default function UserCreation({
             ...anomalyRowsFormatted,
             ...applicableRowsFormatted,
           ];
-          console.log("allRowsFormatted", allRowsFormatted);
-
           localStorage.setItem(
             "allErrors",
             response.data.total_error_count || 0
           );
           localStorage.setItem("allRows", JSON.stringify(allRowsFormatted));
         } else {
-          // console.error("Upload failed with status:", response.status);
         }
       } catch (error) {
         setIsUploaded(false);
@@ -269,9 +247,9 @@ export default function UserCreation({
       fontWeight: "500",
       display: "flex",
       alignItems: "center",
-      cursor: 'pointer',
-      '&:hover': {
-        borderColor: '#ccc',
+      cursor: "pointer",
+      "&:hover": {
+        borderColor: "#ccc",
       },
     }),
     placeholder: (base) => ({
@@ -322,7 +300,6 @@ export default function UserCreation({
             "Content-Type": "application/json",
           },
         });
-        console.log('responssection', response);
         if (response.status == 200) {
           const totalTeachers = response.data.data.total_teachers;
           const totalStudents = response.data.data.total_students;
@@ -366,8 +343,8 @@ export default function UserCreation({
     const value = Array.isArray(selectedOptions)
       ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
       : selectedOptions
-        ? selectedOptions.value
-        : ""; // If it's an object, take the value
+      ? selectedOptions.value
+      : ""; // If it's an object, take the value
     setSectionId(value);
   };
 
@@ -476,13 +453,17 @@ export default function UserCreation({
   const handleCreateUserOne = () => {
     setIsLoader(true);
     // const editSchool = schoolId; // Get the value of the button
-    router.push(`/onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`);
+    router.push(
+      `/onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`
+    );
   };
 
   const handlePreview = () => {
     setIsLoader(true);
     // const editSchool = schoolId; // Get the value of the button
-    router.push(`/onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType}`);
+    router.push(
+      `/onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType}`
+    );
   };
 
   const selectTemplate = [
@@ -490,7 +471,7 @@ export default function UserCreation({
     { value: 2, label: "Create Teacher" },
     { value: 3, label: "Update Student" },
     { value: 4, label: "Update Teacher" },
-    { value: 5, label: "Create Student Class-wise" }
+    { value: 5, label: "Create Student Class-wise" },
   ];
 
   return (
@@ -506,17 +487,7 @@ export default function UserCreation({
           </button>
           <span>Create User</span>
         </div>
-
-        {/* <div className="right-section">
-          <button
-            className="download-template-btn"
-            onClick={handleDownloadTemplate}
-          >
-            <MdOutlineFileDownload />
-            Download Template
-          </button>
-        </div> */}
-        <div className="right-section" style={{gap:'10px'}}>
+        <div className="right-section" style={{ gap: "10px" }}>
           <Select
             value={selectTemplateValue}
             // onChange={handleSelectClass}
@@ -533,9 +504,7 @@ export default function UserCreation({
             Download Template
           </button>
         </div>
-
       </div>
-
 
       <div className="create-classSection" style={{ margin: "10px 0" }}>
         <div className="class-form">
@@ -559,21 +528,21 @@ export default function UserCreation({
         </div>
       </div>
 
-      <div className="creation-wreaper" style={{maxHeight:'50vh'}}>
+      <div className="creation-wreaper" style={{ maxHeight: "50vh" }}>
         <div className="sch-creation-container">
           <div className="left-section">
             <span>Upload User</span>
           </div>
           <div className="right-section">
-            <button onClick={handleCreateUserOne} className="onebyone"
+            <button
+              onClick={handleCreateUserOne}
+              className="onebyone"
               style={{ width: "auto" }}
             >
-              {/* /onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board} */}
               Create user one by one
             </button>
           </div>
         </div>
-
 
         <div className="create-classSection" style={{ margin: "10px 0" }}>
           <div className="formRow">
@@ -604,8 +573,8 @@ export default function UserCreation({
         </div>
 
         {/* File Upload Section */}
-        {uploadType !== null && (
-          !selectedFile ? (
+        {uploadType !== null &&
+          (!selectedFile ? (
             <div className="upload-user-section">
               <div className="upload-form">
                 <div className="file-upload-section">
@@ -693,33 +662,19 @@ export default function UserCreation({
                 </div>
               )}
             </div>
-          )
-        )}
-
-
+          ))}
         <div className="buttonGroup">
-          <div className="left">
-
-          </div>
-
+          <div className="left"></div>
           <div className="right">
-            {(checkUploaded == uploadType) && isUploaded && (
-              <button onClick={handlePreview} className="nextButton"
-              >
-                {/* /onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType} */}
+            {checkUploaded == uploadType && isUploaded && (
+              <button onClick={handlePreview} className="nextButton">
                 Preview
               </button>
             )}
           </div>
         </div>
-
-
-
-
-
-
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }

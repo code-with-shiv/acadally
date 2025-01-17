@@ -1,29 +1,22 @@
 "use client";
-import Link from "next/link";
 import { FaArrowLeft, FaCaretDown, FaCaretUp } from "react-icons/fa";
 import { FiEdit3 } from "react-icons/fi";
 import { TbCaretUpDownFilled } from "react-icons/tb";
-import jsPDF from "jspdf";
 import "jspdf-autotable";
 import Papa from "papaparse";
 import React, { useEffect, useState } from "react";
 import Select, { components } from "react-select";
 import { useTable, useSortBy } from "react-table";
 import { FaAngleDown } from "react-icons/fa";
-import { RxCross2 } from "react-icons/rx";
 import Image from "next/image";
 import { useCallback } from "react";
 import delete_img from "../../../public/images/Delete_icon.svg";
-import axios from "axios";
 import csv_img from "../../../public/images/csvIcon.svg";
 import axiosInstance from "../auth";
 import { useRouter } from "next/navigation";
 import Loader from "../components/Loader";
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-
-
-
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 export default function ClassCreation({
   schoolId,
@@ -31,8 +24,6 @@ export default function ClassCreation({
   schoolCode,
   board,
 }) {
-  // const [className, setClassName] = useState(null);
-  // const [classNameLabel, setClassNameLabel] = useState([]);
   const [classList, setClassList] = useState([]);
   const [editingIndex, setEditingIndex] = useState(null);
   const [isDeleteModalVisible, setDeleteModalVisible] = useState(false);
@@ -48,25 +39,18 @@ export default function ClassCreation({
   const [reqValue, setReqValue] = useState(0);
   const [existSubject, setExistSubject] = useState([]);
   const [sectionPublicId, setSectionPublicId] = useState(0);
-
-  const [customClassName, setCustomClassName] = useState('');
+  const [customClassName, setCustomClassName] = useState("");
   const [isOtherSelected, setIsOtherSelected] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
 
-
-
-
-
   const handleClassNameChange = (selectedOption) => {
-    if (selectedOption && selectedOption.value === '-1') {
+    if (selectedOption && selectedOption.value === "-1") {
       setIsOtherSelected(true);
       setClassName(null);
-      // setClassNameLabel([]);
-      setClassNameLabel([{ value: '-1', label: 'Other' }]);
+      setClassNameLabel([{ value: "-1", label: "Other" }]);
     } else {
       setIsOtherSelected(false);
       setClassName(selectedOption ? selectedOption.value : null);
-      // setClassNameLabel(selectedOption || []);
       setClassNameLabel(selectedOption ? [selectedOption] : []);
     }
   };
@@ -81,9 +65,8 @@ export default function ClassCreation({
       setClassName(customClassName);
       setClassNameLabel([customOption]); // Set custom class name in select
       setIsOtherSelected(false);
-      setCustomClassName(''); // Clear input field after submit
+      setCustomClassName(""); // Clear input field after submit
     } else {
-      alert('Please enter a valid class name');
     }
   };
   const router = useRouter();
@@ -118,17 +101,6 @@ export default function ClassCreation({
       languages.length > 0
     );
   };
-
-  // const handleExportPDF = () => {
-  //   const doc = new jsPDF();
-  //   doc.autoTable({ html: ".class-table" });
-  //   doc.save("classes.pdf");
-  // };
-
-
-
-
-
   const handleExportCSV = () => {
     // Get the table rows and cells dynamically from the HTML table
     const table = document.querySelector(".class-table");
@@ -136,23 +108,19 @@ export default function ClassCreation({
 
     // Prepare an array to hold the table data
     const csvData = [];
-
     // Iterate through rows and extract cell data
     rows.forEach((row, rowIndex) => {
       const cells = row.querySelectorAll("th, td"); // Get both header and data cells
       const rowData = [];
-      cells.forEach(cell => {
+      cells.forEach((cell) => {
         rowData.push(cell.innerText); // Add cell content to the rowData array
       });
       // Push the row data to the csvData array
       csvData.push(rowData);
     });
 
-
-
     // Convert the csvData to a CSV string using Papa.unparse
     const csvString = Papa.unparse(csvData);
-
     // Create a Blob from the CSV string
     const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
     // Create a link element to trigger the download
@@ -166,8 +134,6 @@ export default function ClassCreation({
     document.body.removeChild(link); // Clean up
   };
 
-
-
   const handleDelete = useCallback((rowData) => {
     setDeleteIndex(rowData);
     setDeleteModalVisible(true); // Show the delete confirmation modal
@@ -177,26 +143,17 @@ export default function ClassCreation({
     const deleteIndex = e.target.value; // Get the value of the button
     try {
       // Call the API to delete the class from the backend
-      await axiosInstance.delete(
-        `onboarding/sections/${deleteIndex}/delete/`,
-        {
-          headers: {
-            // 'Content-Type': 'application/json',
-          },
-        }
-      );
-      // setReqValue(1);
+      await axiosInstance.delete(`onboarding/sections/${deleteIndex}/delete/`, {
+        headers: {
+          // 'Content-Type': 'application/json',
+        },
+      });
       setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
     } catch (error) {
-      // setReqValue(1);
       setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
 
       console.error("Error deleting class:", error);
-      // Handle the error (show a message to the user, log it, etc.)
     }
-    // setReqValue(1);
-    // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
-
     setDeleteModalVisible(false);
     setDeleteIndex(null);
   };
@@ -227,7 +184,6 @@ export default function ClassCreation({
           ];
           setClassNameLabel(options);
           setSectionSuffix(response.data.data.section_suffix);
-          console.log(response.data.data.section_suffix);
           const formattedSubjects = response.data.data.subjects
             .filter((item) => item.subject) // Filter out any objects with null or empty subjects
             .map((item) => ({
@@ -267,15 +223,7 @@ export default function ClassCreation({
         return rowData; // Set a new index for editing
       }
     });
-    // Call the API when the component mounts
-    // Perform additional logic here if needed
   }, []);
-
-  // const handleRemoveLanguage = useCallback((classIndex, languageIndex) => {
-  //   const updatedClassList = [...classList];
-  //   updatedClassList[classIndex].language.splice(languageIndex, 1);
-  //   setClassList(updatedClassList);
-  // }, [classList]);
   const subjectOptions = [
     { value: "Math", label: "Math" },
     { value: "Science", label: "Science" },
@@ -283,15 +231,10 @@ export default function ClassCreation({
     { value: "Physics", label: "Physics" },
     { value: "Chemistry", label: "Chemistry" },
     { value: "Biology", label: "Biology" },
-    { value: "Commerce", label: "Commerce" }, ,
+    { value: "Commerce", label: "Commerce" },
+    ,
   ];
 
-  // const sectionSuffixOptions = [
-  //   { value: "uppercase", label: "uppercase" },
-  //   { value: "lowercase", label: "lowercase" },
-  //   { value: "roman_upper", label: "roman_upper" },
-  //   { value: "roman_lower", label: "roman_lower" },
-  // ];
   const languageOptions = [
     { value: "English", label: "English" },
     { value: "Hindi", label: "Hindi" },
@@ -309,9 +252,9 @@ export default function ClassCreation({
       fontWeight: "500",
       display: "flex",
       alignItems: "center",
-      cursor: 'pointer',
-      '&:hover': {
-        borderColor: '#ccc',
+      cursor: "pointer",
+      "&:hover": {
+        borderColor: "#ccc",
       },
     }),
 
@@ -368,8 +311,6 @@ export default function ClassCreation({
       textOverflow: "ellipsis",
     }),
   };
-
-
 
   const MultiValueContainer = ({ children, ...props }) => {
     const { selectProps, data } = props;
@@ -456,9 +397,12 @@ export default function ClassCreation({
         Cell: ({ row }) => {
           const handleClickEdit = () => {
             handleEdit(row.original.public_id);
-            const classSection = document.querySelector('.create-classSection');
+            const classSection = document.querySelector(".create-classSection");
             if (classSection) {
-              classSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              classSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+              });
             }
           };
           return (
@@ -479,7 +423,7 @@ export default function ClassCreation({
           );
         },
         disableSortBy: true,
-      }
+      },
     ],
     [handleDelete, handleEdit]
   );
@@ -493,7 +437,6 @@ export default function ClassCreation({
     );
 
   const handleSubmit = (e) => {
-
     e.preventDefault();
     if (buttonValue == 1) {
       const school_id = Number(schoolId);
@@ -504,7 +447,6 @@ export default function ClassCreation({
       const subjectArray = subjects.map((subject) => ({
         subject: subject.value,
       }));
-      console.log(subjectArray);
       const formData = {
         school_id,
         grade,
@@ -526,12 +468,10 @@ export default function ClassCreation({
           );
           if (response.data.status_code == 201) {
             setClassNameLabel([]);
-            setNumSections('');
+            setNumSections("");
             setSectionSuffix("");
             setSubjects([]);
             setLanguages([]);
-            console.log('test1', response.data);
-
             toast.success(response.data.message, {
               position: "bottom-center",
               autoClose: 5000,
@@ -541,18 +481,12 @@ export default function ClassCreation({
               draggable: true,
               progress: undefined,
               theme: "colored",
-              onClose: () => {
-              },
+              onClose: () => {},
             });
-
-
           }
-
           setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
         } catch (error) {
           setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
-          console.log('test2', error);
-          console.log('1111111', error.response);
           toast.error(error.response.data.message, {
             position: "bottom-center",
             autoClose: 5000,
@@ -562,22 +496,15 @@ export default function ClassCreation({
             draggable: true,
             progress: undefined,
             theme: "colored",
-            onClose: () => {
-            },
+            onClose: () => {},
           });
 
           console.error(
             "Error calling API:",
             error.response?.data || error.message
           );
-
-          // Handle error (e.g., show an error message)
         }
       };
-      // setReqValue(1);
-      // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
-
-      // setEditingIndex(1);
       createSection(); // Call the API when the component mounts
     } else if (buttonValue == 0) {
       const school_id = Number(schoolId);
@@ -585,9 +512,6 @@ export default function ClassCreation({
       const section_suffix = sectionSuffix;
       // const grade = Number(className.match(/\d+/)[0]);
       const formattedLanguages = languages.map((lang) => lang.value);
-      console.log({
-        languages: formattedLanguages,
-      });
       const availableSubjects = existSubject;
       const currentSubjects = subjects;
       const result = availableSubjects.map((subject) => {
@@ -626,10 +550,10 @@ export default function ClassCreation({
               },
             }
           );
-          console.log('check', response);
-          if (response.data.status_code == 201 || response.data.status_code == 201) {
-
-            console.log(response.data);
+          if (
+            response.data.status_code == 201 ||
+            response.data.status_code == 201
+          ) {
           }
 
           toast.success(response.data.message, {
@@ -641,12 +565,11 @@ export default function ClassCreation({
             draggable: true,
             progress: undefined,
             theme: "colored",
-            onClose: () => {
-            },
+            onClose: () => {},
           });
 
           setClassNameLabel([]);
-          setNumSections('');
+          setNumSections("");
           setSectionSuffix("");
           setSubjects([]);
           setLanguages([]);
@@ -661,11 +584,10 @@ export default function ClassCreation({
             draggable: true,
             progress: undefined,
             theme: "colored",
-            onClose: () => {
-            },
+            onClose: () => {},
           });
           setClassNameLabel([]);
-          setNumSections('');
+          setNumSections("");
           setSectionSuffix("");
           setSubjects([]);
           setLanguages([]);
@@ -677,16 +599,10 @@ export default function ClassCreation({
           // Handle error (e.g., show an error message)
         }
       };
-      // setReqValue(1);
-      // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
-
       setEditingIndex(null);
       editSection();
     }
   };
-
-
-
 
   useEffect(() => {
     // API call inside useEffect
@@ -702,13 +618,13 @@ export default function ClassCreation({
           }
         );
         if (response.status == 200) {
-          console.log('responce test', response.data.data)
-          // setReqValue(1);
           if (response.data.data.length > 0) {
             const formatLanguages = (languageString) => {
               try {
                 // Convert the string representation to an actual array
-                const parsedArray = JSON.parse(languageString.replace(/'/g, '"'));
+                const parsedArray = JSON.parse(
+                  languageString.replace(/'/g, '"')
+                );
                 // Join the array into a string
                 return parsedArray.join(", ");
               } catch (error) {
@@ -716,14 +632,13 @@ export default function ClassCreation({
                 return languageString; // Return the original string in case of error
               }
             };
-            console.log("responseresponseresponse", response)
             const extractedData = response.data.data.map((item) => {
               // Ensure item.subjects is an array or default to an empty array
               const subjects = Array.isArray(item.subjects)
                 ? item.subjects.map((sub) => sub.subject) // Convert subjects to an array of subject names
                 : item.subjects
-                  ? [item.subjects]
-                  : []; // Handle single subject case, or set to empty array if null
+                ? [item.subjects]
+                : []; // Handle single subject case, or set to empty array if null
               return {
                 public_id: item.public_id,
                 subjects: subjects, // Will always be an array
@@ -736,8 +651,9 @@ export default function ClassCreation({
             setClassData(extractedData);
 
             // Extract unique grades
-            const uniqueGrades = [...new Set(response.data.data.map((item) => item.grade))];
-
+            const uniqueGrades = [
+              ...new Set(response.data.data.map((item) => item.grade)),
+            ];
             // Create gradeOptions in ascending order
             const gradeOptions = uniqueGrades
               .sort((a, b) => a - b) // Sort grades in ascending order
@@ -745,51 +661,30 @@ export default function ClassCreation({
                 value: grade,
                 label: `Class ${grade}`,
               }));
-
             // Store gradeOptions in localStorage
-            localStorage.setItem('gradeOptions', JSON.stringify(gradeOptions));
-
-
-            console.log('grades1', gradeOptions);
+            localStorage.setItem("gradeOptions", JSON.stringify(gradeOptions));
           } else {
-            localStorage.removeItem('gradeOptions');
+            localStorage.removeItem("gradeOptions");
             setClassData([]);
           }
         }
-        // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
-        // Handle success (e.g., show a success message or redirect)
       } catch (error) {
-        // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
         console.error("Error calling API:", error);
-        // Handle error (e.g., show an error message)
       } finally {
         setIsLoader(false);
       }
     };
-    // setReqValue(0);
-    // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
-
     getSection(); // Call the API when the component mounts
   }, [reqValue, schoolId]);
-  console.log('reqValue', reqValue);
   const handleNumSectionsChange = (e) => {
     setNumSections(e.target.value);
   };
-
-  // const handleClassNameChange = (selectedOptions) => {
-  //   console.log(selectedOptions)
-  //   setClassName(selectedOptions ? selectedOptions.value : null);
-  //   setClassNameLabel(selectedOptions);
-  // };
-
-
   const handleSaveAndNext = () => {
     setIsLoader(true);
     router.push(
       `/onboarding/classgrouping?schoolname=${schoolName}&schoolcode=${schoolCode}&board=${board}&schoolid=${schoolId}`
     );
   };
-
 
   return (
     <div className="right_content">
@@ -867,20 +762,23 @@ export default function ClassCreation({
                   />
 
                   {isOtherSelected && (
-                    <div style={{ display: 'flex', gap: '5px', margin: '10px 0' }} >
+                    <div
+                      style={{ display: "flex", gap: "5px", margin: "10px 0" }}
+                    >
                       <input
                         type="text"
                         value={customClassName}
                         onChange={handleCustomClassChange}
                         placeholder="Custom Class"
-                      // style={{margin:'15px 0'}}
                       />
-                      <button onClick={handleSubmitCustomClass} className="other-submit">Add</button>
+                      <button
+                        onClick={handleSubmitCustomClass}
+                        className="other-submit"
+                      >
+                        Add
+                      </button>
                     </div>
                   )}
-
-                  {/* {className && !isOtherSelected && <div>Selected Class: {className}</div>} */}
-
                 </div>
 
                 <div className="inputGroup">
@@ -896,58 +794,32 @@ export default function ClassCreation({
                   />
                 </div>
 
-
                 <div className="inputGroup">
                   <label>Section Suffix</label>
-
-                  {/* <Select
-                    name="sectionSuffix"
-                    value={sectionSuffix}
-                    onChange={(e) => setSectionSuffix(e.target.value)}
-                    placeholder="Enter Section Suffix"
-                    className="form-input"
-                    options={sectionSuffixOptions}
-                    styles={customStyles}
-                    // components={{ MultiValueContainer, DropdownIndicator }}
-                    // placeholder="Select Subject"
-                    hideSelectedOptions={false}
-                    menuPosition="fixed"
-                  /> */}
-
                   <Select
                     name="sectionSuffix"
-                    value={sectionSuffix ? { value: sectionSuffix, label: sectionSuffix } : null} // Ensure the value is set correctly
-                    onChange={(selectedOption) => setSectionSuffix(selectedOption.value)}
+                    value={
+                      sectionSuffix
+                        ? { value: sectionSuffix, label: sectionSuffix }
+                        : null
+                    } // Ensure the value is set correctly
+                    onChange={(selectedOption) =>
+                      setSectionSuffix(selectedOption.value)
+                    }
                     // Only set the value (string)
                     options={[
                       { value: "numbers", label: "numbers" },
                       { value: "uppercase", label: "uppercase" },
                       { value: "lowercase", label: "lowercase" },
                       { value: "roman_upper", label: "roman_upper" },
-                      { value: "roman_lower", label: "roman_lower" },]}
+                      { value: "roman_lower", label: "roman_lower" },
+                    ]}
                     placeholder="Select Section Suffix"
                     styles={customStyles}
                     components={{ DropdownIndicator }}
                     menuPosition="fixed"
-
                     isDisabled={editingIndex !== null}
-
-                  // 1, 2, 3
-                  // A, B, C
-                  // a, b, c
-                  // I, II, III
-                  // i, ii, iii
-
                   />
-
-                  {/* <input
-                    type="text"
-                    name="sectionSuffix"
-                    value={sectionSuffix}
-                    onChange={(e) => setSectionSuffix(e.target.value)}
-                    placeholder="Enter Section Suffix"
-                    className="form-input"
-                  /> */}
                 </div>
 
                 <div className="inputGroup">
@@ -981,29 +853,6 @@ export default function ClassCreation({
                   />
                 </div>
               </div>
-
-
-              {/* Conditionally render the input field for 'Others' */}
-              {/* {classNameLabel && classNameLabel.value === '-1' && (
-                <div className="class-formRow">
-                  <div className="inputGroup">
-                    <input
-                      type="text"
-                      name="otherClass"
-                      value={otherClass}
-                      onChange={handleOtherClassChange}
-                      placeholder="Enter custom class"
-                      className="form-input"
-                    />
-                  </div>
-                </div>
-              )} */}
-
-              {/* Display the selected class */}
-              {/* {className && className !== '-1' && <div>Selected Class: {className}</div>} */}
-
-
-
               <button
                 type="submit"
                 className="create-class-btn"
@@ -1064,18 +913,18 @@ export default function ClassCreation({
                           {["className", "sectionSuffix", "language"].includes(
                             column.id
                           ) && (
-                              <span style={{ marginLeft: "5px" }}>
-                                {column.isSorted ? (
-                                  column.isSortedDesc ? (
-                                    <FaCaretDown />
-                                  ) : (
-                                    <FaCaretUp />
-                                  )
+                            <span style={{ marginLeft: "5px" }}>
+                              {column.isSorted ? (
+                                column.isSortedDesc ? (
+                                  <FaCaretDown />
                                 ) : (
-                                  <TbCaretUpDownFilled />
-                                )}
-                              </span>
-                            )}
+                                  <FaCaretUp />
+                                )
+                              ) : (
+                                <TbCaretUpDownFilled />
+                              )}
+                            </span>
+                          )}
                         </th>
                       ))}
                     </tr>
@@ -1097,23 +946,17 @@ export default function ClassCreation({
                 </tbody>
               </table>
             </div>
-
-
-
             <div className="buttonGroup">
               <div className="left"> </div>
               <div className="right">
-
                 <button
                   onClick={() => handleSaveAndNext()}
                   className="nextButton"
                 >
                   Save & Next
                 </button>
-
               </div>
             </div>
-
           </>
         )}
       </div>
@@ -1140,7 +983,7 @@ export default function ClassCreation({
         </div>
       )}
 
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }

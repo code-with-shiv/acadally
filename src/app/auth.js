@@ -3,10 +3,7 @@ import axios from "axios";
 
 // lib/axios.js
 const API_BASE_URL = process.env.NEXT_PUBLIC_ONBOARDING_API_URL
-console.log("api_base_url", API_BASE_URL);
-// const API_BASE_URL = "https://leap2.acadally.com/onboarding";
 const TOKEN_REFRESH_URL = `${API_BASE_URL}onboarding/token/refresh/`;
-console.log('TOKEN_REFRESH_URL',TOKEN_REFRESH_URL);
 // Function to refresh the token
 export const refreshToken = async (refreshTokenValue) => {
   try {
@@ -75,8 +72,6 @@ axiosInstance.interceptors.response.use(
         console.error("Failed to refresh token:", refreshError);
         // Redirect to login or handle logout
         let roles = localStorage.getItem("role");
-        console.log(roles);
-
         if (roles == "student") {
           window.location.href = "/";
         }else if (roles == "admin"){

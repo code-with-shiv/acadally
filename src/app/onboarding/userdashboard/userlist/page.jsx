@@ -1,9 +1,9 @@
-'use client';
-import React, { useState, useEffect } from 'react';
-import Header from '../../../components/Header';
-import Sidebar from '../../../components/Sidebar';
-import PreviewUser from '../../../components/PreviewUser'; // Ensure this path is correct
-import '../../../../../public/style/onboarding.css';
+"use client";
+import React, { useState, useEffect } from "react";
+import Header from "../../../components/Header";
+import Sidebar from "../../../components/Sidebar";
+import PreviewUser from "../../../components/PreviewUser"; // Ensure this path is correct
+import "../../../../../public/style/onboarding.css";
 
 export default function Preview() {
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -21,10 +21,10 @@ export default function Preview() {
       }
     };
 
-    window.addEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
     handleResize(); // Trigger once on mount to set the initial state
 
-    return () => window.removeEventListener('resize', handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   // Toggle sidebar on button click (but only if not on small screen)
@@ -35,9 +35,9 @@ export default function Preview() {
   };
 
   return (
-    <div className='container'>
-      <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive}/>
-      <div className={`main-content ${isCollapsed ? 'expanded' : ''}`}>
+    <div className="container">
+      <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive} />
+      <div className={`main-content ${isCollapsed ? "expanded" : ""}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>
           <PreviewUser /> {/* Make sure this import path is correct */}

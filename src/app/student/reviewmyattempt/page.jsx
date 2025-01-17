@@ -1,27 +1,23 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import "../../../../public/style/student.css";
 import { RxCross1 } from "react-icons/rx";
 import { FiFlag } from "react-icons/fi";
 import { MdOutlineWatchLater } from "react-icons/md";
-
 import QuizIcon from "../../../../public/images/studentimg/Quiz.svg";
 import QuizCoin from "../../../../public/images/studentimg/quizcoin.svg";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Accuracy from "../../../../public/images/studentimg/Accuracy.svg";
 import Time from "../../../../public/images/studentimg/Time.svg";
 import Correct from "../../../../public/images/studentimg/Correct.svg";
-import BeginnerIcon from "../../../../public/images/studentimg/BeginnerIcon.svg";
 import VideoCamera from "../../../../public/images/studentimg/VideoCamera.svg";
 import HexagonCheck from "../../../../public/images/studentimg/HexagonCheck.svg";
 import useApi from "../../hooks/studentApiCall.js";
-import axios from "axios";
 import { useRouter, useSearchParams } from "next/navigation";
 import axiosInstance from "../../auth";
 import DOMPurify from "dompurify";
-import Loader from '../../components/studentcomponent/Loader';
+import Loader from "../../components/studentcomponent/Loader";
 // Component for rendering the question and handling quiz logic
 const Quiz = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -32,28 +28,27 @@ const Quiz = () => {
   const [reportedQuestionId, setReportedQuestionId] = useState(0);
   const [showVideoPopup, setShowVideoPopup] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
-  //   setVideoUrl
-
   const router = useRouter();
   const searchParams = useSearchParams();
-
   const [chapterId, setChapterId] = useState(0);
   const [courseId, setCourseId] = useState(0);
   const [sectionId, setSectionId] = useState(0);
   const [topicId, setTopicId] = useState(0);
   const [schoolId, setSchoolId] = useState(0);
   const [popupType, setPopupType] = useState("");
-  const [quizKey, setQuizKey] = useState('');
+  const [quizKey, setQuizKey] = useState("");
+
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
   const sectionIdparam = searchParams.get("section_id");
   const topicIdparam = searchParams.get("topic_id");
   const popupTypeparam = searchParams.get("test_type");
   const schoolIdparam = searchParams.get("school_id");
-
-  // console.log(schoolNameParam);
-  // localStorage.removeItem("quizResponses");
-
   useEffect(() => {
     // Set state based on query parameters
     schoolIdparam ? setSchoolId(schoolIdparam) : 0;
@@ -81,7 +76,6 @@ const Quiz = () => {
   });
 
   const [textareaValue, setTextareaValue] = useState("");
-
   const handleCheckboxChange = (key) => {
     setCheckboxValues((prev) => ({
       ...prev,
@@ -92,59 +86,74 @@ const Quiz = () => {
   const handleTextareaChange = (e) => {
     setTextareaValue(e.target.value);
   };
+  useEffect(() => {
+    let userid = localStorage.getItem("user_id");
+    if (topicId > 0) {
+      let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
+      setQuizKey(key);
+    } else {
+      let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
+      setQuizKey(key);
+    }
+  }, [schoolId, topicId, chapterId]);
 
-  console.log("schoolId", schoolId);
-  console.log("sectionId", sectionId);
-  console.log("topicId", topicId);
+  useEffect(() => {
+    if (quizKey) {
+      localStorage.removeItem(`quizResponses_${quizKey}`);
+    }
+  }, [quizKey]);
+
   // const { data, loading, error } = useApi(
-  //   {
-  //     url: `studentapis/review_my_attempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${popupType}&chapter_id=${chapterId}&topic_id=${topicId}`,
-  //   },
+  //   schoolId > 0
+  //     ? {
+  //         url: `studentapis/review_my_attempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${popupType}&chapter_id=${chapterId}&topic_id=${topicId}`,
+  //       }
+  //     : "", // Prevent API call if condition is not met
   //   []
   // );
 
   useEffect(() => {
-    let userid = localStorage.getItem('user_id');
-    if(topicId > 0){
-    let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
-    setQuizKey(key);
-    }else{
-    let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
-    setQuizKey(key);
-    }
-  },[schoolId,topicId,chapterId])
-
-  useEffect(() => {
-    if(quizKey){
-    localStorage.removeItem(`quizResponses_${quizKey}`);
-    }
-  },[quizKey])
-
-  const { data, loading, error } = useApi(
-    schoolId > 0
-      ? {
-          url: `studentapis/review_my_attempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${popupType}&chapter_id=${chapterId}&topic_id=${topicId}`,
+    if (schoolId > 0) {
+      const fetchData = async () => {
+        setLoading(true);
+        try {
+          const response = await axiosInstance.get(
+            `studentapis/review_my_attempt`,
+            {
+              params: {
+                school_id: schoolId,
+                section_id: sectionId,
+                course_id: courseId,
+                test_type: popupType,
+                chapter_id: chapterId,
+                topic_id: topicId,
+              },
+            }
+          );
+          if(response.status == 200) {
+          setData(response.data);
+          }
+        } catch (err) {
+          setError(err.message);
+        } finally {
+          setLoading(false);
         }
-      : "", // Prevent API call if condition is not met
-    []
-  );
+      };
+      if(schoolId > 0){
+      fetchData();
+      }
+    }
+  }, [schoolId, sectionId, courseId, popupType, chapterId, topicId]);
+
 
   let questions = [];
 
   if (data) {
     questions = data.data.test.responses;
-    console.log("questions11", data.data);
-    console.log("show_popup", data.data.show_popup);
-    // points
-    if(data.data.show_popup == true){
-    localStorage.setItem("review", Number(data.data.points));
+    if (data.data.show_popup == true) {
+      localStorage.setItem("review", Number(data.data.points));
     }
   }
-
-  console.log("questions", questions);
-
-  //   console.log('data',data);
-
   // Handle next question
   const handleNextQuestion = () => {
     if (currentQuestionIndex < questions.length - 1) {
@@ -158,18 +167,13 @@ const Quiz = () => {
   const handleReportClick = () => {
     setTextareaValue("");
     const currentQuestion = questions[currentQuestionIndex];
-    console.log("currentQuestioncurrentQuestion", currentQuestion.video_url);
-    console.log("currentQuestion", currentQuestion.question_id);
     setReportedQuestionId(currentQuestion.question_id);
-    // setReportedQuestionId(currentQuestion.qdata.questionId); // Set question ID
     setShowReportPopup(true); // Open modal
   };
 
   const handleShowVideoClick = () => {
     const currentQuestion = questions[currentQuestionIndex];
-    console.log("currentQuestioncurrentQuestion", currentQuestion.video_url);
     setVideoUrl(currentQuestion.video_url);
-    console.log("setVideoUrl", videoUrl);
     setShowVideoPopup(true);
   };
 
@@ -187,15 +191,12 @@ const Quiz = () => {
     setShowSubmitPopup(false);
     setShowResultPopup(false);
     router.back();
-    // router.push("/student");
   };
 
   const handleSubmit = async () => {
-    console.log("test test test");
     const selectedIssues = Object.keys(checkboxValues).filter(
       (key) => checkboxValues[key]
     );
-
     const payload = {
       student_id: 2,
       question_id: reportedQuestionId,
@@ -206,12 +207,7 @@ const Quiz = () => {
       technical_issue: checkboxValues.technical_issue,
       other: false,
       additional_comments: textareaValue,
-      // imageMistake
-      //   issues: selectedIssues,
-      //   description: textareaValue,
     };
-    console.log("payload", payload);
-    console.log("checkboxValues", checkboxValues);
     try {
       const response = await axiosInstance.post(
         `studentapis/report_issue`,
@@ -220,25 +216,19 @@ const Quiz = () => {
           headers: { "Content-Type": "application/json" },
         }
       );
-      console.log("Issue submitted successfully:", response.data);
       setShowReportPopup(false); // Close the popup
     } catch (error) {
       console.error("Error submitting the issue:", error);
     }
   };
-
-  // if (loading) return <div>Loading...</div>;
-  // if (error) return <div>Error loading data</div>;
-  if (!questions.length) return  <Loader />;
+  if (!questions.length) return <Loader />;
 
   const handleGoHome = () => {
     setIsLoader(true);
     router.back();
-    // router.push("/student");
   };
 
   return (
-    
     <div className="quiz-container">
       <div className="progress-head">
         <div className="progress-head-icon">
@@ -246,7 +236,6 @@ const Quiz = () => {
         </div>
         <div className="progress-details" style={{ alignItems: "center" }}>
           <div className="progress-info">
-            {/* test_type: popupType == "Quest" ? "PE" : popupType == "Milestone" ? "CLT" : popupType == "Readiness" ? "CRQ" : '', */}
             <span>
               {data.data.test.quiz_type == "PE"
                 ? "Quest"
@@ -256,11 +245,13 @@ const Quiz = () => {
                 ? "Readiness"
                 : ""}
             </span>
-
             <p>{data.data.name}</p>
           </div>
           <div className="chapter-info">
-            <button onClick={() => setShowSubmitPopup(true)} className="quit-btn">
+            <button
+              onClick={() => setShowSubmitPopup(true)}
+              className="quit-btn"
+            >
               <RxCross1 /> Quit
             </button>
           </div>
@@ -303,14 +294,17 @@ const Quiz = () => {
             </span>
           </div>
         </div>
-        {/* src={questions[currentQuestionIndex].icon} width={100} height={100} */}
         <div className="question-box">
           <div className="question">
             <div className="question-segment">
               <span className="question-segment-img">
                 {" "}
                 <Image
-                  src={questions[currentQuestionIndex].icon ? questions[currentQuestionIndex].icon : ''}
+                  src={
+                    questions[currentQuestionIndex].icon
+                      ? questions[currentQuestionIndex].icon
+                      : ""
+                  }
                   width={40}
                   height={40}
                   alt="Coin Icon"
@@ -318,7 +312,6 @@ const Quiz = () => {
               </span>
               <span>{questions[currentQuestionIndex].lu_name}</span>
             </div>
-            {/* <p>{questions[currentQuestionIndex].qdata.question}</p> */}
             <p
               dangerouslySetInnerHTML={{
                 __html: DOMPurify.sanitize(
@@ -327,23 +320,16 @@ const Quiz = () => {
               }}
             ></p>
           </div>
-
           <div className="options">
             {Object.values(questions[currentQuestionIndex].qdata.options).map(
               (option, index) => {
-                console.log('testnew',questions[currentQuestionIndex]);
                 const isCorrectAnswer =
                   index ===
                   questions[currentQuestionIndex].qdata.correct_answer;
                 const isUserAnswer = questions[currentQuestionIndex].answer;
                 const isUserOption = questions[currentQuestionIndex].option;
-                console.log("isCorrectAnswer", isCorrectAnswer);
-                console.log("isUserAnswer", isUserAnswer);
-                console.log("isUserOption", isUserOption);
-
                 let labelClass = "";
                 let labelWrongClass = "";
-
                 // Set `labelClass` for the correct answer
                 if (isCorrectAnswer) {
                   labelClass = "green-card"; // Default class for correct answers
@@ -351,17 +337,14 @@ const Quiz = () => {
                     labelClass += " correctanswer"; // Add extra class for a correct user answer
                   }
                 }
-
                 // Set `labelWrongClass` for the wrong user option
                 if (isUserAnswer == "wrong" && isUserOption === index) {
                   labelWrongClass = "red-card";
                 }
-
                 return (
                   <div
                     key={index}
-                    className={`option-card ${labelWrongClass} ${labelClass} 
-        `}
+                    className={`option-card ${labelWrongClass} ${labelClass}`}
                     style={{
                       pointerEvents: "none", // Disable pointer interactions
                       cursor: "not-allowed", // Change cursor to indicate disabled state
@@ -370,8 +353,6 @@ const Quiz = () => {
                     <span className="option-label-box">
                       {String.fromCharCode(65 + index)}
                     </span>
-                    {/* <span className="option-text">{option}</span>
-                     */}
                     <span
                       className="option-text"
                       dangerouslySetInnerHTML={{ __html: option }}
@@ -381,7 +362,6 @@ const Quiz = () => {
               }
             )}
           </div>
-
           <div className="question-video">
             <div className=" quiz-popup-btn">
               <div className="question-segment">
@@ -394,7 +374,6 @@ const Quiz = () => {
 
               <div
                 className="question-video-btn"
-                //   onClick={() => setShowVideoPopup(true)}
                 onClick={handleShowVideoClick}
               >
                 <Image src={VideoCamera} alt="Coin Icon" />
@@ -428,21 +407,13 @@ const Quiz = () => {
           </button>
         </div>
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
       {/* Submit Confirmation Popup */}
       {showSubmitPopup && (
         <div className="popup-overlay">
-          <div className="quiz-popup-box" style={{width: '350px'}}>
+          <div className="quiz-popup-box" style={{ width: "350px" }}>
             <h3>Quit ?</h3>
             <p>Are you sure you want to quit?</p>
-
-            {/* <div className="quiz-popup-red">
-              <p style={{ margin: "0px" }}>Attention!</p>
-              <p style={{ margin: "0px" }}>
-                Any unanswered questions will be scored as zero.
-              </p>
-            </div> */}
-
             <div className="quiz-popup-btn">
               <button
                 onClick={() => setShowSubmitPopup(false)}
@@ -451,7 +422,7 @@ const Quiz = () => {
                 Cancel
               </button>
               <button onClick={handleSubmitQuiz} className="yes-btn">
-              Yes
+                Yes
               </button>
             </div>
           </div>

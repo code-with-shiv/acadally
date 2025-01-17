@@ -5,7 +5,6 @@ import { useTable, useSortBy, useRowSelect } from "react-table";
 import { FiFilter } from "react-icons/fi";
 import { IoSearchOutline } from "react-icons/io5";
 import { FaArrowLeft, FaCaretDown, FaCaretUp } from "react-icons/fa";
-
 import { IoAddSharp } from "react-icons/io5";
 import { MdOutlineFileDownload } from "react-icons/md";
 import { PiShuffleBold } from "react-icons/pi";
@@ -38,10 +37,7 @@ export default function StudentEdit() {
     return dataToFilter.filter((item) => {
       const searchLower = searchQuery.toLowerCase();
       return (
-        // item.firstname.toLowerCase().includes(searchLower) ||
-        // item.lastname.toLowerCase().includes(searchLower) ||
         item.username.toLowerCase().includes(searchLower)
-        // item.email.toLowerCase().includes(searchLower)
       );
     });
   }, [searchQuery, studentData, teacherData, isTeacherView]);

@@ -1,13 +1,8 @@
 "use client";
 import "../../../../public/style/student.css";
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import "../../../../public/style/student.css";
-import { RxCross1 } from "react-icons/rx";
-import { FiFlag } from "react-icons/fi";
-import QuizIcon from "../../../../public/images/studentimg/Quiz.svg";
-import QuizCoin from "../../../../public/images/studentimg/quizcoin.svg";
 import ProficientIcon from "../../../../public/images/studentimg/ProficientIcon.svg";
 import BeginnerIcon from "../../../../public/images/studentimg/BeginnerIcon.svg";
 import DevelopingIcon from "../../../../public/images/studentimg/DevelopingIcon.svg";
@@ -17,7 +12,6 @@ import popupImg from "../../../../public/images/studentimg/CoinSparc.svg";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
 const Feedback = () => {
   const [quizFeedback, setQuizFeedback] = useState(null);
-
   const router = useRouter();
   const searchParams = useSearchParams();
   const [chapterId, setChapterId] = useState(0);
@@ -28,16 +22,12 @@ const Feedback = () => {
   const [popupType, setPopupType] = useState("");
   const [isLoader, setIsLoader] = useState(false);
   const [reviewPopClaimShow, setReviewPopClaimShow] = useState(false);
-
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
   const sectionIdparam = searchParams.get("section_id");
   const topicIdparam = searchParams.get("topic_id");
   const popupTypeparam = searchParams.get("test_type");
   const schoolIdparam = searchParams.get("school_id");
-
-  // console.log(schoolNameParam);
-  // localStorage.removeItem("quizResponses");
   useEffect(() => {
     // Set state based on query parameters
     schoolIdparam ? setSchoolId(schoolIdparam) : 0;
@@ -62,10 +52,6 @@ const Feedback = () => {
     }
   }, []);
 
-  // school_id=80&section_id=140&course_id=59&test_type=PE&chapter_id=319&topic_id=1106
-
-  console.log("quizFeedback", quizFeedback);
-
   const handleGoHome = () => {
     setIsLoader(true);
     router.push("/student");
@@ -82,23 +68,10 @@ const Feedback = () => {
         : popupType == "Readiness"
         ? "CRQ"
         : "";
-
-    console.log("schoolId", schoolId);
-    console.log("sectionId", sectionId);
-    console.log("courseId", courseId);
-
     router.push(
       `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&topic_id=${topicId}`
     );
   };
-
-  // const reviewData = localStorage.getItem("review");
-  // if(reviewData) {
-  //     setReviewPopClaimShow(true);
-  // }else{
-  //     setReviewPopClaimShow(false);
-  // }
-
   useEffect(() => {
     // Access localStorage only in the browser
     const reviewData = localStorage.getItem("review");
@@ -108,7 +81,6 @@ const Feedback = () => {
       setReviewPopClaimShow(false);
     }
   }, []);
-  // console.log('reviewData',reviewData);
   const handleCloseClaimShow = () => {
     setReviewPopClaimShow(false);
     localStorage.removeItem("review");
@@ -139,15 +111,9 @@ const Feedback = () => {
                 </div>
               </div>
             </div>
-
-            {/* {quizFeedback.data.feedback.map((item, index) => ( */}
-
             <div className="banner">
               <p>{quizFeedback.data.feedback.feedback_msg}</p>
             </div>
-
-            {/* ))} */}
-
             <div style={{ display: "flex", gap: "30px", marginBottom: "25px" }}>
               {[
                 {
@@ -179,8 +145,13 @@ const Feedback = () => {
             </div>
 
             <div
-              style={{ display: "flex", flexDirection: "column", gap: "15px" , overflowY: "auto",
-                height: "254px"}}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "15px",
+                overflowY: "auto",
+                height: "254px",
+              }}
             >
               {quizFeedback.data.feedback.lu_list.map((item, index) => (
                 <div
@@ -226,7 +197,6 @@ const Feedback = () => {
             <div className="modal-content">
               <div className="modal-body">
                 <h2>Congratulations!</h2>
-                {/* <p>You have earned a new badge!</p> */}
                 <Image src={popupImg} alt="Badge Popup" className="popup-img" />
                 <h3 className="modal-badge-title">
                   <span>
@@ -246,8 +216,6 @@ const Feedback = () => {
                 <button className="claim-btn" onClick={handleCloseClaimShow}>
                   Claim
                 </button>
-                {/* onClick={handleCloseClaimShow} */}
-                {/* setReviewPopClaimShow */}
               </div>
             </div>
           </div>

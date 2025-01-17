@@ -1,40 +1,37 @@
-'use client'
-import React, { useState, useEffect } from 'react';
-import Header from '../../../components/Header';
-import Sidebar from '../../../components/Sidebar';
-import '../../../../../public/style/onboarding.css';
-import UserCreation from '../../../components/UserCreation';
-import { useSearchParams } from 'next/navigation';
+"use client";
+import React, { useState, useEffect } from "react";
+import Header from "../../../components/Header";
+import Sidebar from "../../../components/Sidebar";
+import "../../../../../public/style/onboarding.css";
+import UserCreation from "../../../components/UserCreation";
+import { useSearchParams } from "next/navigation";
 
 export default function UploadUser() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
   const [sidebarActive, setSidebarActive] = useState("Schools");
   const searchParams = useSearchParams();
-
-
   const [schoolName, setSchoolName] = useState("");
   const [schoolCode, setSchoolCode] = useState("");
   const [schoolId, setSchoolid] = useState(0);
-  const [isClass, setisClass] = useState(null); 
+  const [isClass, setisClass] = useState(null);
   const [board, setBoard] = useState("");
 
-  const schoolNameParam = searchParams.get('schoolName');
-  const schoolCodeParam = searchParams.get('schoolCode');
-  const boardParam = searchParams.get('schoolBoard');
-  const schoolidparam = searchParams.get('schoolEditId');
-  const isClassparam = searchParams.get('section_name');
+  const schoolNameParam = searchParams.get("schoolName");
+  const schoolCodeParam = searchParams.get("schoolCode");
+  const boardParam = searchParams.get("schoolBoard");
+  const schoolidparam = searchParams.get("schoolEditId");
+  const isClassparam = searchParams.get("section_name");
 
   useEffect(() => {
     // Set state based on query parameters
-    (schoolNameParam)? setSchoolName(schoolNameParam):'';
-    (schoolCodeParam)? setSchoolCode(schoolCodeParam):'';
-    (boardParam) ? setBoard(boardParam):'';
-    (schoolidparam) ? setSchoolid(schoolidparam):'';
-    (isClassparam) ? setisClass(isClassparam):null;
-  }, [schoolNameParam, schoolCodeParam, boardParam,isClassparam]); // Depend on these parameters
+    schoolNameParam ? setSchoolName(schoolNameParam) : "";
+    schoolCodeParam ? setSchoolCode(schoolCodeParam) : "";
+    boardParam ? setBoard(boardParam) : "";
+    schoolidparam ? setSchoolid(schoolidparam) : "";
+    isClassparam ? setisClass(isClassparam) : null;
+  }, [schoolNameParam, schoolCodeParam, boardParam, isClassparam]); // Depend on these parameters
 
-  console.log('isClassparam',isClassparam);
   // Handle screen width change
   useEffect(() => {
     const handleResize = () => {
@@ -47,10 +44,10 @@ export default function UploadUser() {
       }
     };
 
-    window.addEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
     handleResize(); // Trigger once on mount to set the initial state
 
-    return () => window.removeEventListener('resize', handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   // Toggle sidebar on button click (but only if not on small screen)
@@ -61,12 +58,18 @@ export default function UploadUser() {
   };
 
   return (
-    <div className='container' sidebarActive={sidebarActive}>
+    <div className="container" sidebarActive={sidebarActive}>
       <Sidebar isCollapsed={isCollapsed} />
-      <div className={`main-content ${isCollapsed ? 'expanded' : ''}`}>
+      <div className={`main-content ${isCollapsed ? "expanded" : ""}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>
-         <UserCreation schoolId={schoolId} isClass={isClass} schoolName={schoolName} schoolCode={schoolCode} board={board}/>
+          <UserCreation
+            schoolId={schoolId}
+            isClass={isClass}
+            schoolName={schoolName}
+            schoolCode={schoolCode}
+            board={board}
+          />
         </main>
       </div>
     </div>

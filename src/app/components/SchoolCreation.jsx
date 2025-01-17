@@ -14,8 +14,8 @@ import Loader from "../components/Loader";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import axiosInstance from "../auth";
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import countries from "world-countries";
 
 // Map countries data to match react-select's expected format
@@ -23,8 +23,6 @@ const countryOptions = countries.map((country) => ({
   label: country.name.common,
   value: country.cca2, // ISO Alpha-2 code
 }));
-
-
 
 // Custom Dropdown Indicator
 const DropdownIndicator = (props) => {
@@ -34,8 +32,6 @@ const DropdownIndicator = (props) => {
     </components.DropdownIndicator>
   );
 };
-
-
 
 const customStyles = {
   control: (base) => ({
@@ -49,9 +45,9 @@ const customStyles = {
     fontWeight: "500",
     display: "flex",
     alignItems: "center",
-    cursor: 'pointer',
-    '&:hover': {
-      borderColor: '#ccc',
+    cursor: "pointer",
+    "&:hover": {
+      borderColor: "#ccc",
     },
   }),
   placeholder: (base) => ({
@@ -91,8 +87,6 @@ const customStyles = {
   }),
 };
 
-
-
 export default function SchoolCreation({ schoolEditId }) {
   // const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
@@ -106,7 +100,6 @@ export default function SchoolCreation({ schoolEditId }) {
   const [country, setCountry] = useState("");
   const [postCode, setPostCode] = useState("");
   const [schoolId, setschoolId] = useState("");
-  // const [schoolEditIds, setschoolEditId] = useState("");
   const [base64Image, setBase64Image] = useState("");
   const [errors, setErrors] = useState({});
   const [is_disable, setIs_disable] = useState();
@@ -115,19 +108,13 @@ export default function SchoolCreation({ schoolEditId }) {
   const [isSubmitDisabled, setIsSubmitDisabled] = useState(true);
   const fileInputRef = useRef(null);
   const [isLoader, setIsLoader] = useState(false);
-
   const [selectedCountry, setSelectedCountry] = useState(null);
 
   const handleChange = (selectedOption) => {
     setSelectedCountry(selectedOption);
     console.log("Selected country:", selectedOption);
   };
-
-
-
-
-
-  //  ----------- Datepicker ------------------ 
+  //  ----------- Datepicker ------------------
   const [startDate, setStartDate] = useState(null);
   const [sessionStartDate, setSessionStartDate] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -135,11 +122,9 @@ export default function SchoolCreation({ schoolEditId }) {
   const [isEndDateOpen, setIsEndDateOpen] = useState(false);
   const [sessionEndDate, setSessionEndDate] = useState(null);
   const [sessionEndDate2, setSessionEndDate2] = useState(null);
-
   // Define the min and max year for the session start date picker
   const minStartDate = new Date(2021, 0, 1);
   const maxStartDate = new Date(2028, 11, 31);
-
 
   const handleStartDateIconClick = () => {
     setIsStartDateOpen(!isStartDateOpen);
@@ -150,7 +135,6 @@ export default function SchoolCreation({ schoolEditId }) {
   const handleStartDateClickOutside = () => {
     setIsStartDateOpen(false);
   };
-
 
   // Handlers for opening/closing the end date picker
   const handleEndDateIconClick = () => {
@@ -163,10 +147,7 @@ export default function SchoolCreation({ schoolEditId }) {
     setIsEndDateOpen(false);
   };
 
-
-
   const router = useRouter();
-
   const handleGoBack = () => {
     setIsLoader(true);
     router.back();
@@ -179,11 +160,13 @@ export default function SchoolCreation({ schoolEditId }) {
     milestoneQuiz: true,
     remediationQuiz: true,
   });
+
   const academicSessions = [
     { label: "2025 - 2026", value: "2025-2026" },
     { label: "2026 - 2027", value: "2026-2027" },
     { label: "2027 - 2028", value: "2027-2028" },
   ];
+
   const schoolTypes = [
     { label: "Paid", value: "Paid" },
     { label: "Pilot", value: "Pilot" },
@@ -194,48 +177,39 @@ export default function SchoolCreation({ schoolEditId }) {
     { label: "ICSE", value: "ICSE" },
   ];
 
-
-
-
   const validateField = (name, value) => {
-    let error = '';
-    if (name === 'schoolName') {
+    let error = "";
+    if (name === "schoolName") {
       if (!value.trim()) {
-        error = 'School Name is required.';
+        error = "School Name is required.";
       } else if (!/^[A-Za-z0-9@_\-\.\s]+$/.test(value.trim())) {
-        error = 'School Name can only include letters, numbers, @, _, -, ., and spaces.';
+        error =
+          "School Name can only include letters, numbers, @, _, -, ., and spaces.";
       }
     }
 
-    if (name === 'schoolCode') {
+    if (name === "schoolCode") {
       if (!value.trim()) {
-        error = 'School Code is required.';
+        error = "School Code is required.";
       } else if (value.trim().length < 5) {
-        error = 'Must be at least 5 characters & only Alphanumeric allowed.';
+        error = "Must be at least 5 characters & only Alphanumeric allowed.";
       } else if (!/^[A-Za-z0-9]+$/.test(value.trim())) {
-        error = 'Must be at least 5 characters & only Alphanumeric allowed.';
+        error = "Must be at least 5 characters & only Alphanumeric allowed.";
       }
     }
 
-    if (name === 'postCode') {
+    if (name === "postCode") {
       if (!value.trim()) {
-        error = 'Post Code is required.';
+        error = "Post Code is required.";
       } else if (!/^\d{6}$/.test(value.trim())) {
-        error = 'Post Code must be exactly 6 digits.';
+        error = "Post Code must be exactly 6 digits.";
       }
     }
 
-    setErrors(prev => ({ ...prev, [name]: error }));
+    setErrors((prev) => ({ ...prev, [name]: error }));
   };
 
-
-
-
-
-
   const checkAllFieldsEmpty = () => {
-    console.log("Check all fields", selectedImage); // Clear any previously selected start date
-
     if (
       !schoolName &&
       !schoolCode &&
@@ -249,17 +223,16 @@ export default function SchoolCreation({ schoolEditId }) {
       !startDate &&
       !endDate &&
       !selectedImage
-      //   && !Object.values(activityTypes).some(value => value === true)
     ) {
       setIsSubmitDisabled(true);
     } else {
       setIsSubmitDisabled(false);
     }
   };
-  const isSubmitDisabledfield = !(
-    Object.values(errors).every(err => err === ''),
-    console.log("Check all fields", selectedImage),
-    typeof schoolName === "string" &&
+  const isSubmitDisabledfield = !(Object.values(errors).every(
+    (err) => err === ""
+  ),
+  typeof schoolName === "string" &&
     /^[A-Za-z0-9@_\-\s]+$/.test(schoolName.trim()) &&
     schoolName.trim() &&
     schoolCode.trim() &&
@@ -277,22 +250,19 @@ export default function SchoolCreation({ schoolEditId }) {
     academicSession &&
     startDate &&
     endDate &&
-    selectedImage
-  );
+    selectedImage);
 
   useEffect(() => {
-
     const fetchSchoolData = async () => {
       setIsLoader(true);
       try {
-        const response = await axiosInstance.get(`onboarding/schools/${schoolEditId}/`, {
-          headers: {
-            // Authorization: `Bearer ${yourBearerToken}`,
-          },
-        });
-        // setSchoolData(response.data);
+        const response = await axiosInstance.get(
+          `onboarding/schools/${schoolEditId}/`,
+          {
+            headers: {},
+          }
+        );
         if (response.data.status_code == 200) {
-          console.log('imagedata', response.data.data.school_logo);
           setSchoolName(response.data.data.school_name);
           setSchoolCode(response.data.data.school_shortcode);
           setSchoolType(response.data.data.school_type);
@@ -312,13 +282,12 @@ export default function SchoolCreation({ schoolEditId }) {
             milestoneQuiz: response.data.data.enabled_features.is_enabled_CLT,
             remediationQuiz: response.data.data.enabled_features.is_enabled_PAA,
           });
-          console.log('testnew', response.data.data.school_logo);
         } else {
           console.log("Error response school data:", response.data);
         }
         setIsLoader(false);
       } catch (error) {
-        console.log('testerror', error.response.data.message);
+        console.log("testerror", error.response.data.message);
         console.error("Error fetching school data:", error);
         setIsLoader(false);
         toast.error(error.response.data.message, {
@@ -360,7 +329,6 @@ export default function SchoolCreation({ schoolEditId }) {
 
   // Handle form submission
   const handleSubmit = async (nextres, schoolEditId) => {
-
     setIsLoader(true);
     const formData = new FormData();
     formData.append("school_name", schoolName);
@@ -408,7 +376,6 @@ export default function SchoolCreation({ schoolEditId }) {
     async function createSchool() {
       function logFormData(formData) {
         for (const [key, value] of formData.entries()) {
-          // console.log(`${key}:`, value);
         }
       }
       logFormData(formData);
@@ -437,12 +404,16 @@ export default function SchoolCreation({ schoolEditId }) {
           }
         } else {
           setIsLoader(true);
-          const response = await axiosInstance.post("onboarding/schools/", formData, {
-            headers: {
-              "Content-Type": "multipart/form-data",
-            },
-          });
-          console.log('next', response);
+          const response = await axiosInstance.post(
+            "onboarding/schools/",
+            formData,
+            {
+              headers: {
+                "Content-Type": "multipart/form-data",
+              },
+            }
+          );
+          console.log("next", response);
           if (response.status == 200 || response.status == 201) {
             setschoolId(response.data);
             if (nextres == 1) {
@@ -455,12 +426,8 @@ export default function SchoolCreation({ schoolEditId }) {
               setIsLoader(false);
             }
           }
-
         }
       } catch (error) {
-
-        // console.log('testerror',error.response.data.message);
-
         console.error(
           "Error creating school:",
           error.response?.data || error.message
@@ -484,14 +451,6 @@ export default function SchoolCreation({ schoolEditId }) {
     }
     createSchool();
   };
-  // Handle checkbox change
-  // const handleCheckboxChange = (e) => {
-  //   setActivityTypes({
-  //     ...activityTypes,
-  //     [e.target.name]: e.target.checked,
-  //   });
-  // };
-
   const handleCheckboxChange = (e) => {
     const { name, checked } = e.target;
 
@@ -499,21 +458,21 @@ export default function SchoolCreation({ schoolEditId }) {
       // If either Topic Quest or Remediation Quiz is clicked, sync the other
       if (checked) {
         // If the checkbox is checked, set both to true
-        setActivityTypes(prevState => ({
+        setActivityTypes((prevState) => ({
           ...prevState,
           topicQuest: true,
           remediationQuiz: true,
         }));
       } else {
         // If the checkbox is unchecked, set both to false
-        setActivityTypes(prevState => ({
+        setActivityTypes((prevState) => ({
           ...prevState,
           topicQuest: false,
           remediationQuiz: false,
         }));
       }
     } else {
-      setActivityTypes(prevState => ({
+      setActivityTypes((prevState) => ({
         ...prevState,
         [name]: checked,
       }));
@@ -532,42 +491,28 @@ export default function SchoolCreation({ schoolEditId }) {
     }
   };
 
-
   const handleAcademicSessionChange = (selectedOption) => {
     setAcademicSession(selectedOption.value);
-
     // Extract the start year from the academic session value
     const startYear = selectedOption.value.split("-")[0];
     const endYear = selectedOption.value.split("-")[1];
-    console.log("endYear", endYear);
-    console.log("startYear", startYear);
     const computedStartDate = new Date(`${startYear}-01-01`); // Assuming sessions start on June 1st
-    console.log("computedStartDate", computedStartDate);
     setSessionStartDate(computedStartDate);
     const computedEndDate = new Date(`${startYear}-12-31`); // Assuming sessions start on June 1st
-
-    console.log("computedStartendDate", computedEndDate);
-
     setSessionEndDate(computedEndDate);
     const computedEndDate2 = new Date(`${endYear}-12-31`);
     setSessionEndDate2(computedEndDate2);
-    //   setStartDate(null); // Clear any previously selected start date
-    // setEndDate(null);
   };
 
   const handleClearData = () => {
-    console.log('createSchool');
-
-    console.log('academicSession', academicSession);
-    console.log('board', board);
-    setSchoolName('');
-    setSchoolCode('');
-    setSchoolType('');
-    setBoard('');
-    setAddress('');
-    setLocation('');
-    setCountry('');
-    setPostCode('');
+    setSchoolName("");
+    setSchoolCode("");
+    setSchoolType("");
+    setBoard("");
+    setAddress("");
+    setLocation("");
+    setCountry("");
+    setPostCode("");
     setAcademicSession(null);
     setSessionStartDate(null);
     setStartDate(null);
@@ -580,11 +525,7 @@ export default function SchoolCreation({ schoolEditId }) {
       milestoneQuiz: true,
       remediationQuiz: true,
     });
-
-    console.log('academicSession1', academicSession);
-    // router.push("/onboarding/createschool");
   };
-
 
   return (
     <div className="right_content">
@@ -636,7 +577,6 @@ export default function SchoolCreation({ schoolEditId }) {
                     src={SchoolLogo}
                     alt="School logo"
                     className="school_logo"
-
                   />
                   <Image
                     src={SchoolCam}
@@ -650,11 +590,8 @@ export default function SchoolCreation({ schoolEditId }) {
                 ref={fileInputRef}
                 style={{ display: "none" }} // Hide the file input
                 onChange={handleImageUpload}
-                // accept="image/*"
                 accept=".jpeg,.png,.jpg,.svg"
               />
-
-              {/* <img src={selectedImage} /> */}
             </div>
             <p>School Logo</p>
           </div>
@@ -668,10 +605,11 @@ export default function SchoolCreation({ schoolEditId }) {
                   value={schoolName}
                   onChange={(e) => setSchoolName(e.target.value)}
                   required
-                  onBlur={(e) => validateField('schoolName', e.target.value)}
+                  onBlur={(e) => validateField("schoolName", e.target.value)}
                 />
-                {/* {errors.schoolName && <span className="error">{errors.schoolName}</span>} */}
-                {errors.schoolName && <span className="error">{errors.schoolName}</span>}
+                {errors.schoolName && (
+                  <span className="error">{errors.schoolName}</span>
+                )}
               </div>
               <div className="inputGroup">
                 <label>School Code</label>
@@ -680,21 +618,22 @@ export default function SchoolCreation({ schoolEditId }) {
                   placeholder="School Code"
                   value={schoolCode}
                   onChange={(e) => setSchoolCode(e.target.value)}
-                  onBlur={(e) => validateField('schoolCode', e.target.value)}
+                  onBlur={(e) => validateField("schoolCode", e.target.value)}
                 />
-                {errors.schoolCode && <span className="error">{errors.schoolCode}</span>}
+                {errors.schoolCode && (
+                  <span className="error">{errors.schoolCode}</span>
+                )}
               </div>
 
               <div className="inputGroup">
                 <label>School Type</label>
                 <div className="select-container">
                   <Select
-                    // value={schoolTypes.find(
-                    //   (type) => type.value === schoolType
-                    // )}
-                    value={schoolType ? schoolTypes.find(type => type.value === schoolType) : null}
-
-                    // value={schoolType}
+                    value={
+                      schoolType
+                        ? schoolTypes.find((type) => type.value === schoolType)
+                        : null
+                    }
                     onChange={(selectedOption) =>
                       setSchoolType(selectedOption.value)
                     }
@@ -704,7 +643,6 @@ export default function SchoolCreation({ schoolEditId }) {
                     components={{ DropdownIndicator }}
                     menuPosition="fixed"
                   />
-                  {/* {errors.schoolType && <span className="error">{errors.schoolType}</span>} */}
                 </div>
               </div>
             </div>
@@ -714,11 +652,13 @@ export default function SchoolCreation({ schoolEditId }) {
                 <label>Board</label>
                 <div className="select-container">
                   <Select
-                    // value={boards.find(
-                    //   (boardvalue) => boardvalue.value === board
-                    // )}
-                    value={board ? boards.find(boardvalue => boardvalue.value === board) : null}
-
+                    value={
+                      board
+                        ? boards.find(
+                            (boardvalue) => boardvalue.value === board
+                          )
+                        : null
+                    }
                     onChange={(selectedOption) =>
                       setBoard(selectedOption.value)
                     }
@@ -728,7 +668,6 @@ export default function SchoolCreation({ schoolEditId }) {
                     components={{ DropdownIndicator }}
                     menuPosition="fixed"
                   />
-                  {/* {errors.board && <span className="error">{errors.board}</span>} */}
                 </div>
               </div>
               <div className="inputGroup">
@@ -739,7 +678,6 @@ export default function SchoolCreation({ schoolEditId }) {
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                 />
-                {/* {errors.address && <span className="error">{errors.address}</span>} */}
               </div>
               <div className="inputGroup">
                 <label>Location</label>
@@ -749,46 +687,29 @@ export default function SchoolCreation({ schoolEditId }) {
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                 />
-                {/* {errors.location && <span className="error">{errors.location}</span>} */}
               </div>
             </div>
 
             <div className="formRow">
-              {/* <div className="inputGroup">
-                <label>Country</label>
-                <input
-                  type="text"
-                  placeholder="Enter Country"
-                  value={country}
-                  onChange={(e) => setCountry(e.target.value)}
-                />
-               </div>
- */}
-
-
               <div className="inputGroup">
                 <label htmlFor="country">Country</label>
                 <Select
                   id="country"
                   name="country"
-                  value={countryOptions.find((option) => option.value === country) || null}
-                  // onChange={handleChange}
-
-                  // value={selectedCountry.find((option) => option.value === country) || null}
-                  onChange={(selectedOption) => setCountry(selectedOption ? selectedOption.value : "")}
+                  value={
+                    countryOptions.find((option) => option.value === country) ||
+                    null
+                  }
+                  onChange={(selectedOption) =>
+                    setCountry(selectedOption ? selectedOption.value : "")
+                  }
                   options={countryOptions}
                   placeholder="Select Country"
                   styles={customStyles}
                   components={{ DropdownIndicator }}
                   menuPosition="fixed"
                 />
-                {/* {errors.country && <span className="error">{errors.country}</span>} */}
               </div>
-
-
-
-
-
               <div className="inputGroup">
                 <label>Post Code</label>
                 <input
@@ -796,16 +717,17 @@ export default function SchoolCreation({ schoolEditId }) {
                   placeholder="Enter Post Code"
                   value={postCode}
                   onChange={(e) => setPostCode(e.target.value)}
-                  onBlur={(e) => validateField('postCode', e.target.value)}
+                  onBlur={(e) => validateField("postCode", e.target.value)}
                   maxLength={6}
                 />
-                {errors.postCode && <span className="error">{errors.postCode}</span>}
+                {errors.postCode && (
+                  <span className="error">{errors.postCode}</span>
+                )}
               </div>
               <div className="inputGroup"></div>
             </div>
           </div>
         </div>
-        {/* <span style={{marginBottom:"20px"}}> Academic Session </span> */}
         <h3>Academic Session</h3>
         <div className="formSection">
           <div className="formRow">
@@ -813,7 +735,13 @@ export default function SchoolCreation({ schoolEditId }) {
               <label>Academic Session</label>
               <div className="select-container">
                 <Select
-                  value={academicSession ? academicSessions.find(session => session.value === academicSession) : null}
+                  value={
+                    academicSession
+                      ? academicSessions.find(
+                          (session) => session.value === academicSession
+                        )
+                      : null
+                  }
                   onChange={handleAcademicSessionChange}
                   options={academicSessions}
                   placeholder="Select Academic Session"
@@ -821,7 +749,6 @@ export default function SchoolCreation({ schoolEditId }) {
                   components={{ DropdownIndicator }}
                   menuPosition="fixed"
                 />
-                {/* {errors.academicSession && <span className="error">{errors.academicSession}</span>} */}
               </div>
             </div>
             <div className="inputGroup">
@@ -842,11 +769,12 @@ export default function SchoolCreation({ schoolEditId }) {
                   maxDate={sessionEndDate}
                   disabled={!sessionStartDate}
                 />
-                <CiCalendar className="calendar-icon" onClick={handleStartDateIconClick} />
-                {/* {errors.startDate && <span className="error">{errors.startDate}</span>} */}
+                <CiCalendar
+                  className="calendar-icon"
+                  onClick={handleStartDateIconClick}
+                />
               </div>
             </div>
-
 
             <div className="inputGroup">
               <label>Session End</label>
@@ -866,16 +794,14 @@ export default function SchoolCreation({ schoolEditId }) {
                   minDate={startDate} // Min date for end date must be after start date
                   disabled={!startDate}
                 />
-                <CiCalendar className="calendar-icon" onClick={handleEndDateIconClick} />
-                {/* {errors.endDate && <span className="error">{errors.endDate}</span>} */}
+                <CiCalendar
+                  className="calendar-icon"
+                  onClick={handleEndDateIconClick}
+                />
               </div>
             </div>
-
-
-
           </div>
         </div>
-        {/* <span style={{marginBottom:"20px"}}>Activity Types</span> */}
         <h3>Activity Types</h3>
         <div className="formSection">
           <div className="checkboxGroup">
@@ -926,12 +852,13 @@ export default function SchoolCreation({ schoolEditId }) {
               />{" "}
               Milestone Quiz
             </label>
-
           </div>
         </div>
         <div className="buttonGroup">
           <div className="left">
-            <button className="cancelButton" onClick={handleClearData}>Cancel</button>
+            <button className="cancelButton" onClick={handleClearData}>
+              Cancel
+            </button>
           </div>
           <div className="right">
             <button
@@ -942,13 +869,11 @@ export default function SchoolCreation({ schoolEditId }) {
               }}
               disabled={isSubmitDisabledfield}
               style={{
-                // backgroundColor: isSubmitDisabledfield ? 'grey' : '#007bff',
-                color: isSubmitDisabledfield ? '#FF8A00' : '#FF8A00',
-                cursor: isSubmitDisabledfield ? 'not-allowed' : 'pointer',
+                color: isSubmitDisabledfield ? "#FF8A00" : "#FF8A00",
+                cursor: isSubmitDisabledfield ? "not-allowed" : "pointer",
                 opacity: isSubmitDisabledfield ? 0.5 : 1,
-                textDecoration: 'underline'
+                textDecoration: "underline",
               }}
-
             >
               Save & Exit
             </button>
@@ -960,13 +885,11 @@ export default function SchoolCreation({ schoolEditId }) {
               }}
               disabled={isSubmitDisabledfield}
               style={{
-                backgroundColor: isSubmitDisabledfield ? '#6166AE' : '#6166AE',
-                color: isSubmitDisabledfield ? 'white' : 'white',
-                cursor: isSubmitDisabledfield ? 'not-allowed' : 'pointer',
+                backgroundColor: isSubmitDisabledfield ? "#6166AE" : "#6166AE",
+                color: isSubmitDisabledfield ? "white" : "white",
+                cursor: isSubmitDisabledfield ? "not-allowed" : "pointer",
                 opacity: isSubmitDisabledfield ? 0.5 : 1,
-
               }}
-
             >
               Next
             </button>
@@ -982,12 +905,10 @@ export default function SchoolCreation({ schoolEditId }) {
               pauseOnHover
               theme="colored"
             />
-
-
           </div>
         </div>
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }
