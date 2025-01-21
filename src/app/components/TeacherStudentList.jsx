@@ -241,8 +241,6 @@ export default function TeacherStudentList({
     setConfirmTextAll("");
     setErrorConfirmAll(0);
     setTypeDeleteAll(action);
-    console.log("action", action);
-
     setShowDeleteModal(false);
     setShowModal(true);
   };
@@ -795,7 +793,6 @@ const studentColumns = (
 
     Cell: ({ row }) => {
       // Access the 'created' value from the row's original data
-      console.log("row.originalonboardingstatus", row.original);
       const isCreated = row.original.onboardingstatus == "Sent" ? true : false;
       // Return the JSX based on the condition
       return (

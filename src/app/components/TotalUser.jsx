@@ -1,6 +1,5 @@
 "use client";
 import React, { useState, useMemo, useEffect } from "react";
-import Link from "next/link";
 import { useTable, useSortBy } from "react-table";
 import { FiFilter } from "react-icons/fi";
 import { FaArrowLeft } from "react-icons/fa";
@@ -270,7 +269,6 @@ const FilterBox = ({
   classOptions,
   setCallApi,
 }) => {
-  console.log("classSectionclassSection", classOptions);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedClasses, setSelectedClasses] = useState(appliedFilters || []); // Initialize from applied filters
   const [showMoreClasses, setShowMoreClasses] = useState(false);
@@ -293,7 +291,6 @@ const FilterBox = ({
     if ([...selectedClasses].length > 0) {
       setCallApi((prev) => (prev == 0 ? 1 : 0));
     }
-    console.log("Apply", [...selectedClasses]);
     setAppliedFilters([...selectedClasses]); // Persist the selection
     toggleFilter(); // Close the modal
   };
