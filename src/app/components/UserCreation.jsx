@@ -9,7 +9,7 @@ import Image from "next/image";
 import Papa from "papaparse";
 import CsvLogo from "../../../public/images/or.csv.svg";
 import Loader from "../components/Loader";
-import { FiFlag, FiEdit3 } from "react-icons/fi";
+import { FiEdit3 } from "react-icons/fi";
 import { useTable } from "react-table";
 import React from "react";
 import axiosInstance from "../auth";
@@ -52,8 +52,77 @@ export default function UserCreation({
       ["Jane Smith", "janesmith@example.com", "Class 2", "0987654321"], // Example row
     ];
 
+    // create student template csv 
+
+    const studentcreate = [
+      ["username","password","firstname","lastname","email","role1","phone1","coursecode","classcode","profile_field_admission_number"], // CSV headers
+      [,,"Minki","Agarwal","minki@gmail.com","student",8123409789,"c6a-maths,c6a-hindi","c6a","ghjk09823456"], // Example row
+      [,,"Gini","Agarwal","gini_ag@gmail.com","student",8123409780,"c6a-maths","c6a","ghjk09823452"], // Example row
+      [,,"Fena","Goel","fgoel@gmail.com","student",8755464318,"c6a-maths","c6a","ghjk09823450"], // Example row
+      [,,"Dina","Agarwal","dina_ag@gmail.com","student",8755464319,"c6a-maths","c6a","ghjk09823453"], // Example row
+    ];
+
+    // update student template csv
+    const studentupdate = [
+      ["username","firstname","lastname","email","profile_field_admission_number","role1","phone1","coursecode","classcode"], // CSV headers
+      ["dpsl057785","Saif","AliKhan","saifalikhan@example.com","ADM1017785","student",9012376851,"c6a-maths,c6a-science,c6a-art","c6a"], // Example row
+      ["dpsl057784","Taimur","AliKhan","taimurkhan@example.com","ADM1017784","student",9012376851,"c6a-maths,c6a-science,c6a-art","c6a"], // Example row
+    ];
+
+    // create teacher template csv
+    const teachercreate = [
+      ["username","password","firstname","lastname","email","profile_field_admission_number","role1","phone1","coursecode","classcode"], // CSV headers
+      [,,"Sarika","Agarwal","sarika@gmail.com",,"teacher",7345128967,"c6a-maths,c6b-maths","c6a,c6b"], // Example row
+      [,,"Rajni","Agarwal","sarika@gmail.com",,"teacher",7345120967,"c6a-maths","c6a"], // Example row
+      [,,"Sarika","Goel","sarika@gmail.com",,"teacher",7345120967,"c6a-maths","c6a"], // Example row
+      [,,"Sarika","Agarwal","sarika@gmail.com",,"teacher",7345120967,"c6a-maths,c6a-hindi","c6a"], // Example row
+    ];
+
+
+    
+    // update teacher template csv
+    const teacherupdate = [
+      ["username","firstname","lastname","email","profile_field_admission_number","role1","phone1","coursecode","classcode"], // CSV headers
+      ["ranbir@example.com","Ranbir","Agarwal","ranbir@example.com","hj72539","teacher",9123040987,"c6a-maths","c6a,c6b"], // Example row
+      ["ranbir@example.com","Ranbir","Kapoor","ranbir@example.com","hj72539","teacher",9123040987,"c8a-maths","c8a"], // Example row
+      ["ranbir@example.com","Ranbir","Kapoor","ranbir_4567@example.com","hj72539","teacher",9123090987,"c8b-maths","c8b"], // Example row
+    ];
+
+
+     // update teacher template csv
+     const createstudents_classwise = [
+      ["username","password","firstname","lastname","email","profile_field_admission_number","role1","phone1","coursecode"], // CSV headers
+      [,,"Minki","Agarwal","minki@gmail.com","ghjk09823456","student",8123409789,"c6a-maths"], // Example row
+      [,,"Gini","Agarwal","gini_ag@gmail.com","ghjk09823452","student",8123409780,"c6a-maths"], // Example row
+      [,,"Fena","Goel","fgoel@gmail.com","ghjk09823450","student",8755464318,"c6a-maths"], // Example row
+      [,,"Dina","Agarwal","dina_ag@gmail.com","ghjk09823453","student",8755464319,"c6a-maths"], // Example row
+    ];
+
+    let csvTemplateName = '';
+    let downloadedName = '';
+
+    if (selectTemplateValue.value == 1) {
+      csvTemplateName = studentcreate;
+      downloadedName = 'studentcreate';
+    }else if(selectTemplateValue.value == 2){
+      csvTemplateName = teachercreate;
+      downloadedName = 'teachercreate';
+    }else if(selectTemplateValue.value == 3){
+      csvTemplateName = studentupdate;
+      downloadedName = 'studentupdate';
+    }else if(selectTemplateValue.value == 4){
+      csvTemplateName = teacherupdate;
+      downloadedName = 'teacherupdate';
+    }else if(selectTemplateValue.value == 5){
+      csvTemplateName = createstudents_classwise;
+      downloadedName = 'createstudents_classwise';
+    }else{
+      csvTemplateName = studentcreate;
+      downloadedName = 'studentcreate';
+    }
     // Convert to CSV string
-    const csvString = Papa.unparse(csvTemplate);
+    // const csvString = Papa.unparse(csvTemplate);
+    const csvString = Papa.unparse(csvTemplateName);
     // Create a Blob from the CSV string
     const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
 
@@ -61,7 +130,7 @@ export default function UserCreation({
     const link = document.createElement("a");
     const url = URL.createObjectURL(blob);
     link.setAttribute("href", url);
-    link.setAttribute("download", "user_template.csv"); // Name of the downloaded file
+    link.setAttribute("download", downloadedName); // Name of the downloaded file
     link.style.visibility = "hidden";
     document.body.appendChild(link);
     link.click();
@@ -474,6 +543,9 @@ export default function UserCreation({
     { value: 5, label: "Create Student Class-wise" },
   ];
 
+  const handleDownloadCsv = (selectedOption) => {
+    setSelectTemplatevalue(selectedOption); // Update state with the selected option
+  }
   return (
     <div className="right_content">
       <div className="sch-creation-container">
@@ -490,7 +562,7 @@ export default function UserCreation({
         <div className="right-section" style={{ gap: "10px" }}>
           <Select
             value={selectTemplateValue}
-            // onChange={handleSelectClass}
+            onChange={handleDownloadCsv}
             options={selectTemplate}
             styles={customStyles}
             placeholder="Select Template"

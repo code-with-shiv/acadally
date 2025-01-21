@@ -4,14 +4,12 @@ import Image from "next/image";
 import SchoolLogo from "../../../public/images/school_user.svg";
 import SchoolCam from "../../../public/images/school_cam.svg";
 import { FaArrowLeft } from "react-icons/fa";
-import Link from "next/link";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { CiCalendar } from "react-icons/ci";
 import { FaAngleDown } from "react-icons/fa6";
 import Select, { components } from "react-select";
 import Loader from "../components/Loader";
-import axios from "axios";
 import { useRouter } from "next/navigation";
 import axiosInstance from "../auth";
 import { ToastContainer, toast } from "react-toastify";
@@ -112,7 +110,6 @@ export default function SchoolCreation({ schoolEditId }) {
 
   const handleChange = (selectedOption) => {
     setSelectedCountry(selectedOption);
-    console.log("Selected country:", selectedOption);
   };
   //  ----------- Datepicker ------------------
   const [startDate, setStartDate] = useState(null);
@@ -287,7 +284,6 @@ export default function SchoolCreation({ schoolEditId }) {
         }
         setIsLoader(false);
       } catch (error) {
-        console.log("testerror", error.response.data.message);
         console.error("Error fetching school data:", error);
         setIsLoader(false);
         toast.error(error.response.data.message, {

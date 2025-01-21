@@ -269,7 +269,7 @@ const FilterBox = ({
       endDate: endDate ? endDate.toLocaleDateString("en-GB") : null,
     };
 
-    setReqValue((prev) => (prev === 0 ? 1 : 0));
+    setReqValue((prev) => (prev == 0 ? 1 : 0));
     setAppliedFilters(filters.classes); // Persist the filters
     setStartAppliedFilters(filters.startDate);
     setEndAppliedFilters(filters.endDate);
@@ -493,7 +493,6 @@ const ActionMenu = ({
 
   const handleEditCourse = (schoolId) => {
     setIsLoader(true);
-    console.log(`Edit Course`, schoolId);
     router.push(`/onboarding/course/list?school_id=${schoolId}`);
   };
 
@@ -523,7 +522,8 @@ const ActionMenu = ({
           );
           setOpenMenu(false);
           if (response.status == 200 || response.status == 201) {
-            setReqValue((prevValue) => 1 - prevValue);
+            // setReqValue((prevValue) => 1 - prevValue);
+            setReqValue((prev) => (prev == 0 ? 1 : 0));
           }
         }
       } catch (error) {
