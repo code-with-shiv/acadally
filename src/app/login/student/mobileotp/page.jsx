@@ -292,6 +292,7 @@ function MobileOtp() {
               "Content-Type": "application/json",
             },
           });
+          console.log('response',response);
           if (response.status == 200) {
             setOtpError(false);
             if (action == "forgot") {
