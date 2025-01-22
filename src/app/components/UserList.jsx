@@ -5,7 +5,6 @@ import { useTable, useSortBy, useRowSelect } from "react-table";
 import { FiFilter } from "react-icons/fi";
 import { IoSearchOutline } from "react-icons/io5";
 import { FaArrowLeft, FaCaretDown, FaCaretUp } from "react-icons/fa";
-
 import { IoAddSharp } from "react-icons/io5";
 import { MdOutlineFileDownload } from "react-icons/md";
 import { PiShuffleBold } from "react-icons/pi";
@@ -38,10 +37,7 @@ export default function StudentEdit() {
     return dataToFilter.filter((item) => {
       const searchLower = searchQuery.toLowerCase();
       return (
-        // item.firstname.toLowerCase().includes(searchLower) ||
-        // item.lastname.toLowerCase().includes(searchLower) ||
         item.username.toLowerCase().includes(searchLower)
-        // item.email.toLowerCase().includes(searchLower)
       );
     });
   }, [searchQuery, studentData, teacherData, isTeacherView]);
@@ -78,7 +74,6 @@ export default function StudentEdit() {
   );
 
   const OnboardingApiUrl = process.env.NEXT_PUBLIC_ONBOARDING_API_URL;
-
   useEffect(() => {
     const yourBearerToken =
       "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzI5MDExNjA0LCJpYXQiOjE3Mjg5NzU2MDQsImp0aSI6IjYzNWNkZjE3YWU5YjQyYTk5Mjc4NTE3OTFlZDRlYjJlIiwidXNlcl9pZCI6IjY3MGNhMGU5YjBjMmI3YTJmYjA4Njg5OSJ9.PYfL9nE4QxozoUVEX-eFTrEMUCx7nTTOpvPJfj4I0To";

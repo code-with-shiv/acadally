@@ -8,10 +8,8 @@ import { RxCross2 } from "react-icons/rx";
 import Image from "next/image";
 import Papa from "papaparse";
 import CsvLogo from "../../../public/images/or.csv.svg";
-import axios from "axios";
 import Loader from "../components/Loader";
-// import { FaArrowLeft } from "react-icons/fa";
-import { FiFlag, FiEdit3 } from "react-icons/fi";
+import { FiEdit3 } from "react-icons/fi";
 import { useTable } from "react-table";
 import React from "react";
 import axiosInstance from "../auth";
@@ -54,8 +52,77 @@ export default function UserCreation({
       ["Jane Smith", "janesmith@example.com", "Class 2", "0987654321"], // Example row
     ];
 
+    // create student template csv 
+
+    const studentcreate = [
+      ["username","password","firstname","lastname","email","role1","phone1","coursecode","classcode","profile_field_admission_number"], // CSV headers
+      [,,"Minki","Agarwal","minki@gmail.com","student",8123409789,"c6a-maths,c6a-hindi","c6a","ghjk09823456"], // Example row
+      [,,"Gini","Agarwal","gini_ag@gmail.com","student",8123409780,"c6a-maths","c6a","ghjk09823452"], // Example row
+      [,,"Fena","Goel","fgoel@gmail.com","student",8755464318,"c6a-maths","c6a","ghjk09823450"], // Example row
+      [,,"Dina","Agarwal","dina_ag@gmail.com","student",8755464319,"c6a-maths","c6a","ghjk09823453"], // Example row
+    ];
+
+    // update student template csv
+    const studentupdate = [
+      ["username","firstname","lastname","email","profile_field_admission_number","role1","phone1","coursecode","classcode"], // CSV headers
+      ["dpsl057785","Saif","AliKhan","saifalikhan@example.com","ADM1017785","student",9012376851,"c6a-maths,c6a-science,c6a-art","c6a"], // Example row
+      ["dpsl057784","Taimur","AliKhan","taimurkhan@example.com","ADM1017784","student",9012376851,"c6a-maths,c6a-science,c6a-art","c6a"], // Example row
+    ];
+
+    // create teacher template csv
+    const teachercreate = [
+      ["username","password","firstname","lastname","email","profile_field_admission_number","role1","phone1","coursecode","classcode"], // CSV headers
+      [,,"Sarika","Agarwal","sarika@gmail.com",,"teacher",7345128967,"c6a-maths,c6b-maths","c6a,c6b"], // Example row
+      [,,"Rajni","Agarwal","sarika@gmail.com",,"teacher",7345120967,"c6a-maths","c6a"], // Example row
+      [,,"Sarika","Goel","sarika@gmail.com",,"teacher",7345120967,"c6a-maths","c6a"], // Example row
+      [,,"Sarika","Agarwal","sarika@gmail.com",,"teacher",7345120967,"c6a-maths,c6a-hindi","c6a"], // Example row
+    ];
+
+
+    
+    // update teacher template csv
+    const teacherupdate = [
+      ["username","firstname","lastname","email","profile_field_admission_number","role1","phone1","coursecode","classcode"], // CSV headers
+      ["ranbir@example.com","Ranbir","Agarwal","ranbir@example.com","hj72539","teacher",9123040987,"c6a-maths","c6a,c6b"], // Example row
+      ["ranbir@example.com","Ranbir","Kapoor","ranbir@example.com","hj72539","teacher",9123040987,"c8a-maths","c8a"], // Example row
+      ["ranbir@example.com","Ranbir","Kapoor","ranbir_4567@example.com","hj72539","teacher",9123090987,"c8b-maths","c8b"], // Example row
+    ];
+
+
+     // update teacher template csv
+     const createstudents_classwise = [
+      ["username","password","firstname","lastname","email","profile_field_admission_number","role1","phone1","coursecode"], // CSV headers
+      [,,"Minki","Agarwal","minki@gmail.com","ghjk09823456","student",8123409789,"c6a-maths"], // Example row
+      [,,"Gini","Agarwal","gini_ag@gmail.com","ghjk09823452","student",8123409780,"c6a-maths"], // Example row
+      [,,"Fena","Goel","fgoel@gmail.com","ghjk09823450","student",8755464318,"c6a-maths"], // Example row
+      [,,"Dina","Agarwal","dina_ag@gmail.com","ghjk09823453","student",8755464319,"c6a-maths"], // Example row
+    ];
+
+    let csvTemplateName = '';
+    let downloadedName = '';
+
+    if (selectTemplateValue.value == 1) {
+      csvTemplateName = studentcreate;
+      downloadedName = 'studentcreate';
+    }else if(selectTemplateValue.value == 2){
+      csvTemplateName = teachercreate;
+      downloadedName = 'teachercreate';
+    }else if(selectTemplateValue.value == 3){
+      csvTemplateName = studentupdate;
+      downloadedName = 'studentupdate';
+    }else if(selectTemplateValue.value == 4){
+      csvTemplateName = teacherupdate;
+      downloadedName = 'teacherupdate';
+    }else if(selectTemplateValue.value == 5){
+      csvTemplateName = createstudents_classwise;
+      downloadedName = 'createstudents_classwise';
+    }else{
+      csvTemplateName = studentcreate;
+      downloadedName = 'studentcreate';
+    }
     // Convert to CSV string
-    const csvString = Papa.unparse(csvTemplate);
+    // const csvString = Papa.unparse(csvTemplate);
+    const csvString = Papa.unparse(csvTemplateName);
     // Create a Blob from the CSV string
     const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
 
@@ -63,7 +130,7 @@ export default function UserCreation({
     const link = document.createElement("a");
     const url = URL.createObjectURL(blob);
     link.setAttribute("href", url);
-    link.setAttribute("download", "user_template.csv"); // Name of the downloaded file
+    link.setAttribute("download", downloadedName); // Name of the downloaded file
     link.style.visibility = "hidden";
     document.body.appendChild(link);
     link.click();
@@ -72,30 +139,17 @@ export default function UserCreation({
 
   const handleFileUpload = async (event) => {
     const file = event.target.files[0];
-    // console.log('schoolId',schoolId);
     if (file) {
-      console.log('filename', file.name);
-      console.log('type', uploadType);
       setSelectedFile(file);
       setFileName(file.name);
 
       let colcheck = file.name.includes("Teacher") ? 2 : 1;
-
-      //  let checktype = file.name.includes("Create") ? 1 : 2;
-      let checktype = file.name.includes("Create") ? 1 : (file.name.includes("Update") ? 2 : 0);
+      let checktype = file.name.includes("Create")
+        ? 1
+        : file.name.includes("Update")
+        ? 2
+        : 0;
       setCheckUploaded(checktype);
-      // if(uploadType == 1){
-
-      //   if(checktype ==1){
-      //     setCheckUploaded(true);
-      //   }
-      // }else if(uploadType == 2){
-      //    checktype = file.name.includes("Update") ? 1 : 0;
-      //    if(checktype ==1){
-      //     setCheckUploaded(true);
-      //   }
-      // }
-      // setCheckUploaded(true);
       SetColValue(colcheck);
       setIsUploading(true);
 
@@ -105,7 +159,6 @@ export default function UserCreation({
           if (prevProgress >= 100) {
             clearInterval(fakeUploadProgress);
             setIsUploading(false);
-            // setIsUploaded(true);
             return 100;
           }
           return prevProgress + 20;
@@ -114,7 +167,6 @@ export default function UserCreation({
 
       const formData = new FormData();
       formData.append("file", file);
-
       let classSegment;
       if (colcheck == 2) {
         classSegment = "";
@@ -141,7 +193,6 @@ export default function UserCreation({
         if (typeof responseData.data === "string") {
           // Replace 'NaN' with 'null' to make it valid JSON
           const sanitizedData = responseData.data.replace(/NaN/g, "null");
-
           try {
             response = JSON.parse(sanitizedData);
           } catch (error) {
@@ -154,7 +205,6 @@ export default function UserCreation({
 
         if (responseData.status == 200) {
           setIsUploaded(true);
-          console.log("Upload Success:", response.data.anomaly_rows);
           const transformAnomalyRows = (anomalyRows) => {
             if (!Array.isArray(anomalyRows)) {
               console.error("anomalyRows is not an array:", anomalyRows);
@@ -235,15 +285,12 @@ export default function UserCreation({
             ...anomalyRowsFormatted,
             ...applicableRowsFormatted,
           ];
-          console.log("allRowsFormatted", allRowsFormatted);
-
           localStorage.setItem(
             "allErrors",
             response.data.total_error_count || 0
           );
           localStorage.setItem("allRows", JSON.stringify(allRowsFormatted));
         } else {
-          // console.error("Upload failed with status:", response.status);
         }
       } catch (error) {
         setIsUploaded(false);
@@ -269,9 +316,9 @@ export default function UserCreation({
       fontWeight: "500",
       display: "flex",
       alignItems: "center",
-      cursor: 'pointer',
-      '&:hover': {
-        borderColor: '#ccc',
+      cursor: "pointer",
+      "&:hover": {
+        borderColor: "#ccc",
       },
     }),
     placeholder: (base) => ({
@@ -322,7 +369,6 @@ export default function UserCreation({
             "Content-Type": "application/json",
           },
         });
-        console.log('responssection', response);
         if (response.status == 200) {
           const totalTeachers = response.data.data.total_teachers;
           const totalStudents = response.data.data.total_students;
@@ -366,8 +412,8 @@ export default function UserCreation({
     const value = Array.isArray(selectedOptions)
       ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
       : selectedOptions
-        ? selectedOptions.value
-        : ""; // If it's an object, take the value
+      ? selectedOptions.value
+      : ""; // If it's an object, take the value
     setSectionId(value);
   };
 
@@ -476,13 +522,17 @@ export default function UserCreation({
   const handleCreateUserOne = () => {
     setIsLoader(true);
     // const editSchool = schoolId; // Get the value of the button
-    router.push(`/onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`);
+    router.push(
+      `/onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`
+    );
   };
 
   const handlePreview = () => {
     setIsLoader(true);
     // const editSchool = schoolId; // Get the value of the button
-    router.push(`/onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType}`);
+    router.push(
+      `/onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType}`
+    );
   };
 
   const selectTemplate = [
@@ -490,9 +540,12 @@ export default function UserCreation({
     { value: 2, label: "Create Teacher" },
     { value: 3, label: "Update Student" },
     { value: 4, label: "Update Teacher" },
-    { value: 5, label: "Create Student Class-wise" }
+    { value: 5, label: "Create Student Class-wise" },
   ];
 
+  const handleDownloadCsv = (selectedOption) => {
+    setSelectTemplatevalue(selectedOption); // Update state with the selected option
+  }
   return (
     <div className="right_content">
       <div className="sch-creation-container">
@@ -506,20 +559,10 @@ export default function UserCreation({
           </button>
           <span>Create User</span>
         </div>
-
-        {/* <div className="right-section">
-          <button
-            className="download-template-btn"
-            onClick={handleDownloadTemplate}
-          >
-            <MdOutlineFileDownload />
-            Download Template
-          </button>
-        </div> */}
-        <div className="right-section" style={{gap:'10px'}}>
+        <div className="right-section" style={{ gap: "10px" }}>
           <Select
             value={selectTemplateValue}
-            // onChange={handleSelectClass}
+            onChange={handleDownloadCsv}
             options={selectTemplate}
             styles={customStyles}
             placeholder="Select Template"
@@ -533,9 +576,7 @@ export default function UserCreation({
             Download Template
           </button>
         </div>
-
       </div>
-
 
       <div className="create-classSection" style={{ margin: "10px 0" }}>
         <div className="class-form">
@@ -559,21 +600,21 @@ export default function UserCreation({
         </div>
       </div>
 
-      <div className="creation-wreaper" style={{maxHeight:'50vh'}}>
+      <div className="creation-wreaper" style={{ maxHeight: "50vh" }}>
         <div className="sch-creation-container">
           <div className="left-section">
             <span>Upload User</span>
           </div>
           <div className="right-section">
-            <button onClick={handleCreateUserOne} className="onebyone"
+            <button
+              onClick={handleCreateUserOne}
+              className="onebyone"
               style={{ width: "auto" }}
             >
-              {/* /onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board} */}
               Create user one by one
             </button>
           </div>
         </div>
-
 
         <div className="create-classSection" style={{ margin: "10px 0" }}>
           <div className="formRow">
@@ -604,8 +645,8 @@ export default function UserCreation({
         </div>
 
         {/* File Upload Section */}
-        {uploadType !== null && (
-          !selectedFile ? (
+        {uploadType !== null &&
+          (!selectedFile ? (
             <div className="upload-user-section">
               <div className="upload-form">
                 <div className="file-upload-section">
@@ -693,33 +734,19 @@ export default function UserCreation({
                 </div>
               )}
             </div>
-          )
-        )}
-
-
+          ))}
         <div className="buttonGroup">
-          <div className="left">
-
-          </div>
-
+          <div className="left"></div>
           <div className="right">
-            {(checkUploaded == uploadType) && isUploaded && (
-              <button onClick={handlePreview} className="nextButton"
-              >
-                {/* /onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType} */}
+            {checkUploaded == uploadType && isUploaded && (
+              <button onClick={handlePreview} className="nextButton">
                 Preview
               </button>
             )}
           </div>
         </div>
-
-
-
-
-
-
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }

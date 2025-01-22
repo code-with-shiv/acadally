@@ -5,8 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import axios from "axios";
-// import $ from "jquery";
-// import OwlCarousel from "react-owl-carousel";
 import "../../../../../public/style/login.css";
 import sliderimage from "../../../../../public/images/sliderimage.svg";
 import sliderimage2 from "../../../../../public/images/sliderimage2.svg";
@@ -15,17 +13,14 @@ import ios from "../../../../../public/images/ios.svg";
 import android from "../../../../../public/images/android.svg";
 import logo from "../../../../../public/images/logo.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
-// import "owl.carousel/dist/assets/owl.carousel.css";
-// import "owl.carousel/dist/assets/owl.theme.default.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import Loader from "../../../components/Loader";
-import dynamic from 'next/dynamic';
 
 // Import the necessary CSS files
 import "owl.carousel/dist/assets/owl.carousel.css";
 import "owl.carousel/dist/assets/owl.theme.default.css";
 
-import {useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 // Dynamic import of jQuery
 const loadJQueryAndOwlCarousel = async () => {
@@ -50,7 +45,7 @@ function EmailPass() {
   const [isLoader, setIsLoader] = useState(false);
   const searchParams = useSearchParams();
   const name = searchParams.get("username");
-  
+
   const [showPassword, setShowPassword] = useState(false);
 
   const togglePasswordVisibility = () => {
@@ -74,7 +69,7 @@ function EmailPass() {
     e.preventDefault();
     setSubmit(true);
   };
-  
+
   const loginHandler = async (e) => {
     e.preventDefault();
     setSubmit(true);
@@ -88,16 +83,12 @@ function EmailPass() {
       });
 
       if (response.status == 200) {
-        console.log(response.data);
         const { access, refresh } = response.data;
-        console.log('Login successful', access, refresh);
-      // Store tokens in localStorage (or sessionStorage if you prefer)
-      localStorage.setItem("accessToken", access);
-      localStorage.setItem("role", "teacher");
-      localStorage.setItem("refreshToken", refresh);
-      console.log('Login successful', access, refresh);
-      router.push('/teacher/dashboard');
-        // Handle successful login here
+        // Store tokens in localStorage (or sessionStorage if you prefer)
+        localStorage.setItem("accessToken", access);
+        localStorage.setItem("role", "teacher");
+        localStorage.setItem("refreshToken", refresh);
+        router.push("/teacher/dashboard");
       } else {
         setError(true);
       }
@@ -107,7 +98,6 @@ function EmailPass() {
       setIsLoader(false);
       console.error("Error:", error);
     } finally {
-      // setIsLoader(false);
       setSubmit(false);
     }
   };
@@ -223,7 +213,7 @@ function EmailPass() {
                         src={slide.image}
                         alt={slide.alt}
                         className={slide.imgClass}
-                        style={{ width: "100%", height: "auto" }} 
+                        style={{ width: "100%", height: "auto" }}
                         priority
                       />
                     </div>
@@ -237,7 +227,10 @@ function EmailPass() {
             <div className="right-side">
               <div className="login-box mobileotp-box">
                 <div className="logo">
-                  <Image src={logo} alt="AcadAlly Logo" style={{ width: "100%", height: "auto" }} 
+                  <Image
+                    src={logo}
+                    alt="AcadAlly Logo"
+                    style={{ width: "100%", height: "auto" }}
                   />
                   <p>The Ultimate Learning Companion</p>
                 </div>
@@ -320,16 +313,22 @@ function EmailPass() {
               </div>
               <div className="download-app">
                 <p>For Best Experience Download AcadAlly Teacher App</p>
-                <Image src={ios} alt="iOS QR Code" style={{ width: "100%", height: "auto" }} 
-                      />
-                <Image src={android} alt="Android QR Code" style={{ width: "100%", height: "auto" }} 
-                      />
+                <Image
+                  src={ios}
+                  alt="iOS QR Code"
+                  style={{ width: "100%", height: "auto" }}
+                />
+                <Image
+                  src={android}
+                  alt="Android QR Code"
+                  style={{ width: "100%", height: "auto" }}
+                />
               </div>
             </div>
           </div>
         </div>
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }

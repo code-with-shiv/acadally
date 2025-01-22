@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import "../../../../../public/style/login.css";
@@ -11,17 +10,11 @@ import ios from "../../../../../public/images/ios-black.svg";
 import android from "../../../../../public/images/android-black.svg";
 import logo from "../../../../../public/images/orange-logo.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
-// import OwlCarousel from "react-owl-carousel";
-// import "owl.carousel/dist/assets/owl.carousel.css";
-// import "owl.carousel/dist/assets/owl.theme.default.css";
-// import $ from "jquery";
-// import "owl.carousel";
+
 import { useSearchParams } from "next/navigation";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Loader from "../../../components/Loader";
-import dynamic from 'next/dynamic';
-
 // Import the necessary CSS files
 import "owl.carousel/dist/assets/owl.carousel.css";
 import "owl.carousel/dist/assets/owl.theme.default.css";
@@ -50,21 +43,21 @@ function Createnewusername() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const userparam = searchParams.get("data");
-  
+
   useEffect(() => {
     if (userparam) {
       setUserName(userparam);
     }
   }, [userparam]);
 
-const handleUsernameChange = (e) => {
+  const handleUsernameChange = (e) => {
     setNewUsername(e.target.value);
     if (e.target.value === "") {
       setError(false);
     }
     setIsDisabled(e.target.value.trim() === "");
   };
-  
+
   const loginhandler = (e) => {
     e.preventDefault();
     setSubmit(true);
@@ -142,13 +135,12 @@ const handleUsernameChange = (e) => {
 
       let apiUrl;
       let userdata;
-      // let requestdata;
       apiUrl = `${leapApiUrl}onboarding/reset-username/`;
       if (isNumeric(username)) {
-        userdata = { new_username: newUsername,phone_number: username };
+        userdata = { new_username: newUsername, user_id: username };
         setIsString(true);
       } else {
-        userdata = { new_username: newUsername,email: username };
+        userdata = { new_username: newUsername, user_id: username };
         setIsString(false);
       }
 
@@ -159,10 +151,9 @@ const handleUsernameChange = (e) => {
               "Content-Type": "application/json",
             },
           });
-          if (response.status === 200) {
+          if (response.status == 200) {
             setError(false);
-              // console.log(requestdata);
-              router.push(`/login/student/createdusername`);
+            router.push(`/login/student/createdusername`);
           } else {
             setError(true);
             setIsLoader(false);
@@ -172,7 +163,6 @@ const handleUsernameChange = (e) => {
           setIsLoader(false);
           console.error("Error:", error);
         } finally {
-          // setIsLoader(false);
           setSubmit(false);
         }
       };
@@ -183,120 +173,130 @@ const handleUsernameChange = (e) => {
 
   return (
     <div className="container-fluid p-0">
-    <div className="wrapper  custom-height student-login">
-
-      <div className="owl-carousel owl-theme" id="slide-bg">
-        <div className="item slide" id="slide1">
+      <div className="wrapper  custom-height student-login">
+        <div className="owl-carousel owl-theme" id="slide-bg">
+          <div className="item slide" id="slide1"></div>
+          <div className="item slide" id="slide2"></div>
+          <div className="item slide" id="slide3"></div>
         </div>
-        <div className="item slide" id="slide2">
-        </div>
-        <div className="item slide" id="slide3">
-        </div>
-      </div>
-          <div className="row">
-            <div className="col-7">
-              <div className="owl-carousel owl-theme" id="slide-content">
-                <div className="item">
-                  <div className="left-side">
-                    <div className="title">
-                      <h1 className="green-text">Grow Smarter, Day by Day!</h1>
-                      <p>
-                        See your progress unfold and feel proud of each
-                        milestone. Celebrate your journey to success!
-                      </p>
-                    </div>
-                    <div className="img">
-                      <Image
-                        src={sliderimage}
-                        alt="Teacher and students illustration"
-                        className="img-slider1"
-                        style={{ width: "100%", height: "auto" }} 
-                        priority
-                      />
-                    </div>
+        <div className="row">
+          <div className="col-7">
+            <div className="owl-carousel owl-theme" id="slide-content">
+              <div className="item">
+                <div className="left-side">
+                  <div className="title">
+                    <h1 className="green-text">Grow Smarter, Day by Day!</h1>
+                    <p>
+                      See your progress unfold and feel proud of each milestone.
+                      Celebrate your journey to success!
+                    </p>
+                  </div>
+                  <div className="img">
+                    <Image
+                      src={sliderimage}
+                      alt="Teacher and students illustration"
+                      className="img-slider1"
+                      style={{ width: "100%", height: "auto" }}
+                      priority
+                    />
                   </div>
                 </div>
-                <div className="item">
-                  <div className="left-side">
-                    <div className="title">
-                      <h1 className="orange-text">
-                        Find Your Academic Superpower!
-                      </h1>
-                      <p>
-                        Uncover the best path for you and excel with
-                        personalized guidance. Discover the hero within your
-                        studies!
-                      </p>
-                    </div>
-                    <div className="img">
-                      <Image
-                        src={sliderimage2}
-                        alt="Teacher and students illustration"
-                        className="img-slider2"
-                        style={{ width: "100%", height: "auto" }} 
-                        priority
-                      />
-                    </div>
+              </div>
+              <div className="item">
+                <div className="left-side">
+                  <div className="title">
+                    <h1 className="orange-text">
+                      Find Your Academic Superpower!
+                    </h1>
+                    <p>
+                      Uncover the best path for you and excel with personalized
+                      guidance. Discover the hero within your studies!
+                    </p>
+                  </div>
+                  <div className="img">
+                    <Image
+                      src={sliderimage2}
+                      alt="Teacher and students illustration"
+                      className="img-slider2"
+                      style={{ width: "100%", height: "auto" }}
+                      priority
+                    />
                   </div>
                 </div>
-                <div className="item">
-                  <div className="left-side">
-                    <div className="title">
-                      <h1 className="red-text">
-                        Learn with Joy, Free from Judgement!
-                      </h1>
-                      <p>
-                        Experience a fun and supportive environment where every
-                        mistake is a chance to grow and every effort is
-                        appreciated.
-                      </p>
-                    </div>
-                    <div className="img">
-                      <Image
-                        src={sliderimage3}
-                        alt="Teacher and students illustration"
-                        className="img-slider3"
-                        style={{ width: "100%", height: "auto" }} 
-                        priority
-                      />
-                    </div>
+              </div>
+              <div className="item">
+                <div className="left-side">
+                  <div className="title">
+                    <h1 className="red-text">
+                      Learn with Joy, Free from Judgement!
+                    </h1>
+                    <p>
+                      Experience a fun and supportive environment where every
+                      mistake is a chance to grow and every effort is
+                      appreciated.
+                    </p>
+                  </div>
+                  <div className="img">
+                    <Image
+                      src={sliderimage3}
+                      alt="Teacher and students illustration"
+                      className="img-slider3"
+                      style={{ width: "100%", height: "auto" }}
+                      priority
+                    />
                   </div>
                 </div>
               </div>
             </div>
+          </div>
           <div className="col-5">
             <div className="right-side">
               <div className="login-box mobileotp-box">
                 <div className="logo">
-                  <Image src={logo} alt="" style={{ width: "100%", height: "auto" }} 
+                  <Image
+                    src={logo}
+                    alt=""
+                    style={{ width: "100%", height: "auto" }}
                   />
                   <p>The Ultimate Learning Companion</p>
                 </div>
                 <form onSubmit={loginhandler}>
-                                <div className="form-title mb-4">
-                                    <h2>Create New Username</h2>
-                                </div>
-                                <div className="label2 label-anime">
-                                    <input type="text" id="createnewusername" className="formselect"
-                                        name="createnewusername" onChange={handleUsernameChange} required />
-                                    <label>Create new Username</label>
-                                </div>
-                                <div className="space-150"></div>
-                                <button type="submit">Submit</button>
+                  <div className="form-title mb-4">
+                    <h2>Create New Username</h2>
+                  </div>
+                  <div className="label2 label-anime">
+                    <input
+                      type="text"
+                      id="createnewusername"
+                      className="formselect"
+                      name="createnewusername"
+                      onChange={handleUsernameChange}
+                      required
+                    />
+                    <label>Create new Username</label>
+                  </div>
+                  <div className="space-150"></div>
+                  <button type="submit">Submit</button>
                 </form>
               </div>
               <div className="download-app">
-                <p>For Best Experience Download AcadAlly Teacher App</p>
-                <Image src={ios} alt="QR Code" style={{ width: "100%", height: "auto" }} 
+                <p>For Best Experience Download AcadAlly Student App</p>
+                <Image
+                  src={ios}
+                  alt="QR Code"
+                  style={{ width: "100%", height: "auto" }}
                 />
-                <Image src={android} alt="QR Code" style={{ width: "100%", height: "auto" }} 
+                <Image
+                  src={android}
+                  alt="QR Code"
+                  style={{ width: "100%", height: "auto" }}
                 />
               </div>
             </div>
           </div>
         </div>
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }

@@ -3,10 +3,8 @@ import React, { useState, useEffect } from "react";
 import Header from "../../components/Header";
 import Sidebar from "../../components/Sidebar";
 import "../../../../public/style/onboarding.css";
-// import ClassCreation from '../component/ClassCreation';
 import TotalUser from "../../components/TotalUser";
 import { useSearchParams } from "next/navigation";
-import axios from "axios";
 import axiosInstance from "../../auth";
 
 export default function CreateUser() {
@@ -24,11 +22,11 @@ export default function CreateUser() {
   const schoolCodeParam = searchParams.get("schoolCode");
   const boardParam = searchParams.get("schoolBoard");
   const schoolidparam = searchParams.get("schoolEditId");
-  const [isLoader,setIsLoader] = useState(false);
+  const [isLoader, setIsLoader] = useState(false);
   const [sidebarActive, setSidebarActive] = useState("Schools");
   const [callApi, setCallApi] = useState(0);
-  const [appliedFilters, setAppliedFilters] = useState([]); 
-  console.log('home',appliedFilters);
+  const [appliedFilters, setAppliedFilters] = useState([]);
+
   useEffect(() => {
     // Set state based on query parameters
     schoolNameParam ? setSchoolName(schoolNameParam) : "";
@@ -66,32 +64,20 @@ export default function CreateUser() {
 
   useEffect(() => {
     setIsLoader(true);
-  //   let apiUrl;
-  //  let class_id = '';
-  //   if(appliedFilters.length > 0) {
-  //     // const array = [30];
-  //      class_id = appliedFilters.join(",");
 
-  //   }
-  //   if(class_id == ''){
-  //     apiUrl = `onboarding/schools/${schoolId}/sections/`;
-  //   }else{
-  //     apiUrl = `onboarding/schools/${schoolId}/sections/?class_id=${class_id}`;
-  //   }
-
-  let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
-const apiUrl = class_id ? `onboarding/schools/${schoolId}/sections/?class_id=${class_id}` : `onboarding/schools/${schoolId}/sections/`;
+    let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
+    const apiUrl = class_id
+      ? `onboarding/schools/${schoolId}/sections/?class_id=${class_id}`
+      : `onboarding/schools/${schoolId}/sections/`;
 
     const apiCall = async () => {
       try {
         const response = await axiosInstance.get(apiUrl, {
           headers: {
             "Content-Type": "application/json",
-            // Authorization: `Bearer ${yourBearerToken}`,
           },
         });
         if (response.status == 200) {
-          console.log(JSON.stringify(response));
           const totalTeachers = response.data.data.total_teachers;
           const totalStudents = response.data.data.total_students;
           setTotalTeacher(totalTeachers);
@@ -114,16 +100,14 @@ const apiUrl = class_id ? `onboarding/schools/${schoolId}/sections/?class_id=${c
       }
     };
 
-    if(schoolId > 0){
-    apiCall();
+    if (schoolId > 0) {
+      apiCall();
     }
-  }, [schoolId,callApi,appliedFilters]);
-
-
+  }, [schoolId, callApi, appliedFilters]);
 
   return (
     <div className="container">
-      <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive}/>
+      <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive} />
       <div className={`main-content ${isCollapsed ? "expanded" : ""}`}>
         <Header toggleSidebar={toggleSidebar} />
         <main>

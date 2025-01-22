@@ -1,10 +1,8 @@
 "use client";
-import Link from "next/link";
 import { FaArrowLeft } from "react-icons/fa";
 import Select, { components } from "react-select";
 import { useEffect, useState } from "react";
 import { FiEye, FiEyeOff } from "react-icons/fi";
-import axios from "axios";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import axiosInstance from "../auth";
@@ -24,7 +22,7 @@ export default function CreateUserOneByOne({
   userid,
   userRole,
   setIsLoader,
-  isLoader
+  isLoader,
 }) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -32,6 +30,7 @@ export default function CreateUserOneByOne({
   const [className, setClassName] = useState("");
   const [subjectName, setSubjectName] = useState("");
   const [roleName, setRoleName] = useState("");
+  const [genderName, setGenderName] = useState("");
   const [admissionNumber, setAdmissionNumber] = useState("");
   const [mobileNumber, setMobileNumber] = useState("");
   const [emailId, setEmailId] = useState("");
@@ -39,17 +38,14 @@ export default function CreateUserOneByOne({
   const [subjectLabel, setSubjectLabel] = useState("");
   const [subjectOptionData, setSubjectOptionData] = useState([]);
   const [roleLabel, setRolelabel] = useState("");
+  const [genderLabel, setGenderLabel] = useState("");
   const [isLogsOpen, setIsLogsOpen] = useState(false);
   const [classLabel, setClassLabel] = useState([]);
   const [classValue, setclassValue] = useState("");
   const [logsData, setLogsData] = useState("");
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false); // State for password moda
-  
   const [mobileNumberError, setMobileNumberError] = useState("");
 
-
-
-  
   // Toggle password modal
   const toggleLogs = () => setIsLogsOpen(!isLogsOpen);
   const togglePasswordModal = () =>
@@ -58,7 +54,13 @@ export default function CreateUserOneByOne({
   const roleOptions = [
     { value: "student", label: "Student" },
     { value: "teacher", label: "Teacher" },
-    // { value: 'admin', label: 'Admin' },
+  ];
+
+  const genderOptions = [
+    { value: "male", label: "Male" },
+    { value: "female", label: "Female" },
+    { value: "other", label: "Other" },
+    { value: "prefer_not_to_say", label: "Prefer not to say" },
   ];
 
   // Handle change for both single and multi-select
@@ -66,14 +68,11 @@ export default function CreateUserOneByOne({
     const valuesArray = selectedOptions.map((option) => option.value);
     setSubjectLabel(selectedOptions);
     const modifiedData = valuesArray.map((item) => {
-      // Split by the first "-" and take the second part (index 1)
-      // return item.split(' - ')[1];
       if (item.includes(" - ")) {
         return item.split(" - ")[1]; // Take the part after the first hyphen
       }
       return item; // If no hyphen, return the value as is
     });
-
     setSubjectName(modifiedData);
   };
 
@@ -83,7 +82,6 @@ export default function CreateUserOneByOne({
 
     // Ensure selected is an array
     const selectedArray = Array.isArray(selected) ? selected : [selected];
-
     if (selectedArray.length > 2 && selectedArray.indexOf(data) === 1) {
       return (
         <>
@@ -112,7 +110,6 @@ export default function CreateUserOneByOne({
     setShowPassword(!showPassword);
   };
 
-
   const customStyles = {
     control: (base) => ({
       ...base,
@@ -125,9 +122,9 @@ export default function CreateUserOneByOne({
       fontWeight: "500",
       display: "flex",
       alignItems: "center",
-      cursor: 'pointer',
-      '&:hover': {
-        borderColor: '#ccc',
+      cursor: "pointer",
+      "&:hover": {
+        borderColor: "#ccc",
       },
     }),
 
@@ -184,9 +181,6 @@ export default function CreateUserOneByOne({
       textOverflow: "ellipsis",
     }),
   };
-
-
-
   const handleSelectRole = (selectedOptions) => {
     setSubjectLabel("");
     setClassLabel("");
@@ -194,15 +188,27 @@ export default function CreateUserOneByOne({
     const value = Array.isArray(selectedOptions)
       ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
       : selectedOptions
-        ? selectedOptions.value
-        : ""; // If it's an object, take the value
+      ? selectedOptions.value
+      : ""; // If it's an object, take the value
 
     setRoleName(value);
   };
 
-  const handleSelectClass = (selectedOptions) => {
-    // setSubjectLabel('');
 
+  const handleSelectgender = (selectedOptions) => {
+
+    console.log("Selectgender", selectedOptions);
+    setGenderLabel(selectedOptions);
+    const value = Array.isArray(selectedOptions)
+      ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
+      : selectedOptions
+      ? selectedOptions.value
+      : ""; // If it's an object, take the value
+
+      setGenderName(value);
+  };
+
+  const handleSelectClass = (selectedOptions) => {
     if (roleName == "student" || roleName == "") {
       setSubjectLabel("");
     }
@@ -217,8 +223,8 @@ export default function CreateUserOneByOne({
         const filteredItems =
           subjectLabel.length > 0
             ? subjectLabel.filter((item2) =>
-              item2.label.startsWith(`${matchLabel} -`)
-            )
+                item2.label.startsWith(`${matchLabel} -`)
+              )
             : [];
 
         return filteredItems;
@@ -229,8 +235,8 @@ export default function CreateUserOneByOne({
     const value = Array.isArray(selectedOptions)
       ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
       : selectedOptions
-        ? selectedOptions.value
-        : ""; // If it's an object, take the value
+      ? selectedOptions.value
+      : ""; // If it's an object, take the value
 
     setclassValue(value);
     const existingClasses = sectionsCourses.filter((item) =>
@@ -250,19 +256,11 @@ export default function CreateUserOneByOne({
         });
       });
       setSubjectOptionData(subjectOptions); // Update state with the final subject options
-      console.log('subjectOptions11',subjectOptions);
     } else {
-      console.log("No matching classes found for the selected class codes.");
-      // Handle case where no classes are found, e.g., clear subjects or show a message
-      // setSubjects([]); // Clear subjects if needed
     }
   };
-
-  
   const handleSubmit = async (value) => {
     setIsLoader(true);
-
-
     // Front-end email validation
     const emailRegex = /^[a-z0-9._]+@[a-z]+\.[a-z]+$/;
     if (!emailRegex.test(emailId)) {
@@ -279,18 +277,10 @@ export default function CreateUserOneByOne({
       });
       return;
     }
-
-
-    console.log("valuevalue", value);
-    // Construct the desired output
-    // const baseURL = "https://leap2.acadally.com/onboarding/";
     if (userid < 1) {
-      console.log('1111');
-      // const baseURL = "https://leap2.acadally.com/onboarding/";
       const headers = {
         "Content-Type": "application/json",
       };
-
       let classShortCodes;
       if (typeof classValue == "string") {
         // Split the string by commas and trim whitespace to create an array
@@ -301,8 +291,7 @@ export default function CreateUserOneByOne({
         classShortCodes = []; // Fallback to an empty array if classValue is neither
       }
       try {
-        console.log('a');
-        if (roleName == '') {
+        if (roleName == "") {
           setIsLoader(false);
           toast.error("Role Can Not Be Empty", {
             position: "bottom-center",
@@ -313,25 +302,21 @@ export default function CreateUserOneByOne({
             draggable: true,
             progress: undefined,
             theme: "colored",
-            // transition: Slide,
           });
           return;
         }
         if (roleName == "student") {
-          console.log('studenta');
           const studentData = {
             email: emailId,
             first_name: firstName,
             last_name: lastName,
             phone_number: mobileNumber,
             roles: roleName,
+            gender: genderName == '' ? "prefer_not_to_say" : genderName,
             class_short_code: classValue,
             school_id: schoolId,
-            // admission_number: admissionNumber,
             ...(admissionNumber ? { admission_number: admissionNumber } : {}),
             course_short_codes: subjectName,
-            // username: userName,
-            // password:password,
             ...(userName ? { username: userName } : {}),
             ...(password ? { password: password } : {}),
           };
@@ -370,13 +355,13 @@ export default function CreateUserOneByOne({
             setclassValue("");
 
             if (value == 2) {
-              router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&rolevalue=1`);
+              router.push(
+                `/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&rolevalue=1`
+              );
             }
             setIsLoader(false);
           }
-          // setIsLoader(false);
         } else if (roleName === "teacher") {
-          console.log('teacherb');
           const classCourseAssociation = classLabel
             .map((item1) => {
               // Get all matching values from arr2 based on item1's label
@@ -391,7 +376,6 @@ export default function CreateUserOneByOne({
             .filter((item) => item.course_code.length > 0); // Filter out items with empty course_code arrays
           // Final output in the required format
           const result2 = classCourseAssociation;
-          // class_course_association:
           const modifiedData = result2.map((item) => {
             return {
               ...item, // Copy other properties
@@ -407,6 +391,7 @@ export default function CreateUserOneByOne({
             last_name: lastName,
             phone_number: mobileNumber,
             roles: roleName,
+            gender: genderName == '' ? "prefer_not_to_say" : genderName,
             school_id: schoolId,
             class_course_association: modifiedData,
             ...(userName ? { username: userName } : {}),
@@ -434,25 +419,21 @@ export default function CreateUserOneByOne({
             });
 
             if (value == 2) {
-              router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&rolevalue=2`);
+              router.push(
+                `/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&rolevalue=2`
+              );
             }
             setIsLoader(false);
           }
-
         }
-        console.log('end');
       } catch (error) {
-        console.log('errorend', error);
         setIsLoader(false);
         let errorval;
 
-        if (roleName == 'teacher') {
+        if (roleName == "teacher") {
           errorval = error.response.data.message;
-          console.log('error.response', error.response);
-          console.log("error11", errorval);
         } else {
           errorval = error.response.data.message;
-          console.log("error11", errorval);
         }
 
         toast.error(errorval, {
@@ -464,7 +445,6 @@ export default function CreateUserOneByOne({
           draggable: true,
           progress: undefined,
           theme: "colored",
-          // transition: Slide,
         });
 
         console.error(
@@ -489,10 +469,8 @@ export default function CreateUserOneByOne({
             const response = await axiosInstance.patch(updateUrl, data, {
               headers: {
                 "Content-Type": "application/json",
-                //   'Authorization': `Bearer ${token}`
               },
             });
-            console.log("Student profile updated:", response.data);
             setIsLoader(false);
             const successMsg = response.data.message;
             toast.success(successMsg, {
@@ -507,10 +485,8 @@ export default function CreateUserOneByOne({
             });
           } catch (error) {
             setIsLoader(false);
-            const errorval =  error.response.data.message;
-            console.log('1111==',error.response.data.message);
+            const errorval = error.response.data.message;
 
-            
             toast.error(errorval, {
               position: "bottom-center",
               autoClose: 5000,
@@ -520,11 +496,9 @@ export default function CreateUserOneByOne({
               draggable: true,
               progress: undefined,
               theme: "colored",
-              // transition: Slide,
             });
-            
             console.error("Error updating student profile:", error);
-          } 
+          }
         } else if (userRole == "teacher") {
           let classShortCodes;
           if (typeof classValue == "string") {
@@ -535,9 +509,6 @@ export default function CreateUserOneByOne({
           } else {
             classShortCodes = []; // Fallback to an empty array if classValue is neither
           }
-
-          // updateUrl = `${baseURL}student/user/${userid}/`;
-
           const classCourseAssociation = classLabel
             .map((item1) => {
               // Get all matching values from arr2 based on item1's label
@@ -552,7 +523,6 @@ export default function CreateUserOneByOne({
             .filter((item) => item.course_code.length > 0); // Filter out items with empty course_code arrays
           // Final output in the required format
           const result2 = classCourseAssociation;
-          console.log('result2',result2);
           const modifiedData = result2.map((item) => {
             return {
               ...item, // Copy other properties
@@ -562,8 +532,6 @@ export default function CreateUserOneByOne({
               }),
             };
           });
-
-          console.log('modifiedData',modifiedData);
           const data = {
             last_name: firstName,
             first_name: lastName,
@@ -573,19 +541,14 @@ export default function CreateUserOneByOne({
             ...(userName ? { username: userName } : {}),
             ...(password ? { password: password } : {}),
             ...(admissionNumber ? { admission_number: admissionNumber } : {}),
-            // class_short_codes: classShortCodes,
-            // course_short_codes: subjectName,
           };
           const updateUrl = `onboarding/teacher/user/${userid}/`;
           try {
             const response = await axiosInstance.patch(updateUrl, data, {
               headers: {
                 "Content-Type": "application/json",
-                //   'Authorization': `Bearer ${token}`
               },
             });
-            console.log("Teacher profile updated:", response.data);
-
             setIsLoader(false);
             const successMsg = response.data.message;
             toast.success(successMsg, {
@@ -600,18 +563,17 @@ export default function CreateUserOneByOne({
             });
           } catch (error) {
             setIsLoader(false);
-           const errorval =  error.response.data.message;
-        toast.error(errorval, {
-          position: "bottom-center",
-          autoClose: 5000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          theme: "colored",
-          // transition: Slide,
-        });
+            const errorval = error.response.data.message;
+            toast.error(errorval, {
+              position: "bottom-center",
+              autoClose: 5000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "colored",
+            });
             console.error("Error updating student profile:", error);
           }
         }
@@ -629,17 +591,26 @@ export default function CreateUserOneByOne({
           `onboarding/student/user/${userid}/`,
           {}
         );
-
         const data = response.data;
+        console.log('data',data);
         setLogsData(data.data.student_details.logs);
         setFirstName(data.data.user_details.first_name);
         setLastName(data.data.user_details.last_name);
         setUserName(data.data.user_details.username);
         setMobileNumber(data.data.user_details.phone_number);
+        setGenderName(data.data.user_details.gender);
         setAdmissionNumber(data.data.student_details.admission_number);
         setEmailId(data.data.user_details.email);
         const classValues = data.data.student_details.class_code;
         const subjectValues = data.data.student_details.course_ids;
+        const genderValues = data.data.user_details.gender;
+        const filteredgender = genderOptions.filter((item) =>
+          Array.isArray(genderValues)
+            ? genderValues.includes(item.value)
+            : item.value == genderValues
+        );
+        setGenderLabel(filteredgender);
+
         // Handle both single and multiple value cases
         const filteredClasses = classOptionData.filter((item) =>
           Array.isArray(classValues)
@@ -650,8 +621,8 @@ export default function CreateUserOneByOne({
         const classselectvalue = Array.isArray(filteredClasses)
           ? filteredClasses.map((option) => option.value).join(", ") // If it's an array, join the values into a string
           : filteredClasses
-            ? filteredClasses.value
-            : "";
+          ? filteredClasses.value
+          : "";
 
         setclassValue(classselectvalue);
         const existingClasses = sectionsCourses.filter((item) =>
@@ -663,13 +634,11 @@ export default function CreateUserOneByOne({
           const subjectOptions = existingClasses.flatMap((existingClass) =>
             existingClass.subjects.map((subject) => ({
               value: subject.course_code, // Use course_code or subject_name based on your requirement
-              // label: subject.subject_name
               label: `${sectionClasses} - ${subject.subject_name}`,
             }))
           );
 
           setSubjectOptionData(subjectOptions);
-
           const filteredsubject = subjectOptions.filter((item) =>
             Array.isArray(subjectValues)
               ? subjectValues.includes(item.value)
@@ -679,17 +648,11 @@ export default function CreateUserOneByOne({
           const subjectvaluesselect = Array.isArray(filteredsubject)
             ? filteredsubject.map((option) => option.value) // If it's an array, return an array of values
             : filteredsubject
-              ? [filteredsubject.value] // If it's a single object, return its value in an array
-              : [];
+            ? [filteredsubject.value] // If it's a single object, return its value in an array
+            : [];
 
           setSubjectName(subjectvaluesselect);
-          // Example: setSubjects(subjectOptions); // Update state if required
         } else {
-          console.log(
-            "No matching classes found for the selected class codes."
-          );
-          // Handle case where no classes are found, e.g., clear subjects or show a message
-          // setSubjects([]); // Clear subjects if needed
         }
       } catch (error) {
         console.error("API error:", error);
@@ -704,7 +667,7 @@ export default function CreateUserOneByOne({
           {}
         );
         const data = response.data;
-        console.log('checkdata',data);
+        console.log('data',data);
         setLogsData(data.data.teacher_details.logs);
         setFirstName(data.data.user_details.first_name);
         setLastName(data.data.user_details.last_name);
@@ -712,6 +675,15 @@ export default function CreateUserOneByOne({
         setMobileNumber(data.data.user_details.phone_number);
         setAdmissionNumber(data.data.teacher_details.admission_number);
         setEmailId(data.data.user_details.email);
+        setGenderName(data.data.user_details.gender);
+
+        const genderValues = data.data.user_details.gender;
+        const filteredgender = genderOptions.filter((item) =>
+          Array.isArray(genderValues)
+            ? genderValues.includes(item.value)
+            : item.value == genderValues
+        );
+        setGenderLabel(filteredgender);
 
         const transformedData =
           data.data.teacher_details.class_course_association.map(
@@ -720,9 +692,6 @@ export default function CreateUserOneByOne({
               label: class_name,
             })
           );
-
-        console.log('transformedData',transformedData);
-
         const formattedCourses =
           data.data.teacher_details.class_course_association.flatMap(
             (classItem) =>
@@ -731,22 +700,19 @@ export default function CreateUserOneByOne({
                 label: `${classItem.class_name} - ${course.course_name}`,
               }))
           );
-console.log('formattedCourses',formattedCourses);
         setSubjectLabel(formattedCourses);
         const classValues = data.data.teacher_details.class_codes;
         const subjectValues = data.data.teacher_details.course_codes;
         const transformedValues = transformedData.map((item) => item.value);
-
         const filteredClasses = classOptionData.filter((item) =>
           transformedValues.includes(item.value)
         );
         setClassLabel(filteredClasses);
-        console.log('filteredClasses',filteredClasses);
         const classselectvalue = Array.isArray(filteredClasses)
           ? filteredClasses.map((option) => option.value).join(", ") // If it's an array, join the values into a string
           : filteredClasses
-            ? filteredClasses.value
-            : "";
+          ? filteredClasses.value
+          : "";
 
         setclassValue(classselectvalue);
         const existingClasses = sectionsCourses.filter((item) =>
@@ -754,8 +720,6 @@ console.log('formattedCourses',formattedCourses);
         );
         if (existingClasses.length > 0) {
           // If matching classes are found, map the subjects into the desired format
-          // console
-          console.log('existingClasses',existingClasses);
           const subjectOptions = existingClasses.flatMap((existingClass) =>
             existingClass.subjects.map((subject) => ({
               value: `${existingClass.section_name} - ${subject.course_code}`, // Use course_code or subject_name based on your requirement
@@ -764,7 +728,6 @@ console.log('formattedCourses',formattedCourses);
           );
 
           setSubjectOptionData(subjectOptions);
-          console.log('subjectOptions',subjectOptions);
           const filteredsubject = subjectOptions.filter((item) =>
             Array.isArray(subjectValues)
               ? subjectValues.includes(item.value)
@@ -773,17 +736,12 @@ console.log('formattedCourses',formattedCourses);
           const subjectvaluesselect = Array.isArray(filteredsubject)
             ? filteredsubject.map((option) => option.value) // If it's an array, return an array of values
             : filteredsubject
-              ? [filteredsubject.value] // If it's a single object, return its value in an array
-              : [];
+            ? [filteredsubject.value] // If it's a single object, return its value in an array
+            : [];
 
           setSubjectName(subjectvaluesselect);
           // Example: setSubjects(subjectOptions); // Update state if required
         } else {
-          console.log(
-            "No matching classes found for the selected class codes."
-          );
-          // Handle case where no classes are found, e.g., clear subjects or show a message
-          // setSubjects([]); // Clear subjects if needed
         }
       } catch (error) {
         console.error("API error:", error);
@@ -805,19 +763,21 @@ console.log('formattedCourses',formattedCourses);
       setRoleName("teacher");
     }
   }, [userRole, userid, classOptionData]); // Dependencies to watch for changes
+
   const handleGoBack = () => {
     setIsLoader(true);
     router.back();
   };
+
   // handleCreateUserOne
   const handleBulkUpload = () => {
     setIsLoader(true);
-    // const editSchool = schoolId; // Get the value of the button
-    router.push(`/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&isClass=false`);
+    router.push(
+      `/onboarding/userdashboard/uploaduser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&isClass=false`
+    );
   };
 
   const handleCancle = () => {
-
     setFirstName("");
     setLastName("");
     setUserName("");
@@ -833,27 +793,15 @@ console.log('formattedCourses',formattedCourses);
     setRolelabel("");
     setClassLabel([]);
     setclassValue("");
-
-  }
-  // ================================================
-  // ------------------------------------------------
-
+    setGenderName('');
+    setGenderLabel('');
+  };
   const sendPreviousPassword = async () => {
-
-    console.log('Sending previous password', userName);
     setIsLoader(true); // Set loading state to true when the API request starts
-    // setError(null); // Reset any previous errors
-    // setSuccess(null); // Reset any previous success messages
-
     try {
-      const response = await axiosInstance.post('/onboarding/send-password/', {
+      const response = await axiosInstance.post("/onboarding/send-password/", {
         username: userName, // Pass the username as 'dev'
       });
-
-      // Handle the response (e.g., show a success message)
-      // setSuccess('Password sent successfully!');
-      console.log('send', response); // Log the response data if needed
-
       if (response.status == 200) {
         const successMsg = response.data.status;
         toast.success(successMsg, {
@@ -866,14 +814,8 @@ console.log('formattedCourses',formattedCourses);
           progress: undefined,
           theme: "colored",
         });
-
       }
-
-
     } catch (error) {
-      // Handle the error (e.g., show an error message)
-      // setError('An error occurred while sending the password.');
-      console.error('fail', error); // Log the error for debugging purposes
       const errorval = error.response.data.status;
       toast.error(errorval, {
         position: "bottom-center",
@@ -884,13 +826,11 @@ console.log('formattedCourses',formattedCourses);
         draggable: true,
         progress: undefined,
         theme: "colored",
-        // transition: Slide,
       });
     } finally {
       setIsLoader(false);
     }
   };
-
 
   return (
     <div className="right_content">
@@ -903,16 +843,11 @@ console.log('formattedCourses',formattedCourses);
           >
             <FaArrowLeft />
           </button>
-          {/* <span>{userid < 0 ?'Create User':'Update User'}</span>
-           */}
-          <span>{userid < 1 ? 'Create User' : 'Update User'}</span>
-
+          <span>{userid < 1 ? "Create User" : "Update User"}</span>
         </div>
         {userid < 1 ? (
           <div className="right-section">
-            <button onClick={handleBulkUpload}
-              className="onebyone"
-            >
+            <button onClick={handleBulkUpload} className="onebyone">
               Bulk Creation
             </button>
           </div>
@@ -938,9 +873,7 @@ console.log('formattedCourses',formattedCourses);
           ""
         )}
       </div>
-
-
-      <div className="create-classSection" style={{ margin: "10px 0" }}>
+      {/* <div className="create-classSection" style={{ margin: "10px 0" }}>
         <div className="class-form">
           <div
             className="school-info"
@@ -960,8 +893,10 @@ console.log('formattedCourses',formattedCourses);
             </div>
           </div>
         </div>
-      </div>
-      <div className="creation-wreaper" style={{ maxHeight: '50vh' }}>
+      </div> */}
+
+      
+      <div className="creation-wreaper" style={{ maxHeight: "50vh" }}>
         <div className="formSection">
           <div className="formGroup">
             <div className="formRow">
@@ -983,7 +918,28 @@ console.log('formattedCourses',formattedCourses);
                   onChange={(e) => setLastName(e.target.value)}
                 />
               </div>
+              
               <div className="inputGroup">
+                <label>Gender</label>
+                <Select
+                  name="gender"
+                  value={genderLabel}
+                  onChange={handleSelectgender}
+                  options={genderOptions}
+                  styles={customStyles}
+                  placeholder="Select Gender"
+                  className="dropdown-wrapper"
+                  menuPosition="fixed"
+                  menuShouldScrollIntoView={false}
+                  // isDisabled={userRole === "teacher" || userRole === "student"}
+                />
+              </div>
+
+              
+            </div>
+
+            <div className="formRow">
+            <div className="inputGroup">
                 <label>Username</label>
                 <input
                   type="text"
@@ -992,23 +948,12 @@ console.log('formattedCourses',formattedCourses);
                   onChange={(e) => setUserName(e.target.value)}
                 />
               </div>
-            </div>
-
-            <div className="formRow">
-              {/* <div className="inputGroup">
-                                <label>Class</label>
-                                <input type="text" placeholder="Enter Class" value={className} onChange={(e)=> setClassName(e.target.value)}/>
-                            </div> */}
-
               <div className="inputGroup">
                 <label>Role</label>
-                {/* Single-selection dropdown for role */}
                 <Select
                   name="role"
                   value={roleLabel}
                   onChange={handleSelectRole}
-                  // value={formData.role}
-                  // onChange={(selectedOption) => handleSelectChange(selectedOption, 'role')}
                   options={roleOptions}
                   styles={customStyles}
                   placeholder="Select Role"
@@ -1020,30 +965,28 @@ console.log('formattedCourses',formattedCourses);
               </div>
               <div className="inputGroup">
                 <label>Class</label>
-                {/* Single-selection dropdown for role */}
                 <Select
                   name="Class"
                   value={classLabel}
                   onChange={handleSelectClass}
-                  // value={formData.role}
-                  // onChange={(selectedOption) => handleSelectChange(selectedOption, 'role')}
                   options={classOptionData}
                   styles={customStyles}
                   placeholder="Select Class"
                   className="dropdown-wrapper"
                   menuPosition="fixed"
                   components={{ MultiValueContainer }}
-                  // components={roleName === 'teacher' ? { MultiValueContainer } : ''}
-
-                  // menuShouldScrollIntoView={false}
                   hideSelectedOptions={false}
                   isMulti={roleName == "teacher"}
                 />
               </div>
 
-              <div className="inputGroup">
+              
+            </div>
+
+            <div className="formRow">
+
+            <div className="inputGroup">
                 <label>Subject</label>
-                {/* Multi-selection dropdown for subject */}
                 <Select
                   name="subject"
                   value={subjectLabel} // Show selected classes only when editing
@@ -1055,16 +998,9 @@ console.log('formattedCourses',formattedCourses);
                   placeholder="Select Subject"
                   className="dropdown-wrapper"
                   menuPosition="fixed"
-                  // menuShouldScrollIntoView={false}
                   hideSelectedOptions={false}
                 />
               </div>
-
-
-            </div>
-
-            <div className="formRow">
-              {/* {(roleName !== 'teacher' && userid < 1 ) ? ( */}
               <div className="inputGroup">
                 <label>Admission Number</label>
                 <input
@@ -1074,20 +1010,8 @@ console.log('formattedCourses',formattedCourses);
                   onChange={(e) => setAdmissionNumber(e.target.value)}
                 />
               </div>
-              {/* ) : ''} */}
-
               <div className="inputGroup">
                 <label>Mobile Number</label>
-                {/* <input
-                  type="text"
-                  placeholder="Enter Mobile Number"
-                  value={mobileNumber}
-                  onChange={(e) => setMobileNumber(e.target.value)}
-                /> */}
-
-
-
-
                 <input
                   type="tel"
                   placeholder="Enter Mobile Number"
@@ -1099,7 +1023,9 @@ console.log('formattedCourses',formattedCourses);
                       setMobileNumber(value);
                       // Real-time validation
                       if (value.length !== 10 && value.length > 0) {
-                        setMobileNumberError("Mobile Number must be exactly 10 digits.");
+                        setMobileNumberError(
+                          "Mobile Number must be exactly 10 digits."
+                        );
                       } else {
                         setMobileNumberError("");
                       }
@@ -1112,13 +1038,11 @@ console.log('formattedCourses',formattedCourses);
                     {mobileNumberError}
                   </span>
                 )}
-
-
-
               </div>
-
-
-
+              
+            </div>
+            
+              <div className="formRow">
               <div className="inputGroup">
                 <label>Email ID</label>
                 <input
@@ -1128,10 +1052,7 @@ console.log('formattedCourses',formattedCourses);
                   onChange={(e) => setEmailId(e.target.value)}
                 />
               </div>
-            </div>
-            {/* userid */}
-            {userid < 1 ? (
-              <div className="formRow">
+              {userid < 1 ? (
                 <div className="inputGroup" style={{ position: "relative" }}>
                   <label>Password</label>
                   <input
@@ -1156,20 +1077,25 @@ console.log('formattedCourses',formattedCourses);
                     {showPassword ? <FiEye /> : <FiEyeOff />}
                   </span>
                 </div>
-                <div className="inputGroup"></div>
+                 ) : (
+                  ""
+                )}
+                {/* <div className="inputGroup"></div> */}
                 <div className="inputGroup"></div>
               </div>
-            ) : (
-              ""
-            )}
+           
             {userid > 0 ? (
-              <div className="formRow" style={{ marginTop: '35px' }}>
+              <div className="formRow" style={{ marginTop: "35px" }}>
                 <div className="inputGroup">
-                  <div className="genpass" onClick={togglePasswordModal}> Regenerate New Password </div>
+                  <div className="genpass" onClick={togglePasswordModal}>
+                    {" "}
+                    Regenerate New Password{" "}
+                  </div>
                 </div>
                 <div className="inputGroup">
-                  <div className="genpass" onClick={sendPreviousPassword} >Send Previous Password</div>
-
+                  <div className="genpass" onClick={sendPreviousPassword}>
+                    Send Previous Password
+                  </div>
                 </div>
                 <ToastContainer
                   position="bottom-center"
@@ -1189,16 +1115,19 @@ console.log('formattedCourses',formattedCourses);
             )}
           </div>
         </div>
-        {/* onClick={togglePasswordModal} */}
         {userid < 1 ? (
           <div className="buttonGroup">
             <div className="left">
-              <button className="cancelButton" onClick={handleCancle}>Cancel</button>
+              <button className="cancelButton" onClick={handleCancle}>
+                Cancel
+              </button>
             </div>
             <div className="right">
-              <button className="saveButton" onClick={() => handleSubmit(1)}
-                // onClick={handleSubmit} 
-                style={{ textDecoration: 'underline' }}>
+              <button
+                className="saveButton"
+                onClick={() => handleSubmit(1)}
+                style={{ textDecoration: "underline" }}
+              >
                 Submit & Create New User
               </button>
               <ToastContainer
@@ -1220,13 +1149,9 @@ console.log('formattedCourses',formattedCourses);
           </div>
         ) : (
           <div className="buttonGroup">
-            <div className="left">
-              {/* <button className="cancelButton">Cancel</button> */}
-            </div>
+            <div className="left"></div>
             <div className="right">
-              <button className="nextButton" onClick={() => handleSubmit(3)}
-              // onClick={handleSubmit}
-              >
+              <button className="nextButton" onClick={() => handleSubmit(3)}>
                 Update Profile
               </button>
             </div>
@@ -1240,7 +1165,7 @@ console.log('formattedCourses',formattedCourses);
           userName={userName}
         />
       )}
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }
@@ -1299,7 +1224,6 @@ const PasswordModal = ({ togglePasswordModal, userName }) => {
             togglePasswordModal();
           },
         });
-
         // togglePasswordModal(); // Close the modal if successful
       } catch (error) {
         console.error(
@@ -1318,14 +1242,11 @@ const PasswordModal = ({ togglePasswordModal, userName }) => {
         draggable: true,
         progress: undefined,
         theme: "colored",
-        // transition: Slide,
         onClose: () => {
           // Call togglePasswordModal when the toast is dismissed
           // togglePasswordModal();
         },
       });
-      // togglePasswordModal();
-      // return;
     }
   };
 
@@ -1495,7 +1416,6 @@ const PasswordModal = ({ togglePasswordModal, userName }) => {
 
 // LogsModal Component
 const LogsModal = ({ toggleLogs, logsData }) => {
-  console.log("logsData", logsData);
   return (
     <>
       <div className="filter-box">
@@ -1529,7 +1449,7 @@ const LogsModal = ({ toggleLogs, logsData }) => {
               >
                 {log.description.updated_fields
                   ? "Updated fields: " +
-                  JSON.stringify(log.description.updated_fields)
+                    JSON.stringify(log.description.updated_fields)
                   : "N/A"}
               </p>
               <label style={{ marginBottom: "0px" }}>Action Taken By</label>

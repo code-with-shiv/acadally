@@ -1,11 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import React from "react";
-import 'bootstrap/dist/css/bootstrap.min.css';
+import "bootstrap/dist/css/bootstrap.min.css";
 import "../../../public/style/login.css";
 import studentImage from "../../../public/images/student.svg";
 import teacherImage from "../../../public/images/teacher.svg";
-import vectorImg from "../../../public/images/Vector.svg";
 
 function Login() {
   return (
@@ -18,20 +17,23 @@ function Login() {
           </h1>
         </div>
         <div className="box2">
-          <Link href="/login/student" style={{ textDecoration: 'none' }}>
+          <Link href="/login/student" style={{ textDecoration: "none" }}>
             <div className="image activeimage">
-              <Image src={studentImage} alt="Student" 
-              style={{ width: "100%", height: "auto" }} 
+              <Image
+                src={studentImage}
+                alt="Student"
+                style={{ width: "100%", height: "auto" }}
               />
               <h2>Student</h2>
             </div>
           </Link>
-          <Link href="/login/teacher" style={{ textDecoration: 'none' }}>
+          <Link href="/login/teacher" style={{ textDecoration: "none" }}>
             <div className="image activeimage">
-              <Image src={teacherImage} alt="Teacher" 
-              style={{ width: "100%", height: "auto" }}
+              <Image
+                src={teacherImage}
+                alt="Teacher"
+                style={{ width: "100%", height: "auto" }}
               />
-              {/* <Image className="sub hover-img" src={vectorImg} alt="Vector" /> */}
               <h2>Teacher</h2>
             </div>
           </Link>

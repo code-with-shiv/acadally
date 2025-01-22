@@ -1,17 +1,13 @@
 "use client";
-import Link from "next/link";
 import {
   FaArrowLeft,
   FaCaretUp,
   FaCaretDown,
   FaAngleDown,
   FaAngleUp,
-  FaFileCsv,
 } from "react-icons/fa";
 import { FiEdit3 } from "react-icons/fi";
-import { MdClose } from "react-icons/md";
 import { TbCaretUpDownFilled } from "react-icons/tb";
-import jsPDF from "jspdf";
 import "jspdf-autotable";
 import Papa from "papaparse";
 import React, { useState, useCallback, useEffect } from "react";
@@ -20,12 +16,11 @@ import { useTable, useSortBy } from "react-table";
 import Image from "next/image";
 import delete_img from "../../../public/images/Delete_icon.svg";
 import export_img from "../../../public/images/csvIcon.svg";
-import axios from "axios";
 import axiosInstance from "../auth";
 import { useRouter } from "next/navigation";
 import Loader from "../components/Loader";
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 export default function ClassGrouping({
   schoolId,
@@ -35,7 +30,6 @@ export default function ClassGrouping({
 }) {
   const [classList, setClassList] = useState([]);
   const [editingIndex, setEditingIndex] = useState(null);
-  // const [showSubmitButton, setShowSubmitButton] = useState(false);
   const [isDeleteModalVisible, setDeleteModalVisible] = useState(false);
   const [deleteIndex, setDeleteIndex] = useState(null);
   const [sectionClass, setSectionClass] = useState([]);
@@ -52,8 +46,6 @@ export default function ClassGrouping({
   const [sectionPublicId, setSectionPublicId] = useState(0);
 
   const router = useRouter();
-
-
   const customStyles = {
     control: (base) => ({
       ...base,
@@ -66,9 +58,9 @@ export default function ClassGrouping({
       fontWeight: "500",
       display: "flex",
       alignItems: "center",
-      cursor: 'pointer',
-      '&:hover': {
-        borderColor: '#ccc',
+      cursor: "pointer",
+      "&:hover": {
+        borderColor: "#ccc",
       },
     }),
 
@@ -125,9 +117,6 @@ export default function ClassGrouping({
       textOverflow: "ellipsis",
     }),
   };
-
-
-
   const MultiValueContainer = ({ children, ...props }) => {
     const { selectProps, data } = props;
     const selected = selectProps.value;
@@ -154,154 +143,47 @@ export default function ClassGrouping({
     ) : null;
   };
 
-  // const handleSelectChange = (selectedOptions) => {
-  //   const valuesArray = selectedOptions.map((option) => option.value);
-  //   setSubjects(selectedOptions);
-  //   setSectionIds(valuesArray);
-
-
-  // };
-
-  // const handleSelectChange = (selectedOptions) => {
-  //   if (selectedOptions.some(option => option.value === 'select_all')) {
-  //     // Check if "Select All" is already selected
-  //     const allSelected = selectedOptions.length !== sectionClass.length; // Include "Select All" in length check
-  //     const updatedOptions = allSelected 
-  //       ? sectionClass.filter(option => option.value !== 'select_all') // Select all except "Select All"
-  //       : []; // Deselect all
-
-  //     const valuesArray = updatedOptions.map(option => option.value);
-
-  //     setSubjects(updatedOptions);
-  //     setSectionIds(valuesArray);
-  //   } else {
-  //     // Normal case: Select specific options
-  //     const valuesArray = selectedOptions.map(option => option.value);
-  //     setSubjects(selectedOptions);
-  //     setSectionIds(valuesArray);
-  //   }
-  // };
-
-  // const handleSelectChange = (selectedOptions) => {
-  //   console.log('testqq');
-  //   console.log('testqq',selectedOptions);
-  //   if (selectedOptions.some(option => option.value === 'select_all')) {
-  //     // Check if "Select All" is already selected
-  //     const allSelected = selectedOptions.length !== sectionClass.length; // Include "Select All" in length check
-  //     const updatedOptions = allSelected 
-  //       ? sectionClass // Include all options, including "Select All"
-  //       : []; // Deselect all
-
-  //     setSubjects(updatedOptions); // Update subjects to include "Select All" when all are selected
-  //   } else {
-  //     // Normal case: Select specific options
-  //     setSubjects(selectedOptions); // Normal behavior for subjects
-  //   }
-
-  //   // Always update sectionIds based on the specific selections (excluding "Select All")
-  //   const filteredOptions = selectedOptions.filter(option => option.value !== 'select_all');
-  //   const valuesArray = filteredOptions.map(option => option.value);
-  //   setSectionIds(valuesArray);
-
-  // };
-
   const handleSelectChange = (selectedOptions) => {
-    console.log('selectedOptions:', selectedOptions);
-
     // Check if "Select All" is in the selected options before the update
-    const previouslySelected = subjects.some(option => option.value == 'select_all');
-    console.log('previouslySelected:', previouslySelected);
+    const previouslySelected = subjects.some(
+      (option) => option.value == "select_all"
+    );
     // If "Select All" is currently selected
-    const hasSelectAll = selectedOptions.some(option => option.value == 'select_all');
+    const hasSelectAll = selectedOptions.some(
+      (option) => option.value == "select_all"
+    );
 
     if (hasSelectAll) {
       // If "Select All" is selected, update to select all sections (excluding "Select All")
       const allSelected = selectedOptions.length !== sectionClass.length; // Check if not all sections are selected
-      // const updatedOptions = allSelected
-      //   ? sectionClass // Select all sections, including "Select All"
-      //   : []; // Deselect all sections
-
       const updatedOptions = sectionClass;
-
       setSubjects(updatedOptions); // Set selected subjects (all or none)
-      const filteredOptions = updatedOptions.filter(option => option.value !== 'select_all');
-      const valuesArray = filteredOptions.map(option => option.value);
-      console.log('valuesArray1', valuesArray);
+      const filteredOptions = updatedOptions.filter(
+        (option) => option.value !== "select_all"
+      );
+      const valuesArray = filteredOptions.map((option) => option.value);
       setSectionIds(valuesArray);
     } else {
       // Normal case: Select specific options without "Select All"
       setSubjects(selectedOptions); // Set selected sections
-      const filteredOptions = selectedOptions.filter(option => option.value !== 'select_all');
-      const valuesArray = filteredOptions.map(option => option.value);
-      console.log('valuesArray2', valuesArray);
+      const filteredOptions = selectedOptions.filter(
+        (option) => option.value !== "select_all"
+      );
+      const valuesArray = filteredOptions.map((option) => option.value);
       setSectionIds(valuesArray);
     }
-
-    // Update sectionIds based on selected options, excluding "Select All"
-
-
     // Check if "Select All" has been deselected
     if (previouslySelected && !hasSelectAll) {
-      console.log('Select All has been deselected.');
       setSectionIds([]);
       setSubjects([]);
-      // Handle logic when "Select All" is deselected
-      // For example, you can reset the selected sections or implement specific behavior
     }
   };
-
-
-  // const handleSelectChange = (selectedOptions) => {
-  //   console.log('selectedOptions:', selectedOptions);
-
-  //   // Check if "Select All" is selected
-  //   const hasSelectAll = selectedOptions.some(option => option.value === 'select_all');
-
-  //   if (hasSelectAll) {
-  //     // Check if all options are selected already
-  //     if (selectedOptions.length === sectionClass.length) {
-  //       // Deselect all if "Select All" is being deselected
-  //       setSubjects([]);
-  //       setSectionIds([]);
-  //     } else {
-  //       // Select all options including "Select All"
-  //       setSubjects(sectionClass);
-  //       setSectionIds(sectionClass.filter(option => option.value !== 'select_all').map(option => option.value));
-  //     }
-  //   } else {
-  //     // Normal case: Individual selection/deselection
-  //     const filteredOptions = selectedOptions.filter(option => option.value !== 'select_all');
-
-  //     // Update state for individual selections
-  //     setSubjects(selectedOptions);
-
-  //     // Exclude "Select All" in section IDs
-  //     setSectionIds(filteredOptions.map(option => option.value));
-
-  //     // Automatically deselect "Select All" if not all options are selected
-  //     if (filteredOptions.length !== sectionClass.length - 1) {
-  //       const withoutSelectAll = sectionClass.filter(option => option.value !== 'select_all');
-  //       const isPartialSelection = filteredOptions.length < withoutSelectAll.length;
-  //       if (isPartialSelection) {
-  //         setSubjects(selectedOptions.filter(option => option.value !== 'select_all'));
-  //       }
-  //     }
-  //   }
-  // };
-
-
-  // if (!selectedOptions.length) {
-  //   // If nothing is selected, clear all
-  //   setSubjects([]); // Clear subjects
-  //   setSectionIds([]); // Clear sectionIds
-  // } 
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
     if (buttonValue == 1) {
       const school_id = Number(schoolId);
-
       const formData = {
         school_id,
         course_name: courseName,
@@ -326,7 +208,6 @@ export default function ClassGrouping({
             response.data.status_code == 201 ||
             response.data.status_code == 200
           ) {
-
             toast.success(response.data.message, {
               position: "bottom-center",
               autoClose: 5000,
@@ -336,18 +217,12 @@ export default function ClassGrouping({
               draggable: true,
               progress: undefined,
               theme: "colored",
-              onClose: () => {
-              },
+              onClose: () => {},
             });
-
-
-
-            console.log(response.data);
           }
           // Handle success (e.g., show a success message or redirect)
         } catch (error) {
           setReqValue((prev) => (prev == 0 ? 1 : 0));
-          // console.log('error.response.data',error.response.data);
           toast.error(error.response.data.message, {
             position: "bottom-center",
             autoClose: 5000,
@@ -357,8 +232,7 @@ export default function ClassGrouping({
             draggable: true,
             progress: undefined,
             theme: "colored",
-            onClose: () => {
-            },
+            onClose: () => {},
           });
           console.error(
             "Error calling API:",
@@ -367,9 +241,6 @@ export default function ClassGrouping({
           // Handle error (e.g., show an error message)
         }
       };
-      // setReqValue(1);
-      // setReqValue((prevValue) => 1 - prevValue);
-      // setReqValue((prev) => (prev == 0 ? 1 : 0));
       setCourseName("");
       setSectionClass([]);
       setSubjects([]);
@@ -400,7 +271,6 @@ export default function ClassGrouping({
             response.data.status_code == 201 ||
             response.data.status_code == 200
           ) {
-
             toast.success(response.data.message, {
               position: "bottom-center",
               autoClose: 5000,
@@ -410,12 +280,8 @@ export default function ClassGrouping({
               draggable: true,
               progress: undefined,
               theme: "colored",
-              onClose: () => {
-              },
+              onClose: () => {},
             });
-
-
-            console.log(response.data);
           }
           // Handle success (e.g., show a success message or redirect)
         } catch (error) {
@@ -429,8 +295,7 @@ export default function ClassGrouping({
             draggable: true,
             progress: undefined,
             theme: "colored",
-            onClose: () => {
-            },
+            onClose: () => {},
           });
 
           console.error(
@@ -440,20 +305,14 @@ export default function ClassGrouping({
           // Handle error (e.g., show an error message)
         }
       };
-      // setReqValue(1);
-      // setReqValue((prev) => (prev == 0 ? 1 : 0));
       setEditingIndex(null);
       editcourselist();
-
       setCourseName("");
       setSectionClass([]);
       setSubjects([]);
-      // setGradeName("");
       setGradeNamelabel(null);
-      // setSubjectName("");
       setSubjectlabel(null);
     }
-
   };
 
   const handleDeleteClass = useCallback(
@@ -475,28 +334,20 @@ export default function ClassGrouping({
     const deleteIndex = e.target.value; // Get the value of the button
     try {
       // Call the API to delete the class from the backend
-      await axiosInstance.delete(
-        `onboarding/course/${deleteIndex}/delete/`,
-        {
-          headers: {
-            // 'Content-Type': 'application/json',
-          },
-        }
-      );
-      // setReqValue(1);
+      await axiosInstance.delete(`onboarding/course/${deleteIndex}/delete/`, {
+        headers: {
+          // 'Content-Type': 'application/json',
+        },
+      });
       setReqValue((prev) => (prev == 0 ? 1 : 0));
     } catch (error) {
-      // setReqValue(1);
       setReqValue((prev) => (prev == 0 ? 1 : 0));
       console.error("Error deleting class:", error);
       // Handle the error (show a message to the user, log it, etc.)
     }
-    // setReqValue(1);
-    // setReqValue((prev) => (prev == 0 ? 1 : 0));
     setDeleteModalVisible(false);
     setDeleteIndex(null);
   };
-
   const cancelDelete = () => {
     setDeleteModalVisible(false);
     setDeleteIndex(null);
@@ -521,7 +372,6 @@ export default function ClassGrouping({
 
       const firstNumber = extractFirstNumber(index.sections);
       const setgradevalue = `Class ${firstNumber}`;
-
       const classObject = {
         value: firstNumber, // Set value to the original string
         label: setgradevalue, // Set label to the original string
@@ -529,11 +379,7 @@ export default function ClassGrouping({
       setGradeNamelabel(classObject);
       setCourseName(coursename);
       const sectionss = index.sections;
-
       const getSection = async () => {
-        // setIsLoader(true);
-        // console.log('firstNumber',firstNumber);
-        // console.log('subjectname',subjectname);
         try {
           const response = await axiosInstance.get(
             `onboarding/sections/?school_id=${schoolId}&grade=${firstNumber}&subject=${subjectname}`,
@@ -548,8 +394,7 @@ export default function ClassGrouping({
               value: section.public_id,
               label: section.section_name,
             }));
-
-            sections.unshift({ value: 'select_all', label: 'Select All' });
+            sections.unshift({ value: "select_all", label: "Select All" });
             setSectionClass(sections);
             // Split sections string into individual classes
             const selectedLabels = sectionss
@@ -572,10 +417,8 @@ export default function ClassGrouping({
           console.error("Error calling API:", error);
           // Handle error (e.g., show an error message)
         } finally {
-          // setIsLoader(false);
         }
       };
-
       setEditingIndex((prevIndex) => {
         if (prevIndex === null) {
           getSection();
@@ -595,60 +438,10 @@ export default function ClassGrouping({
     },
     [schoolId]
   );
-
-  // const handleExportPDF = () => {
-  //   const doc = new jsPDF();
-  //   doc.autoTable({ html: ".class-table" });
-  //   doc.save("grouped-classes.pdf");
-  // };
-
-
-  // const handleExportCSV = () => {
-
-
-  //   // classList
-  //   // Get the table rows and cells dynamically from the HTML table
-  //   const table = document.querySelector(".class-table");
-  //   const rows = table.querySelectorAll("tr");
-
-  //   // Prepare an array to hold the table data
-  //   const csvData = [];
-
-  //   // Iterate through rows and extract cell data
-  //   rows.forEach((row, rowIndex) => {
-  //     const cells = row.querySelectorAll("th, td"); // Get both header and data cells
-  //     const rowData = [];
-  //     cells.forEach(cell => {
-  //       rowData.push(cell.innerText); // Add cell content to the rowData array
-  //     });
-  //     // Push the row data to the csvData array
-  //     csvData.push(rowData);
-  //   });
-
-
-
-  //   // Convert the csvData to a CSV string using Papa.unparse
-  //   const csvString = Papa.unparse(csvData);
-
-  //   // Create a Blob from the CSV string
-  //   const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
-  //   // Create a link element to trigger the download
-  //   const link = document.createElement("a");
-  //   const url = URL.createObjectURL(blob);
-  //   link.setAttribute("href", url);
-  //   link.setAttribute("download", "Grouped-Courses.csv"); // Name of the downloaded file
-  //   link.style.visibility = "hidden";
-  //   document.body.appendChild(link);
-  //   link.click();
-  //   document.body.removeChild(link); // Clean up
-  // };
-
   const handleExportCSV = () => {
-    // Prepare the data for CSV
-    console.log('export111',classList);
     const csvData = classList.map((item) => ({
       CourseID: item.courseId,
-      courseCode:item.courseCode,
+      courseCode: item.courseCode,
       CourseName: item.courseName,
       Subject: item.subject,
       Class: item.sections, // Use the full sections string
@@ -657,7 +450,6 @@ export default function ClassGrouping({
 
     // Convert the csvData to a CSV string using Papa.unparse
     const csvString = Papa.unparse(csvData);
-
     // Create a Blob from the CSV string
     const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
     // Create a link element to trigger the download
@@ -677,25 +469,8 @@ export default function ClassGrouping({
     { value: "Art", label: "Art" },
   ];
 
-  const classGrade = JSON.parse(localStorage.getItem('gradeOptions'));
-  console.log('classGrade', classGrade);
-  console.log('subjects', subjects);
-  console.log('sectionIds', sectionIds);
+  const classGrade = JSON.parse(localStorage.getItem("gradeOptions"));
   const gradeOptions = classGrade;
-  // const gradeOptions = [
-  //   { value: 1, label: "Class 1" },
-  //   { value: 2, label: "Class 2" },
-  //   { value: 3, label: "Class 3" },
-  //   { value: 4, label: "Class 4" },
-  //   { value: 5, label: "Class 5" },
-  //   { value: 6, label: "Class 6" },
-  //   { value: 7, label: "Class 7" },
-  //   { value: 8, label: "Class 8" },
-  //   { value: 9, label: "Class 9" },
-  //   { value: 10, label: "Class 10" },
-  //   { value: 11, label: "Class 11" },
-  //   { value: 12, label: "Class 12" },
-  // ];
 
   const columns = React.useMemo(
     () => [
@@ -752,11 +527,13 @@ export default function ClassGrouping({
         Cell: ({ row }) => {
           const handleClickEdit = () => {
             handleEdit(row.original); // Edit action
-
             // Scroll to the create-classSection div
-            const classSection = document.querySelector('.create-classSection');
+            const classSection = document.querySelector(".create-classSection");
             if (classSection) {
-              classSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              classSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+              });
             }
           };
 
@@ -778,18 +555,10 @@ export default function ClassGrouping({
           );
         },
         disableSortBy: true,
-      }
-
-
-
-
-
-
-
+      },
     ],
     [handleDelete, handleEdit, handleDeleteClass]
   );
-
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
     useTable(
       {
@@ -848,7 +617,6 @@ export default function ClassGrouping({
     setIsLoader(true);
     const getCourseList = async () => {
       try {
-        // onboarding/courses/${schoolId}/
         const response = await axiosInstance.get(
           `onboarding/courseslist/?school_id=${schoolId}`,
           {
@@ -858,22 +626,21 @@ export default function ClassGrouping({
           }
         );
         if (response.status == 200) {
-          console.log('extractedData', response);
           const extractedData = response.data.data.map((item) => {
             return {
               courseId: item.course_id,
-              courseCode:item.short_code,
+              courseCode: item.short_code,
               courseName: item.course_name,
               subject: item.subject,
               sections: item.sections
                 .map((section) => section.section_name) // Map over sections and get each section_name
                 .join(", "),
-              sectionsArray: item.sections.map((section) => section.section_name),
+              sectionsArray: item.sections.map(
+                (section) => section.section_name
+              ),
               created: item.created, // Convert languages format
             };
           });
-
-
           setClassList(extractedData);
           setIsLoader(false);
         }
@@ -883,19 +650,13 @@ export default function ClassGrouping({
         console.error("Error calling API:", error);
         // Handle error (e.g., show an error message)
       } finally {
-        // setIsLoader(false);
       }
     };
-    // setReqValue(0);
-    // setReqValue((prevValue) => 1 - prevValue);
     getCourseList(); // Call the API when the component mounts
   }, [reqValue, schoolId]);
   useEffect(() => {
     // API call inside useEffect
     const getSection = async () => {
-      // setIsLoader(true);
-      console.log('subjectName', gradeName);
-      console.log('subjectName', subjectName);
       try {
         const response = await axiosInstance.get(
           `onboarding/sections/?school_id=${schoolId}&grade=${gradeName}&subject=${subjectName}`,
@@ -910,7 +671,7 @@ export default function ClassGrouping({
             value: section.public_id,
             label: section.section_name,
           }));
-          sections.unshift({ value: 'select_all', label: 'Select All' });
+          sections.unshift({ value: "select_all", label: "Select All" });
           setSectionClass(sections);
         } else {
           setSectionClass([]);
@@ -920,13 +681,9 @@ export default function ClassGrouping({
         console.error("Error calling API:", error);
         // Handle error (e.g., show an error message)
       } finally {
-        // setIsLoader(false);
       }
     };
-    // setReqValue(0);
     if (gradeName && schoolId > 0 && subjectName) {
-
-
       getSection(); // Call the API when the component mounts
     }
   }, [gradeName, subjectName, schoolId]);
@@ -936,8 +693,8 @@ export default function ClassGrouping({
     const value = Array.isArray(selectedOptions)
       ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
       : selectedOptions
-        ? selectedOptions.value
-        : ""; // If it's an object, take the value
+      ? selectedOptions.value
+      : ""; // If it's an object, take the value
     setSubjectName(value);
   };
 
@@ -946,8 +703,8 @@ export default function ClassGrouping({
     const value = Array.isArray(selectedOptions)
       ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
       : selectedOptions
-        ? selectedOptions.value
-        : ""; // If it's an object, take the value
+      ? selectedOptions.value
+      : ""; // If it's an object, take the value
     setGradeName(value);
   };
 
@@ -968,9 +725,7 @@ export default function ClassGrouping({
 
   const handleSubmitHome = () => {
     setIsLoader(true);
-    router.push(
-      `/onboarding`
-    );
+    router.push(`/onboarding`);
   };
   const DropdownIndicator = (props) => {
     return (
@@ -1080,7 +835,6 @@ export default function ClassGrouping({
                     placeholder="Select Section"
                     className="dropdown-wrapper"
                     menuPosition="fixed"
-                    // menuShouldScrollIntoView={false}
                     hideSelectedOptions={false}
                   />
                 </div>
@@ -1092,7 +846,6 @@ export default function ClassGrouping({
                 value={editingIndex !== null ? 0 : 1}
                 onClick={(e) => setButtonValue(e.target.value)}
                 disabled={editingIndex !== null ? false : !isFormValid()}
-
               >
                 {editingIndex !== null
                   ? "Update Class & Course"
@@ -1110,7 +863,6 @@ export default function ClassGrouping({
                 pauseOnHover
                 theme="colored"
               />
-
             </form>
           </div>
         </div>
@@ -1151,18 +903,18 @@ export default function ClassGrouping({
                             "subject.label",
                             "status",
                           ].includes(column.id) && (
-                              <span style={{ marginLeft: "5px" }}>
-                                {column.isSorted ? (
-                                  column.isSortedDesc ? (
-                                    <FaCaretDown />
-                                  ) : (
-                                    <FaCaretUp />
-                                  )
+                            <span style={{ marginLeft: "5px" }}>
+                              {column.isSorted ? (
+                                column.isSortedDesc ? (
+                                  <FaCaretDown />
                                 ) : (
-                                  <TbCaretUpDownFilled />
-                                )}
-                              </span>
-                            )}
+                                  <FaCaretUp />
+                                )
+                              ) : (
+                                <TbCaretUpDownFilled />
+                              )}
+                            </span>
+                          )}
                         </th>
                       ))}
                     </tr>
@@ -1189,7 +941,10 @@ export default function ClassGrouping({
             <div className="buttonGroup">
               <div className="left"> </div>
               <div className="right">
-                <button className="nextButton" onClick={handleSubmitHome}> Exit </button>
+                <button className="nextButton" onClick={handleSubmitHome}>
+                  {" "}
+                  Exit{" "}
+                </button>
               </div>
             </div>
             {/* )} */}
@@ -1218,7 +973,7 @@ export default function ClassGrouping({
           </div>
         </div>
       )}
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }

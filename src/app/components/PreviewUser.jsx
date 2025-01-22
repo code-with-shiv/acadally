@@ -1,10 +1,8 @@
 "use client";
-import Link from "next/link";
 import { FaArrowLeft } from "react-icons/fa";
 import { FiFlag, FiEdit3, FiSave } from "react-icons/fi";
 import { useTable } from "react-table";
 import React, { useEffect, useRef, useState } from "react";
-import axios from "axios";
 import axiosInstance from "../auth";
 import { useRouter } from "next/navigation";
 import Loader from "../components/Loader";
@@ -16,17 +14,15 @@ export default function PreviewUser({
   schoolId,
   schoolName,
   schoolCode,
-  board
+  board,
 }) {
-
-
   // const storedRows = JSON.parse(localStorage.getItem("allRows"));
-  const storedRows = typeof window !== "undefined"
-    ? JSON.parse(localStorage.getItem("allRows"))
-    : '';
-
-  const allErrors = typeof window !== "undefined"
-    ? localStorage.getItem("allErrors") : '';
+  const storedRows =
+    typeof window !== "undefined"
+      ? JSON.parse(localStorage.getItem("allRows"))
+      : "";
+  const allErrors =
+    typeof window !== "undefined" ? localStorage.getItem("allErrors") : "";
   const [editRowIndex, setEditRowIndex] = useState(null);
   const [tableData, setTableData] = useState(storedRows);
   const [dataLength, setDataLength] = useState(0);
@@ -34,19 +30,16 @@ export default function PreviewUser({
   const [errors, setError] = useState(0);
   const [isLoader, setIsLoader] = useState(false);
   const router = useRouter();
-  //   const [colValue, setUserType] = useState(1);
   const spanRef = useRef(null);
   useEffect(() => {
-
-    // const storedRows = JSON.parse(localStorage.getItem("allRows")) || [];
-    const storedRows = typeof window !== "undefined"
-      ? JSON.parse(localStorage.getItem("allRows")) || []
-      : [];
+    const storedRows =
+      typeof window !== "undefined"
+        ? JSON.parse(localStorage.getItem("allRows")) || []
+        : [];
 
     setTableData(storedRows);
-    const storedRowsError = typeof window !== "undefined"
-      ? localStorage.getItem("allErrors") : [];
-
+    const storedRowsError =
+      typeof window !== "undefined" ? localStorage.getItem("allErrors") : [];
     setError(storedRowsError);
   }, [updateTable]);
 
@@ -57,10 +50,8 @@ export default function PreviewUser({
   useEffect(() => {
     setError(allErrors);
   }, [allErrors]);
-  console.log("tableData", tableData);
   const columns = React.useMemo(
     () => [
-      // ...(uploadType == 2 ? [{
       {
         Header: "Username",
         accessor: "username",
@@ -82,37 +73,36 @@ export default function PreviewUser({
         ),
       },
       ...(uploadType == 1 ||
-        uploadType == 0 ||
-        uploadType == "" ||
-        uploadType == null ||
-        uploadType == "null"
+      uploadType == 0 ||
+      uploadType == "" ||
+      uploadType == null ||
+      uploadType == "null"
         ? [
-          {
-            Header: "Password",
-            accessor: "password",
-            Cell: ({ value, row }) => (
-              <span
-                contentEditable={editRowIndex == row.index}
-                suppressContentEditableWarning={true}
-                // style={{ color: row.original.errorType ? 'red' : '#000' }}
-                style={{
-                  color: row.original.errorType.includes("password")
-                    ? "red"
-                    : "#000",
-                }}
-                onBlur={(e) =>
-                  handleInputChange(
-                    row.index,
-                    "password",
-                    e.target.textContent
-                  )
-                }
-              >
-                {value}
-              </span>
-            ),
-          },
-        ]
+            {
+              Header: "Password",
+              accessor: "password",
+              Cell: ({ value, row }) => (
+                <span
+                  contentEditable={editRowIndex == row.index}
+                  suppressContentEditableWarning={true}
+                  style={{
+                    color: row.original.errorType.includes("password")
+                      ? "red"
+                      : "#000",
+                  }}
+                  onBlur={(e) =>
+                    handleInputChange(
+                      row.index,
+                      "password",
+                      e.target.textContent
+                    )
+                  }
+                >
+                  {value}
+                </span>
+              ),
+            },
+          ]
         : []),
       {
         Header: "First Name",
@@ -121,7 +111,6 @@ export default function PreviewUser({
           <span
             contentEditable={editRowIndex == row.index}
             suppressContentEditableWarning={true}
-            // style={{ color: row.original.errorType ? 'red' : '#000' }}
             style={{
               color: row.original.errorType.includes("firstname")
                 ? "red"
@@ -142,7 +131,6 @@ export default function PreviewUser({
           <span
             contentEditable={editRowIndex == row.index}
             suppressContentEditableWarning={true}
-            // style={{ color: row.original.errorType ? 'red' : '#000' }}
             style={{
               color: row.original.errorType.includes("lastname")
                 ? "red"
@@ -152,9 +140,7 @@ export default function PreviewUser({
               handleInputChange(row.index, "lastName", e.target.textContent)
             }
           >
-            {/* {value} */}
             {value || "\u00A0" /* Ensures non-empty space for editing */}
-
           </span>
         ),
       },
@@ -165,7 +151,6 @@ export default function PreviewUser({
           <span
             contentEditable={editRowIndex == row.index}
             suppressContentEditableWarning={true}
-            // style={{ color: row.original.errorType ? 'red' : '#000' }}
             style={{
               color: row.original.errorType.includes("class") ? "red" : "#000",
             }}
@@ -184,7 +169,6 @@ export default function PreviewUser({
           <span
             contentEditable={editRowIndex == row.index}
             suppressContentEditableWarning={true}
-            // style={{ color: row.original.errorType ? 'red' : '#000' }}
             style={{
               color: row.original.errorType.includes("role") ? "red" : "#000",
             }}
@@ -203,7 +187,6 @@ export default function PreviewUser({
           <span
             contentEditable={editRowIndex == row.index}
             suppressContentEditableWarning={true}
-            // style={{ color: row.original.errorType ? 'red' : '#000' }}
             style={{
               color: row.original.errorType.includes("email") ? "red" : "#000",
             }}
@@ -327,7 +310,7 @@ export default function PreviewUser({
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
     useTable({
       columns,
-      //  data: tableData 
+      //  data: tableData
       data: Array.isArray(tableData) ? tableData : [],
     });
   useEffect(() => {
@@ -345,19 +328,23 @@ export default function PreviewUser({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [spanRef]);
-  const handleUploadClick = async (value, userType, uploadType, schoolId,schoolName,
+  const handleUploadClick = async (
+    value,
+    userType,
+    uploadType,
+    schoolId,
+    schoolName,
     schoolCode,
-    board) => {
+    board
+  ) => {
     setIsLoader(true);
     const actiontypevalue =
       uploadType == 1 ||
-        uploadType == "null" ||
-        uploadType == null ||
-        uploadType == ""
+      uploadType == "null" ||
+      uploadType == null ||
+      uploadType == ""
         ? "False"
         : "True";
-    // profile_field_admission_number
-    console.log("valuevalue", value);
     const formattedData = {
       user_type: userType == 2 ? "teacher" : "student",
       isAddToDB: value == 2 ? false : true,
@@ -365,7 +352,6 @@ export default function PreviewUser({
         firstname: item.firstName,
         lastname: item.lastName,
         email: item.email,
-        // role1: userType == 2 ? "teacher" : "student",
         role1: item.role,
         phone1: item.mobile,
         classcode: item.class,
@@ -382,22 +368,15 @@ export default function PreviewUser({
       const responseData = await axiosInstance.post(url, formattedData, {
         headers: {
           "Content-Type": "application/json",
-          // 'Authorization': `Bearer ${yourBearerToken}`, // Add Authorization header
         },
       });
       let response;
-      console.log('responseDataresponseData', responseData);
       if (typeof responseData.data === "string") {
         // Replace 'NaN' with 'null' to make it valid JSON
         const sanitizedData = responseData.data.replace(/NaN/g, "null");
-
         try {
           response = await JSON.parse(sanitizedData);
           setIsLoader(false);
-          // if(value == 1){
-          //   // router.push('/createuser');
-          //   router.back();
-          // }
         } catch (error) {
           console.error("Error parsing JSON:", error);
           setIsLoader(false);
@@ -407,13 +386,8 @@ export default function PreviewUser({
         response = responseData.data;
         setIsLoader(false);
       }
-      console.log('responseresponse',response);
-      console.log('testupload1');
-      if(response.status == 'success' && value == 1){
-        // router.push('/createuser');
-        console.log('testupload');
-
-        toast.success('CSV uploaded successfully.', {
+      if (response.status == "success" && value == 1) {
+        toast.success("CSV uploaded successfully.", {
           position: "bottom-center",
           autoClose: 5000,
           hideProgressBar: false,
@@ -423,18 +397,12 @@ export default function PreviewUser({
           progress: undefined,
           theme: "colored",
         });
-        // router.back();
         let role = userType == 2 ? 2 : 1;
         setTimeout(() => {
-          // Redirect after the toast message
-          // router.back();
-
-          router.push(`/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&rolevalue=${role}`);
-
+          router.push(
+            `/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&rolevalue=${role}`
+          );
         }, 5000); // Wait for 5 seconds (same as toast autoClose)
-      
-        // return;
-        // router.back();
       }
       if (value == 2) {
         const transformAnomalyRows = (anomalyRows) => {
@@ -455,15 +423,13 @@ export default function PreviewUser({
             // Ensure uploadType is defined
             const actiontypevalue =
               uploadType == 1 ||
-                uploadType == null ||
-                uploadType == "null" ||
-                uploadType == ""
+              uploadType == null ||
+              uploadType == "null" ||
+              uploadType == ""
                 ? "Create"
                 : "Update";
             const orusername = { username: rowDetails.username || "" };
-            // uploadType == 2 ? { username: rowDetails.username || "" } : null;
-            const orpassowrd = { password: rowDetails.password || "" }
-            // uploadType == 2 ? { password: rowDetails.password || "" } : null;
+            const orpassowrd = { password: rowDetails.password || "" };
             // Create a single row for each `anomalyRow`
             return {
               firstName: rowDetails.firstname || "",
@@ -488,22 +454,12 @@ export default function PreviewUser({
           }
           return applicableRows.map((row) => {
             const rowDetails = row.row_details || {};
-            // const idOrCourse =
-            //   userType != 2
-            //     ? {
-            //         admissionID:
-            //           rowDetails.profile_field_admission_number || "",
-            //       }
-            //     : null;
-
             const actiontypevalue =
               uploadType == 1 || uploadType == null || uploadType == ""
                 ? "Create"
                 : "Update";
             const orusername = { username: rowDetails.username || "" };
-            // uploadType == 2 ? { username: rowDetails.username || "" } : null;
             const orpassowrd = { password: rowDetails.password || "" };
-            // uploadType == 2 ? { password: rowDetails.password || "" } : null;
             return {
               firstName: rowDetails.firstname || "",
               lastName: rowDetails.lastname || "",
@@ -514,9 +470,7 @@ export default function PreviewUser({
               errorType: "", // No errors for applicable rows
               actionType: actiontypevalue,
               coursecode: rowDetails.coursecode || "",
-              // ...idOrCourse,
-              admissionID:
-                rowDetails.profile_field_admission_number || "",
+              admissionID: rowDetails.profile_field_admission_number || "",
               ...orusername,
               ...orpassowrd,
             };
@@ -546,22 +500,16 @@ export default function PreviewUser({
 
           typeof window !== "undefined"
             ? localStorage.setItem("allErrors", response.data.total_error_count)
-            : '';
-
+            : "";
           typeof window !== "undefined"
             ? localStorage.setItem("allRows", JSON.stringify(allRowsFormatted))
-            : '';
-
-          // setTableData(allRowsFormatted);
-          console.log("All rows successfully saved to localStorage.");
+            : "";
           setIsLoader(false);
         } catch (error) {
           console.error("Error saving to localStorage:", error);
           setIsLoader(false);
         }
       }
-      // Handle success, e.g., navigate or show success message
-      // router.push('/createuser');
     } catch (error) {
       console.error("Error in API call:", error);
       setIsLoader(false);
@@ -665,14 +613,7 @@ export default function PreviewUser({
           </table>
         </div>
         <div className="buttonGroup" style={{ marginTop: "30px" }}>
-          <div className="left">
-            {/* <button
-              className="saveButton"
-              style={{ color: "#E95436", fontSize: "12px" }}
-            >
-              Note: Username and Passwords will be created by the system only
-            </button> */}
-          </div>
+          <div className="left"></div>
           <div className="right">
             <button
               className="nextButton"
@@ -683,29 +624,29 @@ export default function PreviewUser({
                   uploadType,
                   schoolId,
                   schoolName,
-  schoolCode,
-  board
+                  schoolCode,
+                  board
                 )
               }
             >
               {errors > 0 ? "Validate Again" : "Upload"}
             </button>
             <ToastContainer
-        position="bottom-center"
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="colored"
-      />
+              position="bottom-center"
+              autoClose={5000}
+              hideProgressBar={false}
+              newestOnTop={false}
+              closeOnClick
+              rtl={false}
+              pauseOnFocusLoss
+              draggable
+              pauseOnHover
+              theme="colored"
+            />
           </div>
         </div>
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }

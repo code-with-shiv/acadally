@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import "../../../../../public/style/login.css";
@@ -11,16 +10,9 @@ import ios from "../../../../../public/images/ios.svg";
 import android from "../../../../../public/images/android.svg";
 import logo from "../../../../../public/images/logo.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
-// import OwlCarousel from "react-owl-carousel";
-// import "owl.carousel/dist/assets/owl.carousel.css";
-// import "owl.carousel/dist/assets/owl.theme.default.css";
-// import $ from "jquery";
-// import "owl.carousel";
-import { useSearchParams } from "next/navigation";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Loader from "../../../components/Loader";
-import dynamic from 'next/dynamic';
 
 // Import the necessary CSS files
 import "owl.carousel/dist/assets/owl.carousel.css";
@@ -46,7 +38,7 @@ function Forgotpassword() {
   const [error, setError] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
   const [isString, setIsString] = useState(false);
-  const [userrole, setUserRole] = useState('teacher');
+  const [userrole, setUserRole] = useState("teacher");
   const router = useRouter();
 
   const handleGoBack = () => {
@@ -132,21 +124,21 @@ function Forgotpassword() {
 
   useEffect(() => {
     if (submit) {
-      setIsLoader(true)
-      function isUsername(input) {
-        // Return true if there is no "@" symbol in the string, otherwise false
-        return !input.includes("@");
-      }
+      setIsLoader(true);
+      // function isUsername(input) {
+      //   // Return true if there is no "@" symbol in the string, otherwise false
+      //   return !input.includes("@");
+      // }
       // Example usage
-      const isUser = isUsername(username);
-      if (isUser) {
+      // const isUser = isUsername(username);
+      // if (isUser) {
         let apiUrl;
         let userdata;
         let userdatanew;
         let requestdata;
-        apiUrl =`${leapApiUrl}onboarding/check-credential/`;
+        apiUrl = `${leapApiUrl}onboarding/check-credential/`;
 
-        userdatanew = { credentials: username,role: userrole };
+        userdatanew = { credentials: username, role: userrole };
         userdata = { username: username };
         const apiCall = async () => {
           try {
@@ -185,16 +177,17 @@ function Forgotpassword() {
             console.error("Error:", error);
             setIsLoader(false);
           } finally {
-            // setIsLoader(false);
+            setIsLoader(false);
             setSubmit(false);
           }
         };
 
         apiCall();
-      } else {
-        setError(true);
-        setSubmit(false);
-      }
+      // } else {
+      //   setError(true);
+      //   setSubmit(false);
+      //   setIsLoader(false);
+      // }
     }
   }, [submit]);
 
@@ -224,7 +217,7 @@ function Forgotpassword() {
                       src={sliderimage}
                       alt="Teacher and students illustration"
                       className="img-slider1"
-                      style={{ width: "100%", height: "auto" }} 
+                      style={{ width: "100%", height: "auto" }}
                       priority
                     />
                   </div>
@@ -244,7 +237,7 @@ function Forgotpassword() {
                       src={sliderimage2}
                       alt="Teacher and students illustration"
                       className="img-slider2"
-                      style={{ width: "100%", height: "auto" }} 
+                      style={{ width: "100%", height: "auto" }}
                       priority
                     />
                   </div>
@@ -264,7 +257,7 @@ function Forgotpassword() {
                       src={sliderimage3}
                       alt="Teacher and students illustration"
                       className="img-slider3"
-                      style={{ width: "100%", height: "auto" }} 
+                      style={{ width: "100%", height: "auto" }}
                       priority
                     />
                   </div>
@@ -276,7 +269,10 @@ function Forgotpassword() {
             <div className="right-side">
               <div className="login-box mobileotp-box">
                 <div className="logo">
-                  <Image src={logo} alt="" style={{ width: "100%", height: "auto" }} 
+                  <Image
+                    src={logo}
+                    alt=""
+                    style={{ width: "100%", height: "auto" }}
                   />
                   <p>The Ultimate Learning Companion</p>
                 </div>
@@ -304,7 +300,11 @@ function Forgotpassword() {
                   <div className="space-110"></div>
                   <div className="row w-100">
                     <div className="col-sm-6">
-                      <button type="submit" className="cancel" onClick={handleGoBack}>
+                      <button
+                        type="button"
+                        className="cancel"
+                        onClick={handleGoBack}
+                      >
                         Cancel
                       </button>
                     </div>
@@ -322,16 +322,22 @@ function Forgotpassword() {
               </div>
               <div className="download-app">
                 <p>For Best Experience Download AcadAlly Teacher App</p>
-                <Image src={ios} alt="QR Code" style={{ width: "100%", height: "auto" }} 
+                <Image
+                  src={ios}
+                  alt="QR Code"
+                  style={{ width: "100%", height: "auto" }}
                 />
-                <Image src={android} alt="QR Code" style={{ width: "100%", height: "auto" }} 
+                <Image
+                  src={android}
+                  alt="QR Code"
+                  style={{ width: "100%", height: "auto" }}
                 />
               </div>
             </div>
           </div>
         </div>
       </div>
-      {isLoader ? <Loader /> : ''}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }

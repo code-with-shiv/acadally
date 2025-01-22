@@ -1,82 +1,118 @@
-'use client';
-import React from 'react';
-import Image from 'next/image';
-import backArrowImg from '../../../../public/images/studentimg/left.svg';
-import highlightImg from '../../../../public/images/studentimg/highlight.svg';
-import profilePic from '../../../../public/images/studentimg/37.png';
-import rightArrowImg from '../../../../public/images/studentimg/right.svg';
-import { useRouter } from 'next/navigation';
+"use client";
+import React from "react";
+import Image from "next/image";
+import backArrowImg from "../../../../public/images/studentimg/left.svg";
+import highlightImg from "../../../../public/images/studentimg/highlight.svg";
+import profilePic from "../../../../public/images/studentimg/37.png";
+import rightArrowImg from "../../../../public/images/studentimg/right.svg";
+import { useRouter } from "next/navigation";
 
 const ProfilePage = ({ subjectData }) => {
-// type_of_badge=rockstar'
-    const router = useRouter();
-    const handleBadgeClick = (badge) => {
-        console.log("Badge clicked:", badge);
-        console.log(`/student/achievements?type_of_badge=${badge}`);
-        router.push(
-            `/student/achievements?type_of_badge=${badge}`
-          );
-        // Add your logic here (e.g., navigate to a new page or show details)
-    };
+  const router = useRouter();
+  const handleBadgeClick = (badge) => {
+    router.push(`/student/achievements?type_of_badge=${badge}`);
+  };
 
-    const handleGoBack = () => {
-        router.back();
-      };
-    return (
-        <div className="profile-container">
-            {subjectData && subjectData.data && (
-                <div>
-                    <div className="profile-back-arrow">
-                        <span>
-                            <Image src={backArrowImg} alt="Back" onClick={handleGoBack} 
-            style={{ cursor: 'pointer' }} />
-                        </span>
-                        <h4>My Space</h4>
-                    </div>
+  const handleGoBack = () => {
+    router.back();
+  };
 
-                    <div className="profile-content">
-                        {/* Profile Card Section */}
-                        <div className="profile-card-container">
-                            <div className="profile-card">
-                                <div className="profile-class-edit">
-                                    <p className="profile-class-circle">{subjectData.data.badge_data.class_name}</p>
-                                    <span>
-                                        <Image src={highlightImg} alt="Edit" /> Edit Profile
-                                    </span>
-                                </div>
-                                <Image src={profilePic} alt="Profile Picture" className="profile-image" />
-                                <h3 className="profile-name">{subjectData.data.badge_data.student_name}</h3>
-                                <p className="profile-school">{subjectData.data.badge_data.school_name}</p>
-                            </div>
-                        </div>
+  return (
+    <div className="profile-container">
+      {subjectData && subjectData.data && (
+        <div>
+          <div className="profile-back-arrow">
+            <span>
+              <Image
+                src={backArrowImg}
+                alt="Back"
+                onClick={handleGoBack}
+                style={{ cursor: "pointer" }}
+              />
+            </span>
+            <h4>My Space</h4>
+          </div>
 
-                        {/* Badge Cards Section */}
-                        <div className="profile-badge-container">
-                            <div className="profile-badge-card">
-                                {subjectData.data.badge_data.type_of_bages.map((badge, index) => (
-                                    <div key={index} className={`profile-badge-item ${badge.collected > -1 ? 'clickable' : ''}`} onClick={badge.collected > -1 ? () => handleBadgeClick(badge.badge_type) : undefined}
-                                    >
-                                        <div className="profile-badge-details">
-                                            <Image src={badge.icon} alt={badge.name} width={50} height={50} />
-                                            <div>
-                                                <h5 className="profile-badge-title">{badge.name}</h5>
-                                                <p className="profile-badge-description">{badge.text}</p>
-                                            </div>
-                                        </div>
-                                        {badge.collected > -1 && (
-                                    <div className="profile-badge-collection">
-                                        {badge.collected} Collected <Image src={rightArrowImg} alt="Arrow" className="profile-right-arrow" />
-                                    </div>
-                                )}
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
+          <div className="profile-content">
+            {/* Profile Card Section */}
+            <div className="profile-card-container">
+              <div
+                className="profile-card"
+                style={{ display: "flex", flexDirection: "column" }}
+              >
+                <div className="profile-class-edit">
+                  <p className="profile-class-circle">
+                    {subjectData.data.badge_data.class_name}
+                  </p>
+                  <span>
+                    <Image src={highlightImg} alt="Edit" /> Edit Profile
+                  </span>
                 </div>
-            )}
+                <Image
+                  src={profilePic}
+                  alt="Profile Picture"
+                  className="profile-image"
+                  style={{marginLeft: '60px'}}
+                />
+                <h3 className="profile-name">
+                  {subjectData.data.badge_data.student_name}
+                </h3>
+                <p className="profile-school">
+                  {subjectData.data.badge_data.school_name}
+                </p>
+              </div>
+            </div>
+
+            {/* Badge Cards Section */}
+            <div className="profile-badge-container">
+              <div className="profile-badge-card">
+                {subjectData.data.badge_data.type_of_bages.map(
+                  (badge, index) => (
+                    <div
+                      key={index}
+                      className={`profile-badge-item ${
+                        badge.collected > -1 ? "clickable" : ""
+                      }`}
+                      onClick={
+                        badge.collected > -1
+                          ? () => handleBadgeClick(badge.badge_type)
+                          : undefined
+                      }
+                    >
+                      <div className="profile-badge-details">
+                        <Image
+                          src={badge.icon}
+                          alt={badge.name}
+                          width={50}
+                          height={50}
+                        />
+                        <div>
+                          <h5 className="profile-badge-title">{badge.name}</h5>
+                          <p className="profile-badge-description">
+                            {badge.text}
+                          </p>
+                        </div>
+                      </div>
+                      {badge.collected > -1 && (
+                        <div className="profile-badge-collection">
+                          {badge.collected} Collected{" "}
+                          <Image
+                            src={rightArrowImg}
+                            alt="Arrow"
+                            className="profile-right-arrow"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )
+                )}
+              </div>
+            </div>
+          </div>
         </div>
-    );
+      )}
+    </div>
+  );
 };
 
 export default ProfilePage;
