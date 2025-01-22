@@ -873,7 +873,7 @@ export default function CreateUserOneByOne({
           ""
         )}
       </div>
-      <div className="create-classSection" style={{ margin: "10px 0" }}>
+      {/* <div className="create-classSection" style={{ margin: "10px 0" }}>
         <div className="class-form">
           <div
             className="school-info"
@@ -893,7 +893,7 @@ export default function CreateUserOneByOne({
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
       <div className="creation-wreaper" style={{ maxHeight: "50vh" }}>
         <div className="formSection">
           <div className="formGroup">
