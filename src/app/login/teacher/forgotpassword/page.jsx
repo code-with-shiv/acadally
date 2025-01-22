@@ -125,13 +125,13 @@ function Forgotpassword() {
   useEffect(() => {
     if (submit) {
       setIsLoader(true);
-      function isUsername(input) {
-        // Return true if there is no "@" symbol in the string, otherwise false
-        return !input.includes("@");
-      }
+      // function isUsername(input) {
+      //   // Return true if there is no "@" symbol in the string, otherwise false
+      //   return !input.includes("@");
+      // }
       // Example usage
-      const isUser = isUsername(username);
-      if (isUser) {
+      // const isUser = isUsername(username);
+      // if (isUser) {
         let apiUrl;
         let userdata;
         let userdatanew;
@@ -177,15 +177,17 @@ function Forgotpassword() {
             console.error("Error:", error);
             setIsLoader(false);
           } finally {
+            setIsLoader(false);
             setSubmit(false);
           }
         };
 
         apiCall();
-      } else {
-        setError(true);
-        setSubmit(false);
-      }
+      // } else {
+      //   setError(true);
+      //   setSubmit(false);
+      //   setIsLoader(false);
+      // }
     }
   }, [submit]);
 
@@ -299,7 +301,7 @@ function Forgotpassword() {
                   <div className="row w-100">
                     <div className="col-sm-6">
                       <button
-                        type="submit"
+                        type="button"
                         className="cancel"
                         onClick={handleGoBack}
                       >

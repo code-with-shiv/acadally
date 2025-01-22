@@ -51,6 +51,7 @@ export default function ProgressChpt() {
   const [showDeveloping, setShowDeveloping] = useState(true);
   const [showList, setShowList] = useState(false);
   const [showKey, setShowKey] = useState(0);
+  const [isLoader, setIsLoader] = useState(false);
   const [userName, setUserName] = useState("");
   const chapterIdparam = searchParams.get("chapterid");
   const courseIdparam = searchParams.get("courseid");
@@ -245,6 +246,7 @@ export default function ProgressChpt() {
         setReCallCoins={setReCallCoins}
         setShouldFetchBalance={setShouldFetchBalance}
         shouldFetchBalance={shouldFetchBalance}
+        setIsLoader={setIsLoader}
         setIsPopupOpenBuy={setIsPopupOpenBuy}
         handleBuyGem={handleBuyGem}
         setKey={setKey}
