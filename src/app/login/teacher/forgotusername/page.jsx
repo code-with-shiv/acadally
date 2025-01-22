@@ -292,7 +292,7 @@ function Forgotusername() {
                   <div className="row w-100">
                     <div className="col-sm-6">
                       <button
-                        type="submit"
+                        type="button"
                         className="cancel"
                         onClick={handleGoBack}
                       >

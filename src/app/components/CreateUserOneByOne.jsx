@@ -30,6 +30,7 @@ export default function CreateUserOneByOne({
   const [className, setClassName] = useState("");
   const [subjectName, setSubjectName] = useState("");
   const [roleName, setRoleName] = useState("");
+  const [genderName, setGenderName] = useState("");
   const [admissionNumber, setAdmissionNumber] = useState("");
   const [mobileNumber, setMobileNumber] = useState("");
   const [emailId, setEmailId] = useState("");
@@ -37,6 +38,7 @@ export default function CreateUserOneByOne({
   const [subjectLabel, setSubjectLabel] = useState("");
   const [subjectOptionData, setSubjectOptionData] = useState([]);
   const [roleLabel, setRolelabel] = useState("");
+  const [genderLabel, setGenderLabel] = useState("");
   const [isLogsOpen, setIsLogsOpen] = useState(false);
   const [classLabel, setClassLabel] = useState([]);
   const [classValue, setclassValue] = useState("");
@@ -52,6 +54,13 @@ export default function CreateUserOneByOne({
   const roleOptions = [
     { value: "student", label: "Student" },
     { value: "teacher", label: "Teacher" },
+  ];
+
+  const genderOptions = [
+    { value: "male", label: "Male" },
+    { value: "female", label: "Female" },
+    { value: "other", label: "Other" },
+    { value: "prefer_not_to_say", label: "Prefer not to say" },
   ];
 
   // Handle change for both single and multi-select
@@ -185,6 +194,20 @@ export default function CreateUserOneByOne({
     setRoleName(value);
   };
 
+
+  const handleSelectgender = (selectedOptions) => {
+
+    console.log("Selectgender", selectedOptions);
+    setGenderLabel(selectedOptions);
+    const value = Array.isArray(selectedOptions)
+      ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
+      : selectedOptions
+      ? selectedOptions.value
+      : ""; // If it's an object, take the value
+
+      setGenderName(value);
+  };
+
   const handleSelectClass = (selectedOptions) => {
     if (roleName == "student" || roleName == "") {
       setSubjectLabel("");
@@ -289,6 +312,7 @@ export default function CreateUserOneByOne({
             last_name: lastName,
             phone_number: mobileNumber,
             roles: roleName,
+            gender: genderName == '' ? "prefer_not_to_say" : genderName,
             class_short_code: classValue,
             school_id: schoolId,
             ...(admissionNumber ? { admission_number: admissionNumber } : {}),
@@ -367,6 +391,7 @@ export default function CreateUserOneByOne({
             last_name: lastName,
             phone_number: mobileNumber,
             roles: roleName,
+            gender: genderName == '' ? "prefer_not_to_say" : genderName,
             school_id: schoolId,
             class_course_association: modifiedData,
             ...(userName ? { username: userName } : {}),
@@ -567,15 +592,25 @@ export default function CreateUserOneByOne({
           {}
         );
         const data = response.data;
+        console.log('data',data);
         setLogsData(data.data.student_details.logs);
         setFirstName(data.data.user_details.first_name);
         setLastName(data.data.user_details.last_name);
         setUserName(data.data.user_details.username);
         setMobileNumber(data.data.user_details.phone_number);
+        setGenderName(data.data.user_details.gender);
         setAdmissionNumber(data.data.student_details.admission_number);
         setEmailId(data.data.user_details.email);
         const classValues = data.data.student_details.class_code;
         const subjectValues = data.data.student_details.course_ids;
+        const genderValues = data.data.user_details.gender;
+        const filteredgender = genderOptions.filter((item) =>
+          Array.isArray(genderValues)
+            ? genderValues.includes(item.value)
+            : item.value == genderValues
+        );
+        setGenderLabel(filteredgender);
+
         // Handle both single and multiple value cases
         const filteredClasses = classOptionData.filter((item) =>
           Array.isArray(classValues)
@@ -632,6 +667,7 @@ export default function CreateUserOneByOne({
           {}
         );
         const data = response.data;
+        console.log('data',data);
         setLogsData(data.data.teacher_details.logs);
         setFirstName(data.data.user_details.first_name);
         setLastName(data.data.user_details.last_name);
@@ -639,6 +675,15 @@ export default function CreateUserOneByOne({
         setMobileNumber(data.data.user_details.phone_number);
         setAdmissionNumber(data.data.teacher_details.admission_number);
         setEmailId(data.data.user_details.email);
+        setGenderName(data.data.user_details.gender);
+
+        const genderValues = data.data.user_details.gender;
+        const filteredgender = genderOptions.filter((item) =>
+          Array.isArray(genderValues)
+            ? genderValues.includes(item.value)
+            : item.value == genderValues
+        );
+        setGenderLabel(filteredgender);
 
         const transformedData =
           data.data.teacher_details.class_course_association.map(
@@ -748,6 +793,8 @@ export default function CreateUserOneByOne({
     setRolelabel("");
     setClassLabel([]);
     setclassValue("");
+    setGenderName('');
+    setGenderLabel('');
   };
   const sendPreviousPassword = async () => {
     setIsLoader(true); // Set loading state to true when the API request starts
@@ -869,7 +916,28 @@ export default function CreateUserOneByOne({
                   onChange={(e) => setLastName(e.target.value)}
                 />
               </div>
+              
               <div className="inputGroup">
+                <label>Gender</label>
+                <Select
+                  name="gender"
+                  value={genderLabel}
+                  onChange={handleSelectgender}
+                  options={genderOptions}
+                  styles={customStyles}
+                  placeholder="Select Gender"
+                  className="dropdown-wrapper"
+                  menuPosition="fixed"
+                  menuShouldScrollIntoView={false}
+                  // isDisabled={userRole === "teacher" || userRole === "student"}
+                />
+              </div>
+
+              
+            </div>
+
+            <div className="formRow">
+            <div className="inputGroup">
                 <label>Username</label>
                 <input
                   type="text"
@@ -878,9 +946,6 @@ export default function CreateUserOneByOne({
                   onChange={(e) => setUserName(e.target.value)}
                 />
               </div>
-            </div>
-
-            <div className="formRow">
               <div className="inputGroup">
                 <label>Role</label>
                 <Select
@@ -913,7 +978,12 @@ export default function CreateUserOneByOne({
                 />
               </div>
 
-              <div className="inputGroup">
+              
+            </div>
+
+            <div className="formRow">
+
+            <div className="inputGroup">
                 <label>Subject</label>
                 <Select
                   name="subject"
@@ -929,9 +999,6 @@ export default function CreateUserOneByOne({
                   hideSelectedOptions={false}
                 />
               </div>
-            </div>
-
-            <div className="formRow">
               <div className="inputGroup">
                 <label>Admission Number</label>
                 <input
@@ -970,6 +1037,10 @@ export default function CreateUserOneByOne({
                   </span>
                 )}
               </div>
+              
+            </div>
+            
+              <div className="formRow">
               <div className="inputGroup">
                 <label>Email ID</label>
                 <input
@@ -979,9 +1050,7 @@ export default function CreateUserOneByOne({
                   onChange={(e) => setEmailId(e.target.value)}
                 />
               </div>
-            </div>
-            {userid < 1 ? (
-              <div className="formRow">
+              {userid < 1 ? (
                 <div className="inputGroup" style={{ position: "relative" }}>
                   <label>Password</label>
                   <input
@@ -1006,12 +1075,13 @@ export default function CreateUserOneByOne({
                     {showPassword ? <FiEye /> : <FiEyeOff />}
                   </span>
                 </div>
-                <div className="inputGroup"></div>
+                 ) : (
+                  ""
+                )}
+                {/* <div className="inputGroup"></div> */}
                 <div className="inputGroup"></div>
               </div>
-            ) : (
-              ""
-            )}
+           
             {userid > 0 ? (
               <div className="formRow" style={{ marginTop: "35px" }}>
                 <div className="inputGroup">

@@ -218,7 +218,10 @@ function StudentProfile() {
       }
     }
   };
-
+const handleBack = () => {
+   setIsLoader(false);
+   router.back();
+}
   return (
     <div className="container-fluid p-0">
       <div className="wrapper custom-height student-login">
@@ -336,7 +339,7 @@ function StudentProfile() {
                 </div>
                 <div className="row w-100">
                   <div className="col-sm-6">
-                    <button type="submit" className="cancel">
+                    <button type="button" className="cancel" onClick={handleBack}>
                       Cancel
                     </button>
                   </div>
