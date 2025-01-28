@@ -49,7 +49,7 @@ pipelines:
             - chmod 600 ~/.ssh/id_rsa
             - eval $(ssh-agent -s)
             - ssh-add ~/.ssh/id_rsa
-            - ssh -i ~/.ssh/id_rsa -tt $AZURE_VM_USER@$AZURE_VM_HOST 'bash ls /root/'
+            - ssh -i ~/.ssh/id_rsa -tt $AZURE_VM_USER@$AZURE_VM_HOST 'bash /root/update.sh'
             - |
               if [ $? -eq 0 ]; then
                 echo "SUCCESS" > step2_status.txt;
