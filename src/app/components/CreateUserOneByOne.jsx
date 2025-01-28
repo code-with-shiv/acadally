@@ -992,6 +992,21 @@ export default function CreateUserOneByOne({
             <div className="formRow">
 
             <div className="inputGroup">
+                <label>Gender</label>
+                <Select
+                  name="gender"
+                  value={genderLabel}
+                  onChange={handleSelectgender}
+                  options={genderOptions}
+                  styles={customStyles}
+                  placeholder="Select Gender"
+                  className="dropdown-wrapper"
+                  menuPosition="fixed"
+                  menuShouldScrollIntoView={false}
+                  // isDisabled={userRole === "teacher" || userRole === "student"}
+                />
+              </div>
+            <div className="inputGroup">
                 <label>Subject</label>
                 <Select
                   name="subject"
@@ -1008,21 +1023,7 @@ export default function CreateUserOneByOne({
                 />
               </div>
 
-              <div className="inputGroup">
-                <label>Gender</label>
-                <Select
-                  name="gender"
-                  value={genderLabel}
-                  onChange={handleSelectgender}
-                  options={genderOptions}
-                  styles={customStyles}
-                  placeholder="Select Gender"
-                  className="dropdown-wrapper"
-                  menuPosition="fixed"
-                  menuShouldScrollIntoView={false}
-                  // isDisabled={userRole === "teacher" || userRole === "student"}
-                />
-              </div>
+              
              
               <div className="inputGroup">
                 <label>Mobile Number</label>
