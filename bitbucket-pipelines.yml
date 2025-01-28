@@ -4,6 +4,7 @@ pipelines:
     UserOnboarding:
       - step:
           name: test and build
+          size: 4x
           runs-on:
             - self.hosted
             - linux
