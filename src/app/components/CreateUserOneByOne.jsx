@@ -310,7 +310,7 @@ export default function CreateUserOneByOne({
             email: emailId,
             first_name: firstName,
             last_name: lastName,
-            phone_number: mobileNumber,
+            phone_number: mobileNumber ? mobileNumber : null,
             roles: roleName,
             gender: genderName == '' ? "prefer_not_to_say" : genderName,
             class_short_code: classValue,
@@ -389,7 +389,7 @@ export default function CreateUserOneByOne({
             email: emailId,
             first_name: firstName,
             last_name: lastName,
-            phone_number: mobileNumber,
+            phone_number: mobileNumber ? mobileNumber : null,
             roles: roleName,
             gender: genderName == '' ? "prefer_not_to_say" : genderName,
             school_id: schoolId,
@@ -459,7 +459,7 @@ export default function CreateUserOneByOne({
             first_name: firstName,
             last_name: lastName,
             email: emailId,
-            phone_number: mobileNumber,
+            phone_number: mobileNumber ? mobileNumber : null,
             class_short_code: classValue,
             course_short_codes: subjectName,
           };
@@ -485,6 +485,7 @@ export default function CreateUserOneByOne({
             });
           } catch (error) {
             setIsLoader(false);
+            console.log(error);
             const errorval = error.response.data.message;
 
             toast.error(errorval, {
@@ -533,10 +534,10 @@ export default function CreateUserOneByOne({
             };
           });
           const data = {
-            last_name: firstName,
-            first_name: lastName,
+            first_name: firstName,
+            last_name: lastName,
             email: emailId,
-            phone_number: mobileNumber,
+            phone_number: mobileNumber ? mobileNumber : null,
             class_course_association: modifiedData,
             ...(userName ? { username: userName } : {}),
             ...(password ? { password: password } : {}),
@@ -1447,9 +1448,9 @@ const LogsModal = ({ toggleLogs, logsData }) => {
               <p
                 style={{ margin: "0", marginBottom: "10px", fontSize: "12px" }}
               >
-                {log.description.updated_fields
+                {log.description
                   ? "Updated fields: " +
-                    JSON.stringify(log.description.updated_fields)
+                    JSON.stringify(log.description)
                   : "N/A"}
               </p>
               <label style={{ marginBottom: "0px" }}>Action Taken By</label>

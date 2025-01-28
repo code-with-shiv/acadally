@@ -35,6 +35,7 @@ export default function TeacherStudentList({
   onboardingStatusApplied,
   setOnboardingStatusApplied,
   rolevalue,
+  setSectionId
 }) {
   const teacherCount = allData.total_teacher_count;
   const studentCount = allData.total_students_count;
@@ -80,7 +81,7 @@ export default function TeacherStudentList({
               value: item.public_id,
               label: item.section_name,
             }));
-
+            console.log('formattedData',formattedData);
             // Check if the array is empty
             if (formattedData.length === 0) {
               console.warn("No data found.");
@@ -89,6 +90,7 @@ export default function TeacherStudentList({
             return formattedData;
           };
           const result = convertToValueLabel(response.data.data);
+          console.log('result1',result);
           setClassSection(result);
         }
       } catch (error) {
@@ -290,12 +292,49 @@ export default function TeacherStudentList({
     );
   };
   const handleExport = async () => {
+
+    // setAppliedFilters([...selectedClasses]); // Persist the selection
+
+    // setOnboardingStatusApplied(onboardingStatus);
+
+    // appliedFilters;
+    // onboardingStatusApplied;
+
     let user_role = isTeacherView ? "teacher" : "student";
+
+    let status =
+        onboardingStatusApplied.sent && onboardingStatusApplied.notSent
+          ? false
+          : onboardingStatusApplied.sent || onboardingStatusApplied.notSent;
+
+      let onboarding_state = onboardingStatusApplied.sent
+        ? true
+        : onboardingStatusApplied.notSent
+        ? false
+        : null;
+
+      let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
+      let apiUrl = `/onboarding/export/users/?school_id=${schoolId}&user_role=${user_role}`;
+
+      // if (sectionId > 0 && class_id) {
+      //   apiUrl += `&class_id=${class_id}`;
+      // } else if (sectionId > 0) {
+      //   apiUrl += `&class_id=${sectionId}`;
+      // } else
+
+      if (class_id) {
+        apiUrl += `&class_id=${class_id}`;
+      }
+
+      if (status) {
+        apiUrl += `&onboarding_state=${onboarding_state}`;
+      }
+console.log('apiUrlapiUrl',apiUrl);
 
     try {
       // Make API call to get user data in JSON format
       const response = await axiosInstance.get(
-        `/onboarding/export/users/?school_id=${schoolId}&user_role=${user_role}`
+        apiUrl
       );
       // Check if response is successful
       if (response.status == 200) {
@@ -398,6 +437,7 @@ export default function TeacherStudentList({
           sectionId={sectionId}
           onboardingStatusApplied={onboardingStatusApplied}
           setOnboardingStatusApplied={setOnboardingStatusApplied}
+          setSectionId={setSectionId}
         />
       )}
 
@@ -926,7 +966,10 @@ const FilterBox = ({
   sectionId,
   onboardingStatusApplied,
   setOnboardingStatusApplied,
+  setSectionId,
 }) => {
+
+  
   // State for managing "Sent" and "Not Sent" checkboxes
   const [onboardingStatus, setOnboardingStatus] = useState({
     sent: onboardingStatusApplied?.sent || false,
@@ -946,14 +989,26 @@ const FilterBox = ({
     classOption.label.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  // useEffect(() => {
+  //   console.log("Filtering",sectionId);
+  //   setSelectedClasses((prevSelected) =>
+  //     prevSelected.includes(sectionId)
+  //       ? prevSelected.filter((item) => item !== sectionId)
+  //       : [...prevSelected, sectionId]
+  //   );
+
+  // }, [sectionId]);
+
   // Handle checkbox selection
   const handleCheckboxChange = (value) => {
+    console.log('value',value);
     setSelectedClasses((prevSelected) =>
       prevSelected.includes(value)
         ? prevSelected.filter((item) => item !== value)
         : [...prevSelected, value]
     );
   };
+
 
   // Handle onboarding status change
   const handleStatusChange = (status) => {
@@ -968,6 +1023,9 @@ const FilterBox = ({
     if ([...selectedClasses].length > 0) {
       setCallApi((prev) => (prev === 0 ? 1 : 0));
     }
+    setSectionId(0);
+    console.log('apply',selectedClasses);
+    console.log('onboardingStatus',onboardingStatus);
     setAppliedFilters([...selectedClasses]); // Persist the selection
 
     setOnboardingStatusApplied(onboardingStatus);
@@ -982,6 +1040,7 @@ const FilterBox = ({
     setSelectedClasses([]); // Reset to default selection (Class 6B)
     setOnboardingStatusApplied({ sent: false, notSent: false }); // Reset onboarding status
     setOnboardingStatus({ sent: false, notSent: false });
+    setSectionId(0);
   };
 
   return (

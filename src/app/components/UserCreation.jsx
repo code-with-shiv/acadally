@@ -37,6 +37,7 @@ export default function UserCreation({
   const [uploadType, setUploadType] = useState(null);
   const [colValue, SetColValue] = useState(1);
   const [isLoader, setIsLoader] = useState(false);
+  const [fileSave, setISaveFile] = useState('');
   const router = useRouter();
   const uploadTypeOptions = [
     { value: 1, label: "Add New Only" },
@@ -138,19 +139,25 @@ export default function UserCreation({
   };
 
   const handleFileUpload = async (event) => {
+
     const file = event.target.files[0];
+    console.log('file',file);
+    setISaveFile(file);
+
     if (file) {
+
+      console.log('filename',file.name);
       setSelectedFile(file);
       setFileName(file.name);
 
-      let colcheck = file.name.includes("Teacher") ? 2 : 1;
-      let checktype = file.name.includes("Create")
-        ? 1
-        : file.name.includes("Update")
-        ? 2
-        : 0;
-      setCheckUploaded(checktype);
-      SetColValue(colcheck);
+      // let colcheck = file.name.includes("Teacher") ? 2 : 1;
+      // let checktype = file.name.includes("Create")
+      //   ? 1
+      //   : file.name.includes("Update")
+      //   ? 2
+      //   : 0;
+      // setCheckUploaded(checktype);
+      // SetColValue(colcheck);
       setIsUploading(true);
 
       // Simulating file upload progress
@@ -165,137 +172,139 @@ export default function UserCreation({
         });
       }, 500); // Increment progress every 500ms for simulation
 
-      const formData = new FormData();
-      formData.append("file", file);
-      let classSegment;
-      if (colcheck == 2) {
-        classSegment = "";
-      } else {
-        classSegment = sectionId ? `class/${sectionId}/` : "";
-      }
+      // const formData = new FormData();
+      // formData.append("file", file);
+      // let classSegment;
+      // if (colcheck == 2) {
+      //   classSegment = "";
+      // } else {
+      //   classSegment = sectionId ? `class/${sectionId}/` : "";
+      // }
 
-      let updatevalue = "False";
-      if (uploadType == 1 || uploadType == null || uploadType == "") {
-        updatevalue = "False";
-      } else {
-        updatevalue = "True";
-      }
+      // let updatevalue = "False";
+      // if (uploadType == 1 || uploadType == null || uploadType == "") {
+      //   updatevalue = "False";
+      // } else {
+      //   updatevalue = "True";
+      // }
 
-      const url = `onboarding/upload-csv/school/${schoolId}/${classSegment}?is_UPDATE=${updatevalue}`;
-      try {
-        const responseData = await axiosInstance.post(url, formData, {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        });
-        let response;
+      // const url = `onboarding/upload-csv/school/${schoolId}/${classSegment}?is_UPDATE=${updatevalue}`;
+      // try {
+      //   const responseData = await axiosInstance.post(url, formData, {
+      //     headers: {
+      //       "Content-Type": "multipart/form-data",
+      //     },
+      //   });
+      //   let response;
 
-        if (typeof responseData.data === "string") {
-          // Replace 'NaN' with 'null' to make it valid JSON
-          const sanitizedData = responseData.data.replace(/NaN/g, "null");
-          try {
-            response = JSON.parse(sanitizedData);
-          } catch (error) {
-            console.error("Error parsing JSON:", error);
-            return;
-          }
-        } else {
-          response = responseData.data;
-        }
+        // if (typeof responseData.data == "string") {
+        //   // Replace 'NaN' with 'null' to make it valid JSON
+        //   const sanitizedData = responseData.data.replace(/NaN/g, "null");
+        //   try {
+        //     response = JSON.parse(sanitizedData);
+        //   } catch (error) {
+        //     console.error("Error parsing JSON:", error);
+        //     return;
+        //   }
+        // } else {
+        //   response = responseData.data;
+        // }
+        // console.log('responseData',response);
+        // if (responseData.status == 200) {
+        //   setIsUploaded(true);
+        //   const transformAnomalyRows = (anomalyRows) => {
+        //     if (!Array.isArray(anomalyRows)) {
+        //       console.error("anomalyRows is not an array:", anomalyRows);
+        //       return [];
+        //     }
+        //     return anomalyRows.map((row) => {
+        //       const rowDetails = row.row_details || {};
+        //       const allErrors = row.anamolies
+        //         .map((anomaly) => anomaly.error)
+        //         .join(", ");
+        //       const orpassowrd =
+        //         uploadType == 2
+        //           ? null
+        //           : { password: rowDetails.password || "" };
+        //       const actiontypevalue =
+        //         uploadType == 1 || uploadType == null || uploadType == ""
+        //           ? "Create"
+        //           : "Update";
 
-        if (responseData.status == 200) {
-          setIsUploaded(true);
-          const transformAnomalyRows = (anomalyRows) => {
-            if (!Array.isArray(anomalyRows)) {
-              console.error("anomalyRows is not an array:", anomalyRows);
-              return [];
-            }
-            return anomalyRows.map((row) => {
-              const rowDetails = row.row_details || {};
-              const allErrors = row.anamolies
-                .map((anomaly) => anomaly.error)
-                .join(", ");
-              const orpassowrd =
-                uploadType == 2
-                  ? null
-                  : { password: rowDetails.password || "" };
-              const actiontypevalue =
-                uploadType == 1 || uploadType == null || uploadType == ""
-                  ? "Create"
-                  : "Update";
+        //       return {
+        //         firstName: rowDetails.firstname || "",
+        //         lastName: rowDetails.lastname || "",
+        //         class: rowDetails.classcode || "",
+        //         role: rowDetails.role1 || "",
+        //         email: rowDetails.email || "",
+        //         gender: rowDetails.gender || "",
+        //         mobile: rowDetails.phone1 ? `${rowDetails.phone1}` : "",
+        //         errorType: allErrors,
+        //         actionType: actiontypevalue,
+        //         coursecode: rowDetails.coursecode,
+        //         username: rowDetails.username || "",
+        //         ...orpassowrd,
+        //         admissionID: rowDetails.profile_field_admission_number || "",
+        //       };
+        //     });
+        //   };
 
-              return {
-                firstName: rowDetails.firstname || "",
-                lastName: rowDetails.lastname || "",
-                class: rowDetails.classcode || "",
-                role: rowDetails.role1 || "",
-                email: rowDetails.email || "",
-                mobile: rowDetails.phone1 ? `${rowDetails.phone1}` : "",
-                errorType: allErrors,
-                actionType: actiontypevalue,
-                coursecode: rowDetails.coursecode,
-                username: rowDetails.username || "",
-                ...orpassowrd,
-                admissionID: rowDetails.profile_field_admission_number || "",
-              };
-            });
-          };
+        //   const transformApplicableRows = (applicableRows) => {
+        //     if (!Array.isArray(applicableRows)) {
+        //       console.error("applicableRows is not an array:", applicableRows);
+        //       return [];
+        //     }
+        //     return applicableRows.map((row) => {
+        //       const rowDetails = row.row_details || {};
+        //       const orpassowrd =
+        //         uploadType == 2
+        //           ? null
+        //           : { password: rowDetails.password || "" };
+        //       const actiontypevalue =
+        //         uploadType == 1 || uploadType == null || uploadType == ""
+        //           ? "Create"
+        //           : "Update";
 
-          const transformApplicableRows = (applicableRows) => {
-            if (!Array.isArray(applicableRows)) {
-              console.error("applicableRows is not an array:", applicableRows);
-              return [];
-            }
-            return applicableRows.map((row) => {
-              const rowDetails = row.row_details || {};
-              const orpassowrd =
-                uploadType == 2
-                  ? null
-                  : { password: rowDetails.password || "" };
-              const actiontypevalue =
-                uploadType == 1 || uploadType == null || uploadType == ""
-                  ? "Create"
-                  : "Update";
+        //       return {
+        //         firstName: rowDetails.firstname || "",
+        //         lastName: rowDetails.lastname || "",
+        //         class: rowDetails.classcode || "",
+        //         role: rowDetails.role1 || "",
+        //         email: rowDetails.email || "",
+        //         gender: rowDetails.gender || "",
+        //         mobile: rowDetails.phone1 ? `${rowDetails.phone1}` : "",
+        //         errorType: "", // No errors for applicable rows
+        //         actionType: actiontypevalue,
+        //         coursecode: rowDetails.coursecode,
+        //         admissionID: rowDetails.profile_field_admission_number || "",
+        //         ...orpassowrd,
+        //         username: rowDetails.username || "",
+        //       };
+        //     });
+        //   };
 
-              return {
-                firstName: rowDetails.firstname || "",
-                lastName: rowDetails.lastname || "",
-                class: rowDetails.classcode || "",
-                role: rowDetails.role1 || "",
-                email: rowDetails.email || "",
-                mobile: rowDetails.phone1 ? `${rowDetails.phone1}` : "",
-                errorType: "", // No errors for applicable rows
-                actionType: actiontypevalue,
-                coursecode: rowDetails.coursecode,
-                admissionID: rowDetails.profile_field_admission_number || "",
-                ...orpassowrd,
-                username: rowDetails.username || "",
-              };
-            });
-          };
+        //   const anomalyRowsFormatted = transformAnomalyRows(
+        //     response.data.anomaly_rows || []
+        //   );
+        //   const applicableRowsFormatted = transformApplicableRows(
+        //     response.data.applicable_rows || []
+        //   );
 
-          const anomalyRowsFormatted = transformAnomalyRows(
-            response.data.anomaly_rows || []
-          );
-          const applicableRowsFormatted = transformApplicableRows(
-            response.data.applicable_rows || []
-          );
-
-          const allRowsFormatted = [
-            ...anomalyRowsFormatted,
-            ...applicableRowsFormatted,
-          ];
-          localStorage.setItem(
-            "allErrors",
-            response.data.total_error_count || 0
-          );
-          localStorage.setItem("allRows", JSON.stringify(allRowsFormatted));
-        } else {
-        }
-      } catch (error) {
-        setIsUploaded(false);
-        console.error("Error uploading file:", error);
-      }
+        //   const allRowsFormatted = [
+        //     ...anomalyRowsFormatted,
+        //     ...applicableRowsFormatted,
+        //   ];
+        //   localStorage.setItem(
+        //     "allErrors",
+        //     response.data.total_error_count || 0
+        //   );
+        //   localStorage.setItem("allRows", JSON.stringify(allRowsFormatted));
+        // } else {
+        // }
+      // } catch (error) {
+      //   setIsUploaded(false);
+      //   console.error("Error uploading file:", error);
+      // }
     }
   };
   const handleRemoveFile = () => {
@@ -527,12 +536,185 @@ export default function UserCreation({
     );
   };
 
-  const handlePreview = () => {
+  const handlePreview = async () => {
     setIsLoader(true);
+
+    if (fileSave) {
+      console.log('filename',fileSave.name);
+      setSelectedFile(fileSave);
+      setFileName(fileSave.name);
+
+      let colcheck = fileSave.name.includes("Teacher") ? 2 : 1;
+      let checktype = fileSave.name.includes("Create")
+        ? 1
+        : fileSave.name.includes("Update")
+        ? 2
+        : 0;
+      setCheckUploaded(checktype);
+      SetColValue(colcheck);
+      // setIsUploading(true);
+
+      // Simulating file upload progress
+      // const fakeUploadProgress = setInterval(() => {
+      //   setUploadProgress((prevProgress) => {
+      //     if (prevProgress >= 100) {
+      //       clearInterval(fakeUploadProgress);
+      //       setIsUploading(false);
+      //       return 100;
+      //     }
+      //     return prevProgress + 20;
+      //   });
+      // }, 500); // Increment progress every 500ms for simulation
+
+      const formData = new FormData();
+      formData.append("file", fileSave);
+      let classSegment;
+      if (colcheck == 2) {
+        classSegment = "";
+      } else {
+        classSegment = sectionId ? `class/${sectionId}/` : "";
+      }
+
+      let updatevalue = "False";
+      if (uploadType == 1 || uploadType == null || uploadType == "") {
+        updatevalue = "False";
+      } else {
+        updatevalue = "True";
+      }
+
+      const url = `onboarding/upload-csv/school/${schoolId}/${classSegment}?is_UPDATE=${updatevalue}`;
+      try {
+        const responseData = await axiosInstance.post(url, formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        });
+        let response;
+
+        if (typeof responseData.data == "string") {
+          // Replace 'NaN' with 'null' to make it valid JSON
+          const sanitizedData = responseData.data.replace(/NaN/g, "null");
+          try {
+            response = JSON.parse(sanitizedData);
+          } catch (error) {
+            console.error("Error parsing JSON:", error);
+            return;
+          }
+        } else {
+          response = responseData.data;
+        }
+        console.log('responseData',response);
+        if (responseData.status == 200) {
+          setIsUploaded(true);
+          const transformAnomalyRows = (anomalyRows) => {
+            if (!Array.isArray(anomalyRows)) {
+              console.error("anomalyRows is not an array:", anomalyRows);
+              return [];
+            }
+            return anomalyRows.map((row) => {
+              const rowDetails = row.row_details || {};
+              const allErrors = row.anamolies
+                .map((anomaly) => anomaly.error)
+                .join(", ");
+              const orpassowrd =
+                uploadType == 2
+                  ? null
+                  : { password: rowDetails.password || "" };
+              const actiontypevalue =
+                uploadType == 1 || uploadType == null || uploadType == ""
+                  ? "Create"
+                  : "Update";
+
+              return {
+                firstName: rowDetails.firstname || "",
+                lastName: rowDetails.lastname || "",
+                class: rowDetails.classcode || "",
+                role: rowDetails.role1 || "",
+                email: rowDetails.email || "",
+                gender: rowDetails.gender || "",
+                mobile: rowDetails.phone1 ? `${rowDetails.phone1}` : "",
+                errorType: allErrors,
+                actionType: actiontypevalue,
+                coursecode: rowDetails.coursecode,
+                username: rowDetails.username || "",
+                ...orpassowrd,
+                admissionID: rowDetails.profile_field_admission_number || "",
+              };
+            });
+          };
+
+          const transformApplicableRows = (applicableRows) => {
+            if (!Array.isArray(applicableRows)) {
+              console.error("applicableRows is not an array:", applicableRows);
+              return [];
+            }
+            return applicableRows.map((row) => {
+              const rowDetails = row.row_details || {};
+              const orpassowrd =
+                uploadType == 2
+                  ? null
+                  : { password: rowDetails.password || "" };
+              const actiontypevalue =
+                uploadType == 1 || uploadType == null || uploadType == ""
+                  ? "Create"
+                  : "Update";
+
+              return {
+                firstName: rowDetails.firstname || "",
+                lastName: rowDetails.lastname || "",
+                class: rowDetails.classcode || "",
+                role: rowDetails.role1 || "",
+                email: rowDetails.email || "",
+                gender: rowDetails.gender || "",
+                mobile: rowDetails.phone1 ? `${rowDetails.phone1}` : "",
+                errorType: "", // No errors for applicable rows
+                actionType: actiontypevalue,
+                coursecode: rowDetails.coursecode,
+                admissionID: rowDetails.profile_field_admission_number || "",
+                ...orpassowrd,
+                username: rowDetails.username || "",
+              };
+            });
+          };
+
+          const anomalyRowsFormatted = transformAnomalyRows(
+            response.data.anomaly_rows || []
+          );
+          const applicableRowsFormatted = transformApplicableRows(
+            response.data.applicable_rows || []
+          );
+
+          const allRowsFormatted = [
+            ...anomalyRowsFormatted,
+            ...applicableRowsFormatted,
+          ];
+          localStorage.setItem(
+            "allErrors",
+            response.data.total_error_count || 0
+          );
+          localStorage.setItem("allRows", JSON.stringify(allRowsFormatted));
+
+          router.push(
+            `/onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType}`
+          );
+        } else {
+        }
+        setIsLoader(false);
+      } catch (error) {
+        setIsLoader(false);
+        setIsUploaded(false);
+        console.error("Error uploading file:", error);
+      }finally{
+        setIsLoader(false);
+      }
+    }else{
+      setIsLoader(false);
+    }
+
     // const editSchool = schoolId; // Get the value of the button
-    router.push(
-      `/onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType}`
-    );
+    // router.push(
+    //   `/onboarding/userdashboard/previewuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&colValue=${colValue}&uploadType=${uploadType}`
+    // );
   };
 
   const selectTemplate = [
@@ -738,11 +920,11 @@ export default function UserCreation({
         <div className="buttonGroup">
           <div className="left"></div>
           <div className="right">
-            {checkUploaded == uploadType && isUploaded && (
+            {/* {checkUploaded == uploadType && isUploaded && ( */}
               <button onClick={handlePreview} className="nextButton">
                 Preview
               </button>
-            )}
+             {/* )} */}
           </div>
         </div>
       </div>

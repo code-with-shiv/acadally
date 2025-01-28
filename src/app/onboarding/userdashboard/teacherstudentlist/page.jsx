@@ -48,7 +48,14 @@ export default function StudentEditPage() {
     sectionidparam,
     rolevalueparam,
   ]);
-
+  useEffect(() => {
+    if(sectionId > 0){
+    const sectionArray = Array.isArray(sectionId) ? sectionId : [Number(sectionId)];
+    setAppliedFilters(sectionArray);
+    console.log("sectionArraysectionArray",sectionArray);
+    }
+  }, [sectionId]);
+  
   // Handle screen width change
   useEffect(() => {
     const handleResize = () => {
@@ -90,17 +97,24 @@ export default function StudentEditPage() {
       let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
       let apiUrl = `onboarding/teachers_students/list/?school_id=${schoolId}`;
 
+      console.log('class_idclass_id',class_id);
+      console.log('class_idclass_idsectionId',sectionId);
+
       if (sectionId > 0 && class_id) {
+        console.log('A');
         apiUrl += `&class_id=${class_id}`;
       } else if (sectionId > 0) {
+        console.log('B');
         apiUrl += `&class_id=${sectionId}`;
-      } else if (class_id) {
+      } else if(class_id) {
+        console.log('C');
         apiUrl += `&class_id=${class_id}`;
       }
 
       if (status) {
         apiUrl += `&onboarding_state=${onboarding_state}`;
       }
+      
       setIsLoader(true);
       try {
         const response = await axiosInstance.get(apiUrl, {
@@ -146,6 +160,7 @@ export default function StudentEditPage() {
             onboardingStatusApplied={onboardingStatusApplied}
             setOnboardingStatusApplied={setOnboardingStatusApplied}
             rolevalue={rolevalue}
+            setSectionId={setSectionId}
           />
         </main>
       </div>

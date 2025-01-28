@@ -50,6 +50,7 @@ export default function PreviewUser({
   useEffect(() => {
     setError(allErrors);
   }, [allErrors]);
+  console.log('tableData',tableData);
   const columns = React.useMemo(
     () => [
       {
@@ -217,6 +218,24 @@ export default function PreviewUser({
         ),
       },
       {
+        Header: "Gender",
+        accessor: "gender",
+        Cell: ({ value, row }) => (
+          <span
+            contentEditable={editRowIndex == row.index}
+            suppressContentEditableWarning={true}
+            style={{
+              color: row.original.errorType.includes("gender") ? "red" : "#000",
+            }}
+            onBlur={(e) =>
+              handleInputChange(row.index, "gender", e.target.textContent)
+            }
+          >
+            {value || "\u00A0"}
+          </span>
+        ),
+      },
+      {
         Header: "Admission ID",
         accessor: "admissionID",
         Cell: ({ value, row }) => (
@@ -354,10 +373,11 @@ export default function PreviewUser({
         email: item.email,
         role1: item.role,
         phone1: item.mobile,
+        gender:item.gender,
         classcode: item.class,
         coursecode: item.coursecode,
         profile_field_admission_number: item.admissionID
-          ? item.admissionID
+          ? String(item.admissionID)
           : "",
         username: item.username,
         ...(uploadType != 2 ? { password: item.password } : null),
@@ -418,7 +438,7 @@ export default function PreviewUser({
               .map((anomaly) => anomaly.error)
               .join(", ");
             const idOrCourse = {
-              admissionID: rowDetails.profile_field_admission_number || "",
+              admissionID: String(rowDetails.profile_field_admission_number) || "",
             };
             // Ensure uploadType is defined
             const actiontypevalue =
@@ -438,6 +458,7 @@ export default function PreviewUser({
               role: rowDetails.role1 || "",
               email: rowDetails.email || "",
               mobile: rowDetails.phone1 ? `${rowDetails.phone1}` : "",
+              gender: rowDetails.gender || "",
               errorType: allErrors, // Consolidated errors from all anomalies
               actionType: actiontypevalue,
               coursecode: rowDetails.coursecode || "",
@@ -467,10 +488,11 @@ export default function PreviewUser({
               role: rowDetails.role1 || "",
               email: rowDetails.email || "",
               mobile: rowDetails.phone1 ? `${rowDetails.phone1}` : "",
+              gender: rowDetails.gender || "",
               errorType: "", // No errors for applicable rows
               actionType: actiontypevalue,
               coursecode: rowDetails.coursecode || "",
-              admissionID: rowDetails.profile_field_admission_number || "",
+              admissionID: String(rowDetails.profile_field_admission_number) || "",
               ...orusername,
               ...orpassowrd,
             };
