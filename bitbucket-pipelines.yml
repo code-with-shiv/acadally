@@ -11,6 +11,7 @@ pipelines:
           services:
             - docker
           script:
+            - export NODE_OPTIONS="--max-old-space-size=4096"
             - npm ci 
             - docker build -t $ACR_REGISTRY/web-frontend:v2.0 .
             - docker login -u $ACR_USERNAME -p $ACR_PASSWORD $ACR_REGISTRY
