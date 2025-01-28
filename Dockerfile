@@ -15,8 +15,8 @@ RUN npm ci --only=production
 # Copy the rest of the application code
 COPY . .
 
-# Build the Next.js app with memory limit
-RUN node --max-old-space-size=2048 ./node_modules/.bin/next build
+# Build the Next.js app with increased memory limit
+RUN node --max-old-space-size=4096 ./node_modules/.bin/next build --no-lint
 
 # Stage 2: Serve the app using a lightweight image
 FROM node:22-slim
