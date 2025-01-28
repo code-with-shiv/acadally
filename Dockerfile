@@ -13,15 +13,16 @@ ENV NEXT_PUBLIC_STUDENT_API_URL=https://api.acadally.com/studentapis
 COPY package.json package-lock.json ./
 
 # Clean up and install dependencies
-RUN rm -rf node_modules .cache
-RUN npm install --only=production
-RUN npm i sharp
+RUN npm install --only=production && npm cache clean --force
 
-# Copy the rest of the application codes
+# Install sharp explicitly (optimized for the platform)
+RUN npm install sharp
+
+# Copy the rest of the application code
 COPY . .
 
-# Build the Next.js app
-RUN npm run build 
+# Build the Next.js app with memory limit
+RUN node --max-old-space-size=2048 ./node_modules/.bin/next build
 
 # Stage 2: Serve the app using a lightweight image
 FROM node:22-slim
