@@ -1,4 +1,8 @@
 image: node:22.11
+definitions:
+  services:
+    docker:
+      memory: 2048
 pipelines:
   branches:
     UserOnboarding:
