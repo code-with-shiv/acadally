@@ -10,7 +10,7 @@ ENV NEXT_PUBLIC_STUDENT_API_URL=https://api.acadally.com/studentapis
 
 # Copy package files and install dependencies
 COPY package.json package-lock.json ./
-RUN npm ci --only=production && npm cache clean --force
+RUN npm ci --only=production
 
 # Copy the rest of the application code
 COPY . .
@@ -23,10 +23,14 @@ FROM node:22-slim
 
 WORKDIR /app
 
-COPY --from=builder /app/package.json ./
+# Copy only necessary files from the builder stage
+COPY --from=builder /app/package.json /app/package-lock.json ./
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/node_modules ./node_modules
+
+# Set environment variables for runtime
+ENV NODE_ENV=production
 
 EXPOSE 3000
 
