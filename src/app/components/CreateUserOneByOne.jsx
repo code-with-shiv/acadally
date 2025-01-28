@@ -128,6 +128,16 @@ export default function CreateUserOneByOne({
       },
     }),
 
+    singleValue: (base) => ({
+      ...base,
+      color: "rgba(83, 83, 83, 1)",
+      fontWeight: "700",
+      fontSize: "16px",
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+    }),
+  
     multiValue: (styles) => ({
       ...styles,
       backgroundColor: "rgba(253, 229, 202, 1)",
@@ -897,7 +907,7 @@ export default function CreateUserOneByOne({
       </div> */}
 
       
-      <div className="creation-wreaper" style={{ maxHeight: "50vh" }}>
+      <div className="creation-wreaper" style={{ maxHeight: "70vh" }}>
         <div className="formSection">
           <div className="formGroup">
             <div className="formRow">
@@ -921,18 +931,12 @@ export default function CreateUserOneByOne({
               </div>
               
               <div className="inputGroup">
-                <label>Gender</label>
-                <Select
-                  name="gender"
-                  value={genderLabel}
-                  onChange={handleSelectgender}
-                  options={genderOptions}
-                  styles={customStyles}
-                  placeholder="Select Gender"
-                  className="dropdown-wrapper"
-                  menuPosition="fixed"
-                  menuShouldScrollIntoView={false}
-                  // isDisabled={userRole === "teacher" || userRole === "student"}
+                <label>Admission Number</label>
+                <input
+                  type="text"
+                  placeholder="Enter Admission Number"
+                  value={admissionNumber}
+                  onChange={(e) => setAdmissionNumber(e.target.value)}
                 />
               </div>
 
@@ -947,6 +951,7 @@ export default function CreateUserOneByOne({
                   placeholder="Enter Username"
                   value={userName}
                   onChange={(e) => setUserName(e.target.value)}
+                  
                 />
               </div>
               <div className="inputGroup">
@@ -1002,15 +1007,23 @@ export default function CreateUserOneByOne({
                   hideSelectedOptions={false}
                 />
               </div>
+
               <div className="inputGroup">
-                <label>Admission Number</label>
-                <input
-                  type="text"
-                  placeholder="Enter Admission Number"
-                  value={admissionNumber}
-                  onChange={(e) => setAdmissionNumber(e.target.value)}
+                <label>Gender</label>
+                <Select
+                  name="gender"
+                  value={genderLabel}
+                  onChange={handleSelectgender}
+                  options={genderOptions}
+                  styles={customStyles}
+                  placeholder="Select Gender"
+                  className="dropdown-wrapper"
+                  menuPosition="fixed"
+                  menuShouldScrollIntoView={false}
+                  // isDisabled={userRole === "teacher" || userRole === "student"}
                 />
               </div>
+             
               <div className="inputGroup">
                 <label>Mobile Number</label>
                 <input
