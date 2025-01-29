@@ -19,6 +19,7 @@ const Feedback = () => {
   const [sectionId, setSectionId] = useState(0);
   const [topicId, setTopicId] = useState(0);
   const [schoolId, setSchoolId] = useState(0);
+  const [homeId, setHomeId] = useState(0);
   const [popupType, setPopupType] = useState("");
   const [isLoader, setIsLoader] = useState(false);
   const [reviewPopClaimShow, setReviewPopClaimShow] = useState(false);
@@ -28,6 +29,7 @@ const Feedback = () => {
   const topicIdparam = searchParams.get("topic_id");
   const popupTypeparam = searchParams.get("test_type");
   const schoolIdparam = searchParams.get("school_id");
+  const homeIdparam = searchParams.get("home");
   useEffect(() => {
     // Set state based on query parameters
     schoolIdparam ? setSchoolId(schoolIdparam) : 0;
@@ -36,6 +38,7 @@ const Feedback = () => {
     sectionIdparam ? setSectionId(sectionIdparam) : 0;
     topicIdparam ? setTopicId(topicIdparam) : 0;
     popupTypeparam ? setPopupType(popupTypeparam) : "";
+    homeIdparam ? setHomeId(homeIdparam) : 0;
   }, [
     chapterIdparam,
     courseIdparam,
@@ -54,7 +57,13 @@ const Feedback = () => {
 
   const handleGoHome = () => {
     setIsLoader(true);
-    router.push("/student");
+    if(homeId == 1) {
+    router.push(`/student?courseId=${courseId}&chapterId=${chapterId}`);
+    }else if(homeId == 2) {
+      router.push(`/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`);
+    }else{
+      router.push(`/student?courseId=${courseId}&chapterId=${chapterId}`);
+    }
   };
 
   const handlereview = () => {
@@ -68,10 +77,14 @@ const Feedback = () => {
         : popupType == "Readiness"
         ? "CRQ"
         : "";
+
     router.push(
       `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&topic_id=${topicId}`
     );
   };
+
+  // =${homeId}
+
   useEffect(() => {
     // Access localStorage only in the browser
     const reviewData = localStorage.getItem("review");
@@ -121,15 +134,16 @@ const Feedback = () => {
                   title: "Beginner",
                   count: quizFeedback.data.feedback.beginner_count,
                 },
-                {
-                  icon: ProficientIcon,
-                  title: "Proficient",
-                  count: quizFeedback.data.feedback.developing_count,
-                },
+                
                 {
                   icon: DevelopingIcon,
                   title: "Developing",
                   count: quizFeedback.data.feedback.proficient_count,
+                },
+                {
+                  icon: ProficientIcon,
+                  title: "Proficient",
+                  count: quizFeedback.data.feedback.developing_count,
                 },
               ].map((item, index) => (
                 <div key={index} className="feedback-top-card">

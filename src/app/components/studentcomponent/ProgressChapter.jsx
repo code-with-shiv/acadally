@@ -30,6 +30,7 @@ const ProgressChapter = ({
   progressChapterRight,
   showKey,
   setShowKey,
+  tabValue
 }) => {
   const [activeTab, setActiveTab] = useState("readiness");
   const [questPopShow, setQuestPopShow] = useState(false);
@@ -46,10 +47,11 @@ const ProgressChapter = ({
 
   
   useEffect(() => {
-    let typetab =
-      testType == "PE" || testType == "CLT" ? "performance" : "readiness";
-    setActiveTab(typetab);
-  }, [testType]);
+    // let typetab =
+    //   testType == "PE" || testType == "CLT" ? "performance" : "readiness";
+    setActiveTab(tabValue);
+  }, [tabValue]);
+
   const readinessData = progressChapterData;
   console.log("progressChapterDataTab",progressChapterDataTab);
   useEffect(() => {
@@ -98,7 +100,7 @@ const ProgressChapter = ({
     const totalGems = balanceData.data.cur_gems;
     setGems(required_gem);
 
-    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&topicId=${topicId}&popupType=Quest`;
+    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&topicId=${topicId}&popupType=Quest&home=2`;
     setTestUrl(redirectUrl);
     if (is_topic_submit == false) {
       setQuestPopShow(true);
@@ -233,6 +235,33 @@ const ProgressChapter = ({
                       {item.lu_list.length > 0 && (
                         <div className="chapter-details">
                           {item.lu_list.map((detail, idx) => {
+                            // "no_attempt"
+
+                            if (
+                              detail.growth_state == "no_attempt" &&
+                              showBeginner
+                            ) {
+                              return (
+                                <div
+                                  key={idx}
+                                  className="detail-item beginner-stage"
+                                >
+                                  <div className="chapter-icon" style={{'padding': '16px'}}>
+                                    {/* <Image
+                                      src={detail.growth_state_icon}
+                                      alt={detail.growth_state}
+                                      width={25}
+                                      height={25}
+                                    /> */}
+                                  </div>
+                                  <span className="detail-text">
+                                    {detail.lu_name}
+                                  </span>
+                                </div>
+                              );
+                            }
+
+
                             if (
                               detail.growth_state == "beginner" &&
                               showBeginner
