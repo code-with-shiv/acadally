@@ -951,7 +951,6 @@ export default function CreateUserOneByOne({
                   placeholder="Enter Username"
                   value={userName}
                   onChange={(e) => setUserName(e.target.value)}
-                  
                 />
               </div>
               <div className="inputGroup">
@@ -985,8 +984,6 @@ export default function CreateUserOneByOne({
                   isMulti={roleName == "teacher"}
                 />
               </div>
-
-              
             </div>
 
             <div className="formRow">

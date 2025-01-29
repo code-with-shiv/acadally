@@ -160,7 +160,13 @@ const Quiz = () => {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       setSelectedOptionIndex(null);
     } else {
-      setShowSubmitPopup(true);
+      //setShowSubmitPopup(true);
+
+      setIsLoader(true);
+    setShowSubmitPopup(false);
+    setShowResultPopup(false);
+    router.back();
+
     }
   };
 
