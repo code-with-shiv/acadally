@@ -448,6 +448,7 @@ export default function ClassGrouping({
       Status: item.created ? "Created" : "Not Created",
     }));
 
+    console.log('csvData',csvData);
     // Convert the csvData to a CSV string using Papa.unparse
     const csvString = Papa.unparse(csvData);
     // Create a Blob from the CSV string
@@ -626,6 +627,7 @@ export default function ClassGrouping({
           }
         );
         if (response.status == 200) {
+          console.log('response',response);
           const extractedData = response.data.data.map((item) => {
             return {
               courseId: item.course_id,

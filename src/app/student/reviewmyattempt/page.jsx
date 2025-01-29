@@ -34,6 +34,7 @@ const Quiz = () => {
   const [courseId, setCourseId] = useState(0);
   const [sectionId, setSectionId] = useState(0);
   const [topicId, setTopicId] = useState(0);
+  const [homeId, setHomeId] = useState(0);
   const [schoolId, setSchoolId] = useState(0);
   const [popupType, setPopupType] = useState("");
   const [quizKey, setQuizKey] = useState("");
@@ -49,6 +50,8 @@ const Quiz = () => {
   const topicIdparam = searchParams.get("topic_id");
   const popupTypeparam = searchParams.get("test_type");
   const schoolIdparam = searchParams.get("school_id");
+  const homeIdparam = searchParams.get("home");
+
   useEffect(() => {
     // Set state based on query parameters
     schoolIdparam ? setSchoolId(schoolIdparam) : 0;
@@ -57,6 +60,7 @@ const Quiz = () => {
     sectionIdparam ? setSectionId(sectionIdparam) : 0;
     topicIdparam ? setTopicId(topicIdparam) : 0;
     popupTypeparam ? setPopupType(popupTypeparam) : "";
+    homeIdparam ? setHomeId(homeIdparam) : "";
   }, [
     chapterIdparam,
     courseIdparam,
@@ -64,8 +68,10 @@ const Quiz = () => {
     topicIdparam,
     popupTypeparam,
     schoolIdparam,
+    homeIdparam
   ]); //
 
+  console.log('homeId',homeId);
   const [videoUrl, setVideoUrl] = useState("");
   const [checkboxValues, setCheckboxValues] = useState({
     typo_in_question: false,
@@ -131,6 +137,7 @@ const Quiz = () => {
             }
           );
           if(response.status == 200) {
+            console.log(response);
           setData(response.data);
           }
         } catch (err) {
@@ -165,8 +172,12 @@ const Quiz = () => {
       setIsLoader(true);
     setShowSubmitPopup(false);
     setShowResultPopup(false);
-    router.back();
 
+    if(homeId){
+      router.back(`/student?courseId=${courseId}&chapterId=${chapterId}`);
+      }else{
+        router.back();
+      }
     }
   };
 
@@ -196,7 +207,11 @@ const Quiz = () => {
     setIsLoader(true);
     setShowSubmitPopup(false);
     setShowResultPopup(false);
-    router.back();
+    if(homeId){
+    router.back(`/student?courseId=${courseId}&chapterId=${chapterId}`);
+    }else{
+      router.back();
+    }
   };
 
   const handleSubmit = async () => {
@@ -292,7 +307,7 @@ const Quiz = () => {
               this Question -{" "}
               <span style={{ color: "#949494" }}>
                 {" "}
-                {questions[currentQuestionIndex].time_taken}{" "}
+                {questions[currentQuestionIndex].time}{" "}
               </span>
             </p>
             <span onClick={handleReportClick} style={{ cursor: "pointer" }}>

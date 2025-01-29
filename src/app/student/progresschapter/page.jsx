@@ -53,16 +53,20 @@ export default function ProgressChpt() {
   const [showKey, setShowKey] = useState(0);
   const [isLoader, setIsLoader] = useState(false);
   const [userName, setUserName] = useState("");
+  const [tabValue, setTabValue] = useState("readiness");
+
   const chapterIdparam = searchParams.get("chapterid");
   const courseIdparam = searchParams.get("courseid");
   const testTypeparam = searchParams.get("test_type");
+  const tabTypeparam = searchParams.get("tab");
 
   useEffect(() => {
     // Set state based on query parameters
     chapterIdparam ? setChapterId(chapterIdparam) : 0;
     courseIdparam ? setCourseId(courseIdparam) : 0;
     testTypeparam ? setTestType(testTypeparam) : "";
-  }, [chapterIdparam, courseIdparam, testTypeparam]); //
+    tabTypeparam ? setTabValue(tabTypeparam) : "readiness";
+  }, [chapterIdparam, courseIdparam, testTypeparam,tabTypeparam]); //
   // Function to toggle the sidebar
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -281,6 +285,7 @@ export default function ProgressChpt() {
             progressChapterRight={progressChapterRight}
             showKey={showKey}
             setShowKey={setShowKey}
+            tabValue={tabValue}
           />
         ) : (
           <Loader />

@@ -41,6 +41,7 @@ const Quiz = () => {
   const [error, setError] = useState(null);
   const [coinValue, setCoinValue] = useState(0);
   const [targetCoins, setTargetCoins] = useState(0);
+  const [homeId, setHomeId] = useState(0);
   const [responsesCheck, setResponsesCheck] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
   const [popupTitle, setTitle] = useState("");
@@ -51,8 +52,10 @@ const Quiz = () => {
   const topicIdparam = searchParams.get("topicId");
   const popupTypeparam = searchParams.get("popupType");
   const schoolIdparam = searchParams.get("schoolId");
+  const homeIdparam = searchParams.get("home");
   const router = useRouter();
   useEffect(() => {
+
     // Set state based on query parameters
     schoolIdparam ? setSchoolId(schoolIdparam) : 0;
     chapterIdparam ? setChapterId(chapterIdparam) : 0;
@@ -60,6 +63,8 @@ const Quiz = () => {
     sectionIdparam ? setSectionId(sectionIdparam) : 0;
     topicIdparam ? setTopicId(topicIdparam) : 0;
     popupTypeparam ? setPopupType(popupTypeparam) : "";
+    homeIdparam ? setHomeId(homeIdparam) : 0;
+
   }, [
     chapterIdparam,
     courseIdparam,
@@ -200,7 +205,7 @@ const Quiz = () => {
     setShowResultPopup(false);
 
     router.push(
-      `/student/feedback?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${popupType}&chapter_id=${chapterId}&topic_id=${topicId}`
+      `/student/feedback?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${popupType}&chapter_id=${chapterId}&topic_id=${topicId}&home=${homeId}`
     );
   };
 
@@ -283,7 +288,13 @@ const Quiz = () => {
       } else {
         setShowResultPopup(false);
         setIsLoader(true);
+        if(homeId == 1){
         router.push(`/student?courseId=${course_id}&chapterId=${chapter_id}`);
+        }else if(homeId == 2){
+          router.push(`/student/progresschapter?courseid=${course_id}&chapterid=${chapter_id}&tab=performance`);
+        }else{
+          router.push(`/student/progresschapter?courseid=${course_id}&chapterid=${chapter_id}&tab=performance`);
+        }
       }
     } catch (error) {
       if (error.response && error.response.status === 409) {

@@ -62,6 +62,7 @@ const ReviewQuestion = () => {
             lu_ids: luIds.split(","),
           }
         );
+        console.log(response);
         setResponseData(response.data.data);
       } catch (err) {
         console.error("Error fetching review questions:", err);
@@ -78,7 +79,8 @@ const ReviewQuestion = () => {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       setSelectedOptionIndex(null);
     } else {
-      router.back();
+      // router.back();
+      router.push(`/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`);
     }
   };
 
@@ -103,7 +105,7 @@ const ReviewQuestion = () => {
   // }
 
   const handleGoHome = () => {
-    router.back();
+    router.push(`/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`);
   };
   return (
     <div className="quiz-container">
@@ -169,9 +171,10 @@ const ReviewQuestion = () => {
                 <Image src={BeginnerIcon} alt="Coin Icon" />
               </span>
               <span>
-                {responseData?.lu_name
-                  ? responseData?.lu_name
-                  : "Definition of Line Segment"}
+                {/* {responseData?.data?.lu_name
+                  ? responseData?.data?.lu_name
+                  : ""} */}
+                  {responseData[currentQuestionIndex]?.lu_name}
               </span>
             </div>
           </div>
