@@ -150,14 +150,14 @@ export default function UserCreation({
       setSelectedFile(file);
       setFileName(file.name);
 
-      // let colcheck = file.name.includes("Teacher") ? 2 : 1;
-      // let checktype = file.name.includes("Create")
-      //   ? 1
-      //   : file.name.includes("Update")
-      //   ? 2
-      //   : 0;
-      // setCheckUploaded(checktype);
-      // SetColValue(colcheck);
+      let colcheck = file.name.includes("Teacher") ? 2 : 1;
+      let checktype = file.name.includes("Create")
+        ? 1
+        : file.name.includes("Update")
+        ? 2
+        : 0;
+      setCheckUploaded(checktype);
+      SetColValue(colcheck);
       setIsUploading(true);
 
       // Simulating file upload progress
@@ -545,14 +545,15 @@ export default function UserCreation({
       setFileName(fileSave.name);
 
       let colcheck = fileSave.name.includes("Teacher") ? 2 : 1;
+
       let checktype = fileSave.name.includes("Create")
         ? 1
         : fileSave.name.includes("Update")
         ? 2
         : 0;
-      setCheckUploaded(checktype);
-      SetColValue(colcheck);
-      // setIsUploading(true);
+      // setCheckUploaded(checktype);
+      // SetColValue(colcheck);
+      setIsUploading(true);
 
       // Simulating file upload progress
       // const fakeUploadProgress = setInterval(() => {

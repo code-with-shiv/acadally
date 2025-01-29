@@ -43,12 +43,15 @@ const ProgressChapter = ({
   const [isSave, setIsSave] = useState(false);
   const [rewardPoint, setRewardPoint] = useState(0);
   const router = useRouter();
+
+  
   useEffect(() => {
     let typetab =
       testType == "PE" || testType == "CLT" ? "performance" : "readiness";
     setActiveTab(typetab);
   }, [testType]);
   const readinessData = progressChapterData;
+  console.log("progressChapterDataTab",progressChapterDataTab);
   useEffect(() => {
     if (progressChapterDataTab?.data?.tab?.topics) {
       // Set all indexes as expanded
