@@ -15,21 +15,11 @@ const Progress = ({
   setProgressChapterRight,
   courseId,
 }) => {
+  console.log('progressData',progressData);
   const router = useRouter();
   const [isLoader, setIsLoader] = useState(false);
   const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
-  const fetchChapterDataTab1 = async (chapterId) => {
-    try {
-      const response = await axiosInstance.get(
-        `studentapis/get_student_report_data?course_id=${courseId}&chapter_id=${chapterId}&tab=2`
-      );
-      // Access data from the Axios response
-      const data = response.data;
-      return response.data;
-    } catch (error) {
-      console.error("Error fetching chapter data:", error);
-    }
-  };
+
 
   const handleChapterClick = async (chapter) => {
     setIsLoader(true);
@@ -104,7 +94,7 @@ const Progress = ({
                         }}
                       >
                         <p className="quizInfo">
-                          {chapter.total_activity} Quizzes Attempted{" "}
+                          {chapter.total_activity_completion +'/' +chapter.total_activity} Quizzes Attempted{" "}
                         </p>
                         <div
                           className={

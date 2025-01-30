@@ -26,7 +26,7 @@ const ProgressRight = ({
   let beginner_count = 0;
   let developing_count = 0;
   let proficient_count = 0;
-
+console.log('progressChapterRight',progressChapterRight);
   if (progressChapterRight == true) {
     beginner_count =
       progressChapterData.data &&

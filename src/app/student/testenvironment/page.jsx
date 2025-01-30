@@ -42,6 +42,7 @@ const Quiz = () => {
   const [coinValue, setCoinValue] = useState(0);
   const [targetCoins, setTargetCoins] = useState(0);
   const [homeId, setHomeId] = useState(0);
+  const [status, setStatus] = useState(0);
   const [responsesCheck, setResponsesCheck] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
   const [popupTitle, setTitle] = useState("");
@@ -53,6 +54,7 @@ const Quiz = () => {
   const popupTypeparam = searchParams.get("popupType");
   const schoolIdparam = searchParams.get("schoolId");
   const homeIdparam = searchParams.get("home");
+  const statusIdparam = searchParams.get("status");
   const router = useRouter();
   useEffect(() => {
 
@@ -64,6 +66,7 @@ const Quiz = () => {
     topicIdparam ? setTopicId(topicIdparam) : 0;
     popupTypeparam ? setPopupType(popupTypeparam) : "";
     homeIdparam ? setHomeId(homeIdparam) : 0;
+    statusIdparam ? setStatus(statusIdparam) : 0;
 
   }, [
     chapterIdparam,
@@ -72,6 +75,8 @@ const Quiz = () => {
     topicIdparam,
     popupTypeparam,
     schoolIdparam,
+    homeIdparam,
+    statusIdparam
   ]); // Depend on these parameters
 
   useEffect(() => {
@@ -205,7 +210,7 @@ const Quiz = () => {
     setShowResultPopup(false);
 
     router.push(
-      `/student/feedback?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${popupType}&chapter_id=${chapterId}&topic_id=${topicId}&home=${homeId}`
+      `/student/feedback?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${popupType}&chapter_id=${chapterId}&topic_id=${topicId}&home=${homeId}&status=${status}`
     );
   };
 
@@ -288,13 +293,15 @@ const Quiz = () => {
       } else {
         setShowResultPopup(false);
         setIsLoader(true);
+
         if(homeId == 1){
-        router.push(`/student?courseId=${course_id}&chapterId=${chapter_id}`);
+        router.push(`/student?courseId=${course_id}&chapterId=${chapter_id}&status=${status}`);
         }else if(homeId == 2){
           router.push(`/student/progresschapter?courseid=${course_id}&chapterid=${chapter_id}&tab=performance`);
         }else{
           router.push(`/student/progresschapter?courseid=${course_id}&chapterid=${chapter_id}&tab=performance`);
         }
+
       }
     } catch (error) {
       if (error.response && error.response.status === 409) {

@@ -210,6 +210,7 @@ if(typeBadge !== ''){
     if (e.target.classList.contains("popup-overlay")) {
       setIsPopupOpenBuy(false);
       setCallBuyHome(false);
+      setGemCount(1);
     }
   };
   return (

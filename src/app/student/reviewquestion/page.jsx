@@ -24,6 +24,7 @@ const ReviewQuestion = () => {
   const [courseId, setCourseId] = useState(0);
   const [sectionId, setSectionId] = useState(0);
   const [topicId, setTopicId] = useState(0);
+  const [topicName, setTopicName] = useState('');
   const [schoolId, setSchoolId] = useState(0);
   const [luIds, setLuIds] = useState("");
   const chapterIdparam = searchParams.get("chapterId");
@@ -32,6 +33,7 @@ const ReviewQuestion = () => {
   const topicIdparam = searchParams.get("topicId");
   const luidsparam = searchParams.get("lu_ids");
   const schoolIdparam = searchParams.get("schoolId");
+  const topicNameparam = searchParams.get("topicname");
   useEffect(() => {
     // Set state based on query parameters
     schoolIdparam ? setSchoolId(schoolIdparam) : 0;
@@ -40,6 +42,7 @@ const ReviewQuestion = () => {
     sectionIdparam ? setSectionId(sectionIdparam) : 0;
     topicIdparam ? setTopicId(topicIdparam) : 0;
     luidsparam ? setLuIds(luidsparam) : "";
+    topicNameparam ? setTopicName(topicNameparam) : "";
   }, [
     chapterIdparam,
     courseIdparam,
@@ -47,6 +50,7 @@ const ReviewQuestion = () => {
     topicIdparam,
     luidsparam,
     schoolIdparam,
+    topicNameparam
   ]); //
 
   useEffect(() => {
@@ -116,7 +120,7 @@ const ReviewQuestion = () => {
         <div className="progress-details" style={{ alignItems: "center" }}>
           <div className="progress-info">
             <span>Quest</span>
-            <p>Importance of Nutrients</p>
+            <p>{topicName}</p>
           </div>
           <div className="chapter-info">
             <button onClick={handleGoHome} className="quit-btn">
@@ -158,7 +162,7 @@ const ReviewQuestion = () => {
               this Question -{" "}
               <span style={{ color: "#949494" }}>
                 {" "}
-                {responseData[currentQuestionIndex]?.time_taken}{" "}
+                {responseData[currentQuestionIndex]?.time}{" "}
               </span>
             </p>
           </div>
@@ -176,7 +180,14 @@ const ReviewQuestion = () => {
                   : ""} */}
                   {responseData[currentQuestionIndex]?.lu_name}
               </span>
+             
             </div>
+            {/* <p dangerouslySetInnerHTML={{ __html: option }}>{responseData[currentQuestionIndex]?.qdata?.question}</p> */}
+
+            <p dangerouslySetInnerHTML={{ 
+              __html: (responseData[currentQuestionIndex]?.qdata?.question || "")
+            }}></p>
+
           </div>
           <div className="options">
             {responseData[currentQuestionIndex]?.qdata?.options &&

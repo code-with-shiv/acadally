@@ -201,6 +201,7 @@ export default function StudentWeb() {
     if (e.target.classList.contains("popup-overlay")) {
       setIsPopupOpenBuy(false);
       setCallBuyHome(false);
+      setGemCount(1);
     }
   };
   return (

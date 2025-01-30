@@ -20,6 +20,7 @@ const Feedback = () => {
   const [topicId, setTopicId] = useState(0);
   const [schoolId, setSchoolId] = useState(0);
   const [homeId, setHomeId] = useState(0);
+  const [status, setStatus] = useState(0);
   const [popupType, setPopupType] = useState("");
   const [isLoader, setIsLoader] = useState(false);
   const [reviewPopClaimShow, setReviewPopClaimShow] = useState(false);
@@ -30,6 +31,8 @@ const Feedback = () => {
   const popupTypeparam = searchParams.get("test_type");
   const schoolIdparam = searchParams.get("school_id");
   const homeIdparam = searchParams.get("home");
+  const statusIdparam = searchParams.get("status");
+
   useEffect(() => {
     // Set state based on query parameters
     schoolIdparam ? setSchoolId(schoolIdparam) : 0;
@@ -39,6 +42,7 @@ const Feedback = () => {
     topicIdparam ? setTopicId(topicIdparam) : 0;
     popupTypeparam ? setPopupType(popupTypeparam) : "";
     homeIdparam ? setHomeId(homeIdparam) : 0;
+    statusIdparam ? setStatus(statusIdparam) : 0;
   }, [
     chapterIdparam,
     courseIdparam,
@@ -46,6 +50,7 @@ const Feedback = () => {
     topicIdparam,
     popupTypeparam,
     schoolIdparam,
+    statusIdparam
   ]); //
 
   useEffect(() => {
@@ -57,13 +62,15 @@ const Feedback = () => {
 
   const handleGoHome = () => {
     setIsLoader(true);
+
     if(homeId == 1) {
-    router.push(`/student?courseId=${courseId}&chapterId=${chapterId}`);
+    router.push(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
     }else if(homeId == 2) {
       router.push(`/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`);
     }else{
-      router.push(`/student?courseId=${courseId}&chapterId=${chapterId}`);
+      router.push(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
     }
+
   };
 
   const handlereview = () => {
@@ -79,7 +86,7 @@ const Feedback = () => {
         : "";
 
     router.push(
-      `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&topic_id=${topicId}`
+      `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&topic_id=${topicId}&status=${status}`
     );
   };
 
@@ -138,13 +145,14 @@ const Feedback = () => {
                 {
                   icon: DevelopingIcon,
                   title: "Developing",
-                  count: quizFeedback.data.feedback.proficient_count,
+                  count: quizFeedback.data.feedback.developing_count,
                 },
                 {
                   icon: ProficientIcon,
                   title: "Proficient",
-                  count: quizFeedback.data.feedback.developing_count,
+                  count: quizFeedback.data.feedback.proficient_count,
                 },
+
               ].map((item, index) => (
                 <div key={index} className="feedback-top-card">
                   <div className="progress-icon">
@@ -168,6 +176,7 @@ const Feedback = () => {
               }}
             >
               {quizFeedback.data.feedback.lu_list.map((item, index) => (
+                console.log(item),
                 <div
                   key={index}
                   className="progress-card"
@@ -202,7 +211,8 @@ const Feedback = () => {
             </div>
           </div>
         ) : (
-          <p>No feedback available. Please try again later.</p>
+          ''
+          // <p>No feedback available. Please try again later.</p>
         )}
         {isLoader ? <Loader /> : ""}
 
