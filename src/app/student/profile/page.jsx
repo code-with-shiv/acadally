@@ -39,6 +39,7 @@ export default function StudentWeb() {
   const [callBuyHome, setCallBuyHome] = useState(false);
   const [userName, setUserName] = useState("");
   const [key, setKey] = useState(0);
+  const [chapterStatus, setChapterStatus] = useState(0);
   const [subjectData, setSubjectData] = useState(null);
   const [subjectLoading, setSubjectLoading] = useState(true);
   const [subjectError, setSubjectError] = useState(null);
@@ -231,6 +232,7 @@ export default function StudentWeb() {
         handleBuyGem={handleBuyGem}
         setKey={setKey}
         setUserName={setUserName}
+        setChapterStatus={setChapterStatus}
       />
 
       <div

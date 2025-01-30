@@ -172,7 +172,7 @@ const ReviewQuestion = () => {
             <div className="question-segment">
               <span className="question-segment-img">
                 {" "}
-                <Image src={BeginnerIcon} alt="Coin Icon" />
+                <Image src={responseData[currentQuestionIndex]?.icon} alt="Coin Icon" width={40} height={40}/>
               </span>
               <span>
                 {/* {responseData?.data?.lu_name
