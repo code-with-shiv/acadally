@@ -41,6 +41,7 @@ const Sidebar = ({
   handleBuyGem,
   setKey,
   setUserName,
+  setChapterStatus
 }) => {
   const [curGems, setCurGems] = useState(null);
   const [curCoins, setCurCoins] = useState(null); // Initially set to null
@@ -221,6 +222,8 @@ const Sidebar = ({
     return () => clearInterval(timer); // Cleanup interval on component unmount
   }, [curGems, decreaseGems]);
   const handleRedirect = (path) => {
+    setChapterStatus((prevKey) => (prevKey == 1 ? 0 : 1));
+
     setKey((prevKey) => prevKey + 1);
     router.push(`/${path}`);
   };

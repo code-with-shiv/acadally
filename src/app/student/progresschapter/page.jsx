@@ -10,6 +10,13 @@ import Loader from "../../components/studentcomponent/Loader";
 import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
+import quizard_full from "../../../../public/images/studentimg/quizard_full.svg";
+
+import gogetter_full from "../../../../public/images/studentimg/gogetter_full.svg";
+import mastermarvel_full from "../../../../public/images/studentimg/mastermarvel_full.svg";
+import ninja_full from "../../../../public/images/studentimg/ninja_full.svg";
+import rockstar_full from "../../../../public/images/studentimg/rockstar_full.svg";
+import consistentchamp_full from "../../../../public/images/studentimg/consistentchamp_full.svg";
 
 export default function ProgressChpt() {
   const searchParams = useSearchParams();
@@ -28,7 +35,6 @@ export default function ProgressChpt() {
   const [subjectData, setSubjectData] = useState([]);
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [courseId, setCourseId] = useState(0);
   const [progressData, setProgressData] = useState([]);
   const [progressChapterData, setProgressChapterData] = useState([]);
   const [progressChapterDataTab, setProgressChapterDataTab] = useState([]);
@@ -36,6 +42,7 @@ export default function ProgressChpt() {
   const [increaseGems, setIncreaseGems] = useState(false);
   const [decreaseGems, setDecreaseGems] = useState(false);
   const [reCallCoins, setReCallCoins] = useState(1);
+  const [courseId, setCourseId] = useState(0);
   const [chapterId, setChapterId] = useState(0);
   const [testType, setTestType] = useState("");
   const [isPopupOpenBuy, setIsPopupOpenBuy] = useState(false);
@@ -52,9 +59,11 @@ export default function ProgressChpt() {
   const [showList, setShowList] = useState(false);
   const [showKey, setShowKey] = useState(0);
   const [isLoader, setIsLoader] = useState(false);
+  const [visibleBadges, setVisibleBadges] = useState([]);
   const [userName, setUserName] = useState("");
   const [tabValue, setTabValue] = useState("readiness");
-
+  const [badges, setBadges] = useState(false);
+  const [badgesData, setBadgesData] = useState([]);
   const chapterIdparam = searchParams.get("chapterid");
   const courseIdparam = searchParams.get("courseid");
   const testTypeparam = searchParams.get("test_type");
@@ -66,8 +75,23 @@ export default function ProgressChpt() {
     courseIdparam ? setCourseId(courseIdparam) : 0;
     testTypeparam ? setTestType(testTypeparam) : "";
     tabTypeparam ? setTabValue(tabTypeparam) : "readiness";
-  }, [chapterIdparam, courseIdparam, testTypeparam,tabTypeparam]); //
-  // Function to toggle the sidebar
+  }, [chapterIdparam, courseIdparam, testTypeparam,tabTypeparam]);
+
+
+
+  
+  useEffect(() => {
+    // Set state based on query parameters
+    if(tabTypeparam == 'performance'){
+      setProgressChapterRight(false);
+    }else{
+      setProgressChapterRight(true);
+    }
+
+  }, [tabTypeparam]);
+
+
+  // setProgressChapterRight
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
@@ -226,8 +250,76 @@ export default function ProgressChpt() {
     if (e.target.classList.contains("popup-overlay")) {
       setIsPopupOpenBuy(false);
       setCallBuyHome(false);
+      setGemCount(1);
     }
   };
+
+
+   // API call to get balance
+   useEffect(() => {
+    const fetchBadge = async () => {
+      setLoading(true); // Set loading state
+      try {
+        const response = await axiosInstance.get(
+          `studentapis/badge_flag`
+        );
+
+        console.log('response',response);
+        if(response.status == 200 ){
+          setBadgesData(response.data);
+        }
+
+      } catch (err) {
+        console.error("API call failed:", err); // Log the error
+      } finally {
+        setLoading(false); // Reset loading state
+      }
+    };
+
+    fetchBadge(); // Invoke the function to fetch data
+  }, []);
+
+
+  useEffect(() => {
+    if (badgesData?.status == "Success") {
+      // Get all badges with flag: true
+      setVisibleBadges(badgesData.data.filter((badge) => badge.flag));
+    }
+  }, [badgesData]);
+
+   // Handle Claim button click (hide the popup)
+   const handleClaim = async (medalName,chapterId,count,courseId,sectionId,month,studentid) => {
+    console.log('medalName==='+medalName,'chapterId==='+chapterId,'count==='+count,'courseId==='+courseId,'sectionId==='+sectionId,'month==='+month);
+
+    setIsLoader(true);
+    try {
+      const response = await axiosInstance.post(`/studentapis/badge_flag_seen`,{
+          medal_name: medalName,
+          student_id: studentid,
+          section_id: sectionId,
+          course_id: courseId,
+          chapter_id: chapterId,
+          count: count,
+          month: month,
+        },
+
+      );
+
+    } catch (error) {
+
+      console.error(
+        "Error",
+        error.response ? error.response.data : error.message
+      );
+
+    } finally {
+      setVisibleBadges((prevBadges) =>
+        prevBadges.filter((badge) => badge.medal_name !== medalName)
+      );
+      setIsLoader(false);
+    }
+  };
+
   return (
     <div className="student_container">
       <Sidebar
@@ -419,6 +511,28 @@ export default function ProgressChpt() {
             </div>
           </div>
         )}
+
+
+{visibleBadges.map((badge, index) => (
+        <div className="modal-overlay" key={index}>
+          <div className="modal-content">
+            <div className="modal-body">
+              <h2>Congratulations!</h2>
+              <Image src={badge.medal_name == 'book' ? quizard_full : badge.medal_name == 'go' ? gogetter_full : badge.medal_name == 'rockstar' ? rockstar_full : badge.medal_name == 'marvel' ? mastermarvel_full : badge.medal_name == 'ninja' ? ninja_full : ''} 
+              alt="Badge Popup" className="popup-img" />
+              <h3 className="modal-badge-title">{badge.medal_name == 'book' ? 'Quizard' : badge.medal_name == 'go' ? 'Go Getter' : badge.medal_name == 'rockstar' ? 'Rockstar' : badge.medal_name == 'marvel' ? 'Master Marvel' : badge.medal_name == 'ninja' ? 'Review Ninja' : ''}</h3>
+              <p className="modal-badge-description">
+
+              {badge.medal_name == 'book' ? 'Great! You’ve completed a total of 50 quizzes.' : badge.medal_name == 'go' ? 'Wonderful! You’ve earned 1500 coins this month.' : badge.medal_name == 'rockstar' ? 'Yay! You’ve completed all the quizzes of Shadan.' : badge.medal_name == 'marvel' ? 'Superb! You are proficient in Shadan' : badge.medal_name == 'ninja' ? 'Awesome! You’ve reviewed all your quizzes of Shadan.' : ''}
+              </p>
+              <button className="claim-btn" onClick={() => handleClaim(badge.medal_name,badge.chapter_id,badge.count,badge.course_id,badge.section_id,badge.month,badge.student_id)}>
+                Claim
+              </button>
+            </div>
+          </div>
+        </div>
+      ))}
+
       </div>
     </div>
   );

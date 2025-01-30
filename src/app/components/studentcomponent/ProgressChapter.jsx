@@ -78,7 +78,8 @@ const ProgressChapter = ({
   };
 
   const handleGoBack = () => {
-    router.back();
+    // router.back();
+    router.push(`/student/progress?chapterid=${chapterId}&courseid=${courseId}`);
   };
 
   const handleQuestQuiz = (
@@ -116,7 +117,7 @@ const ProgressChapter = ({
   ) => {
     setIsloader(true);
     router.push(
-      `/student/reviewquestion?schoolId=${school_id}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${section_id}&topicId=${topic_id}&lu_ids=${lu_ids_on_that_topic}`
+      `/student/reviewquestion?schoolId=${school_id}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${section_id}&topicId=${topic_id}&lu_ids=${lu_ids_on_that_topic}&topicname=${topic_name}`
     );
   };
   const handleClosePopup = () => {

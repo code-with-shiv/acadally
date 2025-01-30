@@ -32,6 +32,7 @@ const HomeAssignedChapter = ({
   setCallBuyHome,
   newChapterId,
   userName,
+  chapterStatus
 }) => {
   const router = useRouter();
   const [chapterName, setChapterName] = useState("");
@@ -111,7 +112,7 @@ const HomeAssignedChapter = ({
     setRequiredgem(required_gem);
     setRewardawarded(reward_awarded);
 
-    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&topicId=${topicId}&popupType=${popupType}&home=1`;
+    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&topicId=${topicId}&popupType=${popupType}&home=1&status=${chapterStatus}`;
     setTestUrl(redirectUrl);
 
     if (popupType == "Readiness") {
@@ -170,7 +171,7 @@ const HomeAssignedChapter = ({
         ? "CRQ"
         : "";
 
-    router.push(`/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&topic_id=${topicId}&home=1`
+    router.push(`/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&topic_id=${topicId}&home=1&status=${chapterStatus}`
     );
 
   };

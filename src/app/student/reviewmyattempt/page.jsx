@@ -35,6 +35,7 @@ const Quiz = () => {
   const [sectionId, setSectionId] = useState(0);
   const [topicId, setTopicId] = useState(0);
   const [homeId, setHomeId] = useState(0);
+  const [status, setStatus] = useState(0);
   const [schoolId, setSchoolId] = useState(0);
   const [popupType, setPopupType] = useState("");
   const [quizKey, setQuizKey] = useState("");
@@ -51,6 +52,7 @@ const Quiz = () => {
   const popupTypeparam = searchParams.get("test_type");
   const schoolIdparam = searchParams.get("school_id");
   const homeIdparam = searchParams.get("home");
+  const statusIdparam = searchParams.get("status");
 
   useEffect(() => {
     // Set state based on query parameters
@@ -61,6 +63,7 @@ const Quiz = () => {
     topicIdparam ? setTopicId(topicIdparam) : 0;
     popupTypeparam ? setPopupType(popupTypeparam) : "";
     homeIdparam ? setHomeId(homeIdparam) : "";
+    statusIdparam ? setStatus(statusIdparam) : 0;
   }, [
     chapterIdparam,
     courseIdparam,
@@ -68,7 +71,8 @@ const Quiz = () => {
     topicIdparam,
     popupTypeparam,
     schoolIdparam,
-    homeIdparam
+    homeIdparam,
+    statusIdparam
   ]); //
 
   console.log('homeId',homeId);
@@ -174,7 +178,7 @@ const Quiz = () => {
     setShowResultPopup(false);
 
     if(homeId){
-      router.back(`/student?courseId=${courseId}&chapterId=${chapterId}`);
+      router.back(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
       }else{
         router.back();
       }
@@ -204,14 +208,17 @@ const Quiz = () => {
 
   // Handle submit confirmation
   const handleSubmitQuiz = () => {
+
     setIsLoader(true);
     setShowSubmitPopup(false);
     setShowResultPopup(false);
+
     if(homeId){
-    router.back(`/student?courseId=${courseId}&chapterId=${chapterId}`);
+      router.back(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
     }else{
       router.back();
     }
+
   };
 
   const handleSubmit = async () => {

@@ -12,8 +12,10 @@ import Image from "next/image";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Gems from "../../../../public/images/studentimg/Gems.svg";
 import Right from "../../../../public/images/studentimg/right.svg";
+import { useSearchParams } from "next/navigation";
 
 export default function StudentWeb() {
+  const searchParams = useSearchParams();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
@@ -48,6 +50,21 @@ export default function StudentWeb() {
   const [userName, setUserName] = useState("");
   const [reCallCard, setReCallCard] = useState(1);
   const [chapterStatus, seChapterStatus] = useState(0);
+  const [newCourseId, setNewCourseId] = useState(0);
+  const [chapterId, setChapterId] = useState(0);
+  
+  const chapterIdparam = searchParams.get("chapterid");
+  const courseIdparam = searchParams.get("courseid");
+
+  useEffect(() => {
+
+    // Set state based on query parameters
+    chapterIdparam ? setChapterId(chapterIdparam) : 0;
+    courseIdparam ? setNewCourseId(courseIdparam) : 0;
+  }, [chapterIdparam, courseIdparam]);
+
+  console.log('NewcourseId',newCourseId);
+  console.log('chapterId',chapterId);
 
   // Function to toggle the sidebar
   const toggleSidebar = () => {
@@ -91,11 +108,32 @@ export default function StudentWeb() {
 
     fetchSubjectCard(); // Call the API when the component mounts
   }, []);
+
   useEffect(() => {
+    if (subjectData && subjectData.data && subjectData.data.length > 0) {
+      // Example logic: setting courseId based on the first item in subjectData
+      const firstSubject = subjectData.data[0];
+      if (firstSubject.course_id && courseId < 1) {
+        setCourseId(firstSubject.course_id);
+      }
+
+    }
+  }, [subjectData]);
+
+  useEffect(() => {
+    if (newCourseId) {
+      setCourseId(newCourseId);
+    }
+}, [newCourseId]);
+
+  useEffect(() => {
+
     // Function to fetch balance data
     setIsLoader(true);
     const fetchProgress = async () => {
+
       setCardLoading(true); // Start loading
+      console.log('CallApi',courseId);
       try {
         const response = await axiosInstance.get(
           `studentapis/get_progress_data?course_id=${courseId}`
@@ -108,22 +146,14 @@ export default function StudentWeb() {
         setIsLoader(false);
       }
     };
+
     if(courseId > 0){
     fetchProgress(); // Call the API when the component mounts
     }
+
   }, [courseId]);
 
-  useEffect(() => {
-    if (subjectData && subjectData.data && subjectData.data.length > 0) {
-      // Example logic: setting courseId based on the first item in subjectData
-      const firstSubject = subjectData.data[0];
-      if (firstSubject.course_id) {
-        setCourseId(firstSubject.course_id);
-      }
-
-      
-    }
-  }, [subjectData]);
+ 
 
   const handleBuyGem = async () => {
     const fetchBalance = async () => {
@@ -227,6 +257,7 @@ export default function StudentWeb() {
     if (e.target.classList.contains("popup-overlay")) {
       setIsPopupOpenBuy(false);
       setCallBuyHome(false);
+      setGemCount(1);
     }
   };
   return (

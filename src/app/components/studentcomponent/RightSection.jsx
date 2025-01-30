@@ -269,7 +269,7 @@ const RightSection = ({
         </button>
         <Image src={MtGems} alt="Multi Gems" className="mlt" />
       </div>
-      {!chapterStatus && (
+      {chapterStatus == 0 && (
         <>
           <div className="line"></div>
           {subjectData?.data.map((subject) => (
