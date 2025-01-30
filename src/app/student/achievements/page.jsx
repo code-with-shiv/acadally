@@ -43,6 +43,7 @@ export default function StudentWeb() {
   const [subjectLoading, setSubjectLoading] = useState(true);
   const [subjectError, setSubjectError] = useState(null);
   const [typeBadge, setTypeBadge] = useState('');
+  const [chapterStatus, setChapterStatus] = useState(0);
 
   const searchParams = useSearchParams();
 
@@ -240,6 +241,8 @@ if(typeBadge !== ''){
         handleBuyGem={handleBuyGem}
         setKey={setKey}
         setUserName={setUserName}
+        setChapterStatus={setChapterStatus}
+
       />
       <div
         className={`main-right-container ${
