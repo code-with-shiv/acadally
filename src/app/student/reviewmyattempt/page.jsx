@@ -309,7 +309,7 @@ const Quiz = () => {
           </div>
 
           <div className="question-section-report dfa">
-            <p className="dfa">
+            <p className="dfa" style={{ gap:"5px" }}>
               <MdOutlineWatchLater style={{ color: "#FF8A00" }} /> Time Spent on
               this Question -{" "}
               <span style={{ color: "#949494" }}>

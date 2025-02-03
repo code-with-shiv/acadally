@@ -517,7 +517,7 @@ const HomeAssignedChapter = ({
       {reviewPopShow && (
         <div className="popup-overlay">
           <div className="popup-box">
-            <div className="popup-header" style={{ justifyContent: "left" }}>
+            <div className="popup-header" style={{ justifyContent: "space-between" }}>
               <div className="popup-header-left">
                 <h2>{popType}</h2>
                 <span>{chapterName}</span>
@@ -609,7 +609,7 @@ const ReadinessPopupBox = ({
 }) => (
   <div className="popup-overlay">
     <div className="popup-box">
-      <div className="popup-header" style={{ justifyContent: "left" }}>
+      <div className="popup-header" style={{ justifyContent:  "space-between" }}>
         <div className="popup-header-left">
           <h2>{popType}</h2>
           <span>{chapterName}</span>
@@ -731,7 +731,7 @@ const MagicLampPopupBox = ({ handleClosePopup }) => (
 const ReadinessBluePopupBox = ({ handleClosePopup }) => (
   <div className="popup-overlay">
     <div className="popup-box">
-      <div className="popup-header" style={{ justifyContent: "left" }}>
+      <div className="popup-header" style={{ justifyContent:  "space-between" }}>
         <div className="popup-header-left">
           <h2>Readiness</h2>
           <span>Knowing Our Numbers</span>

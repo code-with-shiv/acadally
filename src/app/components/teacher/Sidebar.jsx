@@ -91,6 +91,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
             <button className="toggle-sidebar" onClick={toggleSidebar}>
                 <Image src={Ellipse} alt="Expand Sidebar" className="toggle-icon" width={40} height={40} />
             </button>
+            
         </div>
     );
 };

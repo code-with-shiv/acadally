@@ -1143,7 +1143,7 @@ button.navLink {
     height: auto;
 }
 .feedback-box-cont{
-    height: 100vh;
+    /* height: 100vh; */
     background-color: rgba(255, 138, 0, 0.1);
 }
 
@@ -2746,4 +2746,46 @@ input[type="checkbox"]:checked {
     border: 1px solid #FF8A00;
     border-bottom: 4px solid #FF8A00;
     transition: box-shadow 0.3s ease;
+}
+
+
+
+
+
+
+
+.profileInput {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.inputGroup {
+    margin-bottom: 15px;
+    width: 48%;
+}
+
+
+.inputGroup label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #383838;
+}
+
+.inputGroup input,
+.inputGroup select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    font-size: 16px;
+    border: 1px solid #FF8A00;
+    background-color: #FFF9F2;
+    border-radius: 10px;
+    color: #383838;
+    outline: none;
+}
+
+.inputGroup input:focus {
+    border-color: #ff7b00;
+    box-shadow: 0 0 5px rgba(255, 123, 0, 0.5);
 }
