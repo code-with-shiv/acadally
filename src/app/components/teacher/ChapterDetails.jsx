@@ -232,7 +232,6 @@ const Mensuration = () => {
         try {
 
             const response = await updateEndedChapter(chapterId, courseId, classId, topic_ids, isCLTChecked, isMilestoneVisible);
-            
             if (response.status_code >= 200 && response.status_code < 300) {
                 router.push(`/teacher/class_overview?class_id=${classId}&course_id=${courseId}`);
             }

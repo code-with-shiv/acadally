@@ -171,7 +171,7 @@ const Feedback = () => {
                 display: "flex",
                 flexDirection: "column",
                 gap: "15px",
-                overflowY: "auto",
+                // overflowY: "auto",
                 height: "254px",
               }}
             >

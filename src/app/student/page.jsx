@@ -13,7 +13,7 @@ import CoinFrame from "../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
 import Coin from "../../../public/images/studentimg/Coin.svg";
 import Gems from "../../../public/images/studentimg/Gems.svg";
-import Right from "../../../public/images/studentimg/right.svg";
+// import Right from "../../../public/images/studentimg/right.svg";
 import quizard_full from "../../../public/images/studentimg/quizard_full.svg";
 
 import gogetter_full from "../../../public/images/studentimg/gogetter_full.svg";
@@ -22,6 +22,7 @@ import ninja_full from "../../../public/images/studentimg/ninja_full.svg";
 import rockstar_full from "../../../public/images/studentimg/rockstar_full.svg";
 import consistentchamp_full from "../../../public/images/studentimg/consistentchamp_full.svg";
 
+import Right from "../../../public/images/studentimg/RightArrow.svg";
 export default function StudentWeb() {
   const searchParams = useSearchParams();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -688,6 +689,7 @@ export default function StudentWeb() {
               backgroundImage: `url('../images/studentimg/coin-bg.png')`,
               backgroundRepeat: "no-repeat",
               backgroundPosition: "center",
+              backgroundSize: "cover",
             }}
           >
             <div className="popup-header">
@@ -743,6 +745,7 @@ export default function StudentWeb() {
               backgroundImage: `url('../images/studentimg/gems-bg.png')`,
               backgroundRepeat: "no-repeat",
               backgroundPosition: "center",
+              backgroundSize: "cover",
             }}
           >
             <div className="popup-header">
@@ -801,6 +804,7 @@ export default function StudentWeb() {
               backgroundImage: `url('../images/studentimg/coin-bg.png')`,
               backgroundRepeat: "no-repeat",
               backgroundPosition: "center",
+              backgroundSize: "cover",
             }}
           >
             <div className="popup-header">
@@ -851,6 +855,7 @@ export default function StudentWeb() {
               backgroundImage: `url('../imgs/studentimg/bg-gradian.png')`,
               backgroundSize: "cover",
               backgroundRepeat: "no-repeat",
+              backgroundSize: "cover",
             }}
           >
             <div className="popup-header">
@@ -894,6 +899,7 @@ export default function StudentWeb() {
               backgroundImage: `url('../images/studentimg/coin-bg.png')`,
               backgroundRepeat: "no-repeat",
               backgroundPosition: "center",
+              backgroundSize: "cover",
             }}
           >
             <div className="popup-header">
@@ -953,6 +959,7 @@ export default function StudentWeb() {
               backgroundImage: `url('../images/studentimg/gems-bg.png')`,
               backgroundRepeat: "no-repeat",
               backgroundPosition: "center",
+              backgroundSize: "cover",
             }}
           >
             <div className="popup-header">
