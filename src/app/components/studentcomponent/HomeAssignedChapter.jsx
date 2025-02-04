@@ -117,7 +117,7 @@ console.log("required_gem", required_gem);
     setRequiredgem(required_gem);
     setRewardawarded(reward_awarded);
 
-    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&topicId=${topicId}&popupType=${popupType}&home=1&status=${chapterStatus}`;
+    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&topicId=${topicId}&startGems=${start_gems}&popupType=${popupType}&home=1&status=${chapterStatus}`;
     setTestUrl(redirectUrl);
 
     if (popupType == "Readiness") {
