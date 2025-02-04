@@ -1,16 +1,15 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import popupImg from "../../../../public/images/studentimg/popup-img.svg";
-import GreenCheck from "../../../../public/images/studentimg/GreenCheck.svg";
 import { useRouter } from "next/navigation";
 import ProgressBar from "@ramonak/react-progress-bar";
-
-
-const AchievementsPage = ({ subjectData }) => {
+import GreenCheck from "../../../../public/images/studentimg/GreenCheck.svg";
+const AchievementsPage = ({ subjectData,typeBadge }) => {
   const router = useRouter();
   const [showModal, setShowModal] = useState(false);
+  const [medalLength, setMedalLength] = useState(0);
   const handleShowModal = () => {
     setShowModal(true);
   };
@@ -20,12 +19,17 @@ const AchievementsPage = ({ subjectData }) => {
   const handleback = () => {
     router.back();
   };
+  // const completed = 7;
+  // const total = 9;
+  // const progress = (completed / total) * 100;
 
-  const completed = 7;
-  const total = 9;
-  const progress = (completed / total) * 100;
-
-
+  console.log(subjectData,'subjectData');
+  useEffect(() => {
+    if (subjectData) {
+      setMedalLength(subjectData.data.medals.length);
+    }
+  }, [subjectData]);
+  
   return (
     <div className="achievements-container">
       <div className="achievements-back-arrow">
@@ -37,6 +41,7 @@ const AchievementsPage = ({ subjectData }) => {
 
       <div className="achievements-content">
         {/* Badge List Section */}
+        
         <div className="achievements-badge-list-container">
           {subjectData &&
             subjectData.data &&
@@ -55,11 +60,12 @@ const AchievementsPage = ({ subjectData }) => {
                   </span>
                   <div className="achievements-badge-content">
                     <h5 className="achievements-badge-title">
-                      {badge.chapter_name}
+                      {/* {badge.chapter_name} */}
+                      {typeBadge == 'go' ? badge.z : typeBadge == 'book' ? badge.count : badge.chapter_name }
                     </h5>
-                    {/* <p className="achievements-badge-date">{badge.time}</p> */}
+                    <p className="achievements-badge-date">{badge.time}</p>
 
-                    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                    {/* <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                       <ProgressBar
                         completed={progress}
                         bgColor="#9DCA45"
@@ -73,20 +79,76 @@ const AchievementsPage = ({ subjectData }) => {
                         <span style={{ color: "#FF8A00" }}>{completed}/{total} </span>
                         <span style={{ color: "#949494" }}> Quizzes</span>
                       </div>
-                    </div>
+                    </div> */}
 
 
                   </div>
                 </div>
-
-                {/* ========================= */}
 
                 <div>
                   <Image src={GreenCheck} />
                 </div>
 
               </div>
+
             ))}
+    
+
+    {subjectData &&
+            subjectData.data &&
+            subjectData.data.bar.map((badge, index) => (
+              <div key={index} className="achievements-badge-item" style={{ justifyContent: 'space-between' }}>
+                {/* ========================= */}
+                <div style={{ display: 'flex', flexDirection: 'row', gap: '15px' }} >
+                  <span>
+                    <Image
+                      src={badge.icon}
+                      alt={badge.chapter_name}
+                      className="achievements-badge-image"
+                      width={50}
+                      height={50}
+                    />
+                  </span>
+                  <div className="achievements-badge-content">
+                    <h5 className="achievements-badge-title">
+                      {/* {badge.chapter_name} */}
+                      {typeBadge == 'go' ? badge.z : typeBadge == 'book' ? `${badge.y} Quizzes` :badge.chapter_name }
+                    </h5>
+                    {/* <p className="achievements-badge-date">{badge.time}</p> */}
+                    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+
+                    {/* const completed = 7;
+  const total = 9;
+  const progress = (completed / total) * 100; */}
+
+                      <ProgressBar
+                        completed={(badge.x / badge.y) * 100}
+                        bgColor="#9DCA45"
+                        baseBgColor="#D1D1D1"
+                        height="10px"
+                        borderRadius="20px"
+                        isLabelVisible={false}
+                        width="250px"
+                      />
+                      <div style={{ fontSize: "14px", fontWeight: "bold" }}>
+                        <span style={{ color: "#FF8A00" }}>{badge.x}/{badge.y} </span>
+                        <span style={{ color: "#949494" }}> {typeBadge == 'go' ? 'Coins' : 'Quizzes' }</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                {/* ========================= */}
+                {/* <div>
+                  <Image src={GreenCheck} />
+                </div> */}
+              </div>
+              
+            ))}
+    
+
+
+
+
         </div>
 
         {/* Profile Right Image Section */}
@@ -110,6 +172,9 @@ const AchievementsPage = ({ subjectData }) => {
                   </div>
                 </div>
                 <div className="achievements-badge-info">
+                  {/* start */}
+                  <p class="number">{medalLength}</p>
+                  {/* end */}
                   <h3 className="achievements-badge-name">
                     {subjectData.data.head[0].name}
                   </h3>

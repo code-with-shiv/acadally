@@ -81,6 +81,7 @@ const Quiz = () => {
 
   useEffect(() => {
     let userid = localStorage.getItem("user_id");
+    console.log('userid',userid);
     if (topicId > 0) {
       let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
       setQuizKey(key);
@@ -89,6 +90,7 @@ const Quiz = () => {
       setQuizKey(key);
     }
   }, [schoolId, topicId, chapterId]);
+  console.log('quizKey',quizKey);
   if (typeof window !== "undefined") {
     const point = localStorage.getItem("reward_awarded");
   }
@@ -115,6 +117,7 @@ const Quiz = () => {
           `studentapis/gen_or_get_save_data`,
           { params: apiParams } // Pass the variable here
         );
+        console.log('quiz response',response);
         setQuizTitle(response.data.data.name);
         const convertQuestions = (data) => {
           return data.data.record.map((question) => {
@@ -147,6 +150,7 @@ const Quiz = () => {
         const storedResponses = localStorage.getItem(
           `quizResponses_${quizKey}`
         );
+        console.log('quiz storedResponses',storedResponses);
         if (!storedResponses || storedResponses.length < 1) {
           localStorage.setItem(
             `quizResponses_${quizKey}`,

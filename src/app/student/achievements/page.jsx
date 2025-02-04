@@ -249,7 +249,7 @@ if(typeBadge !== ''){
           isSidebarCollapsed ? "collapsed" : ""
         }`}
       >
-        <AchievementsPage subjectData={subjectData} />
+        <AchievementsPage subjectData={subjectData} typeBadge={typeBadge}/>
       </div>
 
       {isPopupOpenBuy && (

@@ -8,6 +8,7 @@ import MtCoins from "../../../../public/images/studentimg/mtcoin.svg";
 import MtGems from "../../../../public/images/studentimg/mtgem.svg";
 import axiosInstance from "../../auth";
 import info from "../../../../public/images/studentimg/info.svg";
+import { useRouter } from "next/navigation";
 
 const RightSection = ({
   activeTab,
@@ -38,6 +39,8 @@ const RightSection = ({
   handleBuyGem,
   setInfoCoin,
   setInfoGems,
+  newCourseId,
+  newChapterId
 }) => {
 
   const [activeCourseId, setActiveCourseId] = useState(null);
@@ -55,6 +58,9 @@ const RightSection = ({
   const [buyStatus, setBuyStatus] = useState(true);
   const [remainingCoinsStatus, setRemainingCoinsStatus] = useState(0);
   const [balanceDataFetch, setBalanceDataFetch] = useState(0);
+
+  const router = useRouter();
+
   const handleClosePopup = () => {
     setIsPopupOpenBuy(false);
   };
@@ -210,6 +216,12 @@ const RightSection = ({
     handleBuyGem(); // Execute the logic passed as a parameter
   };
 
+  const handleProgressBack = () => {
+    router.push(
+      `student/progresschapter?chapterid=${newChapterId}&courseid=${newCourseId}`
+    );
+  };
+ 
   return (
     <div className="rightSection">
       <div
@@ -306,6 +318,21 @@ const RightSection = ({
           ))}
         </>
       )}
+
+{chapterStatus == 1 && (
+<>
+<div className="chapter-progress-card">
+        <div className="chapter-content">
+          <span>Your chapter progress</span>
+          <button className="journey-button" onClick={handleProgressBack} >
+            {" "}
+            View Journey
+          </button>
+        </div>
+      </div>
+      </>
+)};
+      {/* onClick={handleHomepage} */}
     </div>
   );
 };

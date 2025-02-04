@@ -53,6 +53,8 @@ const HomeAssignedChapter = ({
   const [percentage, setPercentage] = useState(0);
   const [reviewPopClaimShow, setReviewPopClaimShow] = useState(false);
 
+  const [startGems, setStartGems] = useState(0);
+
   const [showPopup, setShowPopup] = useState({
     Readiness: false,
     // Quest: false,
@@ -89,11 +91,13 @@ const HomeAssignedChapter = ({
     no_of_correct,
     total_question,
     percentage,
-    locked
+    locked,
+    start_gems
   ) => {
     if (chapterId == -1 || locked) {
       return;
     }
+    setStartGems(start_gems);
     setNoOfCorrect(no_of_correct);
     setTotalQuestion(total_question);
     let accuracy_num = percentage * 100;
@@ -101,7 +105,8 @@ const HomeAssignedChapter = ({
     setPercentage(accuracy_nums);
     localStorage.removeItem("reward_awarded");
     localStorage.setItem("reward_awarded", reward_awarded);
-
+console.log("reward_awarded", reward_awarded);
+console.log("required_gem", required_gem);
     setschoolId(schoolId);
     setChapterId(chapterId);
     setCourseId(courseId);
@@ -292,7 +297,8 @@ const HomeAssignedChapter = ({
                         chapter.crq[0].no_of_correct,
                         chapter.crq[0].total_question,
                         chapter.crq[0].percentage,
-                        chapter.crq_locked
+                        chapter.crq_locked,
+                        chapter.crq[0].required_gem
                         // chapter.crq[0].topics,
                       )
                     }
@@ -338,6 +344,7 @@ const HomeAssignedChapter = ({
                           ? "stage-icon1"
                           : "stage-icon2"; // Toggle icon path based on topic index
                         isTopSvg = !isTopSvg; // Toggle image for the next activity
+                        console.log('activity',activity);
                         return (
                           <div key={index} className="stage">
                             <div className={currentPath}>
@@ -360,7 +367,10 @@ const HomeAssignedChapter = ({
                                     topic.id,
                                     activity.no_of_correct,
                                     activity.total_question,
-                                    activity.percentage
+                                    activity.percentage,
+                                    false,
+                                    activity.required_gem
+                                    // activity.required_gem
                                   )
                                 }
                               >
@@ -415,7 +425,8 @@ const HomeAssignedChapter = ({
                           chapter.clt[0].no_of_correct,
                           chapter.clt[0].total_question,
                           chapter.clt[0].percentage,
-                          chapter.clt_locked
+                          chapter.clt_locked,
+                          chapter.clt[0].required_gem
                         )
                       }
                     >
@@ -469,6 +480,7 @@ const HomeAssignedChapter = ({
           requiredgem={requiredgem}
           rewardawarded={rewardawarded}
           testUrl={testUrl}
+          startGems={startGems}
         />
       )}
       {showPopup.OopsPopUp && (
@@ -606,6 +618,7 @@ const ReadinessPopupBox = ({
   requiredgem,
   rewardawarded,
   testUrl,
+  startGems
 }) => (
   <div className="popup-overlay">
     <div className="popup-box">
@@ -639,7 +652,7 @@ const ReadinessPopupBox = ({
       </div>
       <div className="popup-footer">
         <Link href={testUrl} className="understood-btn gem-btn">
-          {requiredgem == false ? <>Start</> : "Resume"}
+          {requiredgem == false ? <>Start (Use {startGems}  <Image src={Gems} alt="Discovery Coins" width={20} height={20} />  )</> : "Resume"}
         </Link>
         <div className="three-dots">
           <span style={{ color: "#FD6845", fontWeight: "700", fontSize: "14" }}>

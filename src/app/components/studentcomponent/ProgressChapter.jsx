@@ -11,6 +11,7 @@ import Coin from "../../../../public/images/studentimg/Coin.svg";
 import ReadinessPink from "../../../../public/images/studentimg/ReadinessPink.svg";
 import AnalyzeCuate from "../../../../public/images/studentimg/AnalyzeCuate.png";
 import Loader from "../../components/studentcomponent/Loader";
+import Gems from "../../../../public/images/studentimg/Gems.svg";
 const ProgressChapter = ({
   progressChapterData,
   progressChapterDataTab,
@@ -53,7 +54,7 @@ const ProgressChapter = ({
   }, [tabValue]);
 
   const readinessData = progressChapterData;
-  console.log("progressChapterDataTab",progressChapterDataTab);
+  console.log("progressChapterDataTab11",progressChapterData);
   useEffect(() => {
     if (progressChapterDataTab?.data?.tab?.topics) {
       // Set all indexes as expanded
@@ -90,7 +91,8 @@ const ProgressChapter = ({
     schoolId,
     sectionId,
     is_topic_submit,
-    is_topic_saved
+    is_topic_saved,
+
   ) => {
     localStorage.setItem("reward_awarded", rewardAwarded);
     setIsSave(is_topic_saved);
@@ -178,10 +180,11 @@ const ProgressChapter = ({
           <div className="readiness-content">
             {readinessData.data && readinessData.data.tab_flag ? (
               readinessData.data.tab.lu_list.map((item, index) => (
+                console.log('item',item),
                 <div key={index} className="chapter-item">
                   <div className="chapter-icon">
                     <Image
-                      src={ProficientIcon}
+                      src={item.growth_state_icon}
                       alt="Chapter Icon"
                       width={25}
                       height={25}
@@ -344,6 +347,7 @@ const ProgressChapter = ({
                     item.having_PAA ||
                     item.having_practice ||
                     item.review_test) && (
+                      console.log('item',item),
                     <div className="chapter-actions">
                       {item.having_PE && (
                         <button
@@ -357,7 +361,7 @@ const ProgressChapter = ({
                               progressChapterDataTab.data.school_id,
                               progressChapterDataTab.data.section_id,
                               item.is_topic_submit,
-                              item.is_topic_saved
+                              item.is_topic_saved,
                             )
                           }
                         >
@@ -455,7 +459,8 @@ const ProgressChapter = ({
             </div>
             <div className="popup-footer">
               <Link href={testUrl} className="understood-btn gem-btn">
-                {isSave == true ? "Resume" : "Start"}
+                {/* {isSave == true ? "Resume" : "Start" } */}
+                {isSave ? "Resume" : <>Start (Use {gems} <Image src={Gems} alt="Discovery Coins" width={20} height={20} />)</>}
               </Link>
               <div className="three-dots">
                 <span

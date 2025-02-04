@@ -17,6 +17,9 @@ const ProfilePage = ({ subjectData }) => {
     router.back();
   };
 
+  const handleEditProfile = () => {
+     router.push(`/student/editprofile`);
+  };
   return (
     <div className="profile-container">
       {subjectData && subjectData.data && (
@@ -44,8 +47,8 @@ const ProfilePage = ({ subjectData }) => {
                   <p className="profile-class-circle">
                     {subjectData.data.badge_data.class_name}
                   </p>
-                  <span>
-                    <Image src={highlightImg} alt="Edit" /> Edit Profile
+                  <span >
+                    <Image src={highlightImg} alt="Edit" style={{'cursor': 'pointer'}} onClick={handleEditProfile}/> Edit Profile
                   </span>
                 </div>
                 <Image

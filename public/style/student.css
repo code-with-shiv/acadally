@@ -2125,6 +2125,8 @@ button.navLink {
 
 .achievements-badge-info {
     text-align: center;
+    position: relative;
+    top: -80px;
 }
 
 .achievements-badge-name {
