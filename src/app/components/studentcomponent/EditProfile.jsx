@@ -1,26 +1,42 @@
 'use client';
-import React from 'react';
+import React, { useEffect } from 'react';
 import Image from 'next/image';
 import { useState } from "react";
-import backArrowImg from '../../../../public/imgs/studentimg/left.svg';
-import Cam from '../../../../public/imgs/studentimg/Cam.svg';
-import profilePic from '../../../../public/imgs/studentimg/37.png';
+import backArrowImg from '../../../../public/images/studentimg/left.svg';
+import Cam from '../../../../public/images/studentimg/left.svg';
+import profilePic from '../../../../public/images/studentimg/left.svg';
+import { useRouter } from 'next/navigation';
+
+// import Cam from '../../../../public/images/studentimg/Cam.svg';
+// import profilePic from '../../../../public/images/studentimg/37.png';
 
 
-const EditProfile = () => {
+const EditProfile = ({subjectData}) => {
 
 
-    const [formData, setFormData] = useState({
-        firstName: "",
-        lastName: "",
-        username: "",
-        className: "6B",
-        schoolName: "St. Xavier’s High School",
-        gender: "Male",
-        dateOfBirth: "",
-        mobileNumber: "",
-        emailId: ""
-    });
+    console.log('subjectData',subjectData);
+
+    const router = useRouter();
+    const [firstName, setFirstName] = useState('');
+    const [lastName, setLastName] = useState('');
+    const [userName, setUserName] = useState('');
+    const [sectionName, setSectionName] = useState('');
+    const [schoolName, setSchoolName] = useState('');
+    const [gender, setGender] = useState('');
+    const [dob, setDob] = useState(null);
+    const [phoneNumber, setPhoneNumber] = useState('');
+    const [email, setEmail] = useState('');
+    // const [formData, setFormData] = useState({
+    //     // firstName: "",
+    //     // lastName: "",
+    //     username: "",
+    //     className: "6B",
+    //     schoolName: "St. Xavier’s High School",
+    //     gender: "Male",
+    //     dateOfBirth: "",
+    //     mobileNumber: "",
+    //     emailId: ""
+    // });
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -35,12 +51,46 @@ const EditProfile = () => {
         console.log("Updated profile data:", formData);
     };
 
+    const handleGoBack = () => {
+        router.back();
+      };
+      useEffect(() => {
+        if (subjectData) {
+            const firstName = subjectData?.data?.first_name || "";
+            const lastName = subjectData?.data?.last_name || "";
 
+            const username = subjectData?.data?.username || "";
+            const sectionName = subjectData?.data?.section_name || "";
+
+            const schoolName = subjectData?.data?.school_name || "";
+            const gender = subjectData?.data?.gender || "";
+
+            const dob = subjectData?.data?.dob || "";
+            const phoneNumber = subjectData?.data?.phone_number || "";
+            const email = subjectData?.data?.email || "";
+
+            console.log("check", subjectData);
+            console.log("check", firstName);
+            console.log("check", lastName);
+
+            setFirstName(firstName); // Fallback to empty string
+            setLastName(lastName);
+            setUserName(username);
+            setSectionName(sectionName);
+            setSchoolName(schoolName);
+            setGender(gender);
+            setDob(dob);
+            setPhoneNumber(phoneNumber);
+            setEmail(email);
+        }
+    }, [subjectData]);
+    
     return (
+
         <div className="profile-container">
             <div className="profile-back-arrow">
                 <span>
-                    <Image src={backArrowImg} alt="Back" />
+                    <Image src={backArrowImg} alt="Back" onClick={handleGoBack}/>
                 </span>
                 <h4>Edit My space</h4>
             </div>
@@ -50,13 +100,13 @@ const EditProfile = () => {
                 <div className="profile-card-container">
                     <div className="profile-card">
                         <div className="profile-class-edit">
-                            <p className="profile-class-circle">6 B</p>
+                            <p className="profile-class-circle">{sectionName}</p>
                             <span>
                                 <Image src={Cam} alt="Edit" />
                             </span>
                         </div>
                         <Image src={profilePic} alt="Profile Picture" className="profile-image" />
-                        <h3 className="profile-name">Supriya Verma</h3>
+                        <h3 className="profile-name">{firstName} {lastName}</h3>
                         {/* <p className="profile-school">DPS Public School</p> */}
                     </div>
                 </div>
@@ -72,8 +122,8 @@ const EditProfile = () => {
                                         type="text"
                                         id="firstName"
                                         name="firstName"
-                                        value={formData.firstName}
-                                        onChange={handleChange}
+                                        value={firstName}
+                                        // onChange={handleChange}
                                     />
                                 </div>
 
@@ -83,8 +133,8 @@ const EditProfile = () => {
                                         type="text"
                                         id="lastName"
                                         name="lastName"
-                                        value={formData.lastName}
-                                        onChange={handleChange}
+                                        value={lastName}
+                                        // onChange={handleChange}
                                     />
                                 </div>
                             </div>
@@ -99,8 +149,8 @@ const EditProfile = () => {
                                         type="text"
                                         id="username"
                                         name="username"
-                                        value={formData.username}
-                                        onChange={handleChange}
+                                        value={userName}
+                                        // onChange={handleChange}
                                     />
                                 </div>
 
@@ -110,8 +160,8 @@ const EditProfile = () => {
                                         type="text"
                                         id="className"
                                         name="className"
-                                        value={formData.className}
-                                        onChange={handleChange}
+                                        value={sectionName}
+                                        // onChange={handleChange}
                                     />
                                 </div>
                             </div>
@@ -125,8 +175,8 @@ const EditProfile = () => {
                                         type="text"
                                         id="schoolName"
                                         name="schoolName"
-                                        value={formData.schoolName}
-                                        onChange={handleChange}
+                                        value={schoolName}
+                                        // onChange={handleChange}
                                     />
                                 </div>
 
@@ -135,8 +185,8 @@ const EditProfile = () => {
                                     <input
                                        id="gender"
                                        name="gender"
-                                       value={formData.gender}
-                                       onChange={handleChange}
+                                       value={gender}
+                                    //    onChange={handleChange}
                                     />
                                 </div>
 
@@ -154,8 +204,8 @@ const EditProfile = () => {
                                         type="date"
                                         id="dateOfBirth"
                                         name="dateOfBirth"
-                                        value={formData.dateOfBirth}
-                                        onChange={handleChange}
+                                        value={dob}
+                                        // onChange={handleChange}
                                     />
                                 </div>
 
@@ -165,8 +215,8 @@ const EditProfile = () => {
                                         type="tel"
                                         id="mobileNumber"
                                         name="mobileNumber"
-                                        value={formData.mobileNumber}
-                                        onChange={handleChange}
+                                        value={phoneNumber}
+                                        // onChange={handleChange}
                                     />
                                 </div>
 
@@ -184,8 +234,8 @@ const EditProfile = () => {
                                         type="email"
                                         id="emailId"
                                         name="emailId"
-                                        value={formData.emailId}
-                                        onChange={handleChange}
+                                        value={email}
+                                        // onChange={handleChange}
                                     />
                                 </div>
                                 <button type="submit" className="claim-btn" style={{ width:"30%",height :'50px',position:'relative',top:'20px'}}>Update</button>

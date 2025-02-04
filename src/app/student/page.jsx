@@ -139,7 +139,7 @@ export default function StudentWeb() {
   }, [reCallCard, key]);
 
   useEffect(() => {
-    console.log('courseId',courseId);
+    // console.log('courseId',courseId);
     if (subjectData && subjectData.data && subjectData.data.length > 0) {
       // Example logic: setting courseId based on the first item in subjectData
       const firstSubject = subjectData.data[0];
@@ -200,6 +200,10 @@ export default function StudentWeb() {
           localStorage.getItem("UserLoginvaluedata")
         );
 
+        if(response.status == 201) {
+        // console.log('gamification_login',response);
+          setUserLoginvalue(response.data);
+        }
         if (
           response.data.data &&
           (response.data.data.today_login_flag == true ||
@@ -260,9 +264,11 @@ export default function StudentWeb() {
     }
   }, [reCall]); // This effect should run only once on mount (when the component is loaded)
 
+  // console.log('UserLoginvalue',UserLoginvalue);
   if (UserLoginvalue.status == "Success") {
     localStorage.setItem("user_id", UserLoginvalue.data.student_id);
   }
+
   const handleBuyGem = async () => {
     const fetchBalance = async () => {
       try {
@@ -416,7 +422,7 @@ export default function StudentWeb() {
           `studentapis/badge_flag`
         );
 
-        console.log('response',response);
+        // console.log('response',response);
         if(response.status == 200 ){
           setBadgesData(response.data);
         }
@@ -441,7 +447,7 @@ export default function StudentWeb() {
 
    // Handle Claim button click (hide the popup)
    const handleClaim = async (medalName,chapterId,count,courseId,sectionId,month,studentid) => {
-    console.log('medalName==='+medalName,'chapterId==='+chapterId,'count==='+count,'courseId==='+courseId,'sectionId==='+sectionId,'month==='+month);
+    // console.log('medalName==='+medalName,'chapterId==='+chapterId,'count==='+count,'courseId==='+courseId,'sectionId==='+sectionId,'month==='+month);
 
     setIsLoader(true);
     try {
@@ -559,6 +565,8 @@ export default function StudentWeb() {
               handleBuyGem={handleBuyGem}
               setInfoCoin={setInfoCoin}
               setInfoGems={setInfoGems}
+              newCourseId={newCourseId}
+              newChapterId={newChapterId}
             />
           )}
         </>
