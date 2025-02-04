@@ -12,6 +12,7 @@ import Correct from "../../../../public/images/studentimg/Correct.svg";
 import { useRouter, useSearchParams } from "next/navigation";
 import axiosInstance from "../../auth";
 import Loader from "../../components/studentcomponent/Loader";
+import DOMPurify from "dompurify";
 // Component for rendering the question and handling quiz logic
 
 const Quiz = () => {
@@ -47,6 +48,7 @@ const Quiz = () => {
   const [isLoader, setIsLoader] = useState(false);
   const [popupTitle, setTitle] = useState("");
   const [quizTitle, setQuizTitle] = useState("");
+  const [startGems, setStartGems] = useState(0);
   const chapterIdparam = searchParams.get("chapterId");
   const courseIdparam = searchParams.get("courseId");
   const sectionIdparam = searchParams.get("sectionId");
@@ -55,6 +57,7 @@ const Quiz = () => {
   const schoolIdparam = searchParams.get("schoolId");
   const homeIdparam = searchParams.get("home");
   const statusIdparam = searchParams.get("status");
+  const startGemsparam = searchParams.get("startGems"); 
   const router = useRouter();
   useEffect(() => {
 
@@ -67,6 +70,7 @@ const Quiz = () => {
     popupTypeparam ? setPopupType(popupTypeparam) : "";
     homeIdparam ? setHomeId(homeIdparam) : 0;
     statusIdparam ? setStatus(statusIdparam) : 0;
+    startGemsparam ? setStartGems(startGemsparam) : 0;
 
   }, [
     chapterIdparam,
@@ -76,7 +80,8 @@ const Quiz = () => {
     popupTypeparam,
     schoolIdparam,
     homeIdparam,
-    statusIdparam
+    statusIdparam,
+    startGemsparam
   ]); // Depend on these parameters
 
   useEffect(() => {
@@ -93,6 +98,7 @@ const Quiz = () => {
   console.log('quizKey',quizKey);
   if (typeof window !== "undefined") {
     const point = localStorage.getItem("reward_awarded");
+    console.log('point',point);
   }
 
   useEffect(() => {
@@ -111,6 +117,7 @@ const Quiz = () => {
         course_id: parseInt(courseId, 10),
         school_id: parseInt(schoolId, 10),
         topic_id: parseInt(topicId, 10),
+        required_gems:parseInt(startGems, 10),
       };
       try {
         const response = await axiosInstance.get(
@@ -474,8 +481,12 @@ const Quiz = () => {
           </div>
 
           <div className="question-box">
-            <p className="question">
-              {questions[currentQuestionIndex].question}
+            <p className="question" dangerouslySetInnerHTML={{
+                __html: DOMPurify.sanitize(
+                  questions[currentQuestionIndex].question
+                ),
+              }}>
+              {/* {questions[currentQuestionIndex].question} */}
             </p>
             <div className="options">
               {questions[currentQuestionIndex].options.map((option, index) => (
@@ -524,7 +535,13 @@ const Quiz = () => {
                   <span className="option-label-box">
                     {String.fromCharCode(65 + index)}
                   </span>
-                  <span className="option-text">{option}</span>
+                  <span className="option-text" dangerouslySetInnerHTML={{
+                __html: DOMPurify.sanitize(
+                  option
+                ),
+              }}>
+                {/* {option} */}
+              </span>
                 </div>
               ))}
             </div>

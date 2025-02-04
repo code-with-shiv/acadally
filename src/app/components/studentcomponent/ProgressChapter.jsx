@@ -103,7 +103,7 @@ const ProgressChapter = ({
     const totalGems = balanceData.data.cur_gems;
     setGems(required_gem);
 
-    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&topicId=${topicId}&popupType=Quest&home=2`;
+    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Quest&home=2`;
     setTestUrl(redirectUrl);
     if (is_topic_submit == false) {
       setQuestPopShow(true);
