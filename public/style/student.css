@@ -716,6 +716,7 @@ button.navLink {
     flex-direction: column;
     align-items: center;
 }
+
 .Booster-start-btn,
 .understood-btn {
     background-color: #ff8a00;
@@ -731,7 +732,7 @@ button.navLink {
     text-decoration: none;
 }
 
-.Booster-start-btn{
+.Booster-start-btn {
     background-color: #3EA8FF;
     border-bottom: 4px solid #C6E4FD;
 }
@@ -1142,7 +1143,8 @@ button.navLink {
     max-width: 700px;
     height: auto;
 }
-.feedback-box-cont{
+
+.feedback-box-cont {
     /* height: 100vh; */
     background-color: rgba(255, 138, 0, 0.1);
 }
@@ -1935,7 +1937,7 @@ button.navLink {
     align-items: center;
     margin-bottom: 20px;
     width: 100%;
-    
+
 }
 
 .profile-class-edit span {
@@ -2147,28 +2149,6 @@ button.navLink {
 .profile-badge-item.clickable {
     cursor: pointer;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2699,7 +2679,7 @@ input[type="checkbox"]:checked {
     left: 80%;
 }
 
- .popover {
+.popover {
     background-color: #FFF;
     max-width: 300px;
     padding: 15px;
@@ -2733,8 +2713,8 @@ input[type="checkbox"]:checked {
     margin: 5px 0 0;
 }
 
-.col1{
-  color: #3EA8FF !important;
+.col1 {
+    color: #3EA8FF !important;
 }
 
 
@@ -2765,6 +2745,9 @@ input[type="checkbox"]:checked {
 .inputGroup {
     margin-bottom: 15px;
     width: 48%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 
@@ -2778,7 +2761,6 @@ input[type="checkbox"]:checked {
 .inputGroup select {
     width: 100%;
     padding: 10px;
-    margin-top: 5px;
     font-size: 16px;
     border: 1px solid #FF8A00;
     background-color: #FFF9F2;
@@ -2790,4 +2772,156 @@ input[type="checkbox"]:checked {
 .inputGroup input:focus {
     border-color: #ff7b00;
     box-shadow: 0 0 5px rgba(255, 123, 0, 0.5);
+}
+
+
+.modal {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.profile-pop-content {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.emojiGrid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-content: flex-start;
+    align-items: center;
+}
+
+.uploadSection {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.emojiItem {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+}
+
+.emojiItem img {
+    display: block;
+    /* Prevent extra bottom space */
+}
+
+.blurredEmoji {
+    filter: blur(2px);
+    transition: filter 0.3s ease-in-out;
+}
+
+.emojiMask {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+}
+
+.lockIcon {
+    position: absolute;
+    top: 5%;
+    left: 5%;
+    width: 24px;
+    height: 24px;
+    z-index: 2;
+}
+
+
+
+
+
+
+
+
+
+
+/* 
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.verified-section {
+    position: absolute;
+    right: 10px;
+    display: flex;
+    align-items: center;
+}
+
+.verified-icon {
+    width: 18px;
+    height: 18px;
+    margin-right: 3px;
+}
+
+.verified-text {
+    color: #6FCF97;
+    font-weight: bold;
+    font-size: 14px;
+} */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.input-wrapper input {
+    width: 100%;
+    padding-right: 80px;
+}
+
+.verified-section {
+    position: absolute;
+    right: 10px;
+    display: flex;
+    align-items: center;
+}
+
+.verified-icon {
+    width: 18px;
+    height: 18px;
+    margin-right: 5px;
+}
+.verified-text-Org,
+.verified-text {
+    color: #6FCF97;
+    font-weight: bold;
+    font-size: 14px;
+    white-space: nowrap;
+}
+.verified-text-Org{
+    color: #FF8A00;
+    text-decoration: underline;
 }

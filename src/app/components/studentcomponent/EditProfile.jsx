@@ -2,20 +2,18 @@
 import React, { useEffect } from 'react';
 import Image from 'next/image';
 import { useState } from "react";
-import backArrowImg from '../../../../public/images/studentimg/left.svg';
-import Cam from '../../../../public/images/studentimg/left.svg';
-import profilePic from '../../../../public/images/studentimg/left.svg';
 import { useRouter } from 'next/navigation';
+import { RxCross2 } from "react-icons/rx";
+import backArrowImg from '../../../../public/images/studentimg/left.svg';
+import Cam from '../../../../public/images/studentimg/CamBgPro.svg';
+import Lockbg from '../../../../public/images/studentimg/Lockbg.svg';
+import profilePic from '../../../../public/images/studentimg/37.png';
+import GreenTick from '../../../../public/images/studentimg/GreenCheck.svg';
 
-// import Cam from '../../../../public/images/studentimg/Cam.svg';
-// import profilePic from '../../../../public/images/studentimg/37.png';
 
 
-const EditProfile = ({subjectData}) => {
-
-
-    console.log('subjectData',subjectData);
-
+const EditProfile = ({ subjectData }) => {
+    console.log('subjectData', subjectData);
     const router = useRouter();
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
@@ -53,8 +51,8 @@ const EditProfile = ({subjectData}) => {
 
     const handleGoBack = () => {
         router.back();
-      };
-      useEffect(() => {
+    };
+    useEffect(() => {
         if (subjectData) {
             const firstName = subjectData?.data?.first_name || "";
             const lastName = subjectData?.data?.last_name || "";
@@ -84,14 +82,76 @@ const EditProfile = ({subjectData}) => {
             setEmail(email);
         }
     }, [subjectData]);
-    
+
+
+
+
+
+
+
+    const [profilePic, setProfilePic] = useState("/images/studentimg/37.png"); // Initial Profile Picture
+
+
+
+    const [selectedImage, setSelectedImage] = useState("/images/studentimg/dummy.svg");
+    const [emojis, setEmojis] = useState([
+        { name: "Emoji 1", src: "/images/studentimg/emoji1.svg", locked: false },
+        { name: "Emoji 2", src: "/images/studentimg/emoji2.svg", locked: false },
+        { name: "Emoji 3", src: "/images/studentimg/emoji3.svg", locked: false },
+        { name: "Emoji 4", src: "/images/studentimg/emoji4.svg", locked: false },
+        { name: "Emoji 5", src: "/images/studentimg/emoji5.svg", locked: false },
+        { name: "Emoji 6", src: "/images/studentimg/emoji1.svg", locked: false },
+        { name: "Emoji 7", src: "/images/studentimg/emoji2.svg", locked: false },
+        { name: "Emoji 8", src: "/images/studentimg/emoji3.svg", locked: false },
+        { name: "Emoji 9", src: "/images/studentimg/emoji4.svg", locked: false },
+        { name: "Emoji 10", src: "/images/studentimg/emoji5.svg", locked: false },
+        { name: "Emoji 11", src: "/images/studentimg/emoji1.svg", locked: false },
+        { name: "Emoji 12", src: "/images/studentimg/emoji2.svg", locked: false },
+        { name: "Emoji 13", src: "/images/studentimg/emoji3.svg", locked: true },
+        { name: "Emoji 14", src: "/images/studentimg/emoji4.svg", locked: true },
+        { name: "Emoji 15", src: "/images/studentimg/emoji5.svg", locked: true },
+        { name: "Emoji 16", src: "/images/studentimg/emoji1.svg", locked: true },
+        { name: "Emoji 17", src: "/images/studentimg/emoji2.svg", locked: true },
+        { name: "Emoji 18", src: "/images/studentimg/emoji3.svg", locked: true },
+    ]);
+
+    const [selectedFile, setSelectedFile] = useState(null);
+    const [emojiName, setEmojiName] = useState("");
+    const [isOpen, setIsOpen] = useState(false);
+
+
+    const handleImageUpload = (event) => {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => setSelectedImage(reader.result);
+            reader.readAsDataURL(file);
+        }
+    };
+
+    // const handleAddEmoji = () => {
+    //     if (selectedFile && emojiName.trim() !== "") {
+    //         setEmojis([...emojis, { name: emojiName, src: selectedFile }]);
+    //         setSelectedFile(null);
+    //         setEmojiName("");
+    //     }
+    // };
+    const handleAddEmoji = () => {
+        if (selectedImage) {
+            setProfilePic(selectedImage); 
+            setIsOpen(false); 
+        }
+    };
+
+ 
     return (
 
         <div className="profile-container">
             <div className="profile-back-arrow">
                 <span>
-                    <Image src={backArrowImg} alt="Back" onClick={handleGoBack}/>
+                    <Image src={backArrowImg} alt="Back" onClick={handleGoBack} />
                 </span>
+
                 <h4>Edit My space</h4>
             </div>
 
@@ -101,13 +161,12 @@ const EditProfile = ({subjectData}) => {
                     <div className="profile-card">
                         <div className="profile-class-edit">
                             <p className="profile-class-circle">{sectionName}</p>
-                            <span>
-                                <Image src={Cam} alt="Edit" />
+                            <span onClick={() => setIsOpen(true)} style={{ cursor: 'pointer' }}>
+                                <Image src={Cam} alt="Edit" width={35} />
                             </span>
                         </div>
-                        <Image src={profilePic} alt="Profile Picture" className="profile-image" />
+                        <Image src={profilePic} alt="Profile Picture" width={175} height={175} />
                         <h3 className="profile-name">{firstName} {lastName}</h3>
-                        {/* <p className="profile-school">DPS Public School</p> */}
                     </div>
                 </div>
 
@@ -123,7 +182,7 @@ const EditProfile = ({subjectData}) => {
                                         id="firstName"
                                         name="firstName"
                                         value={firstName}
-                                        // onChange={handleChange}
+                                    // onChange={handleChange}
                                     />
                                 </div>
 
@@ -134,7 +193,7 @@ const EditProfile = ({subjectData}) => {
                                         id="lastName"
                                         name="lastName"
                                         value={lastName}
-                                        // onChange={handleChange}
+                                    // onChange={handleChange}
                                     />
                                 </div>
                             </div>
@@ -150,7 +209,7 @@ const EditProfile = ({subjectData}) => {
                                         id="username"
                                         name="username"
                                         value={userName}
-                                        // onChange={handleChange}
+                                    // onChange={handleChange}
                                     />
                                 </div>
 
@@ -161,7 +220,7 @@ const EditProfile = ({subjectData}) => {
                                         id="className"
                                         name="className"
                                         value={sectionName}
-                                        // onChange={handleChange}
+                                    // onChange={handleChange}
                                     />
                                 </div>
                             </div>
@@ -176,16 +235,16 @@ const EditProfile = ({subjectData}) => {
                                         id="schoolName"
                                         name="schoolName"
                                         value={schoolName}
-                                        // onChange={handleChange}
+                                    // onChange={handleChange}
                                     />
                                 </div>
 
                                 <div className="inputGroup">
                                     <label htmlFor="gender">Gender</label>
                                     <input
-                                       id="gender"
-                                       name="gender"
-                                       value={gender}
+                                        id="gender"
+                                        name="gender"
+                                        value={gender}
                                     //    onChange={handleChange}
                                     />
                                 </div>
@@ -205,45 +264,149 @@ const EditProfile = ({subjectData}) => {
                                         id="dateOfBirth"
                                         name="dateOfBirth"
                                         value={dob}
-                                        // onChange={handleChange}
+                                    // onChange={handleChange}
                                     />
                                 </div>
 
                                 <div className="inputGroup">
                                     <label htmlFor="mobileNumber">Mobile Number</label>
-                                    <input
-                                        type="tel"
-                                        id="mobileNumber"
-                                        name="mobileNumber"
-                                        value={phoneNumber}
-                                        // onChange={handleChange}
-                                    />
+
+                                    <div className="input-wrapper">
+                                        <input
+                                            type="tel"
+                                            id="mobileNumber"
+                                            name="mobileNumber"
+                                            value={phoneNumber}
+                                        />
+                                        <div className="verified-section">
+                                            <span className="verified-text-Org">Verify</span>
+                                        </div>
+
+                                        {/* <div className="verified-section">
+                                            <Image src={GreenTick} alt="Verified" className="verified-icon" width={15} height={15} />
+                                            <span className="verified-text">Verified</span>
+                                        </div> */}
+                                    </div>
                                 </div>
-
                             </div>
-
 
                             {/* ====================== */}
 
                             <div className="profileInput">
-
-
                                 <div className="inputGroup">
                                     <label htmlFor="emailId">Email ID</label>
-                                    <input
-                                        type="email"
-                                        id="emailId"
-                                        name="emailId"
-                                        value={email}
-                                        // onChange={handleChange}
-                                    />
+                                    <div className="input-wrapper">
+                                        <input type="email" value={email} placeholder="Email ID" />
+
+                                        {/* <div className="verified-section">
+                                            <span className="verified-text-Org">Verify</span>
+                                        </div> */}
+
+                                        <div className="verified-section">
+                                            <Image src={GreenTick} alt="Verified" className="verified-icon" width={15} height={15} />
+                                            <span className="verified-text">Verified</span>
+                                        </div>
+                                    </div>
                                 </div>
-                                <button type="submit" className="claim-btn" style={{ width:"30%",height :'50px',position:'relative',top:'20px'}}>Update</button>
+                                <button type="submit" className="claim-btn" style={{ width: "30%", height: '50px', position: 'relative', top: '20px' }}>Update</button>
                             </div>
                         </form>
                     </div>
                 </div>
             </div>
+
+            {isOpen && (
+                <div className="modal-overlay">
+                    <div className="modal" style={{ maxWidth: '850px' }}>
+
+                        <div className="popup-header" style={{ gap: '20px' }}>
+                            <h2>Choose the MoodMoji that matches how you’re feeling.</h2>
+                            <button className="close-btn" onClick={() => setIsOpen(false)} style={{ position: 'relative' }}>
+                                <RxCross2 />
+                            </button>
+                        </div>
+
+                        <div className="profile-pop-content">
+                            <div className="selectedImage">
+                                <Image src={selectedImage} alt="Selected MoodMoji" width={250} height={250} />
+                                
+                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '5px' }}>
+                                    <label
+                                        htmlFor="imageUpload"
+                                        style={{
+                                            color: '#ff8A00',
+                                            fontWeight: '700',
+                                            fontSize: '16px',
+                                            cursor: 'pointer',
+                                            position: 'relative',
+                                            width: 'fit-content',
+                                            display: 'inline-block'
+                                        }}
+                                    >
+                                        Upload Image
+                                        <span
+                                            style={{
+                                                position: 'absolute',
+                                                left: 0,
+                                                bottom: 0,
+                                                width: '100%',
+                                                height: '2px',
+                                                backgroundColor: '#ff9800'
+                                            }}
+                                        ></span>
+                                    </label>
+
+                                    <input
+                                        type="file"
+                                        id="imageUpload"
+                                        accept=".png,.jpg,.jpeg,.svg"
+                                        onChange={handleImageUpload}
+                                        style={{ display: 'none' }}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="emojiGrid">
+                                {emojis.map((emoji, index) => (
+                                    <div
+                                        key={index}
+                                        className="emojiItem"
+                                        onClick={() => !emoji.locked && setSelectedImage(emoji.src)}
+                                        style={{ position: "relative", cursor: emoji.locked ? "not-allowed" : "pointer" }}
+                                    >
+                                        {/* Emoji Image */}
+                                        <Image
+                                            src={emoji.src}
+                                            alt={emoji.name}
+                                            width={75}
+                                            height={75}
+                                            className={emoji.locked ? "blurredEmoji" : ""}
+                                        />
+
+                                        {/* If Locked, Show Lock & Mask */}
+                                        {emoji.locked && (
+                                            <>
+                                                <div className="emojiMask"></div>
+                                                <Image
+                                                    src={Lockbg}
+                                                    alt="Locked"
+                                                    className="lockIcon"
+                                                    width={20}
+                                                    height={20}
+                                                />
+                                            </>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="uploadSection">
+                            <button onClick={handleAddEmoji} className='claim-btn' style={{ width: '200px' }}>Update</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
         </div>
     );
 };

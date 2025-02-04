@@ -579,12 +579,12 @@ export default function StudentWeb() {
             <div className="popup-header buygem">
               <h2>Cost of a Gem</h2>
               <div className="gem-cost-section">
-                <div className="gem-info">
+                <div className="gem-info" style={{ display:'flex', flexDirection:'row', alignItems:'center'}}>
                   <Image src={Gem} alt="Gem" width={35} height={35} />
                   <span className="text">1 gem</span>
                 </div>
                 <div className="equals">=</div>
-                <div className="coin-info">
+                <div className="coin-info" style={{ display:'flex', flexDirection:'column', alignItems:'center'}}>
                   <Image src={CoinFrame} alt="Coins" width={50} height={50} />
                   <span className="text">50 coins</span>
                 </div>

@@ -326,7 +326,7 @@ const RightSection = ({
           <span>Your chapter progress</span>
           <button className="journey-button" onClick={handleProgressBack} >
             {" "}
-            View Journey
+            View Progress
           </button>
         </div>
       </div>

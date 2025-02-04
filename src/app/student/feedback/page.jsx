@@ -171,8 +171,9 @@ const Feedback = () => {
                 display: "flex",
                 flexDirection: "column",
                 gap: "15px",
-                // overflowY: "auto",
-                height: "254px",
+                overflowY: "auto",
+                height: "260px",
+                scrollbarWidth:'none'
               }}
             >
               {quizFeedback.data.feedback.lu_list.map((item, index) => (

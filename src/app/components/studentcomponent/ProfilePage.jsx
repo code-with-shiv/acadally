@@ -41,7 +41,7 @@ const ProfilePage = ({ subjectData }) => {
             <div className="profile-card-container">
               <div
                 className="profile-card"
-                style={{ display: "flex", flexDirection: "column" }}
+                style={{ display: "flex", flexDirection: "column" , alignItems:'center' }}
               >
                 <div className="profile-class-edit">
                   <p className="profile-class-circle">
@@ -55,7 +55,7 @@ const ProfilePage = ({ subjectData }) => {
                   src={profilePic}
                   alt="Profile Picture"
                   className="profile-image"
-                  style={{marginLeft: '60px'}}
+                  // style={{marginLeft: '60px'}}
                 />
                 <h3 className="profile-name">
                   {subjectData.data.badge_data.student_name}
