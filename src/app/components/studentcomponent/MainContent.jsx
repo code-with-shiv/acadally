@@ -37,8 +37,52 @@ const MainContent = () => {
     setShowPopup({ ...showPopup, [popupType]: true });
   };
 
-  const handleClosePopup = (popupType) => {
-    setShowPopup({ ...showPopup, [popupType]: false });
+  // const handleClosePopup = (popupType) => {
+  //   setShowPopup({ ...showPopup, [popupType]: false });
+  // };
+
+  const handleClosePopup = (popupType, isCloseButton = false) => {
+    let nextPopupType = null;
+
+    // If the close (X) button is clicked, just close the popup without opening the next one
+    if (isCloseButton) {
+      setShowPopup((prevState) => ({
+        ...prevState,
+        [popupType]: false,
+      }));
+      return;
+    }
+
+    // Sequential flow for Readiness, Quest, Milestone, Booster
+    if (popupType === "readiness") {
+      nextPopupType = "quest";
+    } else if (popupType === "quest") {
+      nextPopupType = "milestone";
+    } else if (popupType === "milestone") {
+      nextPopupType = "magicLamp";
+    } else if (popupType === "magicLamp") {
+      nextPopupType = null; // Close all popups
+    }
+
+    // Sequential flow for Sapling, Plant, Tree
+    if (popupType === "sapling") {
+      nextPopupType = "plant";
+    } else if (popupType === "plant") {
+      nextPopupType = "tree";
+    } else if (popupType === "tree") {
+      nextPopupType = null; // Close all popups
+    }
+
+    setShowPopup((prevState) => ({
+      readiness: false,
+      quest: false,
+      milestone: false,
+      magicLamp: false,
+      sapling: false,
+      plant: false,
+      tree: false,
+      ...(nextPopupType ? { [nextPopupType]: true } : {}), // Open next popup if available
+    }));
   };
 
   return (
@@ -142,7 +186,7 @@ const MainContent = () => {
             <span onClick={() => handleIconClick("sapling")}>
               <Image src={Sapling} alt="Sapling" className="progress-icon" />
             </span>
-            <p>Sapling</p>
+            <p>Beginner</p>
           </div>
           <Image
             src={TopSvg}
@@ -150,12 +194,12 @@ const MainContent = () => {
             className="progress-show responsive-svg"
           />
         </div>
-        <div className="stage" style={{ top: "-40px", left: "30px" }}>
+        <div className="stage" style={{ top: "-40px", }}>
           <div className="stage-icon2">
             <span onClick={() => handleIconClick("plant")}>
               <Image src={Plant} alt="Plant" className="progress-icon" />
             </span>
-            <p>Plant</p>
+            <p>Developing</p>
           </div>
           <Image
             src={BtmSvg}
@@ -168,7 +212,7 @@ const MainContent = () => {
             <span onClick={() => handleIconClick("tree")}>
               <Image src={Tree} alt="Tree" className="progress-icon" />
             </span>
-            <p>Tree</p>
+            <p>Proficient</p>
           </div>
           <Image
             src={TopSvg}
@@ -207,7 +251,7 @@ const ReadinessPopupBox = ({ handleClosePopup }) => (
         <h2>Readiness</h2>
         <button
           className="close-btn"
-          onClick={() => handleClosePopup("readiness")}
+          onClick={() => handleClosePopup("readiness", true)}
         >
           {" "}
           <RxCross2 />{" "}
@@ -252,7 +296,7 @@ const QuestPopupBox = ({ handleClosePopup }) => (
     <div className="popup-box">
       <div className="popup-header">
         <h2>Quest</h2>
-        <button className="close-btn" onClick={() => handleClosePopup("quest")}>
+        <button className="close-btn" onClick={() => handleClosePopup("quest", true)}>
           {" "}
           <RxCross2 />{" "}
         </button>
@@ -295,7 +339,7 @@ const MilestonePopupBox = ({ handleClosePopup }) => (
         <h2>Milestone</h2>
         <button
           className="close-btn"
-          onClick={() => handleClosePopup("milestone")}
+          onClick={() => handleClosePopup("milestone", true)}
         >
           {" "}
           <RxCross2 />{" "}
@@ -349,7 +393,7 @@ const MagicLampPopupBox = ({ handleClosePopup }) => (
         <h2>Booster</h2>
         <button
           className="close-btn"
-          onClick={() => handleClosePopup("magicLamp")}
+          onClick={() => handleClosePopup("magicLamp", true)}
         >
           {" "}
           <RxCross2 />{" "}
@@ -401,10 +445,10 @@ const SaplingPopupBox = ({ handleClosePopup }) => (
   <div className="popup-overlay">
     <div className="popup-box">
       <div className="popup-header">
-        <h2>Sapling</h2>
+        <h2>Beginner</h2>
         <button
           className="close-btn"
-          onClick={() => handleClosePopup("sapling")}
+          onClick={() => handleClosePopup("sapling", true)}
         >
           {" "}
           <RxCross2 />{" "}
@@ -445,14 +489,14 @@ const SaplingPopupBox = ({ handleClosePopup }) => (
 );
 
 {
-  /* Plant Popup */
+  /* Developing Popup */
 }
 const PlantPopupBox = ({ handleClosePopup }) => (
   <div className="popup-overlay">
     <div className="popup-box">
       <div className="popup-header">
-        <h2>Plant</h2>
-        <button className="close-btn" onClick={() => handleClosePopup("plant")}>
+        <h2>Developing</h2>
+        <button className="close-btn" onClick={() => handleClosePopup("plant", true)}>
           {" "}
           <RxCross2 />{" "}
         </button>
@@ -492,14 +536,14 @@ const PlantPopupBox = ({ handleClosePopup }) => (
 );
 
 {
-  /* Tree Popup */
+  /* Proficient Popup */
 }
 const TreePopupBox = ({ handleClosePopup }) => (
   <div className="popup-overlay">
     <div className="popup-box">
       <div className="popup-header">
-        <h2>Tree</h2>
-        <button className="close-btn" onClick={() => handleClosePopup("tree")}>
+        <h2>Proficient</h2>
+        <button className="close-btn" onClick={() => handleClosePopup("tree", true)}>
           {" "}
           <RxCross2 />{" "}
         </button>
