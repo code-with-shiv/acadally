@@ -446,7 +446,7 @@ export default function StudentWeb() {
   }, [badgesData]);
 
    // Handle Claim button click (hide the popup)
-   const handleClaim = async (medalName,chapterId,count,courseId,sectionId,month,studentid) => {
+   const handleClaim = async (medalName,chapterId,count,courseId,sectionId,month,studentid,year) => {
     // console.log('medalName==='+medalName,'chapterId==='+chapterId,'count==='+count,'courseId==='+courseId,'sectionId==='+sectionId,'month==='+month);
 
     setIsLoader(true);
@@ -459,6 +459,7 @@ export default function StudentWeb() {
           chapter_id: chapterId,
           count: count,
           month: month,
+          year: year,
         },
 
       );
@@ -1068,7 +1069,7 @@ export default function StudentWeb() {
 
               {badge.medal_name == 'book' ? 'Great! You’ve completed a total of 50 quizzes.' : badge.medal_name == 'go' ? 'Wonderful! You’ve earned 1500 coins this month.' : badge.medal_name == 'rockstar' ? `Yay! You’ve completed all the quizzes of ${badge.chapter_name}.` : badge.medal_name == 'marvel' ? `Superb! You are proficient in ${badge.chapter_name}` : badge.medal_name == 'ninja' ? `Awesome! You’ve reviewed all your quizzes of ${badge.chapter_name}.` : ''}
               </p>
-              <button className="claim-btn" onClick={() => handleClaim(badge.medal_name,badge.chapter_id,badge.count,badge.course_id,badge.section_id,badge.month,badge.student_id)}>
+              <button className="claim-btn" onClick={() => handleClaim(badge.medal_name,badge.chapter_id,badge.count,badge.course_id,badge.section_id,badge.month,badge.student_id,badge.year)}>
                 Claim
               </button>
             </div>

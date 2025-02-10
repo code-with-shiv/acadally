@@ -100,7 +100,7 @@ export const updateEndedChapter = async (chapterId, courseId, sectionId,topic_id
       ...(topic_ids && topic_ids.length > 0 && { topic_ids }),
       is_CLT_available: isCLTAvailable,
     };
-    console.log("payload", payload);
+    console.log("payload1", payload);
     const response = await axiosInstance.patch('/teacherapis/end_assign_chapter/', payload);
 
     if (response.status === 200 && response.data.status === 'success') {
@@ -200,6 +200,7 @@ export const startChapter = async (class_id, course_id, chapter_id, payload) => 
 
     const response = await axiosInstance.post('/teacherapis/assign_chapter/', payload);
 
+    console.log('API Response:', response);
     if (response.status >= 200 && response.status < 300) {
       toast.success( response.data.message);
     } else {
@@ -207,7 +208,8 @@ export const startChapter = async (class_id, course_id, chapter_id, payload) => 
     }
     return response.data; 
   } catch (error) {
-    toast.error( response.data.message);
+    toast.error( error.response.data.message);
+    // toast.error(error);
     throw error;
   }
 };
@@ -251,3 +253,35 @@ export const UpdateAssignChapter = async (payload) => {
   
   }
 };
+
+
+export const fetchQuickEndChapterData = async (class_id, course_id,chapter_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/milestone_popup_data/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter list:', error);
+    throw error;
+  }
+}
+
+
+export const QuickEndChapter = async (class_id, chapter_id,topic_ids) => {
+  console.log('Sending API request with payload:', { chapter_id, class_id, topic_ids });
+  try {
+    console.log('Sending API request with payload:', { chapter_id, class_id, topic_ids });
+    const response = await axiosInstance.patch(`/teacherapis/end_assign_chapter/`,
+      {
+        chapter_id: chapter_id,
+        section_id: class_id,
+        topic_ids: topic_ids,  // Add topic IDs if needed
+        is_CLT_available: true
+    },
+
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter list:', error);
+    throw error;
+  }
+}

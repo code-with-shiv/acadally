@@ -104,7 +104,7 @@ const CompletedChapters = () => {
                                     <div className="circular-progress-container">
                                         <CircularProgressbar
                                             value={chapter.completion_rate}
-                                            text={`${chapter.completion_rate}%`}
+                                            text={chapter.completion_rate == null ? 'N/A' :`${chapter.completion_rate}%`}
                                             styles={buildStyles({
                                                 textSize: '24px',
                                                 pathColor: '#6166AE',
@@ -117,7 +117,7 @@ const CompletedChapters = () => {
                                 <td className="learning-index">
                                     <div className="progress-header">
                                         <span className="learning-index-label">Learning Index</span>
-                                        <span className="learning-index-percentage">{chapter.learning_index}%</span>
+                                        <span className="learning-index-percentage">{chapter.learning_index == null ? 'N/A': `${chapter.learning_index}%`}</span>
                                     </div>
                                     <ProgressBar
                                         completed={chapter.learning_index}

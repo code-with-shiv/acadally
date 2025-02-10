@@ -46,7 +46,7 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
             onClose();
         } catch (err) {
             // Show error toast if the API call fails
-            toast.error('Error starting chapter. Please try again.');
+            // toast.error('Error starting chapter. Please try again.');
             console.error('Error starting chapter:', err);
         } finally {
             setIsLoading(false); // Ensure loading state is reset after request is finished

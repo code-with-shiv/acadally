@@ -6,16 +6,17 @@ import Image from 'next/image';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
 import ProgressBar from '@ramonak/react-progress-bar';
-
+import { fetchQuickEndChapterData } from '../../api/teacherAPI';
 import ChemistryIcon from '../../../../public/images/teacher/Chemistry.svg';
 import ScienceIcon from '../../../../public/images/teacher/Science.svg';
 import PhysicsIcon from '../../../../public/images/teacher/Chemistry.svg';
 import MathsIcon from '../../../../public/images/teacher/Maths.svg';
 import BookAlt from '../../../../public/images/teacher/book-alt.svg';
+import CLTIcon from '../../../../public/images/teacher/CLTIcon.svg';
 // import { useTeacher } from '../../context/TeacherContext';
 import Skeleton from '../../components/Skeleton';
 import { useRouter } from "next/navigation";
-
+import {QuickEndChapter} from '../../api/teacherAPI';
 import { useTeacherClasses } from '../../hooks/teacher/useTeacherClasses';
 import { useTeacherAssignedChapter } from '../../hooks/teacher/useTeacherAssignedChapter';
 import { useMilestonePopupData } from '../../hooks/teacher/useMilestonePopupData';
@@ -36,19 +37,30 @@ const MainContent = () => {
 
   const [activeModal, setActiveModal] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [classId, setClassId] = useState(42); // Example class ID
-  const [courseId, setCourseId] = useState(35); // Example course ID
-  const [chapterId, setChapterId] = useState(23); // Example chapter ID
-
+  const [classId, setClassId] = useState(0); // Example class ID
+  const [courseId, setCourseId] = useState(0); // Example course ID
+  const [chapterId, setChapterId] = useState(0); // Example chapter ID
+  const [classNamePopup, setClassName] = useState(''); // Example course ID
+  const [chapterNamePopup, setChapterName] = useState('');
   const { chapterData, loading, error, fetchData } = useMilestonePopupData();
 
   const [isClient, setIsClient] = useState(false);
   const [activeTab, setActiveTab] = useState("ongoing");
+  // const [isModalOpen, setIsModalOpen] = useState(false);
+  const [quickChapterData, setQuickChapterData] = useState([]);
 
   const { classes, loading: classesLoading, error: classesError } = useTeacherClasses();
   const { AssignedChapter, loading: assignedChapterLoading, error: assignedChapterError } = useTeacherAssignedChapter();
 
   console.log("AssignedChapter", AssignedChapter);
+
+  useEffect(() => {
+    if (AssignedChapter?.ongoing_chapters?.length > 0) {
+      setChapterName(AssignedChapter.ongoing_chapters[0].chapter_name);
+      setClassName(AssignedChapter.ongoing_chapters[0].class_name);
+    }
+  }, [AssignedChapter]); // Runs only when AssignedChapter changes
+  
   const ongoingChaptersData = AssignedChapter?.ongoing_chapters?.map((chapter) => ({
     id: chapter.chapter_id,
     name: chapter.chapter_name,
@@ -61,6 +73,7 @@ const MainContent = () => {
     icon: chapter.icon,
   })) || [];
 
+  
   const endedChaptersData = AssignedChapter?.recent_ended_chapters?.map((chapter) => ({
     id: chapter.chapter_id,
     name: chapter.chapter_name,
@@ -160,6 +173,67 @@ const MainContent = () => {
     setActiveModal(null);
   };
 
+const handleRedirect = (chapterid,classId,courseId) => {
+console.log('handleRedirectnew', chapterid, classId, courseId);
+router.push(`/teacher/chapter_details?chapter_id=${chapterid}&class_id=${classId}&course_id=${courseId}`);
+}
+
+const handleQuickEndDetails = async (chapterId, classId, courseId) => {
+  // setIsLoading(true);
+  setClassId(classId); // Example class ID
+   setCourseId(courseId); // Example course ID
+   setChapterId(chapterId); // Example chapter ID
+  console.log("Navigating to:", chapterId, classId, courseId);
+ 
+  setChapterId(chapterId);
+    try {
+       
+
+        const response = await fetchQuickEndChapterData(classId, courseId, chapterId);
+
+        setQuickChapterData(response);
+        console.log('API Response: updateEndedChapter', response);
+        setIsModalOpen(true);
+
+    } catch (err) {
+        toast.error('Error chapter details. Please try again.');
+        console.error('Error chapter details', err);
+    } finally {
+        // setIsLoading(false);
+        // setIsAssignModalOpen(false);
+    }
+
+// const response = await updateEndedChapter(chapterId, courseId, classId, topic_ids, isCLTChecked, isMilestoneVisible);
+
+}
+
+const handleQuickEndChapter = async (chapterId,classId,courseId) => {
+  console.log('handleQuickEndChapter', quickChapterData);
+  console.log('chapterIdchapterId',chapterId+'==='+classId+'==='+courseId);
+  // const topicIds = quickChapterData?.data?.topics?.map(topic => topic.topic_id) || [];
+  const topicIds = quickChapterData?.data?.topics
+?.filter(topic => topic.topic_assigned === false) // Filter only unassigned topics
+.map(topic => topic.topic_id) || [];
+
+console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...] format
+
+    try {
+
+      const response = await QuickEndChapter(classId,chapterId,topicIds);
+
+      // setQuickChapterData(response);
+      console.log('API Response: updateEndedChapter', response);
+      // setIsModalOpen(true);
+
+    } catch (err) {
+      // toast.error('Error chapter details. Please try again.');
+      console.error('Error chapter details', err);
+    } finally {
+      // setIsLoading(false);
+      // setIsAssignModalOpen(false);
+    }
+  setIsModalOpen(false);
+}
 
   return (
     <div className="main-content">
@@ -257,29 +331,99 @@ const MainContent = () => {
       <div className="chapter-cards">
         {(activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData).map(
           (chapter, index) => (
-            <div key={index} className="chapter-card">
-              <div style={{ display: "flex", gap: "10px" }}>
-                <div className="icon-container">
-                  <Image
-                    src={chapter.icon}
-                    alt={`${chapter.name} Icon`}
-                    width={30}
-                    height={30}
-                  />
-                </div>
-                <div>
-                  <h4 className="chapter-name">{chapter.name}</h4>
-                  <p className="class-students">{chapter.class}</p>
-                </div>
-              </div>
+           
+            console.log('chapter',chapter),
 
-              <div className="chapter-details">
-                <p className="class-chapters">
-                  <Image src={BookAlt} alt="book" width={15} height={15} /> Assigned Topics:{" "}
-                  {chapter.assignedTopics}
-                </p>
+            <div key={index} className="chapter-card">
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <div className="icon-container">
+                <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={30} height={30} />
+              </div>
+              <div>
+                <h4 className="chapter-name">{chapter.name}</h4>
+                <p className="class-students">{chapter.class}</p>
               </div>
             </div>
+            <div className="chapter-details">
+              <p className="class-chapters">
+                <Image src={BookAlt} alt='book' width={15} height={15} /> Assigned Topics: {chapter.assignedTopics}
+              </p>
+              {/* Progress Bars */}
+              <div className="progress" style={{ display: 'flex', alignItems: 'center', gap: '20px', marginTop: '10px' }}>
+                {/* Horizontal Progress Bar for Learning Index */}
+                <div style={{ flex: 1 }}>
+                  <div className="progress-header">
+                    <p className="learning-index-label">Learning Index</p>
+                    <span className="learning-index-percentage">{chapter.learningIndex == null ? 'N/A' : `${chapter.learningIndex}%`} 
+                    </span>
+                  </div>
+                  <ProgressBar
+                    completed={chapter.learningIndex}
+                    height="10px"
+                    bgColor="#6166AE"
+                    baseBgColor="#E0E0E0"
+                    isLabelVisible={false}
+                    labelColor="#6166AE"
+                    maxCompleted={100}
+                  />
+                </div>
+                {/* Circular Progress Bar for Completion */}
+                <div style={{ width: 50, height: 50 }}>
+                  <CircularProgressbar
+                    value={chapter.completion}
+                    text={chapter.completion == null ? 'N/A':`${chapter.completion}%`}
+                    styles={buildStyles({
+                      textSize: '24px',
+                      pathColor: `#6166AE`,
+                      textColor: '#6166AE',
+                      trailColor: '#E0E0E0',
+                    })}
+                  />
+                </div>
+              </div>
+              <div className="chapter-card-buttons">
+                {activeTab === "ongoing" ? (
+                  <button 
+                  className="view-details-button" 
+                  onClick={() => handleRedirect(chapter.id, chapter.classId, chapter.courseId)}
+                >
+                  View Details
+                </button>
+                
+                ) : (
+                  <button className="view-report-button">View Report</button>
+                )}
+                {activeTab === "ongoing" && (
+                  <button className="end-chapter-button" onClick={() => handleQuickEndDetails(chapter.id, chapter.classId, chapter.courseId)}>End Chapter</button>
+                )}
+              </div>
+            </div>
+          </div>
+// http://127.0.0.1:3000/teacher/chapter_details?chapter_id=158&class_id=128&course_id=38
+
+            // <div key={index} className="chapter-card">
+            //   <div style={{ display: "flex", gap: "10px" }}>
+            //     <div className="icon-container">
+            //       <Image
+            //         src={chapter.icon}
+            //         alt={`${chapter.name} Icon`}
+            //         width={30}
+            //         height={30}
+            //       />
+            //     </div>
+            //     <div>
+            //       <h4 className="chapter-name">{chapter.name}</h4>
+            //       <p className="class-students">{chapter.class}</p>
+            //     </div>
+            //   </div>
+
+            //   <div className="chapter-details">
+            //     <p className="class-chapters">
+            //       <Image src={BookAlt} alt="book" width={15} height={15} /> Assigned Topics:{" "}
+            //       {chapter.assignedTopics}
+            //     </p>
+            //   </div>
+            // </div>
           )
         )}
       </div>
@@ -366,6 +510,70 @@ const MainContent = () => {
         )}
       </div>
     </div>
+
+
+    {isModalOpen && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-content-header">
+              <h2>Do you want to end this chapter and assign the milestone?</h2>
+              <div className="chapter-title">
+                <span style={{ color: '#fff' }}> {chapterNamePopup}</span>
+                <span className="chapter-class">{classNamePopup}</span>
+              </div>
+            </div>
+            <div className="chapter-topics-section chapter-info">
+              
+              {quickChapterData?.data?.topics?.map((topic, index) => (
+                // console.log('quickChapterDatanew',quickChapterData),
+                <div className="chapter-topics-line">
+                <p>{topic.topic_name}</p>
+
+                {(topic.topic_assigned == true) ?
+                <div className="concept-reach" >
+                  <span>Concept Reach</span>
+                  <div style={{ width: 40, height: 40 }}>
+                    
+                    <CircularProgressbar
+                      value={topic.topic_completion_reach == null ? 0 : topic.topic_completion_reach}
+                      text={topic.topic_completion_reach == null ? 'N/A' : `${topic.topic_completion_reach}%`}
+                      styles={buildStyles({
+                        textSize: '24px',
+                        pathColor: `#6166AE`,
+                        textColor: '#6166AE',
+                        trailColor: '#E0E0E0',
+                      })}
+                    />
+                  </div>
+                </div>
+          :<div className="resources-info">
+          <span className="unassigned-btn" >Unassigned</span>
+        </div>
+}
+
+              </div>
+              ))}
+
+              <div className="milestone-section topic-title mb20 mt20">
+                <div className="assignment">
+                  <Image src={CLTIcon} className="icon-container" alt="Assignment Icon" width={20} height={20} />
+                  <div className='df'>
+                    <p className="chapter-name" style={{ fontSize: '18px', color: '#5E5E5E' }}>Milestone</p>
+                    <p className="subheading"> {quickChapterData?.data?.milestone_questions_count} Questions</p>
+                  </div>
+                </div>
+                <input type="checkbox" className="select-topic-checkbox" disabled checked/>
+              </div>
+            </div>
+            <div className="modal-buttons">
+            <button onClick={() => setIsModalOpen(false)} className="modal-no-button">No</button>
+            <button onClick={() => {handleQuickEndChapter(chapterId,classId,courseId);}} className="modal-yes-button">Yes</button>
+
+            </div>
+          </div>
+        </div>
+      )}
+
   </div>
   );
 };
