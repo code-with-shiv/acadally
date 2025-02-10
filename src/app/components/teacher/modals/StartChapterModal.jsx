@@ -52,7 +52,7 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
             setIsLoading(false); // Ensure loading state is reset after request is finished
         }
     };
-
+console.log('================================',ChapterData);
     return (
         <div className="modal-overlay">
             <div className="modal-content">
@@ -66,7 +66,7 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
                     ) : (
                         <div className="chapter-title">
                             <span style={{ color: '#fff' }}>{ChapterData?.chapter_name || ''}</span>
-                            <span className="chapter-class">{ChapterData?.subject || ''}</span>
+                            <span className="chapter-class">{ChapterData?.class_name || ''}</span>
                         </div>
                     )}
                 </div>

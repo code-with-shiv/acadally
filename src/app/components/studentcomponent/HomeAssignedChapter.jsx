@@ -676,7 +676,6 @@ const OopsPopUp = ({ handleClosePopup, setCallBuyHome }) => (
           style={{ marginLeft: "10%" }}
         />
       </div>
-
       <div className="popup-content">
         <h3 style={{ color: "#5E5E5E", marginBottom: "12px" }}>
           You need 2 gems to attempt this quiz. Buy them using discovery coins.
