@@ -611,7 +611,7 @@ useEffect(() => {
                                     <div className='df'>
                                         <p className="chapter-name" style={{ fontSize: '18px', color: '#6166AE' }}>{ChapterData?.clt.name}</p>
                                         <p className="subheading">{ChapterData?.chapter_name} - <span style={{ color: '#6166AE', fontWeight: '600' }}>
-                                            {ChapterData?.clt.question_count ? ChapterData?.clt.question_count : 0} Questions</span>
+                                            {ChapterData?.clt.questions_count ? ChapterData?.clt.questions_count : 0} Questions</span>
                                         </p>
                                     </div>
                                 </div>

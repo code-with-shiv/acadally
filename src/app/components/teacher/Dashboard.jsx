@@ -20,7 +20,7 @@ import {QuickEndChapter} from '../../api/teacherAPI';
 import { useTeacherClasses } from '../../hooks/teacher/useTeacherClasses';
 import { useTeacherAssignedChapter } from '../../hooks/teacher/useTeacherAssignedChapter';
 import { useMilestonePopupData } from '../../hooks/teacher/useMilestonePopupData';
-
+import { fetchcriticaltaskslist} from '../../api/teacherAPI';
 // import BaseModal from './modals/BaseModal';
 import EndChapterModal from './modals/EndChapterModal';
 import Loader from "../Loader";
@@ -42,8 +42,9 @@ const MainContent = () => {
   const [chapterId, setChapterId] = useState(0); // Example chapter ID
   const [classNamePopup, setClassName] = useState(''); // Example course ID
   const [chapterNamePopup, setChapterName] = useState('');
+  const [criticalTasksListData, setCriticalTasksListData] = useState([]);
+  const [notificationsCount, setNotificationsCount] = useState(0);
   const { chapterData, loading, error, fetchData } = useMilestonePopupData();
-
   const [isClient, setIsClient] = useState(false);
   const [activeTab, setActiveTab] = useState("ongoing");
   // const [isModalOpen, setIsModalOpen] = useState(false);
@@ -53,6 +54,33 @@ const MainContent = () => {
   const { AssignedChapter, loading: assignedChapterLoading, error: assignedChapterError } = useTeacherAssignedChapter();
 
   console.log("AssignedChapter", AssignedChapter);
+
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await fetchcriticaltaskslist();
+  
+        console.log('API Response: fetchcriticaltaskslist', response);
+        // Optionally set your state if you want to use the response data:
+        setCriticalTasksListData(response);
+        setNotificationsCount(response.message.data.notification.length);
+        // setIsModalOpen(true);
+  
+      } catch (err) {
+        console.error('Error fetching chapter details:', err);
+        // Optionally show a toast error if needed:
+        // toast.error('Error chapter details. Please try again.');
+      } finally {
+        // Optionally handle any cleanup or set loading state here
+        // setIsLoading(false);
+        // setIsAssignModalOpen(false);
+      }
+    };
+  
+      fetchData();
+    
+  }, []); 
 
   useEffect(() => {
     if (AssignedChapter?.ongoing_chapters?.length > 0) {
@@ -234,6 +262,11 @@ console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...]
     }
   setIsModalOpen(false);
 }
+
+
+
+console.log('================================',criticalTasksListData);
+console.log('================================',notificationsCount);
 
   return (
     <div className="main-content">
@@ -476,7 +509,7 @@ console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...]
       {/* Critical Task Box */}
       <div className="critical-task-box" style={{ flex: 1 }}>
         <h3 className="critical-task-title">
-          {assignedChapterLoading ? <Skeleton width="150px" height="20px" /> : "Critical Task (04)"}
+          {assignedChapterLoading ? <Skeleton width="150px" height="20px" /> : `Critical Task (${notificationsCount})`}
         </h3>
         {assignedChapterLoading ? (
           Array.from({ length: 3 }).map((_, index) => (
@@ -486,23 +519,58 @@ console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...]
           ))
         ) : (
           <div className="critical-task-card">
-            {criticalTasksData.map((task, index) => (
+            {criticalTasksListData?.message?.data?.notification
+              ?.map((task, index) => (
               <div key={index} className="critical-task-item">
                 <div className="critical-task-head">
                   <p className="class-name" style={{ fontSize: "16px" }}>
-                    Partially Assign
+                    {task.header}
                   </p>
                   <p className="class-chapters" style={{ fontSize: "13px", margin: "0px" }}>
-                    6A - Maths
+                    {task.class_name}
                   </p>
                 </div>
                 <div className="critical-task-content">
-                  <h4>{task.title}</h4>
-                  <p>{task.description}</p>
+                  <h4>{task.notification_message.title}</h4>
+                  <p>{task.notification_message.message}</p>
                 </div>
                 <div className="critical-task-footer">
-                  <button className="starting-button">Starting Soon</button>
-                  <button className="start-task-button">Start Now</button>
+
+                  {/* <button className="starting-button">Starting Soon</button>
+                  <button className="start-task-button">Start Now</button> */}
+{task.header_condition === 'start_chapter' ? (
+  <>
+    <button className="starting-button">Not Yet, Starting Soon</button>
+    <button className="start-task-button">Yes, Start Now</button>
+  </>
+) : task.header_condition === 'end_chapter' ? (
+  <>
+    <button className="starting-button">Not Yet, Ending Soon</button>
+    <button className="start-task-button">Yes, End Now</button>
+  </>
+) : task.header_condition === 'assign_more_topics' ? (
+  <>
+    <button className="starting-button">No, End Chapter</button>
+    <button className="start-task-button">Yes, Assign Topics</button>
+  </>
+) : task.header_condition === 'general_reminders' ? (
+  <>
+    {/* <button className="starting-button">No, End Chapter</button> */}
+    <button className="start-task-button">Ok, Got it</button>
+  </>
+) : task.header_condition === 'appreciation_messages' ? (
+  <>
+    {/* <button className="starting-button">No, End Chapter</button> */}
+    <button className="start-task-button">Ok, Thank you</button>
+  </>
+) : task.header_condition === 'reports' ? (
+  <>
+    {/* <button className="starting-button">No, End Chapter</button> */}
+    <button className="start-task-button">View Reports</button>
+  </>
+) : null}  
+
+
                 </div>
               </div>
             ))}

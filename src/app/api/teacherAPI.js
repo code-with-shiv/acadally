@@ -285,3 +285,14 @@ export const QuickEndChapter = async (class_id, chapter_id,topic_ids) => {
     throw error;
   }
 }
+
+
+export const fetchcriticaltaskslist= async () => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/critical_tasks/list/`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter list:', error);
+    throw error;
+  }
+}

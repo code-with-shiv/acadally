@@ -447,7 +447,7 @@ export default function StudentWeb() {
 
    // Handle Claim button click (hide the popup)
    const handleClaim = async (medalName,chapterId,count,courseId,sectionId,month,studentid,year) => {
-    // console.log('medalName==='+medalName,'chapterId==='+chapterId,'count==='+count,'courseId==='+courseId,'sectionId==='+sectionId,'month==='+month);
+    console.log('medalName==='+medalName,'chapterId==='+chapterId,'count==='+count,'courseId==='+courseId,'sectionId==='+sectionId,'month==='+month);
 
     setIsLoader(true);
     try {
@@ -1058,6 +1058,7 @@ export default function StudentWeb() {
     </div>
   )} */}
       {visibleBadges.map((badge, index) => (
+        console.log('badgebadgebadgebadge',badge),
         <div className="modal-overlay" key={index}>
           <div className="modal-content">
             <div className="modal-body">

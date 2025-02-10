@@ -152,7 +152,7 @@ const Students = () => {
                     <thead>
                         <tr>
                             <th>Student Name</th>
-                            <th>Concept Reach (C.R.)</th>
+                            <th>Completion Rate (C.R.)</th>
                             <th>Learning Index (L.I.)</th>
                             <th>Activity Log</th>
                             <th>Action</th>
