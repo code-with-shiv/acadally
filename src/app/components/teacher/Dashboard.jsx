@@ -526,7 +526,7 @@ console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...]
               
               {quickChapterData?.data?.topics?.map((topic, index) => (
                 // console.log('quickChapterDatanew',quickChapterData),
-                <div className="chapter-topics-line">
+                <div key={index} className="chapter-topics-line">
                 <p>{topic.topic_name}</p>
 
                 {(topic.topic_assigned == true) ?
