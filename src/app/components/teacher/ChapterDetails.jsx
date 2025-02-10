@@ -35,11 +35,20 @@ const Mensuration = () => {
     const [chapterId, setChapterId] = useState(null);
     const [classId, setClassId] = useState(null);
     const [courseId, setCourseId] = useState(null);
+    const [isModalEndConfirmation, setisModalEndConfirmation] = useState(false);
 
-    const [isMilestoneVisible, setIsMilestoneVisible] = useState(ChapterData?.end_confirmation || false);
+    const [isMilestoneVisible, setIsMilestoneVisible] = useState(false);
+    // const [isMilestoneDisable, setIsMilestoneDisable] = useState(ChapterData?.end_confirmation_disabled || false);
     const [isCRQChecked, setIsCRQChecked] = useState(ChapterData?.crq?.is_assigned || false);
     const [isCLTChecked, setIsCLTChecked] = useState(ChapterData?.clt?.is_assigned || false);
+    
+console.log('isMilestoneVisible',ChapterData?.end_confirmation_disabled);
 
+useEffect(() => {
+    if (ChapterData?.end_confirmation_disabled !== undefined) {
+      setIsMilestoneVisible(ChapterData.end_confirmation);
+    }
+  }, [ChapterData]);
 
     useEffect(() => {
         const searchParams = new URLSearchParams(window.location.search);
@@ -92,6 +101,9 @@ const Mensuration = () => {
 
             const response = await startChapter(classId, courseId, chapterId, payload);
 
+            if (classId && courseId && chapterId) {
+                fetchData(classId, courseId, chapterId);
+            }
             console.log('API Response:', response);
 
         } catch (err) {
@@ -103,7 +115,8 @@ const Mensuration = () => {
         }
     };
 
-    const handleAssignTopic = async () => {
+    console.log('selectedTopicIds1',selectedTopicIds);
+    const handleAssignTopic = async (endConfirmationValue) => {
         setIsLoading(true);
         console.log("chapter_id", chapterId, "course_id", courseId, "class_id", classId);
         try {
@@ -117,17 +130,22 @@ const Mensuration = () => {
                 console.warn('No topics selected, sending an empty topic_ids array');
             }
 
+            
             const payload = {
                 chapter_id: chapterId,
                 section_id: classId,
                 topic_ids,
                 ...(dueDate && { chapter_due_date: dueDate }),
+                ...(endConfirmationValue == true && { end_Confirmation: true })
             };
 
             const response = await UpdateAssignChapter(payload);
 
-            console.log('API Response:', response);
-
+            // console.log('API Response:', response);
+            // fetchData();
+            if (classId && courseId && chapterId) {
+                fetchData(classId, courseId, chapterId);
+            }
             if (response.status >= 200 && response.status < 300) {
                 router.push(`/teacher/class_overview?class_id=${classId}&course_id=${courseId}`);
             } else {
@@ -276,6 +294,7 @@ const Mensuration = () => {
         const isChecked = e.target.checked;
 
         // Update the local state
+        setisModalEndConfirmation(isChecked);
         setIsMilestoneVisible(isChecked);
 
         // Optionally, send the updated state to the API or handle it elsewhere
@@ -655,13 +674,21 @@ const Mensuration = () => {
                                     <button onClick={closeAssignModal} className="modal-no-button">No</button>
                                     {/* call handleAssignTopic when chapter_status is ongoing */}
                                     <button
-                                        onClick={
+                                        // onClick={
+                                        //     isMilestoneVisible
+                                        //         ? openEndChapterModal
+                                        //         : ChapterData.chapter_status === "ongoing"
+                                        //             ? handleAssignTopic(false)
+                                        //             : handleStartChapter
+                                        // }
+                                        onClick={() =>
                                             isMilestoneVisible
-                                                ? openEndChapterModal
+                                                ? openEndChapterModal()
                                                 : ChapterData.chapter_status === "ongoing"
-                                                    ? handleAssignTopic
-                                                    : handleStartChapter
+                                                    ? handleAssignTopic(false)  // ✅ FIX: Wrapped inside an arrow function
+                                                    : handleStartChapter()
                                         }
+                                    
                                         className="modal-yes-button"
                                     >
                                         {isMilestoneVisible
@@ -674,6 +701,71 @@ const Mensuration = () => {
                             </div>
                         </div>
                     )}
+
+{isModalEndConfirmation && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-content-header">
+              <h2>Are you sure you want to assign all the Topics to below chapter?</h2>
+              <div className="chapter-title">
+                <span style={{ color: '#fff' }}> {ChapterData?.chapter_name}</span>
+                <span className="chapter-class">{ChapterData?.class_name}</span>
+              </div>
+            </div>
+            <div className="chapter-info">
+              <div className="chapter-topics">
+
+              {ChapterData?.topics?.map((topic, index) => (
+                topic.topic_status == false && (  // Use && instead of ternary with an empty string
+                    <div key={index} className="chapter-topics-line">
+                    {/* <p>{`T${index + 1} - ${topic.topic_name}`}</p> */}
+                    <p>{topic.topic_name}</p>
+                    <div className="resources-info">
+                        <span className="unassigned-btn">Unassigned</span>
+                    </div>
+                    </div>
+                )
+               ))}
+
+                {/* <div className="chapter-topics-line">
+                  <p>T1 - Factors and Multiples</p>
+                  <div className="resources-info">
+                    <span className="unassigned-btn" >Unassigned</span>
+                  </div>
+                </div>
+                <div className="chapter-topics-line">
+                  <p>T1 - Factors and Multiples</p>
+                  <div className="resources-info">
+                    <span className="unassigned-btn" >Unassigned</span>
+                  </div>
+                </div>
+                <div className="chapter-topics-line">
+                  <p>T1 - Factors and Multiples</p>
+                  <div className="resources-info">
+                    <span className="unassigned-btn" >Unassigned</span>
+                  </div>
+                </div>
+                <div className="chapter-topics-line">
+                  <p>T1 - Factors and Multiples</p>
+                  <div className="resources-info">
+                    <span className="unassigned-btn" >Unassigned</span>
+                  </div>
+                </div> */}
+              </div>
+              <div className="model-red mt20">
+                <h5>Would you like to assign these unassigned topics before marking the chapter as complete?</h5>
+              </div>
+            </div>
+            <div className="modal-buttons">
+              <button onClick={() => {setisModalEndConfirmation(false);
+                setIsMilestoneVisible(false);}
+              } className="modal-no-button">No</button>
+              <button onClick={() => {handleAssignTopic(true);setisModalEndConfirmation(false);}} className="modal-yes-button">yes</button>
+            </div>
+          </div>
+        </div>
+      )}
+
                 </>
             ) : (
                 <div className="no-data">

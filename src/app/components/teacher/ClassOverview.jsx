@@ -12,6 +12,7 @@ import Link from 'next/link';
 import PhysicsIcon from '../../../../public/images/teacher/Chemistry.svg';
 import MathsIcon from '../../../../public/images/teacher/Maths.svg';
 import BookAlt from '../../../../public/images/teacher/book-alt.svg';
+import CLTIcon from '../../../../public/images/teacher/CLTIcon.svg';
 import DataAnalytics from '../../../../public/images/teacher/DataAnalyticsHover.svg';
 import { Chart } from "react-google-charts";
 
@@ -25,23 +26,31 @@ import { useRouter } from "next/navigation";
 import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList';
 import Loader from "../Loader";
 import Skeleton from '../../components/Skeleton';
-
+import { fetchQuickEndChapterData } from '../../api/teacherAPI';
+import {QuickEndChapter} from '../../api/teacherAPI';
 const ClassOverview = () => {
 
     const router = useRouter();
     const [selectedClass, setSelectedClass] = useState(null);
     const [classId, setClassId] = useState(null);
     const [courseId, setCourseId] = useState(null);
+    const [chapterId, setChapterId] = useState(0);
 
     const [activeTab, setActiveTab] = useState("ongoing");
     const [isClient, setIsClient] = useState(false);
     const [classData, setClassData] = useState(null);
-
-
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [quickChapterData, setQuickChapterData] = useState([]);
+    const [classNamePopup, setClassName] = useState(''); // Example course ID
+    const [chapterNamePopup, setChapterName] = useState('');
     const { classesList, loading: classesLoading, error: classesError } = useTeacherClassesList('', '');
-
-
+console.log('quickChapterDataquickChapterData',quickChapterData);
+    // const response = await updateEndedChapter(chapterId, courseId, classId, topic_ids, isCLTChecked, isMilestoneVisible);
     // Generate class options for the dropdown
+
+
+     
+    
     const classOptions = useMemo(() => {
         return classesList?.map((classData) => ({
             value: classData.class_name,
@@ -60,9 +69,9 @@ const ClassOverview = () => {
             setClassId(class_id);
             setCourseId(course_id);
         }
-    
+
         let classOption;
-    
+
         // If class_id and course_id exist, find the matching option
         if (class_id && course_id) {
             classOption = classOptions.find(
@@ -86,6 +95,13 @@ const ClassOverview = () => {
     
     const { classOverview, loading: classOverviewLoading, error: classOverviewError } = useTeacherClassOverview(classId, courseId);
     const { chapterTimeline, loading: chapterTimelineLoading, error: chapterTimelineError } = useChapterAssignTimeline(classId, courseId);
+
+    useEffect(() => {
+      if (classOverview?.ongoing_chapter) {
+        setChapterName(classOverview.ongoing_chapter.chapter_name || "N/A");
+        setClassName(classOverview.ongoing_chapter.class_name || "N/A");
+      }
+    }, [classOverview?.ongoing_chapter]); // Avoid unnecessary re-renders
 
 
     useEffect(() => {
@@ -293,8 +309,62 @@ const ClassOverview = () => {
         console.log("Navigating to:", link);
         router.push(`${link}?class_id=${classId}&course_id=${courseId}`);
     };
+    const handleQuickEndDetails = async (chapterId, classId, courseId) => {
+      // setIsLoading(true);
+      console.log("Navigating to:", chapterId, classId, courseId);
+     
+      setChapterId(chapterId);
+        try {
+           
 
-    // console.log('classOverview', classOverview);
+            const response = await fetchQuickEndChapterData(classId, courseId, chapterId);
+
+            setQuickChapterData(response);
+            console.log('API Response: updateEndedChapter', response);
+            setIsModalOpen(true);
+
+        } catch (err) {
+            toast.error('Error chapter details. Please try again.');
+            console.error('Error chapter details', err);
+        } finally {
+            // setIsLoading(false);
+            // setIsAssignModalOpen(false);
+        }
+
+    // const response = await updateEndedChapter(chapterId, courseId, classId, topic_ids, isCLTChecked, isMilestoneVisible);
+
+    }
+
+    console.log('classOverviewquickChapterData', quickChapterData);
+
+    const handleQuickEndChapter = async (chapterId,classId,courseId) => {
+      console.log('handleQuickEndChapter', quickChapterData);
+      console.log('chapterIdchapterId',chapterId+'==='+classId+'==='+courseId);
+      // const topicIds = quickChapterData?.data?.topics?.map(topic => topic.topic_id) || [];
+      const topicIds = quickChapterData?.data?.topics
+  ?.filter(topic => topic.topic_assigned === false) // Filter only unassigned topics
+  .map(topic => topic.topic_id) || [];
+
+console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...] format
+
+        try {
+
+          const response = await QuickEndChapter(classId,chapterId,topicIds);
+
+          // setQuickChapterData(response);
+          console.log('API Response: updateEndedChapter', response);
+          // setIsModalOpen(true);
+
+        } catch (err) {
+          // toast.error('Error chapter details. Please try again.');
+          console.error('Error chapter details', err);
+        } finally {
+          // setIsLoading(false);
+          // setIsAssignModalOpen(false);
+        }
+      setIsModalOpen(false);
+    }
+
     return (
         <div className="class-overview-container">
         {classesLoading || classOverviewLoading || chapterTimelineLoading ? <Skeleton height="50px" /> : ''}
@@ -462,7 +532,7 @@ const ClassOverview = () => {
                   ) : (
                     <button className="view-report-button">View Report</button>
                   )}
-                  {activeTab === 'ongoing' && <button className="end-chapter-button">End Chapter</button>}
+                  {activeTab === 'ongoing' && <button className="end-chapter-button" onClick={() => handleQuickEndDetails(chapter.chapterId, classId, courseId)} >End Chapter</button>}
                 </div>
               </div>
             ))
@@ -519,6 +589,74 @@ const ClassOverview = () => {
             />
           )}
         </div>
+
+        {isModalOpen && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-content-header">
+              <h2>Do you want to end this chapter and assign the milestone?</h2>
+              <div className="chapter-title">
+                <span style={{ color: '#fff' }}> {chapterNamePopup}</span>
+                <span className="chapter-class">{classNamePopup}</span>
+              </div>
+            </div>
+            <div className="chapter-topics-section chapter-info">
+              
+              {quickChapterData?.data?.topics?.map((topic, index) => (
+                // console.log('quickChapterDatanew',quickChapterData),
+                <div className="chapter-topics-line">
+                <p>{topic.topic_name}</p>
+
+                {(topic.topic_assigned == true) ?
+                <div className="concept-reach" >
+                  <span>Concept Reach</span>
+                  <div style={{ width: 40, height: 40 }}>
+                    
+                    <CircularProgressbar
+                      value={topic.topic_completion_reach == null ? 0 : topic.topic_completion_reach}
+                      text={topic.topic_completion_reach == null ? 'N/A' : `${topic.topic_completion_reach}%`}
+                      styles={buildStyles({
+                        textSize: '24px',
+                        pathColor: `#6166AE`,
+                        textColor: '#6166AE',
+                        trailColor: '#E0E0E0',
+                      })}
+                    />
+                  </div>
+                </div>
+          :<div className="resources-info">
+          <span className="unassigned-btn" >Unassigned</span>
+        </div>
+}
+
+              </div>
+              ))}
+
+              <div className="milestone-section topic-title mb20 mt20">
+                <div className="assignment">
+                  <Image src={CLTIcon} className="icon-container" alt="Assignment Icon" width={20} height={20} />
+                  <div className='df'>
+                    <p className="chapter-name" style={{ fontSize: '18px', color: '#5E5E5E' }}>Milestone</p>
+                    <p className="subheading"> {quickChapterData?.data?.milestone_questions_count} Questions</p>
+                  </div>
+                </div>
+                <input type="checkbox" className="select-topic-checkbox" disabled checked/>
+              </div>
+            </div>
+            <div className="modal-buttons">
+            <button onClick={() => setIsModalOpen(false)} className="modal-no-button">No</button>
+            <button onClick={() => {handleQuickEndChapter(chapterId,classId,courseId);}} className="modal-yes-button">Yes</button>
+
+            </div>
+          </div>
+        </div>
+      )}
+
+
+
+
+
+
       </div>
     );
 };

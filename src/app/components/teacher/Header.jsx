@@ -21,7 +21,7 @@ const Header = ({ toggleSidebar }) => {
         <p className="subheading">Welcome back to AcadAlly</p>
       </div>
 
-      <div className="search-bar">
+      {/* <div className="search-bar">
         <div className="search-input-container">
           <Image src={SearchIcon} alt="Search Icon" className="search-icon" />
           <input
@@ -30,7 +30,7 @@ const Header = ({ toggleSidebar }) => {
             className="search-input"
           />
         </div>
-      </div>
+      </div> */}
 
       <div className="header-right-section">
         <div className="notification-icon">
