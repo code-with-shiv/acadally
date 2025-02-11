@@ -191,13 +191,31 @@ export default function ProgressChpt() {
     setIsPopupOpenBuy(true);
   };
 
-  const handleGemChange = (increment) => {
+  const handleGemChange = async(increment) => {
     if (gemCount + increment >= 1) {
       let totalCount = gemCount + increment;
       setGemCount(gemCount + increment);
+
+
+      const fetchBalance = async () => {
+        try {
+          const response = await axiosInstance.get(`studentapis/get_balance`);
+          if (response.data.status === "Success") {
+            setBalanceDataFetch(response.data.data.cur_coins); // Update with API data
+            return response.data.data.cur_coins; // Return the current coins
+          }
+          return 0; // Default to 0 if status is not success
+        } catch (error) {
+          console.error("Error fetching balance:", error);
+          return 0; // Return 0 on error
+        }
+      };
+  
+      const fetchcoins = await fetchBalance();
+
       let show_msg = true;
       let count_val = (gemCount + increment) * 50;
-      if (balanceDataFetch >= count_val) {
+      if (fetchcoins >= count_val) {
         show_msg = true;
       } else {
         show_msg = false;
@@ -214,7 +232,7 @@ export default function ProgressChpt() {
       };
       // Example usage:
       const gemCost = 50; // Cost of 1 gem in coins
-      const studentBalance = balanceDataFetch; // Example student balance
+      const studentBalance = fetchcoins; // Example student balance
       const moreGems = calculateMoreGems(gemCost, studentBalance, totalCount);
       setBuyMoreGems(moreGems);
     }
@@ -381,6 +399,7 @@ export default function ProgressChpt() {
             showKey={showKey}
             setShowKey={setShowKey}
             tabValue={tabValue}
+            setCallBuyHome={setCallBuyHome}
           />
         ) : (
           <Loader />

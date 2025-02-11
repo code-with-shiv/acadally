@@ -52,7 +52,7 @@ const HomeAssignedChapter = ({
   const [totalQuestion, setTotalQuestion] = useState(0);
   const [percentage, setPercentage] = useState(0);
   const [reviewPopClaimShow, setReviewPopClaimShow] = useState(false);
-
+  const [oopspopShow, setOopspopShow] = useState(false);
   const [startGems, setStartGems] = useState(0);
 
   const [showPopup, setShowPopup] = useState({
@@ -132,7 +132,14 @@ console.log("required_gem", required_gem);
     }
 
     let totalGems = balanceData?.data?.cur_gems || 0;
-    if (is_submit == false) {
+    console.log('totalGems',totalGems);
+    console.log('is_submit',is_submit)
+    if(is_submit == false && totalGems < 1){
+      console.log("totalGemstotalGems",totalGems);
+      // showPopup.OopsPopUp
+      // setShowPopup({ 'OopsPopUp', [popupType]: true });
+      setOopspopShow(true);
+    }else if (is_submit == false) {
       setShowPopup({ ...showPopup, [popupType]: true });
     } else {
       setReviewPopShow(true);
@@ -483,9 +490,9 @@ console.log("required_gem", required_gem);
           startGems={startGems}
         />
       )}
-      {showPopup.OopsPopUp && (
+      {oopspopShow && (
         <OopsPopUp
-          handleClosePopup={handleClosePopup}
+           setOopspopShow={setOopspopShow}
           setCallBuyHome={setCallBuyHome}
         />
       )}
@@ -665,7 +672,7 @@ const ReadinessPopupBox = ({
   </div>
 );
 
-const OopsPopUp = ({ handleClosePopup, setCallBuyHome }) => (
+const OopsPopUp = ({  setOopspopShow, setCallBuyHome }) => (
   <div className="popup-overlay">
     <div className="popup-box oops-popup">
       <div className="dfa">
@@ -684,7 +691,7 @@ const OopsPopUp = ({ handleClosePopup, setCallBuyHome }) => (
       <div className="popup-footer">
         <button
           onClick={() => {
-            handleClosePopup("OopsPopUp");
+            setOopspopShow(false);
             setCallBuyHome(true);
           }}
           className="understood-btn"

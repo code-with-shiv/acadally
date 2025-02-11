@@ -296,3 +296,43 @@ export const fetchcriticaltaskslist= async () => {
     throw error;
   }
 }
+
+
+export const TodoListUpdate = async (school_id,
+  header,
+case_message,
+class_id,  
+  course_id,
+  chapter_id) => {
+  // console.log('Sending API request with payload:', { chapter_id, class_id, topic_ids });
+  try {
+    // console.log('Sending API request with payload:', { chapter_id, class_id, topic_ids });
+    const response = await axiosInstance.post(`/teacherapis/update_notification/`,
+      {
+        school_id:school_id,
+        header:header,
+        case:case_message,
+        section_id:class_id,
+        course_id:course_id,
+        chapter_id:chapter_id
+    },
+
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter list:', error);
+    throw error;
+  }
+}
+
+
+
+export const fetchtodotaskslist= async () => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/todo_tasks/list/`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter list:', error);
+    throw error;
+  }
+}
