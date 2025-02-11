@@ -33,7 +33,8 @@ const ProgressChapter = ({
   showKey,
   setShowKey,
   tabValue,
-  setCallBuyHome
+  setCallBuyHome,
+  handleBuyGem
 }) => {
   const [activeTab, setActiveTab] = useState("readiness");
   const [oopspopShow, setOopspopShow] = useState(false);
@@ -515,6 +516,7 @@ const ProgressChapter = ({
           <div className="popup-footer">
             <button
               onClick={() => {
+                handleBuyGem();
                 setOopspopShow(false);
                 setCallBuyHome(true);
               }}
