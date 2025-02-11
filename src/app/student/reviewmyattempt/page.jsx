@@ -546,7 +546,7 @@ const Quiz = () => {
               <h6 style={{ fontSize: "18px" }}>Solution Video</h6>
               <button
                 onClick={() => setShowVideoPopup(false)}
-                className="video-cross"
+                className="close-btn"
               >
                 <RxCross1 size={16} />
               </button>

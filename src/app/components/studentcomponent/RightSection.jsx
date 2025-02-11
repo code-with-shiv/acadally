@@ -331,8 +331,7 @@ const RightSection = ({
         </div>
       </div>
       </>
-)};
-      {/* onClick={handleHomepage} */}
+)}
     </div>
   );
 };

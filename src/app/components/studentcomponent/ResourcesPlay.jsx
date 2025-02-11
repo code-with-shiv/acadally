@@ -66,7 +66,7 @@ const ResourcesPlay = () => {
     return (
         <div className="progress-container">
             <div className="progressheader">
-                <Link href="/studentweb/progress" style={{ display: 'flex' }}>
+                <Link href="/" style={{ display: 'flex' }}>
                     <FiArrowLeft className="back-icon" />
                 </Link>
                 <h2>Understanding Elementary Shapes</h2>

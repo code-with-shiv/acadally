@@ -1,8 +1,10 @@
-
 'use client';
 import React, { useState, useEffect, use } from 'react';
 import Select from 'react-select';
 import { FiChevronDown, FiChevronRight } from 'react-icons/fi';
+import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+
+import { RxCross2 } from "react-icons/rx";
 import Image from 'next/image';
 import Left from '../../../../public/images/teacher/left.svg';
 import AssignmentIcon from '../../../../public/images/teacher/CRQ.svg';
@@ -24,10 +26,10 @@ import Skeleton from '../../components/Skeleton';
 const Mensuration = () => {
     const router = useRouter();
     const [selectedClass, setSelectedClass] = useState(null);
-    const [expandedTopic, setExpandedTopic] = useState(null);
+
     const [dueDate, setDueDate] = useState('');
     const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
-
+    const [expandedTopic, setExpandedTopic] = useState(null);
     const { ChapterData, loading, error, fetchData } = useChapterData();
     const [isLoading, setIsLoading] = useState(false);
     const [selectedTopicIds, setSelectedTopicIds] = useState([]);
@@ -41,14 +43,14 @@ const Mensuration = () => {
     // const [isMilestoneDisable, setIsMilestoneDisable] = useState(ChapterData?.end_confirmation_disabled || false);
     const [isCRQChecked, setIsCRQChecked] = useState(ChapterData?.crq?.is_assigned || false);
     const [isCLTChecked, setIsCLTChecked] = useState(ChapterData?.clt?.is_assigned || false);
-    
-console.log('isMilestoneVisible',ChapterData?.end_confirmation_disabled);
 
-useEffect(() => {
-    if (ChapterData?.end_confirmation_disabled !== undefined) {
-      setIsMilestoneVisible(ChapterData.end_confirmation);
-    }
-  }, [ChapterData]);
+    console.log('isMilestoneVisible', ChapterData?.end_confirmation_disabled);
+
+    useEffect(() => {
+        if (ChapterData?.end_confirmation_disabled !== undefined) {
+            setIsMilestoneVisible(ChapterData.end_confirmation);
+        }
+    }, [ChapterData]);
 
     useEffect(() => {
         const searchParams = new URLSearchParams(window.location.search);
@@ -115,7 +117,7 @@ useEffect(() => {
         }
     };
 
-    console.log('selectedTopicIds1',selectedTopicIds);
+    console.log('selectedTopicIds1', selectedTopicIds);
     const handleAssignTopic = async (endConfirmationValue) => {
         setIsLoading(true);
         console.log("chapter_id", chapterId, "course_id", courseId, "class_id", classId);
@@ -130,7 +132,7 @@ useEffect(() => {
                 console.warn('No topics selected, sending an empty topic_ids array');
             }
 
-            
+
             const payload = {
                 chapter_id: chapterId,
                 section_id: classId,
@@ -149,9 +151,9 @@ useEffect(() => {
             if (response.status >= 200 && response.status < 300) {
                 router.push(`/teacher/class_overview?class_id=${classId}&course_id=${courseId}`);
             } else {
-                toast.error( response.data.message);
+                toast.error(response.data.message);
             }
-            
+
         } catch (err) {
             console.error('Error assigning chapter:', err);
         } finally {
@@ -168,7 +170,7 @@ useEffect(() => {
         }
     };
 
-    
+
     const customStyles = {
         control: (base) => ({
             ...base,
@@ -301,433 +303,630 @@ useEffect(() => {
         console.log("Milestone checkbox toggled:", isChecked);
     };
 
+    const [view, setView] = useState("teacher");
+    const [selectedAssignment, setSelectedAssignment] = useState(null);
+    const [selectedMedia, setSelectedMedia] = useState(null);
+
+    useEffect(() => {
+        const searchParams = new URLSearchParams(window.location.search);
+        const class_id = parseInt(searchParams.get('class_id'), 10);
+        const course_id = parseInt(searchParams.get('course_id'), 10);
+        const chapter_id = parseInt(searchParams.get('chapter_id'), 10);
+        if (class_id && course_id && chapter_id) {
+            fetchData(class_id, course_id, chapter_id);
+        }
+    }, []);
+
+    const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+    const [showAnswer, setShowAnswer] = useState(false);
+
+    const handleNextQuestion = () => {
+        if (currentQuestionIndex < dummyQuestions.length - 1) {
+            setCurrentQuestionIndex(currentQuestionIndex + 1);
+            setShowAnswer(false); // Hide answer when navigating
+        }
+    };
+
+    const handlePrevQuestion = () => {
+        if (currentQuestionIndex > 0) {
+            setCurrentQuestionIndex(currentQuestionIndex - 1);
+            setShowAnswer(false); // Hide answer when navigating
+        }
+    };
+
+    const toggleShowAnswer = () => {
+        setShowAnswer(!showAnswer);
+    };
+
+    const dummyQuestions = [
+        {
+            question: "A train travels 180 km in 3 hours. What is its average speed in km/h?",
+            options: ["30", "45", "60", "75"],
+            correct: "45"
+        },
+        {
+            question: "If a number is divided by 7, it gives a remainder of 3. What will be the remainder when the square of this number is divided by 7?",
+            options: ["0", "1", "2", "4"],
+            correct: "4"
+        },
+        {
+            question: "The sum of two consecutive even numbers is 54. What is the smaller number?",
+            options: ["24", "26", "28", "22"],
+            correct: "26"
+        },
+        {
+            question: "A shopkeeper marks an item at $120 and offers a discount of 20%. What is the selling price of the item?",
+            options: ["$90", "$96", "$100", "$102"],
+            correct: "$90"
+        },
+        {
+            question: "What is the least common multiple (LCM) of 12 and 18?",
+            options: ["24", "30", "36", "48"],
+            correct: "30"
+        },
+        {
+            question: "A rectangular field has a length of 20 meters and a width of 15 meters. What is its area?",
+            options: ["200", "250", "300", "400"],
+            correct: "300"
+        }
+    ];
+
     return (
         <div className="class-overview-container">
             {loading ? (
-        <>
-          {/* Skeleton for the header */}
-          <div className="class-overview-header">
-            <div className="classheading">
-              <Skeleton width={150} height={25} />
-            </div>
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <div className="toggle-section-right">
-                <Skeleton circle width={25} height={25} />
-                <Skeleton width={120} height={20} />
-              </div>
-              <Skeleton width={200} height={40} />
-            </div>
-          </div>
-
-          {/* Skeleton for the CRQ section */}
-          <div className="chart-section topic-title mb20">
-            <Skeleton width="100%" height={50} />
-          </div>
-
-          {/* Skeleton for the Topics section */}
-          <div className="topics-section">
-            <h3 className="section-title">
-              <Skeleton width={150} height={20} />
-            </h3>
-            <div className="topics-container">
-              {Array.from({ length: 3 }).map((_, index) => (
-                <div key={index} className="topic-item chart-section">
-                  <div className="topic-header">
-                    <div className="topic-title">
-                      <Skeleton width={200} height={20} />
-                    </div>
-                    <div className="topic-info">
-                      <Skeleton width={150} height={15} />
-                    </div>
-                  </div>
-                  <div className="topic-details">
-                    <Skeleton width="90%" height={15} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Skeleton for the Action Section */}
-          <div className="action-section topic-title mt30">
-            <Skeleton width={150} height={40} style={{ marginRight: '10px' }} />
-            <Skeleton width={150} height={40} />
-          </div>
-        </>
-      ) : (
-        <>
-          {/* Actual Data Rendering */}
-            <div className="class-overview-header">
-                <div className="classheading">
-                    <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
-                        <Image src={Left} alt="Back Icon" width={20} height={20} />
-                    </span>
-                    <h2>{ChapterData?.chapter_name}</h2> {/* Display chapter name from API */}
-                </div>
-
-                <div style={{ display: 'flex', gap: '10px' }}>
-                    <div className="toggle-section-right">
-                        <Image src={DataAnalytics} alt="Data Analytics Icon" width={25} height={25} />
-                        <span>View Reports</span>
-                    </div>
-                    <ClassDropdown
-                        onClassChange={handleClassSelect}
-                        grade={ChapterData?.grade}
-                        subject={ChapterData?.subject}
-                    />
-                </div>
-            </div>
-
-            {ChapterData && Object.keys(ChapterData).length > 0 ? (
                 <>
-
-                    <div className="chart-section topic-title mb20">
-                        {ChapterData?.crq?.is_visible && (
-                            <>
-                                <div className="assignment">
-                                    <Image
-                                        src={ChapterData?.crq?.image}
-                                        className="icon-container"
-                                        alt="Assignment Icon"
-                                        width={20}
-                                        height={20}
-                                    />
-                                    <div className="df">
-                                        <p
-                                            className="chapter-name"
-                                            style={{ fontSize: '18px', color: '#6166AE' }}
-                                        >
-                                            {ChapterData?.crq?.name} {/* Display the CRQ name */}
-                                        </p>
-                                        <p className="subheading">
-                                            Mensuration -{' '}
-                                            <span style={{ color: '#6166AE', fontWeight: '600' }}>
-                                                {ChapterData?.crq?.questions_count} Questions
-                                            </span>
-                                        </p>
-                                    </div>
-                                </div>
-                                {ChapterData?.crq.is_checkbox_visible && (
-                                    <input
-                                    type="checkbox"
-                                    className="select-topic-checkbox"
-                                    defaultChecked={ChapterData?.crq?.is_assigned}
-                                    disabled={ChapterData?.crq?.is_disabled}
-                                    checked={isCRQChecked}
-                                    onChange={(e) => setIsCRQChecked(e.target.checked)} // Update state on change
-                                    />
-                                )}
-                            </>
-                        )}
+                    {/* Skeleton for the header */}
+                    <div className="class-overview-header">
+                        <div className="classheading">
+                            <Skeleton width={150} height={25} />
+                        </div>
+                        <div style={{ display: 'flex', gap: '10px' }}>
+                            <div className="toggle-section-right">
+                                <Skeleton circle width={25} height={25} />
+                                <Skeleton width={120} height={20} />
+                            </div>
+                            <Skeleton width={200} height={40} />
+                        </div>
                     </div>
 
-                    {/* Topics Section */}
+                    {/* Skeleton for the CRQ section */}
+                    <div className="chart-section topic-title mb20">
+                        <Skeleton width="100%" height={50} />
+                    </div>
+
+                    {/* Skeleton for the Topics section */}
                     <div className="topics-section">
-                        <h3 className="section-title">Topics ({ChapterData?.topics.length})</h3>
+                        <h3 className="section-title">
+                            <Skeleton width={150} height={20} />
+                        </h3>
                         <div className="topics-container">
-                            {ChapterData?.topics?.map((topic, index) => (
+                            {Array.from({ length: 3 }).map((_, index) => (
                                 <div key={index} className="topic-item chart-section">
                                     <div className="topic-header">
-                                        <div
-                                            className="topic-title"
-                                            onClick={() =>
-                                                setExpandedTopic(
-                                                    expandedTopic === index ? null : index
-                                                )
-                                            }
-                                        >
-                                            <Image
-                                                src={expandedTopic === index ? Up : Down}
-                                                className={`toggle-icon icon-container ${expandedTopic === index ? 'expanded' : ''
-                                                    }`}
-                                                alt={
-                                                    expandedTopic === index
-                                                        ? 'Collapse Icon'
-                                                        : 'Expand Icon'
-                                                }
-                                                width={20}
-                                                height={20}
-                                            />
-                                            <span
-                                                className="chapter-name"
-                                                style={{ fontSize: '18px', color: '#535353' }}
-                                            >
-                                                {topic.topic_name}
-                                            </span>
+                                        <div className="topic-title">
+                                            <Skeleton width={200} height={20} />
                                         </div>
                                         <div className="topic-info">
-                                            <div className="resources-info">
-                                                <span className="class-students fw">
-                                                    Assignment - {topic.assignments.length}
-                                                </span>
-                                                <span className="vertical-line"></span>
-                                                <span className="class-students fw">
-                                                    Multimedia - {topic.multimedias.length}
-                                                </span>
-                                            </div>
-                                            <div className='topic-status'>
-                                                {topic.topic_status === null ? (
-                                                    ''
-                                                    ) : topic.topic_status ? (
-                                                        <span className='assigned fw'>Assigned</span>
-                                                    ) : (
-                                                        <span className='unassigned fw'>Unassigned</span>   
-                                                    )
-                                                }
-                                            </div>
-                                            <input
-                                                type="checkbox"
-                                                className="select-topic-checkbox"
-                                                onChange={(e) =>
-                                                    handleTopicSelection(e, topic.topic_id)
-                                                }
-                                                checked={selectedTopicIds.includes(
-                                                    topic.topic_id
-                                                )}
-                                                disabled={topic.is_disabled}
-                                            />
+                                            <Skeleton width={150} height={15} />
                                         </div>
                                     </div>
-                                    {expandedTopic === index && (
-                                        <div className="topic-details">
-                                            {/* Assignments Section */}
-                                            {topic.assignments.length > 0 && (
-                                                <div className="assignments">
-                                                    <h4
-                                                        className="chapter-name"
-                                                        style={{
-                                                            fontSize: '14px',
-                                                            color: '#949494',
-                                                            margin: '10px 0',
-                                                        }}
-                                                    >
-                                                        Assignments
-                                                    </h4>
-                                                    {topic.assignments.map((assignment, idx) => (
-                                                        <div
-                                                            key={idx}
-                                                            className="assignment"
-                                                        >
-                                                            <Image
-                                                                src={AssignmentIcon}
-                                                                className="icon-container"
-                                                                alt="Assignment Icon"
-                                                                width={20}
-                                                                height={20}
-                                                            />
-                                                            <div className="df">
-                                                                <p
-                                                                    className="chapter-name"
-                                                                    style={{
-                                                                        fontSize: '18px',
-                                                                        color: '#6166AE',
-                                                                    }}
-                                                                >
-                                                                    {assignment.name}
-                                                                </p>
-                                                                <p className="subheading">
-                                                                    {assignment.description}
-                                                                </p>
-                                                            </div>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            )}
-                                            <br />
-                                            {/* Multimedia Section */}
-                                            {topic.multimedias.length > 0 && (
-                                                <div className="multimedia">
-                                                    <h4
-                                                        className="chapter-name"
-                                                        style={{
-                                                            fontSize: '14px',
-                                                            color: '#949494',
-                                                            margin: '10px 0',
-                                                        }}
-                                                    >
-                                                        Multimedia
-                                                    </h4>
-                                                    {topic.multimedias.map((media, idx) => (
-                                                        <div key={idx} className="media-item">
-                                                            <Image
-                                                                src={VideoIcon}
-                                                                className="icon-container"
-                                                                alt="Multimedia Icon"
-                                                                width={20}
-                                                                height={20}
-                                                            />
-                                                            <div className="df">
-                                                                <p
-                                                                    className="chapter-name"
-                                                                    style={{
-                                                                        fontSize: '18px',
-                                                                        color: '#6166AE',
-                                                                    }}
-                                                                >
-                                                                    {media.name}
-                                                                </p>
-                                                                <p className="subheading">
-                                                                    {media.description}
-                                                                </p>
-                                                            </div>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
+                                    <div className="topic-details">
+                                        <Skeleton width="90%" height={15} />
+                                    </div>
                                 </div>
                             ))}
                         </div>
                     </div>
-                    
-                    {/* add condition if chapter_status is completed also */}
-                    {(ChapterData?.chapter_status === 'ongoing' || ChapterData?.chapter_status === 'completed')  && (
 
-                        <div className="chart-section topic-title mb20" style={{ backgroundColor: 'rgba(97, 102, 174, 0.4)' }} >
-                            <div className="assignment">
-                                <p className="chapter-name" style={{ fontSize: '18px', color: '#383838' }} >
-                                    Has this chapter been completed in class?
-                                </p>
-                            </div>
-                            <label className="switch">
-                                <input
-                                    type="checkbox"
-                                    className="select-topic-checkbox"
-                                    onChange={handleCheckboxChange} // Handle toggle
-                                    checked={isMilestoneVisible} // Bind to local state
-                                    disabled={ChapterData?.end_confirmation_disabled} // Dynamically disable based on API
-                                />
-                                <span className="slider"></span>
-                            </label>
+                    {/* Skeleton for the Action Section */}
+                    <div className="action-section topic-title mt30">
+                        <Skeleton width={150} height={40} style={{ marginRight: '10px' }} />
+                        <Skeleton width={150} height={40} />
+                    </div>
+                </>
+            ) : (
+                <>
+                    {/* Actual Data Rendering */}
+                    <div className="class-overview-header">
+                        <div className="classheading">
+                            <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
+                                <Image src={Left} alt="Back Icon" width={20} height={20} />
+                            </span>
+                            <h2>{ChapterData?.chapter_name}</h2> {/* Display chapter name from API */}
                         </div>
-                    )}
-                    {isMilestoneVisible && ChapterData?.clt && ChapterData?.clt.is_visible && (
+
+                        <div style={{ display: 'flex', gap: '10px' }}>
+                            <div className="toggle-section-right">
+                                <Image src={DataAnalytics} alt="Data Analytics Icon" width={25} height={25} />
+                                <span>View Reports</span>
+                            </div>
+                            <ClassDropdown
+                                onClassChange={handleClassSelect}
+                                grade={ChapterData?.grade}
+                                subject={ChapterData?.subject}
+                            />
+                        </div>
+                    </div>
+
+                    {ChapterData && Object.keys(ChapterData).length > 0 ? (
                         <>
-                            <h3 className="section-title">{ChapterData?.clt.name}</h3>
+
                             <div className="chart-section topic-title mb20">
-                                <div className="assignment">
-                                    <Image src={ChapterData?.clt?.image} className="icon-container" alt="Assignment Icon" width={20} height={20} />
-                                    <div className='df'>
-                                        <p className="chapter-name" style={{ fontSize: '18px', color: '#6166AE' }}>{ChapterData?.clt.name}</p>
-                                        <p className="subheading">{ChapterData?.chapter_name} - <span style={{ color: '#6166AE', fontWeight: '600' }}>
-                                            {ChapterData?.clt.questions_count ? ChapterData?.clt.questions_count : 0} Questions</span>
+                                {ChapterData?.crq?.is_visible && (
+                                    <>
+                                        <div className="assignment">
+                                            <Image
+                                                src={ChapterData?.crq?.image}
+                                                className="icon-container"
+                                                alt="Assignment Icon"
+                                                width={20}
+                                                height={20}
+                                            />
+                                            <div className="df">
+                                                <p
+                                                    className="chapter-name"
+                                                    style={{ fontSize: '18px', color: '#6166AE' }}
+                                                >
+                                                    {ChapterData?.crq?.name} {/* Display the CRQ name */}
+                                                </p>
+                                                <p className="subheading">
+                                                    Mensuration -{' '}
+                                                    <span style={{ color: '#6166AE', fontWeight: '600' }}>
+                                                        {ChapterData?.crq?.questions_count} Questions
+                                                    </span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        {ChapterData?.crq.is_checkbox_visible && (
+                                            <input
+                                                type="checkbox"
+                                                className="select-topic-checkbox"
+                                                defaultChecked={ChapterData?.crq?.is_assigned}
+                                                disabled={ChapterData?.crq?.is_disabled}
+                                                checked={isCRQChecked}
+                                                onChange={(e) => setIsCRQChecked(e.target.checked)} // Update state on change
+                                            />
+                                        )}
+                                    </>
+                                )}
+                            </div>
+
+                            {/* Topics Section */}
+                            <div className="topics-section">
+                                <h3 className="section-title">Topics ({ChapterData?.topics.length})</h3>
+                                <div className="topics-container">
+                                    {ChapterData?.topics?.map((topic, index) => (
+                                        <div key={index} className="topic-item chart-section">
+                                            <div className="topic-header">
+                                                <div
+                                                    className="topic-title"
+                                                    onClick={() =>
+                                                        setExpandedTopic(
+                                                            expandedTopic === index ? null : index
+                                                        )
+                                                    }
+                                                >
+                                                    <Image
+                                                        src={expandedTopic === index ? Up : Down}
+                                                        className={`toggle-icon icon-container ${expandedTopic === index ? 'expanded' : ''
+                                                            }`}
+                                                        alt={
+                                                            expandedTopic === index
+                                                                ? 'Collapse Icon'
+                                                                : 'Expand Icon'
+                                                        }
+                                                        width={20}
+                                                        height={20}
+                                                        style={{ cursor: 'pointer' }}
+                                                    />
+                                                    <span
+                                                        className="chapter-name"
+                                                        style={{ fontSize: '18px', color: '#535353' }}
+                                                    >
+                                                        {topic.topic_name}
+                                                    </span>
+                                                </div>
+                                                <div className="topic-info">
+                                                    <div className="resources-info">
+                                                        <span className="class-students fw">
+                                                            Assignment - {topic.assignments.length}
+                                                        </span>
+                                                        <span className="vertical-line"></span>
+                                                        <span className="class-students fw">
+                                                            Multimedia - {topic.multimedias.length}
+                                                        </span>
+                                                    </div>
+                                                    <div className='topic-status'>
+                                                        {topic.topic_status === null ? (
+                                                            ''
+                                                        ) : topic.topic_status ? (
+                                                            <span className='assigned fw'>Assigned</span>
+                                                        ) : (
+                                                            <span className='unassigned fw'>Unassigned</span>
+                                                        )
+                                                        }
+                                                    </div>
+                                                    <input
+                                                        type="checkbox"
+                                                        className="select-topic-checkbox"
+                                                        onChange={(e) =>
+                                                            handleTopicSelection(e, topic.topic_id)
+                                                        }
+                                                        checked={selectedTopicIds.includes(
+                                                            topic.topic_id
+                                                        )}
+                                                        disabled={topic.is_disabled}
+                                                    />
+                                                </div>
+                                            </div>
+                                            {expandedTopic === index && (
+                                                <div className="topic-details">
+                                                    {/* Assignments Section */}
+                                                    {topic.assignments.length > 0 && (
+                                                        <div className="assignments">
+                                                            <h4
+                                                                className="chapter-name"
+                                                                style={{
+                                                                    fontSize: '14px',
+                                                                    color: '#949494',
+                                                                    margin: '10px 0',
+                                                                }}
+                                                            >
+                                                                Assignments
+                                                            </h4>
+                                                            {topic.assignments.map((assignment, idx) => (
+                                                                <div
+                                                                    key={idx}
+                                                                    className="assignment"
+                                                                >
+                                                                    <Image
+                                                                        src={AssignmentIcon}
+                                                                        className="icon-container"
+                                                                        alt="Assignment Icon"
+                                                                        width={20}
+                                                                        height={20}
+                                                                    />
+                                                                    <div className="df">
+                                                                        <p
+                                                                            className="chapter-name"
+                                                                            style={{
+                                                                                fontSize: '18px',
+                                                                                color: '#6166AE',
+                                                                                cursor: 'pointer'
+                                                                            }}
+                                                                            onClick={() => setSelectedAssignment(dummyQuestions)}
+                                                                        >
+                                                                            {assignment.name}
+                                                                        </p>
+                                                                        <p className="subheading">
+                                                                            {assignment.description}
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                    <br />
+                                                    {/* Multimedia Section */}
+                                                    {topic.multimedias.length > 0 && (
+                                                        <div className="multimedia">
+                                                            <h4
+                                                                className="chapter-name"
+                                                                style={{
+                                                                    fontSize: '14px',
+                                                                    color: '#949494',
+                                                                    margin: '10px 0',
+                                                                }}
+                                                            >
+                                                                Multimedia
+                                                            </h4>
+                                                            {topic.multimedias.map((media, idx) => (
+                                                                <div key={idx} className="media-item">
+                                                                    <Image
+                                                                        src={VideoIcon}
+                                                                        className="icon-container"
+                                                                        alt="Multimedia Icon"
+                                                                        width={20}
+                                                                        height={20}
+                                                                    />
+                                                                    <div className="df">
+                                                                        <p
+                                                                            className="chapter-name"
+                                                                            style={{
+                                                                                fontSize: '18px',
+                                                                                color: '#6166AE',
+                                                                                cursor: 'pointer'
+                                                                            }}
+                                                                            onClick={() => setSelectedMedia({ name: "Sample Video", url: "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/6659684ac897ec7a7bc06207/main.mp4" })}
+                                                                        >
+                                                                            {media.name}
+                                                                        </p>
+                                                                        <p className="subheading">
+                                                                            {media.description}
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* add condition if chapter_status is completed also */}
+                            {(ChapterData?.chapter_status === 'ongoing' || ChapterData?.chapter_status === 'completed') && (
+
+                                <div className="chart-section topic-title mb20" style={{ backgroundColor: 'rgba(97, 102, 174, 0.4)' }} >
+                                    <div className="assignment">
+                                        <p className="chapter-name" style={{ fontSize: '18px', color: '#383838' }} >
+                                            Has this chapter been completed in class?
                                         </p>
                                     </div>
-                                </div>
-                                <div className="dfa" style={{ gap: "20px" }}>
-                                    <div className="due-date dfa" style={{ gap: "5px" }}>
-                                        <label htmlFor="due-date">Due Date</label>
+                                    <label className="switch">
                                         <input
-                                            type="date"
-                                            id="due-date"
-                                            value={dueDate}
-                                            onChange={(e) => setDueDate(e.target.value)}
+                                            type="checkbox"
+                                            className="select-topic-checkbox"
+                                            onChange={handleCheckboxChange} // Handle toggle
+                                            checked={isMilestoneVisible} // Bind to local state
+                                            disabled={ChapterData?.end_confirmation_disabled} // Dynamically disable based on API
                                         />
-                                    </div>
-                                    {/* add condition if ChapterData?.clt.is_checkbox_visible false then do not show checkbox */}
-                                    {ChapterData?.clt.is_checkbox_visible && 
-                                       <input
-                                        type="checkbox"
-                                        className="select-topic-checkbox"
-                                        defaultChecked={ChapterData?.clt?.is_assigned}
-                                        disabled={ChapterData?.clt?.is_disabled}
-                                        checked={isCLTChecked}
-                                        onChange={(e) => setIsCLTChecked(e.target.checked)} // Update state on change
-                                       />
-                                    }
+                                        <span className="slider"></span>
+                                    </label>
                                 </div>
-                            </div>
-                        </>
-                    )}
-                    <div className="action-section topic-title mt30">
-                        <div className="due-date df">
-                            {isMilestoneVisible ? null : (
+                            )}
+                            {isMilestoneVisible && ChapterData?.clt && ChapterData?.clt.is_visible && (
                                 <>
-                                    <label htmlFor="due-date">Due Date</label>
-                                    <input
-                                        type="date"
-                                        id="due-date"
-                                        value={dueDate}
-                                        onChange={(e) => setDueDate(e.target.value)}
-                                    />
+                                    <h3 className="section-title">{ChapterData?.clt.name}</h3>
+                                    <div className="chart-section topic-title mb20">
+                                        <div className="assignment">
+                                            <Image src={ChapterData?.clt?.image} className="icon-container" alt="Assignment Icon" width={20} height={20} />
+                                            <div className='df'>
+                                                <p className="chapter-name" style={{ fontSize: '18px', color: '#6166AE' }}>{ChapterData?.clt.name}</p>
+                                                <p className="subheading">{ChapterData?.chapter_name} - <span style={{ color: '#6166AE', fontWeight: '600' }}>
+                                                    {ChapterData?.clt.question_count ? ChapterData?.clt.question_count : 0} Questions</span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className="dfa" style={{ gap: "20px" }}>
+                                            <div className="due-date dfa" style={{ gap: "5px" }}>
+                                                <label htmlFor="due-date">Due Date</label>
+                                                <input
+                                                    type="date"
+                                                    id="due-date"
+                                                    value={dueDate}
+                                                    onChange={(e) => setDueDate(e.target.value)}
+                                                />
+                                            </div>
+                                            {/* add condition if ChapterData?.clt.is_checkbox_visible false then do not show checkbox */}
+                                            {ChapterData?.clt.is_checkbox_visible &&
+                                                <input
+                                                    type="checkbox"
+                                                    className="select-topic-checkbox"
+                                                    defaultChecked={ChapterData?.clt?.is_assigned}
+                                                    disabled={ChapterData?.clt?.is_disabled}
+                                                    checked={isCLTChecked}
+                                                    onChange={(e) => setIsCLTChecked(e.target.checked)} // Update state on change
+                                                />
+                                            }
+                                        </div>
+                                    </div>
                                 </>
                             )}
+                            <div className="action-section topic-title mt30">
+                                <div className="due-date df">
+                                    {isMilestoneVisible ? null : (
+                                        <>
+                                            <label htmlFor="due-date">Due Date</label>
+                                            <input
+                                                type="date"
+                                                id="due-date"
+                                                value={dueDate}
+                                                onChange={(e) => setDueDate(e.target.value)}
+                                            />
+                                        </>
+                                    )}
+                                </div>
+                                <button
+                                    onClick={openAssignModal}
+                                    className={isMilestoneVisible ? "modal-yes-button" : "start-task-button"}
+                                    style={!isMilestoneVisible ? { marginTop: '25px', fontSize: '15px', padding: '10px 40px' } : {}}
+                                >
+                                    {isMilestoneVisible
+                                        ? "End Chapter"
+                                        : ChapterData?.chapter_status === "ongoing"
+                                            ? "Assign Topic"
+                                            : "Start & Assign"}
+                                </button>
+                            </div>
+                            {isAssignModalOpen && (
+                                <div className="modal-overlay ">
+                                    <div className="modal-content" style={{ padding: '20px' }}>
+                                        <h2 style={{ color: '#6166AE' }}>Are you sure you want to {isMilestoneVisible ? 'end' : ChapterData?.chapter_status === "ongoing" ? 'assign topic in' : 'start & Assign'} this chapter?</h2>
+                                        <div className="modal-buttons">
+                                            <button onClick={closeAssignModal} className="modal-no-button">No</button>
+                                            {/* call handleAssignTopic when chapter_status is ongoing */}
+                                            <button
+                                                onClick={
+                                                    isMilestoneVisible
+                                                        ? openEndChapterModal
+                                                        : ChapterData.chapter_status === "ongoing"
+                                                            ? handleAssignTopic
+                                                            : handleStartChapter
+                                                }
+                                                className="modal-yes-button"
+                                            >
+                                                {isMilestoneVisible
+                                                    ? "End Chapter"
+                                                    : ChapterData.chapter_status === "ongoing"
+                                                        ? "Assign Topic"
+                                                        : "Assign Chapter"}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </>
+                    ) : (
+                        <div className="no-data">
+                            <p>No chapter data available.</p>
                         </div>
-                        <button
-                            onClick={openAssignModal}
-                            className={isMilestoneVisible ? "modal-yes-button" : "start-task-button"}
-                            style={!isMilestoneVisible ? { marginTop: '25px', fontSize: '15px', padding: '10px 40px' } : {}}
-                        >
-                            {isMilestoneVisible
-                                ? "End Chapter"
-                                : ChapterData?.chapter_status === "ongoing"
-                                    ? "Assign Topic"
-                                    : "Start & Assign"}
-                        </button>
-                    </div>
-                    {isAssignModalOpen && (
-                        <div className="modal-overlay ">
-                            <div className="modal-content" style={{ padding: '20px' }}>
-                                <h2 style={{ color: '#6166AE' }}>Are you sure you want to {isMilestoneVisible ? 'end' : ChapterData?.chapter_status === "ongoing" ? 'assign topic in' : 'start & Assign'} this chapter?</h2>
-                                <div className="modal-buttons">
-                                    <button onClick={closeAssignModal} className="modal-no-button">No</button>
-                                    {/* call handleAssignTopic when chapter_status is ongoing */}
+                    )}
+
+
+                    {selectedAssignment && (
+                        <div className="modal-overlay">
+                            <div className="modal-content" style={{ minWidth: '1035px' }}>
+                                <div className='dfjs '>
+                                    <h3 className=' '>Quest</h3>
+                                    <button className="close-button" onClick={() => setSelectedAssignment(null)}> <RxCross2 /> </button>
+                                </div>
+                                <p className='modalDetail'>Understanding Elementary Shapes - <span>12 Questions</span></p>
+                                <div className="view-toggle">
                                     <button
-                                        // onClick={
-                                        //     isMilestoneVisible
-                                        //         ? openEndChapterModal
-                                        //         : ChapterData.chapter_status === "ongoing"
-                                        //             ? handleAssignTopic(false)
-                                        //             : handleStartChapter
-                                        // }
-                                        onClick={() =>
-                                            isMilestoneVisible
-                                                ? openEndChapterModal()
-                                                : ChapterData.chapter_status === "ongoing"
-                                                    ? handleAssignTopic(false)  // ✅ FIX: Wrapped inside an arrow function
-                                                    : handleStartChapter()
-                                        }
-                                    
-                                        className="modal-yes-button"
+                                        className={view === "teacher" ? "active" : ""}
+                                        onClick={() => setView("teacher")}
                                     >
-                                        {isMilestoneVisible
-                                            ? "End Chapter"
-                                            : ChapterData.chapter_status === "ongoing"
-                                                ? "Assign Topic"
-                                                : "Assign Chapter"}
+                                        Teacher View
                                     </button>
+                                    <button
+                                        className={view === "student" ? "active" : ""}
+                                        onClick={() => setView("student")}
+                                    >
+                                        Student View
+                                    </button>
+                                </div>
+
+                                {/* Conditionally render teacher view */}
+                                {view === "teacher" && (
+                                    <div className="teacherView">
+                                        {selectedAssignment.map((q, index) => (
+                                            <div className="quiz-container" key={index} style={{ display: 'flex', justifyContent: 'space-between', flexDirection: 'column' }}>
+                                                <div className="question">{q.question}</div>
+                                                <div>
+                                                    {q.options.map((option, idx) => (
+                                                        <div key={idx} className="option">
+                                                            <span className={`option-label ${option === q.correct ? "highlight-answer" : ""}`}>
+                                                                {String.fromCharCode(65 + idx)}
+                                                            </span>
+                                                            {option}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {view === "student" && (
+                                    <div>
+                                        <div className="studentView">
+                                            <div className="quiz-container" style={{ display: 'flex', justifyContent: 'space-between', flexDirection: 'column', width: '100%' }}>
+                                                <div className="question">{currentQuestionIndex + 1} - {dummyQuestions[currentQuestionIndex].question}</div>
+                                                <div>
+                                                    {dummyQuestions[currentQuestionIndex].options.map((option, idx) => (
+                                                        <label key={idx} className="option">
+                                                            <input type="radio" name="answer" />
+                                                            <span>{String.fromCharCode(65 + idx)}</span> {option}
+                                                        </label>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Answer Box (Visible only when 'Show Answer' is clicked) */}
+                                            {showAnswer && (
+                                                <div className="answer-box">
+                                                    <p className="correct-answer">
+                                                        Correct answer is <span className="answer-circle">
+                                                            {String.fromCharCode(65 + dummyQuestions[currentQuestionIndex].options.indexOf(dummyQuestions[currentQuestionIndex].correct))}
+                                                        </span>
+                                                    </p>
+                                                    <h4>Solution</h4>
+                                                    <div className="solution-content">
+                                                        <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Explanation goes here...</p>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* Navigation Buttons */}
+                                        <div className="popup-footer">
+                                            <span className="prev-button" onClick={handlePrevQuestion} style={{ cursor: currentQuestionIndex === 0 ? 'not-allowed' : 'pointer', opacity: currentQuestionIndex === 0 ? 0.5 : 1 }}>
+                                                <FaChevronLeft />
+                                            </span>
+                                            <span className="show-answer-button" onClick={toggleShowAnswer}>
+                                                {showAnswer ? "Hide Answer" : "Show Answer"}
+                                            </span>
+                                            <span className="next-button" onClick={handleNextQuestion} style={{ cursor: currentQuestionIndex === dummyQuestions.length - 1 ? 'not-allowed' : 'pointer', opacity: currentQuestionIndex === dummyQuestions.length - 1 ? 0.5 : 1 }}>
+                                                <FaChevronRight />
+                                            </span>
+                                        </div>
+                                    </div>
+                                )}
+
+
+
+                            </div>
+                        </div>
+                    )}
+
+
+
+                    {selectedMedia && (
+                        <div className="modal-overlay">
+                            <div className="modal-content" style={{ minWidth: "800px", minHeight: "500px" }}>
+                                <div className='dfjs '>
+                                    <h3 className=' '>Video</h3>
+                                    <button className="close-button" > <RxCross2 /> </button>
+                                </div>
+                                <p className='modalDetail'>Understanding Elementary Shapes - <span>12 Questions</span></p>
+
+                                <div className="video-container" style={{ marginTop: '30px' }}>
+                                    {selectedMedia?.url ? (
+                                        <iframe
+                                            width="100%"
+                                            height="400px"
+                                            src={selectedMedia.url} // Ensure this contains a valid video URL
+                                            frameBorder="0"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                            allowFullScreen
+                                        ></iframe>
+                                    ) : (
+                                        <p>No video available</p>
+                                    )}
                                 </div>
                             </div>
                         </div>
                     )}
 
-{isModalEndConfirmation && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <div className="modal-content-header">
-              <h2>Are you sure you want to assign all the Topics to below chapter?</h2>
-              <div className="chapter-title">
-                <span style={{ color: '#fff' }}> {ChapterData?.chapter_name}</span>
-                <span className="chapter-class">{ChapterData?.class_name}</span>
-              </div>
-            </div>
-            <div className="chapter-info">
-              <div className="chapter-topics">
+                    {isModalEndConfirmation && (
+                        <div className="modal-overlay">
+                            <div className="modal-content">
+                                <div className="modal-content-header">
+                                    <h2>Are you sure you want to assign all the Topics to below chapter?</h2>
+                                    <div className="chapter-title">
+                                        <span style={{ color: '#fff' }}> {ChapterData?.chapter_name}</span>
+                                        <span className="chapter-class">{ChapterData?.class_name}</span>
+                                    </div>
+                                </div>
+                                <div className="chapter-info">
+                                    <div className="chapter-topics">
 
-              {ChapterData?.topics?.map((topic, index) => (
-                topic.topic_status == false && (  // Use && instead of ternary with an empty string
-                    <div key={index} className="chapter-topics-line">
-                    {/* <p>{`T${index + 1} - ${topic.topic_name}`}</p> */}
-                    <p>{topic.topic_name}</p>
-                    <div className="resources-info">
-                        <span className="unassigned-btn">Unassigned</span>
-                    </div>
-                    </div>
-                )
-               ))}
+                                        {ChapterData?.topics?.map((topic, index) => (
+                                            topic.topic_status == false && (  // Use && instead of ternary with an empty string
+                                                <div key={index} className="chapter-topics-line">
+                                                    {/* <p>{`T${index + 1} - ${topic.topic_name}`}</p> */}
+                                                    <p>{topic.topic_name}</p>
+                                                    <div className="resources-info">
+                                                        <span className="unassigned-btn">Unassigned</span>
+                                                    </div>
+                                                </div>
+                                            )
+                                        ))}
 
-                {/* <div className="chapter-topics-line">
+                                        {/* <div className="chapter-topics-line">
                   <p>T1 - Factors and Multiples</p>
                   <div className="resources-info">
                     <span className="unassigned-btn" >Unassigned</span>
@@ -751,30 +950,26 @@ useEffect(() => {
                     <span className="unassigned-btn" >Unassigned</span>
                   </div>
                 </div> */}
-              </div>
-              <div className="model-red mt20">
-                <h5>Would you like to assign these unassigned topics before marking the chapter as complete?</h5>
-              </div>
-            </div>
-            <div className="modal-buttons">
-              <button onClick={() => {setisModalEndConfirmation(false);
-                setIsMilestoneVisible(false);}
-              } className="modal-no-button">No</button>
-              <button onClick={() => {handleAssignTopic(true);setisModalEndConfirmation(false);}} className="modal-yes-button">yes</button>
-            </div>
-          </div>
-        </div>
-      )}
+                                    </div>
+                                    <div className="model-red mt20">
+                                        <h5>Would you like to assign these unassigned topics before marking the chapter as complete?</h5>
+                                    </div>
+                                </div>
+                                <div className="modal-buttons">
+                                    <button onClick={() => {
+                                        setisModalEndConfirmation(false);
+                                        setIsMilestoneVisible(false);
+                                    }
+                                    } className="modal-no-button">No</button>
+                                    <button onClick={() => { handleAssignTopic(true); setisModalEndConfirmation(false); }} className="modal-yes-button">yes</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
                 </>
-            ) : (
-                <div className="no-data">
-                    <p>No chapter data available.</p>
-                </div>
             )}
-        </>
-        )}
-    </div>
+        </div>
     );
 };
 
