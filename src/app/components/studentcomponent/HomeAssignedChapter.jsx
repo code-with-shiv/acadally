@@ -32,7 +32,8 @@ const HomeAssignedChapter = ({
   setCallBuyHome,
   newChapterId,
   userName,
-  chapterStatus
+  chapterStatus,
+  handleBuyGem
 }) => {
   const router = useRouter();
   const [chapterName, setChapterName] = useState("");
@@ -492,6 +493,7 @@ console.log("required_gem", required_gem);
       )}
       {oopspopShow && (
         <OopsPopUp
+        handleBuyGem={handleBuyGem}
            setOopspopShow={setOopspopShow}
           setCallBuyHome={setCallBuyHome}
         />
@@ -672,7 +674,7 @@ const ReadinessPopupBox = ({
   </div>
 );
 
-const OopsPopUp = ({  setOopspopShow, setCallBuyHome }) => (
+const OopsPopUp = ({ handleBuyGem, setOopspopShow, setCallBuyHome }) => (
   <div className="popup-overlay">
     <div className="popup-box oops-popup">
       <div className="dfa">
@@ -691,6 +693,7 @@ const OopsPopUp = ({  setOopspopShow, setCallBuyHome }) => (
       <div className="popup-footer">
         <button
           onClick={() => {
+            handleBuyGem();
             setOopspopShow(false);
             setCallBuyHome(true);
           }}
