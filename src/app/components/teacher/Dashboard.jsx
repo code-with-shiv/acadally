@@ -508,6 +508,9 @@ const handleTodoList = async (type,class_id,course_id,chapter_id,school_id,heade
     {/* Chart Section and Critical Task Box */}
     <div style={{ display: "flex", gap: "20px" }}>
       <div className="chart-section" style={{ flex: 3 }}>
+
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+
         <h3 className="chart-title">
           {assignedChapterLoading ? (
             <Skeleton width="200px" height="20px" />
@@ -515,6 +518,37 @@ const handleTodoList = async (type,class_id,course_id,chapter_id,school_id,heade
             `Student Not Attempted (${activeTab === "ongoing" ? "Ongoing Chapter" : "Last Ended Chapter"})`
           )}
         </h3>
+
+
+
+        <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                {activeTab === "ongoing" && (
+                  <>
+                    <p> <span>1</span> Readiness</p>
+                    <p> <span>2</span> Quest</p>
+                    <p><span style={{ backgroundColor: '#6166AE' }}></span> Attempted</p>
+                    <p><span style={{ backgroundColor: '#FF8A00' }}></span> Not Attempted</p>
+                  </>
+                )}
+                {activeTab === "ended" && (
+                  <>
+                    <p><span>1</span> Readiness</p>
+                    <p><span>2</span> Quest</p>
+                    <p><span>3</span> Milestone</p>
+                    <p><span style={{ backgroundColor: '#6166AE' }}></span> Attempted</p>
+                    <p><span style={{ backgroundColor: '#FF8A00' }}></span> Not Attempted</p>
+                  </>
+                )}
+              </div>
+
+
+
+
+        </div>
+
+
+
+
         {assignedChapterLoading ? (
           <Skeleton height="375px" />
         ) : (

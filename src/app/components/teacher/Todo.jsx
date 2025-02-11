@@ -14,12 +14,14 @@ const statsData = [
 
 const Todo = () => {
     const router = useRouter();
-    const [activePriority, setActivePriority] = useState(null);
+    // const [activePriority, setActivePriority] = useState(null);
+    const [activeType, setActiveType] = useState(null);
+
     const [recallTodo, setRecallTodo] = useState(0);
     const [todoTasksListData,setTodoTasksListData]= useState([]);
-    const handleCardClick = (priority) => {
-        setActivePriority(priority);
-    };
+    // const handleCardClick = (priority) => {
+    //     setActivePriority(priority);
+    // };
 
     useEffect(() => {
         const fetchData = async () => {
@@ -81,6 +83,35 @@ const Todo = () => {
       }
       }
 
+
+      const StatCard = ({ type, label, count, activeType, setActiveType }) => {
+        const isActive = activeType === type;
+        const isGray = activeType !== null && !isActive; // Only gray if another is active
+        const handleClick = () => {
+            setActiveType(isActive ? null : type); // Toggle active state
+        };
+        return (
+            <div
+                className={`stat-card ${isActive ? `${type} active` : isGray ? "gray" : type}`}
+                onClick={handleClick}
+                style={{
+                    display: "flex",
+                    gap: "15px",
+                    padding: "10px",
+                    cursor: "pointer",
+                }}
+            >
+                <span>
+                    <HiFlag className={`icon ${isActive ? "icon-active" : isGray ? "icon-gray" : ""}`} />
+                </span>
+                <div className="class-cont" style={{ textAlign: "left" }}>
+                    <p style={{ fontSize: "13px" }}>{label}</p>
+                    <h4 className="fw" style={{ fontSize: "20px" }}>{count}</h4>
+                </div>
+            </div>
+        );
+    };
+    
     return (
         <div className="main-content">
             <div className="class-overview-header">
@@ -95,47 +126,11 @@ const Todo = () => {
             <div className="my-classes-section">
                 <p className="mb20 col4">Stay ahead by completing all tasks promptly</p>
                 <div className="classes-container" style={{ width: '75%' }}>
-                    {statsData.map((stat, index) => {
-                        const getClassNames = () => {
-                            if (stat.title === "High") return { cardClass: 'red', bgClass: 'bg1' };
-                            if (stat.title === "Medium") return { cardClass: 'brown', bgClass: 'bg2' };
-                            if (stat.title === "Low") return { cardClass: 'gray', bgClass: 'bg4' };
-                            return { cardClass: '', bgClass: '' };
-                        };
-
-                        const { cardClass, bgClass } = getClassNames();
-                        const isActive = activePriority === stat.title;
-
-                        return (
-                            <div
-                                key={index}
-                                className={`stat-card ${cardClass} ${isActive ? 'active' : ''}`}
-                                onClick={() => handleCardClick(stat.title)}
-                                style={{
-                                    display: 'flex',
-                                    gap: '15px',
-                                    padding: '10px',
-                                    backgroundColor: isActive ? `var(--${cardClass}-active-bg)` : '',
-                                    color: isActive ? `var(--${cardClass}-active-color)` : '',
-                                }}
-                            >
-                                <div
-                                    className={`icon-container ${bgClass}`}
-                                    style={{
-                                        backgroundColor: isActive ? `var(--${bgClass}-active-bg)` : '',
-                                        color: isActive ? `var(--${bgClass}-active-color)` : '',
-                                    }}
-                                >
-                                    <HiFlag />
-                                </div>
-                                <div className="class-cont" style={{ textAlign: 'left' }}>
-                                    <p style={{ fontSize: '13px' }}>{stat.title}</p>
-                                    <h4 className="fw" style={{ fontSize: '20px' }}>{stat.value}</h4>
-                                </div>
-                            </div>
-                        );
-                    })}
+                    <StatCard type="high" label="High" count={20} activeType={activeType} setActiveType={setActiveType} />
+                    <StatCard type="medium" label="Medium" count={20} activeType={activeType} setActiveType={setActiveType} />
+                    <StatCard type="low" label="Low" count={20} activeType={activeType} setActiveType={setActiveType} />
                 </div>
+
 
              {todoTasksListData?.message?.data?.notification?.map((task, index) => (
   <div key={index} className='chart-section mb20 mt20' filter={task.priority}>

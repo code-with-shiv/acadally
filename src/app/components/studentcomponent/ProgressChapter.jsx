@@ -519,6 +519,7 @@ const ProgressChapter = ({
                 handleBuyGem();
                 setOopspopShow(false);
                 setCallBuyHome(true);
+                
               }}
               className="understood-btn"
             >
