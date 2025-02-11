@@ -81,7 +81,7 @@ export default function TeacherStudentList({
               value: item.public_id,
               label: item.section_name,
             }));
-            console.log('formattedData',formattedData);
+            console.log('formattedData', formattedData);
             // Check if the array is empty
             if (formattedData.length === 0) {
               console.warn("No data found.");
@@ -90,7 +90,7 @@ export default function TeacherStudentList({
             return formattedData;
           };
           const result = convertToValueLabel(response.data.data);
-          console.log('result1',result);
+          console.log('result1', result);
           setClassSection(result);
         }
       } catch (error) {
@@ -118,8 +118,8 @@ export default function TeacherStudentList({
         classsection:
           teacher.class_course_association.length > 0
             ? teacher.class_course_association
-                .map((item) => item.class_name)
-                .join(",")
+              .map((item) => item.class_name)
+              .join(",")
             : "",
         mobilenumber: teacher.user_id.phone_number, // Assuming Indian phone numbers
         email: teacher.user_id.email,
@@ -172,21 +172,21 @@ export default function TeacherStudentList({
   const columns = useMemo(() => {
     return isTeacherView
       ? teacherColumns(
-          setCallApi,
-          schoolId,
-          schoolName,
-          schoolCode,
-          board,
-          setIsLoader
-        )
+        setCallApi,
+        schoolId,
+        schoolName,
+        schoolCode,
+        board,
+        setIsLoader
+      )
       : studentColumns(
-          setCallApi,
-          schoolId,
-          schoolName,
-          schoolCode,
-          board,
-          setIsLoader
-        );
+        setCallApi,
+        schoolId,
+        schoolName,
+        schoolCode,
+        board,
+        setIsLoader
+      );
   }, [isTeacherView, schoolName]);
 
   const {
@@ -291,6 +291,15 @@ export default function TeacherStudentList({
       `/onboarding/userdashboard/reshufflestudent?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`
     );
   };
+
+  const handlepromotion = () => {
+    setIsLoader(true);
+    router.push(
+      `/onboarding/userdashboard/promotion?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`
+    );
+  };
+
+
   const handleExport = async () => {
 
     // setAppliedFilters([...selectedClasses]); // Persist the selection
@@ -303,33 +312,33 @@ export default function TeacherStudentList({
     let user_role = isTeacherView ? "teacher" : "student";
 
     let status =
-        onboardingStatusApplied.sent && onboardingStatusApplied.notSent
-          ? false
-          : onboardingStatusApplied.sent || onboardingStatusApplied.notSent;
+      onboardingStatusApplied.sent && onboardingStatusApplied.notSent
+        ? false
+        : onboardingStatusApplied.sent || onboardingStatusApplied.notSent;
 
-      let onboarding_state = onboardingStatusApplied.sent
-        ? true
-        : onboardingStatusApplied.notSent
+    let onboarding_state = onboardingStatusApplied.sent
+      ? true
+      : onboardingStatusApplied.notSent
         ? false
         : null;
 
-      let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
-      let apiUrl = `/onboarding/export/users/?school_id=${schoolId}&user_role=${user_role}`;
+    let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
+    let apiUrl = `/onboarding/export/users/?school_id=${schoolId}&user_role=${user_role}`;
 
-      // if (sectionId > 0 && class_id) {
-      //   apiUrl += `&class_id=${class_id}`;
-      // } else if (sectionId > 0) {
-      //   apiUrl += `&class_id=${sectionId}`;
-      // } else
+    // if (sectionId > 0 && class_id) {
+    //   apiUrl += `&class_id=${class_id}`;
+    // } else if (sectionId > 0) {
+    //   apiUrl += `&class_id=${sectionId}`;
+    // } else
 
-      if (class_id) {
-        apiUrl += `&class_id=${class_id}`;
-      }
+    if (class_id) {
+      apiUrl += `&class_id=${class_id}`;
+    }
 
-      if (status) {
-        apiUrl += `&onboarding_state=${onboarding_state}`;
-      }
-console.log('apiUrlapiUrl',apiUrl);
+    if (status) {
+      apiUrl += `&onboarding_state=${onboarding_state}`;
+    }
+    console.log('apiUrlapiUrl', apiUrl);
 
     try {
       // Make API call to get user data in JSON format
@@ -374,7 +383,7 @@ console.log('apiUrlapiUrl',apiUrl);
           draggable: true,
           progress: undefined,
           theme: "colored",
-          onClose: () => {},
+          onClose: () => { },
         });
       } else {
         console.error("Error fetching data:", response.status);
@@ -390,7 +399,7 @@ console.log('apiUrlapiUrl',apiUrl);
         draggable: true,
         progress: undefined,
         theme: "colored",
-        onClose: () => {},
+        onClose: () => { },
       });
       console.error("Error during API call:", error);
     }
@@ -534,8 +543,9 @@ console.log('apiUrlapiUrl',apiUrl);
                 >
                   <PiShuffleBold style={{ fontSize: "20px" }} /> Reshuffle
                 </button>
+
                 <button
-                  href="/promotion"
+                  onClick={handlepromotion}
                   style={{
                     width: "125px",
                     padding: "5px 10px",
@@ -592,18 +602,18 @@ console.log('apiUrlapiUrl',apiUrl);
                           "classsection",
                           "email",
                         ].includes(column.id) && (
-                          <>
-                            {column.isSorted ? (
-                              column.isSortedDesc ? (
-                                <FaCaretDown />
+                            <>
+                              {column.isSorted ? (
+                                column.isSortedDesc ? (
+                                  <FaCaretDown />
+                                ) : (
+                                  <FaCaretUp />
+                                )
                               ) : (
-                                <FaCaretUp />
-                              )
-                            ) : (
-                              <TbCaretUpDownFilled />
-                            )}
-                          </>
-                        )}
+                                <TbCaretUpDownFilled />
+                              )}
+                            </>
+                          )}
                       </div>
                     </th>
                   ))}
@@ -795,85 +805,85 @@ const studentColumns = (
   board,
   setIsLoader
 ) => [
-  {
-    Header: "User Name",
-    accessor: "username",
-  },
-  {
-    Header: "User ID",
-    accessor: "userid",
-  },
-  {
-    Header: "First Name",
-    accessor: "firstname",
-  },
-  {
-    Header: "Last Name",
-    accessor: "lastname",
-  },
-  {
-    Header: "Class - Section",
-    accessor: "classsection",
-  },
-  {
-    Header: "Mobile Number",
-    accessor: "mobilenumber",
-  },
-  {
-    Header: "Email ID",
-    accessor: "email",
-  },
-  {
-    Header: "Admission ID",
-    accessor: "admissionid",
-  },
-  {
-    Header: "Onboarding Status",
-    accessor: "onboardingstatus",
-
-    Cell: ({ row }) => {
-      // Access the 'created' value from the row's original data
-      const isCreated = row.original.onboardingstatus == "Sent" ? true : false;
-      // Return the JSX based on the condition
-      return (
-        <div>
-          {isCreated ? (
-            <div>
-              <span
-                className="status-dot"
-                style={{ backgroundColor: "#6FCF97", marginRight: "10px" }}
-              ></span>
-              Sent
-            </div>
-          ) : (
-            <div>
-              <span
-                className="status-dot"
-                style={{ backgroundColor: "#DC1500", marginRight: "10px" }}
-              ></span>
-              Not Sent
-            </div>
-          )}
-        </div>
-      );
+    {
+      Header: "User Name",
+      accessor: "username",
     },
-  },
-  {
-    Header: "Action",
-    accessor: "action",
-    Cell: ({ row }) => (
-      <ActionMenu
-        row={row}
-        setCallApi={setCallApi}
-        schoolId={schoolId}
-        schoolName={schoolName}
-        schoolCode={schoolCode}
-        board={board}
-        setIsLoader={setIsLoader}
-      />
-    ), // Pass props
-  },
-];
+    {
+      Header: "User ID",
+      accessor: "userid",
+    },
+    {
+      Header: "First Name",
+      accessor: "firstname",
+    },
+    {
+      Header: "Last Name",
+      accessor: "lastname",
+    },
+    {
+      Header: "Class - Section",
+      accessor: "classsection",
+    },
+    {
+      Header: "Mobile Number",
+      accessor: "mobilenumber",
+    },
+    {
+      Header: "Email ID",
+      accessor: "email",
+    },
+    {
+      Header: "Admission ID",
+      accessor: "admissionid",
+    },
+    {
+      Header: "Onboarding Status",
+      accessor: "onboardingstatus",
+
+      Cell: ({ row }) => {
+        // Access the 'created' value from the row's original data
+        const isCreated = row.original.onboardingstatus == "Sent" ? true : false;
+        // Return the JSX based on the condition
+        return (
+          <div>
+            {isCreated ? (
+              <div>
+                <span
+                  className="status-dot"
+                  style={{ backgroundColor: "#6FCF97", marginRight: "10px" }}
+                ></span>
+                Sent
+              </div>
+            ) : (
+              <div>
+                <span
+                  className="status-dot"
+                  style={{ backgroundColor: "#DC1500", marginRight: "10px" }}
+                ></span>
+                Not Sent
+              </div>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      Header: "Action",
+      accessor: "action",
+      Cell: ({ row }) => (
+        <ActionMenu
+          row={row}
+          setCallApi={setCallApi}
+          schoolId={schoolId}
+          schoolName={schoolName}
+          schoolCode={schoolCode}
+          board={board}
+          setIsLoader={setIsLoader}
+        />
+      ), // Pass props
+    },
+  ];
 const teacherColumns = (
   setCallApi,
   schoolId,
@@ -882,80 +892,80 @@ const teacherColumns = (
   board,
   setIsLoader
 ) => [
-  {
-    Header: "User Name",
-    accessor: "username",
-  },
-  {
-    Header: "User ID",
-    accessor: "userid",
-  },
-  {
-    Header: "First Name",
-    accessor: "firstname",
-  },
-  {
-    Header: "Last Name",
-    accessor: "lastname",
-  },
-  {
-    Header: "Class - Section",
-    accessor: "classsection",
-  },
-  {
-    Header: "Mobile Number",
-    accessor: "mobilenumber",
-  },
-  {
-    Header: "Email ID",
-    accessor: "email",
-  },
-  {
-    Header: "Onboarding Status",
-    accessor: "onboardingstatus",
-
-    Cell: ({ row }) => {
-      const isCreated = row.original.onboardingstatus == "Sent" ? true : false;
-      // Return the JSX based on the condition
-      return (
-        <div>
-          {isCreated ? (
-            <div>
-              <span
-                className="status-dot"
-                style={{ backgroundColor: "#6FCF97", marginRight: "10px" }}
-              ></span>
-              Sent
-            </div>
-          ) : (
-            <div>
-              <span
-                className="status-dot"
-                style={{ backgroundColor: "#DC1500", marginRight: "10px" }}
-              ></span>
-              Not Sent
-            </div>
-          )}
-        </div>
-      );
+    {
+      Header: "User Name",
+      accessor: "username",
     },
-  },
-  {
-    Header: "Action",
-    accessor: "action",
-    Cell: ({ row }) => (
-      <ActionMenu
-        row={row}
-        setCallApi={setCallApi}
-        schoolId={schoolId}
-        schoolName={schoolName}
-        schoolCode={schoolCode}
-        board={board}
-        setIsLoader={setIsLoader}
-      />
-    ), // Pass props
-  },
-];
+    {
+      Header: "User ID",
+      accessor: "userid",
+    },
+    {
+      Header: "First Name",
+      accessor: "firstname",
+    },
+    {
+      Header: "Last Name",
+      accessor: "lastname",
+    },
+    {
+      Header: "Class - Section",
+      accessor: "classsection",
+    },
+    {
+      Header: "Mobile Number",
+      accessor: "mobilenumber",
+    },
+    {
+      Header: "Email ID",
+      accessor: "email",
+    },
+    {
+      Header: "Onboarding Status",
+      accessor: "onboardingstatus",
+
+      Cell: ({ row }) => {
+        const isCreated = row.original.onboardingstatus == "Sent" ? true : false;
+        // Return the JSX based on the condition
+        return (
+          <div>
+            {isCreated ? (
+              <div>
+                <span
+                  className="status-dot"
+                  style={{ backgroundColor: "#6FCF97", marginRight: "10px" }}
+                ></span>
+                Sent
+              </div>
+            ) : (
+              <div>
+                <span
+                  className="status-dot"
+                  style={{ backgroundColor: "#DC1500", marginRight: "10px" }}
+                ></span>
+                Not Sent
+              </div>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      Header: "Action",
+      accessor: "action",
+      Cell: ({ row }) => (
+        <ActionMenu
+          row={row}
+          setCallApi={setCallApi}
+          schoolId={schoolId}
+          schoolName={schoolName}
+          schoolCode={schoolCode}
+          board={board}
+          setIsLoader={setIsLoader}
+        />
+      ), // Pass props
+    },
+  ];
 
 const FilterBox = ({
   toggleFilter,
@@ -969,7 +979,7 @@ const FilterBox = ({
   setSectionId,
 }) => {
 
-  
+
   // State for managing "Sent" and "Not Sent" checkboxes
   const [onboardingStatus, setOnboardingStatus] = useState({
     sent: onboardingStatusApplied?.sent || false,
@@ -1001,7 +1011,7 @@ const FilterBox = ({
 
   // Handle checkbox selection
   const handleCheckboxChange = (value) => {
-    console.log('value',value);
+    console.log('value', value);
     setSelectedClasses((prevSelected) =>
       prevSelected.includes(value)
         ? prevSelected.filter((item) => item !== value)
@@ -1024,8 +1034,8 @@ const FilterBox = ({
       setCallApi((prev) => (prev === 0 ? 1 : 0));
     }
     setSectionId(0);
-    console.log('apply',selectedClasses);
-    console.log('onboardingStatus',onboardingStatus);
+    console.log('apply', selectedClasses);
+    console.log('onboardingStatus', onboardingStatus);
     setAppliedFilters([...selectedClasses]); // Persist the selection
 
     setOnboardingStatusApplied(onboardingStatus);
@@ -1172,7 +1182,7 @@ const ActionMenu = ({
             draggable: true,
             progress: undefined,
             theme: "colored",
-            onClose: () => {},
+            onClose: () => { },
           });
           setTimeout(() => {
             setCallApi((prev) => (prev === 0 ? 1 : 0));
@@ -1190,7 +1200,7 @@ const ActionMenu = ({
           draggable: true,
           progress: undefined,
           theme: "colored",
-          onClose: () => {},
+          onClose: () => { },
         });
         console.error("An error occurred:", error);
       }

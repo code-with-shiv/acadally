@@ -1,16 +1,13 @@
 'use client';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
-import { useState } from "react";
+// import { useState } from "react";
 import { useRouter } from 'next/navigation';
 import { RxCross2 } from "react-icons/rx";
 import backArrowImg from '../../../../public/images/studentimg/left.svg';
 import Cam from '../../../../public/images/studentimg/CamBgPro.svg';
 import Lockbg from '../../../../public/images/studentimg/Lockbg.svg';
-import profilePic from '../../../../public/images/studentimg/37.png';
 import GreenTick from '../../../../public/images/studentimg/GreenCheck.svg';
-
-
 
 const EditProfile = ({ subjectData }) => {
     console.log('subjectData', subjectData);
@@ -24,17 +21,12 @@ const EditProfile = ({ subjectData }) => {
     const [dob, setDob] = useState(null);
     const [phoneNumber, setPhoneNumber] = useState('');
     const [email, setEmail] = useState('');
-    // const [formData, setFormData] = useState({
-    //     // firstName: "",
-    //     // lastName: "",
-    //     username: "",
-    //     className: "6B",
-    //     schoolName: "St. Xavier’s High School",
-    //     gender: "Male",
-    //     dateOfBirth: "",
-    //     mobileNumber: "",
-    //     emailId: ""
-    // });
+
+    const [isOtpOpen, setIsOtpOpen] = useState(false);
+    const [otp, setOtp] = useState(['', '', '', '', '', '']);
+    const [errorMessage, setErrorMessage] = useState('');
+    const inputRefs = useRef([]);
+
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -56,22 +48,22 @@ const EditProfile = ({ subjectData }) => {
         if (subjectData) {
             const firstName = subjectData?.data?.first_name || "";
             const lastName = subjectData?.data?.last_name || "";
-
             const username = subjectData?.data?.username || "";
             const sectionName = subjectData?.data?.section_name || "";
-
             const schoolName = subjectData?.data?.school_name || "";
             const gender = subjectData?.data?.gender || "";
-
             const dob = subjectData?.data?.dob || "";
             const phoneNumber = subjectData?.data?.phone_number || "";
             const email = subjectData?.data?.email || "";
+
+
+
 
             console.log("check", subjectData);
             console.log("check", firstName);
             console.log("check", lastName);
 
-            setFirstName(firstName); // Fallback to empty string
+            setFirstName(firstName);
             setLastName(lastName);
             setUserName(username);
             setSectionName(sectionName);
@@ -84,14 +76,44 @@ const EditProfile = ({ subjectData }) => {
     }, [subjectData]);
 
 
+    useEffect(() => {
+        if (isOtpOpen) {
+            inputRefs.current[0]?.focus();
+        }
+    }, [isOtpOpen]);
+
+    const handleOtpChange = (index, value) => {
+        if (!/^[0-9]?$/.test(value)) return;
+        const newOtp = [...otp];
+        newOtp[index] = value;
+        setOtp(newOtp);
+
+        if (value && index < 5) {
+            inputRefs.current[index + 1]?.focus();
+        }
+    };
+
+    const handleKeyDown = (index, event) => {
+        if (event.key === 'Backspace' && !otp[index] && index > 0) {
+            inputRefs.current[index - 1]?.focus();
+        }
+    };
+
+    const handleOtpSubmit = () => {
+        const enteredOtp = otp.join('');
+        if (enteredOtp !== '222222') { // Replace with actual verification logic
+            setErrorMessage('Invalid OTP');
+        } else {
+            setIsOtpOpen(false);
+            setErrorMessage('');
+        }
+    };
 
 
 
 
 
     const [profilePic, setProfilePic] = useState("/images/studentimg/37.png"); // Initial Profile Picture
-
-
 
     const [selectedImage, setSelectedImage] = useState("/images/studentimg/dummy.svg");
     const [emojis, setEmojis] = useState([
@@ -138,12 +160,12 @@ const EditProfile = ({ subjectData }) => {
     // };
     const handleAddEmoji = () => {
         if (selectedImage) {
-            setProfilePic(selectedImage); 
-            setIsOpen(false); 
+            setProfilePic(selectedImage);
+            setIsOpen(false);
         }
     };
 
- 
+
     return (
 
         <div className="profile-container">
@@ -151,14 +173,13 @@ const EditProfile = ({ subjectData }) => {
                 <span>
                     <Image src={backArrowImg} alt="Back" onClick={handleGoBack} />
                 </span>
-
                 <h4>Edit My space</h4>
             </div>
 
             <div className="profile-content">
                 {/* Profile Card Section */}
                 <div className="profile-card-container">
-                    <div className="profile-card">
+                    <div className="profile-card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                         <div className="profile-class-edit">
                             <p className="profile-class-circle">{sectionName}</p>
                             <span onClick={() => setIsOpen(true)} style={{ cursor: 'pointer' }}>
@@ -278,7 +299,11 @@ const EditProfile = ({ subjectData }) => {
                                             name="mobileNumber"
                                             value={phoneNumber}
                                         />
-                                        <div className="verified-section">
+                                        {/* <div className="verified-section">
+                                            <span className="verified-text-Org">Verify</span>
+                                        </div> */}
+
+                                        <div className="verified-section" onClick={() => setIsOtpOpen(true)}>
                                             <span className="verified-text-Org">Verify</span>
                                         </div>
 
@@ -315,6 +340,10 @@ const EditProfile = ({ subjectData }) => {
                 </div>
             </div>
 
+            {/* =========================== */}
+            {/* --------------------------- */}
+            {/* =========================== */}
+
             {isOpen && (
                 <div className="modal-overlay">
                     <div className="modal" style={{ maxWidth: '850px' }}>
@@ -329,7 +358,7 @@ const EditProfile = ({ subjectData }) => {
                         <div className="profile-pop-content">
                             <div className="selectedImage">
                                 <Image src={selectedImage} alt="Selected MoodMoji" width={250} height={250} />
-                                
+
                                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '5px' }}>
                                     <label
                                         htmlFor="imageUpload"
@@ -403,6 +432,63 @@ const EditProfile = ({ subjectData }) => {
                         <div className="uploadSection">
                             <button onClick={handleAddEmoji} className='claim-btn' style={{ width: '200px' }}>Update</button>
                         </div>
+                    </div>
+                </div>
+            )}
+
+
+
+            {/* =========================== */}
+            {/* --------------------------- */}
+            {/* =========================== */}
+
+            {isOtpOpen && (
+                <div className="modal-overlay">
+                    <div className="modal">
+                        <div className="popup-header">
+                            <h2>Enter Verification Code</h2>
+                        </div>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', }}>
+                            <p style={{ width: '90%' , color:'#666666' }}>Please enter the 6-digit code sent to your registered email id</p>
+                            <p className="otp-email">{email}</p>
+                        </div>
+
+                        <div style={{ marginBottom: '60px', marginTop: '40px' }}>
+                            <p className={`verifmssg ${errorMessage ? 'error' : ''}`}>Verification Code</p>
+
+
+                            <div className="otp-input-container">
+                                {otp.map((digit, index) => (
+                                    <input
+                                        key={index}
+                                        type="text"
+                                        maxLength="1"
+                                        value={digit}
+                                        onChange={(e) => handleOtpChange(index, e.target.value)}
+                                        onKeyDown={(e) => handleKeyDown(index, e)}
+                                        className={errorMessage ? 'otp-input error' : 'otp-input'}
+                                        ref={(el) => inputRefs.current[index] = el}
+                                    />
+                                ))}
+                            </div>
+                            {errorMessage && <p className="error-text">{errorMessage}</p>}
+                        </div>
+                        <div className="quiz-popup-btn">
+                            <button
+                                onClick={() => setIsOtpOpen(false)}
+                                className="cancel-btn"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleOtpSubmit}
+                                className="yes-btn"
+                            >
+                                Submit
+                            </button>
+                        </div>
+                        <p className="resend-text">Resend - 00:59</p>
                     </div>
                 </div>
             )}

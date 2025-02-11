@@ -633,7 +633,7 @@ button.navLink {
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-bottom: 30px;
+    margin-bottom: 20px;
     position: relative;
 }
 
@@ -641,13 +641,14 @@ button.navLink {
     font-size: 28px;
     font-weight: 700;
     color: #5E5E5E;
+    margin: 0px;
 }
 
 .popup-header-left {
     display: flex;
     flex-direction: column;
     align-items: start;
-    gap: 15px;
+    gap: 10px;
 }
 
 .popup-header-left span {
@@ -708,6 +709,7 @@ button.navLink {
     font-size: 18px;
     font-weight: 500;
     color: #5E5E5E;
+    margin: 0px;
 }
 
 .popup-footer {
@@ -791,6 +793,16 @@ button.navLink {
     border-radius: 8px;
     text-decoration: none;
 }
+.ReportCard {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    padding: 15px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
 
 .chapterInfo {
     display: flex;
@@ -1592,7 +1604,8 @@ button.navLink {
 .quiz-popup-box h3 {
     color: #535353;
     margin-bottom: 10px;
-
+    font-size: 24px;
+    font-weight: 700;
 }
 
 /* .quiz-popup-box p {
@@ -1630,11 +1643,15 @@ button.navLink {
 .quest-multibox {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    /* justify-content: space-between; */
+    justify-content: center;
+    gap: 15px;
 }
 
 .quest-multibox img {
     margin-bottom: 15px;
+    width: 40px;
+    height: 40px;
 }
 
 .quest-multibox span {
@@ -1646,6 +1663,7 @@ button.navLink {
 .quest-multibox p {
     font-size: 13px;
     font-weight: 600;
+    margin: 0px;
 }
 
 .quest-multibox1,
@@ -1655,7 +1673,7 @@ button.navLink {
     align-items: center;
     padding: 10px;
     flex-direction: column;
-    width: 31%;
+    width: 29%;
     border: 2px solid;
     border-radius: 10px;
 }
@@ -2286,6 +2304,36 @@ input[type="checkbox"]:checked {
     border: none;
 }
 
+/* ----------------------------------------- */
+/* =============== File ================ */
+/* ----------------------------------------- */
+
+input[type="file"]::file-selector-button {
+    background: #FF8A00;
+    color: white;
+    border: 1px solid #FF8A00;
+    border-radius: 5px;
+    padding: 10px 30px;
+}
+
+input[type=file] {
+    border: 1px solid #FF8A00;
+    color: #FF8A00;
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 14px;
+    width: fit-content;
+}
+
+
+
+
+
+
+
+
+
+
 .selected-btn {
     padding: 10px 20px;
     border: none;
@@ -2842,54 +2890,6 @@ input[type="checkbox"]:checked {
 }
 
 
-
-
-
-
-
-
-
-
-/* 
-
-.input-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
-.verified-section {
-    position: absolute;
-    right: 10px;
-    display: flex;
-    align-items: center;
-}
-
-.verified-icon {
-    width: 18px;
-    height: 18px;
-    margin-right: 3px;
-}
-
-.verified-text {
-    color: #6FCF97;
-    font-weight: bold;
-    font-size: 14px;
-} */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 .input-wrapper {
     position: relative;
     display: flex;
@@ -2925,3 +2925,70 @@ input[type="checkbox"]:checked {
     color: #FF8A00;
     text-decoration: underline;
 }
+
+.otp-email {
+    color: #ff8A00;
+    font-weight: 700;
+    margin-top: 10px;
+}
+
+.otp-input-container {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    /* margin-top: 40px; */
+}
+
+.otp-input {
+    width: 40px;
+    height: 40px;
+    text-align: center;
+    font-size: 18px;
+    background-color: #FFF9F2;
+    border: 1px solid #FF8A00;
+    border-radius: 10px;
+    outline: none !important;
+}
+
+.otp-input:focus {
+    border-color: #ff7b00 !important;
+    box-shadow: 0 0 5px rgba(255, 123, 0, 0.5) !important;
+    outline: none !important;
+}
+
+
+
+.otp-input.error {
+    border-color: red;
+    background-color: #fff;
+}
+.verifmssg.error{
+    color: red;
+}
+
+.verifmssg{
+    color: #383838;
+    font-size: 14px;
+    position: relative;
+    left: -90px;
+    margin-bottom: 5px;
+}
+.error-text {
+    color: red;
+    font-size: 14px;
+    position: relative;
+    left: 105px;
+}
+
+.resend-text {
+    margin-top: 10px;
+    color: #666666;
+    font-size: 14px;
+}
+
+/* .verified-section {
+    cursor: pointer;
+    color: #ff8A00;
+    font-weight: bold;
+    text-decoration: underline;
+} */

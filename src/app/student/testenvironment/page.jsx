@@ -639,15 +639,15 @@ const Quiz = () => {
           <div className="popup-overlay">
             <div
               className="quiz-popup-box"
-              style={{ height: "97vh", width: "600px" }}
+              style={{ width: "450px" , minHeight:'91vh'}}
             >
               <div style={{ display: "flex", justifyContent: "right" }}>
                 <div className="cod-1" style={{ width: "20%" }}>
-                  <Image src={Coin} alt="Coin Icon" />
-                  <span>{coinValue}</span>
+                  <Image src={Coin} alt="Coin Icon"  width={20}
+                      height={20} />
+                  <span style={{fontSize:'14px', fontWeight:'700'}}>{coinValue}</span>
                 </div>
               </div>
-
               <h3 style={{ color: "#FF8A00" }}>{popupType} Completed!</h3>
               <p style={{ fontSize: "15px", fontWeight: "700" }}>
                 {popupTitle}
@@ -656,11 +656,13 @@ const Quiz = () => {
                 src={QuizCoin}
                 alt="Quiz Coin"
                 style={{ position: "relative", top: "-40px" }}
+                width={230}
+                height={215} 
               />
 
               <div className="popup-middle">
-                <p>You’ve earned</p>
-                <p style={{ color: "#FF8A00" }}>
+                <p style={{fontSize:'18px' }} >You’ve earned</p>
+                <p style={{ color: "#FF8A00", fontSize:'16px' }}>
                   <span>
                     <Image
                       src={Coin}
