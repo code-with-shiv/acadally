@@ -12,6 +12,7 @@ import ReadinessPink from "../../../../public/images/studentimg/ReadinessPink.sv
 import AnalyzeCuate from "../../../../public/images/studentimg/AnalyzeCuate.png";
 import Loader from "../../components/studentcomponent/Loader";
 import Gems from "../../../../public/images/studentimg/Gems.svg";
+import Oops from "../../../../public/images/studentimg/oops.svg";
 const ProgressChapter = ({
   progressChapterData,
   progressChapterDataTab,
@@ -31,9 +32,11 @@ const ProgressChapter = ({
   progressChapterRight,
   showKey,
   setShowKey,
-  tabValue
+  tabValue,
+  setCallBuyHome
 }) => {
   const [activeTab, setActiveTab] = useState("readiness");
+  const [oopspopShow, setOopspopShow] = useState(false);
   const [questPopShow, setQuestPopShow] = useState(false);
   const [expandedIndexes, setExpandedIndexes] = useState([]);
   const [topicName, setTopicName] = useState("");
@@ -101,13 +104,24 @@ const ProgressChapter = ({
     setHeading("Discover the Explorer Within You!");
     setSubHeading("Start your quiz if you’ve studied this topic in class.");
     const totalGems = balanceData.data.cur_gems;
+    
     setGems(required_gem);
 
     let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Quest&home=2`;
     setTestUrl(redirectUrl);
-    if (is_topic_submit == false) {
+    // if (is_topic_submit == false) {
+    //   setQuestPopShow(true);
+    // }
+
+    if(is_topic_submit == false && totalGems < 1){
+      console.log("totalGemstotalGems",totalGems);
+      // showPopup.OopsPopUp
+      // setShowPopup({ 'OopsPopUp', [popupType]: true });
+      setOopspopShow(true);
+    }else if (is_topic_submit == false) {
       setQuestPopShow(true);
-    }
+    } 
+
   };
 
   const handleReviewQuestQuiz = (
@@ -423,6 +437,8 @@ const ProgressChapter = ({
         )}
         {isLoader ? <Loader /> : ""}
       </div>
+
+      
       {questPopShow && (
         <div className="popup-overlay">
           <div className="popup-box">
@@ -476,6 +492,38 @@ const ProgressChapter = ({
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {oopspopShow && (
+
+        <div className="popup-overlay">
+        <div className="popup-box oops-popup">
+          <div className="dfa">
+            <Image
+              src={Oops}
+              alt="Icon"
+              className="background-icon"
+              style={{ marginLeft: "10%" }}
+            />
+          </div>
+          <div className="popup-content">
+            <h3 style={{ color: "#5E5E5E", marginBottom: "12px" }}>
+              You need 2 gems to attempt this quiz. Buy them using discovery coins.
+            </h3>
+          </div>
+          <div className="popup-footer">
+            <button
+              onClick={() => {
+                setOopspopShow(false);
+                setCallBuyHome(true);
+              }}
+              className="understood-btn"
+            >
+              Buy Now
+            </button>
+          </div>
+        </div>
         </div>
       )}
     </div>

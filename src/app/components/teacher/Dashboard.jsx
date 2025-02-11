@@ -17,6 +17,7 @@ import CLTIcon from '../../../../public/images/teacher/CLTIcon.svg';
 import Skeleton from '../../components/Skeleton';
 import { useRouter } from "next/navigation";
 import {QuickEndChapter} from '../../api/teacherAPI';
+import {TodoListUpdate} from '../../api/teacherAPI';
 import { useTeacherClasses } from '../../hooks/teacher/useTeacherClasses';
 import { useTeacherAssignedChapter } from '../../hooks/teacher/useTeacherAssignedChapter';
 import { useMilestonePopupData } from '../../hooks/teacher/useMilestonePopupData';
@@ -47,6 +48,7 @@ const MainContent = () => {
   const { chapterData, loading, error, fetchData } = useMilestonePopupData();
   const [isClient, setIsClient] = useState(false);
   const [activeTab, setActiveTab] = useState("ongoing");
+  const [recallTodo, setRecallTodo] = useState(0);
   // const [isModalOpen, setIsModalOpen] = useState(false);
   const [quickChapterData, setQuickChapterData] = useState([]);
 
@@ -80,7 +82,7 @@ const MainContent = () => {
   
       fetchData();
     
-  }, []); 
+  }, [recallTodo]); 
 
   useEffect(() => {
     if (AssignedChapter?.ongoing_chapters?.length > 0) {
@@ -268,6 +270,47 @@ console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...]
 console.log('================================',criticalTasksListData);
 console.log('================================',notificationsCount);
 
+const handleTodoList = async (type,class_id,course_id,chapter_id,school_id,header,case_message) => {
+ 
+  if(type == 1){
+    router.push(`/teacher/class_overview/upcoming_chapters?class_id=${class_id}&course_id=${course_id}`);
+  }else if(type == 2 || type == 3){  
+    router.push(`/teacher/chapter_details?chapter_id=${chapter_id}&class_id=${class_id}&course_id=${course_id}`);
+}else{
+  // TodoListUpdate
+  try {
+
+    // {
+    //   school_id,
+    //   header,
+    // case_message,
+    //   section_id,  
+    //   course_id,
+    //   chapter_id
+    // }
+    const response = await TodoListUpdate(school_id,
+      header,
+    case_message,
+    class_id,  
+      course_id,
+      chapter_id);
+
+    // setQuickChapterData(response);
+    console.log('API Response: TodoListUpdate', response);
+    // setIsModalOpen(true);
+
+   
+
+  } catch (err) {
+    // toast.error('Error chapter details. Please try again.');
+    console.error('Error TodoListUpdate', err);
+  } finally {
+    setRecallTodo((pre) => (pre === 0 ? 1 : 0));
+    // setIsLoading(false);
+    // setIsAssignModalOpen(false);
+  }
+}
+}
   return (
     <div className="main-content">
     {/* My Classes Section */}
@@ -540,33 +583,36 @@ console.log('================================',notificationsCount);
                   <button className="start-task-button">Start Now</button> */}
 {task.header_condition === 'start_chapter' ? (
   <>
-    <button className="starting-button">Not Yet, Starting Soon</button>
-    <button className="start-task-button">Yes, Start Now</button>
+    <button className="starting-button" onClick={() => handleTodoList(0,task.section_id,task.course_id,task.chapter_id,task.school_id,task.header,task.case)}
+      >Not Yet, Starting Soon</button>
+    <button className="start-task-button" onClick={() => handleTodoList(1,task.section_id,task.course_id,task.chapter_id,task.school_id,task.header,task.case)}>Yes, Start Now</button>
   </>
 ) : task.header_condition === 'end_chapter' ? (
   <>
-    <button className="starting-button">Not Yet, Ending Soon</button>
-    <button className="start-task-button">Yes, End Now</button>
+    <button className="starting-button" onClick={() => handleTodoList(0,task.section_id,task.course_id,task.chapter_id,task.school_id,task.header,task.case)}
+      >Not Yet, Ending Soon</button>
+    <button className="start-task-button" onClick={() => handleTodoList(2,task.section_id,task.course_id,task.chapter_id,task.school_id,task.header,task.case)}>Yes, End Now</button>
   </>
 ) : task.header_condition === 'assign_more_topics' ? (
   <>
-    <button className="starting-button">No, End Chapter</button>
-    <button className="start-task-button">Yes, Assign Topics</button>
+    <button className="starting-button" onClick={() => handleTodoList(0,task.section_id,task.course_id,task.chapter_id,task.school_id,task.header,task.case)}
+      >No, End Chapter</button>
+    <button className="start-task-button" onClick={() => handleTodoList(3,task.section_id,task.course_id,task.chapter_id,task.school_id,task.header,task.case)}>Yes, Assign Topics</button>
   </>
 ) : task.header_condition === 'general_reminders' ? (
   <>
     {/* <button className="starting-button">No, End Chapter</button> */}
-    <button className="start-task-button">Ok, Got it</button>
+    <button className="start-task-button" onClick={() => handleTodoList(0,task.section_id,task.course_id,task.chapter_id,task.school_id,task.header,task.case)}>Ok, Got it</button>
   </>
 ) : task.header_condition === 'appreciation_messages' ? (
   <>
     {/* <button className="starting-button">No, End Chapter</button> */}
-    <button className="start-task-button">Ok, Thank you</button>
+    <button className="start-task-button" onClick={() => handleTodoList(0,task.section_id,task.course_id,task.chapter_id,task.school_id,task.header,task.case)}>Ok, Thank you</button>
   </>
 ) : task.header_condition === 'reports' ? (
   <>
     {/* <button className="starting-button">No, End Chapter</button> */}
-    <button className="start-task-button">View Reports</button>
+    <button className="start-task-button" >View Reports</button>
   </>
 ) : null}  
 

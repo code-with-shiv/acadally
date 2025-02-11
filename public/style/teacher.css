@@ -1302,3 +1302,39 @@ span.assigned.fw {
 span.unassigned.fw {
   background: #FF8A0080;
 }
+
+.todocardtop{
+  padding: 10px 0;
+  border-bottom: 1px solid #949494;
+  margin-bottom: 10px;
+}
+.high-head p,
+.midum-head p,
+.low-head p{
+  color: #DC1500;
+  font-size: 18px;
+  font-weight: 700;
+}
+.midum-head p{
+  color: #F2994A;
+}
+.low-head p{
+  color: #1477F8;
+}
+.high-head span,
+.midum-head span,
+.low-head span{
+color: #535353;
+}
+.ml10{
+  margin-left: 10px;
+}
+.highborder{
+  border-left: 4px solid #DC1500;
+}
+.mediumborder{
+  border-left: 4px solid #F2994A;
+}
+.lowborder{
+  border-left: 4px solid #1477F8;
+}
