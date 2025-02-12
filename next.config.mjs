@@ -33,6 +33,7 @@
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // reactStrictMode: false, 
   output: 'standalone',
   experimental: {
     missingSuspenseWithCSRBailout: false,

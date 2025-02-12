@@ -1401,7 +1401,7 @@ input:checked+.slider:before {
   display: none;
 }
 
-.option span {
+.option .option-label {
   display: flex;
   justify-content: center;
   align-items: center;

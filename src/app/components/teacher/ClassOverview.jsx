@@ -35,7 +35,7 @@ const ClassOverview = () => {
     const [classId, setClassId] = useState(null);
     const [courseId, setCourseId] = useState(null);
     const [chapterId, setChapterId] = useState(0);
-
+  const [checkAssigned, setCheckAssigned] = useState(false);
     const [activeTab, setActiveTab] = useState("ongoing");
     const [isClient, setIsClient] = useState(false);
     const [classData, setClassData] = useState(null);
@@ -318,13 +318,16 @@ console.log('quickChapterDataquickChapterData',quickChapterData);
            
 
             const response = await fetchQuickEndChapterData(classId, courseId, chapterId);
+            const hasUnassignedTopics = response.data.topics.some(topic => topic.topic_assigned === false);
 
+            setCheckAssigned(hasUnassignedTopics);
+            console.log('hasUnassignedTopics',hasUnassignedTopics); 
             setQuickChapterData(response);
             console.log('API Response: updateEndedChapter', response);
             setIsModalOpen(true);
 
         } catch (err) {
-            toast.error('Error chapter details. Please try again.');
+            // toast.error('Error chapter details. Please try again.');
             console.error('Error chapter details', err);
         } finally {
             // setIsLoading(false);
@@ -594,7 +597,12 @@ console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...]
         <div className="modal-overlay">
           <div className="modal-content">
             <div className="modal-content-header">
-              <h2>Do you want to end this chapter and assign the milestone?</h2>
+            <h2>
+  {checkAssigned
+    ? "Unassigned topic won’t be in the milestone quiz. Do you want to end this chapter without assigning the milestone?"
+    : "Do you want to end this chapter and assign the milestone?"}
+</h2>
+
               <div className="chapter-title">
                 <span style={{ color: '#fff' }}> {chapterNamePopup}</span>
                 <span className="chapter-class">{classNamePopup}</span>

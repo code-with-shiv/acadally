@@ -163,7 +163,7 @@ export const fetchChapterData = async (class_id, course_id, chapter_id) => {
     );
 
     if (response.status >= 200 && response.status < 300) {
-      toast.success(response.data.message || "Chapter data fetched successfully.");
+      // toast.success(response.data.message || "Chapter data fetched successfully.");
       return response.data;
     } else {
       toast.error(response.data?.message || "Unexpected response from server.");
@@ -336,3 +336,49 @@ export const fetchtodotaskslist= async () => {
     throw error;
   }
 }
+
+export const fetchQuestionList= async (class_id,chapter_id,course_id,topic_id,test_type) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/test_data/?class_id=${class_id}&chapter_id=${chapter_id}&course_id=${course_id}&topic_id=${topic_id}&test_type=${test_type}`,);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter list:', error);
+    throw error;
+  }
+}
+// fetchQuestionList
+// updateEndedChapter
+
+export const updateEndedChapterTopic = async (payload) => {
+  try {
+    // const payload = {
+    //   chapter_id: chapterId,
+    //   section_id: sectionId,
+    //   ...(topic_ids && topic_ids.length > 0 && { topic_ids }),
+    //   is_CLT_available: isCLTAvailable,
+    // };
+    console.log("payload1", payload);
+    const response = await axiosInstance.patch('/teacherapis/update_ended_chapter/', payload);
+
+    if (response.status === 200 && response.data.status === 'success') {
+      toast.success(response.data.message || 'Chapter started successfully!');
+    } else {
+      toast.warning(response.data.message || 'Something went wrong, please try again.');
+    }
+    return response.data;
+
+  } catch (error) {
+
+    // Handle errors
+    if (error.response && error.response.data) {
+      // API-specific error messages
+      const apiMessage = error.response.data.message || 'Something went wrong.';
+      toast.error(apiMessage);
+    } else {
+      // General network or unexpected errors
+      console.error('Error updating ended chapter:', error);
+      toast.error('Failed to update the chapter. Please try again.');
+    }
+    throw error;
+  }
+};

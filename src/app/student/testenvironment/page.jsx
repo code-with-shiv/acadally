@@ -1,6 +1,6 @@
 "use client";
 import "../../../../public/style/student.css";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { RxCross1 } from "react-icons/rx";
 import QuizIcon from "../../../../public/images/studentimg/Quiz.svg";
@@ -58,6 +58,8 @@ const Quiz = () => {
   const homeIdparam = searchParams.get("home");
   const statusIdparam = searchParams.get("status");
   const startGemsparam = searchParams.get("startGems"); 
+  // const isFirstRender = useRef(true);
+  const [isFirstRender, setIsFirstRender] = useState(1);
   const router = useRouter();
   useEffect(() => {
 
@@ -101,15 +103,109 @@ const Quiz = () => {
     console.log('point',point);
   }
 
+  // useEffect(() => {
+  //   if (isFirstRender.current) {
+  //     isFirstRender.current = false;
+  //     return;
+  //   }
+  
+  //   const fetchData = async () => {
+  //     const apiParams = {
+  //       test_type:
+  //         popupType == "Quest"
+  //           ? "PE"
+  //           : popupType == "Milestone"
+  //           ? "CLT"
+  //           : popupType == "Readiness"
+  //           ? "CRQ"
+  //           : "",
+  //       chapter_id: parseInt(chapterId, 10),
+  //       section_id: parseInt(sectionId, 10),
+  //       course_id: parseInt(courseId, 10),
+  //       school_id: parseInt(schoolId, 10),
+  //       topic_id: parseInt(topicId, 10),
+  //       required_gems:parseInt(startGems, 10),
+  //     };
+  //     try {
+  //       const response = await axiosInstance.get(
+  //         `studentapis/gen_or_get_save_data`,
+  //         { params: apiParams } // Pass the variable here
+  //       );
+  //       console.log('quiz response',response);
+  //       setQuizTitle(response.data.data.name);
+  //       const convertQuestions = (data) => {
+  //         return data.data.record.map((question) => {
+  //           const { question_id, qdata, option, time_taken } = question;
+  //           const { question: questionText, options } = qdata;
+  //           // Extract the options from the object and clean the HTML tags
+  //           const optionsArray = Object.values(options).map((option) =>
+  //             option.replace(/<[^>]+>/g, "").trim()
+  //           );
+  //           return {
+  //             questionId: question_id.toString(),
+  //             selectedOption: option,
+  //             timeTaken: time_taken,
+  //             question: questionText.replace(/<[^>]+>/g, "").trim(),
+  //             options: optionsArray,
+  //             answer: optionsArray[0], // Assume the first option is the correct answer, modify based on your logic
+  //           };
+  //         });
+  //       };
+
+  //       const questionsdata = convertQuestions(response.data);
+  //       const extractedData = questionsdata.map(
+  //         ({ questionId, selectedOption, timeTaken }) => ({
+  //           questionId,
+  //           selectedOption,
+  //           timeTaken,
+  //         })
+  //       );
+
+  //       const storedResponses = localStorage.getItem(
+  //         `quizResponses_${quizKey}`
+  //       );
+  //       console.log('quiz storedResponses',storedResponses);
+  //       if (!storedResponses || storedResponses.length < 1) {
+  //         localStorage.setItem(
+  //           `quizResponses_${quizKey}`,
+  //           JSON.stringify(extractedData)
+  //         );
+  //       }
+  //       setQuestion(questionsdata);
+  //       setTestData(response.data); // Update the state with the fetched data
+  //     } catch (err) {
+  //       console.error("Error fetching test data:", err);
+  //       setError(err.message); // Capture error message
+  //     }
+  //   };
+
+  //   if (schoolId > 0 && courseId > 0 && chapterId > 0 && sectionId > 0 && topicId > 0 && popupType !== null) {
+  //     fetchData();
+  //   }
+
+  // }, [
+  //   schoolId,
+  //   chapterId,
+  //   sectionId,
+  //   courseId,
+  //   topicId,
+  //   popupType,
+  //   quizKey,
+  // ]); // Empty dependency array ensures the effect runs only once
   useEffect(() => {
+    // if (isFirstRender) {
+    //   setIsFirstRender(false); // Update state to prevent further skips
+    //   return;
+    // }
+  
     const fetchData = async () => {
       const apiParams = {
         test_type:
-          popupType == "Quest"
+          popupType === "Quest"
             ? "PE"
-            : popupType == "Milestone"
+            : popupType === "Milestone"
             ? "CLT"
-            : popupType == "Readiness"
+            : popupType === "Readiness"
             ? "CRQ"
             : "",
         chapter_id: parseInt(chapterId, 10),
@@ -117,34 +213,36 @@ const Quiz = () => {
         course_id: parseInt(courseId, 10),
         school_id: parseInt(schoolId, 10),
         topic_id: parseInt(topicId, 10),
-        required_gems:parseInt(startGems, 10),
+        required_gems: parseInt(startGems, 10),
       };
+  
       try {
         const response = await axiosInstance.get(
           `studentapis/gen_or_get_save_data`,
-          { params: apiParams } // Pass the variable here
+          { params: apiParams }
         );
-        console.log('quiz response',response);
+        console.log("quiz response", response);
         setQuizTitle(response.data.data.name);
+  
         const convertQuestions = (data) => {
           return data.data.record.map((question) => {
             const { question_id, qdata, option, time_taken } = question;
             const { question: questionText, options } = qdata;
-            // Extract the options from the object and clean the HTML tags
-            const optionsArray = Object.values(options).map((option) =>
-              option.replace(/<[^>]+>/g, "").trim()
+            const optionsArray = Object.values(options).map((opt) =>
+              opt.replace(/<[^>]+>/g, "").trim()
             );
+  
             return {
               questionId: question_id.toString(),
               selectedOption: option,
               timeTaken: time_taken,
               question: questionText.replace(/<[^>]+>/g, "").trim(),
               options: optionsArray,
-              answer: optionsArray[0], // Assume the first option is the correct answer, modify based on your logic
+              answer: optionsArray[0], // Modify logic as needed
             };
           });
         };
-
+  
         const questionsdata = convertQuestions(response.data);
         const extractedData = questionsdata.map(
           ({ questionId, selectedOption, timeTaken }) => ({
@@ -153,37 +251,28 @@ const Quiz = () => {
             timeTaken,
           })
         );
-
-        const storedResponses = localStorage.getItem(
-          `quizResponses_${quizKey}`
-        );
-        console.log('quiz storedResponses',storedResponses);
+  
+        const storedResponses = localStorage.getItem(`quizResponses_${quizKey}`);
+        console.log("quiz storedResponses", storedResponses);
+  
         if (!storedResponses || storedResponses.length < 1) {
-          localStorage.setItem(
-            `quizResponses_${quizKey}`,
-            JSON.stringify(extractedData)
-          );
+          localStorage.setItem(`quizResponses_${quizKey}`, JSON.stringify(extractedData));
         }
+  
         setQuestion(questionsdata);
-        setTestData(response.data); // Update the state with the fetched data
+        setTestData(response.data);
       } catch (err) {
         console.error("Error fetching test data:", err);
-        setError(err.message); // Capture error message
+        setError(err.message);
       }
     };
-    if (schoolId > 0 && courseId > 0) {
+  
+    if (isFirstRender && schoolId > 0 && courseId > 0 && chapterId > 0 && sectionId > 0 && topicId > 0 && popupType !== null) {
+      setIsFirstRender(false);
       fetchData();
     }
-  }, [
-    schoolId,
-    chapterId,
-    sectionId,
-    courseId,
-    schoolId,
-    topicId,
-    popupType,
-    quizKey,
-  ]); // Empty dependency array ensures the effect runs only once
+  }, [isFirstRender,schoolId, chapterId, sectionId, courseId, topicId, popupType, quizKey]);
+  
 
   // Handle next question
   const handleNextQuestion = () => {
