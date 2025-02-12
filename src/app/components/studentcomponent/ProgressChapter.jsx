@@ -114,7 +114,7 @@ const ProgressChapter = ({
     //   setQuestPopShow(true);
     // }
 
-    if(is_topic_submit == false && totalGems < 1){
+    if(is_topic_submit == false && totalGems < required_gem ){
       console.log("totalGemstotalGems",totalGems);
       // showPopup.OopsPopUp
       // setShowPopup({ 'OopsPopUp', [popupType]: true });

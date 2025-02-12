@@ -85,6 +85,10 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                     <Image src={BookOpen} alt="Lesson Plans" className="hover-image4" />
                     <span>Lesson Plans</span>
                 </Link>
+                <Link href="todo" className={`navLink ${currentPage === 'todo' ? 'active' : ''}`}>
+                    <Image src={BookOpen} alt="todo" className="hover-image4" />
+                    <span>To Do Task</span>
+                </Link>
             </div>
 
             {/* Toggle Button */}

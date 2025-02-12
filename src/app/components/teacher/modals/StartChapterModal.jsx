@@ -23,6 +23,13 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
             }
 
             // Prepare the payload
+            let timestamp = 0;
+            if(dueDate && dueDate !== ''){
+                const date = new Date(dueDate); 
+                timestamp = Math.floor(date.getTime() / 1000); // Convert to seconds
+                }
+                console.log('timestamp',timestamp);
+                
             const payload = {
                 chapter_id,
                 course_id,

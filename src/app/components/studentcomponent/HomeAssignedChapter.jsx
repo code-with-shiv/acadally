@@ -134,8 +134,9 @@ console.log("required_gem", required_gem);
 
     let totalGems = balanceData?.data?.cur_gems || 0;
     console.log('totalGems',totalGems);
-    console.log('is_submit',is_submit)
-    if(is_submit == false && totalGems < 1){
+    console.log('is_submit',is_submit);
+    console.log('required_gemrequired_gem',start_gems);
+    if(is_submit == false &&  totalGems < start_gems ){
       console.log("totalGemstotalGems",totalGems);
       // showPopup.OopsPopUp
       // setShowPopup({ 'OopsPopUp', [popupType]: true });

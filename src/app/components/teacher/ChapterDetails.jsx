@@ -3,7 +3,7 @@ import React, { useState, useEffect, use } from 'react';
 import Select from 'react-select';
 import { FiChevronDown, FiChevronRight } from 'react-icons/fi';
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-
+import DOMPurify from "dompurify";
 import { RxCross2 } from "react-icons/rx";
 import Image from 'next/image';
 import Left from '../../../../public/images/teacher/left.svg';
@@ -20,6 +20,8 @@ import { startChapter } from '../../api/teacherAPI';
 import ClassDropdown from "./ClassDropdown";
 import { updateEndedChapter } from '../../api/teacherAPI';
 import { UpdateAssignChapter } from '../../api/teacherAPI';
+import {fetchQuestionList} from '../../api/teacherAPI';
+import {updateEndedChapterTopic} from '../../api/teacherAPI';
 import Loader from "../Loader";
 import Skeleton from '../../components/Skeleton';
 
@@ -40,15 +42,25 @@ const Mensuration = () => {
     const [isModalEndConfirmation, setisModalEndConfirmation] = useState(false);
 
     const [isMilestoneVisible, setIsMilestoneVisible] = useState(false);
+    const [dummyQuestions,setDummyQuestions] = useState([]);
     // const [isMilestoneDisable, setIsMilestoneDisable] = useState(ChapterData?.end_confirmation_disabled || false);
-    const [isCRQChecked, setIsCRQChecked] = useState(ChapterData?.crq?.is_assigned || false);
-    const [isCLTChecked, setIsCLTChecked] = useState(ChapterData?.clt?.is_assigned || false);
+    const [isCRQChecked, setIsCRQChecked] = useState(false);
+    const [isCLTChecked, setIsCLTChecked] = useState(false);
 
     console.log('isMilestoneVisible', ChapterData?.end_confirmation_disabled);
 
     useEffect(() => {
         if (ChapterData?.end_confirmation_disabled !== undefined) {
             setIsMilestoneVisible(ChapterData.end_confirmation);
+        }
+    }, [ChapterData]);
+
+    useEffect(() => {
+        if (ChapterData?.crq.is_assigned !== undefined) {
+            setIsCRQChecked(ChapterData.crq.is_assigned);
+        }
+        if (ChapterData?.clt.is_assigned !== undefined) {
+            setIsCLTChecked(ChapterData.clt.is_assigned);
         }
     }, [ChapterData]);
 
@@ -91,14 +103,20 @@ const Mensuration = () => {
             if (!topic_ids.length) {
                 console.warn('No topics selected, sending an empty topic_ids array');
             }
-
+            let timestamp = 0;
+            if(dueDate && dueDate !== ''){
+            const date = new Date(dueDate); 
+             timestamp = Math.floor(date.getTime() / 1000); // Convert to seconds
+            }
+            console.log('timestamp',timestamp);
+            console.log('isCRQChecked',dueDate);
             const payload = {
                 chapter_id: chapterId,
                 course_id: courseId,
                 section_id: classId,
                 topic_ids,
                 ...(isCRQChecked && { is_CRQ_available: true }),
-                ...(dueDate && { chapter_due_date: dueDate }),
+                ...(dueDate && { chapter_due_date: timestamp }),
             };
 
             const response = await startChapter(classId, courseId, chapterId, payload);
@@ -119,6 +137,9 @@ const Mensuration = () => {
 
     console.log('selectedTopicIds1', selectedTopicIds);
     const handleAssignTopic = async (endConfirmationValue) => {
+        console.log("dueDate", dueDate);
+        
+
         setIsLoading(true);
         console.log("chapter_id", chapterId, "course_id", courseId, "class_id", classId);
         try {
@@ -131,13 +152,18 @@ const Mensuration = () => {
             if (!topic_ids.length) {
                 console.warn('No topics selected, sending an empty topic_ids array');
             }
-
+            let timestamp = 0;
+            if(dueDate && dueDate !== ''){
+            const date = new Date(dueDate); 
+            timestamp = Math.floor(date.getTime() / 1000); // Convert to seconds
+            }
+            console.log('timestamp',timestamp); // Output: 1739337600
 
             const payload = {
                 chapter_id: chapterId,
                 section_id: classId,
                 topic_ids,
-                ...(dueDate && { chapter_due_date: dueDate }),
+                ...(dueDate && { chapter_due_date: timestamp }),
                 ...(endConfirmationValue == true && { end_Confirmation: true })
             };
 
@@ -338,39 +364,91 @@ const Mensuration = () => {
         setShowAnswer(!showAnswer);
     };
 
-    const dummyQuestions = [
-        {
-            question: "A train travels 180 km in 3 hours. What is its average speed in km/h?",
-            options: ["30", "45", "60", "75"],
-            correct: "45"
-        },
-        {
-            question: "If a number is divided by 7, it gives a remainder of 3. What will be the remainder when the square of this number is divided by 7?",
-            options: ["0", "1", "2", "4"],
-            correct: "4"
-        },
-        {
-            question: "The sum of two consecutive even numbers is 54. What is the smaller number?",
-            options: ["24", "26", "28", "22"],
-            correct: "26"
-        },
-        {
-            question: "A shopkeeper marks an item at $120 and offers a discount of 20%. What is the selling price of the item?",
-            options: ["$90", "$96", "$100", "$102"],
-            correct: "$90"
-        },
-        {
-            question: "What is the least common multiple (LCM) of 12 and 18?",
-            options: ["24", "30", "36", "48"],
-            correct: "30"
-        },
-        {
-            question: "A rectangular field has a length of 20 meters and a width of 15 meters. What is its area?",
-            options: ["200", "250", "300", "400"],
-            correct: "300"
-        }
-    ];
+const handleQuestionData = async (class_id,chapter_id,course_id,topic_id,type) => {
+console.log('testnew',class_id,chapter_id,course_id,topic_id,type);
 
+const transformApiResponse = (apiResponse) => {
+    if (!apiResponse || !apiResponse.data || !apiResponse.data.questions) {
+      return [];
+    }
+    return apiResponse.data.questions.map((q) => ({
+      question: q.questiontext, // Keep HTML tags
+      options: q.options.map((opt) => opt.optiontext), // Keep HTML tags in options
+      correct:
+        q.options.find((opt) => opt.options === q.correctoption)?.optiontext || "",
+    }));
+  };
+
+        try {
+            const response = await fetchQuestionList(class_id,chapter_id,course_id,topic_id,type);
+      
+            console.log('API Response: fetchcriticaltaskslist', response);
+
+            const transformedData = transformApiResponse(response);
+
+            console.log('API Response: transformedData', transformedData);
+            setSelectedAssignment(transformedData);
+            setDummyQuestions(transformedData);
+            // Optionally set your state if you want to use the response data:
+            // console.log();
+            // setTodoTasksListData(response);
+            // setNotificationsCount(response.message.data.notification.length);
+            // setIsModalOpen(true);
+      
+          } catch (err) {
+            console.error('Error fetching chapter details:', err);
+            // Optionally show a toast error if needed:
+            // toast.error('Error chapter details. Please try again.');
+          } finally {
+            // Optionally handle any cleanup or set loading state here
+            // setIsLoading(false);
+            // setIsAssignModalOpen(false);
+          }
+    
+
+}
+
+const handleCompletetopic = async() => {
+    console.log('Completetopic');
+    console.log('--------------------------------',dueDate)
+    try {
+        const topic_ids = selectedTopicIds.filter(
+            (id) => !ChapterData?.topics?.find((topic) => topic.topic_id === id && topic.is_assigned)
+        );
+        let timestamp = 0;
+        if(dueDate && dueDate !== ''){
+            console.log('testing due date');
+        const date = new Date(dueDate); 
+         timestamp = Math.floor(date.getTime() / 1000); // Convert to seconds
+        }
+        console.log('timestamp',timestamp);
+        console.log('isCRQChecked',dueDate);
+        const payload = {
+            chapter_id: chapterId,
+            course_id: courseId,
+            section_id: classId,
+            topic_ids,
+            ...(isCLTChecked && { is_CLT_available: true }),
+            // ...(dueDate && { chapter_due_date: timestamp }),
+        };
+
+        console.log('payload',payload);
+        // const response = await updateEndedChapterTopic(payload);
+
+        // if (classId && courseId && chapterId) {
+        //     fetchData(classId, courseId, chapterId);
+        // }
+        // console.log('API Response:', response);
+
+    } catch (err) {
+        // toast.error('Error starting chapter. Please try again.');
+        console.error('Error starting chapter:', err);
+    } finally {
+        // setIsLoading(false);
+        // setIsAssignModalOpen(false);
+    }
+
+}
     return (
         <div className="class-overview-container">
             {loading ? (
@@ -462,7 +540,10 @@ const Mensuration = () => {
                                                 width={20}
                                                 height={20}
                                             />
-                                            <div className="df">
+                                            <div className="df" onClick={() => {
+                                                                                handleQuestionData(ChapterData.class_id,ChapterData.chapter_id,
+                                                                                ChapterData.course_id,null,'CRQ');
+                                                                                }}>
                                                 <p
                                                     className="chapter-name"
                                                     style={{ fontSize: '18px', color: '#6166AE' }}
@@ -594,7 +675,10 @@ const Mensuration = () => {
                                                                                 color: '#6166AE',
                                                                                 cursor: 'pointer'
                                                                             }}
-                                                                            onClick={() => setSelectedAssignment(dummyQuestions)}
+                                                                            onClick={() => {
+                                                                                handleQuestionData(ChapterData.class_id,ChapterData.chapter_id,
+                                                                                ChapterData.course_id,topic.topic_id,'PE');
+                                                                                }}
                                                                         >
                                                                             {assignment.name}
                                                                         </p>
@@ -620,7 +704,40 @@ const Mensuration = () => {
                                                             >
                                                                 Multimedia
                                                             </h4>
-                                                            {topic.multimedias.map((media, idx) => (
+                                                            {topic.multimedias.map((media, idx) => {
+    console.log('media', media); // Correct way to log inside .map()
+console.log('idx', topic.assignments[0].question_count);
+    return (
+        <div key={idx} className="media-item">
+            <Image
+                src={VideoIcon}
+                className="icon-container"
+                alt="Multimedia Icon"
+                width={20}
+                height={20}
+            />
+            <div className="df">
+                <p
+                    className="chapter-name"
+                    style={{
+                        fontSize: '18px',
+                        color: '#6166AE',
+                        cursor: 'pointer'
+                    }}
+                    onClick={() => setSelectedMedia({ name: "Sample Video", url: media.url, topicName:topic.topic_name,count:topic.assignments[0].question_count })}
+                >
+                    {media.name}
+                </p>
+                <p className="subheading">
+                    {media.description}
+                </p>
+            </div>
+        </div>
+    );
+})}
+
+                                                            {/* {topic.multimedias.map((media, idx) => (
+                                                                console.log('media',media),
                                                                 <div key={idx} className="media-item">
                                                                     <Image
                                                                         src={VideoIcon}
@@ -646,7 +763,7 @@ const Mensuration = () => {
                                                                         </p>
                                                                     </div>
                                                                 </div>
-                                                            ))}
+                                                            ))} */}
                                                         </div>
                                                     )}
                                                 </div>
@@ -683,7 +800,10 @@ const Mensuration = () => {
                                     <div className="chart-section topic-title mb20">
                                         <div className="assignment">
                                             <Image src={ChapterData?.clt?.image} className="icon-container" alt="Assignment Icon" width={20} height={20} />
-                                            <div className='df'>
+                                            <div className='df' onClick={() => {
+                                                                                handleQuestionData(ChapterData.class_id,ChapterData.chapter_id,
+                                                                                ChapterData.course_id,null,'CLT');
+                                                                                }}>
                                                 <p className="chapter-name" style={{ fontSize: '18px', color: '#6166AE' }}>{ChapterData?.clt.name}</p>
                                                 <p className="subheading">{ChapterData?.chapter_name} - <span style={{ color: '#6166AE', fontWeight: '600' }}>
                                                     {ChapterData?.clt.question_count ? ChapterData?.clt.question_count : 0} Questions</span>
@@ -730,11 +850,17 @@ const Mensuration = () => {
                                     )}
                                 </div>
                                 <button
-                                    onClick={openAssignModal}
+                                    onClick={() =>
+                                        ChapterData?.chapter_status === "completed"
+                                            ? handleCompletetopic()
+                                            : openAssignModal()
+                                    }
+                                
                                     className={isMilestoneVisible ? "modal-yes-button" : "start-task-button"}
                                     style={!isMilestoneVisible ? { marginTop: '25px', fontSize: '15px', padding: '10px 40px' } : {}}
                                 >
-                                    {isMilestoneVisible
+                                    {ChapterData?.chapter_status === "completed"
+                                                        ? "Assign Pending" :isMilestoneVisible
                                         ? "End Chapter"
                                         : ChapterData?.chapter_status === "ongoing"
                                             ? "Assign Topic"
@@ -804,14 +930,22 @@ const Mensuration = () => {
                                     <div className="teacherView">
                                         {selectedAssignment.map((q, index) => (
                                             <div className="quiz-container" key={index} style={{ display: 'flex', justifyContent: 'space-between', flexDirection: 'column' }}>
-                                                <div className="question">{q.question}</div>
+                                                <div className="question" dangerouslySetInnerHTML={{
+                                                        __html: DOMPurify.sanitize(
+                                                            q.question
+                                                        ),
+                                                    }}></div>
                                                 <div>
                                                     {q.options.map((option, idx) => (
                                                         <div key={idx} className="option">
                                                             <span className={`option-label ${option === q.correct ? "highlight-answer" : ""}`}>
                                                                 {String.fromCharCode(65 + idx)}
                                                             </span>
-                                                            {option}
+                                                            {/* {option} */}
+                                                            <div dangerouslySetInnerHTML={{
+                                __html: DOMPurify.sanitize(option),
+                            }}></div>
+
                                                         </div>
                                                     ))}
                                                 </div>
@@ -820,52 +954,62 @@ const Mensuration = () => {
                                     </div>
                                 )}
 
-                                {view === "student" && (
-                                    <div>
-                                        <div className="studentView">
-                                            <div className="quiz-container" style={{ display: 'flex', justifyContent: 'space-between', flexDirection: 'column', width: '100%' }}>
-                                                <div className="question">{currentQuestionIndex + 1} - {dummyQuestions[currentQuestionIndex].question}</div>
-                                                <div>
-                                                    {dummyQuestions[currentQuestionIndex].options.map((option, idx) => (
-                                                        <label key={idx} className="option">
-                                                            <input type="radio" name="answer" />
-                                                            <span>{String.fromCharCode(65 + idx)}</span> {option}
-                                                        </label>
-                                                    ))}
-                                                </div>
-                                            </div>
+{view === "student" && (
+    <div>
+        <div className="studentView">
+            <div className="quiz-container" style={{ display: 'flex', justifyContent: 'space-between', flexDirection: 'column', width: '100%' }}>
+                
+                {/* Render Question with HTML Sanitization */}
+                <div className="question" dangerouslySetInnerHTML={{
+                    __html: DOMPurify.sanitize(dummyQuestions[currentQuestionIndex].question),
+                }}></div>
 
-                                            {/* Answer Box (Visible only when 'Show Answer' is clicked) */}
-                                            {showAnswer && (
-                                                <div className="answer-box">
-                                                    <p className="correct-answer">
-                                                        Correct answer is <span className="answer-circle">
-                                                            {String.fromCharCode(65 + dummyQuestions[currentQuestionIndex].options.indexOf(dummyQuestions[currentQuestionIndex].correct))}
-                                                        </span>
-                                                    </p>
-                                                    <h4>Solution</h4>
-                                                    <div className="solution-content">
-                                                        <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Explanation goes here...</p>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
+                <div>
+                    {dummyQuestions[currentQuestionIndex].options.map((option, idx) => (
+                        <label key={idx} className="option">
+                            <input type="radio" name="answer" />
+                            <span>{String.fromCharCode(65 + idx)}</span> 
+                            {/* Render Option as HTML */}
+                            <div dangerouslySetInnerHTML={{
+                                __html: DOMPurify.sanitize(option),
+                            }}></div>
+                        </label>
+                    ))}
+                </div>
+            </div>
 
-                                        {/* Navigation Buttons */}
-                                        <div className="popup-footer">
-                                            <span className="prev-button" onClick={handlePrevQuestion} style={{ cursor: currentQuestionIndex === 0 ? 'not-allowed' : 'pointer', opacity: currentQuestionIndex === 0 ? 0.5 : 1 }}>
-                                                <FaChevronLeft />
-                                            </span>
-                                            <span className="show-answer-button" onClick={toggleShowAnswer}>
-                                                {showAnswer ? "Hide Answer" : "Show Answer"}
-                                            </span>
-                                            <span className="next-button" onClick={handleNextQuestion} style={{ cursor: currentQuestionIndex === dummyQuestions.length - 1 ? 'not-allowed' : 'pointer', opacity: currentQuestionIndex === dummyQuestions.length - 1 ? 0.5 : 1 }}>
-                                                <FaChevronRight />
-                                            </span>
-                                        </div>
-                                    </div>
-                                )}
+            {/* Answer Box (Visible only when 'Show Answer' is clicked) */}
+            {showAnswer && (
+                <div className="answer-box">
+                    <p className="correct-answer">
+                        Correct answer is 
+                        <span className="answer-circle">
+                            {String.fromCharCode(65 + dummyQuestions[currentQuestionIndex].options.indexOf(dummyQuestions[currentQuestionIndex].correct))}
+                        </span>
+                    </p>
+                    <h4>Solution</h4>
+                    <div className="solution-content">
+                    <p>{dummyQuestions[currentQuestionIndex].options}</p>
 
+                    </div>
+                </div>
+            )}
+        </div>
+
+        {/* Navigation Buttons */}
+        <div className="popup-footer">
+            <span className="prev-button" onClick={handlePrevQuestion} style={{ cursor: currentQuestionIndex === 0 ? 'not-allowed' : 'pointer', opacity: currentQuestionIndex === 0 ? 0.5 : 1 }}>
+                <FaChevronLeft />
+            </span>
+            <span className="show-answer-button" onClick={toggleShowAnswer}>
+                {showAnswer ? "Hide Answer" : "Show Answer"}
+            </span>
+            <span className="next-button" onClick={handleNextQuestion} style={{ cursor: currentQuestionIndex === dummyQuestions.length - 1 ? 'not-allowed' : 'pointer', opacity: currentQuestionIndex === dummyQuestions.length - 1 ? 0.5 : 1 }}>
+                <FaChevronRight />
+            </span>
+        </div>
+    </div>
+)}
 
 
                             </div>
@@ -879,9 +1023,9 @@ const Mensuration = () => {
                             <div className="modal-content" style={{ minWidth: "800px", minHeight: "500px" }}>
                                 <div className='dfjs '>
                                     <h3 className=' '>Video</h3>
-                                    <button className="close-button" > <RxCross2 /> </button>
+                                    <button className="close-button" onClick={() => setSelectedMedia(false)} > <RxCross2 /> </button>
                                 </div>
-                                <p className='modalDetail'>Understanding Elementary Shapes - <span>12 Questions</span></p>
+                                <p className='modalDetail'>{selectedMedia.topicName} - <span>{selectedMedia.count} Questions</span></p>
 
                                 <div className="video-container" style={{ marginTop: '30px' }}>
                                     {selectedMedia?.url ? (
