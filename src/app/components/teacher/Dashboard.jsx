@@ -347,7 +347,7 @@ const handleTodoList = async (type,class_id,course_id,chapter_id,school_id,heade
         </div>
       ) : (
         <div className="classes-container">
-          {classes.classes.map((classItem, index) => (
+          {classes?.classes?.map((classItem, index) => (
             <div
               key={index}
               className="class-card"

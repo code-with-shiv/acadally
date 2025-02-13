@@ -1006,7 +1006,20 @@ const Mensuration = () => {
                 {/* isAllTopicsAssigned == false && ChapterData?.chapter_status === "completed"
                                                         ? "" : */}
                 {!isAllTopicsAssigned &&
-                ChapterData?.chapter_status === "completed" ? null : (
+                ChapterData?.chapter_status === "completed" ? <button
+                className="end-task-button"
+                style={
+                  !isMilestoneVisible
+                    ? {
+                        marginTop: "25px",
+                        fontSize: "15px",
+                        padding: "10px 40px",
+                      }
+                    : {}
+                }
+              >
+                View Reports
+              </button> : (
 
                   <>
 
@@ -1065,7 +1078,7 @@ const Mensuration = () => {
                         : "Start & Assign"}
                     </button>
 
-                    {ChapterData?.chapter_status === "completed" ? (
+                    {ChapterData?.chapter_status == "completed" ? (
                       <button
                         className="end-task-button"
                         style={

@@ -278,7 +278,7 @@ function EmailPass() {
                     >
                       <i
                         className={
-                          showPassword ? "fa fa-eye" : "fa fa-eye-slash"
+                          showPassword ? "fa fa-eye-slash" :"fa fa-eye"
                         }
                       ></i>
                     </span>
