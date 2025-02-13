@@ -92,13 +92,14 @@ export const fetchMilestonePopupData = async (class_id, course_id, chapter_id) =
   }
 }
 
-export const updateEndedChapter = async (chapterId, courseId, sectionId,topic_ids , isCLTAvailable) => {
+export const updateEndedChapter = async (chapterId, courseId, sectionId,topic_ids , isCLTAvailable,timestamp) => {
   try {
     const payload = {
       chapter_id: chapterId,
       section_id: sectionId,
       ...(topic_ids && topic_ids.length > 0 && { topic_ids }),
       is_CLT_available: isCLTAvailable,
+      chapter_due_date: timestamp,
     };
     console.log("payload1", payload);
     const response = await axiosInstance.patch('/teacherapis/end_assign_chapter/', payload);
@@ -266,19 +267,27 @@ export const fetchQuickEndChapterData = async (class_id, course_id,chapter_id) =
 }
 
 
-export const QuickEndChapter = async (class_id, chapter_id,topic_ids) => {
-  console.log('Sending API request with payload:', { chapter_id, class_id, topic_ids });
+export const QuickEndChapter = async (class_id, chapter_id,topic_ids,isAssigned) => {
+  console.log('Sending API request with payload:', { chapter_id, class_id, topic_ids,isAssigned });
   try {
-    console.log('Sending API request with payload:', { chapter_id, class_id, topic_ids });
+    console.log('Sending API request with payload:', { chapter_id, class_id, topic_ids,isAssigned });
     const response = await axiosInstance.patch(`/teacherapis/end_assign_chapter/`,
       {
         chapter_id: chapter_id,
         section_id: class_id,
         topic_ids: topic_ids,  // Add topic IDs if needed
-        is_CLT_available: true
+        is_CLT_available: isAssigned,
+        end_Confirmation:true // optional fields
     },
 
     );
+
+    if (response.status == 200 && response.data.status === 'success') {
+      toast.success(response.data.message || 'Chapter Ended successfully!');
+    } else {
+      toast.warning(response.data.message || 'Something went wrong, please try again.');
+    }
+
     return response.data;
   } catch (error) {
     console.error('Error fetching chapter list:', error);
@@ -351,17 +360,13 @@ export const fetchQuestionList= async (class_id,chapter_id,course_id,topic_id,te
 
 export const updateEndedChapterTopic = async (payload) => {
   try {
-    // const payload = {
-    //   chapter_id: chapterId,
-    //   section_id: sectionId,
-    //   ...(topic_ids && topic_ids.length > 0 && { topic_ids }),
-    //   is_CLT_available: isCLTAvailable,
-    // };
-    console.log("payload1", payload);
+
+    // console.log("payload1", payload);
+
     const response = await axiosInstance.patch('/teacherapis/update_ended_chapter/', payload);
 
-    if (response.status === 200 && response.data.status === 'success') {
-      toast.success(response.data.message || 'Chapter started successfully!');
+    if (response.status == 200 && response.data.status === 'success') {
+      toast.success(response.data.message || 'Topic assigned successfully!');
     } else {
       toast.warning(response.data.message || 'Something went wrong, please try again.');
     }

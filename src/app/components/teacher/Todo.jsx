@@ -172,9 +172,9 @@ console.log("recall",activeType);
     <div className="main-content">
       <div className="class-overview-header">
         <div className="classheading">
-          <span>
+          {/* <span>
             <Image src={left} alt="Left Icon" width={20} height={20} />
-          </span>
+          </span> */}
           <h2>My Priority Tasks</h2>
         </div>
       </div>
@@ -212,11 +212,24 @@ console.log("recall",activeType);
             className="chart-section mb20 mt20"
             filter={task.priority}
           >
-            <div className="dfjs todocardtop high-head">
+            {/* <div className="dfjs todocardtop {task.priority == high ? high-head : task.priority == high ? midum-head : task.priority == high ? low-head : ''}"> */}
+
+            <div className={`dfjs todocardtop ${
+  task.priority === "high" ? "high-head" :
+  task.priority === "medium" ? "medium-head" :
+  task.priority === "low" ? "low-head" : ""
+}`}>
+
               <p>{task.header}</p>
               <span>{task.class_name}</span>
             </div>
-            <div className="dfjs highborder">
+            {/* <div className="dfjs {task.priority == high ? highborder : task.priority == high ? mediumborder : task.priority == high ? lowborder: ''}"> */}
+            <div className={`dfjs ${
+  task.priority === "high" ? "highborder" :
+  task.priority === "medium" ? "mediumborder" :
+  task.priority === "low" ? "lowborder" : ""
+}`}>
+
               <div className="df ml10">
                 <p
                   className="chapter-name"
@@ -305,7 +318,7 @@ console.log("recall",activeType);
                       className="modal-no-button"
                       onClick={() =>
                         handleTodoList(
-                          0,
+                          3,
                           task.section_id,
                           task.course_id,
                           task.chapter_id,

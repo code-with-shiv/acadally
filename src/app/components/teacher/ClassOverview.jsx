@@ -48,6 +48,10 @@ console.log('quickChapterDataquickChapterData',quickChapterData);
     // const response = await updateEndedChapter(chapterId, courseId, classId, topic_ids, isCLTChecked, isMilestoneVisible);
     // Generate class options for the dropdown
 
+ const [isAssigned, setIsAssigned] = useState(false);
+ const [isCheckboxVisible, setIsCheckboxVisible] = useState(false);
+ const [isVisible, setIsvisible] = useState(false);
+ const [isDisabled, setIsDisabled] = useState(false);
 
      
     
@@ -323,6 +327,12 @@ console.log('quickChapterDataquickChapterData',quickChapterData);
             setCheckAssigned(hasUnassignedTopics);
             console.log('hasUnassignedTopics',hasUnassignedTopics); 
             setQuickChapterData(response);
+            
+            setIsAssigned(response.data.is_assigned);
+            setIsCheckboxVisible(response.data.is_checkbox_visible);
+            setIsvisible(response.data.is_visible);
+            setIsDisabled(response.data.is_disabled);
+
             console.log('API Response: updateEndedChapter', response);
             setIsModalOpen(true);
 
@@ -340,9 +350,9 @@ console.log('quickChapterDataquickChapterData',quickChapterData);
 
     console.log('classOverviewquickChapterData', quickChapterData);
 
-    const handleQuickEndChapter = async (chapterId,classId,courseId) => {
+    const handleQuickEndChapter = async (chapterId,classId,courseId,isAssigned) => {
       console.log('handleQuickEndChapter', quickChapterData);
-      console.log('chapterIdchapterId',chapterId+'==='+classId+'==='+courseId);
+      console.log('handleQuickEndChapterhandleQuickEndChapter',chapterId+'==='+classId+'==='+courseId,'===isAssigned',isAssigned);
       // const topicIds = quickChapterData?.data?.topics?.map(topic => topic.topic_id) || [];
       const topicIds = quickChapterData?.data?.topics
   ?.filter(topic => topic.topic_assigned === false) // Filter only unassigned topics
@@ -352,7 +362,7 @@ console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...]
 
         try {
 
-          const response = await QuickEndChapter(classId,chapterId,topicIds);
+          const response = await QuickEndChapter(classId,chapterId,topicIds,isAssigned);
 
           // setQuickChapterData(response);
           console.log('API Response: updateEndedChapter', response);
@@ -363,7 +373,7 @@ console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...]
           console.error('Error chapter details', err);
         } finally {
           // setIsLoading(false);
-          // setIsAssignModalOpen(false);
+          setIsModalOpen(false);
         }
       setIsModalOpen(false);
     }
@@ -640,6 +650,9 @@ console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...]
               </div>
               ))}
 
+
+
+          {isVisible && (
               <div className="milestone-section topic-title mb20 mt20">
                 <div className="assignment">
                   <Image src={CLTIcon} className="icon-container" alt="Assignment Icon" width={20} height={20} />
@@ -648,12 +661,24 @@ console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...]
                     <p className="subheading"> {quickChapterData?.data?.milestone_questions_count} Questions</p>
                   </div>
                 </div>
-                <input type="checkbox" className="select-topic-checkbox" disabled checked/>
-              </div>
+
+                {isCheckboxVisible && (
+                  <input
+                    type="checkbox"
+                    className="select-topic-checkbox"
+                    disabled={isDisabled}
+                    checked={isAssigned}
+                    onChange={(e) => setIsAssigned(e.target.value)}
+                  />
+                )}
+
+                </div>
+              )}
+
             </div>
             <div className="modal-buttons">
             <button onClick={() => setIsModalOpen(false)} className="modal-no-button">No</button>
-            <button onClick={() => {handleQuickEndChapter(chapterId,classId,courseId);}} className="modal-yes-button">Yes</button>
+            <button onClick={() => {handleQuickEndChapter(chapterId,classId,courseId,isAssigned);}} className="modal-yes-button">Yes</button>
 
             </div>
           </div>
