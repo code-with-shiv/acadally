@@ -6,6 +6,7 @@ export const useChapterData = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
+    
     const fetchData = async (class_id, course_id, chapter_id, chapterName = '', className = '') => {
         console.log(class_id, course_id, chapter_id);
         if (!class_id || !course_id || !chapter_id) {
