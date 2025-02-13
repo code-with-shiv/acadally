@@ -72,7 +72,7 @@ const CompletedChapters = () => {
                     <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </span>
-                    <h2>Total Chapters ({chapters_count})</h2>
+                    <h2>Completed Chapters ({chapters_count})</h2>
                 </div>
 
                 <ClassDropdown onClassChange={handleClassSelect} />

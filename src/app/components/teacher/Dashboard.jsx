@@ -22,6 +22,7 @@ import { useTeacherClasses } from '../../hooks/teacher/useTeacherClasses';
 import { useTeacherAssignedChapter } from '../../hooks/teacher/useTeacherAssignedChapter';
 import { useMilestonePopupData } from '../../hooks/teacher/useMilestonePopupData';
 import { fetchcriticaltaskslist} from '../../api/teacherAPI';
+
 // import BaseModal from './modals/BaseModal';
 import EndChapterModal from './modals/EndChapterModal';
 import Loader from "../Loader";
@@ -35,7 +36,7 @@ const criticalTasksData = [
 
 const MainContent = () => {
   const router = useRouter();
-
+  const [checkAssigned, setCheckAssigned] = useState(false);
   const [activeModal, setActiveModal] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [classId, setClassId] = useState(0); // Example class ID
@@ -51,6 +52,11 @@ const MainContent = () => {
   const [recallTodo, setRecallTodo] = useState(0);
   // const [isModalOpen, setIsModalOpen] = useState(false);
   const [quickChapterData, setQuickChapterData] = useState([]);
+
+  const [isAssigned, setIsAssigned] = useState(false);
+ const [isCheckboxVisible, setIsCheckboxVisible] = useState(false);
+ const [isVisible, setIsvisible] = useState(false);
+ const [isDisabled, setIsDisabled] = useState(false);
 
   const { classes, loading: classesLoading, error: classesError } = useTeacherClasses();
   const { AssignedChapter, loading: assignedChapterLoading, error: assignedChapterError } = useTeacherAssignedChapter();
@@ -220,7 +226,13 @@ const handleQuickEndDetails = async (chapterId, classId, courseId) => {
        
 
         const response = await fetchQuickEndChapterData(classId, courseId, chapterId);
+        const hasUnassignedTopics = response.data.topics.some(topic => topic.topic_assigned === false);
 
+        setCheckAssigned(hasUnassignedTopics);
+ setIsAssigned(response.data.is_assigned);
+            setIsCheckboxVisible(response.data.is_checkbox_visible);
+            setIsvisible(response.data.is_visible);
+            setIsDisabled(response.data.is_disabled);
         setQuickChapterData(response);
         console.log('API Response: updateEndedChapter', response);
         setIsModalOpen(true);
@@ -237,9 +249,9 @@ const handleQuickEndDetails = async (chapterId, classId, courseId) => {
 
 }
 
-const handleQuickEndChapter = async (chapterId,classId,courseId) => {
+const handleQuickEndChapter = async (chapterId,classId,courseId,isAssigned) => {
   console.log('handleQuickEndChapter', quickChapterData);
-  console.log('chapterIdchapterId',chapterId+'==='+classId+'==='+courseId);
+  console.log('chapterIdchapterId',chapterId+'==='+classId+'==='+courseId,isAssigned);
   // const topicIds = quickChapterData?.data?.topics?.map(topic => topic.topic_id) || [];
   const topicIds = quickChapterData?.data?.topics
 ?.filter(topic => topic.topic_assigned === false) // Filter only unassigned topics
@@ -249,7 +261,7 @@ console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...]
 
     try {
 
-      const response = await QuickEndChapter(classId,chapterId,topicIds);
+      const response = await QuickEndChapter(classId,chapterId,topicIds,isAssigned);
 
       // setQuickChapterData(response);
       console.log('API Response: updateEndedChapter', response);
@@ -260,7 +272,7 @@ console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...]
       console.error('Error chapter details', err);
     } finally {
       // setIsLoading(false);
-      // setIsAssignModalOpen(false);
+      setIsModalOpen(false);
     }
   setIsModalOpen(false);
 }
@@ -629,7 +641,7 @@ const handleTodoList = async (type,class_id,course_id,chapter_id,school_id,heade
   </>
 ) : task.header_condition === 'assign_more_topics' ? (
   <>
-    <button className="starting-button" onClick={() => handleTodoList(0,task.section_id,task.course_id,task.chapter_id,task.school_id,task.header,task.case)}
+    <button className="starting-button" onClick={() => handleTodoList(3,task.section_id,task.course_id,task.chapter_id,task.school_id,task.header,task.case)}
       >No, End Chapter</button>
     <button className="start-task-button" onClick={() => handleTodoList(3,task.section_id,task.course_id,task.chapter_id,task.school_id,task.header,task.case)}>Yes, Assign Topics</button>
   </>
@@ -664,7 +676,11 @@ const handleTodoList = async (type,class_id,course_id,chapter_id,school_id,heade
         <div className="modal-overlay">
           <div className="modal-content">
             <div className="modal-content-header">
-              <h2>Do you want to end this chapter and assign the milestone?</h2>
+              <h2>
+               {checkAssigned
+    ? "Unassigned topic won’t be in the milestone quiz. Do you want to end this chapter without assigning the milestone?"
+    : "Do you want to end this chapter and assign the milestone?"}
+</h2>
               <div className="chapter-title">
                 <span style={{ color: '#fff' }}> {chapterNamePopup}</span>
                 <span className="chapter-class">{classNamePopup}</span>
@@ -702,7 +718,7 @@ const handleTodoList = async (type,class_id,course_id,chapter_id,school_id,heade
               </div>
               ))}
 
-              <div className="milestone-section topic-title mb20 mt20">
+              {/* <div className="milestone-section topic-title mb20 mt20">
                 <div className="assignment">
                   <Image src={CLTIcon} className="icon-container" alt="Assignment Icon" width={20} height={20} />
                   <div className='df'>
@@ -711,11 +727,32 @@ const handleTodoList = async (type,class_id,course_id,chapter_id,school_id,heade
                   </div>
                 </div>
                 <input type="checkbox" className="select-topic-checkbox" disabled checked/>
-              </div>
+              </div> */}
+{isVisible && (
+              <div className="milestone-section topic-title mb20 mt20">
+                <div className="assignment">
+                  <Image src={CLTIcon} className="icon-container" alt="Assignment Icon" width={20} height={20} />
+                  <div className='df'>
+                    <p className="chapter-name" style={{ fontSize: '18px', color: '#5E5E5E' }}>Milestone</p>
+                    <p className="subheading"> {quickChapterData?.data?.milestone_questions_count} Questions</p>
+                  </div>
+                </div>
+                {isCheckboxVisible && (
+                  <input
+                    type="checkbox"
+                    className="select-topic-checkbox"
+                    disabled={isDisabled}
+                    checked={isAssigned}
+                    onChange={(e) => setIsAssigned(e.target.value)}
+                  />
+                )}
+                </div>
+              )}
+
             </div>
             <div className="modal-buttons">
             <button onClick={() => setIsModalOpen(false)} className="modal-no-button">No</button>
-            <button onClick={() => {handleQuickEndChapter(chapterId,classId,courseId);}} className="modal-yes-button">Yes</button>
+            <button onClick={() => {handleQuickEndChapter(chapterId,classId,courseId,isAssigned);}} className="modal-yes-button">Yes</button>
 
             </div>
           </div>
