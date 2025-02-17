@@ -472,7 +472,9 @@ console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...]
             </button>
           </div>
           <div className="toggle-section-right">
-            <Skeleton width="25px" height="25px" />
+            {/* <Skeleton width="25px" height="25px" /> */}
+            <Image src={DataAnalytics} alt='Data Analytics Icon' width={25} height={25} />
+
             <span>View Grade - Section Reports</span>
           </div>
         </div>

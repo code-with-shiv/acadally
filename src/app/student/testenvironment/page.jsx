@@ -500,6 +500,8 @@ const Quiz = () => {
   if (questions < 1) {
     return <Loader />;
   }
+
+  console.log('data',responses);
   return (
     (
       <div className="quiz-container">
@@ -595,28 +597,37 @@ const Quiz = () => {
                       let value = -1;
                       const currentResponse = responses.find(
                         (response) =>
-                          response.questionId ===
+                          response.questionId ==
                           questions[currentQuestionIndex].questionId
                       );
-
+                      console.log('response.questionId',responses);
+                      console.log('questions[currentQuestionIndex].questionId',questions[currentQuestionIndex].questionId);
+                      console.log('currentResponse',currentResponse);
+                      console.log('prevIndex',prevIndex);
                       if (prevIndex == null || prevIndex == undefined) {
+                        console.log('currentResponse1',currentResponse);
                         if (currentResponse) {
-                          if (
-                            currentResponse.selectedOption == index &&
+                          console.log('currentResponse2',currentResponse);
+                          if (currentResponse.selectedOption == index &&
                             currentResponse.selectedOption > -1
                           ) {
+                            console.log('currentResponse3',currentResponse);
                             value = -1;
                           } else {
+                            console.log('currentResponse4',index);
                             value = index;
                           }
                         } else {
                         }
                       } else if (currentResponse.selectedOption !== index) {
+                        console.log('currentResponse5',index);
                         value = index;
                       } else {
+                        console.log('handleCheckBoxhandleCheckBox',value);
                       }
                       // Return the new index
                       handleCheckBox(value);
+                      console.log('handleCheckBox',value);
                       return value;
                     });
                   }}

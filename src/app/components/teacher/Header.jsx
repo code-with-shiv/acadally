@@ -9,17 +9,26 @@ import SearchIcon from '../../../../public/images/teacher/Search.svg';
 import { useTeacher } from '../../context/TeacherContext';
 // import {useTeacherDetails} from "../../hooks/teacher/useTeacherDetails";
 import Skeleton from '../../components/Skeleton';
+import { usePathname, useRouter } from 'next/navigation';
 
 
 const Header = ({ toggleSidebar }) => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const pathSegments = pathname.split('/');
+  const currentPage = pathSegments[pathSegments.length - 1];
+  // console.log('currentPage',currentPage);
   const { teacherData } = useTeacher();
 
   return (
     <div className="header">
-      <div className="header-title-section">
-        <h2 className="header-title">Dashboard</h2>
-        <p className="subheading">Welcome back to AcadAlly</p>
-      </div>
+      {currentPage === "dashboard" ? (
+  <div className="header-title-section">
+    <h2 className="header-title">Dashboard</h2>
+    <p className="subheading">Welcome back to AcadAlly</p>
+  </div>
+) : <div></div>}
+
 
       {/* <div className="search-bar">
         <div className="search-input-container">

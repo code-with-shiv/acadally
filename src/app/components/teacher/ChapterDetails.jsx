@@ -812,7 +812,7 @@ const Mensuration = () => {
                                 console.log("media", media); // Correct way to log inside .map()
                                 console.log(
                                   "idx",
-                                  topic.assignments[0].question_count
+                                  topic?.assignments[0]?.question_count
                                 );
                                 return (
                                   <div key={idx} className="media-item">
@@ -837,8 +837,7 @@ const Mensuration = () => {
                                             url: media.url,
                                             topicName: topic.topic_name,
                                             count:
-                                              topic.assignments[0]
-                                                .question_count,
+                                              topic?.assignments[0]?.question_count,
                                           })
                                         }
                                       >
@@ -953,8 +952,8 @@ const Mensuration = () => {
                             <span
                               style={{ color: "#6166AE", fontWeight: "600" }}
                             >
-                              {ChapterData?.clt.question_count
-                                ? ChapterData?.clt.question_count
+                              {ChapterData?.clt?.question_count
+                                ? ChapterData?.clt?.question_count
                                 : 0}{" "}
                               Questions
                             </span>

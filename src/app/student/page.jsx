@@ -676,7 +676,9 @@ export default function StudentWeb() {
                     <p style={{ color: "#FD6845", fontSize: "14px" }}>
                       {/* You need more discovery coins to buy  gem. */}
                       You need {remainingCoinsStatus} more discovery coins to
-                      buy {buyMoreGems} gem.
+                      buy {gemCount} gem.
+                      {/* You need {remainingCoinsStatus} more discovery coins to
+                      buy {buyMoreGems} gem. */}
                       {/* ${result.remaining_coins} */}
                     </p>
                   </>

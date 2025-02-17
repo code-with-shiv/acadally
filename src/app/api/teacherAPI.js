@@ -223,9 +223,14 @@ export const UpdateAssignChapter = async (payload) => {
     console.log('API Response:', response);
 
     if (response.status >= 200 && response.status < 300) {
+      if(response.data.message !== ''){
       toast.success( response.data.message);
+      }
     } else {
+      
+      if(response.data.message !== ''){
       toast.error( response.data.message);
+      }
     }
     return response.data;
   
