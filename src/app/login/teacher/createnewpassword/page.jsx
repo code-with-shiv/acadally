@@ -294,7 +294,7 @@ function Createnewpassword() {
                     >
                       <i
                         className={
-                          showPassword ? "fa fa-eye" : "fa fa-eye-slash"
+                          showPassword ? "fa fa-eye" :"fa fa-eye-slash" 
                         }
                       ></i>
                     </span>
@@ -322,7 +322,7 @@ function Createnewpassword() {
                     >
                       <i
                         className={
-                          showPassword1 ? "fa fa-eye-slash" : "fa fa-eye"
+                          showPassword1 ? "fa fa-eye" : "fa fa-eye-slash"
                         }
                       ></i>
                     </span>
