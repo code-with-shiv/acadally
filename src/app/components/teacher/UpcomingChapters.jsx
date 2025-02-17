@@ -84,7 +84,7 @@ const UpcomingChapter = () => {
                     <thead>
                         <tr>
                             <th>Chapter name</th>
-                            <th># of Topics</th>
+                            {/* <th># of Topics</th> */}
                             <th># of Resources</th>
                             <th>Action</th>
                         </tr>
@@ -125,9 +125,9 @@ const UpcomingChapter = () => {
                                             <span className="class-name"  style={{ cursor: 'pointer' }}  onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.name}</span>
                                         </div>
                                     </td>
-                                    <td className="learning-index">
+                                    {/* <td className="learning-index">
                                         <span className="class-students">{chapter.number}</span>
-                                    </td>
+                                    </td> */}
                                     <td className="class-students">
                                         <div className="resources-info">
                                             <span> Assignment - {chapter.assignment}</span>

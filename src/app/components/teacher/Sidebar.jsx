@@ -66,26 +66,26 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
 
             {/* Sidebar Content */}
             <div className="sidebar-content">
-                <Link href="dashboard" className={`navLink ${currentPage === 'dashboard' ? 'active' : ''}`}>
+                <Link href="/teacher/dashboard" className={`navLink ${currentPage === 'dashboard' ? 'active' : ''}`}>
                     <Image src={Speed} alt="Dashboard" className="hover-image1" />
                     <span>Dashboard</span>
                 </Link>
 
-                <Link href="class_overview" className={`navLink ${currentPage === 'class_overview' ? 'active' : ''}`}>
+                <Link href="/teacher/class_overview" className={`navLink ${currentPage === 'class_overview' ? 'active' : ''}`}>
                     <Image src={Assessment} alt="Class Overview" className="hover-image2" />
                     <span>Class Overview</span>
                 </Link>
 
-                <Link href="reports" className={`navLink ${currentPage === 'reports' ? 'active' : ''}`}>
+                <Link href="/teacher/reports" className={`navLink ${currentPage === 'reports' ? 'active' : ''}`}>
                     <Image src={DataAnalytics} alt="Reports" className="hover-image3" />
                     <span>Reports</span>
                 </Link>
 
-                <Link href="lesson_plans" className={`navLink ${currentPage === 'lesson_plans' ? 'active' : ''}`}>
+                <Link href="/teacher/lesson_plans" className={`navLink ${currentPage === 'lesson_plans' ? 'active' : ''}`}>
                     <Image src={BookOpen} alt="Lesson Plans" className="hover-image4" />
                     <span>Lesson Plans</span>
                 </Link>
-                <Link href="todo" className={`navLink ${currentPage === 'todo' ? 'active' : ''}`}>
+                <Link href="/teacher/todo" className={`navLink ${currentPage === 'todo' ? 'active' : ''}`}>
                     <Image src={BookOpen} alt="todo" className="hover-image4" />
                     <span>To Do Task</span>
                 </Link>
