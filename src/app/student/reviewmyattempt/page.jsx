@@ -410,11 +410,7 @@ const Quiz = () => {
             </div>
             <div style={{ marginTop: "10px" }}>
               <p>
-                Displacement is a vector quantity that depends on the initial
-                and final positions. Displacement, unlike distance, takes into
-                account the direction of motion. In this case. Since Usha ends
-                up where she started after swimming 180 m, her displacement is
-                zero.
+              {questions[currentQuestionIndex].qdata.correct_solution}
               </p>
             </div>
           </div>

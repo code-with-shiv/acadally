@@ -61,6 +61,7 @@ const Quiz = () => {
   // const isFirstRender = useRef(true);
   const [isFirstRender, setIsFirstRender] = useState(1);
   const router = useRouter();
+  // localStorage.removeItem(`quizResponses_${quizKey}`);
   useEffect(() => {
 
     // Set state based on query parameters
@@ -267,7 +268,9 @@ const Quiz = () => {
       }
     };
   
-    if (isFirstRender && schoolId > 0 && courseId > 0 && chapterId > 0 && sectionId > 0 && topicId > 0 && popupType !== null) {
+    // isFirstRender && schoolId > 0 && courseId > 0 && chapterId > 0 && sectionId > 0 && topicId > 0 && popupType !== null
+
+    if (schoolId > 0 && courseId > 0 && chapterId > 0 && sectionId > 0 && topicId > 0 && popupType !== null) {
       setIsFirstRender(false);
       fetchData();
     }
@@ -604,6 +607,7 @@ const Quiz = () => {
                       console.log('questions[currentQuestionIndex].questionId',questions[currentQuestionIndex].questionId);
                       console.log('currentResponse',currentResponse);
                       console.log('prevIndex',prevIndex);
+                      
                       if (prevIndex == null || prevIndex == undefined) {
                         console.log('currentResponse1',currentResponse);
                         if (currentResponse) {

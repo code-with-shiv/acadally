@@ -5,7 +5,8 @@ import { FiChevronDown } from "react-icons/fi";
 import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList';
 
 const ClassDropdown = ({ onClassChange, grade, subject }) => {
-
+console.log("ClassDropdowngrade",grade);
+console.log("ClassDropdownsubject",subject);
     const { classesList, loading: classesLoading, error: classesError } = useTeacherClassesList(grade, subject);
 
     // Internal state for selected class
@@ -13,6 +14,7 @@ const ClassDropdown = ({ onClassChange, grade, subject }) => {
 
     // Generate class options for the dropdown
     const classOptions = useMemo(() => {
+        console.log('classData',classesList);
         return classesList?.map((classData) => ({
             value: classData.class_name,
             label: classData.class_name,
