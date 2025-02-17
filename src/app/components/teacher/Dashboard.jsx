@@ -59,7 +59,7 @@ const MainContent = () => {
  const [isDisabled, setIsDisabled] = useState(false);
 
   const { classes, loading: classesLoading, error: classesError } = useTeacherClasses();
-  const { AssignedChapter, loading: assignedChapterLoading, error: assignedChapterError } = useTeacherAssignedChapter();
+  const { AssignedChapter, loading: assignedChapterLoading, error: assignedChapterError,refetch } = useTeacherAssignedChapter();
 
   console.log("AssignedChapter", AssignedChapter);
 
@@ -272,6 +272,7 @@ console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...]
       console.error('Error chapter details', err);
     } finally {
       // setIsLoading(false);
+      refetch();
       setIsModalOpen(false);
     }
   setIsModalOpen(false);
@@ -695,7 +696,7 @@ const handleTodoList = async (type,class_id,course_id,chapter_id,school_id,heade
 
                 {(topic.topic_assigned == true) ?
                 <div className="concept-reach" >
-                  <span>Concept Reach</span>
+                  <span>Completion Rate</span>
                   <div style={{ width: 40, height: 40 }}>
                     
                     <CircularProgressbar

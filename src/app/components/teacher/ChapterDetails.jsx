@@ -151,7 +151,21 @@ const Mensuration = () => {
   console.log("selectedTopicIds1", selectedTopicIds);
   const handleAssignTopic = async (endConfirmationValue) => {
     console.log("dueDate", dueDate);
+    const topic_ids = selectedTopicIds.filter(
+        (id) =>
+          !ChapterData?.topics?.find(
+            (topic) => topic.topic_id === id && topic.is_assigned
+          )
+      );
 
+      // const topic_ids = selectedTopicIds;
+      if (!topic_ids.length) {
+        console.warn("No topics selected, sending an empty topic_ids array");
+        toast.error('Atleast 1 topic is required to assign');
+        setIsLoading(false);
+        setIsAssignModalOpen(false);
+        return;
+      }
     setIsLoading(true);
     console.log(
       "chapter_id",
@@ -162,17 +176,7 @@ const Mensuration = () => {
       classId
     );
     try {
-      const topic_ids = selectedTopicIds.filter(
-        (id) =>
-          !ChapterData?.topics?.find(
-            (topic) => topic.topic_id === id && topic.is_assigned
-          )
-      );
-
-      // const topic_ids = selectedTopicIds;
-      if (!topic_ids.length) {
-        console.warn("No topics selected, sending an empty topic_ids array");
-      }
+      
       let timestamp = null;
       if (dueDate && dueDate !== "") {
         const date = new Date(dueDate);
@@ -190,11 +194,12 @@ const Mensuration = () => {
 
       const response = await UpdateAssignChapter(payload);
 
-      // console.log('API Response:', response);
+      console.log('API Response:UpdateAssignChapter', response);
       // fetchData();
       if (classId && courseId && chapterId) {
         fetchData(classId, courseId, chapterId);
       }
+    //   console.log();
       if (response.status >= 200 && response.status < 300) {
         router.push(
           `/teacher/class_overview?class_id=${classId}&course_id=${courseId}`
@@ -378,6 +383,7 @@ const Mensuration = () => {
   //  ChapterData?.all_topics_assigned true then isMilestoneCompleted will be true
 
   useEffect(() => {
+    
     if (ChapterData?.all_topics_assigned === true) {
       setIsMilestoneVisible(true);
     }

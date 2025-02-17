@@ -220,14 +220,13 @@ export const UpdateAssignChapter = async (payload) => {
   try {
 
     const response = await axiosInstance.patch('/teacherapis/update_assign_chapter/', payload);
-    console.log('API Response:', response);
+    console.log('API Response:new', response);
 
     if (response.status >= 200 && response.status < 300) {
       if(response.data.message !== ''){
       toast.success( response.data.message);
       }
     } else {
-      
       if(response.data.message !== ''){
       toast.error( response.data.message);
       }
@@ -237,7 +236,7 @@ export const UpdateAssignChapter = async (payload) => {
   } catch (error) {
   
     console.error("Error fetching chapter data:", error);
-
+    
     if (error.response) {
       const { status_code, message } = error.response.data;
 

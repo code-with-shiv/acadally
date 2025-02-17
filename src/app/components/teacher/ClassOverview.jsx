@@ -97,7 +97,7 @@ console.log('quickChapterDataquickChapterData',quickChapterData);
         }
     }, [classOptions]);
     
-    const { classOverview, loading: classOverviewLoading, error: classOverviewError } = useTeacherClassOverview(classId, courseId);
+    const { classOverview, loading: classOverviewLoading, error: classOverviewError,refetch } = useTeacherClassOverview(classId, courseId);
     const { chapterTimeline, loading: chapterTimelineLoading, error: chapterTimelineError } = useChapterAssignTimeline(classId, courseId);
 
     useEffect(() => {
@@ -372,6 +372,7 @@ console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...]
           // toast.error('Error chapter details. Please try again.');
           console.error('Error chapter details', err);
         } finally {
+          refetch();
           // setIsLoading(false);
           setIsModalOpen(false);
         }
@@ -629,7 +630,7 @@ console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...]
 
                 {(topic.topic_assigned == true) ?
                 <div className="concept-reach" >
-                  <span>Concept Reach</span>
+                  <span>Completion Rate</span>
                   <div style={{ width: 40, height: 40 }}>
                     
                     <CircularProgressbar
