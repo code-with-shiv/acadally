@@ -30,6 +30,7 @@ const Mensuration = () => {
   const [selectedClass, setSelectedClass] = useState(null);
 
   const [dueDate, setDueDate] = useState("");
+  const [dueDateTopic, setDueDateTopic] = useState("");
   const [startDate, setStartDate] = useState("");
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [expandedTopic, setExpandedTopic] = useState(null);
@@ -364,6 +365,7 @@ const Mensuration = () => {
         .toISOString()
         .split("T")[0];
       setDueDate(formattedDate);
+      setDueDateTopic(formattedDate);
     }
     if (ChapterData?.start_date) {
       const formattedDate = new Date(ChapterData.start_date * 1000)
@@ -504,13 +506,13 @@ const Mensuration = () => {
       // console.log('hasUnassignedTopics',hasUnassignedTopics);
 
       let timestamp = null;
-      if (dueDate && dueDate !== "") {
+      if (dueDateTopic && dueDateTopic !== "") {
         console.log("testing due date");
-        const date = new Date(dueDate);
+        const date = new Date(dueDateTopic);
         timestamp = Math.floor(date.getTime() / 1000); // Convert to seconds
       }
       console.log("timestamp", timestamp);
-      console.log("isCRQChecked", dueDate);
+      console.log("isCRQChecked", dueDateTopic);
       const payload = {
         chapter_id: chapterId,
         course_id: courseId,
@@ -1042,8 +1044,8 @@ const Mensuration = () => {
                         <input
                           type="date"
                           id="due-date"
-                          value={dueDate}
-                          onChange={(e) => setDueDate(e.target.value)}
+                          value={dueDateTopic}
+                          onChange={(e) => setDueDateTopic(e.target.value)}
                         />
                       </div>
                     </div>
