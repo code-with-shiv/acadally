@@ -269,9 +269,21 @@ export default function SchoolCreation({ schoolEditId }) {
           setCountry(response.data.data.school_country);
           setPostCode(response.data.data.school_pincode);
           setAcademicSession(response.data.data.academic_session);
+
+          const startYear = response.data.data.academic_session.split("-")[0];
+    const endYear = response.data.data.academic_session.split("-")[1];
+    console.log('selectedOption',startYear, endYear);
+    const computedStartDate = new Date(`${startYear}-01-01`); // Assuming sessions start on June 1st
+    setSessionStartDate(computedStartDate);
+    const computedEndDate = new Date(`${startYear}-12-31`); // Assuming sessions start on June 1st
+    setSessionEndDate(computedEndDate);
+    const computedEndDate2 = new Date(`${endYear}-12-31`);
+    setSessionEndDate2(computedEndDate2);
+
           setStartDate(response.data.data.session_start);
           setEndDate(response.data.data.session_end);
           setSelectedImage(response.data.data.school_logo);
+          console.log('response.data.data.school_logo',response.data.data.school_logo);
           setActivityTypes({
             readinessQuiz: response.data.data.enabled_features.is_enabled_CRQ,
             topicQuest: response.data.data.enabled_features.is_enabled_PE,
@@ -286,7 +298,7 @@ export default function SchoolCreation({ schoolEditId }) {
       } catch (error) {
         console.error("Error fetching school data:", error);
         setIsLoader(false);
-        toast.error(error.response.data.message, {
+        toast.error(error.message || error.response.data.message, {
           position: "bottom-center",
           autoClose: 5000,
           hideProgressBar: false,
@@ -492,6 +504,7 @@ export default function SchoolCreation({ schoolEditId }) {
     // Extract the start year from the academic session value
     const startYear = selectedOption.value.split("-")[0];
     const endYear = selectedOption.value.split("-")[1];
+    console.log('selectedOption',startYear, endYear);
     const computedStartDate = new Date(`${startYear}-01-01`); // Assuming sessions start on June 1st
     setSessionStartDate(computedStartDate);
     const computedEndDate = new Date(`${startYear}-12-31`); // Assuming sessions start on June 1st
@@ -567,6 +580,8 @@ export default function SchoolCreation({ schoolEditId }) {
                   width={100}
                   height={100}
                 />
+                // <img alt="Uploaded School Logo" loading="lazy" width="100" height="100" src="http://api.acadally.com/onboarding/media/school_logos/Alignment_issue_on_the_button_xjakMbs.jpg" />
+
               ) : (
                 <>
                   <Image

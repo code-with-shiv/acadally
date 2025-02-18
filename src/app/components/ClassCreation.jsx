@@ -143,20 +143,49 @@ export default function ClassCreation({
     const deleteIndex = e.target.value; // Get the value of the button
     try {
       // Call the API to delete the class from the backend
-      await axiosInstance.delete(`onboarding/sections/${deleteIndex}/delete/`, {
+      const response = await axiosInstance.delete(`onboarding/sections/${deleteIndex}/delete/`, {
         headers: {
           // 'Content-Type': 'application/json',
         },
       });
-      setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
+      toast.success(response.data.message, {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+        onClose: () => {},
+      });
+      // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
     } catch (error) {
-      setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
-
+      toast.error(error.message, {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+        onClose: () => {},
+      });
+      // setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
       console.error("Error deleting class:", error);
+    }finally{
+      setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
     }
     setDeleteModalVisible(false);
     setDeleteIndex(null);
   };
+
+
+
+
+
+
 
   const cancelDelete = () => {
     setDeleteModalVisible(false);
