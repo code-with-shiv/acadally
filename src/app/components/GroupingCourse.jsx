@@ -470,7 +470,7 @@ export default function ClassGrouping({
       CourseName: item.courseName,
       Subject: item.subject,
       Class: item.sections, // Use the full sections string
-      Status: item.created ? "Created" : "Not Created",
+      Status: item.is_chapter_added ? "Created" : "Not Created",
     }));
 
     console.log('csvData',csvData);
@@ -670,7 +670,7 @@ export default function ClassGrouping({
               sectionsArray: item.sections.map(
                 (section) => section.section_name
               ),
-              created: item.created, // Convert languages format
+              created: item.is_chapter_added, // Convert languages format
             };
           });
           setClassList(extractedData);
