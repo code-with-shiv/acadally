@@ -65,6 +65,20 @@ html {
     font-weight: 700;
 }
 
+.create-class-btn:disabled {
+    background-color: #c0c0e2;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    float: right;
+    width: 220px;
+    transition: all 0.3s ease;
+    font-weight: 700;
+}
+/* :disabled */
 .create-class-btn:active {
     background-color: #6869b5;
 }
