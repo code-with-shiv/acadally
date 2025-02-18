@@ -1,5 +1,5 @@
 # Stage 1: Install dependencies and build the app
-FROM node:22-slim AS builder
+FROM node:22.14-alpine AS builder
 
 WORKDIR /app
 
@@ -19,7 +19,7 @@ COPY . .
 RUN node --max-old-space-size=4096 ./node_modules/.bin/next build --no-lint
 
 # Stage 2: Serve the app using a lightweight image
-FROM node:22-slim
+FROM node:22.14-alpine
 
 WORKDIR /app
 
@@ -27,7 +27,7 @@ WORKDIR /app
 COPY --from=builder /app/package.json /app/package-lock.json ./
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
-COPY --from=builder /app/node_modules ./node_modules
+#COPY --from=builder /app/node_modules ./node_modules
 
 # Set environment variables for runtimes
 ENV NODE_ENV=production
