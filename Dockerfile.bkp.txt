@@ -1,7 +1,6 @@
 # Stage 1: Install dependencies and build the app
-FROM node:22-slim AS builder
+FROM node:22.14-alpine AS builder
 
-# Set working directory
 WORKDIR /app
 
 # Set environment variables for Next.js
@@ -11,32 +10,30 @@ ENV NEXT_PUBLIC_STUDENT_API_URL=https://api.acadally.com/studentapis
 
 # Copy package files and install dependencies
 COPY package.json package-lock.json ./
+RUN npm ci --only=production
 
-# Clean up and install dependencies
-RUN rm -rf node_modules .cache
-RUN npm install --only=production
-RUN npm i sharp
-
-# Copy the rest of the application codes
+# Copy the rest of the application code
 COPY . .
 
-# Build the Next.js app
-RUN npm run build 
+# Build the Next.js app with increased memory limit
+RUN node --max-old-space-size=4096 ./node_modules/.bin/next build --no-lint
 
 # Stage 2: Serve the app using a lightweight image
-FROM node:22-slim
+FROM node:22.14-alpine
 
-# Set working directory
 WORKDIR /app
 
-# Copy necessary files from the builder stage
-COPY --from=builder /app/package.json ./
+# Copy only necessary files from the builder stage
+COPY --from=builder /app/package.json /app/package-lock.json ./
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/node_modules ./node_modules
 
-# Expose the port the app will run on
+# Set environment variables for runtimes
+ENV NODE_ENV=production
+
 EXPOSE 3000
 
-# Start the application
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s CMD curl -f http://localhost:3000 || exit 1
+
 CMD ["npm", "start"]
