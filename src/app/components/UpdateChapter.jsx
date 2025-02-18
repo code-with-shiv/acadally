@@ -476,15 +476,15 @@ export default function AddChapter({ courseid }) {
         try {
             const response = await axiosInstance.put(`onboarding/chapters/${courseid}/update/`, formattedChaptersData);
             if (response.status === 200) {
-                console.log('Course data submitted successfully!');
-                toast.success('Course data submitted successfully!');
+                console.log('Course data updated successfully!');
+                toast.success('Course data updated successfully!');
                 setShowPreview(false);
             } else {
-                console.log('Failed to submit course data. Please try again.');
-                toast.error('Failed to submit course data. Please try again.');
+                console.log('Failed to update course data. Please try again.');
+                toast.error('Failed to update course data. Please try again.');
             }
         } catch (error) {
-            console.error('Error submitting course data:', error);
+            console.error('Error updateting course data:', error);
         }
     };
 
@@ -1050,7 +1050,7 @@ export default function AddChapter({ courseid }) {
                                         <p>No chapters yet</p>
                                     </div>
                                 )}
-                                <button onClick={handleSubmit} className='submit-btn nextButton'>Submit Course</button>
+                                <button onClick={handleSubmit} className='submit-btn nextButton'>Update Course</button>
                             </div>
                         </div>
                     )}

@@ -153,7 +153,7 @@ export default function Courses() {
   };
   useEffect(() => {
     fetchCourses();
-  }, []);
+  }, [selectedSchools, selectedBoards, selectedClasses]);
 
   // useEffect(() => {
   //   const schoolIdFromURL = searchParams.get("school_id");
@@ -194,8 +194,8 @@ export default function Courses() {
         accessor: 'schoolName',
       },
       {
-        Header: 'Class',
-        accessor: 'class',
+        Header: 'Section',
+        accessor: 'section',
         Cell: ({ row }) => <ClassroomCell classroom={row.original.class} />,
         disableSortBy: true,
       },
