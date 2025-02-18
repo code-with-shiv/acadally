@@ -1,8 +1,8 @@
 'use client';
+import '../../../public/style/teacher.css';
 import React, { useState } from 'react';
 import Sidebar from '../components/teacher/Sidebar';
 import Header from '../components/teacher/Header';
-import '../../../public/style/teacher.css';
 import { TeacherProvider } from '../context/TeacherContext';
 import { ToastContainer } from 'react-toastify'; // Toast container for rendering the toasts
 import 'react-toastify/dist/ReactToastify.css';

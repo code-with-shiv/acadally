@@ -1,4 +1,5 @@
 'use client';
+import '../../../../public/style/teacher.css';
 import React, { useEffect, useState, useMemo } from 'react';
 import Select from 'react-select';
 import { FiChevronDown } from 'react-icons/fi';

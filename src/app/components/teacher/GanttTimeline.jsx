@@ -1,3 +1,5 @@
+'use client';
+import '../../../../public/style/teacher.css';
 import { useEffect } from 'react';
 import { useChapterAssignTimeline } from '../../hooks/teacher/useChapterAssignTimeline';
 import { useSearchParams } from "next/navigation";

@@ -225,7 +225,7 @@ const RightSection = ({
   return (
     <div className="rightSection">
       <div
-        className="card discovery-card"
+        className="std-card discovery-card"
         style={{ border: "1px solid #CE9000" }}
       >
         <div
@@ -253,7 +253,7 @@ const RightSection = ({
         </div>
         <Image src={MtCoins} alt="Multi Coins" className="mlt" />
       </div>
-      <div className="card gems-card" style={{ border: "1px solid #00A763" }}>
+      <div className="std-card gems-card" style={{ border: "1px solid #00A763" }}>
         <div
           className="cardimg"
           style={{ border: "1px solid #00A763", backgroundColor: "#70D8404A" }}
@@ -287,7 +287,7 @@ const RightSection = ({
           {subjectData?.data.map((subject) => (
             <div
               key={subject.course_id}
-              className={`card ${
+              className={`std-card ${
                 courseIdActive == subject.course_id ? "active" : ""
               }`}
               onClick={() =>

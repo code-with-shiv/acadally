@@ -114,8 +114,8 @@ const Feedback = () => {
               <div className="progress-head-icon">
                 <Image
                   src={quizFeedback.data.icon}
-                  width={50}
-                  height={50}
+                  width={30}
+                  height={30}
                   alt="Readiness"
                   className="progress-show"
                 />
@@ -134,7 +134,7 @@ const Feedback = () => {
             <div className="banner">
               <p>{quizFeedback.data.feedback.feedback_msg}</p>
             </div>
-            <div style={{ display: "flex", gap: "30px", marginBottom: "25px" }}>
+            <div style={{ display: "flex", gap: "30px", marginBottom: "20px" }}>
               {[
                 {
                   icon: BeginnerIcon,
@@ -183,7 +183,7 @@ const Feedback = () => {
                   className="progress-card"
                   style={{ justifyContent: "left", gap: "15px" }}
                 >
-                  <div className="progress-icon">
+                  <div className="progress-icon"  style={{height:'40px' , width:'40px'}}>
                     <Image
                       src={
                         item.lu_status == "beginner"

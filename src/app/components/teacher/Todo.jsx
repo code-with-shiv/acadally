@@ -1,7 +1,10 @@
+'use client';
+import '../../../../public/style/teacher.css';
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { HiFlag } from "react-icons/hi";
 import left from "../../../../public/images/teacher/left.svg";
+import TodoImage1 from '../../../../public/images/teacher/todoImage1.svg';
 import { fetchtodotaskslist } from "../../api/teacherAPI";
 import { TodoListUpdate } from "../../api/teacherAPI";
 import { useRouter } from "next/navigation";
@@ -17,14 +20,14 @@ const Todo = () => {
 
   const [recallTodo, setRecallTodo] = useState(0);
   const [todoTasksListData, setTodoTasksListData] = useState([]);
-  const[highCount, setHignCount] = useState(0);
-  const[midCount, setMidCount] = useState(0);
-  const[lowCount, setLowCount] = useState(0);
+  const [highCount, setHignCount] = useState(0);
+  const [midCount, setMidCount] = useState(0);
+  const [lowCount, setLowCount] = useState(0);
 
-    const [activeType, setActiveType] = useState("high"); // Default active is "high"
+  const [activeType, setActiveType] = useState("high"); // Default active is "high"
   // const [recallTodo, setRecallTodo] = useState(0);
   // const [todoTasksListData, setTodoTasksListData] = useState([]);
-console.log("recall",activeType);
+  console.log("recall", activeType);
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -33,10 +36,10 @@ console.log("recall",activeType);
         console.log("API Response: fetchcriticaltaskslist", response);
         setTodoTasksListData(response);
 
-        console.log('test',response.message.data.count.High);
-        if(response.message.data.count.High){
+        console.log('test', response.message.data.count.High);
+        if (response.message.data.count.High) {
           setActiveType('high');
-        }else{
+        } else {
           setActiveType(null);
         }
         setHignCount(response.message.data.count.High);
@@ -96,46 +99,45 @@ console.log("recall",activeType);
     };
 
     //   const StatCard = ({ type, label }) => {
-//     const isActive = activeType === type;
-//     const handleClick = () => {
-//       setActiveType(isActive ? null : type);
-//     };
+    //     const isActive = activeType === type;
+    //     const handleClick = () => {
+    //       setActiveType(isActive ? null : type);
+    //     };
 
 
-//     return (
-//       <div
-//         className={`stat-card ${isActive ? `${type} active` : ""}`}
-//         onClick={handleClick}
-//         style={{
-//           display: "flex",
-//           gap: "15px",
-//           padding: "10px",
-//           cursor: "pointer",
-//           backgroundColor: isActive ? "#6166AE" : "#f0f0f0",
-//           color: isActive ? "white" : "black",
-//         }}
-//       >
-//         <HiFlag />
-//         <div className="class-cont" style={{ textAlign: "left" }}>
-//           <p style={{ fontSize: "13px" }}>{label}</p>
-//         </div>
-//       </div>
-//     );
-//   };
+    //     return (
+    //       <div
+    //         className={`stat-card ${isActive ? `${type} active` : ""}`}
+    //         onClick={handleClick}
+    //         style={{
+    //           display: "flex",
+    //           gap: "15px",
+    //           padding: "10px",
+    //           cursor: "pointer",
+    //           backgroundColor: isActive ? "#6166AE" : "#f0f0f0",
+    //           color: isActive ? "white" : "black",
+    //         }}
+    //       >
+    //         <HiFlag />
+    //         <div className="class-cont" style={{ textAlign: "left" }}>
+    //           <p style={{ fontSize: "13px" }}>{label}</p>
+    //         </div>
+    //       </div>
+    //     );
+    //   };
 
-//   const filteredTasks =
-//     activeType === null
-//       ? todoTasksListData?.message?.data?.notification || []
-//       : todoTasksListData?.message?.data?.notification?.filter(
-//           (task) => task.priority === activeType
-//         ) || [];
+    //   const filteredTasks =
+    //     activeType === null
+    //       ? todoTasksListData?.message?.data?.notification || []
+    //       : todoTasksListData?.message?.data?.notification?.filter(
+    //           (task) => task.priority === activeType
+    //         ) || [];
 
 
     return (
       <div
-        className={`stat-card ${
-          isActive ? `${type} active` : isGray ? "gray" : type
-        }`}
+        className={`stat-card ${isActive ? `${type} active` : isGray ? "gray" : type
+          }`}
         // className={`stat-card ${isActive ? `${type} active` : ""}`}
         onClick={handleClick}
         style={{
@@ -147,14 +149,13 @@ console.log("recall",activeType);
       >
         <span>
           <HiFlag
-            className={`icon ${
-              isActive ? "icon-active" : isGray ? "icon-gray" : ""
-            }`}
+            className={`icon ${isActive ? "icon-active" : isGray ? "icon-gray" : ""
+              }`}
           />
         </span>
         <div className="class-cont" style={{ textAlign: "left" }}>
           <p style={{ fontSize: "13px" }}>{label}</p>
-          <h4 className="fw" style={{ fontSize: "20px" }}>
+          <h4 className="fw" style={{ fontSize: "22px" }}>
             {count}
           </h4>
         </div>
@@ -166,8 +167,8 @@ console.log("recall",activeType);
     activeType === null
       ? todoTasksListData?.message?.data?.notification || []
       : todoTasksListData?.message?.data?.notification?.filter(
-          (task) => task.priority === activeType
-        ) || [];
+        (task) => task.priority === activeType
+      ) || [];
   return (
     <div className="main-content">
       <div className="class-overview-header">
@@ -205,6 +206,34 @@ console.log("recall",activeType);
           />
         </div>
 
+
+
+
+
+
+
+
+
+        <div className='chart-section mb20 mt20'>
+          <div className='dfjs'>
+            <div className='todocardtop medium-head'>
+              <p>Appreciation</p>
+            </div>
+            <Image src={TodoImage1} alt="Student Icon" width={60} height={60} />
+          </div>
+
+          <div className='dfjs '>
+            <div className='df'>
+              <p className="chapter-name" style={{ fontSize: '18px', color: '#6166AE' }}>Playing with numbers</p>
+              <p className="subheading">Have you ended the chapter in Class?</p>
+            </div>
+            <div className='df' style={{ gap: '10px', flexDirection: 'row' }}>
+              <button className="modal-yes-button">Ok, Thank you</button>
+            </div>
+          </div>
+        </div>
+
+
         {/* {todoTasksListData?.message?.data?.notification?.map((task, index) => ( */}
         {filteredTasks.map((task, index) => (
           <div
@@ -214,21 +243,18 @@ console.log("recall",activeType);
           >
             {/* <div className="dfjs todocardtop {task.priority == high ? high-head : task.priority == high ? midum-head : task.priority == high ? low-head : ''}"> */}
 
-            <div className={`dfjs todocardtop ${
-  task.priority === "high" ? "high-head" :
-  task.priority === "medium" ? "medium-head" :
-  task.priority === "low" ? "low-head" : ""
-}`}>
-
+            <div className={`dfjs todocardtop ${task.priority === "high" ? "high-head" :
+              task.priority === "medium" ? "medium-head" :
+                task.priority === "low" ? "low-head" : ""
+              }`}>
               <p>{task.header}</p>
               <span>{task.class_name}</span>
             </div>
             {/* <div className="dfjs {task.priority == high ? highborder : task.priority == high ? mediumborder : task.priority == high ? lowborder: ''}"> */}
-            <div className={`dfjs ${
-  task.priority === "high" ? "highborder" :
-  task.priority === "medium" ? "mediumborder" :
-  task.priority === "low" ? "lowborder" : ""
-}`}>
+            <div className={`dfjs ${task.priority === "high" ? "highborder" :
+              task.priority === "medium" ? "mediumborder" :
+                task.priority === "low" ? "lowborder" : ""
+              }`}>
 
               <div className="df ml10">
                 <p
@@ -400,6 +426,170 @@ console.log("recall",activeType);
 };
 
 export default Todo;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // "use client"
 // import React, { useEffect, useState } from "react";

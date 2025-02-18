@@ -1,4 +1,5 @@
-// ClassDropdown.jsx
+'use client';
+import '../../../../public/style/teacher.css';
 import React, { useState, useEffect, useMemo } from "react";
 import Select from "react-select";
 import { FiChevronDown } from "react-icons/fi";

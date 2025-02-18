@@ -1,4 +1,5 @@
 'use client';
+import '../../../../public/style/teacher.css';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -11,6 +12,7 @@ import Speed from '../../../../public/images/teacher/SpeedHover.svg';
 import Assessment from '../../../../public/images/teacher/Assessment.svg';
 import DataAnalytics from '../../../../public/images/teacher/DataAnalytics.svg';
 import BookOpen from '../../../../public/images/teacher/BookOpen.svg';
+import Todo from '../../../../public/images/teacher/Todo.svg';
 import Ellipse from '../../../../public/images/teacher/Ellipse.svg';
 import { useTeacher } from '../../context/TeacherContext';
 // import {useTeacherDetails} from "../../hooks/teacher/useTeacherDetails";
@@ -66,27 +68,27 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
 
             {/* Sidebar Content */}
             <div className="sidebar-content">
-                <Link href="/teacher/dashboard" className={`navLink ${currentPage === 'dashboard' ? 'active' : ''}`}>
+                <Link href="/teacher/dashboard" className={`tch-navink ${currentPage === 'dashboard' ? 'active' : ''}`}>
                     <Image src={Speed} alt="Dashboard" className="hover-image1" />
                     <span>Dashboard</span>
                 </Link>
 
-                <Link href="/teacher/class_overview" className={`navLink ${currentPage === 'class_overview' ? 'active' : ''}`}>
+                <Link href="/teacher/class_overview" className={`tch-navink ${currentPage === 'class_overview' ? 'active' : ''}`}>
                     <Image src={Assessment} alt="Class Overview" className="hover-image2" />
                     <span>Class Overview</span>
                 </Link>
 
-                <Link href="/teacher/reports" className={`navLink ${currentPage === 'reports' ? 'active' : ''}`}>
+                <Link href="/teacher/reports" className={`tch-navink ${currentPage === 'reports' ? 'active' : ''}`}>
                     <Image src={DataAnalytics} alt="Reports" className="hover-image3" />
                     <span>Reports</span>
                 </Link>
 
-                <Link href="/teacher/lesson_plans" className={`navLink ${currentPage === 'lesson_plans' ? 'active' : ''}`}>
+                <Link href="/teacher/lesson_plans" className={`tch-navink ${currentPage === 'lesson_plans' ? 'active' : ''}`}>
                     <Image src={BookOpen} alt="Lesson Plans" className="hover-image4" />
                     <span>Lesson Plans</span>
                 </Link>
-                <Link href="/teacher/todo" className={`navLink ${currentPage === 'todo' ? 'active' : ''}`}>
-                    <Image src={BookOpen} alt="todo" className="hover-image4" />
+                <Link href="/teacher/todo" className={`tch-navink ${currentPage === 'todo' ? 'active' : ''}`}>
+                    <Image src={Todo} alt="todo" className="hover-image5" />
                     <span>To Do Task</span>
                 </Link>
             </div>

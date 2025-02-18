@@ -1,7 +1,8 @@
 'use client';
+import '../../../../public/style/teacher.css';
 import React from 'react';
 import Image from 'next/image';
-
+import Help from '../../../../public/images/teacher/Help.svg';
 import NotificationIcon from '../../../../public/images/teacher/Bell.svg';
 import UserProfilePicture from '../../../../public/images/teacher/Placeholder.svg';
 import SearchIcon from '../../../../public/images/teacher/Search.svg';
@@ -42,6 +43,10 @@ const Header = ({ toggleSidebar }) => {
       </div> */}
 
       <div className="header-right-section">
+        <div className="notification-icon">
+          <Image src={Help} alt="Help" />
+        </div>
+
         <div className="notification-icon">
           <Image src={NotificationIcon} alt="Notifications" />
         </div>

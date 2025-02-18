@@ -25,13 +25,10 @@ const ProfilePage = ({ subjectData }) => {
       {subjectData && subjectData.data && (
         <div>
           <div className="profile-back-arrow">
-            <span>
+            <span onClick={handleGoBack} style={{ cursor: "pointer" }}>
               <Image
                 src={backArrowImg}
-                alt="Back"
-                onClick={handleGoBack}
-                style={{ cursor: "pointer" }}
-              />
+                alt="Back" />
             </span>
             <h4>My Space</h4>
           </div>
