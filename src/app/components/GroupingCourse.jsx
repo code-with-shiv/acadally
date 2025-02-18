@@ -269,7 +269,7 @@ export default function ClassGrouping({
           setReqValue((prev) => (prev == 0 ? 1 : 0));
           if (
             response.data.status_code == 201 ||
-            response.data.status_code == 200
+            response.data.status_code == 200 || response.status == 200
           ) {
             toast.success(response.data.message, {
               position: "bottom-center",
@@ -286,7 +286,7 @@ export default function ClassGrouping({
           // Handle success (e.g., show a success message or redirect)
         } catch (error) {
           setReqValue((prev) => (prev == 0 ? 1 : 0));
-          toast.error(error.response.data.message, {
+          toast.error(error.response.data.message || error.message, {
             position: "bottom-center",
             autoClose: 5000,
             hideProgressBar: false,
@@ -334,16 +334,41 @@ export default function ClassGrouping({
     const deleteIndex = e.target.value; // Get the value of the button
     try {
       // Call the API to delete the class from the backend
-      await axiosInstance.delete(`onboarding/course/${deleteIndex}/delete/`, {
+     const response = await axiosInstance.delete(`onboarding/course/${deleteIndex}/delete/`, {
         headers: {
           // 'Content-Type': 'application/json',
         },
       });
-      setReqValue((prev) => (prev == 0 ? 1 : 0));
+
+      toast.success(response.data.message, {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+        onClose: () => {},
+      });
+      // setReqValue((prev) => (prev == 0 ? 1 : 0));
     } catch (error) {
-      setReqValue((prev) => (prev == 0 ? 1 : 0));
+      toast.error(error.message, {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+        onClose: () => {},
+      });
+      // setReqValue((prev) => (prev == 0 ? 1 : 0));
       console.error("Error deleting class:", error);
       // Handle the error (show a message to the user, log it, etc.)
+    }finally{
+      setReqValue((prev) => (prev == 0 ? 1 : 0));
     }
     setDeleteModalVisible(false);
     setDeleteIndex(null);
@@ -475,6 +500,11 @@ export default function ClassGrouping({
 
   const columns = React.useMemo(
     () => [
+      {
+        Header: "Course Code",
+        accessor: "courseCode",
+        sortType: "basic",
+      },
       {
         Header: "Course Name",
         accessor: "courseName",

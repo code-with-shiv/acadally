@@ -63,7 +63,6 @@ const MainContent = () => {
 
   console.log("AssignedChapter", AssignedChapter);
 
-
   useEffect(() => {
     const fetchData = async () => {
       try {
