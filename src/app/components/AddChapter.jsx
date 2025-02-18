@@ -1034,7 +1034,8 @@ export default function AddChapter({ courseid }) {
 
                         <div className="buttonGroup">
                             <div className="left">
-                                <h3>Chapters </h3>
+                                {/* show chapter count */}
+                                <h3>Chapters ({chapters.length}) </h3>
                             </div>
                             <div className="right">
                                 <button className="saveButton" onClick={handleAddNewChapter}>Create New Chapter</button>
