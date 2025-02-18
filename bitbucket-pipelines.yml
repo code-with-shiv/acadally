@@ -2,7 +2,7 @@ image: node:22.11
 definitions:
   services:
     docker:
-      memory: 3072
+      memory: 4072
 pipelines:
   branches:
     UserOnboarding:
@@ -17,7 +17,7 @@ pipelines:
           services:
             - docker
           script:
-            - export NODE_OPTIONS="--max-old-space-size=4096"
+            - export NODE_OPTIONS="--max-old-space-size=5096"
             - npm ci 
             - docker build -t $ACR_REGISTRY/web-frontend:v2.0 .
             - docker login -u $ACR_USERNAME -p $ACR_PASSWORD $ACR_REGISTRY
