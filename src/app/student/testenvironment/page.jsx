@@ -743,16 +743,15 @@ const Quiz = () => {
           <div className="popup-overlay">
             <div
               className="quiz-popup-box"
-              style={{ width: "450px" , minHeight:'91vh'}}
+              style={{ width: "450px" , maxHeight:'95vh', overflow:'hidden'}}
             >
               <div style={{ display: "flex", justifyContent: "right" }}>
                 <div className="cod-1" style={{ width: "20%" }}>
-                  <Image src={Coin} alt="Coin Icon"  width={20}
-                      height={20} />
-                  <span style={{fontSize:'14px', fontWeight:'700'}}>{coinValue}</span>
+                  <Image src={Coin} alt="Coin Icon"  width={20} height={20} />
+                  <span style={{fontSize:'13px', fontWeight:'700'}}>{coinValue}</span>
                 </div>
               </div>
-              <h3 style={{ color: "#FF8A00" }}>{popupType} Completed!</h3>
+              <h3 style={{ color: "#FF8A00" , fontSize:'' }}>{popupType} Completed!</h3>
               <p style={{ fontSize: "15px", fontWeight: "700" }}>
                 {popupTitle}
               </p>
@@ -783,7 +782,7 @@ const Quiz = () => {
 
               <div
                 className="quest-multibox"
-                style={{ position: "relative", top: "-40px" }}
+                style={{ position: "relative", top: "-50px" }}
               >
                 <div className="quest-multibox1">
                   <Image src={Accuracy} alt="Accuracy" />
@@ -807,7 +806,7 @@ const Quiz = () => {
               <button
                 onClick={handleContinue}
                 className="continue-btn"
-                style={{ width: "100%", position: "relative", top: "-10px" }}
+                style={{ width: "100%", position: "relative", top: "-30px" }}
               >
                 Continue
               </button>

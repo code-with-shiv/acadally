@@ -194,6 +194,29 @@ export default function StudentWeb() {
       setGemCount(1);
     }
   };
+
+
+  useEffect(() => {
+    const fetchEmojiProfile = async () => {
+      try {
+        setSubjectLoading(true);
+        const response = await axiosInstance.get(
+          "studentapis/get_emojis"
+        );
+        console.log('fetchLogoProfile',response);
+        if(response.status == 200){
+        // setSubjectData(response.data);
+        }
+      } catch (error) {
+        setSubjectError(error.message || "Something went wrong");
+      } finally {
+        setSubjectLoading(false);
+      }
+    };
+
+    fetchEmojiProfile();
+  }, []);
+
   return (
     <div className="student_container">
       <Sidebar

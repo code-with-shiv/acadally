@@ -448,7 +448,7 @@ const ProgressChapter = ({
                 <h2>Quest</h2>
                 <span>{topicName}</span>
               </div>
-              <button className="close-btn" onClick={() => handleClosePopup()}>
+              <button className="close-btn" onClick={() => handleClosePopup()} style={{ position:'relative' }}>
                 {" "}
                 <RxCross2 />{" "}
               </button>

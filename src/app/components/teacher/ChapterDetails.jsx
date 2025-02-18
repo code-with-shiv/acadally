@@ -1,4 +1,5 @@
 "use client";
+import '../../../../public/style/teacher.css';
 import React, { useState, useEffect, use } from "react";
 import Select from "react-select";
 import { FiChevronDown, FiChevronRight } from "react-icons/fi";
@@ -813,7 +814,7 @@ const Mensuration = () => {
                               ))}
                             </div>
                           )}
-                          <br />
+                        
                           {/* Multimedia Section */}
                           {topic.multimedias.length > 0 && (
                             <div className="multimedia">
@@ -1265,7 +1266,7 @@ const Mensuration = () => {
                             (option, idx) => (
                               <label key={idx} className="option">
                                 <input type="radio" name="answer" />
-                                <span>{String.fromCharCode(65 + idx)}</span>
+                                <span className="option-label" >{String.fromCharCode(65 + idx)}</span>
                                 {/* Render Option as HTML */}
                                 <div
                                   dangerouslySetInnerHTML={{

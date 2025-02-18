@@ -56,9 +56,6 @@ const EditProfile = ({ subjectData }) => {
             const phoneNumber = subjectData?.data?.phone_number || "";
             const email = subjectData?.data?.email || "";
 
-
-
-
             console.log("check", subjectData);
             console.log("check", firstName);
             console.log("check", lastName);
@@ -113,29 +110,66 @@ const EditProfile = ({ subjectData }) => {
 
 
 
-    const [profilePic, setProfilePic] = useState("/images/studentimg/37.png"); // Initial Profile Picture
+    const [profilePic, setProfilePic] = useState("/images/studentimg/37.png");
 
     const [selectedImage, setSelectedImage] = useState("/images/studentimg/dummy.svg");
-    const [emojis, setEmojis] = useState([
-        { name: "Emoji 1", src: "/images/studentimg/emoji1.svg", locked: false },
-        { name: "Emoji 2", src: "/images/studentimg/emoji2.svg", locked: false },
-        { name: "Emoji 3", src: "/images/studentimg/emoji3.svg", locked: false },
-        { name: "Emoji 4", src: "/images/studentimg/emoji4.svg", locked: false },
-        { name: "Emoji 5", src: "/images/studentimg/emoji5.svg", locked: false },
-        { name: "Emoji 6", src: "/images/studentimg/emoji1.svg", locked: false },
-        { name: "Emoji 7", src: "/images/studentimg/emoji2.svg", locked: false },
-        { name: "Emoji 8", src: "/images/studentimg/emoji3.svg", locked: false },
-        { name: "Emoji 9", src: "/images/studentimg/emoji4.svg", locked: false },
-        { name: "Emoji 10", src: "/images/studentimg/emoji5.svg", locked: false },
-        { name: "Emoji 11", src: "/images/studentimg/emoji1.svg", locked: false },
-        { name: "Emoji 12", src: "/images/studentimg/emoji2.svg", locked: false },
-        { name: "Emoji 13", src: "/images/studentimg/emoji3.svg", locked: true },
-        { name: "Emoji 14", src: "/images/studentimg/emoji4.svg", locked: true },
-        { name: "Emoji 15", src: "/images/studentimg/emoji5.svg", locked: true },
-        { name: "Emoji 16", src: "/images/studentimg/emoji1.svg", locked: true },
-        { name: "Emoji 17", src: "/images/studentimg/emoji2.svg", locked: true },
-        { name: "Emoji 18", src: "/images/studentimg/emoji3.svg", locked: true },
-    ]);
+    // const [emojis, setEmojis] = useState([
+    //     { name: "Emoji 1", src: "/images/studentimg/emoji1.svg", locked_icons: false },
+    //     { name: "Emoji 2", src: "/images/studentimg/emoji2.svg", locked_icons: false },
+    //     { name: "Emoji 3", src: "/images/studentimg/emoji3.svg", locked_icons: false },
+    //     { name: "Emoji 4", src: "/images/studentimg/emoji4.svg", locked_icons: false },
+    //     { name: "Emoji 5", src: "/images/studentimg/emoji5.svg", locked_icons: false },
+    //     { name: "Emoji 6", src: "/images/studentimg/emoji1.svg", locked_icons: false },
+    //     { name: "Emoji 7", src: "/images/studentimg/emoji2.svg", locked_icons: false },
+    //     { name: "Emoji 8", src: "/images/studentimg/emoji3.svg", locked_icons: false },
+    //     { name: "Emoji 9", src: "/images/studentimg/emoji4.svg", locked_icons: false },
+    //     { name: "Emoji 10", src: "/images/studentimg/emoji5.svg", locked_icons: false },
+    //     { name: "Emoji 11", src: "/images/studentimg/emoji1.svg", locked_icons: false },
+    //     { name: "Emoji 12", src: "/images/studentimg/emoji2.svg", locked_icons: false },
+    //     { name: "Emoji 13", src: "/images/studentimg/emoji3.svg", locked_icons: true },
+    //     { name: "Emoji 14", src: "/images/studentimg/emoji4.svg", locked_icons: true },
+    //     { name: "Emoji 15", src: "/images/studentimg/emoji5.svg", locked_icons: true },
+    //     { name: "Emoji 16", src: "/images/studentimg/emoji1.svg", locked_icons: true },
+    //     { name: "Emoji 17", src: "/images/studentimg/emoji2.svg", locked_icons: true },
+    //     { name: "Emoji 18", src: "/images/studentimg/emoji3.svg", locked_icons: true },
+    // ]);
+
+
+
+
+    const [emojis, setEmojis] = useState([]);
+
+
+
+
+
+
+    useEffect(() => {
+        const fetchProfileIcons = async () => {
+            try {
+                const response = await axiosInstance.get("studentapis/get_student_info");
+                if (response.data.status === "Success") {
+                    const { icon_profiles } = response.data.data;
+
+                    // Set current profile icon
+                    setProfilePic(icon_profiles.current_profile_icon || "/images/studentimg/37.png");
+
+                    // Set emojis (combining unlocked and locked)
+                    const updatedEmojis = [
+                        ...icon_profiles.all_icons_list.map(icon => ({ src: icon, locked_icons: false })),
+                        ...icon_profiles.locked_icons.map(icon => ({ src: icon, locked_icons: true }))
+                    ];
+                    setEmojis(updatedEmojis);
+                }
+            } catch (error) {
+                console.error("Error fetching profile icons:", error);
+            }
+        };
+
+        fetchProfileIcons();
+    }, []);
+
+
 
     const [selectedFile, setSelectedFile] = useState(null);
     const [emojiName, setEmojiName] = useState("");
@@ -170,8 +204,8 @@ const EditProfile = ({ subjectData }) => {
 
         <div className="profile-container">
             <div className="profile-back-arrow">
-                <span>
-                    <Image src={backArrowImg} alt="Back" onClick={handleGoBack} />
+                <span onClick={handleGoBack} style={{ cursor: "pointer" }} >
+                    <Image src={backArrowImg} alt="Back" />
                 </span>
                 <h4>Edit My space</h4>
             </div>
@@ -346,7 +380,7 @@ const EditProfile = ({ subjectData }) => {
 
             {isOpen && (
                 <div className="modal-overlay">
-                    <div className="modal" style={{ maxWidth: '850px' }}>
+                    <div className="edit-modal" style={{ maxWidth: '850px' }}>
 
                         <div className="popup-header" style={{ gap: '20px' }}>
                             <h2>Choose the MoodMoji that matches how you’re feeling.</h2>
@@ -357,7 +391,9 @@ const EditProfile = ({ subjectData }) => {
 
                         <div className="profile-pop-content">
                             <div className="selectedImage">
-                                <Image src={selectedImage} alt="Selected MoodMoji" width={250} height={250} />
+                                <div style={{ width: '250px' }}>
+                                    <Image src={selectedImage} alt="Selected MoodMoji" width={250} height={250} />
+                                </div>
 
                                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '5px' }}>
                                     <label
@@ -395,25 +431,69 @@ const EditProfile = ({ subjectData }) => {
                                 </div>
                             </div>
 
+
+                            {/* 
+
                             <div className="emojiGrid">
                                 {emojis.map((emoji, index) => (
                                     <div
                                         key={index}
                                         className="emojiItem"
-                                        onClick={() => !emoji.locked && setSelectedImage(emoji.src)}
-                                        style={{ position: "relative", cursor: emoji.locked ? "not-allowed" : "pointer" }}
+                                        onClick={() => !emoji.locked_icons && setSelectedImage(emoji.src)}
+                                        style={{ position: "relative", cursor: emoji.locked_icons ? "not-allowed" : "pointer" }}
                                     >
-                                        {/* Emoji Image */}
                                         <Image
                                             src={emoji.src}
                                             alt={emoji.name}
                                             width={75}
                                             height={75}
-                                            className={emoji.locked ? "blurredEmoji" : ""}
+                                            className={emoji.locked_icons ? "blurredEmoji" : ""}
                                         />
+                                        {emoji.locked_icons && (
+                                            <>
+                                                <div className="emojiMask"></div>
+                                                <Image
+                                                    src={Lockbg}
+                                                    alt="locked_icons"
+                                                    className="lockIcon"
+                                                    width={20}
+                                                    height={20}
+                                                />
+                                            </>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
 
-                                        {/* If Locked, Show Lock & Mask */}
-                                        {emoji.locked && (
+
+ */}
+
+
+
+
+
+
+
+
+
+
+
+                            <div className="emojiGrid">
+                                {emojis.map((emoji, index) => (
+                                    <div
+                                        key={index}
+                                        className="emojiItem"
+                                        onClick={() => !emoji.locked_icons && setSelectedImage(emoji.src)}
+                                        style={{ position: "relative", cursor: emoji.locked_icons ? "not-allowed" : "pointer" }}
+                                    >
+                                        <Image
+                                            src={emoji.src}
+                                            alt={`Emoji ${index + 1}`}
+                                            width={75}
+                                            height={75}
+                                            className={emoji.locked_icons ? "blurredEmoji" : ""}
+                                        />
+                                        {emoji.locked_icons && (
                                             <>
                                                 <div className="emojiMask"></div>
                                                 <Image
@@ -428,6 +508,12 @@ const EditProfile = ({ subjectData }) => {
                                     </div>
                                 ))}
                             </div>
+
+
+
+
+
+
                         </div>
                         <div className="uploadSection">
                             <button onClick={handleAddEmoji} className='claim-btn' style={{ width: '200px' }}>Update</button>
@@ -436,27 +522,24 @@ const EditProfile = ({ subjectData }) => {
                 </div>
             )}
 
-
-
             {/* =========================== */}
             {/* --------------------------- */}
             {/* =========================== */}
 
             {isOtpOpen && (
                 <div className="modal-overlay">
-                    <div className="modal">
+                    <div className="edit-modal" style={{ width: '450px' }}>
                         <div className="popup-header">
                             <h2>Enter Verification Code</h2>
                         </div>
 
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', }}>
-                            <p style={{ width: '90%' , color:'#666666' }}>Please enter the 6-digit code sent to your registered email id</p>
+                            <p style={{ width: '90%', color: '#666666' }}>Please enter the 6-digit code sent to your registered email id</p>
                             <p className="otp-email">{email}</p>
                         </div>
 
                         <div style={{ marginBottom: '60px', marginTop: '40px' }}>
                             <p className={`verifmssg ${errorMessage ? 'error' : ''}`}>Verification Code</p>
-
 
                             <div className="otp-input-container">
                                 {otp.map((digit, index) => (

@@ -269,7 +269,7 @@ button.navLink {
 }
 
 
-.card {
+.std-card {
     background-color: #fff;
     border-radius: 12px;
     padding: 10px;
@@ -281,12 +281,12 @@ button.navLink {
     position: relative;
 }
 
-.card:hover {
+.std-card:hover {
     border: 2px solid #FF8A00;
     border-left: 7px solid #FF8A00;
 }
 
-.card.active {
+.std-card.active {
     border: 2px solid #FF8A00;
     border-left: 7px solid #FF8A00;
 }
@@ -383,7 +383,7 @@ button.navLink {
 }
 
 .progress-head {
-    padding: 15px;
+    padding: 10px;
     background-color: #fff;
     border-radius: 8px;
     box-shadow: 0px 0px 8px 0px rgba(0, 0, 0, 0.12);
@@ -427,7 +427,8 @@ button.navLink {
 }
 
 .progress-info span {
-    font-size: 19px;
+    /* font-size: 19px; */
+    font-size: 18px;
     font-weight: 900;
     color: #535353;
 }
@@ -649,6 +650,7 @@ button.navLink {
     flex-direction: column;
     align-items: start;
     gap: 10px;
+    text-align: left;
 }
 
 .popup-header-left span {
@@ -665,8 +667,9 @@ button.navLink {
     font-size: 1.5rem;
     cursor: pointer;
     background-color: #D1D1D1;
-    width: 45px;
-    height: 50px;
+    /* width: 45px;
+    height: 50px; */
+    padding: 10px;
     border: 1px solid #949494;
     border-radius: 10px;
     border-bottom: 4px solid #949494;
@@ -725,7 +728,8 @@ button.navLink {
     color: #fff;
     border: none;
     border-bottom: 4px solid #E68600;
-    padding: 15px;
+    /* padding: 15px; */
+    padding: 10px;
     border-radius: 10px;
     cursor: pointer;
     width: 100%;
@@ -1090,8 +1094,8 @@ button.navLink {
 }
 
 .progress-icon img {
-    width: 45px;
-    height: 45px;
+    width: 40px;
+    height: 40px;
     padding: 10px;
     background-color: #EDEDED;
     border-radius: 50%;
@@ -1655,7 +1659,7 @@ button.navLink {
 }
 
 .quest-multibox span {
-    font-size: 16px;
+    font-size: 13px;
     font-weight: 900;
     color: #5E5E5E;
 }
@@ -1935,7 +1939,7 @@ button.navLink {
 
 .profile-card {
     background-color: #fff;
-    padding: 20px;
+    padding: 15px;
     border-radius: 10px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     text-align: center;
@@ -2008,7 +2012,7 @@ button.navLink {
     flex-direction: column;
     text-align: left;
     background-color: #fff;
-    padding: 15px;
+    padding: 10px;
     border-radius: 10px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
@@ -2351,7 +2355,7 @@ input[type=file] {
 .feedback-head {
     display: flex;
     align-items: center;
-    margin-bottom: 25px;
+    margin-bottom: 20px;
 }
 
 .feedback-top-card {
@@ -2367,19 +2371,21 @@ input[type=file] {
 
 .banner {
     padding: 15px;
-    margin-bottom: 30px;
+    margin-bottom: 20px;
     text-align: center;
     background-image: url('../images/studentimg/banner.png');
     background-size: cover;
     background-position: center;
     border-radius: 10px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    height: 90px;
 }
 
 .banner p {
-    color: white;
-    width: 55%;
-    font-size: 24px;
+    color: #fff;
+    width: 50%;
+    font-size: 22px;
     font-weight: bold;
     margin: 0 auto;
     text-align: center;
@@ -2523,14 +2529,13 @@ input[type=file] {
 .accuracy-card {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    background: #FFF8EF;
-    border: 1px solid #FFA726;
+    background: #fff8ef;
+    border: 1px solid #ffa726;
     border-radius: 10px;
-    padding: 15px 20px;
-    margin: 20px 0px;
+    padding: 10px 15px;
+    margin-top: 20px;
     font-family: Arial, sans-serif;
-    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .1);
     width: 100%;
 }
 
@@ -2823,7 +2828,7 @@ input[type=file] {
 }
 
 
-.modal {
+.edit-modal {
     background: white;
     padding: 20px;
     border-radius: 10px;
@@ -2924,6 +2929,7 @@ input[type=file] {
 .verified-text-Org{
     color: #FF8A00;
     text-decoration: underline;
+    cursor: pointer;
 }
 
 .otp-email {

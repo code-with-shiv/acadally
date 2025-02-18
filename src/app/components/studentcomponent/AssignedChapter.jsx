@@ -61,7 +61,7 @@ const AssignedChapter = () => {
           </div>
         </div>
       </div>
-      <div className="progress">
+      <div className="std-progress">
         <div className="stage">
           <div className="stage-icon1">
             <span onClick={() => handleIconClick("readiness")}>

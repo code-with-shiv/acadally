@@ -456,10 +456,10 @@ const Quiz = () => {
       {/* Result Popup */}
       {showResultPopup && (
         <div className="popup-overlay">
-          <div className="quiz-popup-box" style={{ height: "97vh" }}>
+          <div className="quiz-popup-box"   style={{ width: "450px" , minHeight:'91vh'}}>
             <div style={{ display: "flex", justifyContent: "right" }}>
               <div className="cod-1" style={{ width: "20%" }}>
-                <Image src={Coin} alt="Coin Icon" />
+                <Image src={Coin} alt="Coin Icon"width={20} height={20} />
                 <span>1000</span>
               </div>
             </div>

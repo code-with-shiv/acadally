@@ -1090,7 +1090,6 @@ export default function StudentWeb() {
               alt="Badge Popup" className="popup-img" />
               <h3 className="modal-badge-title">{badge.medal_name == 'book' ? 'Quizard' : badge.medal_name == 'go' ? 'Go Getter' : badge.medal_name == 'rockstar' ? 'Rockstar' : badge.medal_name == 'marvel' ? 'Master Marvel' : badge.medal_name == 'ninja' ? 'Review Ninja' : ''}</h3>
               <p className="modal-badge-description">
-
               {badge.medal_name == 'book' ? 'Great! You’ve completed a total of 50 quizzes.' : badge.medal_name == 'go' ? 'Wonderful! You’ve earned 1500 coins this month.' : badge.medal_name == 'rockstar' ? `Yay! You’ve completed all the quizzes of ${badge.chapter_name}.` : badge.medal_name == 'marvel' ? `Superb! You are proficient in ${badge.chapter_name}` : badge.medal_name == 'ninja' ? `Awesome! You’ve reviewed all your quizzes of ${badge.chapter_name}.` : ''}
               </p>
               <button className="claim-btn" onClick={() => handleClaim(badge.medal_name,badge.chapter_id,badge.count,badge.course_id,badge.section_id,badge.month,badge.student_id,badge.year)}>

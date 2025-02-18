@@ -279,7 +279,7 @@ console.log("required_gem", required_gem);
                   src={GoldBox}
                   alt="GoldBox"
                   className="progress-show"
-                  style={{ marginLeft: "16px" }}
+                  style={{ marginLeft: "16px" , width:'50px' , height:'50px'}}
                 />
               </div>
             </div>
@@ -314,8 +314,8 @@ console.log("required_gem", required_gem);
                   >
                     <Image
                       src={chapter.crq[0].icon}
-                      width={80}
-                      height={80}
+                      width={70}
+                      height={70}
                         alt="Image"
                       className="progress-icon"
                     />
@@ -385,8 +385,8 @@ console.log("required_gem", required_gem);
                               >
                                 <Image
                                   src={activity.icon}
-                                  width={80}
-                                  height={80}
+                                  width={70}
+                                  height={70}
                                   className="progress-icon"
                                   alt="Image"
                                 />
@@ -441,8 +441,8 @@ console.log("required_gem", required_gem);
                     >
                       <Image
                         src={chapter.clt[0].icon}
-                        width={80}
-                        height={80}
+                        width={70}
+                        height={70}
                         alt="Image"
                         className="progress-icon"
                       />
@@ -548,6 +548,7 @@ console.log("required_gem", required_gem);
               <button
                 className="close-btn"
                 onClick={() => setReviewPopShow(false)}
+                style={{ position:'relative' }}
               >
                 {" "}
                 <RxCross2 />{" "}
@@ -558,6 +559,8 @@ console.log("required_gem", required_gem);
                 src={PEillustration}
                 alt="Readiness Pink"
                 className="progress-popup-icon"
+                width={230}
+                height={200}
               />
             </div>
             <div className="popup-content" style={{ marginTop: "0px" }}>
