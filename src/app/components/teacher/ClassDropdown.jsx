@@ -7,7 +7,17 @@ import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList
 const ClassDropdown = ({ onClassChange, grade, subject }) => {
 console.log("ClassDropdowngrade",grade);
 console.log("ClassDropdownsubject",subject);
-    const { classesList, loading: classesLoading, error: classesError } = useTeacherClassesList(grade, subject);
+
+const [grades, setGrade] = useState(null);
+  const [subjects, setSubject] = useState(null);
+
+  useEffect(() => {
+
+    setGrade(grade);
+    setSubject(subject);
+
+},[grade, subject]);
+    const { classesList, loading: classesLoading, error: classesError } = useTeacherClassesList(grades, subjects);
 
     // Internal state for selected class
     const [selectedClass, setSelectedClass] = useState(null);
@@ -121,6 +131,8 @@ console.log("ClassDropdownsubject",subject);
             },
         }),
     };
+    console.log('================================selectedClass',selectedClass);
+    console.log('================================classOptions',classOptions);
     return (
         <div className="dropdown-container">
             <Select

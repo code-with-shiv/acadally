@@ -43,6 +43,9 @@ const Mensuration = () => {
   const [courseId, setCourseId] = useState(null);
   const [isModalEndConfirmation, setisModalEndConfirmation] = useState(false);
 
+  const [grade, setGrade] = useState(null);
+  const [subject, setSubject] = useState(null);
+
   const [isMilestoneVisible, setIsMilestoneVisible] = useState(false);
   const [dummyQuestions, setDummyQuestions] = useState([]);
   // const [isMilestoneDisable, setIsMilestoneDisable] = useState(ChapterData?.end_confirmation_disabled || false);
@@ -64,6 +67,14 @@ const Mensuration = () => {
     if (ChapterData?.clt?.is_assigned !== undefined) {
       setIsCLTChecked(ChapterData.clt.is_assigned);
     }
+
+    if(ChapterData?.grade !== null && ChapterData?.grade !== ''){
+        setGrade(ChapterData?.grade);
+    }
+    if(ChapterData?.subject !== null && ChapterData?.subject !== ''){
+        setSubject(ChapterData?.subject);
+    }
+
   }, [ChapterData]);
 
   useEffect(() => {
@@ -619,11 +630,13 @@ const Mensuration = () => {
                 />
                 <span>View Reports</span>
               </div>
+              {/* {ChapterData?.grade && ( */}
               <ClassDropdown
                 onClassChange={handleClassSelect}
-                grade={ChapterData?.grade}
-                subject={ChapterData?.subject}
+                grade={grade}
+                subject={subject}
               />
+                {/* )} */}
             </div>
           </div>
 
