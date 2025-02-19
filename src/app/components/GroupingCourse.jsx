@@ -339,20 +339,21 @@ export default function ClassGrouping({
           // 'Content-Type': 'application/json',
         },
       });
-
-      toast.success(response.data.message, {
-        position: "bottom-center",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "colored",
-        onClose: () => {},
-      });
+      setReqValue((prev) => (prev == 0 ? 1 : 0));
+      // toast.success(response.data.message, {
+      //   position: "bottom-center",
+      //   autoClose: 5000,
+      //   hideProgressBar: false,
+      //   closeOnClick: true,
+      //   pauseOnHover: true,
+      //   draggable: true,
+      //   progress: undefined,
+      //   theme: "colored",
+      //   onClose: () => {},
+      // });
       // setReqValue((prev) => (prev == 0 ? 1 : 0));
     } catch (error) {
+      setReqValue((prev) => (prev == 0 ? 1 : 0));
       toast.error(error.message, {
         position: "bottom-center",
         autoClose: 5000,
@@ -368,7 +369,7 @@ export default function ClassGrouping({
       console.error("Error deleting class:", error);
       // Handle the error (show a message to the user, log it, etc.)
     }finally{
-      setReqValue((prev) => (prev == 0 ? 1 : 0));
+      // setReqValue((prev) => (prev == 0 ? 1 : 0));
     }
     setDeleteModalVisible(false);
     setDeleteIndex(null);
@@ -678,13 +679,16 @@ export default function ClassGrouping({
         }
         // Handle success (e.g., show a success message or redirect)
       } catch (error) {
+        // setClassList([]);
         setIsLoader(false);
         console.error("Error calling API:", error);
         // Handle error (e.g., show an error message)
       } finally {
       }
     };
+    if(schoolId > 0){
     getCourseList(); // Call the API when the component mounts
+    }
   }, [reqValue, schoolId]);
   useEffect(() => {
     // API call inside useEffect

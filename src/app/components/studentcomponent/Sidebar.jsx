@@ -304,7 +304,8 @@ const Sidebar = ({
             handleRedirect("student/progress");
           }}
         >
-          <LuBarChart4 /> <span> Progress</span>{" "}
+          {/* <LuBarChart4 /> <span> Progress</span>{" "} */}
+           <span> Progress</span>{" "}
         </button>
         <button
           className={`navLink ${activeTab == "resources" ? "active" : ""}`}
