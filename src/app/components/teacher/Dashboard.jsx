@@ -435,7 +435,7 @@ const MainContent = () => {
                     <Image src={BookAlt} alt='book' width={15} height={15} /> Assigned Topics: {chapter.assignedTopics}
                   </p>
                   {/* Progress Bars */}
-                  <div className="progress" style={{ display: 'flex', alignItems: 'center', gap: '20px', marginTop: '10px' }}>
+                  <div className="teacher-progress" style={{ display: 'flex', alignItems: 'center', gap: '20px', marginTop: '10px' }}>
                     {/* Horizontal Progress Bar for Learning Index */}
                     <div style={{ flex: 1 }}>
                       <div className="progress-header">
@@ -744,7 +744,7 @@ const MainContent = () => {
               )}
 
             </div>
-            <div className="modal-buttons">
+            <div className="modal-buttons" style={{marginTop:'0px'}}>
               <button onClick={() => setIsModalOpen(false)} className="modal-no-button">No</button>
               <button onClick={() => { handleQuickEndChapter(chapterId, classId, courseId, isAssigned); }} className="modal-yes-button">Yes</button>
             </div>

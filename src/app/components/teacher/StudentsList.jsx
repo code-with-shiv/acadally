@@ -152,7 +152,7 @@ const Students = () => {
                 <table className="students-table">
                     <thead>
                         <tr>
-                            <th>Student Name</th>
+                            <th style={{textAlign:'left'}}>Student Name</th>
                             <th>Completion Rate (C.R.)</th>
                             <th>Learning Index (L.I.)</th>
                             <th>Activity Log</th>

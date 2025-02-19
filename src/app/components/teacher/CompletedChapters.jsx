@@ -67,7 +67,7 @@ const CompletedChapters = () => {
     
     return (
         <div className="class-overview-container">
-            {chaptersLoading ? <Loader /> : ''}
+            {/* {chaptersLoading ? <Loader /> : ''} */}
             <div className="class-overview-header">
                 <div className="classheading">
                     <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
@@ -84,7 +84,7 @@ const CompletedChapters = () => {
                 <table className="students-table">
                     <thead>
                         <tr>
-                            <th>Chapter name</th>
+                            <th style={{textAlign:'left'}}>Chapter name</th>
                             <th>Completion Rate (C.R.)</th>
                             <th>Learning Index (L.I.)</th>
                             <th>Action</th>
@@ -101,7 +101,7 @@ const CompletedChapters = () => {
                                         <p className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId) }>{chapter.chapter_name}</p>
                                     </div>
                                 </td>
-                                <td className="">
+                                <td className="concept-reach" >
                                     <div className="circular-progress-container">
                                         <CircularProgressbar
                                             value={chapter.completion_rate}
