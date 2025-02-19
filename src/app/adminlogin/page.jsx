@@ -30,6 +30,7 @@ export default function Login() {
     const requestData = {
       username: email,
       password: password,
+      onboard_platform:true
     };
 
     try {

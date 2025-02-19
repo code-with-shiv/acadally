@@ -40,7 +40,7 @@ export const fetchTeacherClassesList = async (grade, subject) => {
 
     // Check if grade and subject are provided
     if (grade && subject) {
-      response = await axiosInstance.get(`/teacherapis/classes/list/?grade=${grade}&subject_name=${subject}`);
+      response = await axiosInstance.get(`/teacherapis/classes/list/?grade=${grade}&course_id=${subject}`);
     } else {
       response = await axiosInstance.get(`/teacherapis/classes/list/`);
     }
