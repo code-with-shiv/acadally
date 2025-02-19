@@ -15,12 +15,12 @@ import axiosInstance from "../auth";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import countries from "world-countries";
-
+import DemoLogo from "../../../public/images/DemoLogo.png";
 // Map countries data to match react-select's expected format
 const countryOptions = countries.map((country) => ({
   label: country.name.common,
   value: country.cca2, // ISO Alpha-2 code
-}));
+})).sort((a, b) => a.label.localeCompare(b.label)); // Sort alphabetically
 
 // Custom Dropdown Indicator
 const DropdownIndicator = (props) => {
@@ -149,6 +149,30 @@ export default function SchoolCreation({ schoolEditId }) {
     setIsLoader(true);
     router.back();
   };
+
+
+  async function convertSvgToFile() {
+    try {
+      const response = await fetch(DemoLogo.src); // Fetch the imported image
+      const blob = await response.blob();
+      const file = new File([blob], "DemoLogo.png", { type: "image/png+xml" });
+      // setFile(file);
+      // Generate Blob URL
+      const url = URL.createObjectURL(blob);
+
+      console.log('url',url);
+      console.log('file',file);
+      setSelectedImage(url);
+      setUploadImage(file);
+    } catch (error) {
+      console.error("Error converting image:", error);
+    }
+  }
+
+  useEffect(() => {
+    convertSvgToFile();
+  }, []);
+
 
   const [activityTypes, setActivityTypes] = useState({
     readinessQuiz: true,
@@ -335,6 +359,7 @@ export default function SchoolCreation({ schoolEditId }) {
     endDate,
   ]); //activityTypes
 
+  console.log('DemoLogo',DemoLogo);
   // Handle form submission
   const handleSubmit = async (nextres, schoolEditId) => {
     setIsLoader(true);
@@ -380,6 +405,8 @@ export default function SchoolCreation({ schoolEditId }) {
     if (uploadImage != null) {
       formData.append("school_logo", uploadImage);
     }
+    console.log('uploadImage',uploadImage);
+    console.log('formData',formData);
     // Function to send form data
     async function createSchool() {
       function logFormData(formData) {
@@ -491,9 +518,11 @@ export default function SchoolCreation({ schoolEditId }) {
     fileInputRef.current.click(); // Trigger click event on file input
   };
   const handleImageUpload = (event) => {
+    console.log('event',event.target.files[0]);
     const file = event.target.files[0];
     if (file) {
       const imageUrl = URL.createObjectURL(file); // Create a temporary URL to preview the image
+      console.log('imageUrl', imageUrl);
       setSelectedImage(imageUrl);
       setUploadImage(file);
     }
