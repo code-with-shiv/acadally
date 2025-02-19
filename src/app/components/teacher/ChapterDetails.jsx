@@ -1,6 +1,6 @@
 "use client";
 import '../../../../public/style/teacher.css';
-import React, { useState, useEffect, use } from "react";
+import React, { useState, useEffect, use, useMemo } from "react";
 import Select from "react-select";
 import { FiChevronDown, FiChevronRight } from "react-icons/fi";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
@@ -14,7 +14,7 @@ import Up from "../../../../public/images/teacher/up.svg";
 import Down from "../../../../public/images/teacher/Down.svg";
 import DataAnalytics from "../../../../public/images/teacher/DataAnalyticsHover.svg";
 import { useSearchParams, useRouter } from "next/navigation";
-
+import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList';
 import { useChapterData } from "../../hooks/teacher/useChapterData";
 import { toast } from "react-toastify";
 import { startChapter } from "../../api/teacherAPI";
@@ -25,6 +25,7 @@ import { fetchQuestionList } from "../../api/teacherAPI";
 import { updateEndedChapterTopic } from "../../api/teacherAPI";
 import Loader from "../Loader";
 import Skeleton from "../../components/Skeleton";
+import axiosInstance from '../../auth';
 
 const Mensuration = () => {
   const router = useRouter();
@@ -43,10 +44,10 @@ const Mensuration = () => {
   const [classId, setClassId] = useState(null);
   const [courseId, setCourseId] = useState(null);
   const [isModalEndConfirmation, setisModalEndConfirmation] = useState(false);
-
+  const [classOptionsData,setClassOptionsData]=useState([]);
   const [grade, setGrade] = useState(null);
   const [subject, setSubject] = useState(null);
-
+  // const [selectedClass, setSelectedClass] = useState(null);
   const [isMilestoneVisible, setIsMilestoneVisible] = useState(false);
   const [dummyQuestions, setDummyQuestions] = useState([]);
   // const [isMilestoneDisable, setIsMilestoneDisable] = useState(ChapterData?.end_confirmation_disabled || false);
@@ -55,6 +56,9 @@ const Mensuration = () => {
   const [isAllTopicsAssigned, setIsAllTopicsAssigned] = useState(true);
   console.log("isMilestoneVisible", ChapterData?.end_confirmation_disabled);
 
+  // const { classesList, loading: classesLoading, error: classesError } = useTeacherClassesList(grade,courseId);
+
+  // console.log('classesListnew',classesList);
   useEffect(() => {
     if (ChapterData?.end_confirmation_disabled !== undefined) {
       setIsMilestoneVisible(ChapterData.end_confirmation);
@@ -91,6 +95,40 @@ const Mensuration = () => {
       fetchData(class_id, course_id, chapter_id);
     }
   }, []);
+
+
+  useEffect(() => {
+    const fetchClasses = async () => {
+        try {
+            const response = await axiosInstance.get(
+                `/teacherapis/classes/list/?grade=${ChapterData?.grade}&course_id=${courseId}`
+            );
+            
+            console.log('API Response:', response);
+
+            if (response.status === 200) {
+                const classOptions = response?.data?.data?.map((classData) => ({
+                    value: classData.class_name,
+                    label: classData.class_name,
+                    sectionId: classData.section_id,
+                    courseId: classData.course_id,
+                }));
+
+                console.log('Processed Class Options:', classOptions);
+                if(classOptions.length > 0) {
+                setClassOptionsData(classOptions);
+                }
+                // setClassesList(classOptions);  // Store processed data in state
+            }
+        } catch (err) {
+            console.error("Error fetching classes:", err);
+        }
+    };
+
+    if (courseId && ChapterData?.grade) {
+        fetchClasses();
+    }
+}, [ChapterData?.grade, courseId]);
 
   const openAssignModal = () => {
     setIsAssignModalOpen(true);
@@ -556,6 +594,32 @@ const Mensuration = () => {
       // setIsAssignModalOpen(false);
     }
   };
+
+  useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    const class_id = parseInt(searchParams.get('class_id'), 10);
+    const course_id = parseInt(searchParams.get('course_id'), 10);
+
+    let classOption;
+
+    // If class_id and course_id exist, find the matching option
+    if (class_id && course_id) {
+        classOption = classOptionsData.find(
+            (option) => option.sectionId === class_id && option.courseId === course_id
+        );
+    }
+
+    // If no match is found, select the first option in the list as fallback
+    if (!classOption && classOptionsData.length > 0) {
+        classOption = classOptionsData[0];
+    }
+
+    // Set the selected class option if found
+    if (classOption) {
+        setSelectedClass(classOption);
+    }
+}, [classOptionsData]);
+
   return (
     <div className="class-overview-container">
       {loading ? (
@@ -631,13 +695,37 @@ const Mensuration = () => {
                 />
                 <span>View Reports</span>
               </div>
-              {/* {ChapterData?.grade && ( */}
+
+{/*               
               <ClassDropdown
                 onClassChange={handleClassSelect}
                 grade={grade}
-                subject={subject}
+                subject={courseId}
               />
-                {/* )} */}
+                 */}
+
+{/* {(ChapterData?.grade) && (
+  console.log('ChapterData?.grade',ChapterData?.grade),
+    <ClassDropdown
+        onClassChange={handleClassSelect}
+        grade={grade}
+        subject={courseId}
+    />
+)} */}
+
+<div className="dropdown-container">
+            <Select
+                instanceId="class-select"
+                value={selectedClass}
+                onChange={handleDropdownChange}
+                options={classOptionsData}
+                placeholder="Select Class"
+                styles={customStyles}
+                isSearchable={false}
+                components={{ DropdownIndicator: () => <FiChevronDown /> }}
+            />
+        </div>
+
             </div>
           </div>
 
