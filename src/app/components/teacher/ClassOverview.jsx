@@ -627,7 +627,7 @@ const ClassOverview = () => {
 
       {isModalOpen && (
         <div className="modal-overlay">
-          <div className="modal-content">
+          <div className="modal-content" style={{padding:'0px'}}>
             <div className="modal-content-header">
               <h2>
                 {checkAssigned

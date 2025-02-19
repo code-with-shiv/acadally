@@ -783,11 +783,15 @@
   font-size: 14px;
 }
 
+tr{
+  border-bottom: 1px solid #e0e0e0;
+}
+
 .students-table th,
 .students-table td {
   padding: 10px;
   text-align: center;
-  border-bottom: 1px solid #e0e0e0;
+  /* border-bottom: 1px solid #e0e0e0; */
 }
 
 .students-table th {
@@ -840,6 +844,7 @@ thead th:last-child {
 .resources-info {
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 
 .topic-item {
@@ -1206,13 +1211,13 @@ input[type="checkbox"]:checked {
 }
 
 
-th {
+/* th {
   text-align: left !important;
-}
+} */
 
-td {
+/* td {
   text-align: left !important;
-}
+} */
 
 .switch {
   position: relative;
@@ -1668,14 +1673,6 @@ span.unassigned.fw {
   cursor: pointer;
   font-size: 12px;
   border: 1px solid #6166AE;
-
-
-  background: #6166AE;
-  color: #ffffff;
-  /* border: none; */
-  padding: 10px 20px;
-  border-radius: 5px;
-  cursor: pointer;
   font-weight: 700;
   transition: background-color 0.3s, box-shadow 0.3s;
 }

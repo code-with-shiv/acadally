@@ -86,7 +86,7 @@ const ChaptersList = () => {
                 <table className="students-table">
                     <thead>
                         <tr>
-                            <th>Chapter name</th>
+                            <th style={{textAlign:'left'}}>Chapter name</th>
                             <th>Completion Rate (C.R.)</th>
                             <th>Learning Index (L.I.)</th>
                             <th>Action</th>
@@ -127,7 +127,7 @@ const ChaptersList = () => {
                                             <span className="class-name" style={{ cursor: 'pointer' }}  onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</span>
                                         </div>
                                     </td>
-                                    <td className="">
+                                    <td  className="concept-reach">
                                         <div className="circular-progress-container">
                                             <CircularProgressbar
                                                 value={chapter.completion_rate}
@@ -161,7 +161,7 @@ const ChaptersList = () => {
                                             maxCompleted={100}
                                         />
                                     </td>
-                                    <td className="action">
+                                    <td className="action" style={{display:'flex', justifyContent:'flex-end', marginTop:'10px'}}>
                                         {/* Conditionally render buttons based on chapter status */}
                                         {chapter.status === "upcoming" && (
                                             <>
@@ -185,12 +185,19 @@ const ChaptersList = () => {
                                             </>
                                         )}
                                         {(chapter.status === "completed" || chapter.status === "ongoing") && (
-                                            <button
+                                           
+                                           <>
+                                           <div>
+
+                                           </div>
+
+                                           <button
                                                 className="view-report-button"
                                                 onClick={() => handleViewReportClick(chapter.chapter_id)}
                                             >
                                                 View Report
                                             </button>
+                                            </>
                                         )}
                                     </td>
                                 </tr>
