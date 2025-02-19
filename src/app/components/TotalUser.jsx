@@ -241,7 +241,7 @@ export default function TotalUser({
               </tr>
             ))}
           </thead>
-          <tbody {...getTableBodyProps()} className="tbody_scroll">
+          {/* <tbody {...getTableBodyProps()} className="tbody_scroll">
             {rows.map((row, rowIndex) => {
               prepareRow(row);
               return (
@@ -254,7 +254,31 @@ export default function TotalUser({
                 </tr>
               );
             })}
-          </tbody>
+          </tbody> */}
+          <tbody {...getTableBodyProps()} className="tbody_scroll">
+  {rows.length === 0 ? (
+    // If no rows, display the "No School Available" message
+    <tr>
+      <td colSpan={columns.length} className="no-data-message">
+      No Users are available.
+      </td>
+    </tr>
+  ) : (
+    rows.map((row, rowIndex) => {
+      prepareRow(row);
+      return (
+        <tr {...row.getRowProps()} key={rowIndex}>
+          {row.cells.map((cell, cellIndex) => (
+            <td {...cell.getCellProps()} key={cellIndex}>
+              {cell.render("Cell")}
+            </td>
+          ))}
+        </tr>
+      );
+    })
+  )}
+</tbody>
+
         </table>
       </div>
       {isLoader ? <Loader /> : ""}

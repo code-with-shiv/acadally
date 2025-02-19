@@ -100,6 +100,8 @@ const Mensuration = () => {
   useEffect(() => {
     const fetchClasses = async () => {
         try {
+          console.log("ChapterData?.gradenew",ChapterData?.grade);
+          console.log("courseId",courseId);
             const response = await axiosInstance.get(
                 `/teacherapis/classes/list/?grade=${ChapterData?.grade}&course_id=${courseId}`
             );
@@ -140,7 +142,22 @@ const Mensuration = () => {
   };
 
   const handleDropdownChange = (selectedOption) => {
-    setSelectedClass(selectedOption);
+    // setSelectedClass(selectedOption);
+
+    // const handleDropdownChange = (selectedOption) => {
+      console.log("Selected Class:newSectionId", selectedOption);
+      const newSectionId = selectedOption.sectionId;
+      const newCourseId = selectedOption.courseId;
+
+      console.log("Selected Class:newSectionId", newSectionId,newCourseId,chapterId);
+
+      setSelectedClass(selectedOption);  // Update selected class
+      fetchData(newSectionId, newCourseId, chapterId);
+      // Pass selected values to the parent component (if onClassChange is provided)
+      // if (onClassChange) {
+      //     onClassChange(newSectionId, newCourseId, selectedOption);
+      // }
+  // };
   };
 
   const toggleTopic = (index) => {
