@@ -184,6 +184,7 @@ const ClassOverview = () => {
 
   // Transform API response data into timelineData
   const timelineData = React.useMemo(() => {
+    console.log('chapterTimelinenew',chapterTimeline);
     if (!Array.isArray(chapterTimeline) || chapterTimeline.length === 0) {
       return [
         [
@@ -197,9 +198,13 @@ const ClassOverview = () => {
     }
 
     const stripTime = (timestamp) => {
+      console.log('stripTime', timestamp);
       const date = new Date(timestamp * 1000);
-      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      // return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes(), date.getSeconds());
+
     };
+
     const formattedData = chapterTimeline.map((chapter) => [
       "Start & End", // Static room name
       chapter.chapter_name,
@@ -225,6 +230,7 @@ const ClassOverview = () => {
   }, [chapterTimeline]);
 
 
+console.log('================================timelineData',timelineData);
 
   const customStyles = {
     control: (base) => ({
@@ -584,7 +590,7 @@ const ClassOverview = () => {
                   <CartesianGrid horizontal={false} vertical={true} strokeDasharray="3 3" />
                   <XAxis type="number" tick={{ fontSize: 12 }} domain={[0, 100]}>
                     <Label
-                      value="No of Students"
+                      value="No. of Students"
                       position="insideBottom"
                       offset={-5}
                       style={{ fill: '#6166AE', fontWeight: '700', textAnchor: 'middle' }}
