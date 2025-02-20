@@ -567,7 +567,7 @@ console.log('endedData',endedData);
                 <YAxis>
                 {/* value={activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData} */}
                   <Label
-                    value="No of Students"
+                    value="No. of Students"
                     angle={-90}
                     position="insideLeft"
                     style={{

@@ -36,7 +36,7 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
                 section_id: class_id, // class_id is section_id in the API
                 topic_ids,  // This should now be an array of topic_ids
                 ...(ChapterData.crq?.is_visible && { is_CRQ_available: true }),  // Add is_CRQ_available if CRQ is visible
-                ...(dueDate && { chapter_due_date: dueDate }),  // Only include dueDate if it's set
+                ...(dueDate && { chapter_due_date: timestamp }),  // Only include dueDate if it's set
             };
 
             // Log the payload for debugging
@@ -46,7 +46,7 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
             const response = await startChapter(class_id, course_id, chapter_id, payload);
 
             // Show success toast if the API call is successful
-            toast.success('Chapter started successfully!');
+            // toast.success('Chapter started successfully!');
             console.log('API Response:', response);
 
             // Close the modal after success
@@ -105,6 +105,7 @@ console.log('================================',ChapterData);
                                 type="date"
                                 value={dueDate}
                                 onChange={(e) => setDueDate(e.target.value)} // Update dueDate state on input change
+                                min={new Date().toISOString().split("T")[0]} // Disable past dates
                             />
                         </div>
                     </div>

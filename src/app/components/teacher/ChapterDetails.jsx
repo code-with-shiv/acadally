@@ -1112,6 +1112,12 @@ const Mensuration = () => {
                             id="due-date"
                             value={dueDate}
                             onChange={(e) => setDueDate(e.target.value)}
+                            min={
+                              startDate && !isNaN(startDate)
+                                  ? new Date(startDate * 1000).toISOString().split("T")[0]
+                                  : new Date().toISOString().split("T")[0]
+                          }
+                            
                           />
                         </div>
 }
@@ -1142,6 +1148,12 @@ const Mensuration = () => {
                         id="due-date"
                         value={dueDate}
                         onChange={(e) => setDueDate(e.target.value)}
+                        // min={new Date().toISOString().split("T")[0]} // Disable past dates
+                        min={
+                          startDate && !isNaN(startDate)
+                              ? new Date(startDate * 1000).toISOString().split("T")[0]
+                              : new Date().toISOString().split("T")[0]
+                      }
                       />
                     </>
                   )}
@@ -1188,6 +1200,11 @@ const Mensuration = () => {
                           id="due-date"
                           value={dueDateTopic}
                           onChange={(e) => setDueDateTopic(e.target.value)}
+                          min={
+                            startDate && !isNaN(startDate)
+                                ? new Date(startDate * 1000).toISOString().split("T")[0]
+                                : new Date().toISOString().split("T")[0]
+                        }
                         />
                       </div>
                     </div>
