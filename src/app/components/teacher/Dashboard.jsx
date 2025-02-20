@@ -143,8 +143,8 @@ const MainContent = () => {
     MilestoneAttempted: item.students_attempted_milestone ? item.students_attempted_milestone.length : 0,
     MilestoneNotAttempted: item.students_not_attempted_milstone ? item.students_not_attempted_milstone.length : 0,
   }));
-
-
+  console.log('ongoingData',ongoingData);
+console.log('endedData',endedData);
   const showReadiness = ongoingAttemptData?.some(item =>
     [item.students_attempted_readiness, item.students_not_attempted_readiness].some(field => field !== null)
   );
@@ -565,8 +565,9 @@ const MainContent = () => {
                 <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
                 <XAxis dataKey="name" interval={0} tick={<CustomXAxisTick />} />
                 <YAxis>
+                {/* value={activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData} */}
                   <Label
-                    value="# of Students"
+                    value="No of Students"
                     angle={-90}
                     position="insideLeft"
                     style={{
@@ -584,6 +585,7 @@ const MainContent = () => {
                 <Bar dataKey="ReadinessNotAttempted" stackId="readiness" fill="#FF8A00" />
                 <Bar dataKey="QuestAttempted" stackId="quest" fill="#6166AE" />
                 <Bar dataKey="QuestNotAttempted" stackId="quest" fill="#FF8A00" />
+
               </BarChart>
             </ResponsiveContainer>
           )}

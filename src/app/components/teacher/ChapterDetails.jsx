@@ -152,7 +152,17 @@ const Mensuration = () => {
       console.log("Selected Class:newSectionId", newSectionId,newCourseId,chapterId);
 
       setSelectedClass(selectedOption);  // Update selected class
-      fetchData(newSectionId, newCourseId, chapterId);
+      // setClassId(class_id);
+      // setCourseId(course_id);
+      // setChapterId(chapter_id);
+
+      if (newSectionId && newCourseId && chapterId) {
+        setClassId(newSectionId);
+        setCourseId(newCourseId);
+        setChapterId(chapterId);
+        fetchData(newSectionId, newCourseId, chapterId);
+      }
+      
       // Pass selected values to the parent component (if onClassChange is provided)
       // if (onClassChange) {
       //     onClassChange(newSectionId, newCourseId, selectedOption);
@@ -1252,6 +1262,7 @@ const Mensuration = () => {
                       </button>
                       {/* call handleAssignTopic when chapter_status is ongoing */}
                       <button
+
                         // onClick={
                         //   isMilestoneVisible
                         //     ? openEndChapterModal
