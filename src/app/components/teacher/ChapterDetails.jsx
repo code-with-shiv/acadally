@@ -226,6 +226,7 @@ const Mensuration = () => {
       );
 
       // const topic_ids = selectedTopicIds;
+      if(!endConfirmationValue ){
       if (!topic_ids.length) {
         console.warn("No topics selected, sending an empty topic_ids array");
         toast.error('Atleast 1 topic is required to assign');
@@ -233,6 +234,7 @@ const Mensuration = () => {
         setIsAssignModalOpen(false);
         return;
       }
+    }
     setIsLoading(true);
     console.log(
       "chapter_id",
