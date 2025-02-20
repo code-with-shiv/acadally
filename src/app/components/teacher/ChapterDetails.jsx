@@ -226,6 +226,12 @@ const Mensuration = () => {
       );
 
       // const topic_ids = selectedTopicIds;
+      console.log('endConfirmationValueendConfirmationValue',endConfirmationValue);
+      if(endConfirmationValue){
+        console.log('endConfirmationValue',1);
+      }else{
+        console.log('endConfirmationValue',2);
+      }
       if(!endConfirmationValue ){
       if (!topic_ids.length) {
         console.warn("No topics selected, sending an empty topic_ids array");
@@ -1246,13 +1252,20 @@ const Mensuration = () => {
                       </button>
                       {/* call handleAssignTopic when chapter_status is ongoing */}
                       <button
-                        onClick={
-                          isMilestoneVisible
-                            ? openEndChapterModal
-                            : ChapterData.chapter_status === "ongoing"
-                            ? handleAssignTopic
-                            : handleStartChapter
-                        }
+                        // onClick={
+                        //   isMilestoneVisible
+                        //     ? openEndChapterModal
+                        //     : ChapterData.chapter_status === "ongoing"
+                        //     ? handleAssignTopic(false)
+                        //     : handleStartChapter
+                        // }
+
+                        onClick={isMilestoneVisible
+                          ? openEndChapterModal
+                          : ChapterData?.chapter_status === "ongoing"
+                            ? () => handleAssignTopic(false)
+                            : handleStartChapter}
+
                         className="modal-yes-button"
                       >
                         {isMilestoneVisible
