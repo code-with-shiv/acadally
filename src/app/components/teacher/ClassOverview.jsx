@@ -302,6 +302,8 @@ const ClassOverview = () => {
     return null;
   }
 
+  console.log("timelineData",timelineData);
+  console.log("timelineOptions",timelineOptions);
   // Handle class selection and update state
   const handleClassSelect = (selectedOption) => {
     console.log("Selected Class:", selectedOption);
@@ -582,7 +584,7 @@ const ClassOverview = () => {
                   <CartesianGrid horizontal={false} vertical={true} strokeDasharray="3 3" />
                   <XAxis type="number" tick={{ fontSize: 12 }} domain={[0, 100]}>
                     <Label
-                      value="# of Students"
+                      value="No of Students"
                       position="insideBottom"
                       offset={-5}
                       style={{ fill: '#6166AE', fontWeight: '700', textAnchor: 'middle' }}

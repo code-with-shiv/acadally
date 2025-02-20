@@ -42,7 +42,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
             router.push('/teacher/lesson_plans');
         }
     };
-
+console.log('teacherData',teacherData);
     return (
         <div className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
             {/* Sidebar Header */}

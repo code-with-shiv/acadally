@@ -19,9 +19,9 @@ export const useChapterAssignTimeline = (class_id, course_id) => {
                 setLoading(false);
             }
         };
-
+if(class_id && course_id) {
         getchapterTimeline();
-
+}
     }, [class_id, course_id]);
 
     return { chapterTimeline, loading, error };

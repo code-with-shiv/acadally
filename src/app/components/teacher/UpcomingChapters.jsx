@@ -86,7 +86,7 @@ const UpcomingChapter = () => {
                         <tr>
                             <th style={{textAlign:'left'}}>Chapter name</th>
                             {/* <th># of Topics</th> */}
-                            <th># of Resources</th>
+                            <th>No of Resources</th>
                             <th>Action</th>
                         </tr>
                     </thead>
