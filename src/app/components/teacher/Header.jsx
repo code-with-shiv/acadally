@@ -1,6 +1,7 @@
 'use client';
 import '../../../../public/style/teacher.css';
 import React from 'react';
+import Link from 'next/link';
 import Image from 'next/image';
 import Help from '../../../../public/images/teacher/Help.svg';
 import NotificationIcon from '../../../../public/images/teacher/Bell.svg';
@@ -24,14 +25,14 @@ const Header = ({ toggleSidebar }) => {
   return (
     <div className="header">
       {currentPage === "dashboard" ? (
-  <div className="header-title-section">
-    <h2 className="header-title">Dashboard</h2>
-    <p className="subheading">Welcome back to AcadAlly</p>
-  </div>
-) : <div></div>}
+        <div className="header-title-section">
+          <h2 className="header-title">Dashboard</h2>
+          <p className="subheading">Welcome back to AcadAlly</p>
+        </div>
+      ) : ''}
 
 
-      {/* <div className="search-bar">
+      <div className="search-bar">
         <div className="search-input-container">
           <Image src={SearchIcon} alt="Search Icon" className="search-icon" />
           <input
@@ -40,16 +41,16 @@ const Header = ({ toggleSidebar }) => {
             className="search-input"
           />
         </div>
-      </div> */}
+      </div>
 
       <div className="header-right-section">
-        <div className="notification-icon">
-          <Image src={Help} alt="Help" />
-        </div>
+        <Link href="/teacher/feedback" className="notification-icon">
+        <Image src={Help} alt="Help" />
+        </Link>
 
-        <div className="notification-icon">
+        <Link href="#" className="notification-icon">
           <Image src={NotificationIcon} alt="Notifications" />
-        </div>
+        </Link>
 
         <div className="user-profile">
           {teacherData ? (

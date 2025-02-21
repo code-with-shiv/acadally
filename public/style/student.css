@@ -171,7 +171,7 @@
     color: white;
     margin: 5px 0;
     text-decoration: none;
-    font-size: 14px;
+    font-size: 15px;
     padding: 8px;
     border-radius: 10px;
     transition: background-color 0.3s ease, color 0.3s ease;
@@ -185,7 +185,7 @@
     font-size: 22px;
 }
 
-.navLink:hover {
+.navLink:active {
     background-color: #fff;
     color: #FF8A00;
     font-weight: 700;
@@ -197,9 +197,34 @@
     font-weight: 800;
 }
 
+.navLink.active .hover-image1 {
+    content: url('../../public/images/studentimg/Home.svg');
+}
+
+.navLink.active .hover-image2 {
+    content: url('../../public/images/studentimg/BarChart.svg');
+}
+
+.navLink.active .hover-image3 {
+    content: url('../../public/images/studentimg/VideoCamera.svg');
+}
+
+.hover-image1,
+.hover-image2,
+.hover-image3{
+    width: 25px;
+    height: auto;
+    transition: all 0.3s ease;
+}
+
 button.navLink {
     outline: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
     appearance: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .bottom-icons {
@@ -208,8 +233,9 @@ button.navLink {
     bottom: 0;
     display: flex;
     justify-content: space-around;
-    padding: 10px 0;
-    margin-bottom: 5px;
+    /* padding: 10px 0; */
+    padding-top: 10px;
+    /* margin-bottom: 5px; */
     border-top: 2px solid rgba(255, 255, 255, 0.2);
 }
 
@@ -307,9 +333,9 @@ button.navLink {
 .cardimg {
     display: flex;
     align-items: center;
-    padding: 10px;
+    padding: 7px;
     background-color: rgba(255, 138, 0, 0.14);
-    border-radius: 8px;
+    border-radius: 5px;
 }
 
 .mlt {
@@ -791,12 +817,13 @@ button.navLink {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 15px;
+    padding: 10px;
     background: #fff;
     border: 1px solid #ddd;
     border-radius: 8px;
     text-decoration: none;
 }
+
 .ReportCard {
     display: flex;
     flex-direction: column;
@@ -2919,6 +2946,7 @@ input[type=file] {
     height: 18px;
     margin-right: 5px;
 }
+
 .verified-text-Org,
 .verified-text {
     color: #6FCF97;
@@ -2926,7 +2954,8 @@ input[type=file] {
     font-size: 14px;
     white-space: nowrap;
 }
-.verified-text-Org{
+
+.verified-text-Org {
     color: #FF8A00;
     text-decoration: underline;
     cursor: pointer;
@@ -2968,17 +2997,19 @@ input[type=file] {
     border-color: red;
     background-color: #fff;
 }
-.verifmssg.error{
+
+.verifmssg.error {
     color: red;
 }
 
-.verifmssg{
+.verifmssg {
     color: #383838;
     font-size: 14px;
     position: relative;
     left: -90px;
     margin-bottom: 5px;
 }
+
 .error-text {
     color: red;
     font-size: 14px;

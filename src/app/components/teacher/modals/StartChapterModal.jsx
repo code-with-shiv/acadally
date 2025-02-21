@@ -62,7 +62,7 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
 console.log('================================',ChapterData);
     return (
         <div className="modal-overlay">
-            <div className="modal-content">
+            <div className="modal-content" style={{padding:'0px'}}>
                 {/* Modal Header */}
                 <div className="modal-content-header">
                     <h2>Are you sure you want to assign all the Topics to below chapter?</h2>
@@ -112,7 +112,7 @@ console.log('================================',ChapterData);
                 )}
 
                 {/* Modal Buttons */}
-                <div className="modal-buttons">
+                <div className="modal-buttons" style={{marginTop:'5px'}}>
                     <button onClick={onClose} className="modal-no-button" disabled={isLoading}>No</button>
                     <button
                         className="modal-yes-button"

@@ -426,7 +426,7 @@ export default function TeacherStudentList({
           <button
             onClick={handleCreateUserOne}
             className="download-template-btn"
-            style={{ padding: "10px 33px" }}
+            style={{ padding: "5px 15px" }}
           >
             <IoAddSharp />
             Add User
@@ -478,7 +478,7 @@ export default function TeacherStudentList({
 
         <div
           className="create-classSection"
-          style={{ margin: "10px 0", padding: "20px 20px 0" }}
+          style={{ margin: "10px 0", padding: "10px 10px 0" }}
         >
           <div className="toggle-header">
             <span
@@ -1084,7 +1084,7 @@ const FilterBox = ({
         </div>
       </div>
 
-      <div className="filter-body" style={{ marginTop: "0px" }}>
+      <div className="filter-body" style={{ marginTop: "0px" , marginBottom:'50px' }}>
         <label>Class</label>
         <div className="input-wrapper">
           <IoSearchOutline className="icon" />

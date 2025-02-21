@@ -192,7 +192,7 @@ const ClassOverview = () => {
           { type: "string", id: "Name" },
           { type: "date", id: "Start" },
           { type: "date", id: "End" },
-          { type: "string", role: "tooltip", p: { html: true } }, // Custom tooltip
+          { type: "string", role: "tooltip", p: { html: true } }, 
         ],
       ];
     }
@@ -300,8 +300,10 @@ console.log('================================timelineData',timelineData);
     },
     hAxis: {
       // format: "MMM dd",
-      format: "dd",
+      // format: "dd",
+      format: "dd, HH:mm",
     },
+    selection: false,
   };
 
   if (!isClient) {
@@ -513,9 +515,9 @@ console.log('================================timelineData',timelineData);
         ) : (
           chapterData.map((chapter, index) => (
             <div key={index} className="chapter-card" style={{ width: '25%' }}>
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <div className="icon-container">
-                  <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={30} height={30} />
+              <div style={{ display: 'flex', gap: '5px' }}>
+                <div style={{height:'40px' , width:'50px', marginLeft:'-5px'}}>
+                  <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={50} height={50} />
                 </div>
                 
                 <div>
@@ -592,7 +594,7 @@ console.log('================================timelineData',timelineData);
                     <Label
                       value="No. of Students"
                       position="insideBottom"
-                      offset={-5}
+                      offset={-2}
                       style={{ fill: '#6166AE', fontWeight: '700', textAnchor: 'middle' }}
                     />
                   </XAxis>

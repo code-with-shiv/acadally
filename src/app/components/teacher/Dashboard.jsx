@@ -352,13 +352,26 @@ console.log('endedData',endedData);
                 onClick={() => handleClassClick(classItem.section_id, classItem.course_id)}
                 style={{ cursor: "pointer" }}
               >
-                <div style={{ display: "flex", gap: "10px" }}>
+                <div style={{ display: "flex", gap: "5px" }}>
+                  {/*
+                  
                   <div className="icon-container">
                     <Image
                       src={`${classItem.icon}`}
                       alt={`${classItem.class_name} Icon`}
                       width={30}
                       height={30}
+                    />
+                  </div> 
+
+                  */}
+
+                  <div style={{height:'40px' , width:'50px', marginLeft:'-5px'}} >
+                    <Image
+                      src={`${classItem.icon}`}
+                      alt={`${classItem.class_name} Icon`}
+                      width={50}
+                      height={50}
                     />
                   </div>
                   <div className="class-cont">
@@ -421,9 +434,13 @@ console.log('endedData',endedData);
               console.log('chapter', chapter),
 
               <div key={index} className="chapter-card">
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  <div className="icon-container">
+                <div style={{ display: 'flex', gap: '5px' }}>
+                  {/* <div className="icon-container" >
                     <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={30} height={30} />
+                  </div> */}
+
+                  <div style={{height:'40px' , width:'50px', marginLeft:'-5px'}} >
+                    <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={50} height={50} />
                   </div>
                   <div>
                     <h4 className="chapter-name">{chapter.name}</h4>
@@ -577,15 +594,60 @@ console.log('endedData',endedData);
                     }}
                   />
                 </YAxis>
-                <Tooltip
+                {/* <Tooltip
                   // contentStyle={{ backgroundColor: 'transparent', border: 'none' }}
                   cursor={{ fill: 'transparent' }} // Removes the gray hover effect
+                /> */}
+
+
+                {/* Tooltip */}
+                <Tooltip
+                  cursor={{ fill: 'transparent' }}
+                  content={({ payload }) => {
+                    if (!payload || payload.length === 0) return null;
+                    const data = payload[0].payload;
+                    return (
+                      <div style={{ padding: '10px', backgroundColor: '#fff', borderRadius: '5px', boxShadow: '0 2px 5px rgba(0,0,0,0.15)' }}>
+                        <p style={{textAlign:'center'}}><strong>{data.name}</strong></p>
+                        
+                        <p style={{ margin: '2px 0',fontSize: '14px', color: '#FF8A00' }}><samp>Readiness Attempted :</samp>  {data.ReadinessAttempted}</p>
+                        <p style={{ margin: '2px 0', fontSize: '14px', color: '#6166AE' }}><samp>Readiness Not Attempted : </samp> {data.ReadinessNotAttempted}</p>
+                        <p style={{ margin: '2px 0',fontSize: '14px', color: '#FF8A00'  }}><samp>Quest Attempted : </samp> {data.QuestAttempted}</p>
+                        <p style={{ margin: '2px 0', fontSize: '14px', color: '#6166AE'  }}><samp> Quest Not Attempted :</samp> {data.QuestNotAttempted}</p>
+                        {/* 
+                        
+                        {activeTab === "ended" && (
+                          <>
+                            <p style={{ margin: '2px 0',fontSize: '16px', color: '#FF8A00'  }}><samp>Milestone Attempted : </samp> {data.MilestoneAttempted}</p>
+                            <p style={{ margin: '2px 0', fontSize: '16px', color: '#6166AE' }}><samp>Milestone Not Attempted :</samp> {data.MilestoneNotAttempted}</p>
+                          </>
+                        )}
+                        
+                        */}
+                      </div>
+                    );
+                  }}
                 />
+
+
+
                 <Bar dataKey="ReadinessAttempted" stackId="readiness" fill="#6166AE" />
                 <Bar dataKey="ReadinessNotAttempted" stackId="readiness" fill="#FF8A00" />
                 <Bar dataKey="QuestAttempted" stackId="quest" fill="#6166AE" />
                 <Bar dataKey="QuestNotAttempted" stackId="quest" fill="#FF8A00" />
 
+                {/* 
+                
+                <Bar dataKey="MilestoneAttempted" stackId="milestone" fill="#6166AE" />
+                <Bar dataKey="MilestoneNotAttempted" stackId="milestone" fill="#FF8A00" />
+                {activeTab === "ended" && (
+                  <>
+                    <Bar dataKey="Milestone Attempted" stackId="milestone" fill="#6166AE" />
+                    <Bar dataKey="Milestone Not Attempted" stackId="milestone" fill="#FF8A00" />
+                  </>
+                )}
+                
+                */}
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -746,7 +808,7 @@ console.log('endedData',endedData);
               )}
 
             </div>
-            <div className="modal-buttons" style={{marginTop:'0px'}}>
+            <div className="modal-buttons" style={{ marginTop: '0px' }}>
               <button onClick={() => setIsModalOpen(false)} className="modal-no-button">No</button>
               <button onClick={() => { handleQuickEndChapter(chapterId, classId, courseId, isAssigned); }} className="modal-yes-button">Yes</button>
             </div>

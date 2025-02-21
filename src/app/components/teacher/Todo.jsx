@@ -155,8 +155,8 @@ const Todo = () => {
           />
         </span>
         <div className="class-cont" style={{ textAlign: "left" }}>
-          <p style={{ fontSize: "13px" }}>{label}</p>
-          <h4 className="fw" style={{ fontSize: "22px" }}>
+          <p style={{ fontSize: "13px" , margin:'0px' }}>{label}</p>
+          <h4 className="fw" style={{ fontSize: "22px" , margin:'0px'}}>
             {count}
           </h4>
         </div>
