@@ -73,11 +73,11 @@ const Mensuration = () => {
       setIsCLTChecked(ChapterData.clt.is_assigned);
     }
 
-    if(ChapterData?.grade !== null && ChapterData?.grade !== ''){
-        setGrade(ChapterData?.grade);
+    if (ChapterData?.grade !== null && ChapterData?.grade !== '') {
+      setGrade(ChapterData?.grade);
     }
-    if(ChapterData?.subject !== null && ChapterData?.subject !== ''){
-        setSubject(ChapterData?.subject);
+    if (ChapterData?.subject !== null && ChapterData?.subject !== '') {
+      setSubject(ChapterData?.subject);
     }
 
   }, [ChapterData]);
@@ -229,11 +229,11 @@ const Mensuration = () => {
   const handleAssignTopic = async (endConfirmationValue) => {
     console.log("dueDate", dueDate);
     const topic_ids = selectedTopicIds.filter(
-        (id) =>
-          !ChapterData?.topics?.find(
-            (topic) => topic.topic_id === id && topic.is_assigned
-          )
-      );
+      (id) =>
+        !ChapterData?.topics?.find(
+          (topic) => topic.topic_id === id && topic.is_assigned
+        )
+    );
 
       // const topic_ids = selectedTopicIds;
       console.log('endConfirmationValueendConfirmationValue',endConfirmationValue);
@@ -261,7 +261,7 @@ const Mensuration = () => {
       classId
     );
     try {
-      
+
       let timestamp = null;
       if (dueDate && dueDate !== "") {
         const date = new Date(dueDate);
@@ -284,7 +284,7 @@ const Mensuration = () => {
       if (classId && courseId && chapterId) {
         fetchData(classId, courseId, chapterId);
       }
-    //   console.log();
+      //   console.log();
       if (response.status >= 200 && response.status < 300) {
         router.push(
           `/teacher/class_overview?class_id=${classId}&course_id=${courseId}`
@@ -353,8 +353,8 @@ const Mensuration = () => {
       backgroundColor: isSelected
         ? "#6166AE26"
         : isFocused
-        ? "rgba(246, 246, 246, 1)"
-        : "white",
+          ? "rgba(246, 246, 246, 1)"
+          : "white",
       color: isSelected ? "#6166AE" : "#000",
       cursor: "pointer",
       ":hover": {
@@ -468,7 +468,7 @@ const Mensuration = () => {
   //  ChapterData?.all_topics_assigned true then isMilestoneCompleted will be true
 
   useEffect(() => {
-    
+
     if (ChapterData?.all_topics_assigned === true) {
       setIsMilestoneVisible(true);
     }
@@ -655,6 +655,21 @@ const Mensuration = () => {
     }
 }, [classOptionsData]);
 
+  const stripHTML = (html) => {
+    // Keep <img> tags and replace any HTML entities
+    let cleaned = html.replace(/<img[^>]*src="([^"]+)"[^>]*>/g, '<img src="$1" />'); // Preserve <img> tags
+    // Remove all other HTML tags
+    cleaned = cleaned.replace(/<[^>]*>/g, ""); 
+    cleaned = cleaned.replace(/&nbsp;/g, " ");
+    cleaned = cleaned.replace(/&amp;/g, "&");
+    cleaned = cleaned.replace(/&lt;/g, "<");
+    cleaned = cleaned.replace(/&gt;/g, ">");
+    cleaned = cleaned.replace(/&quot;/g, '"');
+    cleaned = cleaned.replace(/([.:])([^ ])/g, "$1 $2");
+  
+    return cleaned;
+  };
+  
   return (
     <div className="class-overview-container">
       {loading ? (
@@ -770,13 +785,16 @@ const Mensuration = () => {
                 {ChapterData?.crq?.is_visible && (
                   <>
                     <div className="assignment">
+                      <div>
                       <Image
                         src={ChapterData?.crq?.image}
                         className="icon-container"
                         alt="Assignment Icon"
-                        width={20}
-                        height={20}
+                        width={40}
+                        height={40}
                       />
+                      </div>
+
                       <div
                         className="df"
                         onClick={() => {
@@ -836,9 +854,8 @@ const Mensuration = () => {
                         >
                           <Image
                             src={expandedTopic === index ? Up : Down}
-                            className={`toggle-icon icon-container ${
-                              expandedTopic === index ? "expanded" : ""
-                            }`}
+                            className={`toggle-icon icon-container ${expandedTopic === index ? "expanded" : ""
+                              }`}
                             alt={
                               expandedTopic === index
                                 ? "Collapse Icon"
@@ -937,7 +954,7 @@ const Mensuration = () => {
                               ))}
                             </div>
                           )}
-                        
+
                           {/* Multimedia Section */}
                           {topic.multimedias.length > 0 && (
                             <div className="multimedia">
@@ -1034,30 +1051,30 @@ const Mensuration = () => {
               {/* add condition if chapter_status is completed also */}
               {(ChapterData?.chapter_status === "ongoing" ||
                 ChapterData?.chapter_status === "completed") && (
-                <div
-                  className="chart-section topic-title mb20"
-                  style={{ backgroundColor: "rgba(97, 102, 174, 0.4)" }}
-                >
-                  <div className="assignment">
-                    <p
-                      className="chapter-name"
-                      style={{ fontSize: "18px", color: "#383838" }}
-                    >
-                      Has this chapter been completed in class?
-                    </p>
+                  <div
+                    className="chart-section topic-title mb20"
+                    style={{ backgroundColor: "rgba(97, 102, 174, 0.4)" }}
+                  >
+                    <div className="assignment">
+                      <p
+                        className="chapter-name"
+                        style={{ fontSize: "18px", color: "#383838" }}
+                      >
+                        Has this chapter been completed in class?
+                      </p>
+                    </div>
+                    <label className="switch">
+                      <input
+                        type="checkbox"
+                        className="select-topic-checkbox"
+                        onChange={handleCheckboxChange} // Handle toggle
+                        checked={isMilestoneVisible} // Bind to local state
+                        disabled={ChapterData?.end_confirmation_disabled} // Dynamically disable based on API
+                      />
+                      <span className="slider"></span>
+                    </label>
                   </div>
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      className="select-topic-checkbox"
-                      onChange={handleCheckboxChange} // Handle toggle
-                      checked={isMilestoneVisible} // Bind to local state
-                      disabled={ChapterData?.end_confirmation_disabled} // Dynamically disable based on API
-                    />
-                    <span className="slider"></span>
-                  </label>
-                </div>
-              )}
+                )}
               {isMilestoneVisible &&
                 ChapterData?.clt &&
                 ChapterData?.clt.is_visible && (
@@ -1138,7 +1155,7 @@ const Mensuration = () => {
                 )}
               <div className="action-section topic-title mt30">
 
-                
+
                 <div className="due-date df">
                   {isMilestoneVisible ? null : (
                     <>
@@ -1162,36 +1179,36 @@ const Mensuration = () => {
                 {/* isAllTopicsAssigned == false && ChapterData?.chapter_status === "completed"
                                                         ? "" : */}
                 {!isAllTopicsAssigned &&
-                ChapterData?.chapter_status === "completed" ? <button
-                className="end-task-button"
-                style={
-                  !isMilestoneVisible
-                    ? {
-                        marginTop: "25px",
-                        fontSize: "15px",
-                        padding: "10px 40px",
-                      }
-                    : {}
-                }
-              >
-                View Reports
-              </button> : (
+                  ChapterData?.chapter_status === "completed" ? <button
+                    className="end-task-button"
+                    style={
+                      !isMilestoneVisible
+                        ? {
+                          marginTop: "25px",
+                          fontSize: "15px",
+                          padding: "10px 40px",
+                        }
+                        : {}
+                    }
+                  >
+                  View Reports
+                </button> : (
 
                   <>
 
-                {
-                ChapterData?.chapter_status === "completed" ?  (
-                    <div className="dfa" style={{ gap: "10px" }}>
-                      <div className="due-date df" style={{ gap: "5px" }}>
-                        <label htmlFor="due-date">Start Date</label>
-                        <input
-                          type="date"
-                          id="due-date"
-                          value={startDate}
-                          onChange={(e) => setStartDate(e.target.value)}
-                          disabled
-                        />
-                      </div>
+                    {
+                      ChapterData?.chapter_status === "completed" ? (
+                        <div className="dfa" style={{ gap: "10px" }}>
+                          <div className="due-date df" style={{ gap: "5px" }}>
+                            <label htmlFor="due-date">Start Date</label>
+                            <input
+                              type="date"
+                              id="due-date"
+                              value={startDate}
+                              onChange={(e) => setStartDate(e.target.value)}
+                              disabled
+                            />
+                          </div>
 
                       <div className="due-date df" style={{ gap: "5px" }}>
                         <label htmlFor="due-date">Due Date</label>
@@ -1223,20 +1240,20 @@ const Mensuration = () => {
                       style={
                         !isMilestoneVisible
                           ? {
-                              marginTop: "25px",
-                              fontSize: "15px",
-                              padding: "10px 40px",
-                            }
+                            marginTop: "25px",
+                            fontSize: "15px",
+                            padding: "10px 40px",
+                          }
                           : {}
                       }
                     >
                       {ChapterData?.chapter_status === "completed"
                         ? "Assign Pending"
                         : isMilestoneVisible
-                        ? "End Chapter"
-                        : ChapterData?.chapter_status === "ongoing"
-                        ? "Assign Topic"
-                        : "Start & Assign"}
+                          ? "End Chapter"
+                          : ChapterData?.chapter_status === "ongoing"
+                            ? "Assign Topic"
+                            : "Start & Assign"}
                     </button>
 
                     {ChapterData?.chapter_status == "completed" ? (
@@ -1245,10 +1262,10 @@ const Mensuration = () => {
                         style={
                           !isMilestoneVisible
                             ? {
-                                marginTop: "25px",
-                                fontSize: "15px",
-                                padding: "10px 40px",
-                              }
+                              marginTop: "25px",
+                              fontSize: "15px",
+                              padding: "10px 40px",
+                            }
                             : {}
                         }
                       >
@@ -1260,17 +1277,17 @@ const Mensuration = () => {
               </div>
               {isAssignModalOpen && (
                 <div className="modal-overlay ">
-                  <div className="modal-content" style={{ padding: "20px" }}>
-                    <h2 style={{ color: "#6166AE" }}>
+                  <div className="modal-content">
+                    <h2 style={{ color: "#6166AE" , fontSize:'24px' , margin:'0px'}}>
                       Are you sure you want to{" "}
                       {isMilestoneVisible
                         ? "end"
                         : ChapterData?.chapter_status === "ongoing"
-                        ? "assign topic in"
-                        : "start & Assign"}{" "}
+                          ? "assign topic in"
+                          : "start & Assign"}{" "}
                       this chapter?
                     </h2>
-                    <div className="modal-buttons">
+                    <div className="modal-buttons" style={{margin:'0px'}}>
                       <button
                         onClick={closeAssignModal}
                         className="modal-no-button"
@@ -1299,8 +1316,8 @@ const Mensuration = () => {
                         {isMilestoneVisible
                           ? "End Chapter"
                           : ChapterData.chapter_status === "ongoing"
-                          ? "Assign Topic"
-                          : "Assign Chapter"}
+                            ? "Assign Topic"
+                            : "Assign Chapter"}
                       </button>
                     </div>
                   </div>
@@ -1347,6 +1364,8 @@ const Mensuration = () => {
                 {/* Conditionally render teacher view */}
                 {view === "teacher" && (
                   <div className="teacherView">
+
+
                     {selectedAssignment.map((q, index) => (
                       <div
                         className="quiz-container"
@@ -1357,34 +1376,44 @@ const Mensuration = () => {
                           flexDirection: "column",
                         }}
                       >
-                        <div
+                        {/* <div
                           className="question"
                           dangerouslySetInnerHTML={{
-                            __html: DOMPurify.sanitize(q.question),
+                          __html: DOMPurify.sanitize(q.question),
                           }}
-                        ></div>
+                         ></div> */}
+
+
+                        <div className="question">
+                          {stripHTML(q.question)}
+                        </div>
+
                         <div>
                           {q.options.map((option, idx) => (
                             <div key={idx} className="option">
                               <span
-                                className={`option-label ${
-                                  option === q.correct ? "highlight-answer" : ""
-                                }`}
+                                className={`option-label ${option === q.correct ? "highlight-answer" : ""
+                                  }`}
                               >
                                 {String.fromCharCode(65 + idx)}
                               </span>
-                              {/* {option} */}
+                              {/* 
                               <div
-                                dangerouslySetInnerHTML={{
-                                  __html: DOMPurify.sanitize(option),
-                                }}
-                              ></div>
+                               dangerouslySetInnerHTML={{
+                                 __html: DOMPurify.sanitize(option),
+                               }}
+                              ></div> 
+                              */}
+                              < div className='questionOption'>{stripHTML(option)}</div>
+
                             </div>
                           ))}
                         </div>
                       </div>
                     ))}
+
                   </div>
+
                 )}
 
                 {view === "student" && (
@@ -1400,14 +1429,18 @@ const Mensuration = () => {
                         }}
                       >
                         {/* Render Question with HTML Sanitization */}
-                        <div
+                        {/* <div
                           className="question"
                           dangerouslySetInnerHTML={{
                             __html: DOMPurify.sanitize(
                               dummyQuestions[currentQuestionIndex].question
                             ),
                           }}
-                        ></div>
+                        ></div> */}
+
+                        <div className="question">
+                          {stripHTML(dummyQuestions[currentQuestionIndex].question)} {/* Cleaned Question */}
+                        </div>
 
                         <div>
                           {dummyQuestions[currentQuestionIndex].options.map(
@@ -1416,11 +1449,13 @@ const Mensuration = () => {
                                 <input type="radio" name="answer" />
                                 <span className="option-label" >{String.fromCharCode(65 + idx)}</span>
                                 {/* Render Option as HTML */}
-                                <div
+                                {/* <div
                                   dangerouslySetInnerHTML={{
                                     __html: DOMPurify.sanitize(option),
                                   }}
-                                ></div>
+                                ></div> */}
+
+                                <div className='questionOption'>{stripHTML(option)}</div> {/* Cleaned Option */}
                               </label>
                             )
                           )}
@@ -1435,11 +1470,11 @@ const Mensuration = () => {
                             <span className="answer-circle">
                               {String.fromCharCode(
                                 65 +
-                                  dummyQuestions[
-                                    currentQuestionIndex
-                                  ].options.indexOf(
-                                    dummyQuestions[currentQuestionIndex].correct
-                                  )
+                                dummyQuestions[
+                                  currentQuestionIndex
+                                ].options.indexOf(
+                                  dummyQuestions[currentQuestionIndex].correct
+                                )
                               )}
                             </span>
                           </p>
@@ -1538,7 +1573,7 @@ const Mensuration = () => {
 
           {isModalEndConfirmation && (
             <div className="modal-overlay">
-              <div className="modal-content">
+              <div className="modal-content" style={{padding:'0px'}}>
                 <div className="modal-content-header">
                   <h2>
                     Are you sure you want to assign all the Topics to below
@@ -1625,8 +1660,9 @@ const Mensuration = () => {
             </div>
           )}
         </>
-      )}
-    </div>
+      )
+      }
+    </div >
   );
 };
 

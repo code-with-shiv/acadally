@@ -12,6 +12,10 @@ import Diamond from "../../../../public/images/studentimg/Gems.svg";
 import Bell from "../../../../public/images/studentimg/bell.svg";
 import Faq from "../../../../public/images/studentimg/faq.svg";
 import Help from "../../../../public/images/studentimg/help.svg";
+
+import Home from "../../../../public/images/studentimg/HomeWhite.svg";
+import BarChart from "../../../../public/images/studentimg/BarChartWhite.svg";
+import VideoCamera from "../../../../public/images/studentimg/VideoCameraWhite.svg";
 import sidebarLeft from "../../../../public/images/studentimg/sidebarLeft.svg";
 import sidebarRight from "../../../../public/images/studentimg/sidebarRight.svg";
 import { useRouter } from "next/navigation";
@@ -288,6 +292,20 @@ const Sidebar = ({
         </div>
       </div>
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
       <nav className="navMenu">
         <button
           className={`navLink ${activeTab == "home" ? "active" : ""}`}
@@ -296,7 +314,8 @@ const Sidebar = ({
           }}
         >
           {" "}
-          <HiOutlineHome /> <span>Home</span>{" "}
+          <Image src={Home} alt="Home" className="hover-image1" />
+           <span>Home</span>{" "}
         </button>
         <button
           className={`navLink ${activeTab == "progress" ? "active" : ""}`}
@@ -304,8 +323,8 @@ const Sidebar = ({
             handleRedirect("student/progress");
           }}
         >
-          {/* <LuBarChart4 /> <span> Progress</span>{" "} */}
-           <span> Progress</span>{" "}
+          <Image src={BarChart} alt="Bar Chart" className="hover-image2" />
+          <span> Progress</span>{" "}
         </button>
         <button
           className={`navLink ${activeTab == "resources" ? "active" : ""}`}
@@ -314,7 +333,8 @@ const Sidebar = ({
           }}
         >
           {" "}
-          <HiOutlineVideoCamera /> <span>Resources</span>{" "}
+          <Image src={VideoCamera} alt="Video Camera" className="hover-image3" />
+          <span>Resources</span>{" "}
         </button>
       </nav>
 

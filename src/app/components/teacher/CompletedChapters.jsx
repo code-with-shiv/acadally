@@ -101,7 +101,7 @@ const CompletedChapters = () => {
                                         <p className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId) }>{chapter.chapter_name}</p>
                                     </div>
                                 </td>
-                                <td className="concept-reach" >
+                                <td >
                                     <div className="circular-progress-container">
                                         <CircularProgressbar
                                             value={chapter.completion_rate}

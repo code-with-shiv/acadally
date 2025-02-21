@@ -31,7 +31,7 @@ const EndChapterModal = ({ isOpen, onClose, chapterData, loading, error }) => {
 
     return (
         <div className="modal-overlay">
-            <div className="modal-content">
+            <div className="modal-content" style={{padding:'0px'}}>
                 {/* Modal Header */}
                 <div className="modal-content-header">
                     <h2>Do you want to end this chapter and assign the milestone?</h2>
