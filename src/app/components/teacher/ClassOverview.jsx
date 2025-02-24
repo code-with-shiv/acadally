@@ -7,14 +7,11 @@ import Image from 'next/image';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
 import ProgressBar from '@ramonak/react-progress-bar';
-import Link from 'next/link';
-
 import CO1 from '../../../../public/images/teacher/CO1.svg';
 import CO2 from '../../../../public/images/teacher/CO2.svg';
 import CO3 from '../../../../public/images/teacher/CO3.svg';
 import CO4 from '../../../../public/images/teacher/CO4.svg';
-
-
+import ReportIcon from '../../../../public/images/teacher/ReportIcon.svg';
 import PhysicsIcon from '../../../../public/images/teacher/Chemistry.svg';
 import MathsIcon from '../../../../public/images/teacher/Maths.svg';
 import BookAlt from '../../../../public/images/teacher/book-alt.svg';
@@ -300,8 +297,7 @@ console.log('================================timelineData',timelineData);
     },
     hAxis: {
       // format: "MMM dd",
-      // format: "dd",
-      format: "dd, HH:mm",
+      format: "dd",
     },
     selection: false,
   };
@@ -515,16 +511,20 @@ console.log('================================timelineData',timelineData);
         ) : (
           chapterData.map((chapter, index) => (
             <div key={index} className="chapter-card" style={{ width: '25%' }}>
-              <div style={{ display: 'flex', gap: '5px' }}>
-                <div style={{height:'40px' , width:'50px', marginLeft:'-5px'}}>
-                  <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={50} height={50} />
+              <div className='dfjs'  style={{width:'100%' , alignItems:'flex-start'}}>
+                  <div style={{ display: 'flex', gap: '2px' }}>
+                    <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
+                      <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={50} height={50} />
+                    </div>
+                    <div>
+                      <h4 className="chapter-name" style={{whiteSpace:'nowrap' , overflow:'hidden' , textOverflow:'ellipsis' , width:'130px', display:'inline-block'}}>{chapter.name}</h4>
+                      <p className="class-students">{chapter.class}</p>
+                    </div>
+                  </div>
+                  <div style={{ position:'relative', right:'0px' }} >
+                      <Image src={ReportIcon}  alt="Assignment Icon" width={30} height={30} />
+                  </div>
                 </div>
-                
-                <div>
-                  <h4 className="chapter-name">{chapter.name}</h4>
-                  <p className="class-students">{chapter.class}</p>
-                </div>
-              </div>
               <p className="class-chapters">
                 <Image src={BookAlt} alt="book" width={15} height={15} /> Assigned Topics: {chapter.assignedTopics}
               </p>

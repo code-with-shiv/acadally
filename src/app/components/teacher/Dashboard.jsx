@@ -7,10 +7,7 @@ import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
 import ProgressBar from '@ramonak/react-progress-bar';
 import { fetchQuickEndChapterData } from '../../api/teacherAPI';
-import ChemistryIcon from '../../../../public/images/teacher/Chemistry.svg';
-import ScienceIcon from '../../../../public/images/teacher/Science.svg';
-import PhysicsIcon from '../../../../public/images/teacher/Chemistry.svg';
-import MathsIcon from '../../../../public/images/teacher/Maths.svg';
+import ReportIcon from '../../../../public/images/teacher/ReportIcon.svg';
 import BookAlt from '../../../../public/images/teacher/book-alt.svg';
 import CLTIcon from '../../../../public/images/teacher/CLTIcon.svg';
 // import { useTeacher } from '../../context/TeacherContext';
@@ -143,8 +140,8 @@ const MainContent = () => {
     MilestoneAttempted: item.students_attempted_milestone ? item.students_attempted_milestone.length : 0,
     MilestoneNotAttempted: item.students_not_attempted_milstone ? item.students_not_attempted_milstone.length : 0,
   }));
-  console.log('ongoingData',ongoingData);
-console.log('endedData',endedData);
+  console.log('ongoingData', ongoingData);
+  console.log('endedData', endedData);
   const showReadiness = ongoingAttemptData?.some(item =>
     [item.students_attempted_readiness, item.students_not_attempted_readiness].some(field => field !== null)
   );
@@ -366,7 +363,7 @@ console.log('endedData',endedData);
 
                   */}
 
-                  <div style={{height:'40px' , width:'50px', marginLeft:'-5px'}} >
+                  <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
                     <Image
                       src={`${classItem.icon}`}
                       alt={`${classItem.class_name} Icon`}
@@ -434,17 +431,19 @@ console.log('endedData',endedData);
               console.log('chapter', chapter),
 
               <div key={index} className="chapter-card">
-                <div style={{ display: 'flex', gap: '5px' }}>
-                  {/* <div className="icon-container" >
-                    <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={30} height={30} />
-                  </div> */}
 
-                  <div style={{height:'40px' , width:'50px', marginLeft:'-5px'}} >
-                    <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={50} height={50} />
+                <div className='dfjs'  style={{width:'100%' , alignItems:'flex-start'}}>
+                  <div style={{ display: 'flex', gap: '2px' }}>
+                    <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
+                      <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={50} height={50} />
+                    </div>
+                    <div>
+                      <h4 className="chapter-name" style={{whiteSpace:'nowrap' , overflow:'hidden' , textOverflow:'ellipsis' , width:'130px', display:'inline-block'}}>{chapter.name}</h4>
+                      <p className="class-students">{chapter.class}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="chapter-name">{chapter.name}</h4>
-                    <p className="class-students">{chapter.class}</p>
+                  <div style={{ position:'relative', right:'0px' }} >
+                      <Image src={ReportIcon}  alt="Assignment Icon" width={30} height={30} />
                   </div>
                 </div>
                 <div className="chapter-details">
@@ -582,7 +581,7 @@ console.log('endedData',endedData);
                 <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
                 <XAxis dataKey="name" interval={0} tick={<CustomXAxisTick />} />
                 <YAxis>
-                {/* value={activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData} */}
+                  {/* value={activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData} */}
                   <Label
                     value="No. of Students"
                     angle={-90}
@@ -608,22 +607,21 @@ console.log('endedData',endedData);
                     const data = payload[0].payload;
                     return (
                       <div style={{ padding: '10px', backgroundColor: '#fff', borderRadius: '5px', boxShadow: '0 2px 5px rgba(0,0,0,0.15)' }}>
-                        <p style={{textAlign:'center'}}><strong>{data.name}</strong></p>
-                        
-                        <p style={{ margin: '2px 0',fontSize: '14px', color: '#FF8A00' }}><samp>Readiness Attempted :</samp>  {data.ReadinessAttempted}</p>
-                        <p style={{ margin: '2px 0', fontSize: '14px', color: '#6166AE' }}><samp>Readiness Not Attempted : </samp> {data.ReadinessNotAttempted}</p>
-                        <p style={{ margin: '2px 0',fontSize: '14px', color: '#FF8A00'  }}><samp>Quest Attempted : </samp> {data.QuestAttempted}</p>
-                        <p style={{ margin: '2px 0', fontSize: '14px', color: '#6166AE'  }}><samp> Quest Not Attempted :</samp> {data.QuestNotAttempted}</p>
-                        {/* 
-                        
-                        {activeTab === "ended" && (
+                        <p style={{ textAlign: 'center' }}>{data.name}</p>
+                        <p style={{ margin: '2px 0', fontSize: '12px', color: '#6166AE' }}><samp>Readiness Attempted :</samp>  {data.ReadinessAttempted}</p>
+                        <p style={{ margin: '2px 0', fontSize: '12px', color: '#FF8A00' }}><samp>Readiness Not Attempted : </samp> {data.ReadinessNotAttempted}</p>
+                        <p style={{ margin: '2px 0', fontSize: '12px', color: '#6166AE' }}><samp>Quest Attempted : </samp> {data.QuestAttempted}</p>
+                        <p style={{ margin: '2px 0', fontSize: '12px', color: '#FF8A00' }}><samp> Quest Not Attempted :</samp> {data.QuestNotAttempted}</p>
+
+
+                        {/* {activeTab === "ended" && (
                           <>
-                            <p style={{ margin: '2px 0',fontSize: '16px', color: '#FF8A00'  }}><samp>Milestone Attempted : </samp> {data.MilestoneAttempted}</p>
-                            <p style={{ margin: '2px 0', fontSize: '16px', color: '#6166AE' }}><samp>Milestone Not Attempted :</samp> {data.MilestoneNotAttempted}</p>
+                            <p style={{ margin: '2px 0',fontSize: '12px', color: '#6166AE'  }}><samp>Milestone Attempted : </samp> {data.MilestoneAttempted}</p>
+                            <p style={{ margin: '2px 0', fontSize: '12px', color: '#FF8A00' }}><samp>Milestone Not Attempted :</samp> {data.MilestoneNotAttempted}</p>
                           </>
                         )}
-                        
-                        */}
+                         */}
+
                       </div>
                     );
                   }}
@@ -636,18 +634,19 @@ console.log('endedData',endedData);
                 <Bar dataKey="QuestAttempted" stackId="quest" fill="#6166AE" />
                 <Bar dataKey="QuestNotAttempted" stackId="quest" fill="#FF8A00" />
 
-                {/* 
-                
-                <Bar dataKey="MilestoneAttempted" stackId="milestone" fill="#6166AE" />
+
+
+                {/* <Bar dataKey="MilestoneAttempted" stackId="milestone" fill="#6166AE" />
                 <Bar dataKey="MilestoneNotAttempted" stackId="milestone" fill="#FF8A00" />
+
                 {activeTab === "ended" && (
                   <>
-                    <Bar dataKey="Milestone Attempted" stackId="milestone" fill="#6166AE" />
-                    <Bar dataKey="Milestone Not Attempted" stackId="milestone" fill="#FF8A00" />
+                    <Bar dataKey="MilestoneAttempted" stackId="milestone" fill="#6166AE" />
+                    <Bar dataKey="MilestoneNotAttempted" stackId="milestone" fill="#FF8A00" />
                   </>
-                )}
-                
-                */}
+                )} */}
+
+
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -687,36 +686,36 @@ console.log('endedData',endedData);
                   <button className="start-task-button">Start Now</button> */}
                       {task.header_condition === 'start_chapter' ? (
                         <>
-                          <button className="starting-button" style={{ padding: '5px 10px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}
+                          <button className="starting-button" style={{ padding: '3px 5px' , fontSize:'11px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}
                           >Not Yet, Starting Soon</button>
-                          <button className="start-task-button" style={{ padding: '5px 10px' }} onClick={() => handleTodoList(1, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Yes, Start Now</button>
+                          <button className="start-task-button" style={{ padding: '3px 5px' , fontSize:'11px' }} onClick={() => handleTodoList(1, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Yes, Start Now</button>
                         </>
                       ) : task.header_condition === 'end_chapter' ? (
                         <>
-                          <button className="starting-button" style={{ padding: '5px 10px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}
+                          <button className="starting-button" style={{ padding: '3px 5px' , fontSize:'11px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}
                           >Not Yet, Ending Soon</button>
-                          <button className="start-task-button" style={{ padding: '5px 10px' }} onClick={() => handleTodoList(2, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Yes, End Now</button>
+                          <button className="start-task-button" style={{ padding: '3px 5px' , fontSize:'11px' }} onClick={() => handleTodoList(2, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Yes, End Now</button>
                         </>
                       ) : task.header_condition === 'assign_more_topics' ? (
                         <>
-                          <button className="starting-button" style={{ padding: '5px 10px' }} onClick={() => handleTodoList(3, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}
+                          <button className="starting-button" style={{ padding: '3px 5px' , fontSize:'11px' }} onClick={() => handleTodoList(3, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}
                           >No, End Chapter</button>
-                          <button className="start-task-button" style={{ padding: '5px 10px' }} onClick={() => handleTodoList(3, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Yes, Assign Topics</button>
+                          <button className="start-task-button" style={{ padding: '3px 5px' , fontSize:'11px' }} onClick={() => handleTodoList(3, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Yes, Assign Topics</button>
                         </>
                       ) : task.header_condition === 'general_reminders' ? (
                         <>
                           {/* <button className="starting-button">No, End Chapter</button> */}
-                          <button className="start-task-button" style={{ padding: '5px 10px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Ok, Got it</button>
+                          <button className="start-task-button" style={{ padding: '3px 5px' , fontSize:'11px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Ok, Got it</button>
                         </>
                       ) : task.header_condition === 'appreciation_messages' ? (
                         <>
                           {/* <button className="starting-button">No, End Chapter</button> */}
-                          <button className="start-task-button" style={{ padding: '5px 10px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Ok, Thank you</button>
+                          <button className="start-task-button" style={{ padding: '3px 5px' , fontSize:'11px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Ok, Thank you</button>
                         </>
                       ) : task.header_condition === 'reports' ? (
                         <>
                           {/* <button className="starting-button">No, End Chapter</button> */}
-                          <button className="start-task-button" style={{ padding: '5px 10px' }}  >View Reports</button>
+                          <button className="start-task-button" style={{ padding: '3px 5px' , fontSize:'11px'}}  >View Reports</button>
                         </>
                       ) : null}
 

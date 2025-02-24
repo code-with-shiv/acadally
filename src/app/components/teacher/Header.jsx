@@ -7,7 +7,7 @@ import Help from '../../../../public/images/teacher/Help.svg';
 import NotificationIcon from '../../../../public/images/teacher/Bell.svg';
 import UserProfilePicture from '../../../../public/images/teacher/Placeholder.svg';
 import SearchIcon from '../../../../public/images/teacher/Search.svg';
-
+import { FaChevronDown } from "react-icons/fa";
 import { useTeacher } from '../../context/TeacherContext';
 // import {useTeacherDetails} from "../../hooks/teacher/useTeacherDetails";
 import Skeleton from '../../components/Skeleton';
@@ -45,7 +45,7 @@ const Header = ({ toggleSidebar }) => {
 
       <div className="header-right-section">
         <Link href="/teacher/feedback" className="notification-icon">
-        <Image src={Help} alt="Help" />
+          <Image src={Help} alt="Help" />
         </Link>
 
         <Link href="#" className="notification-icon">
@@ -66,6 +66,12 @@ const Header = ({ toggleSidebar }) => {
                 <p className="user-name">{teacherData.teacher_name}</p>
                 <p className="user-email">{teacherData.teacher_email}</p>
               </div>
+              <div>
+                <FaChevronDown
+                  style={{ cursor: "pointer", marginLeft: "5px" }}
+                />
+              </div>
+              
             </>
           ) : (
             <>

@@ -527,7 +527,7 @@
 }
 
 .critical-task-box {
-  height: 400px;
+  height: 415px;
   overflow-y: auto;
   padding: 15px;
   background-color: #fff;
@@ -2140,3 +2140,32 @@ span.unassigned.fw {
 .chart-wrapper {
   display: inline-block;  /* Prevent wrapping */
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* .chapter-name {
+  white-space: nowrap; 
+  overflow: hidden;  
+  text-overflow: ellipsis;
+  width: 120px; 
+  display: inline-block;  
+  vertical-align: middle;
+} */
