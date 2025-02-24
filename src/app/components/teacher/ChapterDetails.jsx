@@ -44,7 +44,7 @@ const Mensuration = () => {
   const [classId, setClassId] = useState(null);
   const [courseId, setCourseId] = useState(null);
   const [isModalEndConfirmation, setisModalEndConfirmation] = useState(false);
-  const [classOptionsData,setClassOptionsData]=useState([]);
+  const [classOptionsData, setClassOptionsData] = useState([]);
   const [grade, setGrade] = useState(null);
   const [subject, setSubject] = useState(null);
   // const [selectedClass, setSelectedClass] = useState(null);
@@ -99,38 +99,38 @@ const Mensuration = () => {
 
   useEffect(() => {
     const fetchClasses = async () => {
-        try {
-          console.log("ChapterData?.gradenew",ChapterData?.grade);
-          console.log("courseId",courseId);
-            const response = await axiosInstance.get(
-                `/teacherapis/classes/list/?grade=${ChapterData?.grade}&course_id=${courseId}`
-            );
-            
-            console.log('API Response:', response);
+      try {
+        console.log("ChapterData?.gradenew", ChapterData?.grade);
+        console.log("courseId", courseId);
+        const response = await axiosInstance.get(
+          `/teacherapis/classes/list/?grade=${ChapterData?.grade}&course_id=${courseId}`
+        );
 
-            if (response.status === 200) {
-                const classOptions = response?.data?.data?.map((classData) => ({
-                    value: classData.class_name,
-                    label: classData.class_name,
-                    sectionId: classData.section_id,
-                    courseId: classData.course_id,
-                }));
+        console.log('API Response:', response);
 
-                console.log('Processed Class Options:', classOptions);
-                if(classOptions.length > 0) {
-                setClassOptionsData(classOptions);
-                }
-                // setClassesList(classOptions);  // Store processed data in state
-            }
-        } catch (err) {
-            console.error("Error fetching classes:", err);
+        if (response.status === 200) {
+          const classOptions = response?.data?.data?.map((classData) => ({
+            value: classData.class_name,
+            label: classData.class_name,
+            sectionId: classData.section_id,
+            courseId: classData.course_id,
+          }));
+
+          console.log('Processed Class Options:', classOptions);
+          if (classOptions.length > 0) {
+            setClassOptionsData(classOptions);
+          }
+          // setClassesList(classOptions);  // Store processed data in state
         }
+      } catch (err) {
+        console.error("Error fetching classes:", err);
+      }
     };
 
     if (courseId && ChapterData?.grade) {
-        fetchClasses();
+      fetchClasses();
     }
-}, [ChapterData?.grade, courseId]);
+  }, [ChapterData?.grade, courseId]);
 
   const openAssignModal = () => {
     setIsAssignModalOpen(true);
@@ -145,29 +145,29 @@ const Mensuration = () => {
     // setSelectedClass(selectedOption);
 
     // const handleDropdownChange = (selectedOption) => {
-      console.log("Selected Class:newSectionId", selectedOption);
-      const newSectionId = selectedOption.sectionId;
-      const newCourseId = selectedOption.courseId;
+    console.log("Selected Class:newSectionId", selectedOption);
+    const newSectionId = selectedOption.sectionId;
+    const newCourseId = selectedOption.courseId;
 
-      console.log("Selected Class:newSectionId", newSectionId,newCourseId,chapterId);
+    console.log("Selected Class:newSectionId", newSectionId, newCourseId, chapterId);
 
-      setSelectedClass(selectedOption);  // Update selected class
-      // setClassId(class_id);
-      // setCourseId(course_id);
-      // setChapterId(chapter_id);
+    setSelectedClass(selectedOption);  // Update selected class
+    // setClassId(class_id);
+    // setCourseId(course_id);
+    // setChapterId(chapter_id);
 
-      if (newSectionId && newCourseId && chapterId) {
-        setClassId(newSectionId);
-        setCourseId(newCourseId);
-        setChapterId(chapterId);
-        fetchData(newSectionId, newCourseId, chapterId);
-      }
-      
-      // Pass selected values to the parent component (if onClassChange is provided)
-      // if (onClassChange) {
-      //     onClassChange(newSectionId, newCourseId, selectedOption);
-      // }
-  // };
+    if (newSectionId && newCourseId && chapterId) {
+      setClassId(newSectionId);
+      setCourseId(newCourseId);
+      setChapterId(chapterId);
+      fetchData(newSectionId, newCourseId, chapterId);
+    }
+
+    // Pass selected values to the parent component (if onClassChange is provided)
+    // if (onClassChange) {
+    //     onClassChange(newSectionId, newCourseId, selectedOption);
+    // }
+    // };
   };
 
   const toggleTopic = (index) => {
@@ -235,14 +235,14 @@ const Mensuration = () => {
         )
     );
 
-      // const topic_ids = selectedTopicIds;
-      console.log('endConfirmationValueendConfirmationValue',endConfirmationValue);
-      if(endConfirmationValue){
-        console.log('endConfirmationValue',1);
-      }else{
-        console.log('endConfirmationValue',2);
-      }
-      if(!endConfirmationValue ){
+    // const topic_ids = selectedTopicIds;
+    console.log('endConfirmationValueendConfirmationValue', endConfirmationValue);
+    if (endConfirmationValue) {
+      console.log('endConfirmationValue', 1);
+    } else {
+      console.log('endConfirmationValue', 2);
+    }
+    if (!endConfirmationValue) {
       if (!topic_ids.length) {
         console.warn("No topics selected, sending an empty topic_ids array");
         toast.error('Atleast 1 topic is required to assign');
@@ -639,37 +639,37 @@ const Mensuration = () => {
 
     // If class_id and course_id exist, find the matching option
     if (class_id && course_id) {
-        classOption = classOptionsData.find(
-            (option) => option.sectionId === class_id && option.courseId === course_id
-        );
+      classOption = classOptionsData.find(
+        (option) => option.sectionId === class_id && option.courseId === course_id
+      );
     }
 
     // If no match is found, select the first option in the list as fallback
     if (!classOption && classOptionsData.length > 0) {
-        classOption = classOptionsData[0];
+      classOption = classOptionsData[0];
     }
 
     // Set the selected class option if found
     if (classOption) {
-        setSelectedClass(classOption);
+      setSelectedClass(classOption);
     }
-}, [classOptionsData]);
+  }, [classOptionsData]);
 
   const stripHTML = (html) => {
     // Keep <img> tags and replace any HTML entities
     let cleaned = html.replace(/<img[^>]*src="([^"]+)"[^>]*>/g, '<img src="$1" />'); // Preserve <img> tags
     // Remove all other HTML tags
-    cleaned = cleaned.replace(/<[^>]*>/g, ""); 
+    cleaned = cleaned.replace(/<[^>]*>/g, "");
     cleaned = cleaned.replace(/&nbsp;/g, " ");
     cleaned = cleaned.replace(/&amp;/g, "&");
     cleaned = cleaned.replace(/&lt;/g, "<");
     cleaned = cleaned.replace(/&gt;/g, ">");
     cleaned = cleaned.replace(/&quot;/g, '"');
     cleaned = cleaned.replace(/([.:])([^ ])/g, "$1 $2");
-  
+
     return cleaned;
   };
-  
+
   return (
     <div className="class-overview-container">
       {loading ? (
@@ -746,7 +746,7 @@ const Mensuration = () => {
                 <span>View Reports</span>
               </div>
 
-{/*               
+              {/*               
               <ClassDropdown
                 onClassChange={handleClassSelect}
                 grade={grade}
@@ -754,7 +754,7 @@ const Mensuration = () => {
               />
                  */}
 
-{/* {(ChapterData?.grade) && (
+              {/* {(ChapterData?.grade) && (
   console.log('ChapterData?.grade',ChapterData?.grade),
     <ClassDropdown
         onClassChange={handleClassSelect}
@@ -763,18 +763,18 @@ const Mensuration = () => {
     />
 )} */}
 
-<div className="dropdown-container">
-            <Select
-                instanceId="class-select"
-                value={selectedClass}
-                onChange={handleDropdownChange}
-                options={classOptionsData}
-                placeholder="Select Class"
-                styles={customStyles}
-                isSearchable={false}
-                components={{ DropdownIndicator: () => <FiChevronDown /> }}
-            />
-        </div>
+              <div className="dropdown-container">
+                <Select
+                  instanceId="class-select"
+                  value={selectedClass}
+                  onChange={handleDropdownChange}
+                  options={classOptionsData}
+                  placeholder="Select Class"
+                  styles={customStyles}
+                  isSearchable={false}
+                  components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                />
+              </div>
 
             </div>
           </div>
@@ -785,14 +785,8 @@ const Mensuration = () => {
                 {ChapterData?.crq?.is_visible && (
                   <>
                     <div className="assignment">
-                      <div>
-                      <Image
-                        src={ChapterData?.crq?.image}
-                        className="icon-container"
-                        alt="Assignment Icon"
-                        width={40}
-                        height={40}
-                      />
+                      <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
+                        <Image src={ChapterData?.crq?.image} alt="Assignment Icon" width={50} height={50} />
                       </div>
 
                       <div
@@ -1121,23 +1115,23 @@ const Mensuration = () => {
                         </div>
                       </div>
                       <div className="dfa" style={{ gap: "20px" }}>
-                      {ChapterData?.chapter_status === "completed" ? null :
-                        <div className="due-date dfa" style={{ gap: "5px" }}>
-                          <label htmlFor="due-date">Due Date</label>
-                          <input
-                            type="date"
-                            id="due-date"
-                            value={dueDate}
-                            onChange={(e) => setDueDate(e.target.value)}
-                            min={
-                              startDate && !isNaN(startDate)
+                        {ChapterData?.chapter_status === "completed" ? null :
+                          <div className="due-date dfa" style={{ gap: "5px" }}>
+                            <label htmlFor="due-date">Due Date</label>
+                            <input
+                              type="date"
+                              id="due-date"
+                              value={dueDate}
+                              onChange={(e) => setDueDate(e.target.value)}
+                              min={
+                                startDate && !isNaN(startDate)
                                   ? new Date(startDate * 1000).toISOString().split("T")[0]
                                   : new Date().toISOString().split("T")[0]
-                          }
-                            
-                          />
-                        </div>
-}
+                              }
+
+                            />
+                          </div>
+                        }
                         {/* add condition if ChapterData?.clt.is_checkbox_visible false then do not show checkbox */}
                         {ChapterData?.clt.is_checkbox_visible && (
                           <input
@@ -1168,9 +1162,9 @@ const Mensuration = () => {
                         // min={new Date().toISOString().split("T")[0]} // Disable past dates
                         min={
                           startDate && !isNaN(startDate)
-                              ? new Date(startDate * 1000).toISOString().split("T")[0]
-                              : new Date().toISOString().split("T")[0]
-                      }
+                            ? new Date(startDate * 1000).toISOString().split("T")[0]
+                            : new Date().toISOString().split("T")[0]
+                        }
                       />
                     </>
                   )}
@@ -1210,22 +1204,22 @@ const Mensuration = () => {
                             />
                           </div>
 
-                      <div className="due-date df" style={{ gap: "5px" }}>
-                        <label htmlFor="due-date">Due Date</label>
-                        <input
-                          type="date"
-                          id="due-date"
-                          value={dueDateTopic}
-                          onChange={(e) => setDueDateTopic(e.target.value)}
-                          min={
-                            startDate && !isNaN(startDate)
-                                ? new Date(startDate * 1000).toISOString().split("T")[0]
-                                : new Date().toISOString().split("T")[0]
-                        }
-                        />
-                      </div>
-                    </div>
-                ) :null }
+                          <div className="due-date df" style={{ gap: "5px" }}>
+                            <label htmlFor="due-date">Due Date</label>
+                            <input
+                              type="date"
+                              id="due-date"
+                              value={dueDateTopic}
+                              onChange={(e) => setDueDateTopic(e.target.value)}
+                              min={
+                                startDate && !isNaN(startDate)
+                                  ? new Date(startDate * 1000).toISOString().split("T")[0]
+                                  : new Date().toISOString().split("T")[0]
+                              }
+                            />
+                          </div>
+                        </div>
+                      ) : null}
                     <button
                       onClick={() =>
                         ChapterData?.chapter_status === "completed"
@@ -1278,7 +1272,7 @@ const Mensuration = () => {
               {isAssignModalOpen && (
                 <div className="modal-overlay ">
                   <div className="modal-content">
-                    <h2 style={{ color: "#6166AE" , fontSize:'24px' , margin:'0px'}}>
+                    <h2 style={{ color: "#6166AE", fontSize: '24px', margin: '0px' }}>
                       Are you sure you want to{" "}
                       {isMilestoneVisible
                         ? "end"
@@ -1287,7 +1281,7 @@ const Mensuration = () => {
                           : "start & Assign"}{" "}
                       this chapter?
                     </h2>
-                    <div className="modal-buttons" style={{margin:'0px'}}>
+                    <div className="modal-buttons" style={{ margin: '0px' }}>
                       <button
                         onClick={closeAssignModal}
                         className="modal-no-button"
@@ -1573,7 +1567,7 @@ const Mensuration = () => {
 
           {isModalEndConfirmation && (
             <div className="modal-overlay">
-              <div className="modal-content" style={{padding:'0px'}}>
+              <div className="modal-content" style={{ padding: '0px' }}>
                 <div className="modal-content-header">
                   <h2>
                     Are you sure you want to assign all the Topics to below

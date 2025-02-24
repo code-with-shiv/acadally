@@ -138,6 +138,7 @@ const ChaptersList = () => {
                                                     textColor: '#6166AE',
                                                     trailColor: '#e0e0e0',
                                                 })}
+                                                style={{ width: '30px' }} 
                                             />
                                         </div>
                                     </td>

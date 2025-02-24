@@ -113,31 +113,31 @@ const EditProfile = ({ subjectData }) => {
     const [profilePic, setProfilePic] = useState("/images/studentimg/37.png");
 
     const [selectedImage, setSelectedImage] = useState("/images/studentimg/dummy.svg");
-    // const [emojis, setEmojis] = useState([
-    //     { name: "Emoji 1", src: "/images/studentimg/emoji1.svg", locked_icons: false },
-    //     { name: "Emoji 2", src: "/images/studentimg/emoji2.svg", locked_icons: false },
-    //     { name: "Emoji 3", src: "/images/studentimg/emoji3.svg", locked_icons: false },
-    //     { name: "Emoji 4", src: "/images/studentimg/emoji4.svg", locked_icons: false },
-    //     { name: "Emoji 5", src: "/images/studentimg/emoji5.svg", locked_icons: false },
-    //     { name: "Emoji 6", src: "/images/studentimg/emoji1.svg", locked_icons: false },
-    //     { name: "Emoji 7", src: "/images/studentimg/emoji2.svg", locked_icons: false },
-    //     { name: "Emoji 8", src: "/images/studentimg/emoji3.svg", locked_icons: false },
-    //     { name: "Emoji 9", src: "/images/studentimg/emoji4.svg", locked_icons: false },
-    //     { name: "Emoji 10", src: "/images/studentimg/emoji5.svg", locked_icons: false },
-    //     { name: "Emoji 11", src: "/images/studentimg/emoji1.svg", locked_icons: false },
-    //     { name: "Emoji 12", src: "/images/studentimg/emoji2.svg", locked_icons: false },
-    //     { name: "Emoji 13", src: "/images/studentimg/emoji3.svg", locked_icons: true },
-    //     { name: "Emoji 14", src: "/images/studentimg/emoji4.svg", locked_icons: true },
-    //     { name: "Emoji 15", src: "/images/studentimg/emoji5.svg", locked_icons: true },
-    //     { name: "Emoji 16", src: "/images/studentimg/emoji1.svg", locked_icons: true },
-    //     { name: "Emoji 17", src: "/images/studentimg/emoji2.svg", locked_icons: true },
-    //     { name: "Emoji 18", src: "/images/studentimg/emoji3.svg", locked_icons: true },
-    // ]);
+    const [emojis, setEmojis] = useState([
+        { name: "Emoji 1", src: "/images/studentimg/emoji1.svg", locked_icons: false },
+        { name: "Emoji 2", src: "/images/studentimg/emoji2.svg", locked_icons: false },
+        { name: "Emoji 3", src: "/images/studentimg/emoji3.svg", locked_icons: false },
+        { name: "Emoji 4", src: "/images/studentimg/emoji4.svg", locked_icons: false },
+        { name: "Emoji 5", src: "/images/studentimg/emoji5.svg", locked_icons: false },
+        { name: "Emoji 6", src: "/images/studentimg/emoji1.svg", locked_icons: false },
+        { name: "Emoji 7", src: "/images/studentimg/emoji2.svg", locked_icons: false },
+        { name: "Emoji 8", src: "/images/studentimg/emoji3.svg", locked_icons: false },
+        { name: "Emoji 9", src: "/images/studentimg/emoji4.svg", locked_icons: false },
+        { name: "Emoji 10", src: "/images/studentimg/emoji5.svg", locked_icons: false },
+        { name: "Emoji 11", src: "/images/studentimg/emoji1.svg", locked_icons: false },
+        { name: "Emoji 12", src: "/images/studentimg/emoji2.svg", locked_icons: false },
+        { name: "Emoji 13", src: "/images/studentimg/emoji3.svg", locked_icons: true },
+        { name: "Emoji 14", src: "/images/studentimg/emoji4.svg", locked_icons: true },
+        { name: "Emoji 15", src: "/images/studentimg/emoji5.svg", locked_icons: true },
+        { name: "Emoji 16", src: "/images/studentimg/emoji1.svg", locked_icons: true },
+        { name: "Emoji 17", src: "/images/studentimg/emoji2.svg", locked_icons: true },
+        { name: "Emoji 18", src: "/images/studentimg/emoji3.svg", locked_icons: true },
+    ]);
 
 
 
 
-    const [emojis, setEmojis] = useState([]);
+    // const [emojis, setEmojis] = useState([]);
 
 
 
