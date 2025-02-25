@@ -30,6 +30,7 @@ export default function ReshuffleStudent({ schoolId, schoolName,
   const [statusData, setStatusData] = useState([]);
   const [totalStudent, setTotalStudent] = useState(0);
   const [classSection, setClassSection] = useState([]);
+  const [disableBtn, setDisableBtn] = useState(true);
   const router = useRouter();
   // Function to toggle modal
   const toggleModal = () => {
@@ -307,6 +308,17 @@ export default function ReshuffleStudent({ schoolId, schoolName,
   useEffect(() => {
     reshuffleStudents(); // Call the API when the component mounts
   }, [callApi, schoolId]);
+// console.log("selectedFlatRows",selectedFlatRows);
+
+useEffect(() => {
+  if(selectedFlatRows.length > 0) {
+    setDisableBtn(false);
+  }else{
+    setDisableBtn(true);
+  }
+  
+}, [selectedFlatRows]);
+
 
   const getCheckedRows = () => {
     const checkedRowsData = selectedFlatRows.map((row) => {
@@ -489,9 +501,10 @@ export default function ReshuffleStudent({ schoolId, schoolName,
             </button>
           </div>
           <div className="right">
-            <button onClick={getCheckedRows} className="nextButton">
-              Save Changes
-            </button>
+          <button onClick={getCheckedRows} className={disableBtn == true ? "nextButtondisabled" :"nextButton"} disabled={disableBtn}>
+          Save Changes
+        </button>
+
           </div>
         </div>
       </div>
@@ -551,13 +564,14 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptio
 
   // Handle checkbox selection
   const handleCheckboxChange = (value) => {
+    console.log('valuevalue',value);
     setSelectedClasses((prevSelected) =>
       prevSelected.includes(value)
         ? prevSelected.filter((item) => item !== value)
         : [...prevSelected, value]
     );
   };
-
+// console.log(selectedClasses);
   // Handle Apply
   const handleApply = () => {
     if ([...selectedClasses].length > 0) {

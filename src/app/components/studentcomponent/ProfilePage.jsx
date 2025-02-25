@@ -1,14 +1,17 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import highlightImg from "../../../../public/images/studentimg/highlight.svg";
 import profilePic from "../../../../public/images/studentimg/37.png";
 import rightArrowImg from "../../../../public/images/studentimg/right.svg";
 import { useRouter } from "next/navigation";
+import Loader from "../../components/studentcomponent/Loader";
 
 const ProfilePage = ({ subjectData }) => {
+  
   const router = useRouter();
+  const [isLoader, setIsloader] = useState(false);
   const handleBadgeClick = (badge) => {
     router.push(`/student/achievements?type_of_badge=${badge}`);
   };
@@ -18,6 +21,7 @@ const ProfilePage = ({ subjectData }) => {
   };
 
   const handleEditProfile = () => {
+    setIsloader(true);
      router.push(`/student/editprofile`);
   };
   return (
@@ -111,6 +115,7 @@ const ProfilePage = ({ subjectData }) => {
           </div>
         </div>
       )}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 };
