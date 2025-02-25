@@ -12,7 +12,7 @@ export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
-  // const [activeTab, setActiveTab] = useState("progress");
+  const [recallUserApi, setRecallUserApi] = useState(0);
   const [activeTab, setActiveTab] = useState("");
   const [reCall, setReCall] = useState(0);
   const [coin, setCoin] = useState(false);
@@ -44,6 +44,7 @@ export default function StudentWeb() {
   const [subjectLoading, setSubjectLoading] = useState(true);
   const [subjectError, setSubjectError] = useState(null);
 
+  console.log('--------------------------------',recallUserApi);
   // Function to toggle the sidebar
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -245,6 +246,7 @@ export default function StudentWeb() {
         setKey={setKey}
         setUserName={setUserName}
         setChapterStatus={setChapterStatus}
+        recallUserApi={recallUserApi}
       />
 
       <div
@@ -253,7 +255,7 @@ export default function StudentWeb() {
         }`}
       >
        {/* {subjectData?.status === "Success" && subjectData?.data && ( */}
-    <EditProfile subjectData={subjectData} />
+    <EditProfile subjectData={subjectData} setRecallUserApi={setRecallUserApi}/>
 {/* )} */}
 
       </div>

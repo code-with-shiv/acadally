@@ -10,7 +10,8 @@ import Lockbg from '../../../../public/images/studentimg/Lockbg.svg';
 import GreenTick from '../../../../public/images/studentimg/GreenCheck.svg';
 import axiosInstance from '../../auth';
 
-const EditProfile = ({ subjectData }) => {
+const EditProfile = ({ subjectData,setRecallUserApi }) => {
+    // setRecallUserApi((prev) => (prev === 0 ? 1 : 0));
     console.log('subjectData', subjectData);
     const router = useRouter();
     const [firstName, setFirstName] = useState('');
@@ -173,11 +174,15 @@ const EditProfile = ({ subjectData }) => {
                         headers: { "Content-Type": "application/json" },
                     }
                 );
+
+               
+
                 if(apiType == 'email'){
                     setEmailVerfiy(true);
                 }else{
-                    setPhoneVerfiy(true);                }
-                
+                    setPhoneVerfiy(true); 
+                }
+                setRecallUserApi((prev) => (prev == 0 ? 1 : 0));
                 setIsOtpOpen(false);
                 setOtp(Array(6).fill("")); // Reset OTP input fields
                 inputRefs.current[0]?.focus(); // Move focus to first input field
@@ -349,6 +354,7 @@ const transformIcons = (icons, isLocked, startIndex) =>
         });
 
         console.log("Upload Success:", response.data);
+        setRecallUserApi((prev) => (prev == 0 ? 1 : 0));
     } catch (error) {
         console.error("Upload Failed:", error.response ? error.response.data : error.message);
     }
@@ -363,6 +369,7 @@ const transformIcons = (icons, isLocked, startIndex) =>
                 });
         
                 console.log("Emoji Set Successfully:", response.data);
+                setRecallUserApi((prev) => (prev == 0 ? 1 : 0));
             } catch (error) {
                 console.error("Failed to Set Emoji:", error.response ? error.response.data : error.message);
             }
@@ -417,6 +424,9 @@ const transformIcons = (icons, isLocked, startIndex) =>
       
     const handleSendOtp = async (emailValue) => {
         // Ensure apiType is correctly set
+        setErrorMessage('');
+        setOtp(Array(6).fill("")); // Reset OTP input fields
+                inputRefs.current[0]?.focus(); // Move focus to first input field
         setApiType(emailValue === "email" ? "email" : "phone_number");
     
         console.log("email", email);
@@ -883,8 +893,9 @@ const transformIcons = (icons, isLocked, startIndex) =>
                 </div>
               </div>
               <div className="uploadSection">
+              {/* onClick={() => setIsOpen(true)} */}
                 <button
-                  onClick={() => handleAddEmoji()}
+                  onClick={() => {handleAddEmoji();setIsOpen(false);}}
                   className="claim-btn"
                   style={{ width: "200px" }}
                 >

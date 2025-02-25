@@ -45,7 +45,8 @@ const Sidebar = ({
   handleBuyGem,
   setKey,
   setUserName,
-  setChapterStatus
+  setChapterStatus,
+  recallUserApi
 }) => {
   const [curGems, setCurGems] = useState(null);
   const [curCoins, setCurCoins] = useState(null); // Initially set to null
@@ -80,7 +81,8 @@ const Sidebar = ({
       }
     };
     fetchStudentInfo();
-  }, []);
+  }, [recallUserApi]);
+
   const handleGoBack = () => {
     setIsLoader(true);
     router.push(`/student/profile`);

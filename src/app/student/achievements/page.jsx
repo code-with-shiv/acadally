@@ -44,7 +44,7 @@ export default function StudentWeb() {
   const [subjectError, setSubjectError] = useState(null);
   const [typeBadge, setTypeBadge] = useState('');
   const [chapterStatus, setChapterStatus] = useState(0);
-
+  const [recallUserApi, setRecallUserApi] = useState(0);
   const searchParams = useSearchParams();
 
   const typeofbadge = searchParams.get("type_of_badge");
@@ -242,6 +242,7 @@ if(typeBadge !== ''){
         setKey={setKey}
         setUserName={setUserName}
         setChapterStatus={setChapterStatus}
+        recallUserApi={recallUserApi}
 
       />
       <div
