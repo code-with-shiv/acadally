@@ -48,6 +48,24 @@ html {
     transition: all 0.3s ease;
 }
 
+.nextButtondisabled{
+    cursor: no-drop;
+    background-color: #6166AE80;
+    border: none;
+    color: #fff;
+    padding: 8px 10px;
+    border-radius: 15px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    display: inline-block;
+    text-decoration: none;
+    line-height: 35px;
+    width: 185px;
+    transition: all 0.3s ease;
+    font-family: 'Poppins', sans-serif !important;
+}
+
 
 /* ======================= */
 
