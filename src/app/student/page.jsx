@@ -26,6 +26,7 @@ import Right from "../../../public/images/studentimg/RightArrow.svg";
 export default function StudentWeb() {
   const searchParams = useSearchParams();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [recallUserApi, setRecallUserApi] = useState(0);
   const [courseId, setCourseId] = useState(0);
   const [shouldFetchBalance, setShouldFetchBalance] = useState(1);
   const [reCall, setReCall] = useState(0);
@@ -527,6 +528,7 @@ export default function StudentWeb() {
         setKey={setKey}
         setUserName={setUserName}
         setChapterStatus={setChapterStatus}
+        recallUserApi={recallUserApi}
       />
 
       <div

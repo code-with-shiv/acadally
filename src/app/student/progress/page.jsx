@@ -45,7 +45,7 @@ export default function StudentWeb() {
   const [gemCount, setGemCount] = useState(1);
   const [callBuyHome, setCallBuyHome] = useState(false);
   const [key, setKey] = useState(0);
-  
+  const [recallUserApi, setRecallUserApi] = useState(0);
   const [infoCoin, setInfoCoin] = useState(false);
   const [infoGems, setInfoGems] = useState(false);
   const [userName, setUserName] = useState("");
@@ -289,6 +289,7 @@ export default function StudentWeb() {
         setKey={setKey}
         setUserName={setUserName}
         setChapterStatus={setChapterStatus}
+        recallUserApi={recallUserApi}
       />
 
       <div
