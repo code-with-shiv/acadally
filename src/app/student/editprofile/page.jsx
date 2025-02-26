@@ -176,6 +176,7 @@ export default function StudentWeb() {
           "studentapis/get_student_info"
         );
         if(response.status == 200){
+          console.log('response.data',response.data);
         setSubjectData(response.data);
         }
       } catch (error) {

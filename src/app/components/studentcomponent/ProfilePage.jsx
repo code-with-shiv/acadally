@@ -24,6 +24,7 @@ const ProfilePage = ({ subjectData }) => {
     setIsloader(true);
      router.push(`/student/editprofile`);
   };
+  // console.log(subjectData);
   return (
     <div className="profile-container">
       {subjectData && subjectData.data && (
@@ -48,14 +49,16 @@ const ProfilePage = ({ subjectData }) => {
                   <p className="profile-class-circle">
                     {subjectData.data.badge_data.class_name}
                   </p>
-                  <span >
-                    <Image src={highlightImg} alt="Edit" style={{'cursor': 'pointer'}} onClick={handleEditProfile}/> Edit Profile
+                  <span onClick={handleEditProfile} style={{'cursor': 'pointer'}}>
+                    <Image src={highlightImg} alt="Edit" style={{'cursor': 'pointer'}} /> Edit Profile
                   </span>
                 </div>
                 <Image
-                  src={profilePic}
+                  src={subjectData.data.badge_data.icon}
                   alt="Profile Picture"
                   className="profile-image"
+                  width={175}
+                  height={175}
                   // style={{marginLeft: '60px'}}
                 />
                 <h3 className="profile-name">
