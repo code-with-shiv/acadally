@@ -9,6 +9,7 @@ import Lockbg from "../../../../public/images/studentimg/Lockbg.svg";
 import GreenTick from "../../../../public/images/studentimg/GreenCheck.svg";
 import axiosInstance from "../../auth";
 import Loader from "../../components/studentcomponent/Loader";
+import { toast, ToastContainer } from "react-toastify";
 const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const router = useRouter();
   const [firstName, setFirstName] = useState("");
@@ -25,14 +26,16 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [errorMessage, setErrorMessage] = useState("");
   const inputRefs = useRef([]);
-  const [emailVerfiy, setEmailVerfiy] = useState(false);
-  const [phoneVerfiy, setPhoneVerfiy] = useState(false);
+  const [emailVerfiy, setEmailVerfiy] = useState(true);
+  const [phoneVerfiy, setPhoneVerfiy] = useState(true);
   const [profilePic, setProfilePic] = useState("");
   const [uploadUrl, setUploadUrl] = useState("");
   const [apiType, setApiType] = useState("");
   const [isOpen, setIsOpen] = useState(false);
-
+console.log('dob',dob);
   const handleSubmit = async (e) => {
+    // toast.success("Profile updated successfully!");
+
     e.preventDefault();
     setIsloader(true);
     const dobEpoch = Math.floor(new Date(dob).getTime() / 1000);
@@ -49,9 +52,13 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
         headers: { "Content-Type": "application/json" },
       });
       setIsloader(false);
+      toast.success("Profile updated successfully!");
+    // router.push(`/student/profile`);
       console.log("Student details updated:", response.data);
+      
     } catch (error) {
-      setIsloader(false);
+      toast.error("Failed to update student details");
+      setIsloader(false);     
       console.error(
         "Failed to update student details:",
         error.response?.data || error.message
@@ -74,7 +81,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
       const sectionName = subjectData?.data?.section_name || "";
       const schoolName = subjectData?.data?.school_name || "";
       const gender = subjectData?.data?.gender || "";
-      const dob = subjectData?.data?.dob || "";
+      const dob1 = subjectData?.data?.dob || "";
       const phoneNumber = subjectData?.data?.phone_number || "";
       const email = subjectData?.data?.email || "";
       const profileValue = subjectData?.data?.profile_url || "";
@@ -86,10 +93,13 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
       setSectionName(sectionName);
       setSchoolName(schoolName);
       setGender(gender);
-      if (dob == null) {
-        setDob(dob);
+
+      console.log('dob1',dob1);
+
+      if (dob1 == null || dob1 == '') {
+        setDob(dob1);
       } else {
-        const formattedDate = new Date(dob * 1000).toISOString().split("T")[0];
+        const formattedDate = new Date(dob1 * 1000).toISOString().split("T")[0];
         setDob(formattedDate);
       }
       setPhoneNumber(phoneNumber);
@@ -152,9 +162,11 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
       );
 
       if (apiType == "email") {
+        toast.success("Email updated successfully!");
         setEmailVerfiy(true);
       } else {
         setPhoneVerfiy(true);
+        toast.success("phone number updated successfully!");
       }
 
       setRecallUserApi((prev) => (prev == 0 ? 1 : 0));
@@ -163,6 +175,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
       inputRefs.current[0]?.focus(); // Move focus to first input field
       console.log("OTP request successful:", response);
     } catch (error) {
+        toast.success("Invalid OTP");
       setErrorMessage("Invalid OTP");
       console.error(
         "Failed to send OTP:",
@@ -265,11 +278,12 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
 
   const handleSendOtp = async (emailValue) => {
     // Ensure apiType is correctly set
+    setIsloader(true);
     setErrorMessage("");
     setOtp(Array(6).fill("")); // Reset OTP input fields
     inputRefs.current[0]?.focus(); // Move focus to first input field
     setApiType(emailValue === "email" ? "email" : "phone_number");
-    setIsOtpOpen(true);
+    
 
     let apiurl;
     let data;
@@ -283,12 +297,20 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
     }
 
     try {
+        
       const response = await axiosInstance.post(apiurl, data, {
         headers: { "Content-Type": "application/json" },
       });
 
+      setIsloader(false);
+      setIsOtpOpen(true);
       console.log("OTP request successful:", response.data);
+      
     } catch (error) {
+        setIsloader(false);
+        setIsOtpOpen(false);
+        emailValue === "email" ? toast.error('Failed to send OTP') : toast.error('Failed to send OTP');
+        
       console.error(
         "Failed to send OTP:",
         error.response?.data || error.message
@@ -348,7 +370,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                     id="firstName"
                     name="firstName"
                     value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
+                    onChange={(e) => {const input = e.target.value.replace(/[^a-zA-Z\s]/g, "");setFirstName(input);}}
                   />
                 </div>
                 <div className="inputGroup">
@@ -358,7 +380,12 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                     id="lastName"
                     name="lastName"
                     value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
+                    // onChange={(e) => setLastName(e.target.value)}
+                    onChange={(e) => {
+                        const input = e.target.value.replace(/[^a-zA-Z\s]/g, ""); // Allow only letters & spaces
+                        setLastName(input);
+                      }}
+                  
                   />
                 </div>
               </div>
@@ -456,7 +483,11 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                       id="mobileNumber"
                       name="mobileNumber"
                       value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      onChange={(e) => { 
+                        const input = e.target.value.replace(/[^0-9]/g, ""); setPhoneNumber(input);setPhoneVerfiy(false);}}
+                        // setPhoneNumber(input.slice(0, 10)); // Limit to 10 digits
+
+                      maxLength={10}
                     />
 
                     {phoneVerfiy == true ? (
@@ -534,6 +565,20 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                 >
                   Update
                 </button>
+
+                <ToastContainer
+  position="bottom-center"
+  autoClose={5000}
+  hideProgressBar={false}
+  newestOnTop={false}
+  closeOnClick
+  rtl={false}
+  pauseOnFocusLoss
+  draggable
+  pauseOnHover
+  theme="colored"
+/>
+
               </div>
             </form>
           </div>
@@ -675,9 +720,9 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
               }}
             >
               <p style={{ width: "90%", color: "#666666" }}>
-                Please enter the 6-digit code sent to your registered email id
+                Please enter the 6-digit code sent to your registered {apiType == 'email'? 'email id' : 'phone number'}
               </p>
-              <p className="otp-email">{email}</p>
+              <p className="otp-email">{apiType == 'email'? email : phoneNumber}</p>
             </div>
 
             <div style={{ marginBottom: "60px", marginTop: "40px" }}>

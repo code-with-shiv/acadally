@@ -12,7 +12,8 @@ import Diamond from "../../../../public/images/studentimg/Gems.svg";
 import Bell from "../../../../public/images/studentimg/bell.svg";
 import Faq from "../../../../public/images/studentimg/faq.svg";
 import Help from "../../../../public/images/studentimg/help.svg";
-
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import Home from "../../../../public/images/studentimg/HomeWhite.svg";
 import BarChart from "../../../../public/images/studentimg/BarChartWhite.svg";
 import VideoCamera from "../../../../public/images/studentimg/VideoCameraWhite.svg";
@@ -267,7 +268,8 @@ const Sidebar = ({
           style={{ cursor: "pointer" }}
         >
           <Image
-            src={studentData.profile_url ? studentData.profile_url : User_img}
+            src={studentData.profile_url ? studentData.profile_url : ''}
+            // User_img
             alt="User Avatar"
             className="avatar"
             width={50}
