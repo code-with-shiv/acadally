@@ -175,7 +175,7 @@ console.log('dob',dob);
       inputRefs.current[0]?.focus(); // Move focus to first input field
       console.log("OTP request successful:", response);
     } catch (error) {
-        toast.success("Invalid OTP");
+        toast.error("Invalid OTP");
       setErrorMessage("Invalid OTP");
       console.error(
         "Failed to send OTP:",
@@ -738,7 +738,9 @@ console.log('dob',dob);
                     maxLength="1"
                     value={digit}
                     onChange={(e) => handleOtpChange(index, e.target.value)}
-                    onKeyDown={(e) => handleKeyDown(index, e)}
+                    onKeyDown={(e) => {handleKeyDown(index, e); if (e.key === "Enter") {
+                        handleOtpSubmit(); // ✅ Submit OTP when Enter is pressed
+                      }}}
                     className={errorMessage ? "otp-input error" : "otp-input"}
                     ref={(el) => (inputRefs.current[index] = el)}
                   />
