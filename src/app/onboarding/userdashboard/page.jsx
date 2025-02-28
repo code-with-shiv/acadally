@@ -6,7 +6,7 @@ import "../../../../public/style/onboarding.css";
 import TotalUser from "../../components/TotalUser";
 import { useSearchParams } from "next/navigation";
 import axiosInstance from "../../auth";
-
+const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 export default function CreateUser() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
@@ -67,8 +67,8 @@ export default function CreateUser() {
 
     let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
     const apiUrl = class_id
-      ? `onboarding/schools/${schoolId}/sections/?class_id=${class_id}`
-      : `onboarding/schools/${schoolId}/sections/`;
+      ? `onboarding/schools/${schoolId}/sections/?session_id=${API_SESSION_ID}&class_id=${class_id}`
+      : `onboarding/schools/${schoolId}/sections/?session_id=${API_SESSION_ID}`;
 
     const apiCall = async () => {
       try {

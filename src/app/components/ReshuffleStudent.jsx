@@ -9,6 +9,9 @@ import Select, { components } from "react-select";
 import { FaAngleDown } from "react-icons/fa6";
 import axiosInstance from "../auth";
 import { useRouter } from "next/navigation";
+
+const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
+
 export default function ReshuffleStudent({ schoolId, schoolName,
   schoolCode,
   board,
@@ -39,7 +42,7 @@ export default function ReshuffleStudent({ schoolId, schoolName,
   useEffect(() => {
     const apiCall = async () => {
       try {
-        const response = await axiosInstance.get(`onboarding/schools/${schoolId}/sections_names/
+        const response = await axiosInstance.get(`onboarding/schools/${schoolId}/sections_names/?session_id=${API_SESSION_ID}
 `, {
           headers: {
             "Content-Type": "application/json",
@@ -268,7 +271,7 @@ export default function ReshuffleStudent({ schoolId, schoolName,
   const reshuffleStudents = async () => {
 
     let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
-    const apiUrl = class_id ? `onboarding/school/${schoolId}/reshuffle_students/?class_id=${class_id}` : `onboarding/school/${schoolId}/reshuffle_students/`;
+    const apiUrl = class_id ? `onboarding/school/${schoolId}/reshuffle_students/?session_id=${API_SESSION_ID}&class_id=${class_id}` : `onboarding/school/${schoolId}/reshuffle_students/?session_id=${API_SESSION_ID}`;
     try {
       const response = await axiosInstance({
         method: "get", // Use 'post' if this API requires it
@@ -352,7 +355,7 @@ useEffect(() => {
       }
     }
     const reshuffleStudentsUpdate = async () => {
-      const url = `onboarding/school/${schoolId}/reshuffle_students/`;
+      const url = `onboarding/school/${schoolId}/reshuffle_students/?session_id=${API_SESSION_ID}`;
       const data = {
         data: reqData,
       };

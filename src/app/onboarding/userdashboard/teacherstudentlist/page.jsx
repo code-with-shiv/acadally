@@ -7,6 +7,8 @@ import StudentEdit from "../../../components/TeacherStudentList";
 import { useSearchParams } from "next/navigation";
 import axiosInstance from "../../../auth";
 
+const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
+
 export default function StudentEditPage() {
   const searchParams = useSearchParams();
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -95,7 +97,7 @@ export default function StudentEditPage() {
         : null;
 
       let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
-      let apiUrl = `onboarding/teachers_students/list/?school_id=${schoolId}`;
+      let apiUrl = `onboarding/teachers_students/list/?session_id=${API_SESSION_ID}&school_id=${schoolId}`;
 
       console.log('class_idclass_id',class_id);
       console.log('class_idclass_idsectionId',sectionId);
