@@ -20,6 +20,8 @@ import { parse } from "json2csv";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
+const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
+
 export default function TeacherStudentList({
   setCallApi,
   allData,
@@ -59,8 +61,7 @@ export default function TeacherStudentList({
     const apiCall = async () => {
       try {
         const response = await axiosInstance.get(
-          `onboarding/schools/${schoolId}/sections_names/
-`,
+          `onboarding/schools/${schoolId}/sections_names/?session_id=${API_SESSION_ID}`,
           {
             headers: {
               "Content-Type": "application/json",
@@ -323,7 +324,7 @@ export default function TeacherStudentList({
         : null;
 
     let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
-    let apiUrl = `/onboarding/export/users/?school_id=${schoolId}&user_role=${user_role}`;
+    let apiUrl = `/onboarding/export/users/?session_id=${API_SESSION_ID}&dumy_users=false&school_id=${schoolId}&user_role=${user_role}`;
 
     // if (sectionId > 0 && class_id) {
     //   apiUrl += `&class_id=${class_id}`;

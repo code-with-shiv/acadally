@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import Loader from "../components/Loader";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 export default function PreviewUser({
   colValue,
   uploadType,
@@ -383,7 +384,7 @@ export default function PreviewUser({
         ...(uploadType != 2 ? { password: item.password } : null),
       })),
     };
-    const url = `onboarding/upload-csv/school/${schoolId}/?is_UPDATE=${actiontypevalue}`;
+    const url = `onboarding/upload-csv/school/${schoolId}/?session_id=${API_SESSION_ID}&is_UPDATE=${actiontypevalue}`;
     try {
       const responseData = await axiosInstance.post(url, formattedData, {
         headers: {

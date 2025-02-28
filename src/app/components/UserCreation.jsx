@@ -15,6 +15,7 @@ import React from "react";
 import axiosInstance from "../auth";
 import { useRouter } from "next/navigation";
 
+const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 export default function UserCreation({
   isClass,
   schoolId,
@@ -370,7 +371,7 @@ export default function UserCreation({
   useEffect(() => {
     let apiUrl;
 
-    apiUrl = `onboarding/schools/${schoolId}/sections/`;
+    apiUrl = `onboarding/schools/${schoolId}/sections/?session_id=${API_SESSION_ID}`;
     const apiCall = async () => {
       try {
         const response = await axiosInstance.get(apiUrl, {
@@ -583,7 +584,7 @@ export default function UserCreation({
         updatevalue = "True";
       }
 
-      const url = `onboarding/upload-csv/school/${schoolId}/${classSegment}?is_UPDATE=${updatevalue}`;
+      const url = `onboarding/upload-csv/school/${schoolId}/${classSegment}?session_id=${API_SESSION_ID}&is_UPDATE=${updatevalue}`;
       try {
         const responseData = await axiosInstance.post(url, formData, {
           headers: {

@@ -10,6 +10,7 @@ import redDelete from "../../../public/images/redDelet.svg";
 import Loader from "../components/Loader";
 import { useRouter } from "next/navigation";
 import axiosInstance from "../auth";
+const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 export default function TotalUser({
   totalStudent,
   totalTeacher,
@@ -30,7 +31,7 @@ export default function TotalUser({
     const apiCall = async () => {
       try {
         const response = await axiosInstance.get(
-          `onboarding/schools/${schoolId}/sections_names/
+          `onboarding/schools/${schoolId}/sections_names/?session_id=${API_SESSION_ID}
 `,
           {
             headers: {
