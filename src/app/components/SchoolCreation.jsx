@@ -84,7 +84,7 @@ const customStyles = {
     },
   }),
 };
-
+const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 export default function SchoolCreation({ schoolEditId }) {
   // const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
@@ -119,6 +119,8 @@ export default function SchoolCreation({ schoolEditId }) {
   const [isEndDateOpen, setIsEndDateOpen] = useState(false);
   const [sessionEndDate, setSessionEndDate] = useState(null);
   const [sessionEndDate2, setSessionEndDate2] = useState(null);
+  const [boards, setBoardsData] = useState([]);
+  const [academicSessions, setAcademicSessions] = useState([]);
   // Define the min and max year for the session start date picker
   const minStartDate = new Date(2021, 0, 1);
   const maxStartDate = new Date(2028, 11, 31);
@@ -182,21 +184,70 @@ export default function SchoolCreation({ schoolEditId }) {
     remediationQuiz: true,
   });
 
-  const academicSessions = [
-    { label: "2025 - 2026", value: "2025-2026" },
-    { label: "2026 - 2027", value: "2026-2027" },
-    { label: "2027 - 2028", value: "2027-2028" },
-  ];
+  // const academicSessions = [
+  //   { label: "2025 - 2026", value: "2025-2026" },
+  //   { label: "2026 - 2027", value: "2026-2027" },
+  //   { label: "2027 - 2028", value: "2027-2028" },
+  // ];
 
   const schoolTypes = [
     { label: "Paid", value: "Paid" },
     { label: "Pilot", value: "Pilot" },
   ];
 
-  const boards = [
-    { label: "CBSE", value: "CBSE" },
-    { label: "ICSE", value: "ICSE" },
-  ];
+  // const boards = [
+  //   { label: "CBSE", value: "CBSE" },
+  //   { label: "ICSE", value: "ICSE" },
+  // ];
+
+  useEffect(() => {
+    const fetchBoardData = async () => {
+      try {
+        const response = await axiosInstance.get(`/onboarding/master_config/board/`);
+        if(response.data.status == 'success') {
+        // setBoardsData(response.data.data);
+        const boards = response.data.data.map((item) => ({
+          label: item.board,
+          value: item.board_id,
+        }));
+  
+        setBoardsData(boards);
+        }
+        console.log('boards',response);
+      } catch (err) {
+        // setError(err.message || "Something went wrong");
+      } finally {
+        // setLoading(false);
+      }
+    };
+
+    fetchBoardData();
+  }, []);
+
+  useEffect(() => {
+    const fetchSessionList = async () => {
+      try {
+        const response = await axiosInstance.get(`/onboarding/master_config/session/`);
+        if(response.data.status == 'success') {
+        // setBoardsData(response.data.data);
+        const academicSessions = response.data.data.map((item) => ({
+          label: `${item.session_start} - ${item.session_end}`,
+          value: `${item.session_id}`,
+        }));
+        
+        console.log('academicSessions',academicSessions);
+        setAcademicSessions(academicSessions);
+        }
+        console.log('setSessionData',response);
+      } catch (err) {
+        // setError(err.message || "Something went wrong");
+      } finally {
+        // setLoading(false);
+      }
+    };
+
+    fetchSessionList();
+  }, []);
 
   const validateField = (name, value) => {
     let error = "";
@@ -278,7 +329,7 @@ export default function SchoolCreation({ schoolEditId }) {
       setIsLoader(true);
       try {
         const response = await axiosInstance.get(
-          `onboarding/schools/${schoolEditId}/`,
+          `onboarding/schools/${schoolEditId}/?session_id=${API_SESSION_ID}`,
           {
             headers: {},
           }
@@ -292,17 +343,24 @@ export default function SchoolCreation({ schoolEditId }) {
           setLocation(response.data.data.school_city);
           setCountry(response.data.data.school_country);
           setPostCode(response.data.data.school_pincode);
-          setAcademicSession(response.data.data.academic_session);
 
-          const startYear = response.data.data.academic_session.split("-")[0];
-    const endYear = response.data.data.academic_session.split("-")[1];
-    console.log('selectedOption',startYear, endYear);
-    const computedStartDate = new Date(`${startYear}-01-01`); // Assuming sessions start on June 1st
-    setSessionStartDate(computedStartDate);
-    const computedEndDate = new Date(`${startYear}-12-31`); // Assuming sessions start on June 1st
-    setSessionEndDate(computedEndDate);
-    const computedEndDate2 = new Date(`${endYear}-12-31`);
-    setSessionEndDate2(computedEndDate2);
+          const formattedSession = {
+            label: `${response.data.data.session_start.split("-")[0]} - ${response.data.data.session_end.split("-")[0]}`,
+            value: Number(response.data.data.session_id)
+          };
+          
+          console.log('formattedSession',formattedSession);
+          setAcademicSession(formattedSession);
+
+          const startYear = response.data.data.session_start.split("-")[0];
+    const endYear = response.data.data.session_end.split("-")[0];
+          console.log('selectedOption',startYear, endYear);
+          const computedStartDate = new Date(`${startYear}-01-01`); // Assuming sessions start on June 1st
+          setSessionStartDate(computedStartDate);
+          const computedEndDate = new Date(`${startYear}-12-31`); // Assuming sessions start on June 1st
+          setSessionEndDate(computedEndDate);
+          const computedEndDate2 = new Date(`${endYear}-12-31`);
+          setSessionEndDate2(computedEndDate2);
 
           setStartDate(response.data.data.session_start);
           setEndDate(response.data.data.session_end);
@@ -388,7 +446,8 @@ export default function SchoolCreation({ schoolEditId }) {
       activityTypes.remediationQuiz
     );
     // Handle dates
-    formData.append("academic_session", academicSession);
+    // formData.append("academic_session", academicSession);
+    formData.append("session_id", API_SESSION_ID);
     if (startDate !== null && typeof startDate != "object") {
       setStartDate(Date(startDate));
     }
@@ -529,16 +588,23 @@ export default function SchoolCreation({ schoolEditId }) {
   };
 
   const handleAcademicSessionChange = (selectedOption) => {
-    setAcademicSession(selectedOption.value);
+    setAcademicSession(selectedOption);
+    console.log('selectedOption',selectedOption.label);
     // Extract the start year from the academic session value
-    const startYear = selectedOption.value.split("-")[0];
-    const endYear = selectedOption.value.split("-")[1];
-    console.log('selectedOption',startYear, endYear);
+    // const startYear = selectedOption.label.split("-")[0];
+    // const endYear = selectedOption.label.split("-")[1];
+    const [startYear, endYear] = selectedOption.label.split("-").map(year => year.trim());
+
+    console.log('startYear',startYear);
+    console.log('selectedOption1',startYear, endYear);
     const computedStartDate = new Date(`${startYear}-01-01`); // Assuming sessions start on June 1st
+    console.log('computedStartDate',computedStartDate);
     setSessionStartDate(computedStartDate);
     const computedEndDate = new Date(`${startYear}-12-31`); // Assuming sessions start on June 1st
+    console.log('computedEndDate',computedEndDate);
     setSessionEndDate(computedEndDate);
     const computedEndDate2 = new Date(`${endYear}-12-31`);
+    console.log('computedEndDate2',computedEndDate2);
     setSessionEndDate2(computedEndDate2);
   };
 
@@ -774,7 +840,7 @@ export default function SchoolCreation({ schoolEditId }) {
             <div className="inputGroup">
               <label>Academic Session</label>
               <div className="select-container">
-                <Select
+                {/* <Select
                   value={
                     academicSession
                       ? academicSessions.find(
@@ -788,7 +854,17 @@ export default function SchoolCreation({ schoolEditId }) {
                   styles={customStyles}
                   components={{ DropdownIndicator }}
                   menuPosition="fixed"
-                />
+                /> */}
+                <Select
+  value={academicSession} // Use full object
+  onChange={handleAcademicSessionChange}
+  options={academicSessions}
+  placeholder="Select Academic Session"
+  styles={customStyles}
+  components={{ DropdownIndicator }}
+  menuPosition="fixed"
+/>
+
               </div>
             </div>
             <div className="inputGroup">

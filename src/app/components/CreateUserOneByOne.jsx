@@ -12,6 +12,7 @@ import logs from "../../../public/images/logs.svg";
 import { RxCross2 } from "react-icons/rx";
 import Loader from "../components/Loader";
 
+const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID; 
 export default function CreateUserOneByOne({
   sectionsCourses,
   classOptionData,
@@ -317,6 +318,7 @@ export default function CreateUserOneByOne({
         }
         if (roleName == "student") {
           const studentData = {
+            session_id:API_SESSION_ID,
             email: emailId,
             first_name: firstName,
             last_name: lastName,
@@ -396,6 +398,7 @@ export default function CreateUserOneByOne({
             };
           });
           const teacherData = {
+            session_id:API_SESSION_ID,
             email: emailId,
             first_name: firstName,
             last_name: lastName,
@@ -428,7 +431,7 @@ export default function CreateUserOneByOne({
               theme: "colored",
             });
 
-            if (value == 2) {
+            if (value == API_SESSION_ID) {
               router.push(
                 `/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&rolevalue=2`
               );
@@ -472,6 +475,7 @@ export default function CreateUserOneByOne({
             phone_number: mobileNumber ? mobileNumber : null,
             class_short_code: classValue,
             course_short_codes: subjectName,
+            session_id:API_SESSION_ID,
           };
 
           const updateUrl = `onboarding/student/user/${userid}/`;
@@ -544,6 +548,7 @@ export default function CreateUserOneByOne({
             };
           });
           const data = {
+            session_id:API_SESSION_ID,
             first_name: firstName,
             last_name: lastName,
             email: emailId,
@@ -599,7 +604,7 @@ export default function CreateUserOneByOne({
     const fetchStudentData = async () => {
       try {
         const response = await axiosInstance.get(
-          `onboarding/student/user/${userid}/`,
+          `onboarding/student/user/${userid}/?session_id=${API_SESSION_ID},`,
           {}
         );
         const data = response.data;
@@ -674,7 +679,7 @@ export default function CreateUserOneByOne({
     const fetchTeacherData = async () => {
       try {
         const response = await axiosInstance.get(
-          `onboarding/teacher/user/${userid}/`,
+          `onboarding/teacher/user/${userid}/?session_id=${API_SESSION_ID},`,
           {}
         );
         const data = response.data;

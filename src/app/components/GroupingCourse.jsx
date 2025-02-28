@@ -22,6 +22,7 @@ import Loader from "../components/Loader";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
+const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID; 
 export default function ClassGrouping({
   schoolId,
   schoolName,
@@ -44,6 +45,7 @@ export default function ClassGrouping({
   const [subjects, setSubjects] = useState([]);
   const [isLoader, setIsLoader] = useState(false);
   const [sectionPublicId, setSectionPublicId] = useState(0);
+  const[subjectOptionData,setSubjectOptionData] = useState([]);
 
   const router = useRouter();
   const customStyles = {
@@ -190,6 +192,7 @@ export default function ClassGrouping({
         subject: subjectName,
         grade: gradeName,
         section_ids: sectionIds, // Rename subjectArray if needed
+        session_id:API_SESSION_ID
       };
 
       const createSection = async () => {
@@ -408,7 +411,7 @@ export default function ClassGrouping({
       const getSection = async () => {
         try {
           const response = await axiosInstance.get(
-            `onboarding/sections/?school_id=${schoolId}&grade=${firstNumber}&subject=${subjectname}`,
+            `onboarding/sections/?school_id=${schoolId}&grade=${firstNumber}&subject=${subjectname}&session_id=${API_SESSION_ID}`,
             {
               headers: {
                 "Content-Type": "application/json",
@@ -490,11 +493,11 @@ export default function ClassGrouping({
     document.body.removeChild(link);
   };
 
-  const subjectOptions = [
-    { value: "Math", label: "Math" },
-    { value: "Science", label: "Science" },
-    { value: "Art", label: "Art" },
-  ];
+  // const subjectOptions = [
+  //   { value: "Math", label: "Math" },
+  //   { value: "Science", label: "Science" },
+  //   { value: "Art", label: "Art" },
+  // ];
 
   const classGrade = JSON.parse(localStorage.getItem("gradeOptions"));
   const gradeOptions = classGrade;
@@ -650,7 +653,7 @@ export default function ClassGrouping({
     const getCourseList = async () => {
       try {
         const response = await axiosInstance.get(
-          `onboarding/courseslist/?school_id=${schoolId}`,
+          `onboarding/courseslist/?session_id=${API_SESSION_ID}&school_id=${schoolId}`,
           {
             headers: {
               "Content-Type": "application/json",
@@ -690,12 +693,38 @@ export default function ClassGrouping({
     getCourseList(); // Call the API when the component mounts
     }
   }, [reqValue, schoolId]);
+
+   useEffect(() => {
+    const fetchSubjectData = async () => {
+      try {
+        const response = await axiosInstance.get(`/onboarding/master_config/subject/?grade=${gradeName}`);
+        if(response.data.status == 'success') {
+        // setBoardsData(response.data.data);
+        const subjects = response.data.data.map((item) => ({
+          label: item.subject,
+          value: item.subject_id,
+        }));
+  
+        setSubjectOptionData(subjects);
+        }
+        console.log('subjects',response);
+      } catch (err) {
+        // setError(err.message || "Something went wrong");
+      } finally {
+        // setLoading(false);
+      }
+    };
+if(gradeName > 0){
+    fetchSubjectData();
+}
+  }, [gradeName]);
+
   useEffect(() => {
     // API call inside useEffect
     const getSection = async () => {
       try {
         const response = await axiosInstance.get(
-          `onboarding/sections/?school_id=${schoolId}&grade=${gradeName}&subject=${subjectName}`,
+          `onboarding/sections/?school_id=${schoolId}&grade=${gradeName}&subject=${subjectName}&session_id=${API_SESSION_ID}`,
           {
             headers: {
               "Content-Type": "application/json",
@@ -749,7 +778,7 @@ export default function ClassGrouping({
       courseName &&
       gradeName !== null &&
       gradeName !== "" &&
-      subjectName.trim() !== "" &&
+      subjectName &&
       sectionIds.length > 0
     );
   };
@@ -848,7 +877,7 @@ export default function ClassGrouping({
                     name="subject"
                     value={subjectLabel}
                     onChange={handleSelectChangelang}
-                    options={subjectOptions}
+                    options={subjectOptionData}
                     styles={customStyles}
                     placeholder="Select Subject"
                     className="dropdown-wrapper"

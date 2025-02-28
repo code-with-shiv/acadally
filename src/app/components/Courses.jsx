@@ -17,7 +17,7 @@ import { toast } from 'react-toastify';
 import { ToastContainer } from 'react-toastify';
 import "react-toastify/dist/ReactToastify.css";
 
-
+const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 export default function Courses() {
   const searchParams = useSearchParams();
   const [schoolId, setSchoolId] = useState(null);
@@ -49,7 +49,7 @@ export default function Courses() {
   useEffect(() => {
     const fetchSchools = async () => {
       try {
-        const response = await axiosInstance.get('onboarding/schools/filter');
+        const response = await axiosInstance.get(`onboarding/schools/filter?session_id=${API_SESSION_ID}`);
         if (response.status === 200) {
           setSchools(response.data.data);
           setFilteredSchools(response.data.data);
@@ -67,8 +67,8 @@ export default function Courses() {
     const fetchClasses = async () => {
       try {
         const url = schoolId
-          ? `onboarding/sections/?school_id=${schoolId}`
-          : 'onboarding/sections/'; // If no schoolId, fetch all sections
+          ? `onboarding/sections/?session_id=${API_SESSION_ID}&school_id=${schoolId}`
+          : `onboarding/sections/?session_id=${API_SESSION_ID}`; // If no schoolId, fetch all sections
 
         const response = await axiosInstance.get(url);
         if (response.status === 200) {
@@ -124,7 +124,7 @@ export default function Courses() {
       query = query.endsWith('&') ? query.slice(0, -1) : query;
 
       console.log('Query:', query);
-      const url = `onboarding/courseslist/?${query}`;
+      const url = `onboarding/courseslist/?session_id=${API_SESSION_ID}&${query}`;
       const result = await axiosInstance.get(url);
 
       if (result.status === 200 && result.data?.data) {

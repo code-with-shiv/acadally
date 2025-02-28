@@ -1,7 +1,7 @@
 "use client"
 import { useState, useEffect, useCallback } from "react";
 import axiosInstance from "../auth.js";
-
+const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 export const useFetchSchoolData = (appliedFilters,startAppliedFilters,endAppliedFilters,reqValue) => {
 
   const [schoolDatas, setSchoolData] = useState([]);
@@ -14,7 +14,7 @@ export const useFetchSchoolData = (appliedFilters,startAppliedFilters,endApplied
     // `"${date}"`;
     let school_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
 
-    let apiUrl = `onboarding/schools/?`; 
+    let apiUrl = `onboarding/schools/?session_id=${API_SESSION_ID}`; 
     if (school_id) {
       apiUrl += `&schoolids=${school_id}`;
     }

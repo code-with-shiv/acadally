@@ -7,7 +7,7 @@ import CreateUser from "../../../components/CreateUserOneByOne";
 import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
 import axiosInstance from "../../../auth";
-
+const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 export default function CreateUserOneByOne() {
   const searchParams = useSearchParams();
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -73,7 +73,7 @@ export default function CreateUserOneByOne() {
 
   useEffect(() => {
     let apiUrl;
-    apiUrl = `onboarding/schools/${schoolId}/sections_courses/`;
+    apiUrl = `onboarding/schools/${schoolId}/sections_courses/?session_id=${API_SESSION_ID}`;
     const apiCall = async () => {
       try {
         const response = await axiosInstance.get(apiUrl, {
