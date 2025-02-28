@@ -17,7 +17,7 @@ import { useRouter } from "next/navigation";
 import Loader from "../components/Loader";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-
+const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 export default function ClassCreation({
   schoolId,
   schoolName,
@@ -35,6 +35,7 @@ export default function ClassCreation({
   const [languages, setLanguages] = useState([]);
   const [className, setClassName] = useState(null);
   const [classNameLabel, setClassNameLabel] = useState([]);
+  const [gradeNumber, SetGradeNumber] = useState(null);
   const [buttonValue, setButtonValue] = useState("");
   const [reqValue, setReqValue] = useState(0);
   const [existSubject, setExistSubject] = useState([]);
@@ -42,8 +43,11 @@ export default function ClassCreation({
   const [customClassName, setCustomClassName] = useState("");
   const [isOtherSelected, setIsOtherSelected] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
-
+const[subjectOptionData,setSubjectOptionData] = useState([]);
   const handleClassNameChange = (selectedOption) => {
+    console.log('className',selectedOption);
+    const classNumber = selectedOption.value.replace(/\D/g, ""); 
+    SetGradeNumber(classNumber);
     if (selectedOption && selectedOption.value === "-1") {
       setIsOtherSelected(true);
       setClassName(null);
@@ -203,6 +207,7 @@ export default function ClassCreation({
             },
           }
         );
+        console.log('response', response);
         if (response.data.status_code == 200) {
           setSectionPublicId(response.data.data.public_id);
           const options = [
@@ -211,12 +216,15 @@ export default function ClassCreation({
               label: `Class ${response.data.data.grade}`,
             },
           ];
+          // const classNumber = selectedOption.value.replace(/\D/g, ""); 
+          SetGradeNumber(response.data.data.grade);
+
           setClassNameLabel(options);
           setSectionSuffix(response.data.data.section_suffix);
           const formattedSubjects = response.data.data.subjects
             .filter((item) => item.subject) // Filter out any objects with null or empty subjects
             .map((item) => ({
-              value: item.subject,
+              value: item.subject_id,
               label: item.subject,
             }));
           setExistSubject(formattedSubjects);
@@ -253,16 +261,42 @@ export default function ClassCreation({
       }
     });
   }, []);
-  const subjectOptions = [
-    { value: "Math", label: "Math" },
-    { value: "Science", label: "Science" },
-    { value: "Art", label: "Art" },
-    { value: "Physics", label: "Physics" },
-    { value: "Chemistry", label: "Chemistry" },
-    { value: "Biology", label: "Biology" },
-    { value: "Commerce", label: "Commerce" },
-    ,
-  ];
+  // const subjectOptions = [
+  //   { value: "Math", label: "Math" },
+  //   { value: "Science", label: "Science" },
+  //   { value: "Art", label: "Art" },
+  //   { value: "Physics", label: "Physics" },
+  //   { value: "Chemistry", label: "Chemistry" },
+  //   { value: "Biology", label: "Biology" },
+  //   { value: "Commerce", label: "Commerce" },
+  //   ,
+  // ];
+
+
+  useEffect(() => {
+    const fetchSubjectData = async () => {
+      try {
+        const response = await axiosInstance.get(`/onboarding/master_config/subject/?grade=${gradeNumber}`);
+        if(response.data.status == 'success') {
+        // setBoardsData(response.data.data);
+        const subjects = response.data.data.map((item) => ({
+          label: item.subject,
+          value: item.subject_id,
+        }));
+  
+        setSubjectOptionData(subjects);
+        }
+        console.log('subjects',response);
+      } catch (err) {
+        // setError(err.message || "Something went wrong");
+      } finally {
+        // setLoading(false);
+      }
+    };
+if(gradeNumber > 0){
+    fetchSubjectData();
+}
+  }, [gradeNumber]);
 
   const languageOptions = [
     { value: "English", label: "English" },
@@ -474,7 +508,7 @@ export default function ClassCreation({
       const grade = Number(className.match(/\d+/)[0]);
       const languageArray = languages.map((language) => language.value);
       const subjectArray = subjects.map((subject) => ({
-        subject: subject.value,
+        subject: Number(subject.value),
       }));
       const formData = {
         school_id,
@@ -483,6 +517,7 @@ export default function ClassCreation({
         section_suffix,
         subjects: subjectArray, // Rename subjectArray if needed
         languages: languageArray,
+        session_id:API_SESSION_ID
       };
       const createSection = async () => {
         try {
@@ -543,6 +578,7 @@ export default function ClassCreation({
       const formattedLanguages = languages.map((lang) => lang.value);
       const availableSubjects = existSubject;
       const currentSubjects = subjects;
+     
       const result = availableSubjects.map((subject) => {
         const isCurrent = currentSubjects.find(
           (curr) => curr.value === subject.value
@@ -567,6 +603,7 @@ export default function ClassCreation({
         subjects: result,
         section_suffix,
         languages: formattedLanguages,
+        session_id:API_SESSION_ID
       };
       const editSection = async () => {
         try {
@@ -639,7 +676,7 @@ export default function ClassCreation({
       setIsLoader(true);
       try {
         const response = await axiosInstance.get(
-          `onboarding/sections/?school_id=${schoolId}`,
+          `onboarding/sections/?school_id=${schoolId}&session_id=${API_SESSION_ID}`,
           {
             headers: {
               "Content-Type": "application/json",
@@ -857,7 +894,7 @@ export default function ClassCreation({
                     name="subject"
                     value={subjects}
                     onChange={handleSelectChange}
-                    options={subjectOptions}
+                    options={subjectOptionData}
                     isMulti
                     styles={customStyles}
                     components={{ MultiValueContainer, DropdownIndicator }}

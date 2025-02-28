@@ -6,7 +6,7 @@ import Sidebar from "../components/Sidebar";
 import { useFetchSchoolData } from "../hooks/apiCall.js";
 import { parse } from "date-fns";
 import axiosInstance from "../auth";
-
+const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 function Onboarding() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
@@ -80,7 +80,7 @@ function Onboarding() {
   useEffect(() => {
     const apiCall = async () => {
       try {
-        const response = await axiosInstance.get(`onboarding/schools/filter`, {
+        const response = await axiosInstance.get(`onboarding/schools/filter?session_id=${API_SESSION_ID}`, {
           headers: {
             "Content-Type": "application/json",
           },
@@ -107,6 +107,7 @@ function Onboarding() {
             return formattedData1;
           };
           const result1 = convertToValueLabel(response.data.data);
+          console.log('result1',result1);
           setClassSection(result1);
         }
       } catch (error) {
