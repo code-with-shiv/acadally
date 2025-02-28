@@ -216,8 +216,8 @@ export default function AddChapter({ courseid }) {
     useEffect(() => {
         const fetchPopupBoards = async () => {
             const data = await fetchFromAPI('');
-            if (data && data.boards) {
-                setPopupBoardOptions(data.boards.map((board) => ({ value: board, label: board })));
+            if (data) {
+                setPopupBoardOptions(data.map((board) => ({ value: board.board_id, label: board.board })));
             }
         };
         fetchPopupBoards();
@@ -227,7 +227,7 @@ export default function AddChapter({ courseid }) {
     useEffect(() => {
         if (PopupBoard) {
             const fetchPopupPublications = async () => {
-                const data = await fetchFromAPI(`board=${PopupBoard.value}`);
+                const data = await fetchFromAPI(`board=${PopupBoard.label}`);
                 if (data && data.publications) {
                     setPopupPublicationOptions(data.publications.map((pub) => ({ value: pub, label: pub })));
                 }
@@ -240,7 +240,7 @@ export default function AddChapter({ courseid }) {
     useEffect(() => {
         if (PopupBoard && PopupPublication) {
             const fetchPopupGrades = async () => {
-                const data = await fetchFromAPI(`board=${PopupBoard.value}&publication=${PopupPublication.value}`);
+                const data = await fetchFromAPI(`board=${PopupBoard.label}&publication=${PopupPublication.value}`);
                 if (data && data.grades) {
                     setPopupGradeOptions(data.grades.map((grade) => ({ value: grade, label: grade })));
                 }
@@ -253,9 +253,9 @@ export default function AddChapter({ courseid }) {
     useEffect(() => {
         if (PopupBoard && PopupPublication && PopupGrade) {
             const fetchPopupSubjects = async () => {
-                const data = await fetchFromAPI(`board=${PopupBoard.value}&publication=${PopupPublication.value}&grade=${PopupGrade.value}`);
-                if (data && data.subjects) {
-                    setPopupSubjectOptions(data.subjects.map((subject) => ({ value: subject, label: subject })));
+                const data = await fetchFromAPI(`board=${PopupBoard.value}&grade=${PopupGrade.value}`);
+                if (data) {
+                    setPopupSubjectOptions(data.map((subject) => ({ value: subject.subject_id, label: subject.subject })));
                 }
             };
             fetchPopupSubjects();
@@ -269,7 +269,7 @@ export default function AddChapter({ courseid }) {
             setPopupChapter([]);
             const fetchPopupChapters = async () => {
                 try {
-                    const response = await fetchFromAPI(`board=${PopupBoard.value}&publication=${PopupPublication.value}&grade=${PopupGrade.value}&subject=${PopupSubject.value}`);
+                    const response = await fetchFromAPI(`board=${PopupBoard.label}&publication=${PopupPublication.value}&grade=${PopupGrade.value}&subject=${PopupSubject.label}`);
                     if (response && response.chapters) {
 
                         const chapterOptionsForSelect = response.chapters.map((chapter) => ({
@@ -294,7 +294,7 @@ export default function AddChapter({ courseid }) {
         console.log('Selected Chapter:', selectedChapter);
         const fetchTopics = async () => {
             try {
-                const response = await fetchFromAPI(`board=${PopupBoard.value}&publication=${PopupPublication.value}&grade=${PopupGrade.value}&subject=${PopupSubject.value}&chapterid=${selectedChapter.value}`);
+                const response = await fetchFromAPI(`board=${PopupBoard.label}&publication=${PopupPublication.value}&grade=${PopupGrade.value}&subject=${PopupSubject.label}&chapterid=${selectedChapter.value}`);
                 if (response && response.topics) {
                     const formattedTopics = response.topics.map((topic) => ({
                         value: topic.id,
@@ -317,7 +317,7 @@ export default function AddChapter({ courseid }) {
         setPopupTopic(selectedTopic);
         const fetchTopics = async () => {
             try {
-                const response = await fetchFromAPI(`board=${PopupBoard.value}&publication=${PopupPublication.value}&grade=${PopupGrade.value}&subject=${PopupSubject.value}&chapterid=${PopupChapter.value}&topicid=${selectedTopic.value}`);
+                const response = await fetchFromAPI(`board=${PopupBoard.label}&publication=${PopupPublication.value}&grade=${PopupGrade.value}&subject=${PopupSubject.label}&chapterid=${PopupChapter.value}&topicid=${selectedTopic.value}`);
                 if (response && response.learning_units) {
                     const formattedLus = response.learning_units.map((lu) => ({
                         value: lu.id,
