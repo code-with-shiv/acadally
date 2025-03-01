@@ -498,8 +498,8 @@ const ActionMenu = ({
 
   const handleDelete = (schoolId) => {
     const deleteSchool = schoolId; // Get the value of the button
-    // const formData = new FormData();
-    // formData.append("deleted", true);
+    const formData = new FormData();
+    formData.append("deleted", true);
     // Function to send form data
     async function delete_School() {
       function logFormData(formData) {
