@@ -63,6 +63,7 @@ export default function SchoolTable({
         accessor: "action",
         disableSortBy: true,
         Cell: ({ row }) => (
+          console.log('row',row),
           <ActionMenu
             schoolId={row.original.id}
             schoolNameValue={row.original.name}

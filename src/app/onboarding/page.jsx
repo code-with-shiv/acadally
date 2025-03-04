@@ -40,6 +40,7 @@ function Onboarding() {
     };
     // slice(0, 10)
     if (schoolDatas.data.data.length > 0) {
+      console.log('schoolDatas',schoolDatas);
       formattedData = schoolDatas.data.data.map((item) => ({
         id: item.public_id,
         name: item.school_name,
