@@ -391,7 +391,11 @@ export default function TeacherStudentList({
       }
     } catch (error) {
       setIsLoader(false);
-      toast.error(response.data.message, {
+      let err_msg = 'Internal Server Error'
+      if(error){
+         err_msg =error.message;
+      }
+      toast.error(err_msg, {
         position: "bottom-center",
         autoClose: 5000,
         hideProgressBar: false,

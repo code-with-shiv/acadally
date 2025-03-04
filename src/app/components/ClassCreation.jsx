@@ -276,7 +276,7 @@ const[subjectOptionData,setSubjectOptionData] = useState([]);
   useEffect(() => {
     const fetchSubjectData = async () => {
       try {
-        const response = await axiosInstance.get(`/onboarding/master_config/subject/?grade=${gradeNumber}`);
+        const response = await axiosInstance.get(`/onboarding/master_config/subject/?grade=${gradeNumber}&board_id=${board}`);
         if(response.data.status == 'success') {
         // setBoardsData(response.data.data);
         const subjects = response.data.data.map((item) => ({

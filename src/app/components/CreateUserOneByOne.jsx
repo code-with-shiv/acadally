@@ -478,7 +478,7 @@ export default function CreateUserOneByOne({
             session_id:API_SESSION_ID,
           };
 
-          const updateUrl = `onboarding/student/user/${userid}/`;
+          const updateUrl = `onboarding/student/user/${userid}/?session_id=${API_SESSION_ID}`;
           try {
             const response = await axiosInstance.patch(updateUrl, data, {
               headers: {
@@ -604,7 +604,7 @@ export default function CreateUserOneByOne({
     const fetchStudentData = async () => {
       try {
         const response = await axiosInstance.get(
-          `onboarding/student/user/${userid}/?session_id=${API_SESSION_ID},`,
+          `onboarding/student/user/${userid}/?session_id=${API_SESSION_ID}`,
           {}
         );
         const data = response.data;
@@ -628,6 +628,8 @@ export default function CreateUserOneByOne({
         setGenderLabel(filteredgender);
 
         // Handle both single and multiple value cases
+        console.log('classOptionData',classOptionData);
+        console.log('classValues',classValues);
         const filteredClasses = classOptionData.filter((item) =>
           Array.isArray(classValues)
             ? classValues.includes(item.value)
