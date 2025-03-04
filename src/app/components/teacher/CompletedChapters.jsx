@@ -101,18 +101,20 @@ const CompletedChapters = () => {
                                         <p className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId) }>{chapter.chapter_name}</p>
                                     </div>
                                 </td>
-                                <td style={{display:'flex', alignItems:'center' , justifyContent:'center'}} >
-                                    <div className="circular-progress-container" style={{width:'40px'}}>
-                                        <CircularProgressbar
-                                            value={chapter.completion_rate}
-                                            text={chapter.completion_rate == null ? 'N/A' :`${chapter.completion_rate}%`}
-                                            styles={buildStyles({
-                                                textSize: '24px',
-                                                pathColor: '#6166AE',
-                                                textColor: '#6166AE',
-                                                trailColor: '#e0e0e0',
-                                            })}
-                                        />
+                                <td>
+                                    <div className='dfjc'>
+                                        <div className="circular-progress-container" style={{width:'40px'}}>
+                                            <CircularProgressbar
+                                                value={chapter.completion_rate}
+                                                text={chapter.completion_rate == null ? 'N/A' :`${chapter.completion_rate}%`}
+                                                styles={buildStyles({
+                                                    textSize: '24px',
+                                                    pathColor: '#6166AE',
+                                                    textColor: '#6166AE',
+                                                    trailColor: '#e0e0e0',
+                                                })}
+                                            />
+                                        </div>
                                     </div>
                                 </td>
                                 <td className="learning-index">

@@ -7,6 +7,7 @@ import "../../../public/style/onboarding.css";
 import Acadally_collapsed_logo from "../../../public/images/Acadally_Logo_colleps.svg";
 import School from "../../../public/images/schoolHover.svg";
 import Book from "../../../public/images/bookHover.svg";
+import Users from "../../../public/images/UsersHover.svg";
 import { useRouter } from "next/navigation";
 
 export default function Sidebar({ isCollapsed, sidebarActive }) {
@@ -14,13 +15,15 @@ export default function Sidebar({ isCollapsed, sidebarActive }) {
 
   const logoSource = isCollapsed ? Acadally_collapsed_logo : Acadally_logo;
   const handleClick = (section) => {
-    // Navigate to a specific route based on the section clicked
-    if (section == "Courses") {
-      router.push("/onboarding/course/list"); // Navigate to the courses page
-    } else if (section == "Schools") {
+    // Navigate to the correct routes
+    if (section === "Courses") {
+      router.push("/onboarding/course/list");
+    } else if (section === "Schools") {
       router.push("/onboarding");
-    }
-    // You can add more conditions here for other sections if needed
+    } 
+    // else if (section === "Master") {
+    //   router.push("/onboarding/masterconfig");
+    // }
   };
 
   return (
@@ -37,9 +40,8 @@ export default function Sidebar({ isCollapsed, sidebarActive }) {
       />
       <nav>
         <button
-          className={`sidenav_top ${
-            sidebarActive === "Schools" ? "active" : ""
-          }`}
+          className={`sidenav_top ${sidebarActive === "Schools" ? "active" : ""
+            }`}
           onClick={() => {
             handleClick("Schools");
           }}
@@ -48,9 +50,8 @@ export default function Sidebar({ isCollapsed, sidebarActive }) {
           <p>Schools</p>
         </button>
         <button
-          className={`sidenav_top ${
-            sidebarActive === "Courses" ? "active" : ""
-          }`}
+          className={`sidenav_top ${sidebarActive === "Courses" ? "active" : ""
+            }`}
           onClick={() => {
             handleClick("Courses");
           }}
@@ -58,6 +59,14 @@ export default function Sidebar({ isCollapsed, sidebarActive }) {
           <Image src={Book} alt="Acadally logo" className="hover-img2" />
           <p>Courses</p>
         </button>
+
+        {/* <button
+          className={`sidenav_top ${sidebarActive === "Master" ? "active" : ""}`}
+          onClick={() => handleClick("Master")}
+        >
+          <Image src={Users} alt="Master Config Icon" className="hover-img3" />
+          <p>Master Config</p>
+        </button> */}
       </nav>
     </div>
   );

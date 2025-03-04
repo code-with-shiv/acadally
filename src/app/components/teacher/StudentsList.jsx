@@ -197,18 +197,20 @@ const Students = () => {
                                             <span className="class-name">{student.name}</span>
                                         </div>
                                     </td>
-                                    <td className="concept-reach">
-                                        <div className="circular-progress-container">
-                                            <CircularProgressbar
-                                                value={student.conceptReach}
-                                                text={`${student.conceptReach}%`}
-                                                styles={buildStyles({
-                                                    textSize: '24px',
-                                                    pathColor: '#6166AE',
-                                                    textColor: '#6166AE',
-                                                    trailColor: '#e0e0e0',
-                                                })}
-                                            />
+                                    <td >
+                                        <div className='dfjc'>
+                                            <div className="circular-progress-container">
+                                                <CircularProgressbar
+                                                    value={student.conceptReach}
+                                                    text={`${student.conceptReach}%`}
+                                                    styles={buildStyles({
+                                                        textSize: '24px',
+                                                        pathColor: '#6166AE',
+                                                        textColor: '#6166AE',
+                                                        trailColor: '#e0e0e0',
+                                                    })}
+                                                />
+                                            </div>
                                         </div>
                                     </td>
                                     <td className="learning-index">

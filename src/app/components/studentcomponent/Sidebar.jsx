@@ -88,6 +88,13 @@ const Sidebar = ({
     setIsLoader(true);
     router.push(`/student/profile`);
   };
+
+
+  const handleRaiseTicket = () => {
+    setIsLoader(true);
+    router.push(`/student/raiseticket`);
+  };
+
   const handleGemChange = (increment) => {
     if (gemCount + increment >= 1) {
       let totalCount = gemCount + increment;
@@ -296,20 +303,6 @@ const Sidebar = ({
         </div>
       </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
       <nav className="navMenu">
         <button
           className={`navLink ${activeTab == "home" ? "active" : ""}`}
@@ -319,7 +312,7 @@ const Sidebar = ({
         >
           {" "}
           <Image src={Home} alt="Home" className="hover-image1" />
-           <span>Home</span>{" "}
+          <span>Home</span>{" "}
         </button>
         <button
           className={`navLink ${activeTab == "progress" ? "active" : ""}`}
@@ -347,14 +340,16 @@ const Sidebar = ({
           {" "}
           <Image src={Bell} alt="Bell Icon" width={25} />{" "}
         </Link>
-        <Link href="/" className="bottom-cards">
+        {/* <Link href="/" className="bottom-cards">
           {" "}
           <Image src={Faq} alt="Faq Icon" width={25} />
-        </Link>
-        <Link href="/" className="bottom-cards">
+        </Link> */}
+        <button className="bottom-cards" onClick={handleRaiseTicket}>
+          {/* <Link href="/" className="bottom-cards"  onClick={handleRaiseTicket}> */}
           {" "}
           <Image src={Help} alt="Help Icon" width={25} />
-        </Link>
+        </button>
+
       </div>
     </div>
   );

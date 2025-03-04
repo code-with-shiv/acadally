@@ -128,18 +128,20 @@ const ChaptersList = () => {
                                         </div>
                                     </td>
                                     <td >
-                                        <div className="circular-progress-container">
-                                            <CircularProgressbar
-                                                value={chapter.completion_rate}
-                                                text={chapter.completion_rate == null ? 'N/A':`${chapter.completion_rate}%`}
-                                                styles={buildStyles({
-                                                    textSize: '24px',
-                                                    pathColor: '#6166AE',
-                                                    textColor: '#6166AE',
-                                                    trailColor: '#e0e0e0',
-                                                })}
-                                                style={{ width: '30px' }} 
-                                            />
+                                        <div className='dfjc'>
+                                            <div className="circular-progress-container">
+                                                <CircularProgressbar
+                                                    value={chapter.completion_rate}
+                                                    text={chapter.completion_rate == null ? 'N/A':`${chapter.completion_rate}%`}
+                                                    styles={buildStyles({
+                                                        textSize: '24px',
+                                                        pathColor: '#6166AE',
+                                                        textColor: '#6166AE',
+                                                        trailColor: '#e0e0e0',
+                                                    })}
+                                                    style={{ width: '30px' }} 
+                                                />
+                                            </div>
                                         </div>
                                     </td>
                                     <td className="learning-index">

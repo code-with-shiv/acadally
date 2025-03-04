@@ -451,6 +451,7 @@ const ProgressChapter = ({
               <button className="close-btn" onClick={() => handleClosePopup()} style={{ position:'relative' }}>
                 {" "}
                 <RxCross2 />{" "}
+                style={{ position:'relative' }}
               </button>
             </div>
             <div className="popup-center">

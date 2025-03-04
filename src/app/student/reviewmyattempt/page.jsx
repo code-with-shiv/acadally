@@ -433,6 +433,8 @@ const Quiz = () => {
       </div>
       {isLoader ? <Loader /> : ""}
       {/* Submit Confirmation Popup */}
+
+      
       {showSubmitPopup && (
         <div className="popup-overlay">
           <div className="quiz-popup-box" style={{ width: "350px" }}>
@@ -543,6 +545,7 @@ const Quiz = () => {
               <button
                 onClick={() => setShowVideoPopup(false)}
                 className="close-btn"
+                style={{position:'relative'}}
               >
                 <RxCross1 size={16} />
               </button>

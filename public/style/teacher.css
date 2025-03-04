@@ -872,8 +872,6 @@ thead th:last-child {
   align-items: center;
 }
 
-
-
 .assignment,
 .media-item {
   display: flex;
@@ -884,8 +882,23 @@ thead th:last-child {
 }
 
 
+/* Force Google Chart tooltip to use custom styles */
+.google-visualization-tooltip {
+  background: #ffffff !important;
+  border: 1px solid #6166AE !important;
+  padding: 0px !important;
+  border-radius: 5px !important;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2) !important;
+  font-size: 14px !important;
+  color: #333 !important;
+  z-index: 1000 !important;
+  /* width: 250px; */
+  white-space: inherit;
+}
 
-
+.google-visualization-tooltip p {
+  color: #6166AE !important;
+}
 
 
 
@@ -1509,6 +1522,11 @@ p {
   align-items: center;
   justify-content: space-between;
 }
+.dfjc{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 .assignment,
 .media-item {
@@ -1674,10 +1692,6 @@ span.unassigned.fw {
   padding: 10px;
 }
 
-
-
-
-
 .end-task-button,
 .start-task-button {
   background-color: #6166AE;
@@ -1705,7 +1719,6 @@ span.unassigned.fw {
   background-color: #6166AE;
   color: #fff;
 }
-
 
 
 
@@ -1777,7 +1790,7 @@ span.unassigned.fw {
   font-weight: 700;
 }
 
-.feadbackinnerhead{
+.feadbackinnerhead {
   margin: 0;
   color: #5E5E5E;
   font-size: 20px;
@@ -1818,15 +1831,6 @@ span.unassigned.fw {
   transition: all 0.3s ease;
 }
 
-
-
-
-/* .faq-container {
-  width: 80%;
-  margin: 20px auto;
-  font-family: Arial, sans-serif;
-} */
-
 .faq-item {
   background-color: #ffffff;
   border-radius: 10px;
@@ -1835,9 +1839,6 @@ span.unassigned.fw {
   padding: 10px;
   transition: transform 0.3s ease;
 }
-
-
-
 
 .faq-header {
   display: flex;
@@ -1865,7 +1866,8 @@ span.unassigned.fw {
   font-size: 18px;
   cursor: pointer;
 }
-.faq-content{
+
+.faq-content {
   font-size: 14px;
   color: #5E5E5E;
 }
@@ -1897,34 +1899,6 @@ span.unassigned.fw {
 .file-upload-text {
   font-size: 16px;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 .file-upload-container {
   width: 100%;
@@ -2001,26 +1975,13 @@ span.unassigned.fw {
   font-size: 12px;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
 .uploaded-files-wrapper {
   overflow-x: auto;
   white-space: nowrap;
   width: 100%;
-  max-width: 350px; /* Adjust based on your design */
+  max-width: 350px;
   margin-top: 10px;
 }
-
 
 .uploaded-file {
   position: relative;
@@ -2029,12 +1990,13 @@ span.unassigned.fw {
   justify-content: center;
   width: 80px;
   height: 80px;
-  border: 1px solid #ccc;
+  border: 1px solid #6166AE;
   border-radius: 8px;
   overflow: hidden;
   text-align: center;
   font-size: 12px;
   background: #f9f9f9;
+  padding: 5px;
 }
 
 .uploaded-file img {
@@ -2055,6 +2017,7 @@ span.unassigned.fw {
   width: 20px;
   height: 20px;
   font-size: 12px;
+
 }
 
 .uploaded-files-wrapper::-webkit-scrollbar {
@@ -2125,6 +2088,7 @@ span.unassigned.fw {
   width: 100%;
   outline: none;
 }
+
 .google-visualization-timeline-rows .google-visualization-orgchart-node-selected {
   border: none !important;
   box-shadow: none !important;
@@ -2132,40 +2096,315 @@ span.unassigned.fw {
 
 .gantt-chart-container {
   width: 100%;
-  overflow-x: auto;  /* Enable horizontal scrolling */
-  white-space: nowrap; /* Prevent wrapping of elements */
+  overflow-x: auto;
+  white-space: nowrap;
   margin-top: 20px;
 }
 
 .chart-wrapper {
-  display: inline-block;  /* Prevent wrapping */
+  display: inline-block;
+}
+
+.progress-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.step-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.step {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #535353;
+  background-color: #D1D1D1;
+  border: 1px solid #5E5E5E;
+}
+
+.step-1 {
+  background-color: #FFB8AA;
+  color: #E95436;
+  border: 1px solid #E95436;
+}
+
+.step-2 {
+  background-color: #FFD599;
+  color: #FF8A00;
+  border: 1px solid #FF8A00;
+}
+
+.step-3 {
+  background-color: #D3F46C;
+  color: #8AB424;
+  border: 1px solid #8AB424;
+}
+
+.connector {
+  width: 70px;
+  height: 2px;
+  background-color: #949494;
+}
+
+.connector-1 {
+  background-color: #FF8A00;
+}
+
+.connector-2 {
+  background-color: #8AB424;
+}
+
+.connector.dashed {
+  border-top: 2px dashed #5E5E5E;
+  background: none;
+  height: 0;
+}
+
+.status-label {
+  font-size: 10px;
+  color: #949494;
+}
+
+.labels {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 5px;
+}
+
+.Feedback-modal-head{
+  text-align: left;
+  font-size: 24px;
+  font-weight: 600;
+  color: #535353;
 }
 
 
+.Feedback-Card-Boxes{
+    display: flex;
+    gap: 20px;
+    flex-direction: row;
+    justify-content: space-between;
+}
+.FeedChat-chapter-card {
+  background: linear-gradient(225deg, #dfe0ef, #ffffff);
+  border-radius: 10px;
+  box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.1);
+  padding: 10px;
+  width: 38%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transition: transform 0.3s ease;
+  max-height: 450px;
+  height: 100%;
+  overflow-y: scroll;
+  scrollbar-width: none;
+}
 
+.feedbackDescription {
+  margin: 5px 0px;
+}
 
+.feedbackDescription p {
+  font-size: 14px;
+  color: #535353;
+}
 
+.feedbackAttachment h4,
+.feedbackDescription h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #6166AE;
+  margin: 5px 0;
+}
 
+.chat-container {
+  width: 60%;
+  /* max-width: 600px; */
+  border-radius: 15px;
+  box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.1);
+  background: white;
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh;
+  overflow-y: scroll;
+  scrollbar-width: none;
+}
 
+.chat-header {
+  text-align: center;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
+.chat-header span {
+  font-size: 14px;
+  color: #fff;
+  background-color: #6166AE;
+  border-radius: 20px;
+  width: 120px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
+.chat-messages {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 400px;
+  scrollbar-width: none;
+}
 
+.message-wrapper {
+  display: flex;
+  align-items: center;
+}
 
+.profile-pic {
+  width: 30px;
+  height: 30px;
+  margin-right: 10px;
+}
 
+.message-box {
+  max-width: 75%;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  position: relative;
+}
 
+.sent {
+  justify-content: flex-end;
+}
 
+.sent .message-box {
+  background: #6166AE;
+  color: white;
+  border-radius: 10px 10px 0 10px;
+}
 
+.received {
+  justify-content: flex-start;
+}
 
+.received .message-box {
+  background: #e5e5e5;
+  color: black;
+  border-radius: 10px 10px 10px 0;
+}
 
+.message-time {
+  font-size: 10px;
+  display: block;
+  text-align: right;
+  opacity: 0.6;
+  margin-top: 5px;
+}
 
+.attached-file {
+  max-width: 150px;
+  border-radius: 8px;
+  margin-top: 5px;
+}
 
+.chat-input-container {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+}
 
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border-radius: 50px;
+  border: 1px solid #6166AE;
+  background: white;
+  padding-left: 15px;
+}
 
-/* .chapter-name {
-  white-space: nowrap; 
-  overflow: hidden;  
-  text-overflow: ellipsis;
-  width: 120px; 
-  display: inline-block;  
-  vertical-align: middle;
-} */
+.chat-input {
+  flex: 1;
+  padding: 12px 15px;
+  border: none;
+  outline: none;
+  border-radius: 50px;
+  font-size: 14px;
+}
+
+.file-attach-button {
+  position: absolute;
+  right: 15px;
+  top: 12px;
+  cursor: pointer;
+  color: #6166AE;
+}
+
+.file-input {
+  display: none;
+}
+
+.send-button {
+  background: #6166AE;
+  color: white;
+  border: none;
+  margin-left: 8px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  width: 40px;
+  border: 1px solid #6166AE;
+}
+
+.send-button:active {
+  background: #fff;
+  color: #6166AE;
+}
+
+.attachment-message {
+  background: #e5e5e5;
+  padding: 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.attachment-message a {
+  text-decoration: none;
+  color: #6166AE;
+}
+
+.attachment-message a:hover {
+  text-decoration: underline;
+}
+
+.attached-file {
+  max-width: 150px;
+  border-radius: 8px;
+  margin-top: 5px;
+}
