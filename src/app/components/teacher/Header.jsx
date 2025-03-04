@@ -33,14 +33,14 @@ const Header = ({ toggleSidebar }) => {
 
 
       <div className="search-bar">
-        <div className="search-input-container">
+        {/* <div className="search-input-container">
           <Image src={SearchIcon} alt="Search Icon" className="search-icon" />
           <input
             type="text"
             placeholder="Search for class, chapter, reports and more."
             className="search-input"
           />
-        </div>
+        </div> */}
       </div>
 
       <div className="header-right-section">

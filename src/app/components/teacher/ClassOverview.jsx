@@ -149,6 +149,8 @@ const ClassOverview = () => {
       ]
       : [];
 
+      const barChartDataCount = (classOverview?.ongoing_chapter?.students_attempted_readiness?.length || 0) 
+       + (classOverview?.ongoing_chapter?.students_not_attempted_readiness?.length || 0);
 
   const barChartData = activeTab === "ongoing" ? [
     {
@@ -620,7 +622,7 @@ const ClassOverview = () => {
               <ResponsiveContainer width="100%" height={160}>
                 <BarChart data={barChartData} layout="vertical" barCategoryGap="10%" barSize={15}>
                   <CartesianGrid horizontal={false} vertical={true} strokeDasharray="3 3" />
-                  <XAxis type="number" tick={{ fontSize: 12 }} domain={[0, 100]}>
+                  <XAxis type="number" tick={{ fontSize: 12 }} domain={[0, barChartDataCount]}>
                     <Label
                       value="No. of Students"
                       position="insideBottom"

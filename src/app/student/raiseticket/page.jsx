@@ -245,7 +245,7 @@ export default function StudentWeb() {
           isSidebarCollapsed ? "collapsed" : ""
         }`}
       >
-        <Feedback/>
+        {/* <Feedback/> */}
         {/* <FeedbackChat/> */}
       </div>
 
