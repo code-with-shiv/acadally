@@ -106,6 +106,7 @@ console.log('================================',ChapterData);
                                 value={dueDate}
                                 onChange={(e) => setDueDate(e.target.value)} // Update dueDate state on input change
                                 min={new Date().toISOString().split("T")[0]} // Disable past dates
+                                style={{padding:'10px' , width:'100%' , fontSize:'16px'}}
                             />
                         </div>
                     </div>

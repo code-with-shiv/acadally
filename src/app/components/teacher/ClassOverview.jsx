@@ -179,9 +179,34 @@ const ClassOverview = () => {
     }
   ];
 
+  const CustomTooltip = ({ active, payload, label }) => {
+    if (active && payload && payload.length) {
+      return (
+        <div style={{
+          background: "#ffffff",
+          border: "1px solid #6166AE",
+          borderRadius: "5px",
+          padding: "10px",
+          boxShadow: "0px 4px 8px rgba(0, 0, 0, 0.2)",
+          fontSize: "14px",
+          color: "#333",
+        }}>
+          <p style={{ fontWeight: "700", marginBottom: "5px", color: "#6166AE" }}>{label}</p>
+          {payload.map((entry, index) => (
+            <p key={index} style={{ color: entry.fill, margin: "2px 0", fontSize: "12px" }}>
+              {entry.name}: <strong>{entry.value}</strong>
+            </p>
+          ))}
+        </div>
+      );
+    }
+    return null;
+  };
+
+
   // Transform API response data into timelineData
   const timelineData = React.useMemo(() => {
-    console.log('chapterTimelinenew',chapterTimeline);
+    console.log('chapterTimelinenew', chapterTimeline);
     if (!Array.isArray(chapterTimeline) || chapterTimeline.length === 0) {
       return [
         [
@@ -189,7 +214,7 @@ const ClassOverview = () => {
           { type: "string", id: "Name" },
           { type: "date", id: "Start" },
           { type: "date", id: "End" },
-          { type: "string", role: "tooltip", p: { html: true } }, 
+          { type: "string", role: "tooltip", p: { html: true } },
         ],
       ];
     }
@@ -208,7 +233,7 @@ const ClassOverview = () => {
       stripTime(chapter.start_date), // Start date
       stripTime(chapter.end_date),   // End date
       `<div style="padding: 10px;">
-                <strong>${chapter.chapter_name}</strong><br/>
+                <p>${chapter.chapter_name}</p><br/>
                 <span>Start: ${stripTime(chapter.start_date).toLocaleDateString()}</span><br/>
                 <span>End: ${stripTime(chapter.end_date).toLocaleDateString()}</span>
             </div>`, // Custom tooltip with only dates
@@ -227,7 +252,7 @@ const ClassOverview = () => {
   }, [chapterTimeline]);
 
 
-console.log('================================timelineData',timelineData);
+  console.log('================================timelineData', timelineData);
 
   const customStyles = {
     control: (base) => ({
@@ -289,16 +314,21 @@ console.log('================================timelineData',timelineData);
   const timelineOptions = {
     timeline: {
       showRowLabels: false,
-      barLabelStyle: { fontSize: 16, color: "#3B3B3B", bold: false }, // Adjusted font size and color
+      barLabelStyle: { fontSize: 16, color: "#3B3B3B", bold: false },
     },
     avoidOverlappingGridLines: false,
     tooltip: {
       isHtml: true, // Allows for custom HTML tooltips
+      trigger: "focus",
     },
+    selectionMode: "none",
+    focusTarget: "none",
+    // enableInteractivity: false, 
     hAxis: {
       // format: "MMM dd",
       format: "dd",
     },
+    backgroundColor: "transparent",
     selection: false,
   };
 
@@ -306,8 +336,8 @@ console.log('================================timelineData',timelineData);
     return null;
   }
 
-  console.log("timelineData",timelineData);
-  console.log("timelineOptions",timelineOptions);
+  console.log("timelineData", timelineData);
+  console.log("timelineOptions", timelineOptions);
   // Handle class selection and update state
   const handleClassSelect = (selectedOption) => {
     console.log("Selected Class:", selectedOption);
@@ -511,20 +541,20 @@ console.log('================================timelineData',timelineData);
         ) : (
           chapterData.map((chapter, index) => (
             <div key={index} className="chapter-card" style={{ width: '25%' }}>
-              <div className='dfjs'  style={{width:'100%' , alignItems:'flex-start'}}>
-                  <div style={{ display: 'flex', gap: '2px' }}>
-                    <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
-                      <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={50} height={50} />
-                    </div>
-                    <div>
-                      <h4 className="chapter-name" style={{whiteSpace:'nowrap' , overflow:'hidden' , textOverflow:'ellipsis' , width:'130px', display:'inline-block'}}>{chapter.name}</h4>
-                      <p className="class-students">{chapter.class}</p>
-                    </div>
+              <div className='dfjs' style={{ width: '100%', alignItems: 'flex-start' }}>
+                <div style={{ display: 'flex', gap: '2px' }}>
+                  <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
+                    <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={50} height={50} />
                   </div>
-                  <div style={{ position:'relative', right:'0px' }} >
-                      <Image src={ReportIcon}  alt="Assignment Icon" width={30} height={30} />
+                  <div>
+                    <h4 className="chapter-name" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '130px', display: 'inline-block' }}>{chapter.name}</h4>
+                    <p className="class-students">{chapter.class}</p>
                   </div>
                 </div>
+                <div style={{ position: 'relative', right: '0px' }} >
+                  <Image src={ReportIcon} alt="Assignment Icon" width={30} height={30} />
+                </div>
+              </div>
               <p className="class-chapters">
                 <Image src={BookAlt} alt="book" width={15} height={15} /> Assigned Topics: {chapter.assignedTopics}
               </p>
@@ -604,13 +634,14 @@ console.log('================================timelineData',timelineData);
                     tick={{ fontSize: 12, fontWeight: 'bold', color: '#949494' }}
                     width={80}
                   />
-                  <Tooltip />
+
+                  <Tooltip content={<CustomTooltip />} />
 
                   {/* <Bar dataKey="Attempted" stackId="combined" fill="#9DCA45" />
                   <Bar dataKey="NotAttempted" stackId="combined" fill="#FD6845" /> */}
 
-                  <Bar dataKey="Attempted" stackId="combined" fill="#9DCA45" label={{ position: 'inside', fill: '#fff' , style: { fontSize: 10 }}} />
-                  <Bar dataKey="NotAttempted" stackId="combined" fill="#FD6845" label={{ position: 'inside', fill: '#fff'  , style: { fontSize: 10 }}} />
+                  <Bar dataKey="Attempted" stackId="combined" fill="#9DCA45" label={{ position: 'inside', fill: '#fff', style: { fontSize: 10 } }} />
+                  <Bar dataKey="NotAttempted" stackId="combined" fill="#FD6845" label={{ position: 'inside', fill: '#fff', style: { fontSize: 10 } }} /> 
 
                 </BarChart>
               </ResponsiveContainer>
@@ -637,7 +668,7 @@ console.log('================================timelineData',timelineData);
 
       {isModalOpen && (
         <div className="modal-overlay">
-          <div className="modal-content" style={{padding:'0px'}}>
+          <div className="modal-content" style={{ padding: '0px' }}>
             <div className="modal-content-header">
               <h2>
                 {checkAssigned

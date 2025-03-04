@@ -593,13 +593,6 @@ const MainContent = () => {
                     }}
                   />
                 </YAxis>
-                {/* <Tooltip
-                  // contentStyle={{ backgroundColor: 'transparent', border: 'none' }}
-                  cursor={{ fill: 'transparent' }} // Removes the gray hover effect
-                /> */}
-
-
-                {/* Tooltip */}
                 <Tooltip
                   cursor={{ fill: 'transparent' }}
                   content={({ payload }) => {

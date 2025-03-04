@@ -335,7 +335,7 @@ console.log("required_gem", required_gem);
             )}
             {chapter?.topics?.map((topic,index) => {
               return (
-                <div key={index} className="progress">
+                <div key={index} className="std-progress">
                   <div className="topic-name-container">
                     <div className="topicline"></div>
                     <div className="topic-name-box">{topic.name}</div>
@@ -643,6 +643,7 @@ const ReadinessPopupBox = ({
         <button
           className="close-btn"
           onClick={() => handleClosePopup("Readiness")}
+          style={{ position:'relative' }}
         >
           {" "}
           <RxCross2 />{" "}
@@ -765,6 +766,7 @@ const ReadinessBluePopupBox = ({ handleClosePopup }) => (
         <button
           className="close-btn"
           onClick={() => handleClosePopup("readinessblue")}
+          style={{ position:'relative' }}
         >
           {" "}
           <RxCross2 />{" "}

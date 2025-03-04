@@ -181,6 +181,10 @@ html {
     content: url('../images/Book.svg');
 }
 
+.sidebar nav button.active .hover-img3 {
+    content: url('../images/Users.svg');
+}
+
 .sidebar nav button.active {
     border-left: 0.4vw solid #FF8A00;
     color: #FF8A00;
