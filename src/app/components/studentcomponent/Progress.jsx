@@ -133,10 +133,10 @@ const Progress = ({
 
     // Mapping sequence values to images
     const imageMap = {
-      1: ProgressPlant,
-      2: ProgressHalfPlant,
-      3: ProgressTree,
-      4: ProgressFruitTree,
+      0: ProgressPlant,
+      1: ProgressHalfPlant,
+      2: ProgressTree,
+      3: ProgressFruitTree,
     };
 
     
@@ -167,7 +167,7 @@ const Progress = ({
       // const filledImages = Math.round((progressPercentage / 100) * totalImages);
       // Check if sequence contains any 1, 2, 3, or 4
        // Check if sequence contains any 1, 2, 3, or 4
-       const validSequence = chapter.sequence.filter(num => [1, 2, 3, 4].includes(num));
+       const validSequence = chapter.sequence.filter(num => [0,1, 2, 3].includes(num));
             console.log('sequence',validSequence);
       return (
             <button  key={index}
