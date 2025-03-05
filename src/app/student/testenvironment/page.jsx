@@ -270,7 +270,7 @@ const Quiz = () => {
   
     // isFirstRender && schoolId > 0 && courseId > 0 && chapterId > 0 && sectionId > 0 && topicId > 0 && popupType !== null
 
-    if (schoolId > 0 && courseId > 0 && chapterId > 0 && sectionId > 0 && topicId > 0 && popupType !== null) {
+    if (schoolId > 0 && courseId > 0 && chapterId > 0 && sectionId > 0 && popupType !== null) {
       setIsFirstRender(false);
       fetchData();
     }
