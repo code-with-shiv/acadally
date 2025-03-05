@@ -832,9 +832,14 @@ button.navLink {
 
 
 
-.plant-container{
+.plant-container {
     position: relative;
     top: 10px;
+}
+
+.plant-flower {
+    position: absolute;
+    top: 35px;
 }
 
 .progress-bar {
@@ -842,86 +847,134 @@ button.navLink {
     height: 20px;
     background-color: #e0e0e0;
     overflow: hidden;
-  }
-  
-  .progress-fill {
+    border-radius: 10px;
+}
+
+.progress-fill {
     height: 100%;
     background-color: #68AA0C;
     transition: width 0.4s ease-in-out;
-  }
-  
+    border-radius: 10px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+.progress-chapter-content {
+    position: relative;
+    background-color: white;
+    width: 100%;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    z-index: 10;
+    display: flex;
+    /* align-items: center; */
+    /* padding: 15px; */
+}
+
+.progress-chapter-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.2;
+    object-fit: cover;
+}
+
+
+.progress-chapter-tree {
+    width: 100px;
+    height: 100px;
+    border-radius: 10px;
+    margin-right: 15px;
+    position: relative;
+    top: 10px;
+}
+
+.progress-chapter-details {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.progress-chapter-details button {
+    background-color: transparent;
+    border: none;
+}
+
+.progress-chapter-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #5E5E5E;
+}
+
+/* .progress-chapter-action {
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+} */
+
+.progress-chapter-action {
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.button-icon {
+    display: inline-block;
+}
+
+.progressAtempted {
+    background-color: #FFF4E6;
+    color: #ff8a00;
+    border: 1px solid #ff8a00;
+    border-bottom: 3px solid #ff8A00;
+    width: 120px;
+    float: right;
+    margin-top: 10px;
+}
+
+.progressBooster {
+    background-color: #C1DEF7;
+    color: #0A8FFC;
+    border: 1px solid #0A8FFC;
+    border-bottom: 3px solid #0A8FFC;
+    width: 120px;
+    float: right;
+    margin-top: 10px;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  
-
-
-  
 .progressCard {
     background-image: url(../images/studentimg/ProgressBackground.png);
     position: relative;
@@ -932,6 +985,7 @@ button.navLink {
     background-repeat: no-repeat;
     background-position: center center;
     /* padding: 20px; */
+    border-radius: 10px;
 }
 
 .ReportCard {
@@ -2367,6 +2421,7 @@ button.navLink {
     text-align: center;
 }
 
+.progress-modal-content,
 .modal-content {
     background: #fff;
     padding: 20px;
@@ -2382,6 +2437,63 @@ button.navLink {
     overflow-y: auto;
     scrollbar-width: none;
 }
+
+.progress-modal-content {
+    background-image: url('../images/studentimg/ProgressPopupBG.png');
+}
+
+.progress-modal-content h2 {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: #ff8A00;
+}
+
+.progressPopupContent {
+    padding: 15px;
+    border: 1px solid #ff8A00;
+    background-color: #FFF4E6;
+    text-align: left;
+    border-radius: 10px;
+}
+
+.progressPopupContent h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #666666;
+}
+
+.progressConceptBox {
+    display: flex;
+    align-items: center;
+    margin: 10px 0px;
+}
+
+.progressConceptBox p {
+    font-size: 20px;
+    font-weight: 700;
+    color: #ff8A00;
+}
+
+.progressConceptList p {
+    padding: 10px 0px;
+    font-size: 14px;
+    color: #5E5E5E;
+    border-bottom: 1px solid #5E5E5E;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .modal-body h2 {
     font-weight: bold;
@@ -2535,7 +2647,7 @@ input[type=file] {
     margin-bottom: 20px;
 }
 
-.feedback-top-card {
+/* .feedback-top-card {
     justify-content: left;
     gap: 15px;
     border: none;
@@ -2544,7 +2656,7 @@ input[type=file] {
     align-items: center;
     justify-content: space-between;
     transition: box-shadow 0.3s ease;
-}
+} */
 
 .banner {
     padding: 15px;
@@ -3318,14 +3430,13 @@ input[type=file] {
     justify-content: space-between;
 }
 
+
 .feedback-cards {
     display: flex;
-    /* gap: 20px; */
     gap: 12px;
     flex-wrap: wrap;
     margin-bottom: 20px;
 }
-
 
 .feedback-card {
     background-color: #ffffff;
@@ -3455,7 +3566,6 @@ input[type=file] {
     color: #5E5E5E;
 }
 
-
 .issue-description {
     width: 100%;
     height: 80px;
@@ -3481,30 +3591,6 @@ input[type=file] {
     font-weight: 600;
     cursor: pointer;
     position: relative;
-}
-
-.file-upload-input {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: pointer;
-    left: 0;
-    top: 0;
-}
-
-
-.file-upload-box {
-    width: 100%;
-    height: 80px;
-    border: 2px dashed #FF8A00;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #FF8A00;
-    font-weight: 600;
-    cursor: pointer;
 }
 
 .file-upload-container {
@@ -3545,12 +3631,6 @@ input[type=file] {
     text-align: center;
     font-size: 12px;
     background: #f9f9f9;
-}
-
-.uploaded-file img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
 }
 
 .uploaded-file button {
@@ -3609,7 +3689,6 @@ input[type=file] {
     width: 20px;
     height: 20px;
     font-size: 12px;
-
 }
 
 .uploaded-files-wrapper::-webkit-scrollbar {
@@ -3863,7 +3942,6 @@ input[type=file] {
 
 .chat-container {
     width: 60%;
-    /* max-width: 600px; */
     border-radius: 15px;
     box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.1);
     background: white;
