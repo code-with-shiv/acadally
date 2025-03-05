@@ -210,43 +210,8 @@ const Progress = ({
                     </>
                   )}
                 </div>
-                {/* <div style={{
-                  display: 'flex',
-                  width: `${progressPercentage}%`,
-                  justifyContent: 'space-between',
-                  transition: 'width 0.3s ease-in-out'
-                }}>
-                  {[...Array(totalImages)].map((_, i) => (
-                    <Image
-                      key={i}
-                      src={i < filledImages ? ProgressTree : ProgressPlant}
-                      alt="plant"
-                      width={30}
-                      height={30}
-                    />
-                  ))}
-                </div> */}
-{/* Only show tree images if sequence has 1, 2, 3, or 4 */}
-{/* {hasValidSequence && (
-                    <div style={{
-                      display: "flex",
-                      width: "100%",
-                      justifyContent: "space-between",
-                      transition: "width 0.3s ease-in-out",
-                    }}>
-                      {[...Array(totalImages)].map((_, i) => (
-                        <Image
-                          key={i}
-                          src={i < filledImages ? ProgressTree : ProgressPlant}
-                          alt="plant"
-                          width={30}
-                          height={30}
-                        />
-                      ))}
-                    </div>
-                  )} */}
 {/* Only show images if sequence has 1, 2, 3, or 4 */}
-{validSequence.length > 0 && (
+{validSequence.length > 0 ? (
                     <div style={{
                       display: "flex",
                       width: "100%",
@@ -263,7 +228,7 @@ const Progress = ({
                         />
                       ))}
                     </div>
-                  )}
+                  ) : <div></div>}
 
 
                 <div className="progress-bar">
