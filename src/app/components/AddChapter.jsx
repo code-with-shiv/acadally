@@ -179,6 +179,7 @@ export default function AddChapter({ courseid }) {
                         const formattedChapters = response.chapters.map((chapter) => ({
                             name: chapter.name,
                             topics: chapter.topics.map((topic) => ({
+                                id: topic.id,
                                 title: topic.name,
                                 learning_units: topic.learning_units
                             }))
@@ -577,6 +578,7 @@ export default function AddChapter({ courseid }) {
                 name: chapter.name,
                 is_locked: false,
                 topics: chapter.topics.map((topic, topicIndex) => ({
+                    id: topic.id,
                     name: topic.title,
                     // Filter out unchecked units using chapterIndex and topicIndex
                     learning_unit_ids: topic.learning_units
@@ -742,6 +744,7 @@ export default function AddChapter({ courseid }) {
 
                 } else {
                     updatedChapters[CurrentChapterIndex].topics.push({
+                        id: topicData.id,
                         title: topicData.name,
                         learning_units: selectedLUs
                     });
@@ -783,6 +786,7 @@ export default function AddChapter({ courseid }) {
                 const selectedLUs = selectedTopics[topicId] || [];
 
                 return {
+                    id: topicData ? topicData.id : '',
                     title: topicData ? topicData.name : '',
                     learning_units: selectedLUs,  // Learning units associated with this topic
                 };
@@ -807,10 +811,11 @@ export default function AddChapter({ courseid }) {
             updatedChapters.push(newChapter);
         }
 
+        
         // Update the chapters state
         setChapters(updatedChapters);
         // count total chapter
-        console.log('checking here', updatedChapters.length);
+        console.log('checking here', updatedChapters);
         // Scroll to the newly added/updated chapter
         setTimeout(() => {
             const chapterElement = document.getElementById('chapter-' + updatedChapters.length);
