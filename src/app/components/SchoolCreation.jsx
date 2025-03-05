@@ -230,13 +230,39 @@ export default function SchoolCreation({ schoolEditId }) {
         const response = await axiosInstance.get(`/onboarding/master_config/session/`);
         if(response.data.status == 'success') {
         // setBoardsData(response.data.data);
+
+        // const formattedSession = {
+        //   label: `${response.data.data.session_start.split("-")[0]} - ${response.data.data.session_end.split("-")[0]}`,
+        //   value: Number(response.data.data.session_id)
+        // };
+
+        // console.log('formattedSession',formattedSession);
         const academicSessions = response.data.data.map((item) => ({
           label: `${item.session_start} - ${item.session_end}`,
           value: `${item.session_id}`,
         }));
         
         console.log('academicSessions',academicSessions);
+
+       
+        const selectedSession = academicSessions.find(session => session.value == API_SESSION_ID) || null;
+
+        // // Set the academic session
+        setAcademicSession(selectedSession);
+
+        const startYear = selectedSession.label.split("-")[0].trim();
+        const endYear = selectedSession.label.split("-")[1].trim();
+              console.log('selectedOption',startYear, endYear);
+              const computedStartDate = new Date(`${startYear}-01-01`); // Assuming sessions start on June 1st
+              setSessionStartDate(computedStartDate);
+              const computedEndDate = new Date(`${startYear}-12-31`); // Assuming sessions start on June 1st
+              setSessionEndDate(computedEndDate);
+              const computedEndDate2 = new Date(`${endYear}-12-31`);
+              setSessionEndDate2(computedEndDate2);
+
         setAcademicSessions(academicSessions);
+        console.log('selectedSession',selectedSession.label.split("-")[0].trim());
+
         }
         console.log('setSessionData',response);
       } catch (err) {
@@ -863,6 +889,7 @@ export default function SchoolCreation({ schoolEditId }) {
                 styles={customStyles}
                 components={{ DropdownIndicator }}
                 menuPosition="fixed"
+                isDisabled={true}
               />
 
               </div>
