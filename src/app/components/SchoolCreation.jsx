@@ -348,7 +348,7 @@ export default function SchoolCreation({ schoolEditId }) {
             label: `${response.data.data.session_start.split("-")[0]} - ${response.data.data.session_end.split("-")[0]}`,
             value: Number(response.data.data.session_id)
           };
-          
+
           console.log('formattedSession',formattedSession);
           setAcademicSession(formattedSession);
 
@@ -856,14 +856,14 @@ export default function SchoolCreation({ schoolEditId }) {
                   menuPosition="fixed"
                 /> */}
                 <Select
-  value={academicSession} // Use full object
-  onChange={handleAcademicSessionChange}
-  options={academicSessions}
-  placeholder="Select Academic Session"
-  styles={customStyles}
-  components={{ DropdownIndicator }}
-  menuPosition="fixed"
-/>
+                value={academicSession} // Use full object
+                onChange={handleAcademicSessionChange}
+                options={academicSessions}
+                placeholder="Select Academic Session"
+                styles={customStyles}
+                components={{ DropdownIndicator }}
+                menuPosition="fixed"
+              />
 
               </div>
             </div>
