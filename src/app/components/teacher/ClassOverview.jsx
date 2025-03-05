@@ -639,9 +639,6 @@ const ClassOverview = () => {
 
                   <Tooltip content={<CustomTooltip />} />
 
-                  {/* <Bar dataKey="Attempted" stackId="combined" fill="#9DCA45" />
-                  <Bar dataKey="NotAttempted" stackId="combined" fill="#FD6845" /> */}
-
                   <Bar dataKey="Attempted" stackId="combined" fill="#9DCA45" label={{ position: 'inside', fill: '#fff', style: { fontSize: 10 } }} />
                   <Bar dataKey="NotAttempted" stackId="combined" fill="#FD6845" label={{ position: 'inside', fill: '#fff', style: { fontSize: 10 } }} /> 
 
