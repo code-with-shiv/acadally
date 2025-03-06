@@ -48,7 +48,7 @@ console.log('teacherData',teacherData);
             {/* Sidebar Header */}
             <div className="sidebar-header">
                 <div className="school-logo-container">
-                    {teacherData?.school_logo ? (
+                    {/* {teacherData?.school_logo ? (
                         <Image
                             src={teacherData.school_logo}
                             width={200}
@@ -57,7 +57,7 @@ console.log('teacherData',teacherData);
                         />
                     ) : (
                         <Skeleton width="200px" height="50px" />
-                    )}
+                    )} */}
                 </div>
 
                 <div className="sidebar-header-toptxt">
