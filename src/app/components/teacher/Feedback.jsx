@@ -18,7 +18,7 @@ import { useChapterData } from "../../hooks/teacher/useChapterData";
 import { addTicket } from "../../api/teacherAPI";
 import { useTeacher } from '../../context/TeacherContext';
 import Loader from "../Loader";
-import {getTicketsList} from "../../api/teacherAPI";
+import { getTicketsList } from "../../api/teacherAPI";
 
 import { useRouter } from "next/navigation";
 
@@ -68,47 +68,37 @@ const customStyles = {
 
 const issueTypeOptions = [
   { value: 'content', label: 'Content' },
-  { value: 'technical', label: 'Technical' },
-  { value: 'other', label: 'Other' },
+  { value: 'Tech', label: 'Technical' },
+  { value: 'Onboarding/Login', label:'Onboarding/Login'},
+  { value: 'Others', label: 'Other' },
 ];
 
-// const chapterOptions = [
-//   { value: 'lines_angles', label: 'Lines and Angles' },
-//   { value: 'algebra', label: 'Algebra' },
-// ];
-
-// const topicOptions = [
-//   { value: 'parallel_lines', label: 'Parallel Lines' },
-//   { value: 'quadratic_equations', label: 'Quadratic Equations' },
-// ];
-
-const ticketData = [
+const faqs = [
   {
-    ticketNo: '12345',
-    description: 'My Application is not working',
-    issueType: 'Tech',
-    date: '9 Sept 2024',
+    question: "How to Log In on Your Computer/Web?",
+    answer: `Click on this link to access the AcadAlly web portal.
+    \nMethod 1: Enter your username, then click "Sign In". After that, enter your password in the field and click "Sign In".
+    \nMethod 2: Enter your registered mobile number and click "Sign In". You will receive an OTP on your registered mobile. Enter the OTP to complete the login process.`,
   },
   {
-    ticketNo: '12345',
-    description: 'My Application is not working',
-    issueType: 'Tech',
-    date: '9 Sept 2024',
+    question: "How to Reset Your Password?",
+    answer: `Click on the "Forgot Password" button on the login page.
+    \nEnter your registered mobile number or username.
+    \nFollow the on-screen instructions to verify your identity and create a new password.`,
   },
   {
-    ticketNo: '12345',
-    description: 'My Application is not working',
-    issueType: 'Tech',
-    date: '9 Sept 2024',
+    question: "Can I Assign Topics After Ending a Chapter?",
+    answer: "Yes, you can assign topics even after ending a chapter.",
   },
   {
-    ticketNo: '12345',
-    description: 'My Application is not working',
-    issueType: 'Tech',
-    date: '9 Sept 2024',
+    question: "What Do Proficiency and Completion Represent?",
+    answer: `The Proficiency Bar represents the level of understanding of a chapter or topic at both the student and class levels.
+    \nCompletion shows the percentage of assigned tasks attempted at the class, chapter, topic, and student levels.`,
   },
-
-  // Add more ticket data here as needed
+  {
+    question: "Can I Start Two Chapters?",
+    answer: "No, only one chapter per subject can be assigned at a time. To start a new chapter, you must first end the ongoing one.",
+  },
 ];
 
 const Feedback = () => {
@@ -278,6 +268,9 @@ const Feedback = () => {
       if (response.status === 200 || response.status === 201) {  // ✅ Axios uses `status`
         alert("Ticket submitted successfully!");
         setIsModalOpen(false);
+
+        // Fetch tickets again after submitting the form
+        fetchTickets(teacherData?.teacher_id); // Call the function to get updated tickets list
       } else {
         alert("Error submitting ticket: " + (response.data?.error || "Unknown error"));
       }
@@ -288,11 +281,45 @@ const Feedback = () => {
     setLoading(false);
   };
 
+
+  const faqs = [
+    {
+      question: "How to Log In on Your Computer/Web?",
+      answer: `Click on this link to access the AcadAlly web portal.
+      \nMethod 1: Enter your username, then click "Sign In". After that, enter your password in the field and click "Sign In".
+      \nMethod 2: Enter your registered mobile number and click "Sign In". You will receive an OTP on your registered mobile. Enter the OTP to complete the login process.`,
+    },
+    {
+      question: "How to Reset Your Password?",
+      answer: `Click on the "Forgot Password" button on the login page.
+      \nEnter your registered mobile number or username.
+      \nFollow the on-screen instructions to verify your identity and create a new password.`,
+    },
+    {
+      question: "Can I Assign Topics After Ending a Chapter?",
+      answer: "Yes, you can assign topics even after ending a chapter.",
+    },
+    {
+      question: "What Do Proficiency and Completion Represent?",
+      answer: `The Proficiency Bar represents the level of understanding of a chapter or topic at both the student and class levels.
+      \nCompletion shows the percentage of assigned tasks attempted at the class, chapter, topic, and student levels.`,
+    },
+    {
+      question: "Can I Start Two Chapters?",
+      answer: "No, only one chapter per subject can be assigned at a time. To start a new chapter, you must first end the ongoing one.",
+    },
+  ];
+
+  const [openIndex, setOpenIndex] = useState(null);
+
+  const toggleFAQ = (index) => {
+    setOpenIndex(openIndex === index ? null : index);
+  };
   return (
-    
+
     <div className="main-content">
 
-    {loading ? <Loader /> : ''}
+      {loading ? <Loader /> : ''}
       <div className="class-overview-header">
         <div className="classheading">
           <h2>Feedback</h2>
@@ -317,7 +344,7 @@ const Feedback = () => {
 
         <div className="mt20 mb20 dfjs">
           <h3 className="feadbackinnerhead">Active and Previous Ticket</h3>
-          <button className="viewAll">View All</button>
+          {/* <button className="viewAll">View All</button> */}
         </div>
 
 
@@ -398,20 +425,19 @@ const Feedback = () => {
 
         <div className="mt20 mb20 dfjs">
           <h3 className="feadbackinnerhead">Quick solution</h3>
-          <button className="viewAll">View All</button>
         </div>
 
         <div className="faq-container">
-          {['My Application is not working', 'Another issue'].map((faq, index) => (
+          {faqs.map((faq, index) => (
             <div key={index} className="faq-item">
-              <div className="faq-header dfjs">
-                <div style={{ display: 'flex', alignItems: 'center' }}>
+              <div className="faq-header dfjs" onClick={() => toggleFAQ(index)} style={{ cursor: "pointer" }}>
+                <div style={{ display: "flex", alignItems: "center" }}>
                   <Image src={FAQ} alt="FAQ Icon" />
-                  <span className="faq-title">{faq}</span>
+                  <span className="faq-title">{faq.question}</span>
                 </div>
-                <Image src={Up} alt="Up" width={20} height={20} />
+                <Image src={openIndex === index ? Up : Down} alt="Toggle Icon" width={20} height={20} />
               </div>
-              <div className="faq-content">Details about the FAQ</div>
+              {openIndex === index && <div className="faq-content">{faq.answer}</div>}
             </div>
           ))}
         </div>

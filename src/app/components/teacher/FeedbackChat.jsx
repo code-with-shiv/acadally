@@ -11,6 +11,7 @@ import { useSearchParams } from "next/navigation";
 import React, { useState, useEffect, useRef } from 'react';
 import { getTicketDetails } from "../../api/teacherAPI";
 
+import { useRouter } from "next/navigation";
 const FeedbackChat = () => {
     const searchParams = useSearchParams();
     const ticketId = searchParams.get("ticketId"); // ✅ Get ticketId from URL
@@ -20,6 +21,7 @@ const FeedbackChat = () => {
     const [messages, setMessages] = useState([]);
     const chatRef = useRef(null);
     const [attachments, setAttachments] = useState(null);
+    const router = useRouter();
 
     useEffect(() => {
         if (ticketId) {
@@ -74,7 +76,7 @@ const FeedbackChat = () => {
             <div className="class-overview-header">
                 <div className="classheading">
                     <span>
-                        <Image src={left} alt="Left Icon" width={20} height={20} />
+                        <Image src={left} alt="Left Icon" width={20} height={20}  onClick={() => router.push(`/teacher/feedback`)}/>
                     </span>
                     <h2>Feedback</h2>
                 </div>
