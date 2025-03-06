@@ -1,6 +1,6 @@
 'use client';
 import '../../../../public/style/teacher.css';
-import React, { useState } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Select from 'react-select';
 import { FiChevronDown } from 'react-icons/fi';
 import Image from "next/image";
@@ -11,6 +11,16 @@ import Down from "../../../../public/images/teacher/Down.svg";
 import FAQ from "../../../../public/images/teacher/FAQ.svg";
 import Ticket from "../../../../public/images/teacher/Ticket.svg";
 import TeacherFeadback from '../../../../public/images/teacher/TeacherFeadback.svg';
+
+import { useChaptersList } from '../../hooks/teacher/useChaptersList';
+import ClassDropdown from "./ClassDropdown";
+import { useChapterData } from "../../hooks/teacher/useChapterData";
+import { addTicket } from "../../api/teacherAPI";
+import { useTeacher } from '../../context/TeacherContext';
+import Loader from "../Loader";
+import {getTicketsList} from "../../api/teacherAPI";
+
+import { useRouter } from "next/navigation";
 
 const customStyles = {
   control: (base) => ({
@@ -44,15 +54,17 @@ const customStyles = {
   }),
 };
 
-const classOptions = [
-  { value: 'class6', label: 'Class 6 - Maths' },
-  { value: 'class7', label: 'Class 7 - Science' },
-];
 
-const subjectOptions = [
-  { value: 'maths', label: 'Maths' },
-  { value: 'science', label: 'Science' },
-];
+
+// const classOptions = [
+//   { value: 'class6', label: 'Class 6 - Maths' },
+//   { value: 'class7', label: 'Class 7 - Science' },
+// ];
+
+// const subjectOptions = [
+//   { value: 'maths', label: 'Maths' },
+//   { value: 'science', label: 'Science' },
+// ];
 
 const issueTypeOptions = [
   { value: 'content', label: 'Content' },
@@ -60,15 +72,15 @@ const issueTypeOptions = [
   { value: 'other', label: 'Other' },
 ];
 
-const chapterOptions = [
-  { value: 'lines_angles', label: 'Lines and Angles' },
-  { value: 'algebra', label: 'Algebra' },
-];
+// const chapterOptions = [
+//   { value: 'lines_angles', label: 'Lines and Angles' },
+//   { value: 'algebra', label: 'Algebra' },
+// ];
 
-const topicOptions = [
-  { value: 'parallel_lines', label: 'Parallel Lines' },
-  { value: 'quadratic_equations', label: 'Quadratic Equations' },
-];
+// const topicOptions = [
+//   { value: 'parallel_lines', label: 'Parallel Lines' },
+//   { value: 'quadratic_equations', label: 'Quadratic Equations' },
+// ];
 
 const ticketData = [
   {
@@ -108,6 +120,116 @@ const Feedback = () => {
   const [selectedTopic, setSelectedTopic] = useState(null);
   const [uploadedFiles, setUploadedFiles] = useState([]);
 
+  const router = useRouter();
+
+  // State for Class and Course IDs
+  const [classId, setClassId] = useState(null);
+  const [courseId, setCourseId] = useState(null);
+  const [chapterId, setChapterId] = useState(null);
+
+  const [description, setDescription] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  // Fetch chapters when class or course changes
+  const { ChaptersList, loading: chaptersLoading, error: chaptersError } = useChaptersList(classId, courseId);
+
+  // Fetch topics when chapter changes
+  const { ChapterData, loading: topicsLoading, error: topicsError, fetchData } = useChapterData();
+
+
+  const { teacherData } = useTeacher();
+
+  const [ticketData, setTicketData] = useState([]);
+
+  useEffect(() => {
+    if (teacherData?.teacher_id) {
+      fetchTickets(teacherData.teacher_id);
+    }
+  }, [teacherData?.teacher_id]);
+
+  // Function to fetch ticket list
+  const fetchTickets = async (userid) => {
+    try {
+      const response = await getTicketsList(userid);
+      console.log("TicketsList API Response:", response);
+
+      if (response.data?.status === "success") {
+        const tickets = response.data.data.message.values?.map((ticket) => ({
+          ticketNo: ticket[0] || "N/A", // "name"
+          owner: ticket[1] || "Unknown", // "owner"
+          date: ticket[2] || "N/A", // "creation"
+          subject: ticket[3] || "N/A", // "subject"
+          status: ticket[4] || "N/A", // "status"
+          ticketStatus: ticket[5] || "N/A", // "ticket_status"
+          userId: ticket[6] || "N/A", // "custom_userid"
+          priority: ticket[7] || "N/A", // "priority"
+          issueType: ticket[8] || "N/A", // "issue_type"
+          description: ticket[9] || "No description provided", // "description"
+        })) || [];
+
+        setTicketData(tickets);
+      }
+    } catch (error) {
+      console.error("Error fetching tickets:", error);
+    }
+  };
+
+  // Reset chapter and topic when class changes
+  useEffect(() => {
+    setSelectedChapter(null);
+    setChapterId(null);
+    setSelectedTopic(null);
+  }, [classId, courseId]);
+
+  // Fetch topics when a chapter is selected
+  useEffect(() => {
+    if (classId && courseId && chapterId) {
+      fetchData(classId, courseId, chapterId);
+    }
+  }, [classId, courseId, chapterId]);
+
+  // Map chapters to dropdown options
+  const chapterOptions = ChaptersList?.chapters?.map((chapter) => ({
+    value: chapter.chapter_id,
+    label: chapter.chapter_name,
+  })) || [];
+
+  // Map topics to dropdown options
+  const topicOptions = ChapterData?.topics?.map((topic) => ({
+    value: topic.topic_id,
+    label: topic.topic_name,
+  })) || [];
+
+  // Handle class selection
+  const handleClassSelect = (newSectionId, newCourseId, selectedOption) => {
+    setClassId(newSectionId);
+    setCourseId(newCourseId);
+    setSelectedClass(selectedOption);
+
+    // Reset dependent dropdowns
+    setSelectedChapter(null);
+    setChapterId(null);
+    setSelectedTopic(null);
+  };
+
+  // Handle chapter selection
+  const handleChapterSelect = (selectedOption) => {
+    setSelectedChapter(selectedOption);
+    setChapterId(selectedOption.value);
+    setSelectedTopic(null); // Reset topic selection
+  };
+
+
+  const handleIssueTypeSelect = (selectedOption) => {
+    setSelectedIssueType(selectedOption);
+
+    // Reset Chapter & Topic if issue type is NOT "Content"
+    if (selectedOption.value !== "content") {
+      setSelectedChapter(null);
+      setSelectedTopic(null);
+    }
+  };
+
   const handleFileUpload = (event) => {
     const files = Array.from(event.target.files);
     setUploadedFiles([...uploadedFiles, ...files]);
@@ -117,8 +239,60 @@ const Feedback = () => {
     setUploadedFiles(uploadedFiles.filter((_, i) => i !== index));
   };
 
+
+
+  const handleSubmit = async () => {
+    setLoading(true);
+    const formData = new FormData();
+    formData.append("userid", teacherData?.teacher_id);
+    formData.append("class", selectedClass?.label || "");
+    formData.append("is_parent", "No");
+    formData.append("email", teacherData?.teacher_email);
+    formData.append("school", teacherData?.school_name);
+    formData.append("subject", selectedClass?.label || "");
+    formData.append("status", "Open");
+    formData.append("priority", "");
+    formData.append("issue_type", selectedIssueType?.value || "");
+    formData.append("name", teacherData?.teacher_name);
+    formData.append("description", description);
+    formData.append("subjects", selectedClass?.label || "");
+
+    if (selectedIssueType?.value === "content") {
+      formData.append("chapter", selectedChapter?.label || "");
+      formData.append("topic", selectedTopic?.label || "");
+    }
+
+    formData.append("activities", "");
+
+    // Attach files to FormData
+    uploadedFiles.forEach((file) => {
+      formData.append("content", file);
+    });
+
+    try {
+      // Call `addTicket` API
+      const response = await addTicket(formData);
+
+      console.log("API Response:", response);
+
+      if (response.status === 200 || response.status === 201) {  // ✅ Axios uses `status`
+        alert("Ticket submitted successfully!");
+        setIsModalOpen(false);
+      } else {
+        alert("Error submitting ticket: " + (response.data?.error || "Unknown error"));
+      }
+    } catch (error) {
+      console.error("API Submission Error:", error);
+      alert("Failed to submit ticket. Please try again.");
+    }
+    setLoading(false);
+  };
+
   return (
+    
     <div className="main-content">
+
+    {loading ? <Loader /> : ''}
       <div className="class-overview-header">
         <div className="classheading">
           <h2>Feedback</h2>
@@ -148,56 +322,78 @@ const Feedback = () => {
 
 
         <div className="chapter-cards">
-          {ticketData.map((ticket, index) => (
-            <div key={index} className="chapter-card">
-              <div className="ticket-header" style={{ display: 'flex', gap: '5px', width: '100%' }}>
-                <div className="icon-container">
-                  <Image src={Ticket} alt={"ffff"} width={20} height={20} />
+          {ticketData.map((ticket, index) => {
+            // Determine the active step based on ticketStatus
+            let activeStep = 1; // Default is "Open"
+            if (ticket.ticketStatus === "In progress") {
+              activeStep = 2;
+            } else if (ticket.ticketStatus === "Resolved") {
+              activeStep = 3;
+            }
+
+            return (
+              <div key={index} className="chapter-card">
+                <div className="ticket-header" style={{ display: 'flex', gap: '5px', width: '100%' }}>
+                  <div className="icon-container">
+                    <Image src={Ticket} alt={"Ticket Icon"} width={20} height={20} />
+                  </div>
+
+                  <div style={{ width: '80%' }}>
+                    <div className="dfjs">
+                      <h4 className="chapter-name">Feedback</h4>
+                      <button className="ticket-button">Ticket No. {ticket.ticketNo}</button>
+                    </div>
+                    <div>
+                      <p className="class-students" style={{ display: 'flex', flexDirection: 'row' }}>
+                        Description <span className="truncate-text" style={{ fontWeight: '700' }}> - {ticket.description}</span>
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
-                <div style={{ width: '80%' }}>
+                <div className="chapter-details">
                   <div className="dfjs">
-                    <h4 className="chapter-name">Feedback</h4>
-                    <button className="ticket-button">Ticket No. {ticket.ticketNo}</button>
+                    <div className="class-chapters">
+                      <Image src={Book} alt="Book Icon" width={15} height={15} />
+                      <p style={{ margin: '0px', fontSize: '11px', fontWeight: '600' }}>
+                        Issue Type : <span style={{ color: '#6166AE' }}> {ticket.issueType}</span>
+                      </p>
+                    </div>
+                    <div className="class-chapters">
+                      <Image src={Calendar} alt="Calendar Icon" width={15} height={15} />
+                      <p style={{ margin: '0px', fontSize: '11px', fontWeight: '600' }}>{ticket.date}</p>
+                    </div>
                   </div>
-                  <div >
-                    <p className="class-students" style={{ display: 'flex', flexDirection: 'row' }}> Description <span class="truncate-text" style={{ fontWeight: '700' }}> - {ticket.description}</span></p>
+
+                  {/* Progress Bar */}
+                  <div className="progress-wrapper">
+                    <div className={`step step-1 ${activeStep >= 1 ? 'active' : 'inactive'}`}>1</div>
+                    <div className={`connector connector-1 ${activeStep >= 2 ? 'active' : 'inactive'}`}></div>
+                    <div className={`step step-2 ${activeStep >= 2 ? 'active' : 'inactive'}`}>2</div>
+                    <div className={`connector connector-2 ${activeStep >= 3 ? 'active' : 'inactive'} dashed`}></div>
+                    <div className={`step step-3 ${activeStep >= 3 ? 'active' : 'inactive'}`}>3</div>
                   </div>
+
+                  {/* Status Labels */}
+                  <div className="labels">
+                    <span className="status-label" style={{ color: activeStep === 1 ? '#6166AE' : 'gray' }}>Open</span>
+                    <span className="status-label" style={{ marginLeft: '10px', color: activeStep === 2 ? '#6166AE' : 'gray' }}>Under Resolution</span>
+                    <span className="status-label" style={{ color: activeStep === 3 ? '#6166AE' : 'gray' }}>Resolved</span>
+                  </div>
+
+                  <button
+                    className="view-report-button"
+                    onClick={() => router.push(`/teacher/feedbackchat?ticketId=${ticket.ticketNo}`)}
+                    style={{ float: 'right', marginTop: '10px' }}>
+                    View Details
+                  </button>
+
                 </div>
               </div>
-              <div className="chapter-details">
-                <div className="dfjs">
-                  <div className="class-chapters">
-                    <Image src={Book} alt='book' width={15} height={15} />
-                    <p style={{ margin: '0px', fontSize: '11px', fontWeight: '600' }}> Issue Type : <span style={{ color: '#6166AE' }}> {ticket.issueType}</span></p>
-                  </div>
-                  <div className="class-chapters">
-                    <Image src={Calendar} alt='book' width={15} height={15} />
-                    <p style={{ margin: '0px', fontSize: '11px', fontWeight: '600' }}>{ticket.date}</p>
-                  </div>
-                </div>
-                <div className="progress-wrapper">
-                    <div className="step step-1">1</div>
-                    <div className="connector connector-1"></div>
-                    <div className="step step-2">2</div>
-                    <div className="connector connector-2 dashed"></div>
-                    <div className="step step-3">3</div>
-
-                    
-                </div>
-                <div className="labels">
-                    <span className="status-label">Open</span>
-                    <span className="status-label" style={{marginLeft:'10px'}}>Under Resolution</span>
-                    <span className="status-label">Resolved</span>
-                </div>
-                <button className="view-report-button" onClick={() => setShowChatBox(true)} style={{float:'right' , marginTop:'10px'}}>
-                  View Report
-                </button>
-
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
+
 
 
         <div className="mt20 mb20 dfjs">
@@ -227,32 +423,8 @@ const Feedback = () => {
 
               <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
                 <label>Class</label>
-                <Select
-                  instanceId='class-select'
-                  value={selectedClass}
-                  onChange={setSelectedClass}
-                  options={classOptions}
-                  placeholder='Select Class'
-                  styles={customStyles}
-                  isSearchable={false}
-                  components={{ DropdownIndicator: () => <FiChevronDown /> }}
-                />
+                <ClassDropdown onClassChange={handleClassSelect} />
               </div>
-
-              <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
-                <label>Subject</label>
-                <Select
-                  instanceId='subject-select'
-                  value={selectedSubject}
-                  onChange={setSelectedSubject}
-                  options={subjectOptions}
-                  placeholder='Select Subject'
-                  styles={customStyles}
-                  isSearchable={false}
-                  components={{ DropdownIndicator: () => <FiChevronDown /> }}
-                />
-              </div>
-
               <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
                 <label>Issue Type</label>
                 <Select
@@ -267,37 +439,51 @@ const Feedback = () => {
                 />
               </div>
 
-              <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
-                <label>Chapter</label>
-                <Select
-                  instanceId='chapter-select'
-                  value={selectedChapter}
-                  onChange={setSelectedChapter}
-                  options={chapterOptions}
-                  placeholder='Select Chapter'
-                  styles={customStyles}
-                  isSearchable={false}
-                  components={{ DropdownIndicator: () => <FiChevronDown /> }}
-                />
-              </div>
 
-              <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
-                <label>Topic</label>
-                <Select
-                  instanceId='topic-select'
-                  value={selectedTopic}
-                  onChange={setSelectedTopic}
-                  options={topicOptions}
-                  placeholder='Select Topic'
-                  styles={customStyles}
-                  isSearchable={false}
-                  components={{ DropdownIndicator: () => <FiChevronDown /> }}
-                />
-              </div>
+              {selectedIssueType?.value === "content" && (
+                <>
+
+                  <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
+                    <label>Chapter</label>
+                    <Select
+                      instanceId='chapter-select'
+                      value={selectedChapter}
+                      onChange={handleChapterSelect}
+                      options={chapterOptions}
+                      placeholder='Select Chapter'
+                      styles={customStyles}
+                      isSearchable={false}
+                      components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                    />
+                  </div>
+
+                  <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
+                    <label>Topic</label>
+                    <Select
+                      instanceId='topic-select'
+                      value={selectedTopic}
+                      onChange={setSelectedTopic}
+                      options={topicOptions}
+                      placeholder='Select Topic'
+                      styles={customStyles}
+                      isSearchable={false}
+                      components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                    />
+                  </div>
+                </>
+              )}
 
               <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
                 <label>Describe the issue</label>
-                <textarea className='issue-description' placeholder='Enter the issue details...'></textarea>
+                {/* <textarea className='issue-description' placeholder='Enter the issue details...'></textarea> */}
+
+                <textarea
+                  className='issue-description'
+                  placeholder='Enter the issue details...'
+                  value={description} // ✅ Controlled input
+                  onChange={(e) => setDescription(e.target.value)} // ✅ Updates state
+                />
+
               </div>
 
               <div className='file-upload-container'>
@@ -331,7 +517,7 @@ const Feedback = () => {
                 <button onClick={() => setIsModalOpen(false)} className="modal-no-button" >
                   Cancel
                 </button>
-                <button className="modal-yes-button">
+                <button className="modal-yes-button" onClick={handleSubmit}>
                   Submit
                 </button>
               </div>
@@ -340,10 +526,6 @@ const Feedback = () => {
             </div>
           </div>
         )}
-
-
-
-
       </div>
     </div>
   );

@@ -31,6 +31,40 @@
 
 
 
+.step {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background-color: gray;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.step.active {
+}
+
+.step.inactive {
+  background-color: #cccccc; /* Gray out inactive steps */
+  color: black;
+  border: grey;
+}
+
+.connector {
+  width: 30px;
+  height: 5px;
+  background-color: gray;
+}
+
+.connector.active {
+  background-color: #6166AE; /* Highlight active connectors */
+}
+
+.connector.inactive {
+  background-color: #cccccc; /* Gray out inactive connectors */
+}
 
 
 

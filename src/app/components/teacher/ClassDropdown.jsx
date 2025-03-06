@@ -6,8 +6,6 @@ import { FiChevronDown } from "react-icons/fi";
 import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList';
 
 const ClassDropdown = ({ onClassChange, grade, subject }) => {
-console.log("ClassDropdowngrade",grade);
-console.log("ClassDropdownsubject",subject);
 
 const [grades, setGrade] = useState(null);
 const [subjects, setSubject] = useState(null);
@@ -26,7 +24,6 @@ const [subjects, setSubject] = useState(null);
 
     // Generate class options for the dropdown
     const classOptions = useMemo(() => {
-        console.log('classData',classesList);
         return classesList?.map((classData) => ({
             value: classData.class_name,
             label: classData.class_name,
@@ -37,7 +34,6 @@ const [subjects, setSubject] = useState(null);
 
     // Handle dropdown change
     const handleDropdownChange = (selectedOption) => {
-        console.log("Selected Class:", selectedOption);
         const newSectionId = selectedOption.sectionId;
         const newCourseId = selectedOption.courseId;
 
@@ -133,8 +129,6 @@ const [subjects, setSubject] = useState(null);
             },
         }),
     };
-    console.log('================================selectedClass',selectedClass);
-    console.log('================================classOptions',classOptions);
     return (
         <div className="dropdown-container">
             <Select

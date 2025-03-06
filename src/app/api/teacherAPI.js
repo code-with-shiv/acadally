@@ -391,3 +391,42 @@ export const updateEndedChapterTopic = async (payload) => {
     throw error;
   }
 };
+
+export const addTicket = async (payload) => {
+  try {
+    const response = await axiosInstance.post('/onboarding/add_ticket/', payload, {
+      headers: {
+        "Content-Type": "multipart/form-data",  // ✅ Ensures correct format for file uploads
+      },
+    });
+
+    console.log('API Response:', response);
+    return response;  // ✅ Axios returns full response
+  } catch (error) {
+    console.error('Error adding ticket:', error.response?.data || error.message);
+    throw error;
+  }
+};
+
+// get tickets list api {{url}}/onboarding/get_user_tickets/?userid=2
+export const getTicketsList = async (userid ) => {
+  try {
+    const response = await axiosInstance.get('/onboarding/get_user_tickets/?userid=' + userid);
+    return response;
+  } catch (error) {
+    console.error('Error fetching chapter list:', error);
+    throw error;
+  }
+}
+
+// get ticket details api {{url}}/onboarding/get_ticket/TS-01269
+
+export const getTicketDetails = async (ticketid ) => {
+  try {
+    const response = await axiosInstance.get('/onboarding/get_ticket/' + ticketid + '/');
+    return response;
+  } catch (error) {
+    console.error('Error fetching chapter list:', error);
+    throw error;
+  }
+}
