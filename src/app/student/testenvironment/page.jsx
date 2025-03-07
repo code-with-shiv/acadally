@@ -13,8 +13,26 @@ import { useRouter, useSearchParams } from "next/navigation";
 import axiosInstance from "../../auth";
 import Loader from "../../components/studentcomponent/Loader";
 import DOMPurify from "dompurify";
-// Component for rendering the question and handling quiz logic
+// import ProgressPopupTree from "../../../../public/images/studentimg/ProgressPopupTree.svg";
+// Component for rendering the question and handling quiz logic ProgressPopupTree.svg
 
+import ProgressPopupTree from "../../../../public/images/studentimg/ProgressPopupTree.svg";
+import ProgressConcept from "../../../../public/images/studentimg/ProgressConcept.svg";
+import ProgressTree from "../../../../public/images/studentimg/ProgressNewTree.svg";
+import ProgressPlant from "../../../../public/images/studentimg/ProgressNewPlant.svg";
+import ProgressHalfPlant from "../../../../public/images/studentimg/ProgressHalfPlant.svg";
+import ProgressFruitTree from "../../../../public/images/studentimg/ProgressFruitTree.svg";
+import ProgressLamp from "../../../../public/images/studentimg/ProgressLamp.svg";
+
+import feedback4 from "../../../../public/images/studentimg/feedbackPopupFruitTree.svg";
+import feedback2 from "../../../../public/images/studentimg/feedbackPopupHalfPlant.svg";
+import feedback1 from "../../../../public/images/studentimg/feedbackPopupPlan.svg";
+import feedback3 from "../../../../public/images/studentimg/feedbackPopupTree.svg";
+
+import ProficientIcon from "../../../../public/images/studentimg/ProficientIcon.svg";
+import BeginnerIcon from "../../../../public/images/studentimg/BeginnerIcon.svg";
+import DevelopingIcon from "../../../../public/images/studentimg/DevelopingIcon.svg";
+import MasterIcon from "../../../../public/images/studentimg/MasterIcon.svg";
 const Quiz = () => {
   const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
   const searchParams = useSearchParams();
@@ -49,6 +67,8 @@ const Quiz = () => {
   const [popupTitle, setTitle] = useState("");
   const [quizTitle, setQuizTitle] = useState("");
   const [startGems, setStartGems] = useState(0);
+  const[isPopupOpenFeedback, setIsPopupOpenFeedback] = useState(false);
+  const[isPopupOpenFeedbackClt, setIsPopupOpenFeedbackClt] = useState(false);
   const chapterIdparam = searchParams.get("chapterId");
   const courseIdparam = searchParams.get("courseId");
   const sectionIdparam = searchParams.get("sectionId");
@@ -60,6 +80,10 @@ const Quiz = () => {
   const startGemsparam = searchParams.get("startGems"); 
   // const isFirstRender = useRef(true);
   const [isFirstRender, setIsFirstRender] = useState(1);
+  // console.log("================================",)
+  const[feedbackData, setFeedbackData] = useState([]);
+  const[titleFeedback,setTitleFeedback] = useState('');
+  const[feedbackType, setFeedbackType] = useState('');
   const router = useRouter();
   // localStorage.removeItem(`quizResponses_${quizKey}`);
   useEffect(() => {
@@ -311,10 +335,28 @@ const Quiz = () => {
     setIsLoader(true);
     setShowSubmitPopup(false);
     setShowResultPopup(false);
+  
+    console.log('feedbackType',feedbackType);
 
-    router.push(
-      `/student/feedback?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${popupType}&chapter_id=${chapterId}&topic_id=${topicId}&home=${homeId}&status=${status}`
-    );
+    // let quiz_type =
+    //   popupType == "Quest"
+    //     ? "PE"
+    //     : popupType == "Milestone"
+    //     ? "CLT"
+    //     : popupType == "Readiness"
+    //     ? "CRQ"
+    //     : "";
+
+    if (popupType == 'Quest' || popupType == 'Readiness') {
+      setIsPopupOpenFeedback(true);
+    } else if (popupType == 'Milestone') {
+      setIsPopupOpenFeedbackClt(true);
+    }
+    
+
+    // router.push(
+    //   `/student/feedback?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${popupType}&chapter_id=${chapterId}&topic_id=${topicId}&home=${homeId}&status=${status}`
+    // );
   };
 
   const handleSaveQuiz = async (value) => {
@@ -380,6 +422,9 @@ const Quiz = () => {
       if (value) {
         localStorage.setItem("quizfeedback", JSON.stringify(response.data));
         setTitle(response.data.data.title);
+        console.log('response.data.data.feedback',response.data.data.feedback)
+        setFeedbackData(response.data.data.feedback);
+        setFeedbackType(response.data.data.quiz_type);
         setPopupCoin(response.data.data.coins);
         let accuracy_num = response.data.data.accuracy * 100;
         let accuracy_nums = parseFloat(accuracy_num.toFixed(2));
@@ -388,6 +433,7 @@ const Quiz = () => {
         setPopupCorrect(response.data.data.correct);
         setPopupTime(response.data.data.total_time);
         setShowResultPopup(true);
+        setIsPopupOpenFeedback(false);
         setIsLoader(false);
         setCoinValue(response.data.data.balance.total_coins);
         setTargetCoins(
@@ -500,11 +546,67 @@ const Quiz = () => {
     return () => clearInterval(interval); // Clean up the interval
   }, [coinValue, targetCoins]); // Dependency ensures it reacts to changes in `coinValue` or `targetCoins`
 
+
+//   useEffect(() => {
+//     const fetchFeedback = async () => {
+//       try {
+//         const response = await axiosInstance.get("/studentapis/get_feedback", {
+//           params: {
+//             course_id: 1,
+//             section_id: 2,
+//             chapter_id: 139,
+//             topic_id: 1,
+//             test_type: "PE",
+//           },
+//         });
+// console.log('get_feedback', response);
+//         // setFeedback(response.data);
+
+//         if(response.status == 200) {
+//           setFeedbackData(response.data);
+//           setTitleFeedback(response.data.title);
+          
+//         }
+
+//       } catch (err) {
+//         console.error("Error fetching feedback:", err);
+//         // setError(err.message);
+//       }
+//     };
+
+//     fetchFeedback();
+//   }, []);
+
   if (questions < 1) {
     return <Loader />;
   }
 
   console.log('data',responses);
+
+  const handlereview = () => {
+    setIsLoader(true);
+    console.log("handleReview");
+    let quiz_type =
+      popupType == "Quest"
+        ? "PE"
+        : popupType == "Milestone"
+        ? "CLT"
+        : popupType == "Readiness"
+        ? "CRQ"
+        : "";
+
+    router.push(
+      `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&home=1&topic_id=${topicId}&status=${status}`
+    );
+  };
+
+
+  const handleGoHome = () => {
+    setIsLoader(true);
+
+    router.push(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
+  };
+
   return (
     (
       <div className="quiz-container">
@@ -813,6 +915,130 @@ const Quiz = () => {
             </div>
           </div>
         )}
+
+{isPopupOpenFeedback && (
+        <div className="modal-overlay" onClick={() => setIsPopupOpenFeedback(false)}>
+          <div
+            className="progress-modal-content"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* FeedbackData */}
+            <h2>{popupTitle}</h2>
+            <div className="button-icon">
+            <Image
+  src={
+    feedbackData.icon_state == "developing"
+      ? feedback2
+      : feedbackData.icon_state == "proficient"
+      ? feedback3
+      : feedbackData.icon_state == "beginner"
+      ? feedback1
+      : feedbackData.icon_state == "master"
+      ? feedback4
+      : feedback1 // Default fallback
+  }
+  alt="Boost Icon"
+  width={180}
+  height={180}
+/>
+
+            </div>
+            <div className="progressPopupContent">
+              <h3>{feedbackData.feedback_msg}</h3>
+              <div className="progressConceptBox">
+                <Image
+                  src={ProgressConcept}
+                  alt="Boost Icon"
+                  width={20}
+                  height={20}
+                />
+                <p>Concepts that need practice:</p>
+              </div>
+              <div className="progressConceptList">
+                {feedbackData?.lu_list.length > 0 ? (
+                  feedbackData.lu_list.map((item, index) => (
+                    <p key={index}>{item.lu_name}</p>
+                  ))
+                ) : null}
+              </div>
+
+              {feedbackData?.quiz_type === "PE" && (
+  <div style={{ display: "flex", justifyContent: "flex-end" }}>
+    <button className="progressBooster">
+      Boost
+      <Image
+        src={ProgressLamp}
+        alt="Boost Icon"
+        width={20}
+        height={20}
+        className="button-icon"
+      />
+    </button>
+  </div>
+)}
+
+            </div>
+            <div className="quiz-popup-btn">
+              <button className="cancel-btn" onClick={handleGoHome}>Go to journey</button>
+              <button className="yes-btn" onClick={handlereview}>Review my attempt</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+{isPopupOpenFeedbackClt && (
+        <div className="modal-overlay" onClick={() => setIsPopupOpen(false)}>
+          <div className="progress-modal-content" onClick={(e) => e.stopPropagation()}>
+            <h2>{popupTitle}</h2>
+            <div className="progressPopupContent">
+              <h3>{feedbackData.feedback_msg}</h3>
+              <div className="progressConceptBox">
+                <Image
+                  src={ProgressConcept}
+                  alt="Boost Icon"
+                  width={20}
+                  height={20}
+                />
+                <p>Concepts that need practice:</p>
+              </div>
+              <div className="progressConceptList">
+              {feedbackData?.lu_list.length > 0 ? (
+                  feedbackData.lu_list.map((item, index) => (
+                    // <p key={index}>{item.lu_name}</p>
+                    <div key={index} className="dfjs">
+                <div className="progress-icon">
+          <Image src={
+              item.lu_status == "developing"
+                ? DevelopingIcon
+                : item.lu_status == "proficient"
+                ? ProficientIcon
+                : item.lu_status == "beginner"
+                ? BeginnerIcon
+                : item.lu_status == "master"
+                ? MasterIcon
+                : BeginnerIcon // Default fallback
+            } alt="Proficient Icon" />
+        </div>
+                <p> {item.lu_name}</p>
+                </div>
+                  ))
+                ) : null}
+              </div >
+            </div>
+            <div className="quiz-popup-btn">
+            <button className="cancel-btn" onClick={handleGoHome}>Go to journey</button>
+            <button className="yes-btn" onClick={handlereview}>Review my attempt</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+
+
+
+
       </div>
     )
   );

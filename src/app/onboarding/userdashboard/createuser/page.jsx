@@ -82,6 +82,7 @@ export default function CreateUserOneByOne() {
             // Authorization: `Bearer ${yourBearerToken}`,
           },
         });
+        console.log('sections_courses',response);
         if (response.status == 200) {
           const classOptionsdata = [
             ...response.data.data.map((item) => ({

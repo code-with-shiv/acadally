@@ -719,6 +719,9 @@ export default function CreateUserOneByOne({
               }))
           );
         setSubjectLabel(formattedCourses);
+
+        // console.log('classOptionDataformattedCourses',classOptionData);
+
         const classValues = data.data.teacher_details.class_codes;
         const subjectValues = data.data.teacher_details.course_codes;
         const transformedValues = transformedData.map((item) => item.value);
@@ -733,9 +736,13 @@ export default function CreateUserOneByOne({
           : "";
 
         setclassValue(classselectvalue);
+        
+       
+
         const existingClasses = sectionsCourses.filter((item) =>
           classselectvalue.includes(item.class_code)
         );
+
         if (existingClasses.length > 0) {
           // If matching classes are found, map the subjects into the desired format
           const subjectOptions = existingClasses.flatMap((existingClass) =>

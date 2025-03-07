@@ -4,6 +4,8 @@ import Image from "next/image";
 import ProficientIcon from "../../../../public/images/studentimg/ProficientIcon.svg";
 import BeginnerIcon from "../../../../public/images/studentimg/BeginnerIcon.svg";
 import DevelopingIcon from "../../../../public/images/studentimg/DevelopingIcon.svg";
+import MasterIcon from "../../../../public/images/studentimg/MasterIcon.svg";
+import NoIcon from "../../../../public/images/studentimg/NoIcon.svg";
 import { useRouter } from "next/navigation";
 
 const ProgressRight = ({
@@ -26,46 +28,60 @@ const ProgressRight = ({
   let beginner_count = 0;
   let developing_count = 0;
   let proficient_count = 0;
-console.log('progressChapterRight',progressChapterRight);
-  if (progressChapterRight == true) {
+  let no_attempt_count = 0;
+  let master_count = 0;
+console.log('progressChapterRight',progressChapterDataTab);
+  // if (progressChapterRight == true) {
+  //   beginner_count =
+  //     progressChapterData.data &&
+  //     progressChapterData.data.tab &&
+  //     progressChapterData.data.tab.beginner_count
+  //       ? progressChapterData.data.tab.beginner_count
+  //       : 0;
+  //   developing_count =
+  //     progressChapterData.data &&
+  //     progressChapterData.data.tab &&
+  //     progressChapterData.data.tab.developing_count
+  //       ? progressChapterData.data.tab.developing_count
+  //       : 0;
+  //   proficient_count =
+  //     progressChapterData.data &&
+  //     progressChapterData.data.tab &&
+  //     progressChapterData.data.tab.proficient_count
+  //       ? progressChapterData.data.tab.proficient_count
+  //       : 0;
+  // } else {
+    no_attempt_count =
+    // progressChapterDataTab.data &&
+    // progressChapterDataTab.data.tab &&
+    progressChapterDataTab?.data?.data?.no_attempt
+      ? progressChapterDataTab?.data?.data?.no_attempt
+      : 0;
     beginner_count =
-      progressChapterData.data &&
-      progressChapterData.data.tab &&
-      progressChapterData.data.tab.beginner_count
-        ? progressChapterData.data.tab.beginner_count
+      // progressChapterDataTab.data &&
+      // progressChapterDataTab.data.tab &&
+      progressChapterDataTab?.data?.data?.beginner_count
+        ? progressChapterDataTab?.data?.data?.beginner_count
         : 0;
     developing_count =
-      progressChapterData.data &&
-      progressChapterData.data.tab &&
-      progressChapterData.data.tab.developing_count
-        ? progressChapterData.data.tab.developing_count
+      // progressChapterDataTab.data &&
+      // progressChapterDataTab.data.tab &&
+      progressChapterDataTab?.data?.data?.developing_count
+        ? progressChapterDataTab?.data?.data?.developing_count
         : 0;
     proficient_count =
-      progressChapterData.data &&
-      progressChapterData.data.tab &&
-      progressChapterData.data.tab.proficient_count
-        ? progressChapterData.data.tab.proficient_count
+      // progressChapterDataTab.data &&
+      // progressChapterDataTab.data.tab &&
+      progressChapterDataTab?.data?.data?.proficient_count
+        ? progressChapterDataTab?.data?.data?.proficient_count
         : 0;
-  } else {
-    beginner_count =
-      progressChapterDataTab.data &&
-      progressChapterDataTab.data.tab &&
-      progressChapterDataTab.data.tab.beginner_count
-        ? progressChapterDataTab.data.tab.beginner_count
-        : 0;
-    developing_count =
-      progressChapterDataTab.data &&
-      progressChapterDataTab.data.tab &&
-      progressChapterDataTab.data.tab.developing_count
-        ? progressChapterDataTab.data.tab.developing_count
-        : 0;
-    proficient_count =
-      progressChapterDataTab.data &&
-      progressChapterDataTab.data.tab &&
-      progressChapterDataTab.data.tab.proficient_count
-        ? progressChapterDataTab.data.tab.proficient_count
-        : 0;
-  }
+        master_count =
+    // progressChapterDataTab.data &&
+    // progressChapterDataTab.data.tab &&
+    progressChapterDataTab?.data?.data?.master_count
+      ? progressChapterDataTab?.data?.data?.master_count
+      : 0;
+  // }
   const handleHomepage = () => {
     router.push(
       `/student?courseId=${courseId}&chapterId=${chapterId}&status=1`
@@ -73,35 +89,50 @@ console.log('progressChapterRight',progressChapterRight);
   };
 
   const handleshow = (id) => {
-    if (progressChapterRight) return;
+    // if (progressChapterRight) return;
     setShowKey((prev) => (prev == id ? 0 : id));
-    setShowList(true);
-    if (showKey == id) {
-      setShowBeginner(true);
-      setShowProficient(true);
-      setShowDeveloping(true);
-    } else {
-      if (id == 1) {
-        setShowBeginner(true);
-        setShowProficient(false);
-        setShowDeveloping(false);
-      } else if (id == 2) {
-        setShowBeginner(false);
-        setShowProficient(false);
-        setShowDeveloping(true);
-      } else if (id == 3) {
-        setShowBeginner(false);
-        setShowProficient(true);
-        setShowDeveloping(false);
-      }
-    }
+    // setShowList(true);
+    // if (showKey == id) {
+    //   setShowBeginner(true);
+    //   setShowProficient(true);
+    //   setShowDeveloping(true);
+    // } else {
+    //   if (id == 1) {
+    //     setShowBeginner(true);
+    //     setShowProficient(false);
+    //     setShowDeveloping(false);
+    //   } else if (id == 2) {
+    //     setShowBeginner(false);
+    //     setShowProficient(false);
+    //     setShowDeveloping(true);
+    //   } else if (id == 3) {
+    //     setShowBeginner(false);
+    //     setShowProficient(true);
+    //     setShowDeveloping(false);
+    //   }
+    // }
   };
 
   return (
     <div className="progress-right">
-      <div
+
+<div
         className={showKey == 1 ? "progress-card-report" : "progress-card"}
         onClick={() => handleshow(1)}
+        style={{cursor: 'pointer'}}
+      >
+        <div className="progress-content">
+          <span className="progress-title">Not Attempted</span>
+          <span className="progress-count">{no_attempt_count}</span>
+        </div>
+        <div className="progress-icon">
+          <Image src={NoIcon} alt="Developing Icon" />
+        </div>
+      </div>
+
+      <div
+        className={showKey == 2 ? "progress-card-report" : "progress-card"}
+        onClick={() => handleshow(2)}
         style={{cursor: 'pointer'}}
       >
         <div className="progress-content">
@@ -115,8 +146,8 @@ console.log('progressChapterRight',progressChapterRight);
 
       {/* Developing Card */}
       <div
-        className={showKey == 2 ? "progress-card-report" : "progress-card"}
-        onClick={() => handleshow(2)}
+        className={showKey == 3 ? "progress-card-report" : "progress-card"}
+        onClick={() => handleshow(3)}
         style={{cursor: 'pointer'}}
       >
         <div className="progress-content">
@@ -130,8 +161,8 @@ console.log('progressChapterRight',progressChapterRight);
 
       {/* Proficient Card */}
       <div
-        className={showKey == 3 ? "progress-card-report" : "progress-card"}
-        onClick={() => handleshow(3)}
+        className={showKey == 4 ? "progress-card-report" : "progress-card"}
+        onClick={() => handleshow(4)}
         style={{cursor: 'pointer'}}
       >
         <div className="progress-content">
@@ -142,9 +173,22 @@ console.log('progressChapterRight',progressChapterRight);
           <Image src={ProficientIcon} alt="Proficient Icon" />
         </div>
       </div>
+      <div
+        className={showKey == 5 ? "progress-card-report" : "progress-card"}
+        onClick={() => handleshow(5)}
+        style={{cursor: 'pointer'}}
+      >
+        <div className="progress-content">
+          <span className="progress-title">Master</span>
+          <span className="progress-count">{master_count}</span>
+        </div>
+        <div className="progress-icon">
+          <Image src={MasterIcon} alt="Developing Icon" />
+        </div>
+      </div>
 
       {/* Chapter Progress Card */}
-      <div className="chapter-progress-card">
+      {/* <div className="chapter-progress-card">
         <div className="chapter-content">
           <span>Your chapter progress</span>
           <button className="journey-button" onClick={handleHomepage}>
@@ -152,7 +196,7 @@ console.log('progressChapterRight',progressChapterRight);
             View Journey
           </button>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };
