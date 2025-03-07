@@ -524,7 +524,7 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
       const courseId = tableData[row.index].id; // Get the course ID from the current row
       console.log('dfd', courseId);
 
-      const response = await axiosInstance.get(`onboarding/course/${courseId}/delete/`);
+      const response = await axiosInstance.delete(`onboarding/course/${courseId}/delete/`);
 
       if (response.status === 200) {
         // Remove the row from the tableData state only if the API call is successful
