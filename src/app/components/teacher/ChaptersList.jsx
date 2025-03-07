@@ -90,8 +90,8 @@ const ChaptersList = () => {
                 <table className="students-table">
                     <thead>
                         <tr>
-                            <th style={{ textAlign: 'left' }}>Chapter name</th>
-                            <th>Completion Rate (C.R.)</th>
+                            <th style={{textAlign:'left'}}>Chapter name</th>
+                            <th>Concept Reach (C.R.)</th>
                             <th>Learning Index (L.I.)</th>
                             <th>Action</th>
                         </tr>
@@ -187,7 +187,7 @@ const ChaptersList = () => {
                                                         })
                                                     }
                                                 >
-                                                    Start Chapter
+                                                    Quick Assign
                                                 </button>
                                             </>
                                         )}

@@ -100,6 +100,8 @@ const CompletedChapters = () => {
                                             <Image src={Chapter} alt="Student Icon" width={30} height={30} />
                                         </div>
                                         <p className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId) }>{chapter.chapter_name}</p>
+
+                                        <span className='topic-count'>{chapter.total_topic_count} Topics </span>
                                     </div>
                                 </td>
                                 <td>

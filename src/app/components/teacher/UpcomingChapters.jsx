@@ -40,7 +40,8 @@ const UpcomingChapter = () => {
         name: chapter.chapter_name,
         number: chapter.topics_count.toString(),       // Topics count
         assignment: chapter.assignments_count.toString(), // Assignments count
-        multimedia: chapter.multimedia_count.toString()   // Multimedia count
+        multimedia: chapter.multimedia_count.toString(),   // Multimedia count
+        topics_count: chapter.topics_count
     }));
 
     const upcoming_chapters_count = UpcomingChaptersList?.upcoming_chapters_count;
@@ -127,6 +128,7 @@ const UpcomingChapter = () => {
                                                 <Image src={Chapter} alt="Student Icon" width={30} height={30} />
                                             </div>
                                             <span className="class-name"  style={{ cursor: 'pointer' }}  onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.name}</span>
+                                            <span className='topic-count'>{chapter.topics_count} Topics </span>
                                         </div>
                                     </td>
                                     {/* <td className="learning-index">
@@ -147,7 +149,7 @@ const UpcomingChapter = () => {
                                                 chapter_id: chapter.chapter_id,
                                                 chapter_name: chapter.name,
                                             })
-                                        }>Start Chapter</button>
+                                        }>Quick Assign</button>
                                     </td>
                                 </tr>
                             ))

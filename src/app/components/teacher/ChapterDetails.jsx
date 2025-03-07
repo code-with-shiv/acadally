@@ -941,6 +941,10 @@ const Mensuration = () => {
                                       {assignment.name}
                                     </p>
                                     <p className="subheading">
+                                      {topic.topic_name} - 
+                                      <span style={{ color: "#6166AE", fontWeight: "600" }}>
+                                        {assignment?.question_count} Questions
+                                      </span>
                                       {assignment.description}
                                     </p>
                                   </div>
@@ -998,6 +1002,7 @@ const Mensuration = () => {
                                         {media.name}
                                       </p>
                                       <p className="subheading">
+                                        {topic.topic_name}
                                         {media.description}
                                       </p>
                                     </div>
