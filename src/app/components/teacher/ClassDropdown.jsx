@@ -130,7 +130,7 @@ const [subjects, setSubject] = useState(null);
         }),
     };
     return (
-        <div className="dropdown-container">
+        <div>
             <Select
                 instanceId="class-select"
                 value={selectedClass}

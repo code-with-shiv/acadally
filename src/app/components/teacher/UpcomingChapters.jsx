@@ -76,7 +76,10 @@ const UpcomingChapter = () => {
                     <h2>Upcoming Chapters ({upcoming_chapters_count})</h2>
                 </div>
 
-                <ClassDropdown onClassChange={handleClassSelect} />
+                
+                <div className="dropdown-container">
+                    <ClassDropdown onClassChange={handleClassSelect} />
+                </div>
             </div>
 
             {/* Students Table Section */}

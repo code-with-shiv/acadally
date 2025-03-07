@@ -246,7 +246,7 @@ export default function StudentWeb() {
         }`}
       >
         {/* <Feedback/> */}
-        {/* <FeedbackChat/> */}
+        <FeedbackChat/>
       </div>
 
       {isPopupOpenBuy && (

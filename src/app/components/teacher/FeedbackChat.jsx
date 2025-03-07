@@ -5,6 +5,9 @@ import left from "../../../../public/images/teacher/left.svg";
 import Issue from "../../../../public/images/teacher/Issue.svg";
 import Calendar from "../../../../public/images/teacher/Calendar.svg";
 import Ticket from "../../../../public/images/teacher/Ticket.svg";
+import Book from "../../../../public/images/teacher/book-alt.svg";
+// import Ticket from "../../../../public/images/teacher/Ticket.svg";
+
 import FeedbackDummy3 from "../../../../public/images/teacher/FeedbackDummy3.png";
 import AcadallyChatLogo from "../../../../public/images/teacher/AcadallyChatLogo.svg";
 import { useSearchParams } from "next/navigation";
@@ -41,11 +44,11 @@ const FeedbackChat = () => {
                 const attachmentsData = attachments.map((attachment) => ({
                     file_url: "https://crm.acadally.com" + attachment.file_url,
                 }));
-                
+
                 setAttachments(attachmentsData);
-                
+
                 setTicketDetails(ticketData);
-                
+
                 // Convert comments to chat messages
                 const formattedMessages = comments.map((comment) => ({
                     text: comment.content.replace(/<\/?[^>]+(>|$)/g, ""), // Strip HTML tags
@@ -53,7 +56,7 @@ const FeedbackChat = () => {
                     sender: comment.owner === "Administrator" ? "me" : "other",
                     image: comment.owner === "Administrator" ? "" : AcadallyChatLogo,
                 }));
-                
+
                 setMessages(formattedMessages);
             }
         } catch (error) {
@@ -70,12 +73,12 @@ const FeedbackChat = () => {
     if (loading) {
         return <p>Loading ticket details...</p>;
     }
-    
+
     return (
         <div className="main-content">
             <div className="class-overview-header">
                 <div className="classheading">
-                    <span>
+                    <span style={{cursor:'pointer'}}>
                         <Image src={left} alt="Left Icon" width={20} height={20}  onClick={() => router.push(`/teacher/feedback`)}/>
                     </span>
                     <h2>Feedback</h2>
@@ -96,17 +99,23 @@ const FeedbackChat = () => {
                                     Ticket No. {ticketDetails?.name}
                                 </button>
                             </div>
-                            <p className="class-students">
-                                {ticketDetails?.class} - <span style={{ fontWeight: '700' }}>{ticketDetails?.subject}</span>
+                            <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>
+                                Issue Type: <span style={{ color: '#6166AE' }}>{ticketDetails?.issue_type}</span>
                             </p>
                         </div>
                     </div>
 
                     <div className="chapter-details">
                         <div className="class-chapters">
-                            <Image src={Issue} alt="Issue Icon" width={20} height={20} />
+                            <Image src={Book} alt="Issue Icon" width={20} height={20} />
                             <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>
-                                Issue Type: <span style={{ color: '#6166AE' }}>{ticketDetails?.issue_type}</span>
+                                Chapter : <span style={{ color: '#6166AE' }}>Lines and Angles</span>
+                            </p>
+                        </div>
+                        <div className="class-chapters"  style={{marginTop:'5px'}}>
+                            <Image src={Book} alt="Issue Icon" width={20} height={20} />
+                            <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>
+                            Topic : <span style={{ color: '#6166AE' }}>Lorem ipsum dolor sit amet</span>
                             </p>
                         </div>
                     </div>

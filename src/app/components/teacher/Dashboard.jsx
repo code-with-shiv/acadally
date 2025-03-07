@@ -167,18 +167,41 @@ const MainContent = () => {
   }, []);
 
   // Custom X-Axis Tick Component
-  const CustomXAxisTick = ({ x, y, payload }) => {
+  // const CustomXAxisTick = ({ x, y, payload }) => {
+  //   const { value } = payload;
+
+  //   return (
+  //     <g transform={`translate(${x},${y})`}>
+  //       <text x={0} y={0} dy={16} textAnchor="middle" fill="#666">
+  //         {/* <tspan x="0" dy="10">{activeTab === 'ongoing' ? '1 2' : '1 2 3'}</tspan> */}
+  //         <tspan x="0" dy="30">{value}</tspan>
+  //       </text>
+  //     </g>
+  //   );
+  // };
+
+  const CustomXAxisTick = ({ x, y, payload, index }) => { 
     const { value } = payload;
+
+    const truncatedValue = value.length > 12 ? `${value.substring(0, 12)}...` : value;
 
     return (
       <g transform={`translate(${x},${y})`}>
-        <text x={0} y={0} dy={16} textAnchor="middle" fill="#666">
-          <tspan x="0" dy="10">{activeTab === 'ongoing' ? '1 2' : '1 2 3'}</tspan>
-          <tspan x="0" dy="30">{value}</tspan>
+        <text 
+          x={0} 
+          y={0} 
+          dy={16} 
+          textAnchor="middle" 
+          fill="#666" 
+          transform="rotate(-35)"
+          style={{ fontSize: '14px', whiteSpace: 'nowrap' }}
+        >
+          <tspan x="0" dy="30">{truncatedValue}</tspan>
         </text>
       </g>
     );
   };
+
 
 
   if (!isClient) {
@@ -545,7 +568,7 @@ const MainContent = () => {
               )}
             </h3>
 
-              {AssignedChapter?.total_ongoing_chapters}
+            {AssignedChapter?.total_ongoing_chapters}
 
             <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               {activeTab === "ongoing" && (
@@ -574,7 +597,7 @@ const MainContent = () => {
             <ResponsiveContainer width="100%" height={375}>
               <BarChart
                 data={activeTab === "ongoing" ? ongoingData : endedData}
-                margin={{ top: 20, right: 30, bottom: 40 }}
+                margin={{ top: 20, right: 30, bottom: 50 }}
                 barCategoryGap="25%"
                 barGap={5}
               >
@@ -585,7 +608,8 @@ const MainContent = () => {
                   <Label
                     value="No. of Students"
                     angle={-90}
-                    position="insideLeft"
+                    position="outsideLeft"
+                    dx={-10} 
                     style={{
                       textAnchor: "middle",
                       fill: "#6166AE",
@@ -605,8 +629,6 @@ const MainContent = () => {
                         <p style={{ margin: '2px 0', fontSize: '12px', color: '#FF8A00' }}><samp>Readiness Not Attempted : </samp> {data.ReadinessNotAttempted}</p>
                         <p style={{ margin: '2px 0', fontSize: '12px', color: '#6166AE' }}><samp>Quest Attempted : </samp> {data.QuestAttempted}</p>
                         <p style={{ margin: '2px 0', fontSize: '12px', color: '#FF8A00' }}><samp> Quest Not Attempted :</samp> {data.QuestNotAttempted}</p>
-
-
                         {/* {activeTab === "ended" && (
                           <>
                             <p style={{ margin: '2px 0',fontSize: '12px', color: '#6166AE'  }}><samp>Milestone Attempted : </samp> {data.MilestoneAttempted}</p>
@@ -620,14 +642,10 @@ const MainContent = () => {
                   }}
                 />
 
-
-
                 <Bar dataKey="ReadinessAttempted" stackId="readiness" fill="#6166AE" />
                 <Bar dataKey="ReadinessNotAttempted" stackId="readiness" fill="#FF8A00" />
                 <Bar dataKey="QuestAttempted" stackId="quest" fill="#6166AE" />
                 <Bar dataKey="QuestNotAttempted" stackId="quest" fill="#FF8A00" />
-
-
 
                 {/* <Bar dataKey="MilestoneAttempted" stackId="milestone" fill="#6166AE" />
                 <Bar dataKey="MilestoneNotAttempted" stackId="milestone" fill="#FF8A00" />

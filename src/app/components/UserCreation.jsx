@@ -57,47 +57,47 @@ export default function UserCreation({
     // create student template csv 
 
     const studentcreate = [
-      ["username","password","firstname","lastname","email","role1","phone1","coursecode","classcode","profile_field_admission_number"], // CSV headers
-      [,,"Minki","Agarwal","minki@gmail.com","student",8123409789,"c6a-maths,c6a-hindi","c6a","ghjk09823456"], // Example row
-      [,,"Gini","Agarwal","gini_ag@gmail.com","student",8123409780,"c6a-maths","c6a","ghjk09823452"], // Example row
-      [,,"Fena","Goel","fgoel@gmail.com","student",8755464318,"c6a-maths","c6a","ghjk09823450"], // Example row
-      [,,"Dina","Agarwal","dina_ag@gmail.com","student",8755464319,"c6a-maths","c6a","ghjk09823453"], // Example row
+      ["username", "password", "firstname", "lastname", "email", "role1", "phone1", "coursecode", "classcode", "profile_field_admission_number"], // CSV headers
+      [, , "Minki", "Agarwal", "minki@gmail.com", "student", 8123409789, "c6a-maths,c6a-hindi", "c6a", "ghjk09823456"], // Example row
+      [, , "Gini", "Agarwal", "gini_ag@gmail.com", "student", 8123409780, "c6a-maths", "c6a", "ghjk09823452"], // Example row
+      [, , "Fena", "Goel", "fgoel@gmail.com", "student", 8755464318, "c6a-maths", "c6a", "ghjk09823450"], // Example row
+      [, , "Dina", "Agarwal", "dina_ag@gmail.com", "student", 8755464319, "c6a-maths", "c6a", "ghjk09823453"], // Example row
     ];
 
     // update student template csv
     const studentupdate = [
-      ["username","firstname","lastname","email","profile_field_admission_number","role1","phone1","coursecode","classcode"], // CSV headers
-      ["dpsl057785","Saif","AliKhan","saifalikhan@example.com","ADM1017785","student",9012376851,"c6a-maths,c6a-science,c6a-art","c6a"], // Example row
-      ["dpsl057784","Taimur","AliKhan","taimurkhan@example.com","ADM1017784","student",9012376851,"c6a-maths,c6a-science,c6a-art","c6a"], // Example row
+      ["username", "firstname", "lastname", "email", "profile_field_admission_number", "role1", "phone1", "coursecode", "classcode"], // CSV headers
+      ["dpsl057785", "Saif", "AliKhan", "saifalikhan@example.com", "ADM1017785", "student", 9012376851, "c6a-maths,c6a-science,c6a-art", "c6a"], // Example row
+      ["dpsl057784", "Taimur", "AliKhan", "taimurkhan@example.com", "ADM1017784", "student", 9012376851, "c6a-maths,c6a-science,c6a-art", "c6a"], // Example row
     ];
 
     // create teacher template csv
     const teachercreate = [
-      ["username","password","firstname","lastname","email","profile_field_admission_number","role1","phone1","coursecode","classcode"], // CSV headers
-      [,,"Sarika","Agarwal","sarika@gmail.com",,"teacher",7345128967,"c6a-maths,c6b-maths","c6a,c6b"], // Example row
-      [,,"Rajni","Agarwal","sarika@gmail.com",,"teacher",7345120967,"c6a-maths","c6a"], // Example row
-      [,,"Sarika","Goel","sarika@gmail.com",,"teacher",7345120967,"c6a-maths","c6a"], // Example row
-      [,,"Sarika","Agarwal","sarika@gmail.com",,"teacher",7345120967,"c6a-maths,c6a-hindi","c6a"], // Example row
+      ["username", "password", "firstname", "lastname", "email", "profile_field_admission_number", "role1", "phone1", "coursecode", "classcode"], // CSV headers
+      [, , "Sarika", "Agarwal", "sarika@gmail.com", , "teacher", 7345128967, "c6a-maths,c6b-maths", "c6a,c6b"], // Example row
+      [, , "Rajni", "Agarwal", "sarika@gmail.com", , "teacher", 7345120967, "c6a-maths", "c6a"], // Example row
+      [, , "Sarika", "Goel", "sarika@gmail.com", , "teacher", 7345120967, "c6a-maths", "c6a"], // Example row
+      [, , "Sarika", "Agarwal", "sarika@gmail.com", , "teacher", 7345120967, "c6a-maths,c6a-hindi", "c6a"], // Example row
     ];
 
 
-    
+
     // update teacher template csv
     const teacherupdate = [
-      ["username","firstname","lastname","email","profile_field_admission_number","role1","phone1","coursecode","classcode"], // CSV headers
-      ["ranbir@example.com","Ranbir","Agarwal","ranbir@example.com","hj72539","teacher",9123040987,"c6a-maths","c6a,c6b"], // Example row
-      ["ranbir@example.com","Ranbir","Kapoor","ranbir@example.com","hj72539","teacher",9123040987,"c8a-maths","c8a"], // Example row
-      ["ranbir@example.com","Ranbir","Kapoor","ranbir_4567@example.com","hj72539","teacher",9123090987,"c8b-maths","c8b"], // Example row
+      ["username", "firstname", "lastname", "email", "profile_field_admission_number", "role1", "phone1", "coursecode", "classcode"], // CSV headers
+      ["ranbir@example.com", "Ranbir", "Agarwal", "ranbir@example.com", "hj72539", "teacher", 9123040987, "c6a-maths", "c6a,c6b"], // Example row
+      ["ranbir@example.com", "Ranbir", "Kapoor", "ranbir@example.com", "hj72539", "teacher", 9123040987, "c8a-maths", "c8a"], // Example row
+      ["ranbir@example.com", "Ranbir", "Kapoor", "ranbir_4567@example.com", "hj72539", "teacher", 9123090987, "c8b-maths", "c8b"], // Example row
     ];
 
 
-     // update teacher template csv
-     const createstudents_classwise = [
-      ["username","password","firstname","lastname","email","profile_field_admission_number","role1","phone1","coursecode"], // CSV headers
-      [,,"Minki","Agarwal","minki@gmail.com","ghjk09823456","student",8123409789,"c6a-maths"], // Example row
-      [,,"Gini","Agarwal","gini_ag@gmail.com","ghjk09823452","student",8123409780,"c6a-maths"], // Example row
-      [,,"Fena","Goel","fgoel@gmail.com","ghjk09823450","student",8755464318,"c6a-maths"], // Example row
-      [,,"Dina","Agarwal","dina_ag@gmail.com","ghjk09823453","student",8755464319,"c6a-maths"], // Example row
+    // update teacher template csv
+    const createstudents_classwise = [
+      ["username", "password", "firstname", "lastname", "email", "profile_field_admission_number", "role1", "phone1", "coursecode"], // CSV headers
+      [, , "Minki", "Agarwal", "minki@gmail.com", "ghjk09823456", "student", 8123409789, "c6a-maths"], // Example row
+      [, , "Gini", "Agarwal", "gini_ag@gmail.com", "ghjk09823452", "student", 8123409780, "c6a-maths"], // Example row
+      [, , "Fena", "Goel", "fgoel@gmail.com", "ghjk09823450", "student", 8755464318, "c6a-maths"], // Example row
+      [, , "Dina", "Agarwal", "dina_ag@gmail.com", "ghjk09823453", "student", 8755464319, "c6a-maths"], // Example row
     ];
 
     let csvTemplateName = '';
@@ -106,19 +106,19 @@ export default function UserCreation({
     if (selectTemplateValue.value == 1) {
       csvTemplateName = studentcreate;
       downloadedName = 'studentcreate';
-    }else if(selectTemplateValue.value == 2){
+    } else if (selectTemplateValue.value == 2) {
       csvTemplateName = teachercreate;
       downloadedName = 'teachercreate';
-    }else if(selectTemplateValue.value == 3){
+    } else if (selectTemplateValue.value == 3) {
       csvTemplateName = studentupdate;
       downloadedName = 'studentupdate';
-    }else if(selectTemplateValue.value == 4){
+    } else if (selectTemplateValue.value == 4) {
       csvTemplateName = teacherupdate;
       downloadedName = 'teacherupdate';
-    }else if(selectTemplateValue.value == 5){
+    } else if (selectTemplateValue.value == 5) {
       csvTemplateName = createstudents_classwise;
       downloadedName = 'createstudents_classwise';
-    }else{
+    } else {
       csvTemplateName = studentcreate;
       downloadedName = 'studentcreate';
     }
@@ -142,12 +142,12 @@ export default function UserCreation({
   const handleFileUpload = async (event) => {
 
     const file = event.target.files[0];
-    console.log('file',file);
+    console.log('file', file);
     setISaveFile(file);
 
     if (file) {
 
-      console.log('filename',file.name);
+      console.log('filename', file.name);
       setSelectedFile(file);
       setFileName(file.name);
 
@@ -155,8 +155,8 @@ export default function UserCreation({
       let checktype = file.name.includes("Create")
         ? 1
         : file.name.includes("Update")
-        ? 2
-        : 0;
+          ? 2
+          : 0;
       setCheckUploaded(checktype);
       SetColValue(colcheck);
       setIsUploading(true);
@@ -198,110 +198,110 @@ export default function UserCreation({
       //   });
       //   let response;
 
-        // if (typeof responseData.data == "string") {
-        //   // Replace 'NaN' with 'null' to make it valid JSON
-        //   const sanitizedData = responseData.data.replace(/NaN/g, "null");
-        //   try {
-        //     response = JSON.parse(sanitizedData);
-        //   } catch (error) {
-        //     console.error("Error parsing JSON:", error);
-        //     return;
-        //   }
-        // } else {
-        //   response = responseData.data;
-        // }
-        // console.log('responseData',response);
-        // if (responseData.status == 200) {
-        //   setIsUploaded(true);
-        //   const transformAnomalyRows = (anomalyRows) => {
-        //     if (!Array.isArray(anomalyRows)) {
-        //       console.error("anomalyRows is not an array:", anomalyRows);
-        //       return [];
-        //     }
-        //     return anomalyRows.map((row) => {
-        //       const rowDetails = row.row_details || {};
-        //       const allErrors = row.anamolies
-        //         .map((anomaly) => anomaly.error)
-        //         .join(", ");
-        //       const orpassowrd =
-        //         uploadType == 2
-        //           ? null
-        //           : { password: rowDetails.password || "" };
-        //       const actiontypevalue =
-        //         uploadType == 1 || uploadType == null || uploadType == ""
-        //           ? "Create"
-        //           : "Update";
+      // if (typeof responseData.data == "string") {
+      //   // Replace 'NaN' with 'null' to make it valid JSON
+      //   const sanitizedData = responseData.data.replace(/NaN/g, "null");
+      //   try {
+      //     response = JSON.parse(sanitizedData);
+      //   } catch (error) {
+      //     console.error("Error parsing JSON:", error);
+      //     return;
+      //   }
+      // } else {
+      //   response = responseData.data;
+      // }
+      // console.log('responseData',response);
+      // if (responseData.status == 200) {
+      //   setIsUploaded(true);
+      //   const transformAnomalyRows = (anomalyRows) => {
+      //     if (!Array.isArray(anomalyRows)) {
+      //       console.error("anomalyRows is not an array:", anomalyRows);
+      //       return [];
+      //     }
+      //     return anomalyRows.map((row) => {
+      //       const rowDetails = row.row_details || {};
+      //       const allErrors = row.anamolies
+      //         .map((anomaly) => anomaly.error)
+      //         .join(", ");
+      //       const orpassowrd =
+      //         uploadType == 2
+      //           ? null
+      //           : { password: rowDetails.password || "" };
+      //       const actiontypevalue =
+      //         uploadType == 1 || uploadType == null || uploadType == ""
+      //           ? "Create"
+      //           : "Update";
 
-        //       return {
-        //         firstName: rowDetails.firstname || "",
-        //         lastName: rowDetails.lastname || "",
-        //         class: rowDetails.classcode || "",
-        //         role: rowDetails.role1 || "",
-        //         email: rowDetails.email || "",
-        //         gender: rowDetails.gender || "",
-        //         mobile: rowDetails.phone1 ? `${rowDetails.phone1}` : "",
-        //         errorType: allErrors,
-        //         actionType: actiontypevalue,
-        //         coursecode: rowDetails.coursecode,
-        //         username: rowDetails.username || "",
-        //         ...orpassowrd,
-        //         admissionID: rowDetails.profile_field_admission_number || "",
-        //       };
-        //     });
-        //   };
+      //       return {
+      //         firstName: rowDetails.firstname || "",
+      //         lastName: rowDetails.lastname || "",
+      //         class: rowDetails.classcode || "",
+      //         role: rowDetails.role1 || "",
+      //         email: rowDetails.email || "",
+      //         gender: rowDetails.gender || "",
+      //         mobile: rowDetails.phone1 ? `${rowDetails.phone1}` : "",
+      //         errorType: allErrors,
+      //         actionType: actiontypevalue,
+      //         coursecode: rowDetails.coursecode,
+      //         username: rowDetails.username || "",
+      //         ...orpassowrd,
+      //         admissionID: rowDetails.profile_field_admission_number || "",
+      //       };
+      //     });
+      //   };
 
-        //   const transformApplicableRows = (applicableRows) => {
-        //     if (!Array.isArray(applicableRows)) {
-        //       console.error("applicableRows is not an array:", applicableRows);
-        //       return [];
-        //     }
-        //     return applicableRows.map((row) => {
-        //       const rowDetails = row.row_details || {};
-        //       const orpassowrd =
-        //         uploadType == 2
-        //           ? null
-        //           : { password: rowDetails.password || "" };
-        //       const actiontypevalue =
-        //         uploadType == 1 || uploadType == null || uploadType == ""
-        //           ? "Create"
-        //           : "Update";
+      //   const transformApplicableRows = (applicableRows) => {
+      //     if (!Array.isArray(applicableRows)) {
+      //       console.error("applicableRows is not an array:", applicableRows);
+      //       return [];
+      //     }
+      //     return applicableRows.map((row) => {
+      //       const rowDetails = row.row_details || {};
+      //       const orpassowrd =
+      //         uploadType == 2
+      //           ? null
+      //           : { password: rowDetails.password || "" };
+      //       const actiontypevalue =
+      //         uploadType == 1 || uploadType == null || uploadType == ""
+      //           ? "Create"
+      //           : "Update";
 
-        //       return {
-        //         firstName: rowDetails.firstname || "",
-        //         lastName: rowDetails.lastname || "",
-        //         class: rowDetails.classcode || "",
-        //         role: rowDetails.role1 || "",
-        //         email: rowDetails.email || "",
-        //         gender: rowDetails.gender || "",
-        //         mobile: rowDetails.phone1 ? `${rowDetails.phone1}` : "",
-        //         errorType: "", // No errors for applicable rows
-        //         actionType: actiontypevalue,
-        //         coursecode: rowDetails.coursecode,
-        //         admissionID: rowDetails.profile_field_admission_number || "",
-        //         ...orpassowrd,
-        //         username: rowDetails.username || "",
-        //       };
-        //     });
-        //   };
+      //       return {
+      //         firstName: rowDetails.firstname || "",
+      //         lastName: rowDetails.lastname || "",
+      //         class: rowDetails.classcode || "",
+      //         role: rowDetails.role1 || "",
+      //         email: rowDetails.email || "",
+      //         gender: rowDetails.gender || "",
+      //         mobile: rowDetails.phone1 ? `${rowDetails.phone1}` : "",
+      //         errorType: "", // No errors for applicable rows
+      //         actionType: actiontypevalue,
+      //         coursecode: rowDetails.coursecode,
+      //         admissionID: rowDetails.profile_field_admission_number || "",
+      //         ...orpassowrd,
+      //         username: rowDetails.username || "",
+      //       };
+      //     });
+      //   };
 
-        //   const anomalyRowsFormatted = transformAnomalyRows(
-        //     response.data.anomaly_rows || []
-        //   );
-        //   const applicableRowsFormatted = transformApplicableRows(
-        //     response.data.applicable_rows || []
-        //   );
+      //   const anomalyRowsFormatted = transformAnomalyRows(
+      //     response.data.anomaly_rows || []
+      //   );
+      //   const applicableRowsFormatted = transformApplicableRows(
+      //     response.data.applicable_rows || []
+      //   );
 
-        //   const allRowsFormatted = [
-        //     ...anomalyRowsFormatted,
-        //     ...applicableRowsFormatted,
-        //   ];
-        //   localStorage.setItem(
-        //     "allErrors",
-        //     response.data.total_error_count || 0
-        //   );
-        //   localStorage.setItem("allRows", JSON.stringify(allRowsFormatted));
-        // } else {
-        // }
+      //   const allRowsFormatted = [
+      //     ...anomalyRowsFormatted,
+      //     ...applicableRowsFormatted,
+      //   ];
+      //   localStorage.setItem(
+      //     "allErrors",
+      //     response.data.total_error_count || 0
+      //   );
+      //   localStorage.setItem("allRows", JSON.stringify(allRowsFormatted));
+      // } else {
+      // }
       // } catch (error) {
       //   setIsUploaded(false);
       //   console.error("Error uploading file:", error);
@@ -422,8 +422,8 @@ export default function UserCreation({
     const value = Array.isArray(selectedOptions)
       ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
       : selectedOptions
-      ? selectedOptions.value
-      : ""; // If it's an object, take the value
+        ? selectedOptions.value
+        : ""; // If it's an object, take the value
     setSectionId(value);
   };
 
@@ -541,7 +541,7 @@ export default function UserCreation({
     setIsLoader(true);
 
     if (fileSave) {
-      console.log('filename',fileSave.name);
+      console.log('filename', fileSave.name);
       setSelectedFile(fileSave);
       setFileName(fileSave.name);
 
@@ -550,8 +550,8 @@ export default function UserCreation({
       let checktype = fileSave.name.includes("Create")
         ? 1
         : fileSave.name.includes("Update")
-        ? 2
-        : 0;
+          ? 2
+          : 0;
       // setCheckUploaded(checktype);
       // SetColValue(colcheck);
       setIsUploading(true);
@@ -605,7 +605,7 @@ export default function UserCreation({
         } else {
           response = responseData.data;
         }
-        console.log('responseData',response);
+        console.log('responseData', response);
         if (responseData.status == 200) {
           setIsUploaded(true);
           const transformAnomalyRows = (anomalyRows) => {
@@ -706,10 +706,10 @@ export default function UserCreation({
         setIsLoader(false);
         setIsUploaded(false);
         console.error("Error uploading file:", error);
-      }finally{
+      } finally {
         setIsLoader(false);
       }
-    }else{
+    } else {
       setIsLoader(false);
     }
 
@@ -837,6 +837,18 @@ export default function UserCreation({
                   <div
                     className="file-upload-box"
                     onClick={() => document.getElementById("fileInput").click()}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDragEnter={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const droppedFile = e.dataTransfer.files[0];
+                      if (droppedFile && droppedFile.type === "text/csv") {
+                        handleFileUpload({ target: { files: [droppedFile] } });
+                      } else {
+                        alert("Please upload a valid CSV file.");
+                      }
+                    }}
+
                   >
                     <MdOutlineCloudUpload />
                     <p>
@@ -923,10 +935,10 @@ export default function UserCreation({
           <div className="left"></div>
           <div className="right">
             {/* {checkUploaded == uploadType && isUploaded && ( */}
-              <button onClick={handlePreview} className="nextButton">
-                Preview
-              </button>
-             {/* )} */}
+            <button onClick={handlePreview} className="nextButton">
+              Preview
+            </button>
+            {/* )} */}
           </div>
         </div>
       </div>

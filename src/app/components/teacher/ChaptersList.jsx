@@ -78,7 +78,11 @@ const ChaptersList = () => {
                     <h2>Total Chapters ({chapters_count})</h2>
                 </div>
 
-                <ClassDropdown onClassChange={handleClassSelect} />
+                <div className="dropdown-container">
+                    <ClassDropdown onClassChange={handleClassSelect} />
+
+                </div>
+
             </div>
 
             {/* Students Table Section */}
@@ -86,7 +90,7 @@ const ChaptersList = () => {
                 <table className="students-table">
                     <thead>
                         <tr>
-                            <th style={{textAlign:'left'}}>Chapter name</th>
+                            <th style={{ textAlign: 'left' }}>Chapter name</th>
                             <th>Completion Rate (C.R.)</th>
                             <th>Learning Index (L.I.)</th>
                             <th>Action</th>
@@ -124,7 +128,7 @@ const ChaptersList = () => {
                                             <div className="icon-container">
                                                 <Image src={Chapter} alt="Student Icon" width={30} height={30} />
                                             </div>
-                                            <span className="class-name" style={{ cursor: 'pointer' }}  onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</span>
+                                            <span className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</span>
                                         </div>
                                     </td>
                                     <td >
@@ -132,14 +136,14 @@ const ChaptersList = () => {
                                             <div className="circular-progress-container">
                                                 <CircularProgressbar
                                                     value={chapter.completion_rate}
-                                                    text={chapter.completion_rate == null ? 'N/A':`${chapter.completion_rate}%`}
+                                                    text={chapter.completion_rate == null ? 'N/A' : `${chapter.completion_rate}%`}
                                                     styles={buildStyles({
                                                         textSize: '24px',
                                                         pathColor: '#6166AE',
                                                         textColor: '#6166AE',
                                                         trailColor: '#e0e0e0',
                                                     })}
-                                                    style={{ width: '30px' }} 
+                                                    style={{ width: '30px' }}
                                                 />
                                             </div>
                                         </div>
@@ -148,11 +152,11 @@ const ChaptersList = () => {
                                         <div className="progress-header">
                                             <span className="learning-index-label">Learning Index</span>
                                             <span className="learning-index-percentage">
-                                                
-                                            {chapter.learning_index == null ? 'N/A':`${chapter.learning_index}%`}
-                                                
+
+                                                {chapter.learning_index == null ? 'N/A' : `${chapter.learning_index}%`}
+
                                                 {/* {chapter.learning_index}% */}
-                                                </span>
+                                            </span>
                                         </div>
                                         <ProgressBar
                                             completed={chapter.learning_index}
@@ -164,7 +168,7 @@ const ChaptersList = () => {
                                             maxCompleted={100}
                                         />
                                     </td>
-                                    <td className="action" style={{display:'flex', justifyContent:'flex-end', marginTop:'10px'}}>
+                                    <td className="action" style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
                                         {/* Conditionally render buttons based on chapter status */}
                                         {chapter.status === "upcoming" && (
                                             <>
@@ -188,18 +192,18 @@ const ChaptersList = () => {
                                             </>
                                         )}
                                         {(chapter.status === "completed" || chapter.status === "ongoing") && (
-                                           
-                                           <>
-                                           <div>
 
-                                           </div>
+                                            <>
+                                                <div>
 
-                                           <button
-                                                className="view-report-button"
-                                                onClick={() => handleViewReportClick(chapter.chapter_id)}
-                                            >
-                                                View Report
-                                            </button>
+                                                </div>
+
+                                                <button
+                                                    className="view-report-button"
+                                                    onClick={() => handleViewReportClick(chapter.chapter_id)}
+                                                >
+                                                    View Report
+                                                </button>
                                             </>
                                         )}
                                     </td>

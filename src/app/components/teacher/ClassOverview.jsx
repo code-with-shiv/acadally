@@ -23,8 +23,6 @@ import { useSearchParams } from "next/navigation";
 import { useTeacherClassOverview } from '../../hooks/teacher/useTeacherClassOverview';
 import { useChapterAssignTimeline } from '../../hooks/teacher/useChapterAssignTimeline';
 
-
-// import ClassDropdown from "./ClassDropdown";
 import { useRouter } from "next/navigation";
 import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList';
 import Loader from "../Loader";
@@ -51,6 +49,7 @@ const ClassOverview = () => {
   // const response = await updateEndedChapter(chapterId, courseId, classId, topic_ids, isCLTChecked, isMilestoneVisible);
   // Generate class options for the dropdown
 
+  const ganttChartColors = ['#6166AE', '#FD6845', '#8AB424', '#1C4CC3', '#192545'];
   const [isAssigned, setIsAssigned] = useState(false);
   const [isCheckboxVisible, setIsCheckboxVisible] = useState(false);
   const [isVisible, setIsvisible] = useState(false);
@@ -331,9 +330,12 @@ const ClassOverview = () => {
       format: "dd",
     },
     backgroundColor: "transparent",
+    colors: ganttChartColors,
     selection: false,
   };
 
+
+  
   if (!isClient) {
     return null;
   }

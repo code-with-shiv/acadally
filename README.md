@@ -41,3 +41,11 @@ npm install primereact primeicons
 
 
 npm install quill
+
+
+Remove-Item -Recurse -Force .next
+
+
+images: {
+  domains: ["leap2cdn-b8hhbrcsdugbacgc.z02.azurefd.net"],
+},

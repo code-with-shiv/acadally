@@ -38,9 +38,14 @@ const nextConfig = {
   experimental: {
     missingSuspenseWithCSRBailout: false,
   },
-  images: {
-    domains: ['api.acadally.com'],
-},
+  // images: {
+  //   domains: ['api.acadally.com'],
+  // },
+
+// images: {
+//   domains: ["leap2cdn-b8hhbrcsdugbacgc.z02.azurefd.net"],
+// },
+
 
   webpack: (config, { isServer, webpack }) => {
     // Disable CSS source maps in production (you can also disable for dev if you prefer)
