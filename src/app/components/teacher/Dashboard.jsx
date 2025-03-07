@@ -392,7 +392,7 @@ const MainContent = () => {
           onClick={() => setActiveTab("ongoing")}
           className={`toggle-button ${activeTab === "ongoing" ? "active" : ""}`}
         >
-          Ongoing Chapters
+          Ongoing Chapter ({AssignedChapter?.total_ongoing_chapters})
         </button>
         <button
           onClick={() => setActiveTab("ended")}
@@ -545,7 +545,7 @@ const MainContent = () => {
               )}
             </h3>
 
-
+              {AssignedChapter?.total_ongoing_chapters}
 
             <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               {activeTab === "ongoing" && (

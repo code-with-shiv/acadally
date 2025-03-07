@@ -147,7 +147,8 @@ const[subjectOptionData,setSubjectOptionData] = useState([]);
     const deleteIndex = e.target.value; // Get the value of the button
     try {
       // Call the API to delete the class from the backend
-      const response = await axiosInstance.delete(`onboarding/sections/${deleteIndex}/delete/`, {
+      //  change delete to patch
+      const response = await axiosInstance.patch(`onboarding/sections/${deleteIndex}/delete/`, {
         headers: {
           // 'Content-Type': 'application/json',
         },
