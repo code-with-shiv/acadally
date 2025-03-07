@@ -67,7 +67,7 @@ const customStyles = {
 // ];
 
 const issueTypeOptions = [
-  { value: 'content', label: 'Content' },
+  { value: 'Content', label: 'Content' },
   { value: 'Tech', label: 'Technical' },
   { value: 'Onboarding/Login', label:'Onboarding/Login'},
   { value: 'Others', label: 'Other' },
@@ -247,7 +247,7 @@ const Feedback = () => {
     formData.append("description", description);
     formData.append("subjects", selectedClass?.label || "");
 
-    if (selectedIssueType?.value === "content") {
+    if (selectedIssueType?.value === "Content") {
       formData.append("chapter", selectedChapter?.label || "");
       formData.append("topic", selectedTopic?.label || "");
     }
@@ -466,7 +466,7 @@ const Feedback = () => {
               </div>
 
 
-              {selectedIssueType?.value === "content" && (
+              {selectedIssueType?.value === "Content" && (
                 <>
 
                   <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
