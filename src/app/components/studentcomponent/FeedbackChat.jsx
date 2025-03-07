@@ -6,9 +6,14 @@ import StudentIssue from "../../../../public/images/studentimg/StudentIssue.svg"
 import feedbackCalendar from "../../../../public/images/studentimg/feedbackCalendar.svg";
 import studentTicket from "../../../../public/images/studentimg/studentTicket.svg";
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, Paperclip } from 'lucide-react';
+// import { Send, Paperclip } from 'lucide-react';
 import FeedbackDummy3 from "../../../../public/images/studentimg/FeedbackDummy3.png";
 import AcadallyChatLogo from "../../../../public/images/studentimg/AcadallyChatLogo.svg";
+import RaiseMath from "../../../../public/images/studentimg/RaiseMath.svg";
+import RaiseBook from "../../../../public/images/studentimg/RaiseBook.svg";
+import ticketGreenButton from "../../../../public/images/studentimg/ticketGreenButton.svg";
+
+
 
 
 const FeedbackChat = () => {
@@ -16,9 +21,9 @@ const FeedbackChat = () => {
     const [messages, setMessages] = useState([
         { text: "Hey Megalodon, last week me and my friend have watched your tips video 😊", time: "1:45 PM", sender: "other", image: AcadallyChatLogo },
         { text: "Wow, I really don’t believe it,", time: "1:45 PM", sender: "other", image: AcadallyChatLogo },
-        { text: "Hello Key, Thanks!", time: "2:01 PM", sender: "me" },
-        { text: "I just got bored last time and I just turn on my camera 😂", time: "2:21 PM", sender: "me" },
-        { text: "Aight! Bro I’ve to go.", time: "2:01 PM", sender: "me" },
+        // { text: "Hello Key, Thanks!", time: "2:01 PM", sender: "me" },
+        // { text: "I just got bored last time and I just turn on my camera 😂", time: "2:21 PM", sender: "me" },
+        // { text: "Aight! Bro I’ve to go.", time: "2:01 PM", sender: "me" },
         { text: "Hey Megalodon, last week me and my friend have watched your tips video 😊", time: "1:45 PM", sender: "other", image: AcadallyChatLogo },
         { text: "Wow, I really don’t believe it,", time: "1:45 PM", sender: "other", image: AcadallyChatLogo },
     ]);
@@ -61,9 +66,9 @@ const FeedbackChat = () => {
                 <span style={{ cursor: "pointer" }}>
                     <Image
                         src={left}
-                        alt="Back" />
+                        alt="Back Icon" />
                 </span>
-                <h4>Fee</h4>
+                <h4>Feedback</h4>
             </div>
 
 
@@ -76,19 +81,23 @@ const FeedbackChat = () => {
                         </div>
                         <div style={{ width: '90%' }}>
                             <div className="dfjs">
-                                <h4 className="chapter-name" style={{ fontSize: '16px' }}>Feedback</h4>
-                                <button className="ticket-button" style={{ fontSize: '13px', padding: '5px 10px' }}>Ticket No.45692</button>
+                                <h4 className="chapter-name" style={{ fontSize: '16px' }}>Ticket No.45692</h4>
+                                <button className="ticket-button" style={{ fontSize: '13px', padding: '5px 10px' }}>Class 6A - Maths</button>
                             </div>
-                            <div >
-                                <p className="class-students" style={{ display: 'flex', flexDirection: 'row' }}>Class 6A-<span style={{ fontWeight: '700' }}> Maths </span></p>
+                            <div className="class-chapters">
+                                <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}> Issue Type : <span style={{ color: '#FF8A00' }}>tech</span></p>
                             </div>
                         </div>
                     </div>
 
                     <div className="chapter-details">
                         <div className="class-chapters">
-                            <Image src={StudentIssue} alt='Issue' width={20} height={20} />
-                            <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}> Issue Type : <span style={{ color: '#FF8A00' }}>tech</span></p>
+                            <Image src={RaiseMath} alt='Issue' width={20} height={20} />
+                            <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}> Chapter :<span style={{ color: '#FF8A00' }}> Lines and Angles</span></p>
+                        </div>
+                        <div className="class-chapters" style={{ marginTop: '5px' }}>
+                            <Image src={RaiseBook} alt='Issue' width={20} height={20} />
+                            <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>Topic : <span style={{ color: '#FF8A00' }}>Lorem ipsum dolor sit amet</span></p>
                         </div>
                     </div>
                     <div className='feedbackDescription'>
@@ -157,7 +166,19 @@ const FeedbackChat = () => {
                         ))}
                     </div>
 
-                    <div className="chat-input-container">
+                    <div class="ticket-container">
+                        <div className="dfa" style={{gap:'10px'}}>
+                            <Image src={ticketGreenButton} alt='Calander' width={40} height={40} />
+                            <div class="ticket-info">
+                                <p class="status">Ticket Closed</p>
+                                <p class="resolved-date"><span style={{fontWeight:'700'}}>Resolved Date:</span> 10 Sept 2024</p>
+                            </div>
+                        </div>
+                        <button class="raise-ticket-btn">Raise a new ticket</button>
+                    </div>
+
+
+                    {/* <div className="chat-input-container">
                         <div className="input-wrapper">
                             <input
                                 type="text"
@@ -175,7 +196,9 @@ const FeedbackChat = () => {
                         <button className="send-button" onClick={sendMessage}>
                             <Send size={20} />
                         </button>
-                    </div>
+                    </div> */}
+
+
                 </div>
             </div>
         </div>

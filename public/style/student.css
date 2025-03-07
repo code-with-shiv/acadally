@@ -1949,11 +1949,11 @@ button.navLink {
     color: #FF8A00;
 }
 
-.progress-bar-container {
+/* .progress-bar-container {
     display: flex;
     align-items: center;
     gap: 10px;
-}
+} */
 
 .progress-bar-background {
     width: 190px;
@@ -1972,12 +1972,37 @@ button.navLink {
     transition: width 0.5s ease-in-out;
 }
 
+
+.progressChapterContent{
+    position: relative;
+    top: -13px;
+}
+.progress-flowerbar-background {
+    width: 100%;
+    height: 15px;
+    border-radius: 5px;
+    overflow: hidden;
+    position: relative;
+    top: 3px;
+}
+
+.progress-flowerbar-fill {
+    height: 100%;
+    background-color: transparent; /* No color */
+    background-image: url('../images/studentimg/ProgressFlower.svg');
+    background-size: contain;
+    background-position: left center;
+    width: 0px;
+    border-radius: 5px;
+    opacity: 1;
+    transition: width 0.5s ease-in-out;
+}
+
 .quiz-progress {
     color: #535353;
     font-size: 12px;
     font-weight: bold;
 }
-
 
 .oops-popup {
     background-image: url('../images/studentimg/greenOops.png');
@@ -2447,6 +2472,7 @@ button.navLink {
     font-size: 20px;
     font-weight: 700;
     color: #ff8A00;
+    margin-bottom: 30px;
 }
 
 .progressPopupContent {
@@ -2647,7 +2673,7 @@ input[type=file] {
     margin-bottom: 20px;
 }
 
-/* .feedback-top-card {
+.feedback-top-card {
     justify-content: left;
     gap: 15px;
     border: none;
@@ -2656,7 +2682,7 @@ input[type=file] {
     align-items: center;
     justify-content: space-between;
     transition: box-shadow 0.3s ease;
-} */
+}
 
 .banner {
     padding: 15px;
@@ -3315,66 +3341,7 @@ input[type=file] {
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-.feedback-top-card {
+.RaiseTicket-top-card {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -4118,4 +4085,49 @@ input[type=file] {
     max-width: 150px;
     border-radius: 8px;
     margin-top: 5px;
+}
+
+.ticket-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #E2EFC7;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #8AB424;
+    width: 100%;
+    max-width: 600px;
+    margin: 10px auto;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.ticket-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.status {
+    font-weight: bold;
+    color: #8AB424;
+}
+
+.resolved-date {
+    color: #535353;
+    font-size: 14px;
+}
+
+.raise-ticket-btn {
+    background-color: #8AB424;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.raise-ticket-btn:hover {
+    background-color: #45a049;
 }

@@ -1778,20 +1778,39 @@ span.unassigned.fw {
 
 
 
-
-
-
+.feedback-cards {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
 
 .feedback-card {
+  background-color: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.1);
+  padding: 10px;
+  width: 32.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transition: transform 0.3s ease;
+}
+
+.feedback-card:active {
+  transform: translateY(-5px);
+}
+
+.feedback-teacher-top-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
   background: linear-gradient(to right, #ffffff, #eef2ff);
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 10px;
   width: 100%;
   box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e0e0e0;
+  border: 1px solid #6166AE;
 }
 
 .feedback-content {
@@ -1831,14 +1850,21 @@ span.unassigned.fw {
   font-weight: 700;
 }
 
+.feedbackHeading {
+  margin: 20px 0px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .ticket-button {
   background-color: orange;
   color: white;
   font-weight: bold;
   border: none;
-  padding: 4px 5px;
+  padding: 5px 10px;
   border-radius: 20px;
-  font-size: 9px;
+  font-size: 12px;
   cursor: pointer;
   transition: background-color 0.3s ease;
 }
@@ -1863,7 +1889,21 @@ span.unassigned.fw {
   padding: 5px 15px;
   border-radius: 5px;
   transition: all 0.3s ease;
+  text-decoration: underline;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .faq-item {
   background-color: #ffffff;
@@ -1917,19 +1957,6 @@ span.unassigned.fw {
   resize: none;
 }
 
-.file-upload-box {
-  width: 100%;
-  height: 100px;
-  border: 2px dashed #6166AE;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #6166AE;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 .file-upload-text {
   font-size: 16px;
 }
@@ -1965,7 +1992,10 @@ span.unassigned.fw {
 
 .file-upload-text {
   font-size: 16px;
-  pointer-events: none;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .uploaded-files {
@@ -2033,12 +2063,6 @@ span.unassigned.fw {
   padding: 5px;
 }
 
-.uploaded-file img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .uploaded-file button {
   position: absolute;
   top: 5px;
@@ -2051,7 +2075,6 @@ span.unassigned.fw {
   width: 20px;
   height: 20px;
   font-size: 12px;
-
 }
 
 .uploaded-files-wrapper::-webkit-scrollbar {
@@ -2153,13 +2176,13 @@ span.unassigned.fw {
 }
 
 .step {
-  width: 25px;
-  height: 25px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
   color: #535353;
   background-color: #D1D1D1;
@@ -2185,7 +2208,7 @@ span.unassigned.fw {
 }
 
 .connector {
-  width: 70px;
+  width: 120px;
   height: 2px;
   background-color: #949494;
 }
@@ -2212,7 +2235,7 @@ span.unassigned.fw {
 .labels {
   display: flex;
   justify-content: center;
-  gap: 30px;
+  gap: 85px;
   margin-top: 5px;
 }
 
@@ -2223,13 +2246,20 @@ span.unassigned.fw {
   color: #535353;
 }
 
-
-.Feedback-Card-Boxes{
-    display: flex;
-    gap: 20px;
-    flex-direction: row;
-    justify-content: space-between;
+.Feedback-class-chapters{
+  font-size: 12px;
+  font-weight: 600;
+  color: #383838;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
+.Feedback-class-chapters p{
+  font-size: 12px;
+}
+
+
 .FeedChat-chapter-card {
   background: linear-gradient(225deg, #dfe0ef, #ffffff);
   border-radius: 10px;
@@ -2244,6 +2274,36 @@ span.unassigned.fw {
   height: 100%;
   overflow-y: scroll;
   scrollbar-width: none;
+}
+
+
+.Feedback-modal-content {
+  background: #fff;
+  padding: 20px;
+  border-radius: 15px;
+  max-width: 500px;
+  max-height: 95vh;
+  width: 100%;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  background-size: cover;
+  background-position: center;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.Feedback-modal-head {
+  text-align: left;
+  font-size: 24px;
+  font-weight: 600;
+  color: #535353;
+}
+
+.Feedback-Card-Boxes {
+  display: flex;
+  gap: 20px;
+  flex-direction: row;
+  justify-content: space-between;
 }
 
 .feedbackDescription {
@@ -2265,7 +2325,6 @@ span.unassigned.fw {
 
 .chat-container {
   width: 60%;
-  /* max-width: 600px; */
   border-radius: 15px;
   box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.1);
   background: white;

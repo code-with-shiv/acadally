@@ -17,7 +17,7 @@ import ClassDropdown from "./ClassDropdown";
 import { useChapterData } from "../../hooks/teacher/useChapterData";
 import { addTicket } from "../../api/teacherAPI";
 import { useTeacher } from '../../context/TeacherContext';
-import Loader from "../Loader";
+// import Loader from "../Loader";
 import { getTicketsList } from "../../api/teacherAPI";
 
 import { useRouter } from "next/navigation";
@@ -54,18 +54,6 @@ const customStyles = {
   }),
 };
 
-
-
-// const classOptions = [
-//   { value: 'class6', label: 'Class 6 - Maths' },
-//   { value: 'class7', label: 'Class 7 - Science' },
-// ];
-
-// const subjectOptions = [
-//   { value: 'maths', label: 'Maths' },
-//   { value: 'science', label: 'Science' },
-// ];
-
 const issueTypeOptions = [
   { value: 'Content', label: 'Content' },
   { value: 'Tech', label: 'Technical' },
@@ -101,6 +89,7 @@ const faqs = [
   },
 ];
 
+
 const Feedback = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedClass, setSelectedClass] = useState(null);
@@ -109,6 +98,15 @@ const Feedback = () => {
   const [selectedChapter, setSelectedChapter] = useState(null);
   const [selectedTopic, setSelectedTopic] = useState(null);
   const [uploadedFiles, setUploadedFiles] = useState([]);
+
+  const [activeIndex, setActiveIndex] = useState(null);
+  // const toggleFAQ = (index) => {
+  //   setActiveIndex(activeIndex === index ? null : index);
+  // };
+  const [showAll, setShowAll] = useState(false);
+  const handleViewAllClick = () => {
+    setShowAll(!showAll);
+  };
 
   const router = useRouter();
 
@@ -262,10 +260,8 @@ const Feedback = () => {
     try {
       // Call `addTicket` API
       const response = await addTicket(formData);
-
       console.log("API Response:", response);
-
-      if (response.status === 200 || response.status === 201) {  // ✅ Axios uses `status`
+      if (response.status === 200 || response.status === 201) { 
         alert("Ticket submitted successfully!");
         setIsModalOpen(false);
 
@@ -278,7 +274,7 @@ const Feedback = () => {
       console.error("API Submission Error:", error);
       alert("Failed to submit ticket. Please try again.");
     }
-    setLoading(false);
+    // setLoading(false);
   };
 
 
@@ -319,7 +315,7 @@ const Feedback = () => {
 
     <div className="main-content">
 
-      {loading ? <Loader /> : ''}
+      {/* {loading ? <Loader /> : ''} */}
       <div className="class-overview-header">
         <div className="classheading">
           <h2>Feedback</h2>
@@ -327,7 +323,8 @@ const Feedback = () => {
       </div>
 
       <div className="my-classes-section">
-        <div className="feedback-card">
+
+        <div className="feedback-teacher-top-card">
           <div className="feedback-content">
             <Image src={TeacherFeadback} alt="Teacher Feedback" width={90} height={90} />
             <div className="feedback-text">
@@ -336,7 +333,7 @@ const Feedback = () => {
             </div>
           </div>
           <div>
-            <button className="modal-yes-button" onClick={() => setIsModalOpen(true)}>
+            <button className="modal-yes-button" onClick={() => setIsModalOpen(true)} style={{ position: 'relative', top: '25px' }}>
               Raise a Ticket
             </button>
           </div>
@@ -344,14 +341,14 @@ const Feedback = () => {
 
         <div className="mt20 mb20 dfjs">
           <h3 className="feadbackinnerhead">Active and Previous Ticket</h3>
-          {/* <button className="viewAll">View All</button> */}
+          <button className="viewAll" onClick={handleViewAllClick}>
+            {showAll ? 'View Less' : 'View All'}
+          </button>
         </div>
 
-
-        <div className="chapter-cards">
-          {ticketData.map((ticket, index) => {
-            // Determine the active step based on ticketStatus
-            let activeStep = 1; // Default is "Open"
+        <div className="feedback-cards">
+          {ticketData.slice(0, showAll ? ticketData.length : 3).map((ticket, index) => {
+            let activeStep = 1;
             if (ticket.ticketStatus === "In progress") {
               activeStep = 2;
             } else if (ticket.ticketStatus === "Resolved") {
@@ -359,15 +356,15 @@ const Feedback = () => {
             }
 
             return (
-              <div key={index} className="chapter-card">
+              <div key={index} className="feedback-card">
                 <div className="ticket-header" style={{ display: 'flex', gap: '5px', width: '100%' }}>
                   <div className="icon-container">
-                    <Image src={Ticket} alt={"Ticket Icon"} width={20} height={20} />
+                    <Image src={Ticket} alt={"Ticket Icon"} width={25} height={25} />
                   </div>
 
-                  <div style={{ width: '80%' }}>
+                  <div style={{ width: '85%' }}>
                     <div className="dfjs">
-                      <h4 className="chapter-name">Feedback</h4>
+                      <h4 className="chapter-name" style={{ fontSize: '16px' }}>Feedback</h4>
                       <button className="ticket-button">Ticket No. {ticket.ticketNo}</button>
                     </div>
                     <div>
@@ -378,17 +375,19 @@ const Feedback = () => {
                   </div>
                 </div>
 
-                <div className="chapter-details">
-                  <div className="dfjs">
-                    <div className="class-chapters">
-                      <Image src={Book} alt="Book Icon" width={15} height={15} />
-                      <p style={{ margin: '0px', fontSize: '11px', fontWeight: '600' }}>
+                <div className="chapter-details" style={{ marginTop: '10px' }}>
+                  <div className="dfjs" style={{ gap: '20px', justifyContent: 'flex-start' }}>
+                    <div className="Feedback-class-chapters">
+                      <Image src={Book} alt="Book Icon" width={20} height={20} />
+                      <p style={{ margin: '0px' }}>
                         Issue Type : <span style={{ color: '#6166AE' }}> {ticket.issueType}</span>
                       </p>
                     </div>
-                    <div className="class-chapters">
-                      <Image src={Calendar} alt="Calendar Icon" width={15} height={15} />
-                      <p style={{ margin: '0px', fontSize: '11px', fontWeight: '600' }}>{ticket.date}</p>
+                    <div className="Feedback-class-chapters">
+                      <Image src={Calendar} alt="Calendar Icon" width={20} height={20} />
+                      <p style={{ margin: '0px' }}>
+                        {new Date(ticket.date).toLocaleDateString('en-GB')}
+                      </p>
                     </div>
                   </div>
 
@@ -411,16 +410,15 @@ const Feedback = () => {
                   <button
                     className="view-report-button"
                     onClick={() => router.push(`/teacher/feedbackchat?ticketId=${ticket.ticketNo}`)}
-                    style={{ float: 'right', marginTop: '10px' }}>
+                    style={{ float: 'right', marginTop: '10px' }}
+                  >
                     View Details
                   </button>
-
                 </div>
               </div>
             );
           })}
         </div>
-
 
 
         <div className="mt20 mb20 dfjs">
@@ -449,7 +447,7 @@ const Feedback = () => {
 
               <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
                 <label>Class</label>
-                <ClassDropdown onClassChange={handleClassSelect} />
+                <ClassDropdown onClassChange={handleClassSelect} style={{ width: '100%' }} />
               </div>
               <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
                 <label>Issue Type</label>
@@ -501,21 +499,16 @@ const Feedback = () => {
 
               <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
                 <label>Describe the issue</label>
-                {/* <textarea className='issue-description' placeholder='Enter the issue details...'></textarea> */}
-
                 <textarea
                   className='issue-description'
                   placeholder='Enter the issue details...'
-                  value={description} // ✅ Controlled input
-                  onChange={(e) => setDescription(e.target.value)} // ✅ Updates state
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
                 />
-
               </div>
 
               <div className='file-upload-container'>
                 <label>Attachments</label>
-
-
                 <div className='dfjs' style={{ gap: '5px' }}>
                   <div className='file-upload-box' style={{ minWidth: '35%' }}>
                     <input type='file' className='file-upload-input' multiple accept='image/*, .pdf' onChange={handleFileUpload} />
@@ -533,13 +526,10 @@ const Feedback = () => {
                       </div>
                     ))}
                   </div>
-
-
                 </div>
-
               </div>
 
-              <div className="modal-buttons" style={{ padding: '20px' }}>
+              <div className="modal-buttons" style={{ padding: '0px', marginTop:'40px' }}>
                 <button onClick={() => setIsModalOpen(false)} className="modal-no-button" >
                   Cancel
                 </button>
@@ -547,7 +537,6 @@ const Feedback = () => {
                   Submit
                 </button>
               </div>
-
 
             </div>
           </div>

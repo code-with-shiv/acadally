@@ -36,28 +36,32 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
             router.push('/teacher/');
         } else if (link === 'classOverview') {
             router.push('/teacher/class_overview');
-        }else if (link === 'reports') {
+        } else if (link === 'reports') {
             router.push('/teacher/reports');
-        }else if (link === 'lesson_plans') {
+        } else if (link === 'lesson_plans') {
             router.push('/teacher/lesson_plans');
         }
     };
-console.log('teacherData',teacherData);
+    console.log('teacherData', teacherData);
+
     return (
         <div className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
             {/* Sidebar Header */}
             <div className="sidebar-header">
                 <div className="school-logo-container">
-                    {/* {teacherData?.school_logo ? (
-                        <Image
+
+                    {teacherData?.school_logo ? (
+                        <img
                             src={teacherData.school_logo}
-                            width={200}
-                            height={50}
+                            width="200"
+                            height="50"
                             alt="School Logo"
+                            style={{ objectFit: 'contain' }}
                         />
                     ) : (
                         <Skeleton width="200px" height="50px" />
-                    )} */}
+                    )}
+
                 </div>
 
                 <div className="sidebar-header-toptxt">
@@ -97,7 +101,7 @@ console.log('teacherData',teacherData);
             <button className="toggle-sidebar" onClick={toggleSidebar}>
                 <Image src={Ellipse} alt="Expand Sidebar" className="toggle-icon" width={40} height={40} />
             </button>
-            
+
         </div>
     );
 };
