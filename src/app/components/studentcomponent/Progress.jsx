@@ -157,11 +157,34 @@ const Progress = ({
 
             console.log('chapter',chapter);
       // const progressPercentage = (chapter.total_activity_completion / chapter.total_activity) * 100;
-      const progressPercentage = 
-      chapter.total_activity === 0 
-        ? 0 
-        : (chapter.total_activity_completion / chapter.total_activity) * 100;
+      const totaltopiccount =
+      chapter?.sequence.length ;
+
+      const noAttemptCount = chapter?.sequence?.filter(topic => topic == -1).length;
+            console.log('noAttemptCount',noAttemptCount);
+            console.log('totaltopiccount',totaltopiccount);
+      const finalCount = totaltopiccount - noAttemptCount;
+
+      const progressPercentage =
+      totaltopiccount == 0
+        ? 0
+        : (finalCount / totaltopiccount) * 100;
     
+console.log('progressPercentage',progressPercentage);
+        // const totaltopiccount =
+        // chapter?.sequence.length ;
+//         console.log('totaltopiccount',totaltopiccount);
+//         // Count occurrences of "no_attempt"
+// const noAttemptCount = progressChapterDataTab?.data?.topic_bar?.filter(topic => topic === "no_attempt").length;
+
+// // Subtract "no_attempt" count
+// const finalCount = totaltopiccount - noAttemptCount;
+// console.log('finalCount', finalCount);
+
+// const progressPercentage = totaltopiccount == 0
+// ? 0
+// : (finalCount / totaltopiccount) * 100;
+
       // Number of images (Fixed 5)
       // const totalImages = 3;
       // const filledImages = Math.round((progressPercentage / 100) * totalImages);
@@ -169,6 +192,7 @@ const Progress = ({
        // Check if sequence contains any 1, 2, 3, or 4
        const validSequence = chapter.sequence.filter(num => [0,1, 2, 3].includes(num));
             console.log('sequence',validSequence);
+
       return (
             <button  key={index}
             style={{
@@ -210,36 +234,35 @@ const Progress = ({
                     </>
                   )}
                 </div>
-{/* Only show images if sequence has 1, 2, 3, or 4 */}
-{validSequence.length > 0 ? (
-                    <div style={{
-                      display: "flex",
-                      width: "100%",
-                      justifyContent: "space-between",
-                      transition: "width 0.3s ease-in-out",
-                    }}>
-                      {validSequence.map((num, i) => (
-                        <Image
-                          key={i}
-                          src={imageMap[num]}
-                          alt="progress stage"
-                          width={30}
-                          height={30}
-                        />
-                      ))}
-                    </div>
-                  ) : <div></div>}
 
+          {validSequence.length > 0 ? (
+                              <div style={{
+                                display: "flex",
+                                width: `${progressPercentage}%`,
+                                justifyContent: "space-between",
+                                transition: "width 0.3s ease-in-out",
+                              }}>
+                                {validSequence.map((num, i) => (
+                                  console.log('num',num),
+                                  <Image
+                                    key={i}
+                                    src={imageMap[num]}
+                                    alt="progress stage"
+                                    width={30}
+                                    height={30}
+                                  />
+                                ))}
+                              </div>
+                            ) : <div></div>}
 
-                <div className="progress-bar">
-                  <div className="progress-fill" style={{ width: `${progressPercentage}%` }}></div>
-                </div>
-              </div>
+                          <div className="progress-bar">
+                            <div className="progress-fill" style={{ width: `${progressPercentage}%` }}></div>
+                          </div>
+                        </div>
+                      </button>
+                )
 
-            </button>
-      )
-           
-})
+          })
         ) : (
           <Loader />
         )}

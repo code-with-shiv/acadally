@@ -178,7 +178,7 @@ const Quiz = () => {
     setShowResultPopup(false);
 
     if(homeId){
-      router.back(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
+      router.push(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
       }else{
         router.back();
       }
@@ -214,7 +214,7 @@ const Quiz = () => {
     setShowResultPopup(false);
 
     if(homeId){
-      router.back(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
+      router.push(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
     }else{
       router.back();
     }

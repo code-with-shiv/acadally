@@ -120,7 +120,7 @@ export default function ProgressChpt() {
     const fetchChapterDataTab1 = async () => {
       try {
         const response = await axiosInstance.get(
-          `studentapis/get_student_report_data?course_id=${courseId}&chapter_id=${chapterId}&tab=2`
+          `studentapis/get_student_report_data?course_id=${courseId}&chapter_id=${chapterId}`
         );
         const data = response.data;
         setProgressChapterDataTab(data);
