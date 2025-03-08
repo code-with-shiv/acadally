@@ -42,9 +42,9 @@
   justify-content: center;
   font-weight: bold;
 }
-
+/* 
 .step.active {
-}
+} */
 
 .step.inactive {
   background-color: #cccccc; /* Gray out inactive steps */
@@ -59,43 +59,12 @@
 }
 
 .connector.active {
-  background-color: #6166AE; /* Highlight active connectors */
+  background-color: #6166AE;
 }
 
 .connector.inactive {
-  background-color: #cccccc; /* Gray out inactive connectors */
+  background-color: #cccccc;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 .dashboard-page {
   display: flex;
@@ -2500,4 +2469,156 @@ span.unassigned.fw {
   max-width: 150px;
   border-radius: 8px;
   margin-top: 5px;
+}
+
+.reportmainpercent{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+
+}
+
+.reportmainpercent p{
+  font-size: 30px;
+  font-weight: 800;
+  margin: 0px;
+}
+
+
+
+
+.gradetab-toggle {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0 10px;
+  background-color: #fff;
+  border-radius: 25px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.grades {
+  font-size: 16px;
+  color: #535353;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  width: 32%;
+  text-align: center;
+  background-color: transparent;
+  padding: 10px 0;
+}
+
+.grades.active {
+  color: #6166AE;
+  font-weight: 700;
+  border-bottom: 4px solid #6166AE;
+}
+
+
+
+
+.custom-class-card {
+  width: auto;
+  background-color: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  border-left: 5px solid #6166AE;
+}
+
+.custom-card-content {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.custom-icon-container {
+  /* width: 50px; */
+  /* height: 50px; */
+  /* border-radius: 12px; */
+  /* background-color: #f0f0f0; */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-right: 5px;
+  margin-left: -5px;
+}
+
+/* .custom-icon {
+  width: 25px;
+  height: 25px;
+  color: #6166ae;
+} */
+
+.custom-text-container {
+  flex-grow: 1;
+}
+
+.custom-class-name {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0px;
+  color: #333;
+}
+.gradeclassbox{
+  font-size: 16px;
+  font-weight: 700;
+  margin: 20px 0px;
+}
+
+.bar-chart-container {
+  margin-top: 20px;
+  padding: 20px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.bar-chart-container h3 {
+  text-align: center;
+  font-size: 20px;
+  margin-bottom: 20px;
+
+}
+
+
+
+.class-tabs {
+  display: flex;
+  gap: 10px;
+  background-color: #f1f4fb;
+  padding: 5px 10px;
+  border-radius: 20px;
+}
+
+.tab-button {
+  background-color: transparent;
+  border: none;
+  border-radius: 20px;
+  padding: 2px 15px;
+  font-size: 12px;
+  color: #8a8a8a;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.tab-button.active {
+  background-color: #6166ae;
+  color: white;
+  font-weight: bold;
+}
+
+
+
+
+.reportpercentbg1,
+.reportpercentbg2,
+.reportpercentbg3{
+  width: 14%;
+  /* background-image: url(path/to/completion-background.jpg); */
+  background-size: cover;
+  background-position: center;
 }

@@ -46,6 +46,10 @@ const nextConfig = {
 //   domains: ["leap2cdn-b8hhbrcsdugbacgc.z02.azurefd.net"],
 // },
 
+images: {
+  domains: ["api.acadally.com","crm.acadally.com","leap2cdn-b8hhbrcsdugbacgc.z02.azurefd.net"],
+},
+
 
   webpack: (config, { isServer, webpack }) => {
     // Disable CSS source maps in production (you can also disable for dev if you prefer)
