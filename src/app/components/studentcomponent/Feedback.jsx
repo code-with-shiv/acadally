@@ -1,5 +1,8 @@
 'use client';
-import React, { useState } from "react";
+import React, { use, useEffect, useState } from "react";
+import 'bootstrap/dist/css/bootstrap.min.css';
+import { OverlayTrigger, Tooltip } from "react-bootstrap";
+
 import Select from 'react-select';
 import { FiChevronDown } from 'react-icons/fi';
 import Image from "next/image";
@@ -10,7 +13,11 @@ import Down from "../../../../public/images/studentimg/down.svg";
 import FAQ from "../../../../public/images/studentimg/FeedbackFAQ.svg";
 import studentTicket from "../../../../public/images/studentimg/studentTicket.svg";
 import StudentFeadback from '../../../../public/images/studentimg/StudentFeadback.svg';
-
+import axiosInstance from "../../auth";
+import { useRouter } from "next/navigation";
+import Loader from "../../components/studentcomponent/Loader";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 const customStyles = {
     control: (base) => ({
         ...base,
@@ -53,61 +60,66 @@ const customStyles = {
     }),
 };
 
-const subjectOptions = [
-    { value: 'maths', label: 'Maths' },
-    { value: 'science', label: 'Science' },
-];
+// const subjectOptions = [
+//     { value: 'maths', label: 'Maths' },
+//     { value: 'science', label: 'Science' },
+// ];
 
 const issueTypeOptions = [
-    { value: 'content', label: 'Content' },
-    { value: 'technical', label: 'Technical' },
-    { value: 'onboarding', label: 'Onboarding' },
-    { value: 'other', label: 'Other' },
+    { value: 'content', label: 'Content issue' },
+    { value: 'Tech', label: 'Tech' },
+    { value: 'others', label: 'others' },
 ];
 
-const chapterOptions = [
-    { value: 'lines_angles', label: 'Lines and Angles' },
-    { value: 'algebra', label: 'Algebra' },
-];
+// const chapterOptions = [
+//     { value: 'lines_angles', label: 'Lines and Angles' },
+//     { value: 'algebra', label: 'Algebra' },
+// ];
 
-const topicOptions = [
-    { value: 'parallel_lines', label: 'Parallel Lines' },
-    { value: 'quadratic_equations', label: 'Quadratic Equations' },
-];
+// const topicOptions = [
+//     { value: 'parallel_lines', label: 'Parallel Lines' },
+//     { value: 'quadratic_equations', label: 'Quadratic Equations' },
+// ];
 
-const ticketData = [
-    {
-        ticketNo: '12345',
-        description: 'My Application is not working',
-        issueType: 'Tech',
-        date: '9 Sept 2024',
-    },
-    {
-        ticketNo: '12345',
-        description: 'My Application is not working',
-        issueType: 'Tech',
-        date: '9 Sept 2024',
-    },
-    {
-        ticketNo: '12345',
-        description: 'My Application is not working',
-        issueType: 'Tech',
-        date: '9 Sept 2024',
-    },
-    {
-        ticketNo: '12345',
-        description: 'My Application is not working',
-        issueType: 'Tech',
-        date: '9 Sept 2024',
-    },
-    {
-        ticketNo: '12345',
-        description: 'My Application is not working',
-        issueType: 'Tech',
-        date: '9 Sept 2024',
-    },
-    // Add more ticket data here as needed
+const quizTypeOptions = [
+    { value: 'CRQ', label: 'CRQ' },
+    { value: 'PE', label: 'PE' },
+    { value: 'CLT', label: 'CLT' },
+    { value: 'PAA', label: 'PAA' },
 ];
+// const ticketData = [
+//     {
+//         ticketNo: '12345',
+//         description: 'My Application is not working',
+//         issueType: 'Tech',
+//         date: '9 Sept 2024',
+//     },
+//     {
+//         ticketNo: '12345',
+//         description: 'My Application is not working',
+//         issueType: 'Tech',
+//         date: '9 Sept 2024',
+//     },
+//     {
+//         ticketNo: '12345',
+//         description: 'My Application is not working',
+//         issueType: 'Tech',
+//         date: '9 Sept 2024',
+//     },
+//     {
+//         ticketNo: '12345',
+//         description: 'My Application is not working',
+//         issueType: 'Tech',
+//         date: '9 Sept 2024',
+//     },
+//     {
+//         ticketNo: '12345',
+//         description: 'My Application is not working',
+//         issueType: 'Tech',
+//         date: '9 Sept 2024',
+//     },
+//     // Add more ticket data here as needed
+// ];
 
 
 const faqList = [
@@ -134,15 +146,28 @@ const faqList = [
 
 ];
 
-const Feedback = () => {
+const Feedback = ({studentId}) => {
+    const router = useRouter();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedSubject, setSelectedSubject] = useState(null);
     const [selectedIssueType, setSelectedIssueType] = useState(null);
     const [selectedChapter, setSelectedChapter] = useState(null);
     const [selectedTopic, setSelectedTopic] = useState(null);
+    const [selectedQuiz, setSelectedQuiz] = useState(null);
     const [uploadedFiles, setUploadedFiles] = useState([]);
-
+    const [courses, setCourses] = useState([]);
+    const [subjectOptions,setSubjectOptions] = useState([]);
     const [activeIndex, setActiveIndex] = useState(null);
+    const [chapterOptions,seChapterOptions] = useState([]);
+    const [tickets, setTickets] = useState([]);
+    const[topicOptions,setTopicOptions] = useState([]);
+    const [description, setDescription] = useState("");
+    const[recallTicket,setRecallTicket] = useState(0);
+    const [isLoader, setIsLoader] = useState(false);
+    console.log('studentId',studentId)
+//   const [loading, setLoading] = useState(true);
+//   const [error, setError] = useState(null);
+
     const toggleFAQ = (index) => {
         setActiveIndex(activeIndex === index ? null : index);
     };
@@ -152,13 +177,424 @@ const Feedback = () => {
     };
 
     const handleFileUpload = (event) => {
-        const files = Array.from(event.target.files);
-        setUploadedFiles([...uploadedFiles, ...files]);
+        // const files = Array.from(event.target.files);
+        // setUploadedFiles([...uploadedFiles, ...files]);
+        const file = event.target.files[0]; // Get the first file (single upload)
+    if (file) {
+        setUploadedFiles(file); // Replace the existing file instead of appending
+    }
     };
 
-    const removeFile = (index) => {
-        setUploadedFiles(uploadedFiles.filter((_, i) => i !== index));
+    const removeFile = () => {
+        setUploadedFiles('');
+        // setUploadedFiles(uploadedFiles.filter((_, i) => i !== index));
     };
+
+    useEffect(() => {
+        
+        const fetchTickets = async () => {
+            setIsLoader(true);
+          try {
+            const response = await axiosInstance.get(`/onboarding/get_user_tickets/?userid=${studentId.student_id}`);
+            console.log('get_user_tickets',response);
+            if(response.status == 200){
+                const tickets = response.data.data.message.values?.map((ticket) => ({
+                    ticketNo: ticket[0] || "N/A", // "name"
+                    owner: ticket[1] || "Unknown", // "owner"
+                    date: ticket[2] || "N/A", // "creation"
+                    subject: ticket[3] || "N/A", // "subject"
+                    status: ticket[4] || "N/A", // "status"
+                    ticketStatus: ticket[5] || "N/A", // "ticket_status"
+                    userId: ticket[6] || "N/A", // "custom_userid"
+                    priority: ticket[7] || "N/A", // "priority"
+                    issueType: ticket[8] || "N/A", // "issue_type"
+                    description: ticket[9] || "No description provided", // "description"
+                  })) || [];
+                  console.log('tickets',tickets);
+            setTickets(tickets); // Adjust based on API response structure
+            setIsLoader(false);
+            }
+          } catch (err) {
+            setIsLoader(false);
+            // setError(err.message);
+            console.log('Error',err);
+          } finally {
+           
+          }
+        };
+    if(studentId.student_id > 0)
+    {
+        
+        fetchTickets();
+
+    }
+      }, [studentId.student_id,recallTicket]);
+    
+      const handleFeeddBackChat = (ticketNo) => {
+        setIsLoader(true);
+        if (!ticketNo) {
+            setIsLoader(false);
+          console.error("Invalid ticket number");
+          return;
+        }
+        router.push(`/student/feedbackchat?ticketId=${ticketNo}`)
+        console.log("Navigating to feedback chat for ticket:", ticketNo);
+      };
+
+      useEffect(() => {
+        const fetchCourses = async () => {
+          try {
+            const response = await axiosInstance.get("/studentapis/get_student_course");
+            console.log('coursedata',response)
+            if(response.data.status == 'Success' ){
+
+                const subjectOptionsData = response.data.data.map(item => ({
+                    value: item.subject_name,
+                    label: item.subject_name
+                }));
+                setSubjectOptions(subjectOptionsData);
+                console.log('subject',subjectOptionsData)
+            setCourses(response.data.data);
+           
+            }
+          } catch (error) {
+            console.error("Error fetching student courses:", error);
+            // setError("Failed to fetch courses");
+          } finally {
+            // setLoading(false);
+          }
+        };
+
+        fetchCourses();
+      }, []);
+
+    //   const renderTooltip = (props) => (
+    //     <Tooltip id="description-tooltip" {...props}>
+    //       {ticket.description}
+    //     </Tooltip>
+    //   );
+
+    const getTopicOptions = (selectedSubject, selectedChapter, data) => {
+        const subject = data.find(sub => 
+          sub.subject_name == selectedSubject
+        );
+
+        if (!subject) return [];
+
+        const chapter = subject.chapter_data.find(chap =>
+          chap.chapter_name == selectedChapter
+        );
+
+        return chapter
+          ? chapter.topic_names.map(topic => ({
+              value: topic,
+              label: topic
+            }))
+          : [];
+      };
+
+    const handleSelectedChapter = (chapterValue) => {
+        console.log("Selected Subject:", chapterValue);
+        // Add your logic here to filter chapters based on the subject
+
+        // const chapters = getChapterOptions(subjectValue, courses);
+        // const handleSelectedTopic = (selectedOption) => {
+            // setSelectedChapter(selectedOption);
+            console.log(selectedSubject.label, chapterValue.label, courses);
+            const topics = getTopicOptions(selectedSubject.label, chapterValue, courses);
+            console.log('topics',topics);
+            setTopicOptions(topics);
+            // setTopicOptions(topics);
+        //   };
+      };
+      const getChapterOptions = (selectedSubject, data) => {
+        const subject = data.find(sub => 
+          sub.subject_name == selectedSubject
+        );
+        return subject
+          ? subject.chapter_data.map(chapter => ({
+              value: chapter.chapter_name,
+              label: chapter.chapter_name
+            }))
+          : [];
+      };
+      
+      const handleSelectedSubject = (subjectValue) => {
+        console.log("Selected Subject:", subjectValue);
+        // Add your logic here to filter chapters based on the subject
+        console.log('subjectValue',subjectValue);
+        console.log('subjectValuecourses',courses);
+        const chapters = getChapterOptions(subjectValue, courses);
+        seChapterOptions(chapters);
+        console.log('chapters',chapters);
+      };
+
+
+
+
+      const handleSubmit = async () => {
+         setIsLoader(true);
+
+         
+
+        //  if (roleName == "") {
+        //     setIsLoader(false);
+        //     toast.error("Role Can Not Be Empty", {
+        //       position: "bottom-center",
+        //       autoClose: 5000,
+        //       hideProgressBar: false,
+        //       closeOnClick: true,
+        //       pauseOnHover: true,
+        //       draggable: true,
+        //       progress: undefined,
+        //       theme: "colored",
+        //     });
+        //     return;
+        //   }
+  
+        const formData = new FormData();
+        formData.append("userid", studentId?.student_id || "");
+        formData.append("class", studentId?.section_name || "");
+        formData.append("is_parent", "No");
+        formData.append("email", studentId?.email || "");
+        formData.append("school",studentId?.school_name || "");
+
+        
+
+        if(selectedIssueType?.value == 'content'){
+            formData.append("chapter", selectedChapter?.label || "");
+            formData.append("topic", selectedTopic?.label || "");
+            formData.append("activities", selectedQuiz?.label || "");
+        }else if(selectedIssueType?.value == 'others'){
+            formData.append("chapter", selectedChapter?.label || "");
+            formData.append("topic", selectedTopic?.label || "");
+            formData.append("activities", "");
+        }else{
+            formData.append("chapter",  "");
+           formData.append("topic", "");
+      // }
+  
+          formData.append("activities","");
+        }
+        formData.append("subject", selectedSubject?.label || "");
+        formData.append("status", "Open");
+        formData.append("priority", "");
+        formData.append("issue_type", selectedIssueType?.value || "");
+        formData.append("name", studentId?.first_name + studentId?.last_name);
+        formData.append("description", description || "");
+        formData.append("subjects", selectedSubject?.label || "");
+        
+        // if (selectedIssueType?.value === "Content") {
+         
+    
+
+        // Attach files to FormData
+        // uploadedFiles.forEach((file) => {
+            if(uploadedFiles){
+                console.log('uploadedFiles11',uploadedFiles);
+          formData.append("content", uploadedFiles);
+            }
+        // });
+    
+        console.log('formData',formData);
+        console.log('FormData contents:');
+        formData.forEach((value, key) => {
+            console.log(`${key}:`, value);
+        });
+        try {
+
+            if(selectedIssueType?.value == 'Tech'){
+                if(!selectedSubject?.label){
+                setIsLoader(false);
+                toast.error("Please Select Subject", {
+                  position: "bottom-center",
+                  autoClose: 5000,
+                  hideProgressBar: false,
+                  closeOnClick: true,
+                  pauseOnHover: true,
+                  draggable: true,
+                  progress: undefined,
+                  theme: "colored",
+                });
+                return;
+                }else if(!description.trim()){
+                    setIsLoader(false);
+                    toast.error("Description Can Not Be Empty", {
+                      position: "bottom-center",
+                      autoClose: 5000,
+                      hideProgressBar: false,
+                      closeOnClick: true,
+                      pauseOnHover: true,
+                      draggable: true,
+                      progress: undefined,
+                      theme: "colored",
+                    });
+                    return;
+                    }
+             }else if(selectedIssueType?.value == 'content'){
+                if(!selectedSubject?.label){
+                setIsLoader(false);
+                toast.error("Please Select Subject", {
+                  position: "bottom-center",
+                  autoClose: 5000,
+                  hideProgressBar: false,
+                  closeOnClick: true,
+                  pauseOnHover: true,
+                  draggable: true,
+                  progress: undefined,
+                  theme: "colored",
+                });
+                return;
+                }else if(!selectedChapter?.label){
+                    setIsLoader(false);
+                    toast.error("Please Select Chapter", {
+                      position: "bottom-center",
+                      autoClose: 5000,
+                      hideProgressBar: false,
+                      closeOnClick: true,
+                      pauseOnHover: true,
+                      draggable: true,
+                      progress: undefined,
+                      theme: "colored",
+                    });
+                    return;
+                    }else if(!selectedTopic?.label){
+                        setIsLoader(false);
+                        toast.error("Please Select Topic", {
+                          position: "bottom-center",
+                          autoClose: 5000,
+                          hideProgressBar: false,
+                          closeOnClick: true,
+                          pauseOnHover: true,
+                          draggable: true,
+                          progress: undefined,
+                          theme: "colored",
+                        });
+                        return;
+                        }else if(!selectedQuiz?.label){
+                            setIsLoader(false);
+                            toast.error("Please Select Quiz Type", {
+                              position: "bottom-center",
+                              autoClose: 5000,
+                              hideProgressBar: false,
+                              closeOnClick: true,
+                              pauseOnHover: true,
+                              draggable: true,
+                              progress: undefined,
+                              theme: "colored",
+                            });
+                            return;
+                            }else if(!description.trim()){
+                    setIsLoader(false);
+                    toast.error("Description Can Not Be Empty", {
+                      position: "bottom-center",
+                      autoClose: 5000,
+                      hideProgressBar: false,
+                      closeOnClick: true,
+                      pauseOnHover: true,
+                      draggable: true,
+                      progress: undefined,
+                      theme: "colored",
+                    });
+                    return;
+                    }
+             } else if(selectedIssueType?.value == 'others'){
+                if(!selectedSubject?.label){
+                setIsLoader(false);
+                toast.error("Please Select Subject", {
+                  position: "bottom-center",
+                  autoClose: 5000,
+                  hideProgressBar: false,
+                  closeOnClick: true,
+                  pauseOnHover: true,
+                  draggable: true,
+                  progress: undefined,
+                  theme: "colored",
+                });
+                return;
+                }else if(!selectedChapter?.label){
+                    setIsLoader(false);
+                    toast.error("Please Select Chapter", {
+                      position: "bottom-center",
+                      autoClose: 5000,
+                      hideProgressBar: false,
+                      closeOnClick: true,
+                      pauseOnHover: true,
+                      draggable: true,
+                      progress: undefined,
+                      theme: "colored",
+                    });
+                    return;
+                    }else if(!selectedTopic?.label){
+                        setIsLoader(false);
+                        toast.error("Please Select Topic", {
+                          position: "bottom-center",
+                          autoClose: 5000,
+                          hideProgressBar: false,
+                          closeOnClick: true,
+                          pauseOnHover: true,
+                          draggable: true,
+                          progress: undefined,
+                          theme: "colored",
+                        });
+                        return;
+                        }else if(!description.trim()){
+                    setIsLoader(false);
+                    toast.error("Description Can Not Be Empty", {
+                      position: "bottom-center",
+                      autoClose: 5000,
+                      hideProgressBar: false,
+                      closeOnClick: true,
+                      pauseOnHover: true,
+                      draggable: true,
+                      progress: undefined,
+                      theme: "colored",
+                    });
+                    return;
+                    }
+             }else{
+                setIsLoader(false);
+                toast.error("Please Select Issue Type", {
+                    position: "bottom-center",
+                    autoClose: 5000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "colored",
+                  });
+                  return;
+             }
+
+            const response = await axiosInstance.post('/onboarding/add_ticket/', formData, {
+              headers: {
+                "Content-Type": "multipart/form-data",  // ✅ Ensures correct format for file uploads
+              },
+            });
+        
+            setRecallTicket((prev) => (prev === 0 ? 1 : 0));
+            console.log('API Response:', response);
+            setIsModalOpen(false);
+            setIsLoader(false);
+            toast.success('Ticket Created Successfully!', {
+                position: "bottom-center",
+                autoClose: 5000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "colored",
+              });
+  
+            // return response;  // ✅ Axios returns full response
+          } catch (error) {
+            setIsLoader(false);
+            console.error('Error adding ticket:', error.response?.data || error.message);
+            // throw error;
+          }
+      };
 
     return (
         <div className="raiseAticket">
@@ -177,7 +613,9 @@ const Feedback = () => {
                         </div>
                     </div>
                     <div>
-                        <button className="yes-btn" onClick={() => setIsModalOpen(true)} style={{ width: '200px', marginTop: '30px' }}>
+                        <button className="yes-btn" onClick={() => {setSelectedIssueType([]);
+                            setSelectedSubject([]);setSelectedChapter([]);setSelectedTopic([]);
+                            setSelectedQuiz([]);setDescription('');setUploadedFiles([]);setIsModalOpen(true)}} style={{ width: '200px', marginTop: '30px' }}>
                             Raise a Ticket
                         </button>
                     </div>
@@ -192,7 +630,15 @@ const Feedback = () => {
                 </div>
 
                 <div className="feedback-cards">
-                    {ticketData.slice(0, showAll ? ticketData.length : 3).map((ticket, index) => (
+                {tickets.slice(0, showAll ? tickets.length : 3).map((ticket, index) => {
+                    console.log('ticket.ticketStatus',ticket.ticketStatus)
+            let activeStep = 1;
+            if (ticket.ticketStatus === "In progress") {
+              activeStep = 2;
+            } else if (ticket.ticketStatus === "Resolved") {
+              activeStep = 3;
+            }
+            return (
                         // {ticketData.map((ticket, index) => (
                         <div key={index} className="feedback-card">
                             <div className="ticket-header" style={{ display: 'flex', gap: '5px', width: '100%' }}>
@@ -205,7 +651,23 @@ const Feedback = () => {
                                         <button className="ticket-button">Ticket No. {ticket.ticketNo}</button>
                                     </div>
                                     <div >
-                                        <p className="class-students" style={{ display: 'flex', flexDirection: 'row' }}> Description <span class="truncate-text" style={{ fontWeight: '700' }}> -  {ticket.description}</span></p>
+                                        {/* <p className="class-students" style={{ display: 'flex', flexDirection: 'row' }}> Description <span class="truncate-text" style={{ fontWeight: '700' }}> -  {ticket.description}</span></p> */}
+                                        <p className="class-students" style={{ display: 'flex', flexDirection: 'row' }}>
+  Description
+  <OverlayTrigger
+    placement="auto"
+    delay={{ show: 250, hide: 400 }}
+    overlay={
+        <Tooltip id={`tooltip-${ticket.ticketNo}`}>
+          {ticket.description}
+        </Tooltip>
+      }
+  >
+    <span className="truncate-text" style={{ fontWeight: '700', cursor: 'pointer' }}>
+      - {ticket.description}
+    </span>
+  </OverlayTrigger>
+</p>
                                     </div>
                                 </div>
                             </div>
@@ -220,26 +682,28 @@ const Feedback = () => {
                                         {new Date(ticket.date).toLocaleDateString('en-GB')}
                                     </div>
                                 </div>
+
                                 <div className="progress-wrapper">
-                                    <div className="step step-1">1</div>
-                                    <div className="connector connector-1"></div>
-                                    <div className="step step-2">2</div>
-                                    <div className="connector connector-2 dashed"></div>
-                                    <div className="step step-3">3</div>
-                                </div>
-                                <div className="labels">
-                                    <span className="status-label">Open</span>
-                                    <span className="status-label" style={{ marginLeft: '10px' }}>Under Resolution</span>
-                                    <span className="status-label">Resolved</span>
-                                </div>
+                                <div className={`step  ${activeStep >= 1 ? 'active step-1' : ' inactive'}`}>1</div>
+                            <div className={`connector connector-1 ${activeStep >= 2 ? 'active' : 'inactive dashed'}`}></div>
+                            <div className={`step  ${activeStep >= 2 ? 'active step-2' : 'inactive '}`}>2</div>
+                            <div className={`connector connector-2 ${activeStep >= 3 ? 'active' : 'inactive dashed'} `}></div>
+                            <div className={`step  ${activeStep >= 3 ? 'active step-3' : 'inactive'}`}>3</div>
+                                        </div>
+            <div className="labels">
+                    <span className="status-label" style={{ color: activeStep === 1 ? 'gray' : 'gray' }}>Open</span>
+                    <span className="status-label" style={{ marginLeft: '10px', color: activeStep === 2 ? 'gray' : 'gray' }}>Under Resolution</span>
+                    <span className="status-label" style={{ color: activeStep === 3 ? 'gray' : 'gray' }}>Resolved</span>
+                  </div>
                                 <div>
-                                    <button className="view-report-button" onClick={() => setShowChatBox(true)} >
+                                    <button className="view-report-button" onClick={() => handleFeeddBackChat(ticket.ticketNo)} >
                                         View Report
                                     </button>
                                 </div>
                             </div>
                         </div>
-                    ))}
+                     );
+                    })}
                 </div>
 
                 <div className="feedbackHeading ">
@@ -273,6 +737,8 @@ const Feedback = () => {
                             )}
                         </div>
                     ))}
+
+
                 </div>
 
                 {isModalOpen && (
@@ -295,28 +761,53 @@ const Feedback = () => {
                             </div>
 
                             {/* Conditionally render Chapter & Topic dropdowns if Issue Type is "Content" */}
-                            {selectedIssueType?.value === "content" && (
-                                <>
-                                    <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
+                            <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
                                         <label>Subject</label>
                                         <Select
                                             instanceId='subject-select'
                                             value={selectedSubject}
-                                            onChange={setSelectedSubject}
+                                            // onChange={setSelectedSubject}
                                             options={subjectOptions}
+                                            onChange={(selectedOption) => {
+                                                setSelectedSubject(selectedOption);
+                                                handleSelectedSubject(selectedOption?.label);
+                                              }}
                                             placeholder='Select Subject'
                                             styles={customStyles}
                                             isSearchable={false}
                                             components={{ DropdownIndicator: () => <FiChevronDown /> }}
                                         />
                                     </div>
-
+                            {(selectedIssueType?.value == "content" || selectedIssueType?.value == "others")&& (
+                                <>
+                                    {/* <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
+                                        <label>Subject</label>
+                                        <Select
+                                            instanceId='subject-select'
+                                            value={selectedSubject}
+                                            // onChange={setSelectedSubject}
+                                            options={subjectOptions}
+                                            onChange={(selectedOption) => {
+                                                setSelectedSubject(selectedOption);
+                                                handleSelectedSubject(selectedOption?.label);
+                                              }}
+                                            placeholder='Select Subject'
+                                            styles={customStyles}
+                                            isSearchable={false}
+                                            components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                                        />
+                                    </div> */}
+                                {selectedSubject?.value && (
                                     <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
                                         <label>Chapter</label>
                                         <Select
                                             instanceId='chapter-select'
                                             value={selectedChapter}
-                                            onChange={setSelectedChapter}
+                                            onChange={(selectedOption) => {
+                                                setSelectedChapter(selectedOption);
+                                                handleSelectedChapter(selectedOption?.label);
+                                              }}
+                                        
                                             options={chapterOptions}
                                             placeholder='Select Chapter'
                                             styles={customStyles}
@@ -324,8 +815,10 @@ const Feedback = () => {
                                             components={{ DropdownIndicator: () => <FiChevronDown /> }}
                                         />
                                     </div>
+                                    )}
+                                    
 
-                                    <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
+                                        {selectedChapter?.value && (                                    <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
                                         <label>Topic</label>
                                         <Select
                                             instanceId='topic-select'
@@ -338,12 +831,34 @@ const Feedback = () => {
                                             components={{ DropdownIndicator: () => <FiChevronDown /> }}
                                         />
                                     </div>
+                                )}
+
+{(selectedIssueType?.value === "content" && selectedTopic?.value) && (
+
+                                        
+<div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
+    <label>Select Quiz Type</label>
+    <Select
+        instanceId='quiz-select'
+        value={selectedQuiz}
+        onChange={setSelectedQuiz}
+        options={quizTypeOptions}
+        placeholder='Select Quiz'
+        styles={customStyles}
+        isSearchable={false}
+        components={{ DropdownIndicator: () => <FiChevronDown /> }}
+    />
+</div>
+    )}
                                 </>
                             )}
 
                             <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
                                 <label>Describe the issue</label>
-                                <textarea className='issue-description' placeholder='Enter the issue details...'></textarea>
+                                <textarea className='issue-description' placeholder='Enter the issue details...'
+                                 value={description}
+                                 onChange={(e) => setDescription(e.target.value)}
+                                ></textarea>
                             </div>
 
                             <div className='file-upload-container'>
@@ -354,7 +869,7 @@ const Feedback = () => {
                                             <input
                                                 type='file'
                                                 className='file-upload-input'
-                                                multiple
+                                                // multiple
                                                 accept='image/*, .pdf'
                                                 onChange={handleFileUpload}
                                             />
@@ -365,12 +880,14 @@ const Feedback = () => {
                                         </label>
                                     </div>
                                     <div className='uploaded-files'>
-                                        {uploadedFiles.map((file, index) => (
-                                            <div key={index} className='uploaded-file'>
-                                                <span>{file.name}</span>
-                                                <button onClick={() => removeFile(index)}>X</button>
+                                        {/* {/* {uploadedFiles?.map((file, index) => ( */}
+                                        {uploadedFiles.name && (
+                                            <div className='uploaded-file'>
+                                                <span>{uploadedFiles.name}</span>
+                                                <button onClick={() => removeFile()}>X</button>
                                             </div>
-                                        ))}
+                                            )}
+                                        {/* ))} */} 
                                     </div>
                                 </div>
                             </div>
@@ -386,13 +903,27 @@ const Feedback = () => {
                                 >
                                     Cancel
                                 </button>
-                                <button className="yes-btn">
+                                <button className="yes-btn" onClick={handleSubmit}>
                                     Submit
                                 </button>
+                               
                             </div>
                         </div>
                     </div>
                 )}
+                 <ToastContainer
+        position="bottom-center"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="colored"
+      />
+                {isLoader ? <Loader /> : ""}
             </div>
         </div>
     );

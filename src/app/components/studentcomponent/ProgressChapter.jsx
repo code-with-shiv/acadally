@@ -544,7 +544,6 @@ import MasterIcon from "../../../../public/images/studentimg/MasterIcon.svg";
 
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import axiosInstance from "../../auth";
-
 const Progress = ({
   progressChapterData,
   progressChapterDataTab,
@@ -949,7 +948,7 @@ const Progress = ({
     //     : "";
 
     router.push(
-      `/student/reviewmyattempt?school_id=${schoolIdFeedback}&section_id=${sectionId}&course_id=${courseId}&test_type=CRQ&chapter_id=${chapterId}&home=1&topic_id=0`
+      `/student/reviewmyattempt?school_id=${schoolIdFeedback}&section_id=${sectionId}&course_id=${courseId}&test_type=CRQ&chapter_id=${chapterId}&home=2&topic_id=0`
     );
   };
 
@@ -974,12 +973,12 @@ const Progress = ({
     //     : "";
 
     router.push(
-      `/student/reviewmyattempt?school_id=${schoolIdFeedback}&section_id=${sectionId}&course_id=${courseId}&test_type=CLT&chapter_id=${chapterId}&home=1&topic_id=0`
+      `/student/reviewmyattempt?school_id=${schoolIdFeedback}&section_id=${sectionId}&course_id=${courseId}&test_type=CLT&chapter_id=${chapterId}&home=2&topic_id=0`
     );
   };
 
   const handleGoBack = () => {
-    router.back();
+    router.push('/student/progress');
   };
 
   const handleGoHomeCLT = () => {
@@ -1045,22 +1044,20 @@ const Progress = ({
       </div>
       <div className="tabs">
         <div className="swift-tab">
-          {progressChapterDataTab?.data?.is_crq_available == true && (
-            <button
-              className={`tab ${activeTab === "readiness" ? "active" : ""}`}
-              onClick={() => {
-                setActiveTab("readiness");
-                handleCrq(0, progressChapterDataTab?.data?.crq_required_gem, progressChapterDataTab?.data?.crq_reward_awarded, progressChapterDataTab?.data?.chapter_name, progressChapterDataTab?.data?.school_id, progressChapterDataTab?.data?.section_id, progressChapterDataTab?.data?.is_crq_submit, progressChapterDataTab?.data?.is_crq_saved, progressChapterDataTab?.data?.is_crq_available);
-              }}
-            >
-              Readiness
-            </button>
+        {progressChapterDataTab?.data?.crq_test_id == 0 &&(
+          <button
+            className={`tab ${activeTab === "readiness" ? "active" : ""}`}
+            onClick={() => {setActiveTab("readiness");
+              handleCrq(0,progressChapterDataTab?.data?.crq_required_gem,progressChapterDataTab?.data?.crq_reward_awarded,progressChapterDataTab?.data?.chapter_name,progressChapterDataTab?.data?.school_id,progressChapterDataTab?.data?.section_id,progressChapterDataTab?.data?.is_crq_submit,progressChapterDataTab?.data?.is_crq_saved,progressChapterDataTab?.data?.is_crq_available);
+             }}
+          >
+            Readiness
+          </button>
           )}
-          {progressChapterDataTab?.data?.is_clt_available == true && (
-            <button
-              className={`tab ${activeTab === "performance" ? "active" : ""}`}
-              onClick={() => {
-                setActiveTab("performance");
+          {progressChapterDataTab?.data?.clt_test_id == 0 &&(
+          <button
+            className={`tab ${activeTab === "performance" ? "active" : ""}`}
+            onClick={() => {setActiveTab("performance");
 
                 handleClt(0, progressChapterDataTab?.data?.clt_required_gem, progressChapterDataTab?.data?.clt_reward_awarded, progressChapterDataTab?.data?.chapter_name, progressChapterDataTab?.data?.school_id, progressChapterDataTab?.data?.section_id, progressChapterDataTab?.data?.is_clt_submit, progressChapterDataTab?.data?.is_clt_saved, progressChapterDataTab?.data?.is_clt_available);
 
@@ -1592,7 +1589,7 @@ const Progress = ({
           </div>
         </div>
       )}
-
+{isLoader ? <Loader /> : ""}
     </div>
   );
 };

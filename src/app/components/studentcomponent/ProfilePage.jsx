@@ -78,13 +78,14 @@ const ProfilePage = ({ subjectData }) => {
                     <div
                       key={index}
                       className={`profile-badge-item ${
-                        badge.collected > -1 ? "clickable" : ""
+                        badge.collected > 0 ? "" : ""
+                        //  badge.collected > 0 ? "clickable" : ""
                       }`}
-                      onClick={
-                        badge.collected > -1
-                          ? () => handleBadgeClick(badge.badge_type)
-                          : undefined
-                      }
+                      // onClick={
+                      //   badge.collected > -1
+                      //     ? () => handleBadgeClick(badge.badge_type)
+                      //     : undefined
+                      // }
                     >
                       <div className="profile-badge-details">
                         <Image
@@ -100,8 +101,8 @@ const ProfilePage = ({ subjectData }) => {
                           </p>
                         </div>
                       </div>
-                      {badge.collected > -1 && (
-                        <div className="profile-badge-collection">
+                      {/* {badge.collected > -1 && (
+                        <div className="profile-badge-collection" {(badge.badge_type == rockstar || badge.badge_type == ninja || badge.badge_type == marvel ) && badge.collected < 1 ? 'disabled' : ''}>
                           {badge.collected} Collected{" "}
                           <Image
                             src={rightArrowImg}
@@ -109,7 +110,78 @@ const ProfilePage = ({ subjectData }) => {
                             className="profile-right-arrow"
                           />
                         </div>
-                      )}
+                      )} */}
+                      {badge.collected > -1 && (
+  <div
+    className="profile-badge-collection"
+    style={{
+      pointerEvents:
+        (badge.badge_type === "rockstar" ||
+          badge.badge_type === "ninja" ||
+          badge.badge_type === "marvel") &&
+        badge.collected < 1
+          ? "none"
+          : "auto",
+          cursor:
+        (badge.badge_type === "rockstar" ||
+          badge.badge_type === "ninja" ||
+          badge.badge_type === "marvel") &&
+        badge.collected < 1
+          ? "not-allowed"
+          : "pointer",
+
+      opacity:
+        (badge.badge_type === "rockstar" ||
+          badge.badge_type === "ninja" ||
+          badge.badge_type === "marvel") &&
+        badge.collected < 1
+          ? 0.5
+          : 1,
+    }}
+    onClick={() => {
+      if (
+        !(
+          (badge.badge_type === "rockstar" ||
+            badge.badge_type === "ninja" ||
+            badge.badge_type === "marvel") &&
+          badge.collected < 1
+        )
+      ) {
+        handleBadgeClick(badge.badge_type);
+      }
+    }}
+  >
+    {badge.collected} Collected{" "}
+    <Image src={rightArrowImg} alt="Arrow" className="profile-right-arrow" />
+  </div>
+)}
+
+                      {/* {badge.collected > -1 && (
+  <div
+    className="profile-badge-collection"
+    style={{
+      pointerEvents:
+        (badge.badge_type === "rockstar" ||
+          badge.badge_type === "ninja" ||
+          badge.badge_type === "marvel") &&
+        badge.collected < 1
+          ? "none"
+          : "auto",
+      opacity:
+        (badge.badge_type === "rockstar" ||
+          badge.badge_type === "ninja" ||
+          badge.badge_type === "marvel") &&
+        badge.collected < 1
+          ? 0.5
+          : 1,
+          
+    }}
+  >
+    {badge.collected} Collected{" "}
+    <Image src={rightArrowImg} alt="Arrow" className="profile-right-arrow" />
+  </div>
+)} */}
+
                     </div>
                   )
                 )}

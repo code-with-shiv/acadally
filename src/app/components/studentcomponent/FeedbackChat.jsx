@@ -12,26 +12,75 @@ import AcadallyChatLogo from "../../../../public/images/studentimg/AcadallyChatL
 import RaiseMath from "../../../../public/images/studentimg/RaiseMath.svg";
 import RaiseBook from "../../../../public/images/studentimg/RaiseBook.svg";
 import ticketGreenButton from "../../../../public/images/studentimg/ticketGreenButton.svg";
-
+import axiosInstance from "../../auth";
+import { useRouter, useSearchParams } from "next/navigation";
 
 
 
 const FeedbackChat = () => {
 
-    const [messages, setMessages] = useState([
-        { text: "Hey Megalodon, last week me and my friend have watched your tips video 😊", time: "1:45 PM", sender: "other", image: AcadallyChatLogo },
-        { text: "Wow, I really don’t believe it,", time: "1:45 PM", sender: "other", image: AcadallyChatLogo },
-        // { text: "Hello Key, Thanks!", time: "2:01 PM", sender: "me" },
-        // { text: "I just got bored last time and I just turn on my camera 😂", time: "2:21 PM", sender: "me" },
-        // { text: "Aight! Bro I’ve to go.", time: "2:01 PM", sender: "me" },
-        { text: "Hey Megalodon, last week me and my friend have watched your tips video 😊", time: "1:45 PM", sender: "other", image: AcadallyChatLogo },
-        { text: "Wow, I really don’t believe it,", time: "1:45 PM", sender: "other", image: AcadallyChatLogo },
-    ]);
-
+    // const [messages, setMessages] = useState([
+    //     { text: "Hey Megalodon, last week me and my friend have watched your tips video 😊", time: "1:45 PM", sender: "other", image: AcadallyChatLogo },
+    //     { text: "Wow, I really don’t believe it,", time: "1:45 PM", sender: "other", image: AcadallyChatLogo },
+    //     // { text: "Hello Key, Thanks!", time: "2:01 PM", sender: "me" },
+    //     // { text: "I just got bored last time and I just turn on my camera 😂", time: "2:21 PM", sender: "me" },
+    //     // { text: "Aight! Bro I’ve to go.", time: "2:01 PM", sender: "me" },
+    //     { text: "Hey Megalodon, last week me and my friend have watched your tips video 😊", time: "1:45 PM", sender: "other", image: AcadallyChatLogo },
+    //     { text: "Wow, I really don’t believe it,", time: "1:45 PM", sender: "other", image: AcadallyChatLogo },
+    // ]);
+    const [messages, setMessages] = useState([]);
     const [input, setInput] = useState("");
     const [file, setFile] = useState(null);
+    const searchParams = useSearchParams();
+    const ticketId = searchParams.get("ticketId"); 
+    const [ticketDetails, setTicketDetails] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [attachments, setAttachments] = useState(null);
     const chatRef = useRef(null);
+    const router = useRouter();
 
+
+    useEffect(() => {
+        if (ticketId) {
+            fetchTicketDetails(ticketId);
+        }
+    }, [ticketId]);
+
+    const fetchTicketDetails = async (id) => {
+        try {
+            setLoading(true);
+            const response = await axiosInstance.get(`/onboarding/get_ticket/${id}/` );
+            console.log('get_ticket',response);
+            if (response.data?.status === "success") {
+                console.log('get_ticket1',response);
+                const ticketData = response.data.data.docs[0]; // Extract ticket details
+                const comments = response.data.data.docinfo.comments || []; // Extract comments
+                const attachments = response.data.data.docinfo.attachments || []; // Extract comments
+
+                const attachmentsData = attachments.map((attachment) => ({
+                    file_url: "https://crm.acadally.com" + attachment.file_url,
+                }));
+
+                setAttachments(attachmentsData);
+
+                setTicketDetails(ticketData);
+
+                // Convert comments to chat messages
+                const formattedMessages = comments.map((comment) => ({
+                    text: comment.content.replace(/<\/?[^>]+(>|$)/g, ""), // Strip HTML tags
+                    time: comment.creation.split(" ")[1], // Extract time
+                    sender: comment.owner === "Administrator" ? "me" : "other",
+                    image: comment.owner === "Administrator" ? "" : AcadallyChatLogo,
+                }));
+
+                setMessages(formattedMessages);
+            }
+        } catch (error) {
+            console.error("Error fetching ticket details:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
     useEffect(() => {
         chatRef.current?.scrollTo(0, chatRef.current.scrollHeight);
     }, [messages]);
@@ -60,13 +109,45 @@ const FeedbackChat = () => {
         }
     };
 
+
+    // useEffect(() => {
+    //     const fetchTickets = async () => {
+    //       try {
+    //         const response = await axiosInstance.get(`/onboarding/get_ticket/TS-01314/` );
+    //         console.log('get_user_tickets',response);
+    //         // if(response.status == 200){
+    //         //     const tickets = response.data.data.message.values?.map((ticket) => ({
+    //         //         ticketNo: ticket[0] || "N/A", // "name"
+    //         //         owner: ticket[1] || "Unknown", // "owner"
+    //         //         date: ticket[2] || "N/A", // "creation"
+    //         //         subject: ticket[3] || "N/A", // "subject"
+    //         //         status: ticket[4] || "N/A", // "status"
+    //         //         ticketStatus: ticket[5] || "N/A", // "ticket_status"
+    //         //         userId: ticket[6] || "N/A", // "custom_userid"
+    //         //         priority: ticket[7] || "N/A", // "priority"
+    //         //         issueType: ticket[8] || "N/A", // "issue_type"
+    //         //         description: ticket[9] || "No description provided", // "description"
+    //         //       })) || [];
+    //         //       console.log('tickets',tickets);
+    //         // setTickets(tickets); // Adjust based on API response structure
+    //         // }
+    //       } catch (err) {
+    //         // setError(err.message);
+    //         console.log('Error',err);
+    //       } finally {
+    //         // setLoading(false);
+    //       }
+    //     };
+    
+    //     fetchTickets();
+    //   }, []);
     return (
         <div className="raiseAticket">
             <div className="profile-back-arrow">
                 <span style={{ cursor: "pointer" }}>
                     <Image
                         src={left}
-                        alt="Back Icon" />
+                        alt="Back Icon" onClick={() => router.push(`/student/raiseticket`)} />
                 </span>
                 <h4>Feedback</h4>
             </div>
@@ -81,11 +162,11 @@ const FeedbackChat = () => {
                         </div>
                         <div style={{ width: '90%' }}>
                             <div className="dfjs">
-                                <h4 className="chapter-name" style={{ fontSize: '16px' }}>Ticket No.45692</h4>
-                                <button className="ticket-button" style={{ fontSize: '13px', padding: '5px 10px' }}>Class 6A - Maths</button>
+                                <h4 className="chapter-name" style={{ fontSize: '16px' }}>Ticket No.{ticketDetails?.name}</h4>
+                                <button className="ticket-button" style={{ fontSize: '13px', padding: '5px 10px' }}>{ticketDetails?.class}</button>
                             </div>
                             <div className="class-chapters">
-                                <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}> Issue Type : <span style={{ color: '#FF8A00' }}>tech</span></p>
+                                <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}> Issue Type : <span style={{ color: '#FF8A00' }}>{ticketDetails?.issue_type}</span></p>
                             </div>
                         </div>
                     </div>
@@ -93,11 +174,11 @@ const FeedbackChat = () => {
                     <div className="chapter-details">
                         <div className="class-chapters">
                             <Image src={RaiseMath} alt='Issue' width={20} height={20} />
-                            <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}> Chapter :<span style={{ color: '#FF8A00' }}> Lines and Angles</span></p>
+                            <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}> Chapter :<span style={{ color: '#FF8A00' }}> {ticketDetails?.chapter}</span></p>
                         </div>
                         <div className="class-chapters" style={{ marginTop: '5px' }}>
                             <Image src={RaiseBook} alt='Issue' width={20} height={20} />
-                            <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>Topic : <span style={{ color: '#FF8A00' }}>Lorem ipsum dolor sit amet</span></p>
+                            <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>Topic : <span style={{ color: '#FF8A00' }}>{ticketDetails?.topic}</span></p>
                         </div>
                     </div>
                     <div className='feedbackDescription'>
@@ -105,11 +186,11 @@ const FeedbackChat = () => {
                             Description
                         </h4>
                         <p>
-                            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+                        {ticketDetails?.description}
                         </p>
                     </div>
 
-                    <div className='feedbackAttachment'>
+                    {/* <div className='feedbackAttachment'>
 
                         <h4>
                             Attachments
@@ -129,11 +210,24 @@ const FeedbackChat = () => {
                                 <Image src={FeedbackDummy3} alt='book' />
                             </div>
                         </div>
-                    </div>
-
+                    </div> */}
+{attachments?.length > 0 && (
+                        <div className='feedbackAttachment'>
+                            <h4>Attachments</h4>
+                            <div className='uploaded-files'>
+                                {attachments.map((attachment, index) => (
+                                    <div key={index} className='uploaded-file'>
+                                        <a href={attachment?.file_url} target="_blank" rel="noopener noreferrer">
+                                            <Image src={attachment?.file_url} width={20} height={20}alt="Attachment" />
+                                        </a>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                     <div className="class-chapters" style={{ marginTop: '15px' }}>
                         <Image src={feedbackCalendar} alt='Calander' width={20} height={20} />
-                        <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}> Created on  : <span style={{ color: '#FF8A00' }}>9 Sept 2024 </span></p>
+                        <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}> Created on  : <span style={{ color: '#FF8A00' }}>{ticketDetails?.date_of_issue} </span></p>
                     </div>
                 </div>
 
@@ -166,6 +260,7 @@ const FeedbackChat = () => {
                         ))}
                     </div>
 
+{ticketDetails?.ticket_status == 'Resolved' && (
                     <div class="ticket-container">
                         <div className="dfa" style={{gap:'10px'}}>
                             <Image src={ticketGreenButton} alt='Calander' width={40} height={40} />
@@ -176,7 +271,7 @@ const FeedbackChat = () => {
                         </div>
                         <button class="raise-ticket-btn">Raise a new ticket</button>
                     </div>
-
+)}
 
                     {/* <div className="chat-input-container">
                         <div className="input-wrapper">
@@ -201,6 +296,7 @@ const FeedbackChat = () => {
 
                 </div>
             </div>
+              
         </div>
     );
 };

@@ -44,6 +44,7 @@ export default function StudentWeb() {
   const [subjectLoading, setSubjectLoading] = useState(true);
   const [subjectError, setSubjectError] = useState(null);
   const [recallUserApi, setRecallUserApi] = useState(0);
+  const[studentId,setStudentid] = useState(0);
   // Function to toggle the sidebar
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -234,6 +235,7 @@ export default function StudentWeb() {
         setUserName={setUserName}
         setChapterStatus={setChapterStatus}
         recallUserApi={recallUserApi}
+        setStudentid={setStudentid}
       />
 
       <div

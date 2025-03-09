@@ -25,6 +25,7 @@ export default function ProgressChpt() {
   const [decrease, setDecrease] = useState(false);
   const [activeTab, setActiveTab] = useState("progress");
   const [recallUserApi, setRecallUserApi] = useState(0);
+  const[studentId,setStudentid] = useState(0);
   const [reCall, setReCall] = useState(0);
   const [coin, setCoin] = useState(false);
   const [gems, setGems] = useState(false);
@@ -370,6 +371,7 @@ export default function ProgressChpt() {
         setUserName={setUserName}
         setChapterStatus={setChapterStatus}
         recallUserApi={recallUserApi}
+        setStudentid={setStudentid}
       />
 
       <div
