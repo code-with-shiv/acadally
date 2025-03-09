@@ -949,8 +949,8 @@ const Quiz = () => {
                 <Image
                   src={ProgressConcept}
                   alt="Boost Icon"
-                  width={20}
-                  height={20}
+                  width={30}
+                  height={30}
                 />
                 <p>Concepts that need practice:</p>
               </div>
@@ -997,8 +997,8 @@ const Quiz = () => {
                 <Image
                   src={ProgressConcept}
                   alt="Boost Icon"
-                  width={20}
-                  height={20}
+                  width={30}
+                  height={30}
                 />
                 <p>Concepts that need practice:</p>
               </div>

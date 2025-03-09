@@ -282,6 +282,7 @@ const Sidebar = ({
             width={50}
             height={50}
             priority
+            style={{ objectFit: 'contain' }}
           />
           <h3>{studentData.username}</h3>
           <p>{studentData.school_name}</p>

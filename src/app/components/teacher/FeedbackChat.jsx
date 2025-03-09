@@ -144,7 +144,9 @@ const FeedbackChat = () => {
                     <div className="class-chapters" style={{ marginTop: '15px' }}>
                         <Image src={Calendar} alt="Calendar Icon" width={20} height={20} />
                         <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>
-                            Created on: <span style={{ color: '#6166AE' }}>{ticketDetails?.date_of_issue}</span>
+                            Created on: <span style={{ color: '#6166AE' }}>
+                            {new Date(ticketDetails?.date_of_issue).toLocaleDateString('en-GB')}
+                            </span>
                         </p>
                     </div>
                 </div>

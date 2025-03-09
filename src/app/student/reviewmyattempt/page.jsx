@@ -391,7 +391,7 @@ const Quiz = () => {
             )}
           </div>
           <div className="question-video">
-            <div className=" quiz-popup-btn">
+            <div className=" quiz-popup-btn" style={{margin:'0px'}}>
               <div className="question-segment">
                 <span className="question-video-img">
                   {" "}

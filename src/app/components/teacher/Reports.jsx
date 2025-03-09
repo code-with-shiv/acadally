@@ -3,6 +3,7 @@ import '../../../../public/style/teacher.css';
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Select from 'react-select';
+import { RxCross2 } from "react-icons/rx";
 import { FiChevronDown } from 'react-icons/fi';
 import ProgressBar from 'react-bootstrap/ProgressBar';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -12,7 +13,16 @@ import ReportGrow from '../../../../public/images/teacher/ReportGrow.svg';
 import ReportVector from '../../../../public/images/teacher/ReportVector.svg';
 import BookAlt from '../../../../public/images/teacher/book-alt.svg';
 import ReportTeacher from '../../../../public/images/teacher/ReportTeacher.svg';
+
+
+import ReportBlurMan from '../../../../public/images/teacher/ReportBlurMan.svg';
+import ReportRedMan from '../../../../public/images/teacher/ReportRedMan.svg';
+
+
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Label } from 'recharts';
+import { Modal } from "react-bootstrap";
+import { X } from "lucide-react";
+
 
 
 // Sample Data for chapters
@@ -68,6 +78,9 @@ const Reports = () => {
     const [activeTab, setActiveTab] = useState("ongoing"); // Manage the active tab
     const [data, setData] = useState(ongoingChapters); // Default data (Ongoing chapters)
     const [selectedClass, setSelectedClass] = useState(null);
+    const [showPopup, setShowPopup] = useState(false);
+
+
 
     const handleClassSelect = (selectedOption) => {
         setSelectedClass(selectedOption);
@@ -219,7 +232,7 @@ const Reports = () => {
 
                 </div>
 
-                <div className="class-card  reportpercentbg1">
+                <div className="class-card  reportpercentbg1" onClick={() => setShowPopup(true)}>
                     <div className='dfa mb20' style={{ gap: '5px' }} >
                         <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Completion</span>
                         <Image src={Issue} alt="Issue" width={20} height={20} />
@@ -229,12 +242,11 @@ const Reports = () => {
                         <div style={{ width: 40, height: 40 }}>
                             <CircularProgressbar
                                 value={30}
+                                strokeWidth={25}
                                 styles={buildStyles({
-                                    pathColor: `#6166AE`,
-                                    textColor: '#6166AE',
-                                    trailColor: '#e0e0e0',
-                                    // strokeWidth: 40
-                                    strokeWidth: 8
+                                    pathColor: `#3EA8FF`,
+                                    textColor: '#3EA8FF',
+                                    trailColor: '#DAE1E8',
                                 })}
                             />
                         </div>
@@ -324,7 +336,7 @@ const Reports = () => {
                 </div>
                 <ResponsiveContainer width="100%" height={400}>
                     <BarChart data={chartData}
-                    margin={{ top: 20, right: 30, bottom: 50 }}>
+                        margin={{ top: 20, right: 30, bottom: 50 }}>
                         <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
                         <XAxis dataKey="name" interval={0} tick={<CustomXAxisTick />} />
                         <YAxis>
@@ -362,9 +374,9 @@ const Reports = () => {
                 </ResponsiveContainer>
 
                 <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    <p style={{fontSize:'12px'}}><span style={{ backgroundColor: '#6166AE' }}></span> Class 6A</p>
-                    <p style={{fontSize:'12px'}}><span style={{ backgroundColor: '#9DCA45' }}></span> Class 6B</p>
-                    <p style={{fontSize:'12px'}}><span style={{ backgroundColor: '#FF8A00' }}></span>Class 6C</p>
+                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#6166AE' }}></span> Class 6A</p>
+                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Class 6B</p>
+                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FF8A00' }}></span>Class 6C</p>
                 </div>
             </div>
 
@@ -465,8 +477,7 @@ const Reports = () => {
                                                 <ProgressBar
                                                     key={i}
                                                     now={percent}
-                                                    // style={{ backgroundColor: i === 0 ? '#24AD60' : i === 1 ? '#FD6845' : '#FFCA28' }}
-                                                    style={{
+                                                     style={{
                                                         backgroundColor:
                                                             i === 0 ? '#24AD60' :
                                                                 i === 1 ? '#9DCA45' :
@@ -515,6 +526,48 @@ const Reports = () => {
 
 
 
+            {/* Modal Popup */}
+            <Modal show={showPopup} onHide={() => setShowPopup(false)} centered>
+                <div className="custom-modal">
+
+                <div className="dfjs ">
+                  <h3 className=" ">Overall Accuracy</h3>
+                  <button
+                    className="close-button"
+                    onClick={() => setShowPopup(false)}
+                  >
+                    {" "}
+                    <RxCross2 />{" "}
+                  </button>
+                </div>
+
+                    
+                    {/* Summary */}
+                    <div className="summary">
+                        <p>Total Question Attempted <span className="highlight">452</span></p>
+                        <p>Overall Accuracy <span className="highlight">45%</span></p>
+                    </div>
+
+                    {/* Accuracy Breakdown */}
+                    <div className="accuracy-container">
+                        <div className="accuracy-box blue">
+
+                        <Image src={ReportBlurMan} alt='book' width={40} height={40} /> 
+                            <div className="accuracy-text">
+                                <span className="percent">45%</span>
+                                <p>Remember & Understand</p>
+                            </div>
+                        </div>
+                        <div className="accuracy-box orange">
+                        <Image src={ReportRedMan} alt='book' width={40} height={40} /> 
+                            <div className="accuracy-text">
+                                <span className="percent">45%</span>
+                                <p>Apply & Analyze</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </Modal>
 
 
 

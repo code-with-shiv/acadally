@@ -589,6 +589,8 @@ const MainContent = () => {
                 </>
               )}
             </div>
+
+            
           </div>
 
           {assignedChapterLoading ? (

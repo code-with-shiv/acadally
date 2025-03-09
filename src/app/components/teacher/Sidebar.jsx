@@ -51,7 +51,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 <div className="school-logo-container">
 
                     {teacherData?.school_logo ? (
-                        <img
+                        <Image
                             src={teacherData.school_logo}
                             width="200"
                             height="50"
