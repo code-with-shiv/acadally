@@ -46,7 +46,7 @@ export default function StudentWeb() {
   const [chapterStatus, setChapterStatus] = useState(0);
   const [recallUserApi, setRecallUserApi] = useState(0);
   const searchParams = useSearchParams();
-
+  const[studentId,setStudentid] = useState(0); 
   const typeofbadge = searchParams.get("type_of_badge");
 
   useEffect(() => {
@@ -243,6 +243,7 @@ if(typeBadge !== ''){
         setUserName={setUserName}
         setChapterStatus={setChapterStatus}
         recallUserApi={recallUserApi}
+        setStudentid={setStudentid}
 
       />
       <div

@@ -47,7 +47,8 @@ const Sidebar = ({
   setKey,
   setUserName,
   setChapterStatus,
-  recallUserApi
+  recallUserApi,
+  setStudentid
 }) => {
   const [curGems, setCurGems] = useState(null);
   const [curCoins, setCurCoins] = useState(null); // Initially set to null
@@ -73,6 +74,8 @@ const Sidebar = ({
         if (response.data.status == "Success") {
           setStudentData(response.data.data);
           setUserName(response.data.data.username);
+          setStudentid(response.data.data);
+          console.log('response.data.data.studnet_id',response.data.data.student_id)
         }
       } catch (err) {
         console.error("Error fetching student info:", err);

@@ -21,6 +21,8 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const [dob, setDob] = useState(null);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [email, setEmail] = useState("");
+  const[oldEmail,setOldEmail] = useState('');
+  const[oldPhoneNumber,setOldPhoneNumber] = useState('');
   const [isLoader, setIsloader] = useState(false);
   const [isOtpOpen, setIsOtpOpen] = useState(false);
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
@@ -72,7 +74,7 @@ console.log('dob',dob);
   };
 
   useEffect(() => {
-    // setIsloader(true);
+    setIsloader(true);
     if (subjectData) {
        
       const firstName = subjectData?.data?.first_name || "";
@@ -103,8 +105,10 @@ console.log('dob',dob);
         setDob(formattedDate);
       }
       setPhoneNumber(phoneNumber);
+      setOldPhoneNumber(phoneNumber)
+      setOldEmail(email);
       setEmail(email);
-    //   setIsloader(false);
+      setIsloader(false);
     }
     
   }, [subjectData]);
@@ -484,7 +488,10 @@ console.log('dob',dob);
                       name="mobileNumber"
                       value={phoneNumber}
                       onChange={(e) => { 
-                        const input = e.target.value.replace(/[^0-9]/g, ""); setPhoneNumber(input);setPhoneVerfiy(false);}}
+                        const input = e.target.value.replace(/[^0-9]/g, ""); 
+                        setPhoneNumber(input);
+                        setPhoneVerfiy(false);
+                      {oldPhoneNumber == input ? setPhoneVerfiy(true) : setPhoneVerfiy(false)}}}
                         // setPhoneNumber(input.slice(0, 10)); // Limit to 10 digits
 
                       maxLength={10}
@@ -526,7 +533,7 @@ console.log('dob',dob);
                       value={email}
                       onChange={(e) => {
                         setEmail(e.target.value);
-                        setEmailVerfiy(false);
+                        {oldEmail == e.target.value ? setEmailVerfiy(true) : setEmailVerfiy(false)};
                       }}
                       placeholder="Email ID"
                     />

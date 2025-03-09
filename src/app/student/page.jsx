@@ -70,7 +70,7 @@ export default function StudentWeb() {
   const [discoveryCoinsPopup, setDiscoveryCoinsPopup] = useState(false);
   const [discoveryGemsPopup, setDiscoveryGemsPopup] = useState(false);
   const [visibleBadges, setVisibleBadges] = useState([]);
-
+  const[studentId,setStudentid] = useState(0);
   const [badges, setBadges] = useState(false);
   const [badgesData, setBadgesData] = useState([]);
   const chapterIdparam = searchParams.get("chapterId");
@@ -529,6 +529,7 @@ export default function StudentWeb() {
         setUserName={setUserName}
         setChapterStatus={setChapterStatus}
         recallUserApi={recallUserApi}
+        setStudentid={setStudentid}
       />
 
       <div
