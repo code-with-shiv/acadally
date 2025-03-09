@@ -50,7 +50,7 @@ const ProfilePage = ({ subjectData }) => {
                     {subjectData.data.badge_data.class_name}
                   </p>
                   <span onClick={handleEditProfile} style={{'cursor': 'pointer'}}>
-                    <Image src={highlightImg} alt="Edit" style={{'cursor': 'pointer'}} /> Edit Profile
+                    <Image src={highlightImg} alt="Edit" style={{'cursor': 'pointer'}} width={20} height={20}/> Edit Profile
                   </span>
                 </div>
                 <Image

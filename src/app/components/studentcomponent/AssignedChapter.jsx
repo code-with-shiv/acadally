@@ -139,6 +139,7 @@ const AssignedChapter = () => {
           <Image
             src={MagicLamp}
             alt="Magic Lamp"
+            width={200} height={200}
             style={{ position: "relative", left: "-35%", top: "-15px" }}
             onClick={() => handleIconClick("magicLamp")}
           />

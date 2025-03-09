@@ -477,7 +477,7 @@ console.log('dob',dob);
 
                 <div className="inputGroup">
                   <label htmlFor="mobileNumber">Mobile Number</label>
-                  <div className="input-wrapper">
+                  <div className="edit-prof-input-wrapper">
                     <input
                       type="tel"
                       id="mobileNumber"
@@ -520,7 +520,7 @@ console.log('dob',dob);
               <div className="profileInput">
                 <div className="inputGroup">
                   <label htmlFor="emailId">Email ID</label>
-                  <div className="input-wrapper">
+                  <div className="edit-prof-input-wrapper">
                     <input
                       type="email"
                       value={email}
@@ -564,22 +564,23 @@ console.log('dob',dob);
                   }}
                 >
                   Update
+                 
                 </button>
 
-                <ToastContainer
-  position="bottom-center"
-  autoClose={5000}
-  hideProgressBar={false}
-  newestOnTop={false}
-  closeOnClick
-  rtl={false}
-  pauseOnFocusLoss
-  draggable
-  pauseOnHover
-  theme="colored"
-/>
-
+               
               </div>
+              <ToastContainer
+                  position="bottom-center"
+                  autoClose={5000}
+                  hideProgressBar={false}
+                  newestOnTop={false}
+                  closeOnClick
+                  rtl={false}
+                  pauseOnFocusLoss
+                  draggable
+                  pauseOnHover
+                  theme="colored"
+                />
             </form>
           </div>
         </div>

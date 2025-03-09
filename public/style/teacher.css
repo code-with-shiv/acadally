@@ -42,12 +42,14 @@
   justify-content: center;
   font-weight: bold;
 }
+
 /* 
 .step.active {
 } */
 
 .step.inactive {
-  background-color: #cccccc; /* Gray out inactive steps */
+  background-color: #cccccc;
+  /* Gray out inactive steps */
   color: black;
   border: grey;
 }
@@ -746,7 +748,8 @@
   font-size: 18px;
   color: #6166AE;
 }
-.dropdown-container label{
+
+.dropdown-container label {
   font-size: 14px;
   color: #383838;
 }
@@ -792,7 +795,7 @@
   font-size: 14px;
 }
 
-tr{
+tr {
   border-bottom: 1px solid #e0e0e0;
 }
 
@@ -1327,7 +1330,8 @@ input:checked+.slider:before {
   border-radius: 5px;
   width: 45%;
 }
-.questionOption{
+
+.questionOption {
   font-size: 14px;
   text-align: left;
   color: #535353;
@@ -1525,7 +1529,8 @@ p {
   align-items: center;
   justify-content: space-between;
 }
-.dfjc{
+
+.dfjc {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1915,7 +1920,6 @@ span.unassigned.fw {
   color: #5E5E5E;
 }
 
-
 .issue-description {
   width: 100%;
   height: 80px;
@@ -1924,6 +1928,14 @@ span.unassigned.fw {
   padding: 10px;
   font-size: 16px;
   resize: none;
+  outline: none;
+  /* Prevents focus outline */
+}
+
+.issue-description:focus {
+  border: 1px solid #6166AE !important;
+  box-shadow: none !important;
+  outline: none !important;
 }
 
 .file-upload-text {
@@ -1961,10 +1973,10 @@ span.unassigned.fw {
 
 .file-upload-text {
   font-size: 16px;
-    pointer-events: none;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .uploaded-files {
@@ -2208,14 +2220,14 @@ span.unassigned.fw {
   margin-top: 5px;
 }
 
-.Feedback-modal-head{
+.Feedback-modal-head {
   text-align: left;
   font-size: 24px;
   font-weight: 600;
   color: #535353;
 }
 
-.Feedback-class-chapters{
+.Feedback-class-chapters {
   font-size: 12px;
   font-weight: 600;
   color: #383838;
@@ -2224,7 +2236,8 @@ span.unassigned.fw {
   align-items: center;
   gap: 5px;
 }
-.Feedback-class-chapters p{
+
+.Feedback-class-chapters p {
   font-size: 12px;
 }
 
@@ -2471,7 +2484,7 @@ span.unassigned.fw {
   margin-top: 5px;
 }
 
-.reportmainpercent{
+.reportmainpercent {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2479,7 +2492,7 @@ span.unassigned.fw {
 
 }
 
-.reportmainpercent p{
+.reportmainpercent p {
   font-size: 30px;
   font-weight: 800;
   margin: 0px;
@@ -2563,7 +2576,8 @@ span.unassigned.fw {
   margin: 0px;
   color: #333;
 }
-.gradeclassbox{
+
+.gradeclassbox {
   font-size: 16px;
   font-weight: 700;
   margin: 20px 0px;
@@ -2616,9 +2630,101 @@ span.unassigned.fw {
 
 .reportpercentbg1,
 .reportpercentbg2,
-.reportpercentbg3{
+.reportpercentbg3 {
   width: 14%;
   /* background-image: url(path/to/completion-background.jpg); */
   background-size: cover;
   background-position: center;
+}
+
+
+
+
+
+
+
+
+
+
+
+.summary {
+  margin-top: 20px;
+  width: 65%;
+}
+
+.summary p {
+  font-size: 16px;
+  margin: 5px 0;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.highlight {
+  font-weight: 700;
+  color: #6166AE;
+}
+
+.accuracy-container {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.accuracy-box {
+  width: 48%;
+  padding: 25px 15px;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 700;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.accuracy-box.blue {
+  border: 2px solid #00B6FF;
+  background: #e3f2fd;
+  color: #00B6FF;
+}
+
+.accuracy-box.orange {
+  border: 2px solid #E96217;
+  background: #ffebee;
+  color: #E96217;
+}
+
+.accuracy-text {
+  text-align: left;
+}
+
+.accuracy-text span {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.accuracy-text p {
+  font-size: 11px;
+  font-weight: 700;
+  color: #676767;
+  margin: 0px;
+}
+
+.viewReportBtn{
+  background-color: transparent;
+  border: none;
+  color: #6166AE;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.reportMidLine{
+  width: 1px;
+  height: 52px;
+  background-color: #EDEDED ;
+  margin: 0px auto;
 }

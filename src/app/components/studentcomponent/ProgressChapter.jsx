@@ -542,6 +542,7 @@ import BeginnerIcon from "../../../../public/images/studentimg/BeginnerIcon.svg"
 import DevelopingIcon from "../../../../public/images/studentimg/DevelopingIcon.svg";
 import MasterIcon from "../../../../public/images/studentimg/MasterIcon.svg";
 
+import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import axiosInstance from "../../auth";
 
 const Progress = ({
@@ -567,14 +568,14 @@ const Progress = ({
   setCallBuyHome,
   handleBuyGem,
 }) => {
-  console.log("showKey",showKey);
+  console.log("showKey", showKey);
   // State to manage the active tab (readiness or performance)
   const [activeTab, setActiveTab] = useState("readiness");
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [oopspopShow, setOopspopShow] = useState(false);
   const [questPopShow, setQuestPopShow] = useState(false);
-  const[crqPopShow,setcrqPopShow] = useState(false);
-  const[poptype,setPopType] = useState(0);
+  const [crqPopShow, setcrqPopShow] = useState(false);
+  const [poptype, setPopType] = useState(0);
   const [expandedIndexes, setExpandedIndexes] = useState([]);
   const [topicName, setTopicName] = useState("");
   const [heading, setHeading] = useState("");
@@ -584,16 +585,16 @@ const Progress = ({
   const [isLoader, setIsloader] = useState(false);
   const [isSave, setIsSave] = useState(false);
   const [rewardPoint, setRewardPoint] = useState(0);
-  const[isPopupOpenFeedbackClt, setIsPopupOpenFeedbackClt] = useState(false);
+  const [isPopupOpenFeedbackClt, setIsPopupOpenFeedbackClt] = useState(false);
   const [showFilterDiv, setShowFilterDiv] = useState("");
 
-  const[feedbackData, setFeedbackData] = useState([]);
+  const [feedbackData, setFeedbackData] = useState([]);
   const [popupTitle, setTitle] = useState("");
   // const[titleFeedback,setTitleFeedback] = useState('');
-  const[feedbackType, setFeedbackType] = useState('');
-  const[sectionId,setSectionId] = useState(0);
-  const[schoolIdFeedback, setSchoolIdFeedback] = useState(0);
-  const[isPopupOpenFeedback, setIsPopupOpenFeedback] = useState(false);
+  const [feedbackType, setFeedbackType] = useState('');
+  const [sectionId, setSectionId] = useState(0);
+  const [schoolIdFeedback, setSchoolIdFeedback] = useState(0);
+  const [isPopupOpenFeedback, setIsPopupOpenFeedback] = useState(false);
 
   const router = useRouter();
 
@@ -610,23 +611,23 @@ const Progress = ({
         showKey == 1
           ? "no_attempt"
           : showKey == 2
-          ? "beginner"
-          : showKey == 3
-          ? "developing"
-          : showKey == 4
-          ? "proficient"
-          : showKey == 5
-          ? "master"
-          : ""
+            ? "beginner"
+            : showKey == 3
+              ? "developing"
+              : showKey == 4
+                ? "proficient"
+                : showKey == 5
+                  ? "master"
+                  : ""
       );
     } else {
       setShowFilterDiv("");
     }
   }, [showKey]);
-  
+
   // const readinessData = progressChapterData;
   // console.log("progressChapterDataTab11",progressChapterData);
-  
+
 
   useEffect(() => {
     if (progressChapterDataTab?.data?.chapter_name) {
@@ -634,7 +635,7 @@ const Progress = ({
     }
 
     if (progressChapterDataTab?.data?.section_id) {
-      setSectionId(progressChapterDataTab?.data?.section_id); 
+      setSectionId(progressChapterDataTab?.data?.section_id);
     }
     //  setSectionId(progressChapterDataTab?.data?.section_id); 
 
@@ -724,496 +725,511 @@ const Progress = ({
   // const progressPercentage = 20;
 
   // console.log("progressChapterDataTab", progressChapterDataTab);
-  
-
-          const totaltopiccount =
-          progressChapterDataTab?.data?.topic_bar?.length ;
-          console.log('totaltopiccount',totaltopiccount);
-          // Count occurrences of "no_attempt"
-const noAttemptCount = progressChapterDataTab?.data?.topic_bar?.filter(topic => topic == -1).length;
-
-// Subtract "no_attempt" count
-const finalCount = totaltopiccount - noAttemptCount;
-console.log('finalCount', finalCount);
-
-const progressPercentage = totaltopiccount == 0
-? 0
-: (finalCount / totaltopiccount) * 100;
-           const validSequence = progressChapterDataTab?.data?.topic_bar?.filter(num => [0,1, 2, 3].includes(num));
-
-          //  const handleCrq =() =>{
-          //   console.log('handleCrq',progressChapterDataTab?.data);
-          //   setcrqPopShow(true);
-          //  }
 
 
+  const totaltopiccount =
+    progressChapterDataTab?.data?.topic_bar?.length;
+  console.log('totaltopiccount', totaltopiccount);
+  // Count occurrences of "no_attempt"
+  const noAttemptCount = progressChapterDataTab?.data?.topic_bar?.filter(topic => topic == -1).length;
 
+  // Subtract "no_attempt" count
+  const finalCount = totaltopiccount - noAttemptCount;
+  console.log('finalCount', finalCount);
 
-           const handleCrq = (
-            topicId,
-            required_gem,
-            rewardAwarded,
-            topicName,
-            schoolId,
-            sectionId,
-            is_topic_submit,
-            is_topic_saved
-          ) => {
-            setPopType(0);
-            setSchoolIdFeedback(schoolId);
-            localStorage.setItem("reward_awarded", rewardAwarded);
-            setIsSave(is_topic_saved);
-            setRewardPoint(rewardAwarded);
-            setTopicName(topicName);
-            setHeading("Time to begin your learning adventure!");
-            setSubHeading("Start this quiz to explore your chapter readiness.");
-            const totalGems = balanceData.data.cur_gems;
-        
-            setGems(required_gem);
-        
-            let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Readiness&home=2`;
-            setTestUrl(redirectUrl);
-            // if (is_topic_submit == false) {
-            //   setQuestPopShow(true);
-            // }
-        
-            if (is_topic_submit == false && totalGems < required_gem) {
-              console.log("totalGemstotalGems", totalGems);
-              // showPopup.OopsPopUp
-              // setShowPopup({ 'OopsPopUp', [popupType]: true });
-              setOopspopShow(true);
-            } else if (is_topic_submit == false) {
-              setcrqPopShow(true);
-            }else if(is_topic_submit == true){
-              console.log("topicSubmit");
+  const progressPercentage = totaltopiccount == 0
+    ? 0
+    : (finalCount / totaltopiccount) * 100;
+  const validSequence = progressChapterDataTab?.data?.topic_bar?.filter(num => [0, 1, 2, 3].includes(num));
 
-              const fetchFeedback = async () => {
-                try {
-                 // Fixed typo
-            
-                  const response = await axiosInstance.get("/studentapis/get_feedback", {
-                    params: {
-                      course_id: courseId,
-                      section_id: sectionId,
-                      chapter_id: chapterId,
-                      test_type: "CRQ",
-                    },
-                  });
-            
-                  console.log("get_feedback", response);
-            
-                  if (response.status == 200) {
-                    // setFeedbackData(response.data);
-                    // setTitleFeedback(response.data.title);
-                    // setTitle(response.data.data.title);
-                    console.log('response.data.data.feedback',response.data.data)
-                    setFeedbackData(response.data.data);
-                    setFeedbackType(response.data.data.quiz_type);
-                    setIsPopupOpenFeedback(true);
-                  }
-                } catch (err) {
-                  console.error("Error fetching feedback:", err);
-                }
-              };
-            
-              if (sectionId > 0) {
-                fetchFeedback();
-              }
-
-            }
-          };
+  //  const handleCrq =() =>{
+  //   console.log('handleCrq',progressChapterDataTab?.data);
+  //   setcrqPopShow(true);
+  //  }
 
 
 
-          const handleClt = (
-            topicId,
-            required_gem,
-            rewardAwarded,
-            topicName,
-            schoolId,
-            sectionId,
-            is_topic_submit,
-            is_topic_saved
-          ) => {
-            setPopType(1);
-            setSchoolIdFeedback(schoolId);
-            localStorage.setItem("reward_awarded", rewardAwarded);
-            setIsSave(is_topic_saved);
-            setRewardPoint(rewardAwarded);
-            setTopicName(topicName);
-            setHeading("Ready to conquer your learning!");
-            setSubHeading("Start this quiz to discover your understanding.");
-            const totalGems = balanceData.data.cur_gems;
-        
-            setGems(required_gem);
-        
-            let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Milestone&home=2`;
-            setTestUrl(redirectUrl);
-            // if (is_topic_submit == false) {
-            //   setQuestPopShow(true);
-            // }
-        
-            if (is_topic_submit == false && totalGems < required_gem) {
-              console.log("totalGemstotalGems", totalGems);
-              // showPopup.OopsPopUp
-              // setShowPopup({ 'OopsPopUp', [popupType]: true });
-              setOopspopShow(true);
-            } else if (is_topic_submit == false) {
-              setcrqPopShow(true);
-            }else if(is_topic_submit == true){
-              console.log("topicSubmit");
 
-              const fetchFeedback = async () => {
-                try {
-                 // Fixed typo
-            
-                  const response = await axiosInstance.get("/studentapis/get_feedback", {
-                    params: {
-                      course_id: courseId,
-                      section_id: sectionId,
-                      chapter_id: chapterId,
-                      test_type: "CLT",
-                    },
-                  });
-            
-                  console.log("get_feedback", response);
-            
-                  if (response.status == 200) {
-                    // setFeedbackData(response.data);
-                    // setTitleFeedback(response.data.title);
-                    // setTitle(response.data.data.title);
-                    console.log('response.data.data.feedback',response.data.data)
-                    setFeedbackData(response.data.data);
-                    setFeedbackType(response.data.data.quiz_type);
-                    setIsPopupOpenFeedbackClt(true);
-                  }
-                } catch (err) {
-                  console.error("Error fetching feedback:", err);
-                }
-              };
-            
-              if (sectionId > 0) {
-                fetchFeedback();
-              }
+  const handleCrq = (
+    topicId,
+    required_gem,
+    rewardAwarded,
+    topicName,
+    schoolId,
+    sectionId,
+    is_topic_submit,
+    is_topic_saved
+  ) => {
+    setPopType(0);
+    setSchoolIdFeedback(schoolId);
+    localStorage.setItem("reward_awarded", rewardAwarded);
+    setIsSave(is_topic_saved);
+    setRewardPoint(rewardAwarded);
+    setTopicName(topicName);
+    setHeading("Time to begin your learning adventure!");
+    setSubHeading("Start this quiz to explore your chapter readiness.");
+    const totalGems = balanceData.data.cur_gems;
 
-            }
-          };
-          
-          // useEffect(() => {
-          //   const fetchFeedback = async () => {
-          //     try {
-          //      // Fixed typo
-          
-          //       const response = await axiosInstance.get("/studentapis/get_feedback", {
-          //         params: {
-          //           course_id: courseId,
-          //           section_id: sectionId,
-          //           chapter_id: chapterId,
-          //           test_type: "CRQ",
-          //         },
-          //       });
-          
-          //       console.log("get_feedback", response);
-          
-          //       if (response.status == 200) {
-          //         // setFeedbackData(response.data);
-          //         // setTitleFeedback(response.data.title);
-          //         // setTitle(response.data.data.title);
-          //         console.log('response.data.data.feedback',response.data.data)
-          //         setFeedbackData(response.data.data);
-          //         setFeedbackType(response.data.data.quiz_type);
-          //       }
-          //     } catch (err) {
-          //       console.error("Error fetching feedback:", err);
-          //     }
-          //   };
-          
-          //   if (progressChapterDataTab && sectionId > 0) {
-          //     fetchFeedback();
-          //   }
-          // }, [progressChapterDataTab, courseId, chapterId,sectionId]); // Added missing dependencies
-          
+    setGems(required_gem);
+
+    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Readiness&home=2`;
+    setTestUrl(redirectUrl);
+    // if (is_topic_submit == false) {
+    //   setQuestPopShow(true);
+    // }
+
+    if (is_topic_submit == false && totalGems < required_gem) {
+      console.log("totalGemstotalGems", totalGems);
+      // showPopup.OopsPopUp
+      // setShowPopup({ 'OopsPopUp', [popupType]: true });
+      setOopspopShow(true);
+    } else if (is_topic_submit == false) {
+      setcrqPopShow(true);
+    } else if (is_topic_submit == true) {
+      console.log("topicSubmit");
+
+      const fetchFeedback = async () => {
+        try {
+          // Fixed typo
+
+          const response = await axiosInstance.get("/studentapis/get_feedback", {
+            params: {
+              course_id: courseId,
+              section_id: sectionId,
+              chapter_id: chapterId,
+              test_type: "CRQ",
+            },
+          });
+
+          console.log("get_feedback", response);
+
+          if (response.status == 200) {
+            // setFeedbackData(response.data);
+            // setTitleFeedback(response.data.title);
+            // setTitle(response.data.data.title);
+            console.log('response.data.data.feedback', response.data.data)
+            setFeedbackData(response.data.data);
+            setFeedbackType(response.data.data.quiz_type);
+            setIsPopupOpenFeedback(true);
+          }
+        } catch (err) {
+          console.error("Error fetching feedback:", err);
+        }
+      };
+
+      if (sectionId > 0) {
+        fetchFeedback();
+      }
+
+    }
+  };
 
 
-          const handlereviewCRQ = () => {
-            // setIsLoader(true);
-            console.log("handleReview");
-            // let quiz_type =
-            //   popupType == "Quest"
-            //     ? "PE"
-            //     : popupType == "Milestone"
-            //     ? "CLT"
-            //     : popupType == "Readiness"
-            //     ? "CRQ"
-            //     : "";
-        
-            router.push(
-              `/student/reviewmyattempt?school_id=${schoolIdFeedback}&section_id=${sectionId}&course_id=${courseId}&test_type=CRQ&chapter_id=${chapterId}&home=1&topic_id=0`
-            );
-          };
-        
-        
-          const handleGoHomeCRQ = () => {
-            // setIsLoader(true);
-        
-            router.push(`/student?courseId=${courseId}&chapterId=${chapterId}`);
-          };
+
+  const handleClt = (
+    topicId,
+    required_gem,
+    rewardAwarded,
+    topicName,
+    schoolId,
+    sectionId,
+    is_topic_submit,
+    is_topic_saved
+  ) => {
+    setPopType(1);
+    setSchoolIdFeedback(schoolId);
+    localStorage.setItem("reward_awarded", rewardAwarded);
+    setIsSave(is_topic_saved);
+    setRewardPoint(rewardAwarded);
+    setTopicName(topicName);
+    setHeading("Ready to conquer your learning!");
+    setSubHeading("Start this quiz to discover your understanding.");
+    const totalGems = balanceData.data.cur_gems;
+
+    setGems(required_gem);
+
+    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Milestone&home=2`;
+    setTestUrl(redirectUrl);
+    // if (is_topic_submit == false) {
+    //   setQuestPopShow(true);
+    // }
+
+    if (is_topic_submit == false && totalGems < required_gem) {
+      console.log("totalGemstotalGems", totalGems);
+      // showPopup.OopsPopUp
+      // setShowPopup({ 'OopsPopUp', [popupType]: true });
+      setOopspopShow(true);
+    } else if (is_topic_submit == false) {
+      setcrqPopShow(true);
+    } else if (is_topic_submit == true) {
+      console.log("topicSubmit");
+
+      const fetchFeedback = async () => {
+        try {
+          // Fixed typo
+
+          const response = await axiosInstance.get("/studentapis/get_feedback", {
+            params: {
+              course_id: courseId,
+              section_id: sectionId,
+              chapter_id: chapterId,
+              test_type: "CLT",
+            },
+          });
+
+          console.log("get_feedback", response);
+
+          if (response.status == 200) {
+            // setFeedbackData(response.data);
+            // setTitleFeedback(response.data.title);
+            // setTitle(response.data.data.title);
+            console.log('response.data.data.feedback', response.data.data)
+            setFeedbackData(response.data.data);
+            setFeedbackType(response.data.data.quiz_type);
+            setIsPopupOpenFeedbackClt(true);
+          }
+        } catch (err) {
+          console.error("Error fetching feedback:", err);
+        }
+      };
+
+      if (sectionId > 0) {
+        fetchFeedback();
+      }
+
+    }
+  };
+
+  // useEffect(() => {
+  //   const fetchFeedback = async () => {
+  //     try {
+  //      // Fixed typo
+
+  //       const response = await axiosInstance.get("/studentapis/get_feedback", {
+  //         params: {
+  //           course_id: courseId,
+  //           section_id: sectionId,
+  //           chapter_id: chapterId,
+  //           test_type: "CRQ",
+  //         },
+  //       });
+
+  //       console.log("get_feedback", response);
+
+  //       if (response.status == 200) {
+  //         // setFeedbackData(response.data);
+  //         // setTitleFeedback(response.data.title);
+  //         // setTitle(response.data.data.title);
+  //         console.log('response.data.data.feedback',response.data.data)
+  //         setFeedbackData(response.data.data);
+  //         setFeedbackType(response.data.data.quiz_type);
+  //       }
+  //     } catch (err) {
+  //       console.error("Error fetching feedback:", err);
+  //     }
+  //   };
+
+  //   if (progressChapterDataTab && sectionId > 0) {
+  //     fetchFeedback();
+  //   }
+  // }, [progressChapterDataTab, courseId, chapterId,sectionId]); // Added missing dependencies
 
 
-          const handlereviewCLT = () => {
-            // setIsLoader(true);
-            console.log("handleReview");
-            // let quiz_type =
-            //   popupType == "Quest"
-            //     ? "PE"
-            //     : popupType == "Milestone"
-            //     ? "CLT"
-            //     : popupType == "Readiness"
-            //     ? "CRQ"
-            //     : "";
-        
-            router.push(
-              `/student/reviewmyattempt?school_id=${schoolIdFeedback}&section_id=${sectionId}&course_id=${courseId}&test_type=CLT&chapter_id=${chapterId}&home=1&topic_id=0`
-            );
-          };
-        
-        
-          const handleGoHomeCLT = () => {
-            // setIsLoader(true);
-        
-            router.push(`/student?courseId=${courseId}&chapterId=${chapterId}`);
-          };
-console.log('feedbackDatafeedbackData',feedbackData);
+
+  const handlereviewCRQ = () => {
+    // setIsLoader(true);
+    console.log("handleReview");
+    // let quiz_type =
+    //   popupType == "Quest"
+    //     ? "PE"
+    //     : popupType == "Milestone"
+    //     ? "CLT"
+    //     : popupType == "Readiness"
+    //     ? "CRQ"
+    //     : "";
+
+    router.push(
+      `/student/reviewmyattempt?school_id=${schoolIdFeedback}&section_id=${sectionId}&course_id=${courseId}&test_type=CRQ&chapter_id=${chapterId}&home=1&topic_id=0`
+    );
+  };
+
+
+  const handleGoHomeCRQ = () => {
+    // setIsLoader(true);
+
+    router.push(`/student?courseId=${courseId}&chapterId=${chapterId}`);
+  };
+
+
+  const handlereviewCLT = () => {
+    // setIsLoader(true);
+    console.log("handleReview");
+    // let quiz_type =
+    //   popupType == "Quest"
+    //     ? "PE"
+    //     : popupType == "Milestone"
+    //     ? "CLT"
+    //     : popupType == "Readiness"
+    //     ? "CRQ"
+    //     : "";
+
+    router.push(
+      `/student/reviewmyattempt?school_id=${schoolIdFeedback}&section_id=${sectionId}&course_id=${courseId}&test_type=CLT&chapter_id=${chapterId}&home=1&topic_id=0`
+    );
+  };
+
+  const handleGoBack = () => {
+    router.back();
+  };
+
+  const handleGoHomeCLT = () => {
+    // setIsLoader(true);
+
+    router.push(`/student?courseId=${courseId}&chapterId=${chapterId}`);
+  };
+  console.log('feedbackDatafeedbackData', feedbackData);
   return (
     <div className="progress-chapter-container">
       {/* Header Section */}
-      <div className="progressheader">
-        <Link href="/studentweb/progress" style={{ display: "flex" }}>
-          <FiArrowLeft className="back-icon" />
-        </Link>
+      <div className="profile-back-arrow">
+        <span onClick={handleGoBack} style={{ cursor: "pointer" }}>
+          <Image src={backArrowImg} alt="Back" />
+        </span>
+
+
         <h2>
           {progressChapterDataTab?.data
             ? progressChapterDataTab?.data?.chapter_name
             : ""}
         </h2>
       </div>
-      <div className="progressCard" style={{ marginBottom: "25px" }}>
-        <div style={{ position: "relative", top: "36px" }}>
-                {validSequence.length > 0 ? (
-                              <div style={{
-                                display: "flex",
-                                width: `${progressPercentage}%`,
-                                justifyContent: "space-between",
-                                transition: "width 0.3s ease-in-out",
-                              }}>
-                                {validSequence.map((num, i) => (
-                                  console.log('num',num),
-                                  <>
-                                  <Image
-                                    key={i}
-                                    src={imageMap[num]}
-                                    alt="progress stage"
-                                    width={30}
-                                    height={30}
-                                  />
-                                  {/* <Image src={ProgressFlower} alt="plant" width={100} height={30} style={{ maxWidth: "100%" }} /> */}
-                                  </>
-                                ))}
-                              </div>
-                            ) : <div></div>}
+      <div className="progressCard" style={{ marginBottom: "40px" }}>
+        <div style={{ position: "relative", top: "40px" }}>
+          {validSequence.length > 0 ? (
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              width: `${progressPercentage}%`,
+              transition: "width 0.3s ease-in-out",
+              position: 'relative',
+              top: '20px',
+              zIndex: '10'
+            }}>
+              {validSequence.map((num, i) => (
+                console.log('num', num),
+                <div key={i} style={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  flex: 1 
+                }}>
+                  <Image
+                    src={imageMap[num]}
+                    alt="progress stage"
+                    width={35}
+                    height={35}
+                  />
+                </div>
+              ))}
+            </div>
+          ) : <div style={{minHeight:"35px"}}></div>}
+          <div className="progress-flowerbar-background">
+            <div className="progress-flowerbar-fill" style={{ width: `${progressPercentage}%` }}></div>
+          </div>
+
           <div className="progress-bar">
-            <div
-              className="progress-fill"
-              style={{ width: `${progressPercentage}%` }}
-            ></div>
+            <div className="progress-fill" style={{ width: `${progressPercentage}%` }}></div>
           </div>
         </div>
       </div>
       <div className="tabs">
         <div className="swift-tab">
-        {progressChapterDataTab?.data?.is_crq_available == true &&(
-          <button
-            className={`tab ${activeTab === "readiness" ? "active" : ""}`}
-            onClick={() => {setActiveTab("readiness");
-              handleCrq(0,progressChapterDataTab?.data?.crq_required_gem,progressChapterDataTab?.data?.crq_reward_awarded,progressChapterDataTab?.data?.chapter_name,progressChapterDataTab?.data?.school_id,progressChapterDataTab?.data?.section_id,progressChapterDataTab?.data?.is_crq_submit,progressChapterDataTab?.data?.is_crq_saved,progressChapterDataTab?.data?.is_crq_available);
-             }}
-          >
-            Readiness
-          </button>
+          {progressChapterDataTab?.data?.is_crq_available == true && (
+            <button
+              className={`tab ${activeTab === "readiness" ? "active" : ""}`}
+              onClick={() => {
+                setActiveTab("readiness");
+                handleCrq(0, progressChapterDataTab?.data?.crq_required_gem, progressChapterDataTab?.data?.crq_reward_awarded, progressChapterDataTab?.data?.chapter_name, progressChapterDataTab?.data?.school_id, progressChapterDataTab?.data?.section_id, progressChapterDataTab?.data?.is_crq_submit, progressChapterDataTab?.data?.is_crq_saved, progressChapterDataTab?.data?.is_crq_available);
+              }}
+            >
+              Readiness
+            </button>
           )}
-          {progressChapterDataTab?.data?.is_clt_available == true &&(
-          <button
-            className={`tab ${activeTab === "performance" ? "active" : ""}`}
-            onClick={() => {setActiveTab("performance");
+          {progressChapterDataTab?.data?.is_clt_available == true && (
+            <button
+              className={`tab ${activeTab === "performance" ? "active" : ""}`}
+              onClick={() => {
+                setActiveTab("performance");
 
-              handleClt(0,progressChapterDataTab?.data?.clt_required_gem,progressChapterDataTab?.data?.clt_reward_awarded,progressChapterDataTab?.data?.chapter_name,progressChapterDataTab?.data?.school_id,progressChapterDataTab?.data?.section_id,progressChapterDataTab?.data?.is_clt_submit,progressChapterDataTab?.data?.is_clt_saved,progressChapterDataTab?.data?.is_clt_available);
-            
-            }}
-          >
-            Milestone
-          </button>
+                handleClt(0, progressChapterDataTab?.data?.clt_required_gem, progressChapterDataTab?.data?.clt_reward_awarded, progressChapterDataTab?.data?.chapter_name, progressChapterDataTab?.data?.school_id, progressChapterDataTab?.data?.section_id, progressChapterDataTab?.data?.is_clt_submit, progressChapterDataTab?.data?.is_clt_saved, progressChapterDataTab?.data?.is_clt_available);
+
+              }}
+            >
+              Milestone
+            </button>
           )}
         </div>
       </div>
       {/* Content Section */}
       <div className="content">
-      {progressChapterDataTab?.data?.data?.topics
-    ?.filter((item) =>
-      showFilterDiv == "" || (item.topic_state && item.topic_state == showFilterDiv)
-    ) // Fix: Allow all topics if showfilterdiv is empty
-    .map((item, index) => (
+        {progressChapterDataTab?.data?.data?.topics
+          ?.filter((item) =>
+            showFilterDiv == "" || (item.topic_state && item.topic_state == showFilterDiv)
+          ) // Fix: Allow all topics if showfilterdiv is empty
+          .map((item, index) => (
 
 
-          <div
-            key={index}
-            className="progress-chapter-content"
-            filter={item.topic_state}
-          >
             <div
-              style={{
-                background: "linear-gradient(to right, #90CEFF, #FFFFFF)",
-              }}
+              key={index}
+              className="progress-chapter-content"
+              filter={item.topic_state}
             >
-              {/* {item.topic_state !== "no_attempt" && ( */}
+              <div
+                style={{
+                  background: "linear-gradient(to right, #90CEFF, #FFFFFF)",
+                }}
+              >
+                {/* {item.topic_state !== "no_attempt" && ( */}
                 <Image
                   src={
                     item.topic_state === "no_attempt"
                       ? ProgressChapter5
                       : item.topic_state === "developing"
-                      ? ProgressChapter4
-                      : item.topic_state === "proficient"
-                      ? ProgressChapter3
-                      : item.topic_state === "beginner"
-                      ? ProgressChapter2
-                      : item.topic_state === "master"
-                      ? ProgressChapter1
-                      : ProgressChapter1 // Default fallback
+                        ? ProgressChapter4
+                        : item.topic_state === "proficient"
+                          ? ProgressChapter3
+                          : item.topic_state === "beginner"
+                            ? ProgressChapter2
+                            : item.topic_state === "master"
+                              ? ProgressChapter1
+                              : ProgressChapter1 // Default fallback
                   }
                   alt="Tree"
                   width={100}
                   height={100}
                   className="progress-chapter-tree"
                 />
-              {/* )} */}
-            </div>
-            {/* Chapter Title */}
-            <div style={{ padding: "15px", width: "100%" }}>
-              <div className="progress-chapter-details">
-                <h3 className="progress-chapter-title">{item.topic_name}</h3>
-                {item.review_test && (
-                  <button
-                    onClick={() =>
-                      handleReviewQuestQuiz(
-                        item.topic_id,
-                        item.topic_name,
-                        progressChapterDataTab.data.school_id,
-                        progressChapterDataTab.data.section_id,
-                        item.lu_ids_on_that_topic
-                      )
-                     
-                    }
-                    style={{ cursor: "pointer" }}
-                  >
-                    <Image
-                      src={ProgressAttempt}
-                      alt="Tree"
-                      width={30}
-                      height={30}
-                    />
-                  </button>
-                )}
+                {/* )} */}
               </div>
+              {/* Chapter Title */}
+              <div style={{ padding: "15px", width: "100%" }}>
+                <div className="progress-chapter-details">
+                  <h3 className="progress-chapter-title">{item.topic_name}</h3>
+                  {item.review_test && (
+                    <button
+                      onClick={() =>
+                        handleReviewQuestQuiz(
+                          item.topic_id,
+                          item.topic_name,
+                          progressChapterDataTab.data.school_id,
+                          progressChapterDataTab.data.section_id,
+                          item.lu_ids_on_that_topic
+                        )
 
-              {(item.having_PE ||
-                item.having_PAA ||
-                item.having_practice ||
-                item.review_test) &&
-                (console.log("item", item),
-                (
-                //   <>
-                //     {item.having_PE && (
-                //       <button
-                //         className="progress-chapter-action
-                // progressAtempted progressAtempted"
-                //         onClick={() =>
-                //           handleQuestQuiz(
-                //             item.topic_id,
-                //             item.required_gem,
-                //             item.reward_awarded,
-                //             item.topic_name,
-                //             progressChapterDataTab.data.school_id,
-                //             progressChapterDataTab.data.section_id,
-                //             item.is_topic_submit,
-                //             item.is_topic_saved
-                //           )
-                //         }
-                //       >
-                //         {" "}
-                //         {item.is_topic_saved == true
-                //           ? "Resume Quest"
-                //           : "Attempt Quest"}
-                //       </button>
-                //     )}
+                      }
+                      style={{ cursor: "pointer" }}
+                    >
+                      <Image
+                        src={ProgressAttempt}
+                        alt="Tree"
+                        width={30}
+                        height={30}
+                      />
+                    </button>
+                  )}
+                </div>
 
-                //     {item.having_PAA && (
-                //       <button
-                //         className="progress-chapter-action
-                // progressAtempted progressBooster "
-                //       >
-                //         Boost
-                //         <Image
-                //           src={ProgressLamp}
-                //           alt="Boost Icon"
-                //           width={20}
-                //           height={20}
-                //           className="button-icon"
-                //         />
-                //       </button>
-                //     )}
-                //   </>
-                <>
-  {(() => {
-    if (item.having_PE) {
-      return (
-        <button
-          className="progress-chapter-action progressAtempted"
-          onClick={() =>
-            handleQuestQuiz(
-              item.topic_id,
-              item.required_gem,
-              item.reward_awarded,
-              item.topic_name,
-              progressChapterDataTab.data.school_id,
-              progressChapterDataTab.data.section_id,
-              item.is_topic_submit,
-              item.is_topic_saved
-            )
-          }
-        >
-          {item.is_topic_saved ? "Resume Quest" : "Attempt Quest"}
-        </button>
-      );
-    } else if (item.having_PAA) {
-      return (
-        <button className="progress-chapter-action progressAtempted progressBooster">
-          Boost
-          <Image
-            src={ProgressLamp}
-            alt="Boost Icon"
-            width={20}
-            height={20}
-            className="button-icon"
-          />
-        </button>
-      );
-    }
-  })()}
-</>
+                {(item.having_PE ||
+                  item.having_PAA ||
+                  item.having_practice ||
+                  item.review_test) &&
+                  (console.log("item", item),
+                    (
+                      //   <>
+                      //     {item.having_PE && (
+                      //       <button
+                      //         className="progress-chapter-action
+                      // progressAtempted progressAtempted"
+                      //         onClick={() =>
+                      //           handleQuestQuiz(
+                      //             item.topic_id,
+                      //             item.required_gem,
+                      //             item.reward_awarded,
+                      //             item.topic_name,
+                      //             progressChapterDataTab.data.school_id,
+                      //             progressChapterDataTab.data.section_id,
+                      //             item.is_topic_submit,
+                      //             item.is_topic_saved
+                      //           )
+                      //         }
+                      //       >
+                      //         {" "}
+                      //         {item.is_topic_saved == true
+                      //           ? "Resume Quest"
+                      //           : "Attempt Quest"}
+                      //       </button>
+                      //     )}
 
-                ))}
+                      //     {item.having_PAA && (
+                      //       <button
+                      //         className="progress-chapter-action
+                      // progressAtempted progressBooster "
+                      //       >
+                      //         Boost
+                      //         <Image
+                      //           src={ProgressLamp}
+                      //           alt="Boost Icon"
+                      //           width={20}
+                      //           height={20}
+                      //           className="button-icon"
+                      //         />
+                      //       </button>
+                      //     )}
+                      //   </>
+                      <>
+                        {(() => {
+                          if (item.having_PE) {
+                            return (
+                              <button
+                                className="progress-chapter-action progressAtempted"
+                                onClick={() =>
+                                  handleQuestQuiz(
+                                    item.topic_id,
+                                    item.required_gem,
+                                    item.reward_awarded,
+                                    item.topic_name,
+                                    progressChapterDataTab.data.school_id,
+                                    progressChapterDataTab.data.section_id,
+                                    item.is_topic_submit,
+                                    item.is_topic_saved
+                                  )
+                                }
+                              >
+                                {item.is_topic_saved ? "Resume Quest" : "Attempt Quest"}
+                              </button>
+                            );
+                          } else if (item.having_PAA) {
+                            return (
+                              <button className="progress-chapter-action progressAtempted progressBooster">
+                                Boost
+                                <Image
+                                  src={ProgressLamp}
+                                  alt="Boost Icon"
+                                  width={20}
+                                  height={20}
+                                  className="button-icon"
+                                />
+                              </button>
+                            );
+                          }
+                        })()}
+                      </>
+
+                    ))}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
       </div>
       {isPopupOpen && (
         <div className="modal-overlay" onClick={() => setIsPopupOpen(false)}>
@@ -1279,7 +1295,7 @@ console.log('feedbackDatafeedbackData',feedbackData);
       {questPopShow && (
         <div className="popup-overlay">
           <div className="popup-box">
-            <div className="popup-header" style={{ justifyContent: "left" }}>
+            <div className="popup-header" style={{ justifyContent:'space-between' }}>
               <div className="popup-header-left">
                 <h2>Quest</h2>
                 <span>{topicName}</span>
@@ -1349,10 +1365,10 @@ console.log('feedbackDatafeedbackData',feedbackData);
         </div>
       )}
 
-{crqPopShow && (
+      {crqPopShow && (
         <div className="popup-overlay">
           <div className="popup-box">
-            <div className="popup-header" style={{ justifyContent: "left" }}>
+            <div className="popup-header" style={{  justifyContent:'space-between' }}>
               <div className="popup-header-left">
                 <h2>{poptype == 0 ? 'Readiness' : 'Milestone'}</h2>
                 <span>{topicName}</span>
@@ -1456,7 +1472,7 @@ console.log('feedbackDatafeedbackData',feedbackData);
       )}
 
 
-{isPopupOpenFeedback && (
+      {isPopupOpenFeedback && (
         <div className="modal-overlay" onClick={() => setIsPopupOpenFeedback(false)}>
           <div
             className="progress-modal-content"
@@ -1465,22 +1481,22 @@ console.log('feedbackDatafeedbackData',feedbackData);
             {/* FeedbackData */}
             <h2>{popupTitle}</h2>
             <div className="button-icon">
-            <Image
-  src={
-    feedbackData.icon_state == "developing"
-      ? feedback2
-      : feedbackData.icon_state == "proficient"
-      ? feedback3
-      : feedbackData.icon_state == "beginner"
-      ? feedback1
-      : feedbackData.icon_state == "master"
-      ? feedback4
-      : feedback1 // Default fallback
-  }
-  alt="Boost Icon"
-  width={180}
-  height={180}
-/>
+              <Image
+                src={
+                  feedbackData.icon_state == "developing"
+                    ? feedback2
+                    : feedbackData.icon_state == "proficient"
+                      ? feedback3
+                      : feedbackData.icon_state == "beginner"
+                        ? feedback1
+                        : feedbackData.icon_state == "master"
+                          ? feedback4
+                          : feedback1 // Default fallback
+                }
+                alt="Boost Icon"
+                width={180}
+                height={180}
+              />
 
             </div>
             <div className="progressPopupContent">
@@ -1503,19 +1519,19 @@ console.log('feedbackDatafeedbackData',feedbackData);
               </div>
 
               {feedbackData?.quiz_type === "PE" && (
-  <div style={{ display: "flex", justifyContent: "flex-end" }}>
-    <button className="progressBooster">
-      Boost
-      <Image
-        src={ProgressLamp}
-        alt="Boost Icon"
-        width={20}
-        height={20}
-        className="button-icon"
-      />
-    </button>
-  </div>
-)}
+                <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                  <button className="progressBooster">
+                    Boost
+                    <Image
+                      src={ProgressLamp}
+                      alt="Boost Icon"
+                      width={20}
+                      height={20}
+                      className="button-icon"
+                    />
+                  </button>
+                </div>
+              )}
 
             </div>
             <div className="quiz-popup-btn">
@@ -1526,7 +1542,7 @@ console.log('feedbackDatafeedbackData',feedbackData);
         </div>
       )}
 
-{isPopupOpenFeedbackClt && (
+      {isPopupOpenFeedbackClt && (
         <div className="modal-overlay" onClick={() => setIsPopupOpenFeedbackClt(false)}>
           <div className="progress-modal-content" onClick={(e) => e.stopPropagation()}>
             <h2>{popupTitle}</h2>
@@ -1542,36 +1558,36 @@ console.log('feedbackDatafeedbackData',feedbackData);
                 <p>Concepts that need practice:</p>
               </div>
               <div className="progressConceptList">
-                
-              {feedbackData?.lu_list?.length > 0 ? (
-  feedbackData.lu_list.map((item, index) => (
-    <div className="dfjs" key={index}>
-      <div className="progress-icon">
-        <Image
-          src={
-            item.lu_status === "developing"
-              ? DevelopingIcon
-              : item.lu_status === "proficient"
-              ? ProficientIcon
-              : item.lu_status === "beginner"
-              ? BeginnerIcon
-              : item.lu_status === "master"
-              ? MasterIcon
-              : BeginnerIcon // Default fallback
-          }
-          alt="Progress Icon"
-        />
-      </div>
-      <p>{item.lu_name}</p>
-    </div>
-  ))
-) : null}
+
+                {feedbackData?.lu_list?.length > 0 ? (
+                  feedbackData.lu_list.map((item, index) => (
+                    <div className="dfjs" key={index}>
+                      <div className="progress-icon">
+                        <Image
+                          src={
+                            item.lu_status === "developing"
+                              ? DevelopingIcon
+                              : item.lu_status === "proficient"
+                                ? ProficientIcon
+                                : item.lu_status === "beginner"
+                                  ? BeginnerIcon
+                                  : item.lu_status === "master"
+                                    ? MasterIcon
+                                    : BeginnerIcon // Default fallback
+                          }
+                          alt="Progress Icon"
+                        />
+                      </div>
+                      <p>{item.lu_name}</p>
+                    </div>
+                  ))
+                ) : null}
 
               </div >
             </div>
             <div className="quiz-popup-btn">
-            <button className="cancel-btn" onClick={handleGoHomeCLT}>Go to journey</button>
-            <button className="yes-btn" onClick={handlereviewCLT}>Review my attempt</button>
+              <button className="cancel-btn" onClick={handleGoHomeCLT}>Go to journey</button>
+              <button className="yes-btn" onClick={handlereviewCLT}>Review my attempt</button>
             </div>
           </div>
         </div>
