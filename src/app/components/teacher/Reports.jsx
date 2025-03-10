@@ -1,6 +1,6 @@
 "use client";
 import '../../../../public/style/teacher.css';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Select from 'react-select';
 import { RxCross2 } from "react-icons/rx";
@@ -24,91 +24,71 @@ import { Modal } from "react-bootstrap";
 import { X } from "lucide-react";
 
 
+import { getTeacherPerformance } from '../../api/teacherAPI'; // Assuming you have an API call function
+import { useTeacherClasses } from '../../hooks/teacher/useTeacherClasses';
+import Skeleton from '../../components/Skeleton';
+import { useTeacherAssignedChapter } from '../../hooks/teacher/useTeacherAssignedChapter';
+import { getTeacherClassPerformance } from '../../api/teacherAPI';
+import Loader from "../../components/Loader";
 
-// Sample Data for chapters
-const ongoingChapters = [
-    {
-        name: "Knowing Our Numbers",
-        class: "Class6A- Maths",
-        assignedTopics: "08 / 08",
-        learningIndex: [20, 25, 25, 30],
-        completion: 30,
-    },
-    {
-        name: "Algebra Basics",
-        class: "Class7A- Maths",
-        assignedTopics: "05 / 05",
-        learningIndex: [30, 40, 20, 10],
-        completion: 50,
-    },
-];
-
-const endedChapters = [
-    {
-        name: "Geometry Essentials",
-        class: "Class6B- Maths",
-        assignedTopics: "06 / 06",
-        learningIndex: [50, 20, 20, 10],
-        completion: 80,
-    },
-    {
-        name: "Statistics Intro",
-        class: "Class7B- Maths",
-        assignedTopics: "04 / 04",
-        learningIndex: [40, 30, 20, 10],
-        completion: 60,
-    },
-];
 
 // Sample data for the chart
-const chartData = [
-    { name: 'Knowing Our Numbers', Class6A: 60, Class6B: 70, Class6C: 80 },
-    { name: 'Whole Numbers', Class6A: 70, Class6B: 80, Class6C: 90 },
-    { name: 'Playing with Numbers', Class6A: 65, Class6B: 75, Class6C: 85 },
-    { name: 'Basic Geometrical...', Class6A: 60, Class6B: 80, Class6C: 70 },
-    { name: 'Understanding Elements...', Class6A: 75, Class6B: 85, Class6C: 90 },
-    { name: 'Integers', Class6A: 70, Class6B: 80, Class6C: 75 },
-    { name: 'Fractions', Class6A: 65, Class6B: 70, Class6C: 80 },
-    { name: 'Decimals', Class6A: 75, Class6B: 85, Class6C: 90 },
-];
+// const chartData2 = [
+//     { name: 'Knowing Our Numbers', Class6A: 60, Class6B: 70, Class6C: 80 },
+//     { name: 'Whole Numbers', Class6A: 70, Class6B: 80, Class6C: 90 },
+//     { name: 'Playing with Numbers', Class6A: 65, Class6B: 75, Class6C: 85 },
+//     { name: 'Basic Geometrical...', Class6A: 60, Class6B: 80, Class6C: 70 },
+//     { name: 'Understanding Elements...', Class6A: 75, Class6B: 85, Class6C: 90 },
+//     { name: 'Integers', Class6A: 70, Class6B: 80, Class6C: 75 },
+//     { name: 'Fractions', Class6A: 65, Class6B: 70, Class6C: 80 },
+//     { name: 'Decimals', Class6A: 75, Class6B: 85, Class6C: 90 },
+// ];
 
 
 
 const Reports = () => {
-    const [activeTab, setActiveTab] = useState("ongoing"); // Manage the active tab
-    const [data, setData] = useState(ongoingChapters); // Default data (Ongoing chapters)
-    const [selectedClass, setSelectedClass] = useState(null);
+    const [activeTab, setActiveTab] = useState("ongoing");
+    const [selectedClass, setSelectedClass] = useState('All');
+    const [selectedSubject, setSelectedSubject] = useState('');
+    const [teacherData, setTeacherData] = useState(null);
+    const [chartData, setChartData] = useState([]);
+    const [sectionNames, setSectionNames] = useState([]);
+    const [selectedGrade, setSelectedGrade] = useState(6);
+    const [loading, setLoading] = useState(true);
     const [showPopup, setShowPopup] = useState(false);
 
+    const { classes, loading: classesLoading, error: classesError } = useTeacherClasses();
+    const { AssignedChapter, loading: assignedChapterLoading, error: assignedChapterError, refetch } = useTeacherAssignedChapter();
 
+    const ongoingChapters = AssignedChapter?.ongoing_chapters?.map((chapter) => ({
+        id: chapter.chapter_id,
+        name: chapter.chapter_name,
+        class: chapter.class_name,
+        learningIndex: chapter.learning_index,
+        completion: chapter.completion_rate,
+    })) || [];
 
-    const handleClassSelect = (selectedOption) => {
-        setSelectedClass(selectedOption);
+    const endedChapters = AssignedChapter?.recent_ended_chapters?.map((chapter) => ({
+        id: chapter.chapter_id,
+        name: chapter.chapter_name,
+        class: chapter.class_name,
+        learningIndex: chapter.learning_index,
+        completion: chapter.completion_rate,
+    })) || [];
+
+    const data = activeTab === "ongoing" ? ongoingChapters : endedChapters;
+
+    const handleTabChange = (tab) => {
+        setActiveTab(tab);
     };
-    const [selectedGrade, setSelectedGrade] = useState("grade6"); // Manage the selected grade
 
-    // Handle Grade Selection Change
+    const handleSubjectSelect = (selectedOption) => {
+        setSelectedSubject(selectedOption);
+    };
+
     const handleGradeSelection = (grade) => {
         setSelectedGrade(grade);
     };
-
-
-
-    const classOptions = [
-        { value: 'class6A', label: 'Class 6A' },
-        { value: 'class7A', label: 'Class 7A' },
-        // Add more options as needed
-    ];
-    const handleTabChange = (tab) => {
-        setActiveTab(tab);
-        // Switch data based on the active tab
-        if (tab === "ongoing") {
-            setData(ongoingChapters);
-        } else {
-            setData(endedChapters);
-        }
-    };
-
 
     const customStyles = {
         control: (base) => ({
@@ -122,7 +102,6 @@ const Reports = () => {
                 borderColor: '#6166AE',
             },
         }),
-
         valueContainer: (base) => ({
             ...base,
             padding: '5px 15px',
@@ -147,7 +126,6 @@ const Reports = () => {
         indicatorSeparator: () => ({
             display: 'none',
         }),
-
         option: (styles, { isSelected, isFocused }) => ({
             ...styles,
             backgroundColor: isSelected
@@ -162,16 +140,11 @@ const Reports = () => {
                 color: '#6166AE',
             },
         }),
-
     };
-
-
 
     const CustomXAxisTick = ({ x, y, payload, index }) => {
         const { value } = payload;
-
         const truncatedValue = value.length > 12 ? `${value.substring(0, 12)}...` : value;
-
         return (
             <g transform={`translate(${x},${y})`}>
                 <text
@@ -189,11 +162,67 @@ const Reports = () => {
         );
     };
 
+    const fetchTeacherPerformanceData = async () => {
+        try {
+            const response = await getTeacherPerformance();
+            if (response.status === "success") {
+                setTeacherData(response.data);
+            }
+        } catch (error) {
+            console.error("Error fetching teacher performance data:", error);
+        }
+    };
 
+
+    const { teacher_proficiency_level, completion, accuracy, growth, subject_list, grades } = teacherData || {};
+
+    const fetchClassPerformanceData = async () => {
+        setLoading(true);
+        if (!selectedSubject || !selectedGrade) return;
+        try {
+            const result = await getTeacherClassPerformance(selectedSubject.value, selectedGrade);
+            if (result.status === 'success') {
+                const uniqueSections = result.data.grade_performance.map(section => section.section_name);
+                setSectionNames([...new Set(uniqueSections)]);
+                const formattedData = result.data.grade_performance[0].chapters.map(chapter => {
+                    const chapterData = { name: chapter.chapter_name };
+                    result.data.grade_performance.forEach(section => {
+                        const classData = section.chapters.find(ch => ch.chapter_name === chapter.chapter_name);
+                        chapterData[section.section_name] = classData ? classData.chapter_proficiency : 0;
+                    });
+                    return chapterData;
+                });
+                setChartData(formattedData);
+            }
+        } catch (error) {
+            console.error('Error fetching performance data:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchTeacherPerformanceData();
+    }, []);
+
+    useEffect(() => {
+        fetchClassPerformanceData();
+    }, [selectedSubject, selectedGrade]);
+
+    useEffect(() => {
+        if (teacherData?.subject_list?.length > 0) {
+            setSelectedSubject({ label: teacherData.subject_list[0], value: teacherData.subject_list[0] });
+        }
+        if (teacherData?.grades?.length > 0) {
+            setSelectedGrade(teacherData.grades[0]);
+        }
+    }, [teacherData]);
+
+    const filteredData = selectedClass === 'All' ? chartData : chartData.filter(data => Object.keys(data).includes(selectedClass));
 
     return (
         <div className="class-overview-container">
-            {/* Header Section */}
+            {loading ? <Loader /> : ''}
             <div className="class-overview-header">
                 <div className="classheading">
                     <h2>Performance Overview</h2>
@@ -210,67 +239,70 @@ const Reports = () => {
                     <div style={{ width: '100%' }}>
                         <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
                             <ProgressBar
-                                now={30}
+                                now={teacher_proficiency_level?.proficiency || 0}
                                 key={1}
                                 style={{ backgroundColor: '#9DCA45' }}
-                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>30%</span>}
+                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{teacher_proficiency_level?.proficiency || 0}%</span>}
                             />
                             <ProgressBar
-                                now={35}
+                                now={teacher_proficiency_level?.developing || 0}
                                 key={2}
                                 style={{ backgroundColor: '#FFCA28' }}
-                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>30%</span>}
+                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{teacher_proficiency_level?.developing || 0}%</span>}
                             />
                             <ProgressBar
-                                now={35}
+                                now={teacher_proficiency_level?.critical || 0}
                                 key={3}
                                 style={{ backgroundColor: '#FD6845' }}
-                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>30%</span>}
+                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{teacher_proficiency_level?.critical || 0}%</span>}
                             />
                         </ProgressBar>
                     </div>
 
                 </div>
 
-                <div className="class-card  reportpercentbg1" onClick={() => setShowPopup(true)}>
+                <div className="class-card reportpercentbg1" onClick={() => setShowPopup(true)}>
                     <div className='dfa mb20' style={{ gap: '5px' }} >
                         <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Completion</span>
                         <Image src={Issue} alt="Issue" width={20} height={20} />
                     </div>
                     <div className='dfjs reportmainpercent'>
-                        <p style={{ color: '#3EA8FF' }}>85% </p>
+                        <p style={{ color: '#3EA8FF' }}>{completion || 0}%</p>
                         <div style={{ width: 40, height: 40 }}>
                             <CircularProgressbar
-                                value={30}
+                                value={completion || 0}
                                 strokeWidth={25}
                                 styles={buildStyles({
-                                    pathColor: `#3EA8FF`,
-                                    textColor: '#3EA8FF',
-                                    trailColor: '#DAE1E8',
+                                    pathColor: `#6166AE`,
+                                    textColor: '#6166AE',
+                                    trailColor: '#e0e0e0',
+                                    strokeWidth: 8,
                                 })}
                             />
                         </div>
                     </div>
                 </div>
 
+                {/* Accuracy */}
                 <div className="class-card reportpercentbg2">
                     <div className='dfa mb20' style={{ gap: '5px' }}>
                         <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
                         <Image src={Issue} alt="Issue" width={20} height={20} />
                     </div>
                     <div className='dfjs reportmainpercent'>
-                        <p style={{ color: '#1C4CC3' }}>85% </p>
+                        <p style={{ color: '#1C4CC3' }}>{accuracy?.overall_accuracy || 0}%</p>
                         <Image src={ReportVector} alt="ReportVector" width={40} height={40} />
                     </div>
                 </div>
 
+                {/* Growth */}
                 <div className="class-card reportpercentbg3">
                     <div className='dfa mb20' style={{ gap: '5px' }}>
                         <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Growth</span>
                         <Image src={Issue} alt="Issue" width={20} height={20} />
                     </div>
                     <div className='dfjs reportmainpercent'>
-                        <p style={{ color: '#24AD60' }}>4  <span style={{ fontWeight: '400', fontSize: '14px', color: '#535353' }}>level up(s)</span></p>
+                        <p style={{ color: '#24AD60' }}>{growth} <span style={{ fontWeight: '400', fontSize: '14px', color: '#535353' }}>level up(s)</span></p>
                         <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
                     </div>
                 </div>
@@ -282,12 +314,11 @@ const Reports = () => {
                     <h2>Subject Overview</h2>
                 </div>
                 <div className="dropdown-container">
-
                     <Select
                         instanceId="class-select"
-                        value={selectedClass}
-                        onChange={handleClassSelect}
-                        options={classOptions}
+                        value={selectedSubject}
+                        onChange={handleSubjectSelect}
+                        options={subject_list?.map(subject => ({ label: subject, value: subject }))}
                         placeholder="Select Subject:"
                         styles={customStyles}
                         isSearchable={false}
@@ -296,27 +327,17 @@ const Reports = () => {
                 </div>
             </div>
 
-
             {/* Grade Tab Section */}
             <div className="gradetab-toggle">
-                <div
-                    className={`grades ${selectedGrade === "grade6" ? "active" : ""}`}
-                    onClick={() => handleGradeSelection("grade6")}
-                >
-                    Grade 6
-                </div>
-                <div
-                    className={`grades ${selectedGrade === "grade7" ? "active" : ""}`}
-                    onClick={() => handleGradeSelection("grade7")}
-                >
-                    Grade 7
-                </div>
-                <div
-                    className={`grades ${selectedGrade === "grade8" ? "active" : ""}`}
-                    onClick={() => handleGradeSelection("grade8")}
-                >
-                    Grade 8
-                </div>
+                {grades?.map((grade, index) => (
+                    <div
+                        key={index}
+                        className={`grades ${selectedGrade === grade ? "active" : ""}`}
+                        onClick={() => handleGradeSelection(grade)}
+                    >
+                        Grade {grade}
+                    </div>
+                ))}
             </div>
 
 
@@ -327,18 +348,30 @@ const Reports = () => {
                     <h3 className="chart-title" style={{ margin: '0px', fontSize: '16px', fontWeight: '700', color: '#6166AE' }}>
                         Grade 6
                     </h3>
-                    <div class="class-tabs">
-                        <button class="tab-button active">All</button>
-                        <button class="tab-button">Class 6A</button>
-                        <button class="tab-button">Class 6B</button>
-                        <button class="tab-button">Class 6C</button>
+                    <div className="class-tabs">
+                        {/* Dynamically generate class tabs */}
+                        <button
+                            className={`tab-button ${selectedClass === 'All' ? 'active' : ''}`}
+                            onClick={() => setSelectedClass('All')}
+                        >
+                            All
+                        </button>
+                        {sectionNames.map((sectionName, index) => (
+                            <button
+                                key={index}
+                                className={`tab-button ${selectedClass === sectionName ? 'active' : ''}`}
+                                onClick={() => setSelectedClass(sectionName)}
+                            >
+                                {sectionName}
+                            </button>
+                        ))}
                     </div>
                 </div>
+                {/* Bar chart rendering */}
                 <ResponsiveContainer width="100%" height={400}>
-                    <BarChart data={chartData}
-                        margin={{ top: 20, right: 30, bottom: 50 }}>
+                    <BarChart data={filteredData} margin={{ top: 20, right: 30, bottom: 50 }}>
                         <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
-                        <XAxis dataKey="name" interval={0} tick={<CustomXAxisTick />} />
+                        <XAxis dataKey="name" interval={0} />
                         <YAxis>
                             <Label
                                 value="Proficiency"
@@ -360,23 +393,52 @@ const Reports = () => {
                                 return (
                                     <div style={{ padding: '10px', backgroundColor: '#fff', borderRadius: '5px', boxShadow: '0 2px 5px rgba(0,0,0,0.15)' }}>
                                         <p style={{ textAlign: 'center' }}>{data.name}</p>
-                                        <p style={{ margin: '2px 0', fontSize: '13px', color: '#6166AE' }}><samp> Class 6A :</samp>{data.Class6A} </p>
-                                        <p style={{ margin: '2px 0', fontSize: '13px', color: '#9DCA45' }}><samp> Class 6B : </samp> {data.Class6B} </p>
-                                        <p style={{ margin: '2px 0', fontSize: '13px', color: '#FF8A00' }}><samp>  Class 6C :</samp>{data.Class6C} </p>
+                                        {Object.keys(data).map((key, index) => {
+                                            if (key !== 'name') {
+                                                return (
+                                                    <p key={index} style={{ margin: '2px 0', fontSize: '13px', color: '#6166AE' }}>
+                                                        <samp> {key} :</samp> {data[key]}
+                                                    </p>
+                                                );
+                                            }
+                                        })}
                                     </div>
                                 );
                             }}
                         />
-                        <Bar dataKey="Class6A" fill="#6166AE" />
-                        <Bar dataKey="Class6B" fill="#9DCA45" />
-                        <Bar dataKey="Class6C" fill="#FF8A00" />
+                        {filteredData.length > 0 &&
+                            Object.keys(filteredData[0])
+                                .filter(key => key !== 'name')
+                                .map((className, index) => {
+                                    const colors = ['#9C27B0', '#FF4081', '#2196F3']; // Assign colors to each class
+                                    return (
+                                        <Bar
+                                            key={index}
+                                            dataKey={className}
+                                            fill={colors[index % colors.length]} // Cycle through the colors
+                                        />
+                                    );
+                                })}
                     </BarChart>
                 </ResponsiveContainer>
 
+
+                {/* Chart Legend */}
                 <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#6166AE' }}></span> Class 6A</p>
-                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Class 6B</p>
-                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FF8A00' }}></span>Class 6C</p>
+                    {filteredData.length > 0 && Object.keys(filteredData[0]).filter(key => key !== 'name').map((className, index) => (
+                        <p key={index} style={{ fontSize: '12px' }}>
+                            <span
+                                style={{
+                                    backgroundColor: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
+                                    width: '15px',
+                                    height: '15px',
+                                    display: 'inline-block',
+                                    marginRight: '5px',
+                                }}
+                            ></span>
+                            {className}
+                        </p>
+                    ))}
                 </div>
             </div>
 
@@ -386,48 +448,44 @@ const Reports = () => {
             </h2>
 
             <div className="chapter-cards">
+                {/* Loading state with Skeletons */}
+                {classesLoading ? (
+                    <div className="classes-container">
+                        {Array.from({ length: 3 }).map((_, index) => (
+                            <div key={index} className="class-card">
+                                <div style={{ display: "flex", gap: "10px" }}>
+                                    <div className="icon-container">
+                                        <Skeleton width="30px" height="30px" borderRadius="50%" />
+                                    </div>
+                                    <div className="class-cont">
+                                        <Skeleton width="100px" height="20px" />
+                                        <Skeleton width="140px" height="15px" style={{ marginTop: "5px" }} />
+                                    </div>
+                                </div>
+                                <Skeleton width="180px" height="15px" style={{ marginTop: "10px" }} />
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="classes-container">
+                        {classes?.classes?.map((classItem, index) => (
+                            <div className="chapter-cards" key={index} onClick={() => handleClassClick(classItem.section_id, classItem.course_id)}
+                                style={{ cursor: "pointer" }}>
+                                <div className="custom-class-card">
+                                    <div className="custom-card-content">
+                                        <div className="custom-icon-container">
+                                            <Image src={classItem.icon} alt={`${classItem.class_name} Icon`} width={40} height={40} />
+                                        </div>
+                                        <div className="custom-text-container">
+                                            <h3 className="custom-class-name">{classItem.class_name}</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
 
-
-                <div class="custom-class-card">
-                    <div class="custom-card-content">
-                        <div class="custom-icon-container">
-                            <Image src={ReportTeacher} alt="ReportTeacher" width={40} height={40} />
-                        </div>
-                        <div class="custom-text-container">
-                            <h3 class="custom-class-name">6A - Maths</h3>
-                        </div>
-                    </div>
-                </div>
-                <div class="custom-class-card">
-                    <div class="custom-card-content">
-                        <div class="custom-icon-container">
-                            <Image src={ReportTeacher} alt="ReportTeacher" width={40} height={40} />
-                        </div>
-                        <div class="custom-text-container">
-                            <h3 class="custom-class-name">6A - Maths</h3>
-                        </div>
-                    </div>
-                </div>
-                <div class="custom-class-card">
-                    <div class="custom-card-content">
-                        <div class="custom-icon-container">
-                            <Image src={ReportTeacher} alt="ReportTeacher" width={40} height={40} />
-                        </div>
-                        <div class="custom-text-container">
-                            <h3 class="custom-class-name">6A - Maths</h3>
-                        </div>
-                    </div>
-                </div>
-                <div class="custom-class-card">
-                    <div class="custom-card-content">
-                        <div class="custom-icon-container">
-                            <Image src={ReportTeacher} alt="ReportTeacher" width={40} height={40} />
-                        </div>
-                        <div class="custom-text-container">
-                            <h3 class="custom-class-name">6A - Maths</h3>
-                        </div>
-                    </div>
-                </div>
+                )}
             </div>
 
 
@@ -473,11 +531,11 @@ const Reports = () => {
                                     </div>
                                     <div style={{ width: '100%' }}>
                                         <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
-                                            {chapter.learningIndex.map((percent, i) => (
+                                            {chapter.learningIndex?.map((percent, i) => (
                                                 <ProgressBar
                                                     key={i}
                                                     now={percent}
-                                                     style={{
+                                                    style={{
                                                         backgroundColor:
                                                             i === 0 ? '#24AD60' :
                                                                 i === 1 ? '#9DCA45' :
@@ -515,33 +573,21 @@ const Reports = () => {
                 ))}
             </div>
 
-
-
-
-
-
-
-
-
-
-
-
             {/* Modal Popup */}
             <Modal show={showPopup} onHide={() => setShowPopup(false)} centered>
                 <div className="custom-modal">
 
-                <div className="dfjs ">
-                  <h3 className=" ">Overall Accuracy</h3>
-                  <button
-                    className="close-button"
-                    onClick={() => setShowPopup(false)}
-                  >
-                    {" "}
-                    <RxCross2 />{" "}
-                  </button>
-                </div>
+                    <div className="dfjs ">
+                        <h3 className=" ">Overall Accuracy</h3>
+                        <button
+                            className="close-button"
+                            onClick={() => setShowPopup(false)}
+                        >
+                            {" "}
+                            <RxCross2 />{" "}
+                        </button>
+                    </div>
 
-                    
                     {/* Summary */}
                     <div className="summary">
                         <p>Total Question Attempted <span className="highlight">452</span></p>
@@ -552,14 +598,14 @@ const Reports = () => {
                     <div className="accuracy-container">
                         <div className="accuracy-box blue">
 
-                        <Image src={ReportBlurMan} alt='book' width={40} height={40} /> 
+                            <Image src={ReportBlurMan} alt='book' width={40} height={40} />
                             <div className="accuracy-text">
                                 <span className="percent">45%</span>
                                 <p>Remember & Understand</p>
                             </div>
                         </div>
                         <div className="accuracy-box orange">
-                        <Image src={ReportRedMan} alt='book' width={40} height={40} /> 
+                            <Image src={ReportRedMan} alt='book' width={40} height={40} />
                             <div className="accuracy-text">
                                 <span className="percent">45%</span>
                                 <p>Apply & Analyze</p>
@@ -568,9 +614,6 @@ const Reports = () => {
                     </div>
                 </div>
             </Modal>
-
-
-
 
         </div>
     );

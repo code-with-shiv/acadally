@@ -1,11 +1,11 @@
 'use client';
 import React from 'react';
-// import Reports from '../../components/teacher/Reports';
-import GradeSection from '../../components/teacher/GradeSection';
+import Reports from '../../components/teacher/Reports';
+// import GradeSection from '../../components/teacher/GradeSection';
 import '../../../../public/style/teacher.css';
 
 export default function ReportData() {
-  // return <Reports/>;
+  return <Reports/>;
 
-  return <GradeSection/>;
+  // return <GradeSection/>;
 }

@@ -430,3 +430,25 @@ export const getTicketDetails = async (ticketid ) => {
     throw error;
   }
 }
+
+// report apis
+
+export const getTeacherPerformance = async (class_id, course_id) => {
+  try {
+    const response = await axiosInstance.get('/teacherapis/reports/teacher_performance/');
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching teacher performance:', error);
+    throw error;
+  }
+}
+
+export const getTeacherClassPerformance = async (subject, grade) => {
+  try {
+    const response = await axiosInstance.get('/teacherapis/reports/performance_overview_chart/?subject='+subject+'&grade='+grade);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching teacher class performance:', error);
+    throw error;
+  }
+}
