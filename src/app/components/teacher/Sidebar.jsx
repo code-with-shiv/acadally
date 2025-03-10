@@ -32,7 +32,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
         setActiveLink(link);
         // handle if statement
         if (link === 'dashboard') {
-            console.log('dashboard');
+            // console.log('dashboard');
             router.push('/teacher/');
         } else if (link === 'classOverview') {
             router.push('/teacher/class_overview');
@@ -42,7 +42,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
             router.push('/teacher/lesson_plans');
         }
     };
-    console.log('teacherData', teacherData);
+    // console.log('teacherData', teacherData);
 
     return (
         <div className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
