@@ -30,7 +30,7 @@ import Skeleton from '../../components/Skeleton';
 import { useTeacherAssignedChapter } from '../../hooks/teacher/useTeacherAssignedChapter';
 import { getTeacherClassPerformance } from '../../api/teacherAPI';
 import Loader from "../../components/Loader";
-
+import { useRouter } from "next/navigation";
 
 // Sample data for the chart
 // const chartData2 = [
@@ -56,6 +56,7 @@ const Reports = () => {
     const [selectedGrade, setSelectedGrade] = useState(6);
     const [loading, setLoading] = useState(true);
     const [showPopup, setShowPopup] = useState(false);
+    const router = useRouter();
 
     const { classes, loading: classesLoading, error: classesError } = useTeacherClasses();
     const { AssignedChapter, loading: assignedChapterLoading, error: assignedChapterError, refetch } = useTeacherAssignedChapter();
@@ -220,6 +221,11 @@ const Reports = () => {
 
     const filteredData = selectedClass === 'All' ? chartData : chartData.filter(data => Object.keys(data).includes(selectedClass));
 
+
+    const handleClassClick = (classId, courseId) => {
+        // Redirect to /report/class with the class_id and course_id as query parameters
+        router.push(`reports/classdetails/?class_id=${classId}&course_id=${courseId}`);
+    };
     return (
         <div className="class-overview-container">
             {loading ? <Loader /> : ''}
