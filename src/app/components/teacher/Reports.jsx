@@ -67,6 +67,8 @@ const Reports = () => {
         class: chapter.class_name,
         learningIndex: chapter.learning_index,
         completion: chapter.completion_rate,
+        section_id: chapter.section_id,
+        course_id: chapter.course_id
     })) || [];
 
     const endedChapters = AssignedChapter?.recent_ended_chapters?.map((chapter) => ({
@@ -75,6 +77,8 @@ const Reports = () => {
         class: chapter.class_name,
         learningIndex: chapter.learning_index,
         completion: chapter.completion_rate,
+        section_id: chapter.section_id,
+        course_id: chapter.course_id
     })) || [];
 
     const data = activeTab === "ongoing" ? ongoingChapters : endedChapters;
@@ -225,6 +229,11 @@ const Reports = () => {
     const handleClassClick = (classId, courseId) => {
         // Redirect to /report/class with the class_id and course_id as query parameters
         router.push(`reports/classdetails/?class_id=${classId}&course_id=${courseId}`);
+    };
+
+    const handleChapterReportClick = (classId, courseId, chapterid) => {
+        // Redirect to /report/class with the class_id and course_id as query parameters
+        router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}`);
     };
     return (
         <div className="class-overview-container">
@@ -500,13 +509,13 @@ const Reports = () => {
                     className={`toggle-button ${activeTab === "ongoing" ? "active" : ""}`}
                     onClick={() => handleTabChange("ongoing")}
                 >
-                    Ongoing Chapters (04)
+                    Ongoing Chapters ( {AssignedChapter?.total_ongoing_chapters})
                 </button>
                 <button
                     className={`toggle-button ${activeTab === "ended" ? "active" : ""}`}
                     onClick={() => handleTabChange("ended")}
                 >
-                    Recently Ended Chapter (03)
+                    Recently Ended Chapter ({AssignedChapter?.total_recent_ended_chapters})
                 </button>
             </div>
 
@@ -570,7 +579,7 @@ const Reports = () => {
                                 </div>
                             </div>
                             <div className="chapter-card-buttons">
-                                <button className="end-chapter-button">
+                                <button className="end-chapter-button" onClick={() => handleChapterReportClick( chapter.section_id, chapter.course_id, chapter.id)}>
                                     View Chapter Report
                                 </button>
                             </div>
@@ -596,8 +605,8 @@ const Reports = () => {
 
                     {/* Summary */}
                     <div className="summary">
-                        <p>Total Question Attempted <span className="highlight">452</span></p>
-                        <p>Overall Accuracy <span className="highlight">45%</span></p>
+                        <p>Total Question Attempted <span className="highlight">{accuracy?.total_questions_attempted}</span></p>
+                        <p>Overall Accuracy <span className="highlight">{accuracy?.overall_accuracy * 100}%</span></p>
                     </div>
 
                     {/* Accuracy Breakdown */}
@@ -606,14 +615,14 @@ const Reports = () => {
 
                             <Image src={ReportBlurMan} alt='book' width={40} height={40} />
                             <div className="accuracy-text">
-                                <span className="percent">45%</span>
+                                <span className="percent">{accuracy?.level_1_accuracy * 100}%</span>
                                 <p>Remember & Understand</p>
                             </div>
                         </div>
                         <div className="accuracy-box orange">
                             <Image src={ReportRedMan} alt='book' width={40} height={40} />
                             <div className="accuracy-text">
-                                <span className="percent">45%</span>
+                                <span className="percent">{accuracy?.level_2_accuracy * 100}%</span>
                                 <p>Apply & Analyze</p>
                             </div>
                         </div>

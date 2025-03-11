@@ -473,3 +473,23 @@ export const getStudents = async (classId, courseId) => {
       throw error;
   }
 };
+
+export const getChapter_Crq_Performance = async (class_id, course_id, chapter_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/reports/chapter_crq_performance/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter performance:', error);
+    throw error;
+  }
+}
+
+export const getChapterPerformance = async (class_id, course_id, chapter_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/reports/chapter_performance/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter performance:', error);
+    throw error;
+  }
+}
