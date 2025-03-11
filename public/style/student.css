@@ -1558,6 +1558,7 @@ button.navLink {
     margin-bottom: 20px;
 }
 
+.boosterQuestion,
 .question {
     padding: 15px;
     font-size: 15px;
@@ -1567,6 +1568,12 @@ button.navLink {
     font-weight: 700;
     color: #5E5E5E;
 }
+
+.boosterQuestion {
+    border: 1px solid #3EA8FF;
+}
+
+
 
 .question-segment {
     display: flex;
@@ -1610,6 +1617,7 @@ button.navLink {
     box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.1);
 }
 
+.boosterQuestionvideo,
 .question-video-btn {
     display: flex;
     align-items: center;
@@ -1621,6 +1629,11 @@ button.navLink {
     border: 1px solid #FF8A00;
     border-radius: 10px;
     cursor: pointer;
+}
+
+.boosterQuestionvideo {
+    color: #3EA8FF;
+    border: 1px solid #3EA8FF;
 }
 
 
@@ -1981,10 +1994,15 @@ button.navLink {
 }
 
 
-.progressChapterContent{
-    position: relative;
-    top: -13px;
+.progressChapterContent {
+    /* position: relative;
+    top: -13px; */
+
+    position: absolute;
+    top: 45px;
+    width: 100%;
 }
+
 .progress-flowerbar-background {
     width: 100%;
     height: 15px;
@@ -1996,7 +2014,8 @@ button.navLink {
 
 .progress-flowerbar-fill {
     height: 100%;
-    background-color: transparent; /* No color */
+    background-color: transparent;
+    /* No color */
     background-image: url('../images/studentimg/ProgressFlower.svg');
     background-size: contain;
     background-position: left center;
@@ -2173,8 +2192,8 @@ button.navLink {
 
 .profile-back-arrow span,
 .achievements-back-arrow span {
-    width: 45px;
-    height: 45px;
+    width: 40px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2184,7 +2203,7 @@ button.navLink {
 }
 
 .profile-back-arrow img {
-    width: 30px;
+    width: 25px;
 }
 
 .profile-content {
@@ -2593,6 +2612,7 @@ button.navLink {
     color: #5E5E5E;
 }
 
+.booster-report-textarea,
 .report-textarea {
     width: 100%;
     padding: 10px;
@@ -2603,10 +2623,48 @@ button.navLink {
     color: #94A3B8;
     resize: none;
 }
+.booster-report-textarea{
+    border: 1px solid #3EA8FF;
+}
 
 /* ----------------------------------------- */
 /* =============== Checkbox ================ */
 /* ----------------------------------------- */
+
+
+
+
+.boosterCheckbox input[type="checkbox"] {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid #3EA8FF; /* Update border color */
+    border-radius: 3px;
+    background-color: #fff;
+    margin-right: 8px;
+    cursor: pointer;
+    display: inline-block;
+    position: relative;
+}
+
+.boosterCheckbox input[type="checkbox"]:checked::before {
+    content: '\2714';
+    color: white;
+    font-size: 15px;
+    position: absolute;
+    top: 0;
+    left: 4px;
+}
+
+.boosterCheckbox input[type="checkbox"]:checked {
+    background-color: #3EA8FF; /* Update background color */
+    border: none;
+}
+
+
+
+
+
 input[type="checkbox"] {
     appearance: none;
     width: 20px;
@@ -3527,10 +3585,52 @@ input[type=file] {
     cursor: pointer;
 }
 
-.faq-content {
+/* .faq-content {
     font-size: 14px;
     color: #5E5E5E;
-}
+} */
+
+
+.faq-content {
+    background: rgba(255, 138, 0, 0.1);
+    padding: 12px 15px;
+    margin-top: 8px;
+    border-radius: 5px;
+    font-size: 15px;
+    color: #5E5E5E;
+    line-height: 1.5;
+    transition: all 0.3s ease-in-out;
+  }
+  
+  .faq-content ul {
+    list-style: none; 
+    padding-left: 0;
+    margin-top: 5px;
+  }
+  
+  .faq-content li {
+    margin-bottom: 5px;
+    color: #5E5E5E;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .faq-content li::before {
+    content: "";
+    width: 1px;
+    height: 1px;
+    background-color: #FF8A00;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 10px;
+    flex-shrink: 0;
+    padding: 2px;
+    border: 2px solid transparent;
+    outline: 2px solid #FF8A00;
+    outline-offset: 2px;
+  }
+  
+  
+
 
 .issue-description {
     width: 100%;
@@ -3655,15 +3755,6 @@ input[type=file] {
     width: 20px;
     height: 20px;
     font-size: 12px;
-}
-
-.uploaded-files-wrapper::-webkit-scrollbar {
-    height: 5px;
-}
-
-.uploaded-files-wrapper::-webkit-scrollbar-thumb {
-    background: #FF8A00;
-    border-radius: 5px;
 }
 
 
@@ -4103,17 +4194,19 @@ input[type=file] {
 .ticket-info {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 5px;
 }
 
 .status {
     font-weight: bold;
     color: #8AB424;
+    margin: 0px;
 }
 
 .resolved-date {
     color: #535353;
     font-size: 14px;
+    margin: 0px;
 }
 
 .raise-ticket-btn {
@@ -4129,4 +4222,341 @@ input[type=file] {
 
 .raise-ticket-btn:hover {
     background-color: #45a049;
+}
+
+.signOutButton p {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ff8A00;
+    margin: 0px;
+}
+
+.signOutButton img {
+    cursor: pointer;
+}
+
+
+
+.customProgressWrapper {
+    width: 100%;
+    height: 50px;
+    background-color: #F9F6F1;
+    border-radius: 5px;
+    border: 1px solid #FF8C00;
+    padding: 10px;
+}
+
+.customProgressBar {
+    height: 100%;
+    background-color: #FF8C00;
+    border-radius: 5px;
+    transition: width 0.3s ease-out;
+    text-align: center;
+    color: white;
+    line-height: 30px;
+    font-weight: bold;
+    background-image: linear-gradient(45deg, #FF8C00 25%, transparent 25%, transparent 50%, #FF8C00 50%, #FF8C00 75%, transparent 75%, transparent);
+    background-size: 40px 40px;
+    animation: move 1s linear infinite;
+}
+
+@keyframes move {
+    0% {
+        background-position: 0 0;
+    }
+
+    100% {
+        background-position: 40px 40px;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.boosterGrowingContainer {
+    position: relative;
+    width: 100%;
+    /* height: 185px; */
+    height: 173px;
+    margin: 20px auto;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center center;
+    padding: 0px;
+}
+
+.boosterGrowingContainer[data-bg="1"] {
+    background-image: url(../images/studentimg/boosterGrowingContainer1.png);
+}
+
+.boosterGrowingContainer[data-bg="2"] {
+    background-image: url(../images/studentimg//boosterGrowingContainer2.png);
+}
+
+.boosterGrowingContainer[data-bg="3"] {
+    background-image: url(../images/studentimg/boosterGrowingContainer3.png);
+}
+
+.boosterGrowingContainer[data-bg="4"] {
+    background-image: url(../images/studentimg/boosterGrowingContainer4.png);
+}
+
+.boosterGrowingContainertext {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    color: #8AB424;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.boosterReport {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    color: #3EA8FF;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.booster-card-cont-head {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    text-align: left;
+    background-color: #fff;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+}
+
+.booster-card-cont-head img {
+    width: 50px;
+}
+
+.booster-card-cont-main {
+    background: linear-gradient(180deg, #dff0fe, #a2d4fd);
+    border: 1px solid #3EA8FF;
+    text-align: left;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.booster-feedback-topcard,
+.booster-feedback-topcard2,
+.booster-feedback-topcard3,
+.booster-feedback-topcard4 ,
+.booster-feedback-topcard5 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #fff;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 10;
+}
+
+.booster-feedback-topcard2 {
+    /* align-items: flex-start; */
+    align-items: center;
+    width: 92%;
+    height: 105px;
+}
+
+.booster-feedback-topcard3 {
+    align-items: center;
+    width: 85%;
+    height: 105px;
+}
+
+.booster-feedback-topcard4 {
+    align-items: center;
+    width: 78%;
+    height: 105px;
+}
+
+.booster-feedback-topcard5 {
+    align-items: center;
+    width: 70%;
+    height: 105px;
+}
+
+
+.concept-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #535353;
+    margin: 0px;
+}
+
+.proficiency-status {
+    font-size: 21px;
+    font-weight: 800;
+    color: #3EA8FF;
+    width: 65%;
+    margin: 20px auto;
+}
+
+.proficiency-status span {
+    color: #535353;
+}
+
+.proficiency-status p {
+    font-weight: 400;
+    color: #535353;
+}
+
+.booster-progress-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 30px 0;
+    gap: 20px;
+}
+
+.booster-progress-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 150px;
+}
+
+.booster-progress-arrow {
+    position: relative;
+    top: -15px;
+}
+
+.booster-progress-stage img {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 10px;
+}
+
+.booster-progress-stage p {
+    font-size: 18px;
+    font-weight: 700;
+    color: #535353;
+}
+
+
+.btn-container {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 30px;
+    margin-bottom: 20px;
+}
+
+.btn {
+    padding: 10px 20px;
+    font-size: 1rem;
+}
+
+.btn-lft,
+.btn-rgt {
+    width: 200px;
+    padding: 10px 20px;
+    border: none;
+    background-color: #FFF;
+    color: #3EA8FF;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: opacity 0.3s ease;
+    border: 1px solid #0A8FFC;
+    border-bottom: 3px solid #0A8FFC;
+}
+
+.btn-rgt {
+    background-color: #3EA8FF;
+    color: #fff;
+}
+
+.topcard-txt {
+    font-size: 16px;
+    font-weight: 500;
+    color: #535353;
+}
+
+.flexarrow {
+    position: relative;
+    top: -40px;
+    z-index: -200;
+}
+
+.needspractice,
+.proficient {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 150px;
+    height: 40px;
+    padding: 5px 15px;
+    border: none;
+    background-color: #FFD599;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 20px;
+    transition: opacity 0.3s ease;
+}
+
+.proficient {
+    background-color: #80E6CD;
+}
+
+.feedback-needscard1 {
+    display: flex;
+    align-items: center;
+    /* justify-content: flex-start; */
+    justify-content: end;
+    align-items: flex-start;
+    height: 125px;
+}
+
+.dfa2 {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.dfac1 {
+    display: flex;
+    align-items: start;
+    flex-direction: column;
+    gap: 10px;
 }
