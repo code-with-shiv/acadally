@@ -679,8 +679,10 @@ const Progress = ({
     sectionId,
     is_topic_submit,
     is_topic_saved,
-    chapterName
+    chapterName,
+    subjectName
   ) => {
+
     console.log('chapterName',chapterName);
     console.log('topicName',topicName);
     localStorage.setItem("reward_awarded", rewardAwarded);
@@ -695,7 +697,7 @@ const Progress = ({
 
     // &chapterName=${reviewChapterName}&topic=${reviewTopicName}&subject=${reviewSubjectName}
   
-    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Quest&home=2`;
+    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Quest&home=2&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`;
     setTestUrl(redirectUrl);
 
     // if (is_topic_submit == false) {
@@ -763,7 +765,9 @@ const Progress = ({
     schoolId,
     sectionId,
     is_topic_submit,
-    is_topic_saved
+    is_topic_saved,
+    chapterName,
+    subjectName
   ) => {
     setPopType(0);
     setSchoolIdFeedback(schoolId);
@@ -777,7 +781,7 @@ const Progress = ({
 
     setGems(required_gem);
 
-    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Readiness&home=2`;
+    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Readiness&home=2&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`;
     setTestUrl(redirectUrl);
     // if (is_topic_submit == false) {
     //   setQuestPopShow(true);
@@ -839,7 +843,9 @@ const Progress = ({
     schoolId,
     sectionId,
     is_topic_submit,
-    is_topic_saved
+    is_topic_saved,
+    chapterName,
+    subjectName
   ) => {
     setPopType(1);
     setSchoolIdFeedback(schoolId);
@@ -1054,7 +1060,7 @@ const Progress = ({
           <button
             className={`tab ${activeTab === "readiness" ? "active" : ""}`}
             onClick={() => {setActiveTab("readiness");
-              handleCrq(0,progressChapterDataTab?.data?.crq_required_gem,progressChapterDataTab?.data?.crq_reward_awarded,progressChapterDataTab?.data?.chapter_name,progressChapterDataTab?.data?.school_id,progressChapterDataTab?.data?.section_id,progressChapterDataTab?.data?.is_crq_submit,progressChapterDataTab?.data?.is_crq_saved,progressChapterDataTab?.data?.is_crq_available);
+              handleCrq(0,progressChapterDataTab?.data?.crq_required_gem,progressChapterDataTab?.data?.crq_reward_awarded,progressChapterDataTab?.data?.chapter_name,progressChapterDataTab?.data?.school_id,progressChapterDataTab?.data?.section_id,progressChapterDataTab?.data?.is_crq_submit,progressChapterDataTab?.data?.is_crq_saved,progressChapterDataTab?.data?.is_crq_available,progressChapterDataTab?.data?.chapter_name,progressChapterDataTab?.data?.subject_name);
              }}
           >
             Readiness
@@ -1065,7 +1071,7 @@ const Progress = ({
             className={`tab ${activeTab === "performance" ? "active" : ""}`}
             onClick={() => {setActiveTab("performance");
 
-                handleClt(0, progressChapterDataTab?.data?.clt_required_gem, progressChapterDataTab?.data?.clt_reward_awarded, progressChapterDataTab?.data?.chapter_name, progressChapterDataTab?.data?.school_id, progressChapterDataTab?.data?.section_id, progressChapterDataTab?.data?.is_clt_submit, progressChapterDataTab?.data?.is_clt_saved, progressChapterDataTab?.data?.is_clt_available);
+                handleClt(0, progressChapterDataTab?.data?.clt_required_gem, progressChapterDataTab?.data?.clt_reward_awarded, progressChapterDataTab?.data?.chapter_name, progressChapterDataTab?.data?.school_id, progressChapterDataTab?.data?.section_id, progressChapterDataTab?.data?.is_clt_submit, progressChapterDataTab?.data?.is_clt_saved, progressChapterDataTab?.data?.is_clt_available,progressChapterDataTab?.data?.chapter_name,progressChapterDataTab?.data?.subject_name);
 
               }}
             >
@@ -1206,7 +1212,8 @@ const Progress = ({
                                     progressChapterDataTab.data.section_id,
                                     item.is_topic_submit,
                                     item.is_topic_saved,
-                                    progressChapterDataTab?.data?.chapter_name
+                                    progressChapterDataTab?.data?.chapter_name,
+                                    progressChapterDataTab?.data?.subject_name
                                   )
                                 }
                               >

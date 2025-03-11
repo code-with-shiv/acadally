@@ -13,7 +13,7 @@ import VeryBigArrow from '../../../../public/images/studentimg/VeryBigArrow.svg'
 import BoosterTree from '../../../../public/images/studentimg/BoosterTree.png';
 import BoosterTreeApple from '../../../../public/images/studentimg/BoosterTreeApple.png';
 import BoosterUpArrow from '../../../../public/images/studentimg/BoosterUpArrow.svg';
-
+import BoosterUpBigArrow from '../../../../public/images/studentimg/BoosterUpBigArrow.svg';
 
 
 
@@ -45,7 +45,7 @@ const BoosterRemedial = () => {
     return (
         <div className="booster-container">
 
-            <div class="boosterGrowingContainer" data-bg="1">
+            <div class="boosterGrowingContainer" data-bg="2">
                 <div className="boosterGrowingContainertext">Difference between temperature and thermometers</div>
             </div>
 
@@ -174,7 +174,7 @@ const BoosterRemedial = () => {
 
                     {/* ---------------------- */}
 
-                    <div className="d-flex feedback-needscard1">
+                    {/* <div className="d-flex feedback-needscard1">
                         <div className="flexarrow" style={{ top: '-20px', left: '30px' }}>
                             <Image src={BoosterUpArrow} alt="Coin Icon" />
                         </div>
@@ -184,7 +184,18 @@ const BoosterRemedial = () => {
                                 <p className="topcard-txt">Difference between temperature and thermometers</p>
                             </div>
                         </div>
+                    </div> */}
+                    <div className=" d-flex feedback-needscard1">
+                        <div className="flexarrow" style={{ top: '-170px', left: '30px' }}>
+                            <Image src={BoosterUpBigArrow} alt="Coin Icon" />
+                        </div>
+                        <div className="booster-feedback-topcard3">
+                            <div className="dfac1">
+                                <p className="topcard-txt">Difference between temperature and thermometers</p>
+                            </div>
+                        </div>
                     </div>
+
 
                     {/* ================================================ */}
                     {/* ------------------------------------------------ */}
@@ -227,6 +238,24 @@ const BoosterRemedial = () => {
                             </div>
                         </div>
                     </div>
+
+
+
+
+                    <div className="d-flex feedback-needscard1">
+                        <div className="flexarrow" style={{ top: '-20px', left: '30px' }}>
+                            <Image src={BoosterUpArrow} alt="Coin Icon" />
+                        </div>
+                        <div className="booster-feedback-topcard5">
+                            <div className="dfac1">
+                                <button className="needspractice"> Needs Practice</button>
+                                <p className="topcard-txt">Difference between temperature and thermometers</p>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    
                 </div>
             </div>
 

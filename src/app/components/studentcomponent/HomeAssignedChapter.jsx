@@ -58,7 +58,9 @@ const HomeAssignedChapter = ({
   const [reviewChapterName, setReviewChapterName] = useState("");
   const [reviewTopicName, setReviewTopicName] = useState("");
   const [reviewSubjectName, setReviewSubjectName] = useState("");
-  
+  const[isBoosterPopupOpen,setIsBoosterPopupOpen] = useState(false);
+  const [progress, setProgress] = useState(0);
+
   const [showPopup, setShowPopup] = useState({
     Readiness: false,
     // Quest: false,
@@ -103,7 +105,8 @@ const HomeAssignedChapter = ({
     console.log('popupType',popupType);
 
     if(popupType == 'Booster'){
-      alert();
+      // alert();
+      setIsBoosterPopupOpen(true);
       return;
     }
 
@@ -233,6 +236,37 @@ console.log("required_gem", required_gem);
       scrollToElement(newChapterId);
     }
   }, [newChapterId]);
+
+  // setIsBoosterPopupOpen(false); // Close the popup when loading is complete
+  // useEffect(() => {
+  //   // Simulate data loading
+  //   const interval = setInterval(() => {
+  //     setProgress((oldProgress) => {
+  //       if (oldProgress >= 100) {
+  //         clearInterval(interval); // Stop loading when progress reaches 100%
+  // setIsBoosterPopupOpen(false); // Close the popup when loading is complete
+  //         // return 100;
+  //       }
+  //       // Simulate increasing progress based on incoming data (for example 2% per tick)
+  //       return Math.min(oldProgress + 2, 100);
+  //     });
+  //   }, 100); // Adjust the interval to change the speed of the loader
+  //   return () => clearInterval(interval); // Cleanup the interval on component unmount
+  // }, []);
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setProgress((oldProgress) => {
+        if (oldProgress >= 100) {
+          return 0; // Restart progress from 0 when it reaches 100
+        }
+        return Math.min(oldProgress + 2, 100);
+      });
+    }, 100); // Adjust speed of progress
+
+    return () => clearInterval(interval); // Cleanup interval on unmount
+  }, []);
+
+
   return (
     <div className="mainContent">
       {chapterData && chapterData.data && chapterData.data.chapter_data ? (
@@ -404,6 +438,7 @@ console.log("required_gem", required_gem);
                                   )
                                 }
                               >
+                                {activity.module_name == 'Quest' ? 
                                 <Image
                                   src={activity.icon}
                                   width={70}
@@ -411,6 +446,13 @@ console.log("required_gem", required_gem);
                                   className="progress-icon"
                                   alt="Image"
                                 />
+                                : <Image
+                                src={activity.icon}
+                                width={115}
+                                height={50}
+                                className="progress-icon"
+                                alt="Image"
+                              />}
                               </span>
                               <p>{activity.module_name}</p>
                             </div>
@@ -641,6 +683,40 @@ console.log("required_gem", required_gem);
           </div>
         </div>
       )}
+
+
+
+{isBoosterPopupOpen && (
+        <div className="popup-overlay">
+          <div className="quiz-popup-box" style={{ width: "450px" }}>
+            {/* <div className="popup-header" style={{ marginTop: '20px', padding: '10px' }}>
+              <button
+                className="close-btn"
+                style={{ padding: '8px' }}
+                onClick={() => setIsPopupOpen(false)}
+              >
+                <RxCross2 />
+              </button>
+            </div> */}
+            <h3 style={{ marginBottom: '20px' }}>Hey Explorer, we are loading your progress for this topic:</h3>
+            <p>Difference between temperature and thermometers</p>
+            <div className="quiz-popup-btn" style={{ marginTop: '30px' }}>
+              <div className= " customProgressWrapper">
+                <div
+                  className= 'customProgressBar'
+                  style={{
+                    width: `${progress}%`,
+                  }}
+                >
+                  {/* {progress}% */}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+
     </div>
   );
 };
