@@ -135,22 +135,22 @@ export default function ProgressChpt() {
     }
   }, [chapterId, courseId]); // Dependency array ensures the effect runs when chapterId or courseId changes
 
-  useEffect(() => {
-    const fetchChapterDataTab2 = async () => {
-      try {
-        const response = await axiosInstance.get(
-          `studentapis/get_student_report_data?course_id=${courseId}&chapter_id=${chapterId}&tab=1`
-        );
-        const data = response.data;
-        setProgressChapterData(data);
-      } catch (error) {
-        console.error("Error fetching Tab 2 data:", error);
-      }
-    };
-    if (courseId && chapterId) {
-      fetchChapterDataTab2();
-    }
-  }, [chapterId, courseId]);
+  // useEffect(() => {
+  //   const fetchChapterDataTab2 = async () => {
+  //     try {
+  //       const response = await axiosInstance.get(
+  //         `studentapis/get_student_report_data?course_id=${courseId}&chapter_id=${chapterId}&tab=1`
+  //       );
+  //       const data = response.data;
+  //       setProgressChapterData(data);
+  //     } catch (error) {
+  //       console.error("Error fetching Tab 2 data:", error);
+  //     }
+  //   };
+  //   if (courseId && chapterId) {
+  //     fetchChapterDataTab2();
+  //   }
+  // }, [chapterId, courseId]);
 
   const handleBuyGem = async () => {
     const fetchBalance = async () => {
@@ -379,8 +379,7 @@ export default function ProgressChpt() {
           isSidebarCollapsed ? "collapsed" : ""
         }`}
       >
-        {progressChapterData &&
-        progressChapterData.status == "Success" &&
+        {
         progressChapterDataTab &&
         progressChapterDataTab.status == "Success" ? (
           <ProgressChapter

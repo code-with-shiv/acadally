@@ -650,6 +650,7 @@ const Progress = ({
       }
     }
   }, [progressChapterDataTab, showList, progressChapterRight]);
+  console.log('progressChapterDataTab',progressChapterDataTab);
   useEffect(() => {
     setExpandedIndexes([0]);
   }, []);
@@ -677,8 +678,11 @@ const Progress = ({
     schoolId,
     sectionId,
     is_topic_submit,
-    is_topic_saved
+    is_topic_saved,
+    chapterName
   ) => {
+    console.log('chapterName',chapterName);
+    console.log('topicName',topicName);
     localStorage.setItem("reward_awarded", rewardAwarded);
     setIsSave(is_topic_saved);
     setRewardPoint(rewardAwarded);
@@ -689,6 +693,8 @@ const Progress = ({
 
     setGems(required_gem);
 
+    // &chapterName=${reviewChapterName}&topic=${reviewTopicName}&subject=${reviewSubjectName}
+  
     let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Quest&home=2`;
     setTestUrl(redirectUrl);
 
@@ -1199,7 +1205,8 @@ const Progress = ({
                                     progressChapterDataTab.data.school_id,
                                     progressChapterDataTab.data.section_id,
                                     item.is_topic_submit,
-                                    item.is_topic_saved
+                                    item.is_topic_saved,
+                                    progressChapterDataTab?.data?.chapter_name
                                   )
                                 }
                               >
