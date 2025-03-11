@@ -162,6 +162,7 @@ const Feedback = () => {
     }
   };
 
+  console.log('tickets - ', ticketData);
   // Reset chapter and topic when class changes
   useEffect(() => {
     setSelectedChapter(null);
@@ -237,7 +238,7 @@ const Feedback = () => {
     formData.append("is_parent", "No");
     formData.append("email", teacherData?.teacher_email);
     formData.append("school", teacherData?.school_name);
-    formData.append("subject", selectedClass?.label || "");
+    formData.append("subject", 'Raise a Ticket');
     formData.append("status", "Open");
     formData.append("priority", "");
     formData.append("issue_type", selectedIssueType?.value || "");
@@ -364,7 +365,7 @@ const Feedback = () => {
 
                   <div style={{ width: '85%' }}>
                     <div className="dfjs">
-                      <h4 className="chapter-name" style={{ fontSize: '16px' }}>Feedback</h4>
+                      <h4 className="chapter-name" style={{ fontSize: '16px' }}>{ticket.subject}</h4>
                       <button className="ticket-button">Ticket No. {ticket.ticketNo}</button>
                     </div>
                     <div>

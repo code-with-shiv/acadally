@@ -452,3 +452,24 @@ export const getTeacherClassPerformance = async (subject, grade) => {
     throw error;
   }
 }
+
+
+export const getChapters = async (classId, courseId) => {
+  try {
+      const response = await axiosInstance.get(`/teacherapis/all_chapters/?class_id=${classId}&course_id=${courseId}`);
+      return response.data;
+  } catch (error) {
+      console.error('Error fetching chapters:', error);
+      throw error;
+  }
+};
+
+export const getStudents = async (classId, courseId) => {
+  try {
+      const response = await axiosInstance.get(`/teacherapis/class/students/?class_id=${classId}&course_id=${courseId}`);
+      return response.data;
+  } catch (error) {
+      console.error('Error fetching students:', error);
+      throw error;
+  }
+};

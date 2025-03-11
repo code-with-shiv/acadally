@@ -1,6 +1,3 @@
-'use client';
-import '../../../../public/style/teacher.css';
-
 import React, { useEffect, useState, useMemo } from 'react';
 import Select from 'react-select';
 import { FiChevronDown } from 'react-icons/fi';
@@ -18,15 +15,33 @@ import ReportFlag from '../../../../public/images/teacher/ReportFlag.svg';
 
 import ReportBtn from '../../../../public/images/teacher/ReportBtn.svg';
 
-
-
+import { getChapters, getStudents, getTeacherClassPerformance } from '../../api/teacherAPI'; // Import your API functions
+import ClassDropdown from "./ClassDropdown";
+import Loader from "../../components/Loader";
 
 const GradeSection = () => {
     const router = useRouter();
-    const [activeTab, setActiveTab] = useState("ongoing");
+    const [activeTab, setActiveTab] = useState("chapters");
     const [selectedClass, setSelectedClass] = useState(null);
+    const [chapters, setChapters] = useState([]);
+    const [students, setStudents] = useState([]);
+    const [loading, setLoading] = useState(true);
 
+    const [class_id, setClassId] = useState(null); // Class ID for fetching data
+    const [course_id, setCourseId] = useState(null); // Course ID for fetching data
 
+    useEffect(() => {
+        const searchParams = new URLSearchParams(window.location.search);
+        const class_id2 = parseInt(searchParams.get('class_id'), 10);
+        const course_id2 = parseInt(searchParams.get('course_id'), 10);
+
+        if (class_id2 && course_id2) {
+            setClassId(class_id2);
+            setCourseId(course_id2);
+        }
+    }, []);
+
+    // Sample class options (this would be dynamic or based on data)
     const classOptions = [
         { value: 'class6A', label: 'Class 6A' },
         { value: 'class6B', label: 'Class 6B' },
@@ -34,65 +49,6 @@ const GradeSection = () => {
         { value: 'class7A', label: 'Class 7A' },
         { value: 'class7B', label: 'Class 7B' },
     ];
-
-
-
-    const assignments = [
-        {
-            title: "Understanding Elementary Shapes",
-            assignedTopics: "4/8",
-            completion: 24,
-            proficiency: [32, 32, 32, 32]
-        },
-        {
-            title: "Basic Geometry",
-            assignedTopics: "5/8",
-            completion: 40,
-            proficiency: [20, 30, 25, 25]
-        },
-        {
-            title: "Algebra Basics",
-            assignedTopics: "6/8",
-            completion: 50,
-            proficiency: [35, 25, 20, 20]
-        },
-        {
-            title: "Understanding Elementary Shapes ",
-            assignedTopics: "4/8",
-            completion: 24,
-            proficiency: [32, 32, 32, 32]
-        },
-        {
-            title: "Basic Geometry",
-            assignedTopics: "5/8",
-            completion: 40,
-            proficiency: [20, 30, 25, 25]
-        },
-        {
-            title: "Algebra Basics",
-            assignedTopics: "6/8",
-            completion: 50,
-            proficiency: [35, 25, 20, 20]
-        },
-    ];
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     const customStyles = {
         control: (base) => ({
@@ -146,61 +102,89 @@ const GradeSection = () => {
                 color: '#6166AE',
             },
         }),
-
     };
 
+    // Handle the class selection dropdown change
     const handleDropdownChange = (selectedOption) => {
         setSelectedClass(selectedOption);
     };
 
+    // Fetch data when component is mounted or class/course changes
+    useEffect(() => {
+        setLoading(true);
+        if (!class_id || !course_id) return; // Ensure class_id and course_id are available
+
+        // Fetch chapters
+        const fetchChapters = async () => {
+            try {
+                const response = await getChapters(class_id, course_id);
+                setChapters(response.data.chapters || []);
+            } catch (error) {
+                console.error('Error fetching chapters:', error);
+            }
+
+            setLoading(false);
+        };
+
+        // Fetch students
+        const fetchStudents = async () => {
+            try {
+                const response = await getStudents(class_id, course_id);
+                setStudents(response.data.students || []);
+            } catch (error) {
+                console.error('Error fetching students:', error);
+            }
+
+            setLoading(false);
+        };
+
+        fetchChapters();
+        fetchStudents();
+
+    }, [class_id, course_id]); // Dependencies - refetch data when class_id or course_id changes
+
+    const handleClassSelect = (newSectionId, newCourseId, selectedOption) => {
+        setClassId(newSectionId);
+        setCourseId(newCourseId);
+        setSelectedClass(selectedOption);  // Update selected class
+    };
 
 
     return (
         <div className="class-overview-container">
+            {loading ? <Loader /> : ''}
             <div className="class-overview-header">
-                <div className="classheading" >
+                <div className="classheading">
                     <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </span>
                     <h2>Grade 7P Science Reports</h2>
                 </div>
                 <div className="dropdown-container">
-                    <Select
-                        instanceId="class-select"
-                        value={selectedClass}
-                        onChange={handleDropdownChange}
-                        options={classOptions}
-                        placeholder="Select Class"
-                        styles={customStyles}
-                        isSearchable={false}
-                        components={{ DropdownIndicator: () => <FiChevronDown /> }}
-                    />
+                    <ClassDropdown onClassChange={handleClassSelect} />
                 </div>
             </div>
 
-
-
-
-            <div className='dfjs' style={{marginBottom:'20px'}}>
-
+            <div className='dfjs' style={{ marginBottom: '20px' }}>
                 {/* Toggle Buttons */}
                 <div className="toggle-buttons" style={{ borderRadius: '20px' }}>
                     <button
-                        onClick={() => setActiveTab("ongoing")}
-                        className={`toggle-button ${activeTab === "ongoing" ? "active" : ""}`}
+                        onClick={() => setActiveTab("chapters")}
+                        className={`toggle-button ${activeTab === "chapters" ? "active" : ""}`}
                         style={{ borderRadius: '20px', padding: '10px 45px' }}
                     >
                         Chapters
                     </button>
                     <button
-                        onClick={() => setActiveTab("ended")}
-                        className={`toggle-button ${activeTab === "ended" ? "active" : ""}`}
+                        onClick={() => setActiveTab("students")}
+                        className={`toggle-button ${activeTab === "students" ? "active" : ""}`}
                         style={{ borderRadius: '20px', padding: '10px 45px' }}
                     >
                         Student
                     </button>
                 </div>
 
+                {/* Toggle Content */}
                 <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
@@ -209,85 +193,138 @@ const GradeSection = () => {
                     <p style={{ fontSize: '12px' }}><Image src={ReportSearch} alt="Issue" width={20} height={20} /> Search </p>
                     <p style={{ fontSize: '12px' }}> <Image src={Issue} alt="Issue" width={20} height={20} />Sort by </p>
                 </div>
-
             </div>
- 
+
+            {/* Chapters or Students Data Display */}
             <div>
-                {assignments.map((assignment, index) => (
-                    <div key={index} className="chart-section topic-title mb20">
-                        <div className="assignment" style={{ width: '30%' }}>
-                            <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
-                                <Image src={ReportChapter} alt="Assignment Icon" width={50} height={50} />
-                            </div>
-                            <div className="df" style={{ gap: '10px' }}>
-                                <p className="chapter-name" style={{ fontSize: "16px", fontWeight: '500' }}>
-                                    {assignment.title}
-                                </p>
-                                <p className="subheading" style={{ fontSize: "12px" }}>
-                                    Assigned Topics :
-                                    <span style={{ color: "#6166AE", fontWeight: "600", marginLeft: '5px' }}>
-                                        {assignment.assignedTopics}
-                                    </span>
-                                </p>
-                            </div>
-                        </div>
+                {/* Render Chapters Tab */}
+                {activeTab === "chapters" && (
+                    <div>
+                        {chapters.map((chapter, index) => (
+                            <div key={index} className="chart-section topic-title mb20">
+                                <div className="assignment" style={{ width: '30%' }}>
+                                    <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
+                                        <Image src={chapter.icon} alt="Assignment Icon" width={50} height={50} />
+                                    </div>
+                                    <div className="df" style={{ gap: '10px' }}>
+                                        <p className="chapter-name" style={{ fontSize: "16px", fontWeight: '500' }}>
+                                            {chapter.chapter_name}
+                                        </p>
+                                        <p className="subheading" style={{ fontSize: "12px" }}>
+                                            Assigned Topics :
+                                            <span style={{ color: "#6166AE", fontWeight: "600", marginLeft: '5px' }}>
+                                                {chapter.topics_count}
+                                            </span>
+                                        </p>
+                                    </div>
+                                </div>
 
-                        <div className='dfjs' style={{ gap: '10px', width: '13%' }}>
-                            <Image src={ReportFlag} alt="Issue" width={20} height={20} />
-                            <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
-                            <div style={{ width: 40, height: 40 }}>
-                                <CircularProgressbar
-                                    value={assignment.completion}
-                                    text={`${assignment.completion}%`}
-                                    strokeWidth={10}
-                                    styles={buildStyles({
-                                        textSize: '24px',
-                                        pathColor: `#6166AE`,
-                                        textColor: '#6166AE',
-                                        trailColor: '#E0E0E0',
-                                    })}
-                                />
+                                <div className='dfjs' style={{ gap: '10px', width: '13%' }}>
+                                    <Image src={ReportFlag} alt="Issue" width={20} height={20} />
+                                    <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
+                                    <div style={{ width: 40, height: 40 }}>
+                                        <CircularProgressbar
+                                            value={chapter.completion_rate}
+                                            text={`${chapter.completion_rate}%`}
+                                            strokeWidth={10}
+                                            styles={buildStyles({
+                                                textSize: '24px',
+                                                pathColor: `#6166AE`,
+                                                textColor: '#6166AE',
+                                                trailColor: '#E0E0E0',
+                                            })}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div style={{
+                                    width: '1.5px',
+                                    height: '50px',
+                                    backgroundColor: '#EDEDED',
+                                    margin: 'auto 10px'
+                                }}></div>
+
+                                <div className='df' style={{ width: '30%' }}>
+                                    <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
+                                    <div style={{ width: '100%' }}>
+                                        <ProgressBar style={{ height: '25px', borderRadius: '5px' }}>
+                                            {chapter.proficiency && chapter.proficiency.map((value, idx) => {
+                                                const colors = ['#24AD60', '#9DCA45', '#FFCA28', '#FD6845'];
+                                                return (
+                                                    <ProgressBar
+                                                        now={value}
+                                                        key={idx}
+                                                        style={{ backgroundColor: colors[idx] }}
+                                                        label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{value}%</span>}
+                                                    />
+                                                );
+                                            })}
+                                        </ProgressBar>
+                                    </div>
+                                </div>
+
+                                <div style={{ width: '10%', marginTop: '25px' }}>
+                                    <button className='viewReportBtn'>
+                                        View Reports
+                                        <Image src={ReportBtn} alt="Issue" width={20} height={20} />
+                                    </button>
+                                </div>
                             </div>
-                        </div>
-
-                        <div style={{
-                            width: '1.5px',
-                            height: '50px',
-                            backgroundColor: '#EDEDED',
-                            margin: 'auto 10px'
-                        }}></div>
-
-                        <div className='df' style={{ width: '30%' }}>
-                            <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
-                            <div style={{ width: '100%' }}>
-                                <ProgressBar style={{ height: '25px', borderRadius: '5px' }}>
-                                    {assignment.proficiency.map((value, idx) => {
-                                        const colors = ['#24AD60', '#9DCA45', '#FFCA28', '#FD6845'];
-                                        return (
-                                            <ProgressBar
-                                                now={value}
-                                                key={idx}
-                                                style={{ backgroundColor: colors[idx] }}
-                                                label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{value}%</span>}
-                                            />
-                                        );
-                                    })}
-                                </ProgressBar>
-                            </div>
-                        </div>
-
-                        <div style={{ width: '10%', marginTop: '25px' }}>
-                            <button className='viewReportBtn'>
-                                View Reports
-                                <Image src={ReportBtn} alt="Issue" width={20} height={20} />
-                            </button>
-                        </div>
+                        ))}
                     </div>
-                ))}
+                )}
+
+                {/* Render Students Tab */}
+                {activeTab === "students" && (
+                    <div>
+                        {students.map((student, index) => (
+                            <div key={index} className="chart-section topic-title mb20">
+                                <div className="assignment" style={{ width: '30%' }}>
+                                    <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
+                                        <Image src={student.icon} alt="Student Icon" width={50} height={50} />
+                                    </div>
+                                    <div className="df" style={{ gap: '10px' }}>
+                                        <p className="chapter-name" style={{ fontSize: "16px", fontWeight: '500' }}>
+                                            {student.student_name}
+                                        </p>
+                                        <p className="subheading" style={{ fontSize: "12px" }}>
+                                            Activity: {student.activity_log}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div style={{
+                                    width: '1.5px',
+                                    height: '50px',
+                                    backgroundColor: '#EDEDED',
+                                    margin: 'auto 10px'
+                                }}></div>
+
+                                <div className="df" style={{ width: '30%' }}>
+                                    <p className="subheading" style={{ fontSize: "14px" }}>Learning Progress</p>
+                                    <div style={{ width: '100%' }}>
+                                        <ProgressBar style={{ height: '25px', borderRadius: '5px' }}>
+                                            <ProgressBar
+                                                now={student.completion_reach || 0}
+                                                key={index}
+                                                style={{ backgroundColor: '#24AD60' }}
+                                                label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{student.completion_reach}%</span>}
+                                            />
+                                        </ProgressBar>
+                                    </div>
+                                </div>
+
+                                <div style={{ width: '10%', marginTop: '25px' }}>
+                                    <button className='viewReportBtn'>
+                                        View Reports
+                                        <Image src={ReportBtn} alt="Issue" width={20} height={20} />
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
-
-
-
         </div>
     );
 };
