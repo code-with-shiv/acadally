@@ -50,59 +50,7 @@ const BoosterRemedial = () => {
             </div>
 
 
-
-
-
             <div className="booster-card-main">
-
-
-                {/* 
-
-                <div className="question-onefeedback">
-
-                    <div className=" d-flex feedback-needscard1">
-                        <div className="flexarrow">
-                            <Image src={SmallArrow} alt="Coin Icon" />
-                        </div>
-                        <div className="booster-feedback-topcard2">
-                            <div className="dfac1">
-                                <button className="needspractice"> Needs Practice</button>
-                                <p className="topcard-txt">Difference between temperature and thermometers</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className=" d-flex feedback-needscard1">
-                         <div className="flexarrow" style={{top:'-235px'}}>
-                            <Image src={BigArrow} alt="Coin Icon" />
-                        </div>
-                        <div className="booster-feedback-topcard2">
-                            <div className="dfac1">
-                                <button className="needspractice"> Needs Practice</button>
-                                <p className="topcard-txt">Difference between temperature and thermometers</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className=" d-flex feedback-needscard1">
-                         <div className="flexarrow" style={{top:'-235px'}}>
-                            <Image src={BigArrow} alt="Coin Icon" />
-                        </div>
-
-                        <div className="booster-feedback-topcard2">
-                            <div className="dfac1">
-                                <button className="needspractice"> Needs Practice</button>
-                                <p className="topcard-txt">Difference between temperature and thermometers</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-
- */}
-
-
-
                 <div className="question-onefeedback" style={{ position: 'relative', top: '20px' }}>
 
                     <div className=" d-flex feedback-needscard1">
@@ -117,20 +65,18 @@ const BoosterRemedial = () => {
                         </div>
                     </div>
 
-                    <div className=" d-flex feedback-needscard1">
+                    {/* <div className=" d-flex feedback-needscard1">
                         <div className="flexarrow" style={{ top: '-20px', left: '30px' }}>
                             <Image src={BoosterUpArrow} alt="Coin Icon" />
                         </div>
-
                         <div className="booster-feedback-topcard3">
                             <div className="dfac1">
                                 <p className="topcard-txt">Difference between temperature and thermometers</p>
                             </div>
                         </div>
+                    </div> */}
 
-                    </div>
-
-                    <div className="d-flex feedback-needscard1">
+                    {/* <div className="d-flex feedback-needscard1">
                         <div className="flexarrow" style={{ top: '-20px', left: '30px' }}>
                             <Image src={BoosterUpArrow} alt="Coin Icon" />
                         </div>
@@ -141,7 +87,8 @@ const BoosterRemedial = () => {
                                 <p className="topcard-txt">Difference between temperature and thermometers</p>
                             </div>
                         </div>
-                    </div>
+                    </div> */}
+
 
                     {/* ================================================ */}
                     {/* ------------------------------------------------ */}
@@ -172,6 +119,7 @@ const BoosterRemedial = () => {
                         </div>
                     </div>
 
+                    
                     {/* ---------------------- */}
 
                     {/* <div className="d-flex feedback-needscard1">
@@ -212,6 +160,7 @@ const BoosterRemedial = () => {
                             </div>
                         </div>
                     </div>
+
                     {/* ---------------------- */}
                     <div className=" d-flex feedback-needscard1">
                         <div className="flexarrow" style={{ top: '-20px', left: '30px' }}>
