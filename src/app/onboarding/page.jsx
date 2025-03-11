@@ -52,6 +52,7 @@ function Onboarding() {
         students: item.total_students,
         teachers: item.total_teachers,
         date: item.school_created_on,
+        board_id: item.board_id,
       }));
     }
   }

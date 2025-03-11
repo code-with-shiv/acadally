@@ -65,12 +65,14 @@ export default function SchoolTable({
         Cell: ({ row }) => (
           console.log('row',row),
           <ActionMenu
+          
             schoolId={row.original.id}
             schoolNameValue={row.original.name}
             schoolShortcodeValue={row.original.school_shortcode}
             schoolBoardValue={row.original.school_board}
             setReqValue={setReqValue}
             setIsLoader={setIsLoader}
+            schoolBoardID={row.original.board_id}
           />
         ),
       },
@@ -454,6 +456,7 @@ const ActionMenu = ({
   schoolBoardValue,
   setReqValue,
   setIsLoader,
+  schoolBoardID
 }) => {
   const router = useRouter();
   const [openMenu, setOpenMenu] = useState(false);
@@ -484,11 +487,12 @@ const ActionMenu = ({
     schoolId,
     schoolNameValue,
     schoolShortcodeValue,
-    schoolBoardValue
+    schoolBoardValue,
+    schoolBoardID
   ) => {
     setIsLoader(true);
     router.push(
-      `/onboarding/createclass?schoolname=${schoolNameValue}&schoolcode=${schoolShortcodeValue}&board=${schoolBoardValue}&schoolid=${schoolId}`
+      `/onboarding/createclass?schoolname=${schoolNameValue}&schoolcode=${schoolShortcodeValue}&board=${schoolBoardValue}&schoolid=${schoolId}&boardid=${schoolBoardID}`
     );
   };
 
@@ -558,7 +562,8 @@ const ActionMenu = ({
             schoolId,
             schoolNameValue,
             schoolShortcodeValue,
-            schoolBoardValue
+            schoolBoardValue,
+            schoolBoardID
           )
         }
       >

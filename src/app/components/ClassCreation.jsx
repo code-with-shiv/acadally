@@ -23,6 +23,7 @@ export default function ClassCreation({
   schoolName,
   schoolCode,
   board,
+  boardid
 }) {
   const [classList, setClassList] = useState([]);
   const [editingIndex, setEditingIndex] = useState(null);
@@ -277,7 +278,7 @@ const[subjectOptionData,setSubjectOptionData] = useState([]);
   useEffect(() => {
     const fetchSubjectData = async () => {
       try {
-        const response = await axiosInstance.get(`/onboarding/master_config/subject/?grade=${gradeNumber}&board_id=${board}`);
+        const response = await axiosInstance.get(`/onboarding/master_config/subject/?grade=${gradeNumber}&board_id=${boardid}`);
         if(response.data.status == 'success') {
         // setBoardsData(response.data.data);
         const subjects = response.data.data.map((item) => ({
@@ -807,19 +808,12 @@ if(gradeNumber > 0){
                     value={classNameLabel}
                     onChange={handleClassNameChange}
                     options={[
-                      { value: "Class 1", label: "Class 1" },
-                      { value: "Class 2", label: "Class 2" },
-                      { value: "Class 3", label: "Class 3" },
-                      { value: "Class 4", label: "Class 4" },
-                      { value: "Class 5", label: "Class 5" },
                       { value: "Class 6", label: "Class 6" },
                       { value: "Class 7", label: "Class 7" },
                       { value: "Class 8", label: "Class 8" },
                       { value: "Class 9", label: "Class 9" },
                       { value: "Class 10", label: "Class 10" },
-                      { value: "Class 11", label: "Class 11" },
-                      { value: "Class 12", label: "Class 12" },
-                      { value: "-1", label: "Other" },
+                      // { value: "-1", label: "Other" },
                     ]}
                     placeholder="Select Class"
                     styles={customStyles}

@@ -55,7 +55,10 @@ const HomeAssignedChapter = ({
   const [reviewPopClaimShow, setReviewPopClaimShow] = useState(false);
   const [oopspopShow, setOopspopShow] = useState(false);
   const [startGems, setStartGems] = useState(0);
-
+  const [reviewChapterName, setReviewChapterName] = useState("");
+  const [reviewTopicName, setReviewTopicName] = useState("");
+  const [reviewSubjectName, setReviewSubjectName] = useState("");
+  
   const [showPopup, setShowPopup] = useState({
     Readiness: false,
     // Quest: false,
@@ -93,8 +96,17 @@ const HomeAssignedChapter = ({
     total_question,
     percentage,
     locked,
-    start_gems
+    start_gems,
+    chapterName,
+    subjectName
   ) => {
+    console.log('popupType',popupType);
+
+    if(popupType == 'Booster'){
+      alert();
+      return;
+    }
+
     if (chapterId == -1 || locked) {
       return;
     }
@@ -118,7 +130,10 @@ console.log("required_gem", required_gem);
     setRequiredgem(required_gem);
     setRewardawarded(reward_awarded);
 
-    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&topicId=${topicId}&startGems=${start_gems}&popupType=${popupType}&home=1&status=${chapterStatus}`;
+    setReviewChapterName(chapterName);
+    setReviewTopicName(heading)
+    setReviewSubjectName(subjectName)
+    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&topicId=${topicId}&startGems=${start_gems}&popupType=${popupType}&home=1&status=${chapterStatus}&chapterName=${chapterName}&topic=${heading}&subject=${subjectName}`;
     setTestUrl(redirectUrl);
 
     if (popupType == "Readiness") {
@@ -185,7 +200,7 @@ console.log("required_gem", required_gem);
         ? "CRQ"
         : "";
 
-    router.push(`/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&topic_id=${topicId}&home=1&status=${chapterStatus}`
+    router.push(`/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&topic_id=${topicId}&home=1&status=${chapterStatus}&chapterName=${reviewChapterName}&topic=${reviewTopicName}&subject=${reviewSubjectName}`
     );
 
   };
@@ -307,7 +322,9 @@ console.log("required_gem", required_gem);
                         chapter.crq[0].total_question,
                         chapter.crq[0].percentage,
                         chapter.crq_locked,
-                        chapter.crq[0].required_gem
+                        chapter.crq[0].required_gem,
+                        chapter.chapter_name,
+                        chapter.subject_name
                         // chapter.crq[0].topics,
                       )
                     }
@@ -354,13 +371,15 @@ console.log("required_gem", required_gem);
                           : "stage-icon2"; // Toggle icon path based on topic index
                         isTopSvg = !isTopSvg; // Toggle image for the next activity
                         console.log('activity',activity);
+                        console.log('activity.module_name',activity.module_name);
                         return (
                           <div key={index} className="stage">
                             <div className={currentPath}>
                               <span
                                 onClick={() =>
                                   handleIconClick(
-                                    "Quest",
+                                    // "Quest",
+                                    activity.module_name,
                                     topic.name,
                                     chapter.chapter_id === -1
                                       ? -1
@@ -378,7 +397,9 @@ console.log("required_gem", required_gem);
                                     activity.total_question,
                                     activity.percentage,
                                     false,
-                                    activity.required_gem
+                                    activity.required_gem,
+                                    chapter.chapter_name,
+                                    chapter.subject_name
                                     // activity.required_gem
                                   )
                                 }
@@ -435,7 +456,9 @@ console.log("required_gem", required_gem);
                           chapter.clt[0].total_question,
                           chapter.clt[0].percentage,
                           chapter.clt_locked,
-                          chapter.clt[0].required_gem
+                          chapter.clt[0].required_gem,
+                          chapter.chapter_name,
+                          chapter.subject_name
                         )
                       }
                     >

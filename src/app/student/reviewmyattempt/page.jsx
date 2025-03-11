@@ -43,8 +43,12 @@ const Quiz = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const[studentData,setStudentData] = useState();
 
-
+  const [reviewChapterName, setReviewChapterName] = useState("");
+  const [reviewTopicName, setReviewTopicName] = useState("");
+  const [reviewSubjectName, setReviewSubjectName] = useState("");
+  
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
   const sectionIdparam = searchParams.get("section_id");
@@ -53,6 +57,10 @@ const Quiz = () => {
   const schoolIdparam = searchParams.get("school_id");
   const homeIdparam = searchParams.get("home");
   const statusIdparam = searchParams.get("status");
+
+  const chapterNameParam = searchParams.get("chapterName");
+  const Topicparam = searchParams.get("topic");
+  const Subjectparam = searchParams.get("subject");
 
   useEffect(() => {
     // Set state based on query parameters
@@ -64,6 +72,11 @@ const Quiz = () => {
     popupTypeparam ? setPopupType(popupTypeparam) : "";
     homeIdparam ? setHomeId(homeIdparam) : "";
     statusIdparam ? setStatus(statusIdparam) : 0;
+
+    chapterNameParam ? setReviewChapterName(chapterNameParam) : "";
+    Topicparam ? setReviewTopicName(Topicparam) : "";
+    Subjectparam ? setReviewSubjectName(Subjectparam) : "";
+
   }, [
     chapterIdparam,
     courseIdparam,
@@ -72,7 +85,10 @@ const Quiz = () => {
     popupTypeparam,
     schoolIdparam,
     homeIdparam,
-    statusIdparam
+    statusIdparam,
+    chapterNameParam,
+    Topicparam,
+    Subjectparam
   ]); //
 
   console.log('homeId',homeId);
@@ -190,6 +206,7 @@ const Quiz = () => {
     const currentQuestion = questions[currentQuestionIndex];
     setReportedQuestionId(currentQuestion.question_id);
     setShowReportPopup(true); // Open modal
+    // Report
   };
 
   const handleShowVideoClick = () => {
@@ -221,29 +238,87 @@ const Quiz = () => {
 
   };
 
+
+  useEffect(() => {
+    const fetchStudentInfo = async () => {
+      try {
+        const response = await axiosInstance.get(
+          "studentapis/get_student_info"
+        );
+        if (response.data.status == "Success") {
+          setStudentData(response.data.data);
+          console.log('response.data.data.studnet_id',response.data.data.student_id)
+        }
+      } catch (err) {
+        console.error("Error fetching student info:", err);
+        // setError(err.message);
+      } finally {
+        // setIsLoading(false);
+      }
+    };
+    fetchStudentInfo();
+  }, []);
+
   const handleSubmit = async () => {
     const selectedIssues = Object.keys(checkboxValues).filter(
       (key) => checkboxValues[key]
     );
-    const payload = {
-      student_id: 2,
-      question_id: reportedQuestionId,
-      typo_in_question: checkboxValues.typo_in_question,
-      wrong_answer: checkboxValues.wrong_answer,
-      image_not_visible: checkboxValues.image_not_visible,
-      mistake_in_solution: checkboxValues.mistake_in_solution,
-      technical_issue: checkboxValues.technical_issue,
-      other: false,
-      additional_comments: textareaValue,
-    };
+    console.log('studentData',studentData);
+    let descriptions = [];
+
+    if (checkboxValues.typo_in_question == true) {
+      descriptions.push("There is a typo in this question");
+    }
+    if (checkboxValues.wrong_answer == true) {
+      descriptions.push("The answer is wrong");
+    }
+    if (checkboxValues.image_not_visible == true) {
+      descriptions.push("I can not see the image");
+    }
+    if (checkboxValues.mistake_in_solution == true) {
+      descriptions.push("There is a mistake in the solution");
+    }
+    if (checkboxValues.technical_issue == true) {
+      descriptions.push("There is some tech issue");
+    }
+    if (textareaValue) {
+      descriptions.push(textareaValue);
+    }
+    
+    let description = descriptions.join(", ");
+    console.log('description',description);
+    
+let questionValue = `Report Question => q.${reportedQuestionId}`
+// console.log('data',data);
+
+          const formData = new FormData();
+          formData.append("userid", studentData?.student_id || "");
+          formData.append("class", studentData?.section_name || "");
+          formData.append("is_parent", "No");
+          formData.append("email", studentData?.email || "");
+          formData.append("school",studentData?.school_name || "");
+          formData.append("chapter", reviewChapterName || "");
+          formData.append("topic", reviewTopicName || "");
+          formData.append("activities", data?.data?.test?.quiz_type || "");
+          formData.append("subject", questionValue || "");
+          formData.append("status", "Open");
+          formData.append("priority", "");
+          formData.append("issue_type", "Content");
+          formData.append("name", studentData?.first_name + studentData?.last_name);
+          formData.append("description", description || "");
+          formData.append("subjects", reviewSubjectName || "");
+      
+          formData.forEach((value, key) => {
+            console.log(`${key}:`, value);
+        });
+
     try {
-      const response = await axiosInstance.post(
-        `studentapis/report_issue`,
-        payload,
-        {
-          headers: { "Content-Type": "application/json" },
-        }
-      );
+      const response = await axiosInstance.post('/onboarding/add_ticket/', formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",  // ✅ Ensures correct format for file uploads
+        },
+      });
+      console.log('responseresponse',response);
       setShowReportPopup(false); // Close the popup
     } catch (error) {
       console.error("Error submitting the issue:", error);
@@ -315,7 +390,7 @@ const Quiz = () => {
               <span style={{ color: "#949494" }}>
                 {" "}
                 {questions[currentQuestionIndex].time}{" "}
-              </span>
+              </span> 
             </p>
             <span onClick={handleReportClick} style={{ cursor: "pointer" }}>
               <FiFlag style={{ color: "#FD6845" }} /> Report

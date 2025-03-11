@@ -19,12 +19,16 @@ export default function CreateClass() {
   const schoolCodeParam = searchParams.get("schoolcode");
   const boardParam = searchParams.get("board");
   const schoolidparam = searchParams.get("schoolid");
+  const boardidparam = searchParams.get("boardid");
+  const[boardid,setBoardId] = useState(0);
+
   useEffect(() => {
     // Set state based on query parameters
     schoolNameParam ? setSchoolName(schoolNameParam) : "";
     schoolCodeParam ? setSchoolCode(schoolCodeParam) : "";
     boardParam ? setBoard(boardParam) : "";
     schoolidparam ? setSchoolid(schoolidparam) : "";
+    boardidparam ? setBoardId(boardidparam) : "";
   }, [schoolNameParam, schoolCodeParam, boardParam, schoolidparam]); // Depend on these parameters
 
   // Handle screen width change
@@ -63,6 +67,7 @@ export default function CreateClass() {
             schoolName={schoolName}
             schoolCode={schoolCode}
             board={board}
+            boardid={boardid}
           />
         </main>
       </div>

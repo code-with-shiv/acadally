@@ -510,11 +510,12 @@ export default function SchoolCreation({ schoolEditId }) {
               },
             }
           );
+          console.log('response111',response);
           if (response.status == 200 || response.status == 201) {
             setschoolId(response.data);
             if (nextres == 1) {
               router.push(
-                `/onboarding/createclass?schoolname=${schoolName}&schoolcode=${schoolCode}&board=${board}&schoolid=${response.data.data.public_id}`
+                `/onboarding/createclass?schoolname=${schoolName}&schoolcode=${schoolCode}&board=${response.data.data.school_board}&boardid=${response.data.data.board_id}&schoolid=${response.data.data.public_id}`
               );
               setIsLoader(false);
             } else if (nextres == 0) {
@@ -538,7 +539,7 @@ export default function SchoolCreation({ schoolEditId }) {
             setschoolId(response.data);
             if (nextres == 1) {
               router.push(
-                `/onboarding/createclass?schoolname=${schoolName}&schoolcode=${schoolCode}&board=${board}&schoolid=${response.data.data.public_id}`
+                `/onboarding/createclass?schoolname=${schoolName}&schoolcode=${schoolCode}&board=${response.data.data.school_board}&boardid=${response.data.data.board_id}&schoolid=${response.data.data.public_id}`
               );
               setIsLoader(false);
             } else if (nextres == 0) {

@@ -13,6 +13,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import axiosInstance from "../../auth";
 import Loader from "../../components/studentcomponent/Loader";
 import DOMPurify from "dompurify";
+import { FiFlag } from "react-icons/fi";
 // import ProgressPopupTree from "../../../../public/images/studentimg/ProgressPopupTree.svg";
 // Component for rendering the question and handling quiz logic ProgressPopupTree.svg
 
@@ -78,13 +79,158 @@ const Quiz = () => {
   const homeIdparam = searchParams.get("home");
   const statusIdparam = searchParams.get("status");
   const startGemsparam = searchParams.get("startGems"); 
+  
+  const chapterNameParam = searchParams.get("chapterName");
+  const Topicparam = searchParams.get("topic");
+  const Subjectparam = searchParams.get("subject");
+
+  const [reviewChapterName, setReviewChapterName] = useState("");
+  const [reviewTopicName, setReviewTopicName] = useState("");
+  const [reviewSubjectName, setReviewSubjectName] = useState("");
+  
+  const [reportedQuestionId, setReportedQuestionId] = useState(0);
   // const isFirstRender = useRef(true);
   const [isFirstRender, setIsFirstRender] = useState(1);
   // console.log("================================",)
   const[feedbackData, setFeedbackData] = useState([]);
   const[titleFeedback,setTitleFeedback] = useState('');
   const[feedbackType, setFeedbackType] = useState('');
+  const[studentData,setStudentData] = useState();
+  const [showReportPopup, setShowReportPopup] = useState(false);
   const router = useRouter();
+
+  const [checkboxValues, setCheckboxValues] = useState({
+    typo_in_question: false,
+    wrong_answer: false,
+    image_not_visible: false,
+    mistake_in_solution: false,
+    technical_issue: false,
+  });
+  const [textareaValue, setTextareaValue] = useState("");
+  const handleCheckboxChange = (key) => {
+    setCheckboxValues((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
+
+  const handleTextareaChange = (e) => {
+    setTextareaValue(e.target.value);
+  };
+
+  useEffect(() => {
+    const fetchStudentInfo = async () => {
+      try {
+        const response = await axiosInstance.get(
+          "studentapis/get_student_info"
+        );
+        if (response.data.status == "Success") {
+          setStudentData(response.data.data);
+          console.log('response.data.data.studnet_id',response.data.data.student_id)
+        }
+      } catch (err) {
+        console.error("Error fetching student info:", err);
+        // setError(err.message);
+      } finally {
+        // setIsLoading(false);
+      }
+    };
+    fetchStudentInfo();
+  }, []);
+  const handleSubmit = async () => {
+    const selectedIssues = Object.keys(checkboxValues).filter(
+      (key) => checkboxValues[key]
+    );
+    console.log('studentData',studentData);
+    let descriptions = [];
+
+    if (checkboxValues.typo_in_question == true) {
+      descriptions.push("There is a typo in this question");
+    }
+    if (checkboxValues.wrong_answer == true) {
+      descriptions.push("The answer is wrong");
+    }
+    if (checkboxValues.image_not_visible == true) {
+      descriptions.push("I can not see the image");
+    }
+    if (checkboxValues.mistake_in_solution == true) {
+      descriptions.push("There is a mistake in the solution");
+    }
+    if (checkboxValues.technical_issue == true) {
+      descriptions.push("There is some tech issue");
+    }
+    if (textareaValue) {
+      descriptions.push(textareaValue);
+    }
+    
+    let description = descriptions.join(", ");
+    console.log('description',description);
+    
+let questionValue = `Report Question => q.${reportedQuestionId}`
+let quiz_type =
+      popupType == "Quest"
+        ? "PE"
+        : popupType == "Milestone"
+        ? "CLT"
+        : popupType == "Readiness"
+        ? "CRQ"
+        : "";
+// console.log('data',data);
+// popupType
+        //    const formData = new FormData();
+        //   formData.append("userid", studentData?.student_id || "");
+        //   formData.append("class", studentData?.section_name || "");
+        //   formData.append("is_parent", "No");
+        //   formData.append("email", studentData?.email || "");
+        //   formData.append("school",studentData?.school_name || "");
+        //   formData.append("chapter", "selectedChapter?.label" || "");
+        //   formData.append("topic", "selectedTopic?.label" || "");
+        //   formData.append("activities", "data?.data?.test?.quiz_type" || "");
+        //   formData.append("subject", questionValue || "");
+        //   formData.append("status", "Open");
+        //   formData.append("priority", "");
+        //   formData.append("issue_type", "Content");
+        //   formData.append("name", studentData?.first_name + studentData?.last_name);
+        //   formData.append("description", description || "");
+        //   formData.append("subjects", "selectedSubject?.label" || "");
+      
+        //   formData.forEach((value, key) => {
+        //     console.log(`${key}:`, value);
+        // });
+
+        const formData = new FormData();
+        formData.append("userid", studentData?.student_id || "");
+        formData.append("class", studentData?.section_name || "");
+        formData.append("is_parent", "No");
+        formData.append("email", studentData?.email || "");
+        formData.append("school",studentData?.school_name || "");
+        formData.append("chapter", reviewChapterName || "");
+        formData.append("topic", reviewTopicName || "");
+        formData.append("activities", quiz_type || "");
+        formData.append("subject", questionValue || "");
+        formData.append("status", "Open");
+        formData.append("priority", "");
+        formData.append("issue_type", "Content");
+        formData.append("name", studentData?.first_name + studentData?.last_name);
+        formData.append("description", description || "");
+        formData.append("subjects", reviewSubjectName || "");
+    
+        formData.forEach((value, key) => {
+          console.log(`${key}:`, value);
+      });
+
+  try {
+    const response = await axiosInstance.post('/onboarding/add_ticket/', formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",  // ✅ Ensures correct format for file uploads
+      },
+    });
+    console.log('responseresponse',response);
+    setShowReportPopup(false); // Close the popup
+  } catch (error) {
+    console.error("Error submitting the issue:", error);
+  }
+  };
   // localStorage.removeItem(`quizResponses_${quizKey}`);
   useEffect(() => {
 
@@ -98,7 +244,9 @@ const Quiz = () => {
     homeIdparam ? setHomeId(homeIdparam) : 0;
     statusIdparam ? setStatus(statusIdparam) : 0;
     startGemsparam ? setStartGems(startGemsparam) : 0;
-
+    chapterNameParam ? setReviewChapterName(chapterNameParam) : "";
+    Topicparam ? setReviewTopicName(Topicparam) : "";
+    Subjectparam ? setReviewSubjectName(Subjectparam) : "";
   }, [
     chapterIdparam,
     courseIdparam,
@@ -108,7 +256,10 @@ const Quiz = () => {
     schoolIdparam,
     homeIdparam,
     statusIdparam,
-    startGemsparam
+    startGemsparam,
+    chapterNameParam,
+    Topicparam,
+    Subjectparam
   ]); // Depend on these parameters
 
   useEffect(() => {
@@ -357,6 +508,7 @@ const Quiz = () => {
     // router.push(
     //   `/student/feedback?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${popupType}&chapter_id=${chapterId}&topic_id=${topicId}&home=${homeId}&status=${status}`
     // );
+  
   };
 
   const handleSaveQuiz = async (value) => {
@@ -607,6 +759,36 @@ const Quiz = () => {
     router.push(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
   };
 
+  // useEffect(() => {
+  //   const fetchStudentInfo = async () => {
+  //     try {
+  //       const response = await axiosInstance.get(
+  //         "studentapis/get_student_info"
+  //       );
+  //       if (response.data.status == "Success") {
+  //         setStudentData(response.data.data);
+  //         console.log('response.data.data.studnet_id',response.data.data.student_id)
+  //       }
+  //     } catch (err) {
+  //       console.error("Error fetching student info:", err);
+  //       // setError(err.message);
+  //     } finally {
+  //       // setIsLoading(false);
+  //     }
+  //   };
+  //   fetchStudentInfo();
+  // }, []);
+
+  const handleReportClick = () => {
+    // setTextareaValue("");
+    const currentQuestion = questions[currentQuestionIndex];
+    console.log('currentQuestion',currentQuestion.questionId);
+    
+    setReportedQuestionId(currentQuestion.question_id);
+    setShowReportPopup(true); // Open modal
+    // Report
+  };
+
   return (
     (
       <div className="quiz-container">
@@ -634,6 +816,7 @@ const Quiz = () => {
           <div className="question-section-header">
             <div className="question-navigation">
               {questions.map((_, index) => (
+                // <>
                 <button
                   key={index}
                   className={`${
@@ -671,7 +854,13 @@ const Quiz = () => {
                 >
                   {index + 1}
                 </button>
+                
+                
+              // </>
               ))}
+             <span onClick={handleReportClick} style={{ cursor: "pointer" }}>
+                <FiFlag style={{ color: "#FD6845" }} /> Report
+              </span>
             </div>
             <div className="question-section-report"></div>
           </div>
@@ -1036,7 +1225,87 @@ const Quiz = () => {
 
 
 
-
+{showReportPopup && (
+        <div className="popup-overlay">
+          <div className="quiz-popup-box" style={{ minWidth: "500px" }}>
+            <h3 style={{ fontSize: "22", textAlign: "left" }}>
+              Report an issue in this question
+            </h3>
+            <p style={{ fontSize: "18", textAlign: "left" }}>
+              What is the issue?
+            </p>
+            <div className="report-issue-options">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={checkboxValues.incorrect}
+                  onChange={() => handleCheckboxChange("typo_in_question")}
+                />{" "}
+                There is a typo in this question{" "}
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={checkboxValues.noCorrectOption}
+                  onChange={() => handleCheckboxChange("wrong_answer")}
+                />{" "}
+                The answer is wrong
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={checkboxValues.noImage}
+                  onChange={() => handleCheckboxChange("image_not_visible")}
+                />{" "}
+                I can not see the image
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={checkboxValues.imageMistake}
+                  onChange={() => handleCheckboxChange("mistake_in_solution")}
+                />{" "}
+                There is a mistake in the solution
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={checkboxValues.techIssue}
+                  onChange={() => handleCheckboxChange("technical_issue")}
+                />{" "}
+                There is some tech issue
+              </label>
+            </div>
+            <div style={{ marginTop: "10px", textAlign: "left" }}>
+              <p>Describe the issue:</p>
+              <textarea
+                value={textareaValue}
+                onChange={handleTextareaChange}
+                placeholder="Type here"
+                rows="4"
+                className="report-textarea"
+              ></textarea>
+            </div>
+            <div className="quiz-popup-btn">
+              <button
+                onClick={() => setShowReportPopup(false)}
+                className="cancel-btn"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  handleSubmit(); // Call handleSubmit function
+                  setShowReportPopup(false); // Close the popup after submit
+                }}
+                className="yes-btn"
+              >
+                Submit Issue
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
 
       </div>
