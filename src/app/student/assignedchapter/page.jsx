@@ -4,6 +4,11 @@ import Sidebar from '../../components/studentcomponent/Sidebar';
 import '../../../../public/style/student.css';
 import ProgressRight from '../../components/studentcomponent/ProgressRight';
 import AssignedChapter from '../../components/studentcomponent/AssignedChapter';
+import BoosterRemedial from '../../components/studentcomponent/BoosterRemedial';
+
+import BoosterTestEnvironment from '../../components/studentcomponent/BoosterTestEnvironment';
+
+
 
 export default function AssignedChpt() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -14,13 +19,15 @@ export default function AssignedChpt() {
   };
 
   return (
-    <div className="student_container">
+    <div >
        
       {/* <Sidebar isCollapsed={isSidebarCollapsed} toggleSidebar={toggleSidebar} /> */}
-      <div className={`main-right-container ${isSidebarCollapsed ? 'collapsed' : ''}`}>
         {/* <AssignedChapter/>
         <ProgressRight/> */}
-      </div>
+        <BoosterRemedial/>
+
+        {/* <BoosterTestEnvironment/> */}
+        
     </div>
   );
 }
