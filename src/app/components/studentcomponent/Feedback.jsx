@@ -60,26 +60,11 @@ const customStyles = {
     }),
 };
 
-// const subjectOptions = [
-//     { value: 'maths', label: 'Maths' },
-//     { value: 'science', label: 'Science' },
-// ];
-
 const issueTypeOptions = [
     { value: 'content', label: 'Content issue' },
     { value: 'Tech', label: 'Tech' },
     { value: 'others', label: 'others' },
 ];
-
-// const chapterOptions = [
-//     { value: 'lines_angles', label: 'Lines and Angles' },
-//     { value: 'algebra', label: 'Algebra' },
-// ];
-
-// const topicOptions = [
-//     { value: 'parallel_lines', label: 'Parallel Lines' },
-//     { value: 'quadratic_equations', label: 'Quadratic Equations' },
-// ];
 
 const quizTypeOptions = [
     { value: 'CRQ', label: 'CRQ' },
@@ -87,71 +72,6 @@ const quizTypeOptions = [
     { value: 'CLT', label: 'CLT' },
     { value: 'PAA', label: 'PAA' },
 ];
-// const ticketData = [
-//     {
-//         ticketNo: '12345',
-//         description: 'My Application is not working',
-//         issueType: 'Tech',
-//         date: '9 Sept 2024',
-//     },
-//     {
-//         ticketNo: '12345',
-//         description: 'My Application is not working',
-//         issueType: 'Tech',
-//         date: '9 Sept 2024',
-//     },
-//     {
-//         ticketNo: '12345',
-//         description: 'My Application is not working',
-//         issueType: 'Tech',
-//         date: '9 Sept 2024',
-//     },
-//     {
-//         ticketNo: '12345',
-//         description: 'My Application is not working',
-//         issueType: 'Tech',
-//         date: '9 Sept 2024',
-//     },
-//     {
-//         ticketNo: '12345',
-//         description: 'My Application is not working',
-//         issueType: 'Tech',
-//         date: '9 Sept 2024',
-//     },
-//     // Add more ticket data here as needed
-// ];
-
-
-// const faqList = [
-//     {
-//         question: "How do I log in to the web application?",
-//         answer: "Open the student web using this link.\nEnter your provided username and click 'Sign in,' then enter your password.\nOr, enter your registered mobile number, click 'Sign in,' and enter the OTP received."
-//     },
-//     {
-//         question: "What types of quizzes are available?",
-//         answer: "The available quizzes are Readiness, Quests, and Milestone.\nReadiness - To assess your knowledge before starting a new chapter.\nQuest - To assess your understanding of a topic.\nMilestone - To assess your knowledge of a chapter."
-//     },
-//     {
-//         question: "How many discovery coins can I earn?",
-//         answer: "For ongoing chapters: Earn 100 coins each for readiness and quests, 200 for milestones, and 25 for review.\nFor previously assigned chapters: Earn 75 coins for readiness and quests, 150 for milestones, and 25 for review."
-//     },
-//     {
-//         question: "How many gems does it cost to attempt a quiz?",
-//         answer: "Each readiness, quest, or milestone attempt costs 1 gem.\nYou can buy gems using discovery coins and each gem costs 50 discovery coins."
-//     },
-//     {
-//         question: "What are the different badges I can collect?",
-//         answer: "Rockstar: For completing all the quizzes of a chapter\nReview Ninja: For reviewing all your quiz attempts of a chapter\nMaster Marvel: For achieving proficiency in a chapter\nGo Getter: For earning 1500 coins per month\nQuizard: For completing 50 quizzes"
-//     }
-
-// ];
-
-
-
-
-
-
-
 
 
 const faqList = [

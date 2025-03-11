@@ -12,24 +12,20 @@ import Issue from '../../../../public/images/teacher/Issue.svg';
 import ReportGrow from '../../../../public/images/teacher/ReportGrow.svg';
 import ReportVector from '../../../../public/images/teacher/ReportVector.svg';
 import BookAlt from '../../../../public/images/teacher/book-alt.svg';
+
+import ReportStudent from '../../../../public/images/teacher/ReportStudent.svg';
 import ReportTeacher from '../../../../public/images/teacher/ReportTeacher.svg';
-
-
 import ReportBlurMan from '../../../../public/images/teacher/ReportBlurMan.svg';
 import ReportRedMan from '../../../../public/images/teacher/ReportRedMan.svg';
-
-
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Label } from 'recharts';
 import { Modal } from "react-bootstrap";
 import { X } from "lucide-react";
-
-
 import { getTeacherPerformance } from '../../api/teacherAPI'; // Assuming you have an API call function
 import { useTeacherClasses } from '../../hooks/teacher/useTeacherClasses';
 import Skeleton from '../../components/Skeleton';
 import { useTeacherAssignedChapter } from '../../hooks/teacher/useTeacherAssignedChapter';
 import { getTeacherClassPerformance } from '../../api/teacherAPI';
-import Loader from "../../components/Loader";
+// import Loader from "../../components/Loader";
 import { useRouter } from "next/navigation";
 
 // Sample data for the chart
@@ -147,25 +143,23 @@ const Reports = () => {
         }),
     };
 
-    const CustomXAxisTick = ({ x, y, payload, index }) => {
-        const { value } = payload;
-        const truncatedValue = value.length > 12 ? `${value.substring(0, 12)}...` : value;
-        return (
-            <g transform={`translate(${x},${y})`}>
-                <text
-                    x={0}
-                    y={0}
-                    dy={16}
-                    textAnchor="middle"
-                    fill="#666"
-                    transform="rotate(-35)"
-                    style={{ fontSize: '14px', whiteSpace: 'nowrap' }}
-                >
-                    <tspan x="0" dy="30">{truncatedValue}</tspan>
-                </text>
-            </g>
-        );
-    };
+
+    const progressData = [
+        { status: "Proficient", color: "Mastery" },
+        { status: "Critical", color: "Critical" },
+        { status: "Developing", color: "Developing " },
+        { status: "Unattempted", color: "Unattempted" },
+        { status: "Proficient", color: "Mastery" },
+        { status: "Mastery", color: "Proficient" },
+        { status: "Developing", color: "Developing " },
+        { status: "Critical", color: "Critical" },
+        { status: "Developing", color: "Developing " },
+        { status: "Unattempted", color: "Unattempted" },
+        { status: "Proficient", color: "Mastery" },
+        { status: "Mastery", color: "Proficient" },
+    ];
+
+
 
     const fetchTeacherPerformanceData = async () => {
         try {
@@ -182,7 +176,7 @@ const Reports = () => {
     const { teacher_proficiency_level, completion, accuracy, growth, subject_list, grades } = teacherData || {};
 
     const fetchClassPerformanceData = async () => {
-        setLoading(true);
+        // setLoading(true);
         if (!selectedSubject || !selectedGrade) return;
         try {
             const result = await getTeacherClassPerformance(selectedSubject.value, selectedGrade);
@@ -202,7 +196,7 @@ const Reports = () => {
         } catch (error) {
             console.error('Error fetching performance data:', error);
         } finally {
-            setLoading(false);
+            // setLoading(false);
         }
     };
 
@@ -224,6 +218,7 @@ const Reports = () => {
     }, [teacherData]);
 
     const filteredData = selectedClass === 'All' ? chartData : chartData.filter(data => Object.keys(data).includes(selectedClass));
+    const colors = ['#6166AE', '#9DCA45', '#FF8A00']; // Define a consistent color array
 
 
     const handleClassClick = (classId, courseId) => {
@@ -237,7 +232,7 @@ const Reports = () => {
     };
     return (
         <div className="class-overview-container">
-            {loading ? <Loader /> : ''}
+            {/* {loading ? <Loader /> : ''} */}
             <div className="class-overview-header">
                 <div className="classheading">
                     <h2>Performance Overview</h2>
@@ -317,7 +312,7 @@ const Reports = () => {
                         <Image src={Issue} alt="Issue" width={20} height={20} />
                     </div>
                     <div className='dfjs reportmainpercent'>
-                        <p style={{ color: '#24AD60' }}>{growth} <span style={{ fontWeight: '400', fontSize: '14px', color: '#535353' }}>level up(s)</span></p>
+                        <p style={{ color: '#24AD60' }}>{growth} <span style={{ fontWeight: '400', fontSize: '1px', color: '#535353' }}>level up(s)</span></p>
                         <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
                     </div>
                 </div>
@@ -383,16 +378,41 @@ const Reports = () => {
                     </div>
                 </div>
                 {/* Bar chart rendering */}
-                <ResponsiveContainer width="100%" height={400}>
-                    <BarChart data={filteredData} margin={{ top: 20, right: 30, bottom: 50 }}>
+                <ResponsiveContainer width="100%" height={500}>
+                    <BarChart
+                        data={filteredData}
+                        margin={{ top: 20, left: 20, right: 30, bottom: 100 }}
+                    >
                         <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
-                        <XAxis dataKey="name" interval={0} />
+                        <XAxis
+                            dataKey="name"
+                            interval={0}
+                            height={60}
+                            tick={({ x, y, payload }) => {
+                                const { value } = payload;
+                                return (
+                                    <g transform={`translate(${x},${y + 5})`}>
+                                        <text
+                                            x={0}
+                                            y={0}
+                                            dy={16}
+                                            textAnchor="end"
+                                            fill="#666"
+                                            transform="rotate(-30)"
+                                            style={{ fontSize: '12px', whiteSpace: 'pre-wrap' }}
+                                        >
+                                            <tspan x="0" dy="10">{value}</tspan>
+                                        </text>
+                                    </g>
+                                );
+                            }}
+                        />
                         <YAxis>
                             <Label
                                 value="Proficiency"
                                 angle={-90}
                                 position="outsideLeft"
-                                dx={-10}
+                                dx={-20}
                                 style={{
                                     textAnchor: "middle",
                                     fill: "#6166AE",
@@ -421,19 +441,15 @@ const Reports = () => {
                                 );
                             }}
                         />
+
                         {filteredData.length > 0 &&
                             Object.keys(filteredData[0])
                                 .filter(key => key !== 'name')
-                                .map((className, index) => {
-                                    const colors = ['#9C27B0', '#FF4081', '#2196F3']; // Assign colors to each class
-                                    return (
-                                        <Bar
-                                            key={index}
-                                            dataKey={className}
-                                            fill={colors[index % colors.length]} // Cycle through the colors
-                                        />
-                                    );
-                                })}
+                                .map((className, index) => (
+                                    <Bar key={index} dataKey={className} fill={colors[index % colors.length]} />
+                                ))
+                        }
+
                     </BarChart>
                 </ResponsiveContainer>
 
@@ -444,7 +460,7 @@ const Reports = () => {
                         <p key={index} style={{ fontSize: '12px' }}>
                             <span
                                 style={{
-                                    backgroundColor: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
+                                    backgroundColor: colors[index % colors.length],
                                     width: '15px',
                                     height: '15px',
                                     display: 'inline-block',
@@ -589,7 +605,7 @@ const Reports = () => {
             </div>
 
             {/* Modal Popup */}
-            <Modal show={showPopup} onHide={() => setShowPopup(false)} centered>
+            {/* <Modal show={showPopup} onHide={() => setShowPopup(false)} centered>
                 <div className="custom-modal">
 
                     <div className="dfjs ">
@@ -603,13 +619,11 @@ const Reports = () => {
                         </button>
                     </div>
 
-                    {/* Summary */}
                     <div className="summary">
                         <p>Total Question Attempted <span className="highlight">{accuracy?.total_questions_attempted}</span></p>
                         <p>Overall Accuracy <span className="highlight">{accuracy?.overall_accuracy * 100}%</span></p>
                     </div>
 
-                    {/* Accuracy Breakdown */}
                     <div className="accuracy-container">
                         <div className="accuracy-box blue">
 
@@ -628,7 +642,99 @@ const Reports = () => {
                         </div>
                     </div>
                 </div>
+            </Modal> 
+            */}
+
+
+
+
+
+
+
+            
+
+            <Modal show={showPopup} onHide={() => setShowPopup(false)} centered>
+                <div className="custom-modal">
+
+                    <div className="dfjs ">
+                        <h3 className=" ">Overall Accuracy</h3>
+                        <button
+                            className="close-button"
+                            onClick={() => setShowPopup(false)}
+                        >
+                            {" "}
+                            <RxCross2 />{" "}
+                        </button>
+                    </div>
+
+                    <div className="progress-list" style={{marginTop:'20px'}}>
+                        {progressData.map((item, index) => (
+                            <div key={index} className="progress-item">
+                                <div className="progress-info">
+                                    <div style={{ height: '30px', width: '50px', marginLeft: '-5px' }}>
+                                        <Image src={ReportStudent} alt="book" width={40} height={40} />
+                                    </div>
+                                    <span className="ReportPopupTitle">Understanding Perimeter</span>
+                                </div>
+                                <span className={`status-badge ${item.color}`}>{item.status}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
             </Modal>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         </div>
     );

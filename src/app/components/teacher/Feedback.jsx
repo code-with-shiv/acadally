@@ -57,7 +57,7 @@ const customStyles = {
 const issueTypeOptions = [
   { value: 'Content', label: 'Content' },
   { value: 'Tech', label: 'Technical' },
-  { value: 'Onboarding/Login', label:'Onboarding/Login'},
+  { value: 'Onboarding/Login', label: 'Onboarding/Login' },
   { value: 'Others', label: 'Other' },
 ];
 
@@ -262,7 +262,7 @@ const Feedback = () => {
       // Call `addTicket` API
       const response = await addTicket(formData);
       console.log("API Response:", response);
-      if (response.status === 200 || response.status === 201) { 
+      if (response.status === 200 || response.status === 201) {
         alert("Ticket submitted successfully!");
         setIsModalOpen(false);
 
@@ -282,15 +282,26 @@ const Feedback = () => {
   const faqs = [
     {
       question: "How to Log In on Your Computer/Web?",
-      answer: `Click on this link to access the AcadAlly web portal.
-      \nMethod 1: Enter your username, then click "Sign In". After that, enter your password in the field and click "Sign In".
-      \nMethod 2: Enter your registered mobile number and click "Sign In". You will receive an OTP on your registered mobile. Enter the OTP to complete the login process.`,
+      answer: `
+      Click on this link to access the AcadAlly web portal.
+       <ul>
+          <li><strong>Method 1:</strong> Enter your username, then click "Sign In". After that, enter your password in the field and click "Sign In".</li>
+          <li><strong>Method 2:</strong> Enter your registered mobile number and click "Sign In". You will receive an OTP on your registered mobile. Enter the OTP to complete the login process.</li>
+        </ul>
+      `,
     },
     {
       question: "How to Reset Your Password?",
-      answer: `Click on the "Forgot Password" button on the login page.
+      answer: `
+      
+      Click on the "Forgot Password" button on the login page.
       \nEnter your registered mobile number or username.
-      \nFollow the on-screen instructions to verify your identity and create a new password.`,
+      \nFollow the on-screen instructions to verify your identity and create a new password.
+      <ul>
+          <li>Enter your registered mobile number or username.</li>
+          <li>Follow the on-screen instructions to verify your identity and create a new password.</li>
+        </ul>
+      `,
     },
     {
       question: "Can I Assign Topics After Ending a Chapter?",
@@ -436,7 +447,12 @@ const Feedback = () => {
                 </div>
                 <Image src={openIndex === index ? Up : Down} alt="Toggle Icon" width={20} height={20} />
               </div>
-              {openIndex === index && <div className="faq-content">{faq.answer}</div>}
+
+              {openIndex === index && (
+                <div className="faq-content">
+                  <p dangerouslySetInnerHTML={{ __html: faq.answer }} />
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -530,7 +546,7 @@ const Feedback = () => {
                 </div>
               </div>
 
-              <div className="modal-buttons" style={{ padding: '0px', marginTop:'40px' }}>
+              <div className="modal-buttons" style={{ padding: '0px', marginTop: '40px' }}>
                 <button onClick={() => setIsModalOpen(false)} className="modal-no-button" >
                   Cancel
                 </button>

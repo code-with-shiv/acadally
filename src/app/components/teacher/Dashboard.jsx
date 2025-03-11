@@ -180,19 +180,19 @@ const MainContent = () => {
   //   );
   // };
 
-  const CustomXAxisTick = ({ x, y, payload, index }) => { 
+  const CustomXAxisTick = ({ x, y, payload, index }) => {
     const { value } = payload;
 
     const truncatedValue = value.length > 12 ? `${value.substring(0, 12)}...` : value;
 
     return (
       <g transform={`translate(${x},${y})`}>
-        <text 
-          x={0} 
-          y={0} 
-          dy={16} 
-          textAnchor="middle" 
-          fill="#666" 
+        <text
+          x={0}
+          y={0}
+          dy={16}
+          textAnchor="middle"
+          fill="#666"
           transform="rotate(-35)"
           style={{ fontSize: '14px', whiteSpace: 'nowrap' }}
         >
@@ -455,18 +455,18 @@ const MainContent = () => {
 
               <div key={index} className="chapter-card">
 
-                <div className='dfjs'  style={{width:'100%' , alignItems:'flex-start'}}>
+                <div className='dfjs' style={{ width: '100%', alignItems: 'flex-start' }}>
                   <div style={{ display: 'flex', gap: '2px' }}>
                     <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
                       <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={50} height={50} />
                     </div>
                     <div>
-                      <h4 className="chapter-name" style={{whiteSpace:'nowrap' , overflow:'hidden' , textOverflow:'ellipsis' , width:'130px', display:'inline-block'}}>{chapter.name}</h4>
+                      <h4 className="chapter-name" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '130px', display: 'inline-block' }}>{chapter.name}</h4>
                       <p className="class-students">{chapter.class}</p>
                     </div>
                   </div>
-                  <div style={{ position:'relative', right:'0px' }} >
-                      <Image src={ReportIcon}  alt="Assignment Icon" width={30} height={30} />
+                  <div style={{ position: 'relative', right: '0px' }} >
+                    <Image src={ReportIcon} alt="Assignment Icon" width={30} height={30} />
                   </div>
                 </div>
                 <div className="chapter-details">
@@ -568,7 +568,7 @@ const MainContent = () => {
               )}
             </h3>
 
-            {AssignedChapter?.total_ongoing_chapters}
+            {/* {AssignedChapter?.total_ongoing_chapters} */}
 
             <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               {activeTab === "ongoing" && (
@@ -590,7 +590,7 @@ const MainContent = () => {
               )}
             </div>
 
-            
+
           </div>
 
           {assignedChapterLoading ? (
@@ -604,14 +604,41 @@ const MainContent = () => {
                 barGap={5}
               >
                 <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
-                <XAxis dataKey="name" interval={0} tick={<CustomXAxisTick />} />
+                <XAxis
+                  dataKey="name" interval={0}
+                  height={40}
+                  tick={({ x, y, payload }) => {
+                    const { value } = payload;
+                    return (
+                      <g transform={`translate(${x},${y})`}>
+                        <text
+                          x={0}
+                          y={0}
+                          dy={16}
+                          textAnchor="end"
+                          fill="#666"
+                          transform="rotate(-30)"
+                          style={{ fontSize: '12px', whiteSpace: 'pre-wrap' }}
+                        >
+                          <tspan x="0" dy="30">{value}</tspan>
+                        </text>
+                      </g>
+                    );
+                  }}
+
+
+
+
+                // tick={<CustomXAxisTick />}
+
+                />
                 <YAxis>
                   {/* value={activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData} */}
                   <Label
                     value="No. of Students"
                     angle={-90}
                     position="outsideLeft"
-                    dx={-10} 
+                    dx={-10}
                     style={{
                       textAnchor: "middle",
                       fill: "#6166AE",
@@ -699,36 +726,36 @@ const MainContent = () => {
                   <button className="start-task-button">Start Now</button> */}
                       {task.header_condition === 'start_chapter' ? (
                         <>
-                          <button className="starting-button" style={{ padding: '3px 5px' , fontSize:'11px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}
+                          <button className="starting-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}
                           >Not Yet, Starting Soon</button>
-                          <button className="start-task-button" style={{ padding: '3px 5px' , fontSize:'11px' }} onClick={() => handleTodoList(1, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Yes, Start Now</button>
+                          <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(1, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Yes, Start Now</button>
                         </>
                       ) : task.header_condition === 'end_chapter' ? (
                         <>
-                          <button className="starting-button" style={{ padding: '3px 5px' , fontSize:'11px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}
+                          <button className="starting-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}
                           >Not Yet, Ending Soon</button>
-                          <button className="start-task-button" style={{ padding: '3px 5px' , fontSize:'11px' }} onClick={() => handleTodoList(2, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Yes, End Now</button>
+                          <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(2, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Yes, End Now</button>
                         </>
                       ) : task.header_condition === 'assign_more_topics' ? (
                         <>
-                          <button className="starting-button" style={{ padding: '3px 5px' , fontSize:'11px' }} onClick={() => handleTodoList(3, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}
+                          <button className="starting-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(3, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}
                           >No, End Chapter</button>
-                          <button className="start-task-button" style={{ padding: '3px 5px' , fontSize:'11px' }} onClick={() => handleTodoList(3, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Yes, Assign Topics</button>
+                          <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(3, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Yes, Assign Topics</button>
                         </>
                       ) : task.header_condition === 'general_reminders' ? (
                         <>
                           {/* <button className="starting-button">No, End Chapter</button> */}
-                          <button className="start-task-button" style={{ padding: '3px 5px' , fontSize:'11px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Ok, Got it</button>
+                          <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Ok, Got it</button>
                         </>
                       ) : task.header_condition === 'appreciation_messages' ? (
                         <>
                           {/* <button className="starting-button">No, End Chapter</button> */}
-                          <button className="start-task-button" style={{ padding: '3px 5px' , fontSize:'11px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Ok, Thank you</button>
+                          <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Ok, Thank you</button>
                         </>
                       ) : task.header_condition === 'reports' ? (
                         <>
                           {/* <button className="starting-button">No, End Chapter</button> */}
-                          <button className="start-task-button" style={{ padding: '3px 5px' , fontSize:'11px'}}  >View Reports</button>
+                          <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }}  >View Reports</button>
                         </>
                       ) : null}
 

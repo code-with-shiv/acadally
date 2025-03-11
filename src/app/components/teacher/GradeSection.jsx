@@ -9,15 +9,20 @@ import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import Issue from '../../../../public/images/teacher/Issue.svg';
 import Left from '../../../../public/images/teacher/left.svg';
 import ReportSearch from '../../../../public/images/teacher/ReportSearch.svg';
+import { RxCross2 } from "react-icons/rx";
 
+import ReportGrow from '../../../../public/images/teacher/ReportGrow.svg';
+import ReportVector from '../../../../public/images/teacher/ReportVector.svg';
 import ReportChapter from '../../../../public/images/teacher/ReportChapter.svg';
 import ReportFlag from '../../../../public/images/teacher/ReportFlag.svg';
 
 import ReportBtn from '../../../../public/images/teacher/ReportBtn.svg';
+import ReportBadge from '../../../../public/images/teacher/ReportBadge.svg';
+
 
 import { getChapters, getStudents, getTeacherClassPerformance } from '../../api/teacherAPI'; // Import your API functions
 import ClassDropdown from "./ClassDropdown";
-import Loader from "../../components/Loader";
+// import Loader from "../../components/Loader";
 
 const GradeSection = () => {
     const router = useRouter();
@@ -26,9 +31,56 @@ const GradeSection = () => {
     const [chapters, setChapters] = useState([]);
     const [students, setStudents] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [isPopupOpen, setPopupOpen] = useState(false);
 
     const [class_id, setClassId] = useState(null); // Class ID for fetching data
     const [course_id, setCourseId] = useState(null); // Course ID for fetching data
+    // Separate the two categories:
+    const studentsNeedingAttention = ["notAttempted", "critical", "developing"];
+    const studentsDoingWell = ["master", "proficient"];
+
+
+    // const [isPopupOpen, setPopupOpen] = useState(false);
+
+    const handleClosePopup = () => {
+        setPopupOpen(false);
+    };
+
+
+    const studentData = {
+        "notAttempted": {
+            "title": "Not Attempted (10)",
+            "color": "#949494",
+            "oddRowColor": "#EFEFEF",
+            "students": ["Arsh Jijotiya", "Arsh Jijotiya", "Arsh Jijotiya", "Arsh Jijotiya ", "Arsh Jijotiya", "Arsh Jijotiya",]
+        },
+        "critical": {
+            "title": "Critical (10)",
+            "color": "#E95436",
+            "oddRowColor": "#FFE1DA",
+            "students": ["Arsh Jijotiya", "Arsh Jijotiya", "Arsh Jijotiya", "Arsh Jijotiya"]
+        },
+        "developing": {
+            "title": "Developing (10)",
+            "color": "#FFCA28",
+            "oddRowColor": "#FFF4D4",
+            "students": ["Arsh Jijotiya", "Arsh Jijotiya", "Arsh Jijotiya", "Arsh Jijotiya"]
+        },
+        "master": {
+            "title": "Master (10)",
+            "color": "#24AD60",
+            "oddRowColor": "#BDE6CF",
+            "students": ["Arsh Jijotiya", "Arsh Jijotiya", "Arsh Jijotiya", "Arsh Jijotiya"]
+        },
+        "proficient": {
+            "title": "Proficient (10)",
+            "color": "#9DCA45",
+            "oddRowColor": "#E2EFC7",
+            "students": ["Arsh Jijotiya", "Arsh Jijotiya", "Arsh Jijotiya", "Arsh Jijotiya"]
+        }
+    };
+
+
 
     useEffect(() => {
         const searchParams = new URLSearchParams(window.location.search);
@@ -152,7 +204,7 @@ const GradeSection = () => {
 
     return (
         <div className="class-overview-container">
-            {loading ? <Loader /> : ''}
+            {/* {loading ? <Loader /> : ''} */}
             <div className="class-overview-header">
                 <div className="classheading">
                     <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
@@ -160,9 +212,23 @@ const GradeSection = () => {
                     </span>
                     <h2>Grade 7P Science Reports</h2>
                 </div>
-                <div className="dropdown-container">
-                    <ClassDropdown onClassChange={handleClassSelect} />
+                <div className='dfa' style={{ gap: '10px' }}>
+                    <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        {/* <p style={{ fontSize: '12px' }}><Image src={ReportSearch} alt="Issue" width={20} height={20} /> Search </p> */}
+
+
+                        <div class="report-search-container">
+                            <div class="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
+                            <input type="text" class="report-search-input" placeholder="Search" />
+                        </div>
+
+                        <p style={{ fontSize: '12px' }}> <Image src={Issue} alt="Issue" width={20} height={20} />Sort by </p>
+                    </div>
+                    <div className="dropdown-container">
+                        <ClassDropdown onClassChange={handleClassSelect} />
+                    </div>
                 </div>
+
             </div>
 
             <div className='dfjs' style={{ marginBottom: '20px' }}>
@@ -190,8 +256,6 @@ const GradeSection = () => {
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
-                    <p style={{ fontSize: '12px' }}><Image src={ReportSearch} alt="Issue" width={20} height={20} /> Search </p>
-                    <p style={{ fontSize: '12px' }}> <Image src={Issue} alt="Issue" width={20} height={20} />Sort by </p>
                 </div>
             </div>
 
@@ -201,12 +265,12 @@ const GradeSection = () => {
                 {activeTab === "chapters" && (
                     <div>
                         {chapters.map((chapter, index) => (
-                            <div key={index} className="chart-section topic-title mb20">
+                            <div key={index} className="chart-section topic-title mb20" onClick={() => setPopupOpen(true)}>
                                 <div className="assignment" style={{ width: '30%' }}>
                                     <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
                                         <Image src={chapter.icon} alt="Assignment Icon" width={50} height={50} />
                                     </div>
-                                    <div className="df" style={{ gap: '10px' }}>
+                                    <div className="df" style={{ gap: '5px' }}>
                                         <p className="chapter-name" style={{ fontSize: "16px", fontWeight: '500' }}>
                                             {chapter.chapter_name}
                                         </p>
@@ -219,8 +283,8 @@ const GradeSection = () => {
                                     </div>
                                 </div>
 
-                                <div className='dfjs' style={{ gap: '10px', width: '13%' }}>
-                                    <Image src={ReportFlag} alt="Issue" width={20} height={20} />
+                                <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
+                                    <Image src={ReportFlag} alt="Flag" width={20} height={20} />
                                     <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
                                     <div style={{ width: 40, height: 40 }}>
                                         <CircularProgressbar
@@ -266,7 +330,7 @@ const GradeSection = () => {
                                 <div style={{ width: '10%', marginTop: '25px' }}>
                                     <button className='viewReportBtn'>
                                         View Reports
-                                        <Image src={ReportBtn} alt="Issue" width={20} height={20} />
+                                        <Image src={ReportBtn} alt="Report Btn" width={20} height={20} />
                                     </button>
                                 </div>
                             </div>
@@ -283,7 +347,7 @@ const GradeSection = () => {
                                     <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
                                         <Image src={student.icon} alt="Student Icon" width={50} height={50} />
                                     </div>
-                                    <div className="df" style={{ gap: '10px' }}>
+                                    <div className="df" style={{ gap: '5px' }}>
                                         <p className="chapter-name" style={{ fontSize: "16px", fontWeight: '500' }}>
                                             {student.student_name}
                                         </p>
@@ -317,7 +381,7 @@ const GradeSection = () => {
                                 <div style={{ width: '10%', marginTop: '25px' }}>
                                     <button className='viewReportBtn'>
                                         View Reports
-                                        <Image src={ReportBtn} alt="Issue" width={20} height={20} />
+                                        <Image src={ReportBtn} alt="Report Button" width={20} height={20} />
                                     </button>
                                 </div>
                             </div>
@@ -325,6 +389,224 @@ const GradeSection = () => {
                     </div>
                 )}
             </div>
+
+
+
+
+
+
+            {isPopupOpen && (
+
+
+                <div className="triangle-popup-overlay">
+                    <div className="triangle-popup-box">
+                        {/* Header */}
+
+                        <div className="dfjs " style={{ marginBottom: '30px' }}>
+                            <h3 className="dfa triangle-popup-heading" style={{ gap: '10px' }}>Classification of triangles  <Image src={Issue} alt="Issue" width={20} height={20} /></h3>
+                            <button
+                                className="close-button"
+                                onClick={handleClosePopup}
+                            >
+                                {" "}
+                                <RxCross2 />{" "}
+                            </button>
+                        </div>
+
+
+                        <div className="classes-container">
+
+                            <div className="class-card" style={{ width: '50%' }}>
+                                <div className='dfa mb20' style={{ gap: '5px' }}>
+                                    <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Overall Proficiency Level</span>
+                                    <Image src={Issue} alt="book" width={20} height={20} />
+                                </div>
+                                <div style={{ width: '100%' }}>
+                                    <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
+                                        <ProgressBar
+                                            now={30}
+                                            key={1}
+                                            style={{ backgroundColor: '#9DCA45' }}
+                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>30%</span>}
+                                        />
+                                        <ProgressBar
+                                            now={35}
+                                            key={2}
+                                            style={{ backgroundColor: '#FFCA28' }}
+                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>30%</span>}
+                                        />
+                                        <ProgressBar
+                                            now={35}
+                                            key={3}
+                                            style={{ backgroundColor: '#FD6845' }}
+                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>30%</span>}
+                                        />
+                                    </ProgressBar>
+                                </div>
+
+                            </div>
+
+                            <div className="class-card  reportpercentbg1">
+                                <div className='dfa mb20' style={{ gap: '5px' }} >
+                                    <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Completion</span>
+                                    <Image src={Issue} alt="Issue" width={20} height={20} />
+                                </div>
+                                <div className='dfjs reportmainpercent'>
+                                    <p style={{ color: '#3EA8FF' }}>85% </p>
+                                    <div style={{ width: 40, height: 40 }}>
+                                        <CircularProgressbar
+                                            value={30}
+                                            strokeWidth={25}
+                                            styles={buildStyles({
+                                                pathColor: `#3EA8FF`,
+                                                textColor: '#3EA8FF',
+                                                trailColor: '#DAE1E8',
+                                            })}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="class-card reportpercentbg2">
+                                <div className='dfa mb20' style={{ gap: '5px' }}>
+                                    <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
+                                    <Image src={Issue} alt="Issue" width={20} height={20} />
+                                </div>
+                                <div className='dfjs reportmainpercent'>
+                                    <p style={{ color: '#1C4CC3' }}>85% </p>
+                                    <Image src={ReportVector} alt="ReportVector" width={40} height={40} />
+                                </div>
+                            </div>
+
+                            <div className="class-card reportpercentbg3">
+                                <div className='dfa mb20' style={{ gap: '5px' }}>
+                                    <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Growth</span>
+                                    <Image src={Issue} alt="Issue" width={20} height={20} />
+                                </div>
+                                <div className='dfjs reportmainpercent'>
+                                    <p style={{ color: '#24AD60' }}>4  <span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' }}>level up(s)</span></p>
+                                    <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
+                                </div>
+                            </div>
+
+                        </div>
+
+                        {/* Subtopics */}
+                        <div className="triangle-popup-subtopics mt20 mb20">
+                            <h3 className='triangle-popup-heading' style={{ marginBottom: '20px' }} >Subtopics (03)</h3>
+                            <div className="subtopic-container">
+                                <div className="subtopic-box pending">
+                                    <p style={{ display: 'flex', alignItems: 'center', gap: '5px' }}><span className="subtopic-line"></span> Numerical expansion of whole numbers</p>
+                                    <Image src={ReportFlag} alt="Flag" className="subtopic-icon" width={40} height={40} />
+                                </div>
+                                <div className="subtopic-box completed">
+                                    <p style={{ display: 'flex', alignItems: 'center', gap: '5px' }}><span className="subtopic-line"></span> Numerical expansion of whole numbers</p>
+                                    <Image src={ReportBadge} alt="Flag" className="subtopic-icon" width={40} height={40} />
+                                </div>
+                                <div className="subtopic-box default">
+                                    <p style={{ display: 'flex', alignItems: 'center', gap: '5px' }}><span className="subtopic-line"></span> Numerical expansion of whole numbers</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Student Categories */}
+                        {/* <div className="triangle-student-category">
+                            <h3 className='triangle-popup-heading' style={{ marginBottom: '20px' }} >Students Needing Attention</h3>
+
+                            <div className="triangle-student-group">
+                                {Object.keys(studentData).map((key, index) => (
+                                    <div key={index} className={`triangle-group ${key}`}>
+                                        <h4 style={{ backgroundColor: studentData[key].color }}>{studentData[key].title}</h4>
+                                        {studentData[key].students.map((student, i) => (
+                                            <p key={i} className={i % 2 === 0 ? "even-row" : `odd-row ${key}-odd`}>{student}</p>
+                                        ))}
+                                    </div>
+                                ))}
+                            </div>
+
+                        </div> */}
+
+
+
+
+                        {/* Students Needing Attention */}
+                        <div className="triangle-student-category">
+                            <h3 className="triangle-popup-heading" style={{ marginBottom: "20px" }}>Students Needing Attention</h3>
+                            <div className="triangle-student-group">
+                                {studentsNeedingAttention.map((key, index) => (
+                                    <div key={index} className={`triangle-group ${key}`}>
+                                        <h4 style={{ backgroundColor: studentData[key].color }}>{studentData[key].title}</h4>
+                                        {studentData[key].students.map((student, i) => (
+                                            <p key={i} className={i % 2 === 0 ? "even-row" : `odd-row ${key}-odd`}>{student}</p>
+                                        ))}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+
+                        {/* <div className="triangle-student-category">
+                            <h3 className='triangle-popup-heading' style={{ marginBottom: '20px' }} >Students Doing Well</h3>
+                            <div className="triangle-student-group">
+                                {Object.keys(studentData).map((key, index) => (
+                                    <div key={index} className={`triangle-group ${key}`}>
+                                        <h4 style={{ backgroundColor: studentData[key].color }}>{studentData[key].title}</h4>
+                                        {studentData[key].students.map((student, i) => (
+                                            <p key={i} className={i % 2 === 0 ? "even-row" : `odd-row ${key}-odd`}>{student}</p>
+                                        ))}
+                                    </div>
+                                ))}
+                            </div>
+
+                        </div> */}
+
+
+
+                        <div className="triangle-student-category">
+                            <h3 className="triangle-popup-heading" style={{ marginBottom: "20px" }}>Students Doing Well</h3>
+                            <div className="triangle-student-group">
+                                {studentsDoingWell.map((key, index) => (
+                                    <div key={index} className={`triangle-group ${key}`}>
+                                        <h4 style={{ backgroundColor: studentData[key].color }}>{studentData[key].title}</h4>
+                                        {studentData[key].students.map((student, i) => (
+                                            <p key={i} className={i % 2 === 0 ? "even-row" : `odd-row ${key}-odd`}>{student}</p>
+                                        ))}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+
+
+
+
+
+
+
+            )}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         </div>
     );
 };
