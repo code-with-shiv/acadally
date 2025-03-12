@@ -15,6 +15,11 @@ export default function CreateSchool() {
   const [board, setBoard] = useState("");
   const [sidebarActive, setSidebarActive] = useState("Schools");
   const searchParams = useSearchParams();
+
+  const[boardid,setBoardId] = useState(0);
+  const boardidparam = searchParams.get("boardid");
+  
+
   const schoolNameParam = searchParams.get("schoolname");
   const schoolCodeParam = searchParams.get("schoolcode");
   const boardParam = searchParams.get("board");
@@ -26,7 +31,8 @@ export default function CreateSchool() {
     schoolCodeParam ? setSchoolCode(schoolCodeParam) : "";
     boardParam ? setBoard(boardParam) : "";
     schoolidparam ? setSchoolid(schoolidparam) : "";
-  }, [schoolNameParam, schoolCodeParam, boardParam]); // Depend on these parameters
+    boardidparam ? setBoardId(boardidparam) : "";
+  }, [schoolNameParam, schoolCodeParam, boardParam,boardidparam]); // Depend on these parameters
 
   // Handle screen width change
   useEffect(() => {
@@ -64,6 +70,7 @@ export default function CreateSchool() {
             schoolName={schoolName}
             schoolCode={schoolCode}
             board={board}
+            boardid={boardid}
           />
         </main>
       </div>

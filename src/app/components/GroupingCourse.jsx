@@ -28,6 +28,7 @@ export default function ClassGrouping({
   schoolName,
   schoolCode,
   board,
+  boardid
 }) {
   const [classList, setClassList] = useState([]);
   const [editingIndex, setEditingIndex] = useState(null);
@@ -697,7 +698,7 @@ export default function ClassGrouping({
    useEffect(() => {
     const fetchSubjectData = async () => {
       try {
-        const response = await axiosInstance.get(`/onboarding/master_config/subject/?grade=${gradeName}`);
+        const response = await axiosInstance.get(`/onboarding/master_config/subject/?grade=${gradeName}&board_id=${boardid}`);
         if(response.data.status == 'success') {
         // setBoardsData(response.data.data);
         const subjects = response.data.data.map((item) => ({
