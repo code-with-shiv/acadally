@@ -558,7 +558,7 @@ export default function CreateUserOneByOne({
             ...(password ? { password: password } : {}),
             ...(admissionNumber ? { admission_number: admissionNumber } : {}),
           };
-          const updateUrl = `onboarding/teacher/user/${userid}/`;
+          const updateUrl = `onboarding/teacher/user/${userid}/?session_id=${API_SESSION_ID}`;
           try {
             const response = await axiosInstance.patch(updateUrl, data, {
               headers: {
@@ -646,9 +646,12 @@ export default function CreateUserOneByOne({
         const existingClasses = sectionsCourses.filter((item) =>
           classselectvalue.includes(item.class_code)
         );
+        console.log('existingClasses.length',existingClasses.length)
         if (existingClasses.length > 0) {
+          console.log('existingClassesexistingClasses',existingClasses);
           let sectionClasses = existingClasses[0]?.section_name;
 
+          console.log('existingClasses11',existingClasses);
           const subjectOptions = existingClasses.flatMap((existingClass) =>
             existingClass.subjects.map((subject) => ({
               value: subject.course_code, // Use course_code or subject_name based on your requirement
@@ -659,18 +662,27 @@ export default function CreateUserOneByOne({
           setSubjectOptionData(subjectOptions);
           console.log('subjectOptions',subjectOptions)
           console.log('subjectValues',subjectValues);
+
+          const extracted = subjectValues[0].split('-').pop(); // "math"
+
+          console.log('extracted',extracted);
+          const newSubjectValue = [`${classValues}-${extracted}`];
+          console.log('newSubjectValue',newSubjectValue);
+          // console.log();
           const filteredsubject = subjectOptions.filter((item) =>
             Array.isArray(subjectValues)
               ? subjectValues.includes(item.value)
               : item.value == subjectValues
           );
           setSubjectLabel(filteredsubject);
+
+          console.log('filteredsubject',filteredsubject);
           const subjectvaluesselect = Array.isArray(filteredsubject)
             ? filteredsubject.map((option) => option.value) // If it's an array, return an array of values
             : filteredsubject
             ? [filteredsubject.value] // If it's a single object, return its value in an array
             : [];
-
+            console.log('subjectvaluesselect',subjectvaluesselect);
           setSubjectName(subjectvaluesselect);
         } else {
         }

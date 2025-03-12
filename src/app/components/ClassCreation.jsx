@@ -750,7 +750,7 @@ if(gradeNumber > 0){
   const handleSaveAndNext = () => {
     setIsLoader(true);
     router.push(
-      `/onboarding/classgrouping?schoolname=${schoolName}&schoolcode=${schoolCode}&board=${board}&schoolid=${schoolId}`
+      `/onboarding/classgrouping?schoolname=${schoolName}&schoolcode=${schoolCode}&board=${board}&schoolid=${schoolId}&boardid=${boardid}`
     );
   };
 
