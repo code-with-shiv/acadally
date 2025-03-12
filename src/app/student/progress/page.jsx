@@ -225,6 +225,7 @@ export default function StudentWeb() {
       const moreGems = calculateMoreGems(gemCost, studentBalance, totalCount);
       setBuyMoreGems(moreGems);
     }
+    // setGemCount(1);
   };
 
   const handleBuyGemsFromCoins = async () => {
@@ -253,6 +254,7 @@ export default function StudentWeb() {
       setIsLoader(false);
       setIsPopupOpenBuy(false);
       setCallBuyHome(false);
+      setGemCount(1);
     }
   };
   const handleOverlayClick = (e) => {
@@ -421,7 +423,7 @@ export default function StudentWeb() {
                     </p>
                     <p style={{ color: "#FD6845", fontSize: "14px" }}>
                       You need {remainingCoinsStatus} more discovery coins to
-                      buy {buyMoreGems} gem.
+                      buy {gemCount} gem.
                     </p>
                   </>
                 )}

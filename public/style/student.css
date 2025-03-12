@@ -4560,3 +4560,8 @@ input[type=file] {
     flex-direction: column;
     gap: 10px;
 }
+.understood-btn:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+  }
+  

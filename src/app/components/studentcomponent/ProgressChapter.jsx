@@ -1462,7 +1462,7 @@ const Progress = ({
             </div>
             <div className="popup-content">
               <h3 style={{ color: "#5E5E5E", marginBottom: "12px" }}>
-                You need 2 gems to attempt this quiz. Buy them using discovery
+                You need 1 gems to attempt this quiz. Buy them using discovery
                 coins.
               </h3>
             </div>

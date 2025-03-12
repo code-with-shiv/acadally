@@ -193,9 +193,11 @@ const Quiz = () => {
     setShowSubmitPopup(false);
     setShowResultPopup(false);
 
-    if(homeId){
+    if(homeId == 1){
       router.push(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
-      }else{
+      }else if(homeId == 2){
+        router.push(`/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&status=${status}`);
+        }else{
         router.back();
       }
     }
@@ -230,12 +232,13 @@ const Quiz = () => {
     setShowSubmitPopup(false);
     setShowResultPopup(false);
 
-    if(homeId){
+    if(homeId == 1){
       router.push(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
-    }else{
+    }else if(homeId == 2){
+      router.push(`/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`);
+      }else{
       router.back();
     }
-
   };
 
 

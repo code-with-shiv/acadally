@@ -366,6 +366,7 @@ export default function StudentWeb() {
       const moreGems = calculateMoreGems(gemCost, studentBalance, totalCount);
       setBuyMoreGems(moreGems);
     }
+    // setGemCount(1);
   };
 
   const handleBuyGemsFromCoins = async () => {
@@ -394,6 +395,7 @@ export default function StudentWeb() {
       setIsLoader(false);
       setIsPopupOpenBuy(false);
       setCallBuyHome(false);
+      setGemCount(1);
     }
   };
 
@@ -694,6 +696,7 @@ export default function StudentWeb() {
                     onClick={() => {
                       setGemCount(amount);
                       handleGemChange(amount);
+                      
                     }}
                   >
                     <Image src={Gem} alt="Gems" width={20} height={20} />+
