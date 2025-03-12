@@ -94,7 +94,7 @@ const FeedbackChat = () => {
                         </div>
                         <div style={{ width: '90%' }}>
                             <div className="dfjs">
-                                <h4 className="chapter-name" style={{ fontSize: '16px' }}>{ticketDetails?.chapter}</h4>
+                                <h4 className="chapter-name" style={{ fontSize: '16px' }}>{ticketDetails?.subject}</h4>
                                 <button className="ticket-button" style={{ fontSize: '11px', padding: '5px 10px' }}>
                                     Ticket No. {ticketDetails?.name}
                                 </button>
@@ -109,13 +109,13 @@ const FeedbackChat = () => {
                         <div className="class-chapters">
                             <Image src={Book} alt="Issue Icon" width={20} height={20} />
                             <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>
-                                Chapter : <span style={{ color: '#6166AE' }}>Lines and Angles</span>
+                                Chapter : <span style={{ color: '#6166AE' }}>{ticketDetails?.chapter}</span>
                             </p>
                         </div>
                         <div className="class-chapters"  style={{marginTop:'5px'}}>
                             <Image src={Book} alt="Issue Icon" width={20} height={20} />
                             <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>
-                            Topic : <span style={{ color: '#6166AE' }}>Lorem ipsum dolor sit amet</span>
+                            Topic : <span style={{ color: '#6166AE' }}>{ticketDetails?.topic}</span>
                             </p>
                         </div>
                     </div>
@@ -127,19 +127,32 @@ const FeedbackChat = () => {
 
                     {/* Attachments */}
                     {attachments?.length > 0 && (
-                        <div className='feedbackAttachment'>
+                        <div className="feedbackAttachment">
                             <h4>Attachments</h4>
-                            <div className='uploaded-files'>
+                            <div className="uploaded-files">
                                 {attachments.map((attachment, index) => (
-                                    <div key={index} className='uploaded-file'>
-                                        <a href={attachment.file_url} target="_blank" rel="noopener noreferrer">
-                                            <Image src={FeedbackDummy3} alt="Attachment" />
-                                        </a>
+                                    <div key={index} className="uploaded-file">
+                                        {/* Check if attachment is an image */}
+                                        {attachment.file_url.match(/\.(jpeg|jpg|gif|png|webp)$/i) ? (
+                                            <a href={attachment.file_url} target="_blank" rel="noopener noreferrer">
+                                                <img 
+                                                    src={attachment.file_url} 
+                                                    alt="Attachment Preview" 
+                                                    className="attachment-preview"
+                                                />
+                                            </a>
+                                        ) : (
+                                            // Show a generic file icon or name for non-image files
+                                            <a href={attachment.file_url} target="_blank" rel="noopener noreferrer">
+                                                <span className="file-name">{attachment.file_url.split('/').pop()}</span>
+                                            </a>
+                                        )}
                                     </div>
                                 ))}
                             </div>
                         </div>
                     )}
+
 
                     <div className="class-chapters" style={{ marginTop: '15px' }}>
                         <Image src={Calendar} alt="Calendar Icon" width={20} height={20} />
@@ -152,26 +165,29 @@ const FeedbackChat = () => {
                 </div>
 
                 {/* Chat Section */}
-                <div className="chat-container">
-                    <div className="chat-header">
-                        <span>10:49 AM</span>
-                    </div>
-                    <div ref={chatRef} className="chat-messages">
-                        {messages.length > 0 ? messages.map((msg, index) => (
-                            <div key={index} className={`message-wrapper ${msg.sender === "me" ? "sent" : "received"}`}>
-                                {msg.sender === "other" && (
-                                    <Image src={msg.image} alt="Profile" className="profile-pic" width={30} height={30} />
-                                )}
-                                <div className="message-box">
-                                    <p className="message-text">{msg.text}</p>
-                                    <span className="message-time">{msg.time}</span>
+              {/* Show chat container only if there are messages */}
+                {messages.length > 0 && (
+                    <div className="chat-container">
+                        <div className="chat-header">
+                            <span>10:49 AM</span>
+                        </div>
+                        <div ref={chatRef} className="chat-messages">
+                            {messages.map((msg, index) => (
+                                <div key={index} className={`message-wrapper ${msg.sender === "me" ? "sent" : "received"}`}>
+                                    {msg.sender === "other" && (
+                                        <Image src={msg.image} alt="Profile" className="profile-pic" width={30} height={30} />
+                                    )}
+                                    <div className="message-box">
+                                        <p className="message-text">{msg.text}</p>
+                                        <span className="message-time">{msg.time}</span>
+                                    </div>
                                 </div>
-                            </div>
-                        )) : (
-                            <p>No messages yet.</p>
-                        )}
+                            ))}
+                        </div>
                     </div>
-                </div>
+                )}
+
+
             </div>
         </div>
     );

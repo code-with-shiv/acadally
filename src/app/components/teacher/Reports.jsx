@@ -271,13 +271,13 @@ const Reports = () => {
 
                 </div>
 
-                <div className="class-card reportpercentbg1" onClick={() => setShowPopup(true)}>
+                <div className="class-card reportpercentbg1" >
                     <div className='dfa mb20' style={{ gap: '5px' }} >
                         <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Completion</span>
                         <Image src={Issue} alt="Issue" width={20} height={20} />
                     </div>
                     <div className='dfjs reportmainpercent'>
-                        <p style={{ color: '#3EA8FF' }}>{completion || 0}%</p>
+                        <p style={{ color: '#3EA8FF' }}> {completion * 100 || 'N/A' }%</p>
                         <div style={{ width: 40, height: 40 }}>
                             <CircularProgressbar
                                 value={completion || 0}
@@ -294,13 +294,13 @@ const Reports = () => {
                 </div>
 
                 {/* Accuracy */}
-                <div className="class-card reportpercentbg2">
-                    <div className='dfa mb20' style={{ gap: '5px' }}>
+                <div className="class-card reportpercentbg2" onClick={() => setShowPopup(true)}>
+                    <div className='dfa mb20' style={{ gap: '5px', cursor: 'pointer' }}>
                         <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
                         <Image src={Issue} alt="Issue" width={20} height={20} />
                     </div>
                     <div className='dfjs reportmainpercent'>
-                        <p style={{ color: '#1C4CC3' }}>{accuracy?.overall_accuracy || 0}%</p>
+                        <p style={{ color: '#1C4CC3' }}>{accuracy?.overall_accuracy*100 || 'N/A'}%</p>
                         <Image src={ReportVector} alt="ReportVector" width={40} height={40} />
                     </div>
                 </div>
@@ -605,7 +605,7 @@ const Reports = () => {
             </div>
 
             {/* Modal Popup */}
-            {/* <Modal show={showPopup} onHide={() => setShowPopup(false)} centered>
+            <Modal show={showPopup} onHide={() => setShowPopup(false)} centered>
                 <div className="custom-modal">
 
                     <div className="dfjs ">
@@ -643,17 +643,11 @@ const Reports = () => {
                     </div>
                 </div>
             </Modal> 
-            */}
+           
 
 
 
-
-
-
-
-            
-
-            <Modal show={showPopup} onHide={() => setShowPopup(false)} centered>
+            {/* <Modal show={showPopup} onHide={() => setShowPopup(false)} centered>
                 <div className="custom-modal">
 
                     <div className="dfjs ">
@@ -681,7 +675,7 @@ const Reports = () => {
                         ))}
                     </div>
                 </div>
-            </Modal>
+            </Modal> */}
 
 
 

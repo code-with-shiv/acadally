@@ -19,8 +19,11 @@ import ReportBadge from '../../../../public/images/teacher/ReportBadge.svg';
 import ReportBtn from '../../../../public/images/teacher/ReportBtn.svg';
 import ReportVector from '../../../../public/images/teacher/ReportVector.svg';
 import ReportGrow from '../../../../public/images/teacher/ReportGrow.svg';
+import { Modal } from "react-bootstrap";
+import { RxCross2 } from "react-icons/rx";
+import ReportStudent from '../../../../public/images/teacher/ReportStudent.svg';
 
-import { getChapter_Crq_Performance, getChapterPerformance} from '../../api/teacherAPI';
+import { getChapter_Crq_Performance, getChapterPerformance, getChapterPerformanceBreakdown, getChapterTopicPerformance, chapter_subtopic_student_attempts } from '../../api/teacherAPI';
 import ClassDropdown from "./ClassDropdown";
 import { set } from 'date-fns';
 
@@ -31,10 +34,18 @@ const RedinessPerformance = () => {
     const [selectedClass, setSelectedClass] = useState(null);
     const [performanceData, setPerformanceData] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [showPopup, setShowPopup] = useState(false);
+    const [subTopicPopup, setSubTopicPopup] = useState(false);
 
     const [class_id, setClassId] = useState(null);
     const [course_id, setCourseId] = useState(null);
     const [chapter_id, setChapterId] = useState(null);
+
+    const [isPopupOpen, setPopupOpen] = useState(false);
+
+    const handleClosePopup = () => {
+        setPopupOpen(false);
+    };
 
     useEffect(() => {
         const searchParams = new URLSearchParams(window.location.search);
@@ -156,7 +167,7 @@ const RedinessPerformance = () => {
     const handleClassSelect = (newSectionId, newCourseId, selectedOption) => {
         setClassId(newSectionId);
         setCourseId(newCourseId);
-        setSelectedClass(selectedOption); 
+        setSelectedClass(selectedOption);
     };
 
 
@@ -187,9 +198,116 @@ const RedinessPerformance = () => {
 
 
     console.log('performanceData - ', performanceData);
-    
+
     const { chapter_name, chapter_proficiency_level, completion, accuracy, sub_topics = [], topics = [], students, non_attempted_students } = performanceData || {};
     const displayedTopics = selectedChapter === "readiness" ? sub_topics : topics;
+
+    const [progressData, setProgressData] = useState([]);
+
+    // Category to Color Mapping
+    const categoryColorMap = {
+        proficient: "Proficient",
+        critical: "Critical",
+        developing: "Developing",
+        unattempted: "Unattempted",
+        mastery: "Mastery"
+    };
+
+    const [topicPerformance, setTopicPerformance] = useState(null);
+    const [studentsNeedingAttention, setStudentsNeedingAttention] = useState([]);
+    const [studentsDoingWell, setStudentsDoingWell] = useState([]);
+
+    const handleTopicSelect = async (class_id, course_id, chapter_id, lu_id) => {
+        if (selectedChapter === "readiness") {
+            setSubTopicPopup(true);
+            try {
+                const response = await getChapterPerformanceBreakdown(class_id, course_id, chapter_id, lu_id);
+
+                if (response?.status === "success" && Array.isArray(response.data)) {
+                    // Transform API response to match `progressData` format
+                    const updatedProgressData = response.data.map(student => ({
+                        status: student.category.charAt(0).toUpperCase() + student.category.slice(1), // Capitalize first letter
+                        color: categoryColorMap[student.category] || "Unknown", // Map category to color
+                        student_name: student.student_name, // Add student name
+                        subtopic_name: student.subtopic_name // Include subtopic name
+                    }));
+
+                    setProgressData(updatedProgressData);
+                }
+            } catch (error) {
+                console.error("Error fetching progress data:", error);
+            }
+        } else {
+            setPopupOpen(true);
+
+            try {
+                const response = await getChapterTopicPerformance(class_id, course_id, chapter_id, lu_id);
+
+                if (response?.status === "success" && response.data) {
+                    const data = response.data;
+
+                    // Process students needing attention
+                    const attentionStudents = {
+                        not_attempted: data.students_attempts.not_attempted,
+                        critical: data.students_attempts.critical,
+                        developing: data.students_attempts.developing,
+                    };
+
+                    // Process students doing well
+                    const wellPerformingStudents = {
+                        proficient: data.students_attempts.proficient,
+                        master: data.students_attempts.master,
+                    };
+
+                    setTopicPerformance(data);
+                    setStudentsNeedingAttention(attentionStudents);
+                    setStudentsDoingWell(wellPerformingStudents);
+                }
+            } catch (error) {
+                console.error("Error fetching topic performance:", error);
+            }
+        }
+    };
+
+    // Define category colors
+    const studentCategoryColors = {
+        not_attempted: { main: "#949494", even: "#EFEFEF" },
+        critical: { main: "#E95436", even: "#FFE1DA" },
+        developing: { main: "#FFCA28", even: "#FFF4D4" },
+        master: { main: "#24AD60", even: "#BDE6CF" },
+        proficient: { main: "#9DCA45", even: "#E2EFC7" },
+    };
+
+    const handleSubtopicClick = async (class_id, course_id, chapter_id, topic_id, lu_id) => {
+        console.log(class_id, course_id, chapter_id, topic_id, lu_id);
+        try {
+            // Fetch students' attempts for the selected subtopic
+            const response = await chapter_subtopic_student_attempts(class_id, course_id, chapter_id, topic_id, lu_id);
+    
+            if (response?.status === "success" && response.data) {
+                const data = response.data;
+    
+                // Process students needing attention
+                const attentionStudents = {
+                    not_attempted: data.not_attempted || [],
+                    critical: data.critical || [],
+                    developing: data.developing || [],
+                };
+    
+                // Process students doing well
+                const wellPerformingStudents = {
+                    proficient: data.proficient || [],
+                    master: [], // No "master" in the API response, keeping empty for consistency
+                };
+    
+                setStudentsNeedingAttention(attentionStudents);
+                setStudentsDoingWell(wellPerformingStudents);
+            }
+        } catch (error) {
+            console.error("Error fetching subtopic student attempts:", error);
+        }
+    };
+
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
@@ -288,64 +406,71 @@ const RedinessPerformance = () => {
                 <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <p style={{ fontSize: '12px' }}><Image src={ReportSearch} alt="Issue" width={20} height={20} /> Search </p>
                     <p style={{ fontSize: '12px' }}> <Image src={Issue} alt="Issue" width={20} height={20} />Sort by </p>
-                    <button className="reportNotAttempt">Not Attempted <FaChevronRight /> </button>
+                    <button className="reportNotAttempt" onClick={() => setShowPopup(true)}>Not Attempted <FaChevronRight /> </button>
                 </div>
             </div>
             <div>
-            {activeTab === "subtopic" ? (
-            displayedTopics?.map((sub, index) => {
-                const level = selectedChapter === "readiness" ? sub.subtopic_proficiency_level : sub.topic_proficiency_level;
-                const name = selectedChapter === "readiness" ? sub.subtopic_name : sub.topic_name;
+                {activeTab === "subtopic" ? (
+                    displayedTopics?.map((sub, index) => {
+                        const level = selectedChapter === "readiness" ? sub.subtopic_proficiency_level : sub.topic_proficiency_level;
+                        const name = selectedChapter === "readiness" ? sub.subtopic_name : sub.topic_name;
+                        const topicid = selectedChapter === "readiness" ? sub.subtopic_id : sub.topic_id;
 
-                      return( <div key={index} className="chart-section topic-title mb20">
-                            <div className="assignment" style={{ width: '20%' }}>
-                                <p className="chapter-name">{name}</p>
-                            </div>
-                            <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
+                        return (
+                            <div
+                                key={index}
+                                className="chart-section topic-title mb20"
+                                onClick={() => handleTopicSelect(class_id, course_id, chapter_id, topicid)} // Call the function properly
+                                style={{ cursor: "pointer" }}
+                            >
+                                <div className="assignment" style={{ width: '20%' }}>
+                                    <p className="chapter-name">{name}</p>
+                                </div>
+                                <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
 
-                                {sub.flag && <Image src={ReportFlag} alt="Flag" width={20} height={20} />}
-                                {sub.badge && <Image src={ReportBadge} alt="Badge" width={20} height={20} />}
+                                    {sub.flag && <Image src={ReportFlag} alt="Flag" width={20} height={20} />}
+                                    {sub.badge && <Image src={ReportBadge} alt="Badge" width={20} height={20} />}
 
-                                <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
-                                <div style={{ width: 40, height: 40 }}>
-                                    <CircularProgressbar
-                                        value={sub.completion}
-                                        text={`${sub.completion}%`}
-                                        strokeWidth={10}
-                                        styles={buildStyles({
-                                            textSize: '24px',
-                                            pathColor: `#6166AE`,
-                                            textColor: '#6166AE',
-                                            trailColor: '#E0E0E0',
-                                        })}
-                                    />
+                                    <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
+                                    <div style={{ width: 40, height: 40 }}>
+                                        <CircularProgressbar
+                                            value={sub.completion}
+                                            text={`${sub.completion}%`}
+                                            strokeWidth={10}
+                                            styles={buildStyles({
+                                                textSize: '24px',
+                                                pathColor: `#6166AE`,
+                                                textColor: '#6166AE',
+                                                trailColor: '#E0E0E0',
+                                            })}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div style={{ width: '1.5px', height: '50px', backgroundColor: '#EDEDED', margin: 'auto 10px' }}></div>
+
+                                <div className='df' style={{ width: '40%' }}>
+                                    <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
+                                    <div style={{ width: '100%' }}>
+                                        <ProgressBar style={{ height: '25px', borderRadius: '5px' }}>
+
+                                            <ProgressBar now={level.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level.proficiency * 100}%</span>} />
+
+                                            <ProgressBar now={level.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level.developing * 100}%</span>} />
+
+                                            <ProgressBar now={level.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level.critical * 100}%</span>} />
+
+                                        </ProgressBar>
+                                    </div>
+                                </div>
+
+                                <div style={{ width: '10%', marginTop: '25px' }}>
+                                    <button className='viewReportBtn'>
+                                        View Details
+                                        <Image src={ReportBtn} alt="Issue" width={20} height={20} />
+                                    </button>
                                 </div>
                             </div>
-
-                            <div style={{ width: '1.5px', height: '50px', backgroundColor: '#EDEDED', margin: 'auto 10px' }}></div>
-
-                            <div className='df' style={{ width: '40%' }}>
-                                <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
-                                <div style={{ width: '100%' }}>
-                                    <ProgressBar style={{ height: '25px', borderRadius: '5px' }}>
-
-                                        <ProgressBar now={level.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level.proficiency * 100}%</span>} />
-
-                                        <ProgressBar now={level.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level.developing * 100}%</span>} />
-
-                                        <ProgressBar now={level.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level.critical * 100}%</span>} />
-
-                                    </ProgressBar>
-                                </div>
-                            </div>
-
-                            <div style={{ width: '10%', marginTop: '25px' }}>
-                                <button className='viewReportBtn'>
-                                    View Details
-                                    <Image src={ReportBtn} alt="Issue" width={20} height={20} />
-                                </button>
-                            </div>
-                        </div>
                         );
                     })
                 ) : (
@@ -401,10 +526,217 @@ const RedinessPerformance = () => {
                                 </button>
                             </div>
                         </div>
-                      ))
+                    ))
                 )}
             </div>
+            <Modal show={showPopup} onHide={() => setShowPopup(false)} centered>
+                <div className="custom-modal">
+
+                    <div className="dfjs ">
+                        <h3 className=" ">Students Not Attempted</h3>
+                        <button
+                            className="close-button"
+                            onClick={() => setShowPopup(false)}
+                        >
+                            {" "}
+                            <RxCross2 />{" "}
+                        </button>
+                    </div>
+
+                    <div className="progress-list" style={{ marginTop: '20px' }}>
+                        {non_attempted_students?.map((item, index) => (
+                            <div key={index} className="progress-item">
+                                <div className="progress-info">
+                                    <div style={{ height: '30px', width: '50px', marginLeft: '-5px' }}>
+                                        <Image src={ReportStudent} alt="book" width={40} height={40} />
+                                    </div>
+                                    <span className="ReportPopupTitle">{item}</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </Modal>
+
+            <Modal show={subTopicPopup} onHide={() => setSubTopicPopup(false)} centered>
+                <div className="custom-modal">
+
+                    <div className="dfjs ">
+                        <h3 className=" ">{progressData[0]?.subtopic_name}</h3>
+                        <button
+                            className="close-button"
+                            onClick={() => setSubTopicPopup(false)}
+                        >
+                            {" "}
+                            <RxCross2 />{" "}
+                        </button>
+                    </div>
+
+                    <div className="progress-list" style={{ marginTop: '20px' }}>
+                        {progressData.map((item, index) => (
+                            <div key={index} className="progress-item">
+                                <div className="progress-info">
+                                    <div style={{ height: '30px', width: '50px', marginLeft: '-5px' }}>
+                                        <Image src={ReportStudent} alt="book" width={40} height={40} />
+                                    </div>
+                                    <span className="ReportPopupTitle">{item.student_name}</span>
+                                </div>
+                                <span className={`status-badge ${item.color}`}>{item.status}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </Modal>
+
+            {isPopupOpen && (
+                <div className="triangle-popup-overlay">
+                    <div className="triangle-popup-box">
+                        <div className="dfjs" style={{ marginBottom: "30px" }}>
+                            <h3 className="dfa triangle-popup-heading">
+                                {topicPerformance?.topic_name || "Topic Name"}
+                                <Image src={Issue} alt="Issue" width={20} height={20} />
+                            </h3>
+                            <button className="close-button" onClick={handleClosePopup}>
+                                <RxCross2 />
+                            </button>
+                        </div>
+
+                        {/* Overall Proficiency Level */}
+                        <div className="classes-container">
+                            <div className="class-card" style={{ width: "50%" }}>
+                                <div className='dfa mb20' style={{ gap: '5px' }}>
+                                    <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Overall Proficiency Level</span>
+                                    <Image src={Issue} alt="book" width={20} height={20} />
+                                </div>
+                                <div style={{ width: '100%' }}>
+                                    <ProgressBar style={{ height: "40px", borderRadius: "10px" }}>
+                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.proficiency * 100} key={1} style={{ backgroundColor: "#9DCA45" }} label="Proficiency" />
+                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.developing * 100} key={2} style={{ backgroundColor: "#FFCA28" }} label="Developing" />
+                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.critical * 100} key={3} style={{ backgroundColor: "#FD6845" }} label="Critical" />
+                                    </ProgressBar>
+                                </div>
+                            </div>
+
+                            {/* Completion */}
+                            <div className="class-card reportpercentbg1">
+
+                                <div className='dfa mb20' style={{ gap: '5px' }} >
+                                    <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Completion</span>
+                                    <Image src={Issue} alt="Issue" width={20} height={20} />
+                                </div>
+                                <div className='dfjs reportmainpercent'>
+                                    <p style={{ color: '#3EA8FF' }}>{(topicPerformance?.completion * 100).toFixed(0)}% </p>
+                                    <div style={{ width: 40, height: 40 }}>
+                                        <CircularProgressbar
+                                            value={topicPerformance?.completion * 100}
+                                            strokeWidth={25}
+                                            styles={buildStyles({
+                                                pathColor: `#3EA8FF`,
+                                                textColor: '#3EA8FF',
+                                                trailColor: '#DAE1E8',
+                                            })}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div className="class-card reportpercentbg2">
+                                <div className='dfa mb20' style={{ gap: '5px' }}>
+                                    <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
+                                    <Image src={Issue} alt="Issue" width={20} height={20} />
+                                </div>
+                                <div className='dfjs reportmainpercent'>
+                                    <p style={{ color: '#1C4CC3' }}>{(topicPerformance?.accuracy?.overall_accuracy * 100).toFixed(0)}% </p>
+                                    <Image src={ReportVector} alt="ReportVector" width={40} height={40} />
+                                </div>
+                            </div>
+
+                            {/* Growth */}
+
+                            <div className="class-card reportpercentbg3">
+                                <div className='dfa mb20' style={{ gap: '5px' }}>
+                                    <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Growth</span>
+                                    <Image src={Issue} alt="Issue" width={20} height={20} />
+                                </div>
+                                <div className='dfjs reportmainpercent'>
+                                    <p style={{ color: '#24AD60' }}>{topicPerformance?.growth || 0}  <span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' }}>level up(s)</span></p>
+                                    <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Subtopics */}
+                        <div className="triangle-popup-subtopics mt20 mb20">
+                            <h3 className="triangle-popup-heading" style={{ marginBottom: '20px' }}>Subtopics ({topicPerformance?.subtopics.length || 0})</h3>
+                            <div className="subtopic-container">
+                                {topicPerformance?.subtopics.map((subtopic, index) => (
+                                    <div key={index} className={`subtopic-box ${subtopic.completion === 1 ? "completed" : subtopic.completion === 0 ? "pending" : "default"}`}  onClick={() => handleSubtopicClick(class_id, course_id, chapter_id, topicPerformance.topic_id, subtopic.subtopic_id)} style={{cursor:"pointer"}}>
+                                        <p><span className="subtopic-line"></span> {subtopic.subtopic_name}</p>
+                                        {subtopic.completion === 1 ? (
+                                            <Image src={ReportBadge} alt="Badge" className="subtopic-icon" width={40} height={40} />
+                                        ) : subtopic.completion === 0 ? (
+                                            <Image src={ReportFlag} alt="Flag" className="subtopic-icon" width={40} height={40} />
+                                        ) : null}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Students Needing Attention */}
+                        <div className="triangle-student-category">
+                            <h3 className="triangle-popup-heading" style={{ marginBottom: "20px" }}>Students Needing Attention</h3>
+                            <div className="triangle-student-group">
+                                {Object.keys(studentsNeedingAttention).map((key, index) => (
+                                    <div key={index} className={`triangle-group ${key}`}>
+                                        <h4 style={{ backgroundColor: studentCategoryColors[key]?.main || "#FF6868" }}>
+                                            {key.replace("_", " ").toUpperCase()}
+                                        </h4>
+                                        {studentsNeedingAttention[key].map((student, i) => (
+                                            <p
+                                                key={i}
+                                                style={{
+                                                    backgroundColor: i % 2 != 0 ? studentCategoryColors[key]?.even : "transparent",
+                                                }}
+                                                className={i % 2 != 0 ? "even-row" : "odd-row"}
+                                            >
+                                                {student}
+                                            </p>
+                                        ))}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Students Doing Well */}
+                        <div className="triangle-student-category">
+                            <h3 className="triangle-popup-heading">Students Doing Well</h3>
+                            <div className="triangle-student-group">
+                                {Object.keys(studentsDoingWell).map((key, index) => (
+                                    <div key={index} className={`triangle-group ${key}`}>
+                                        <h4 style={{ backgroundColor: studentCategoryColors[key]?.main || "#9DCA45" }}>
+                                            {key.replace("_", " ").toUpperCase()}
+                                        </h4>
+                                        {studentsDoingWell[key].map((student, i) => (
+                                            <p
+                                                key={i}
+                                                style={{
+                                                    backgroundColor: i % 2 != 0 ? studentCategoryColors[key]?.even : "transparent",
+                                                }}
+                                                className={i % 2 === 0 ? "even-row" : "odd-row"}
+                                            >
+                                                {student}
+                                            </p>
+                                        ))}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
+
     );
 };
 
