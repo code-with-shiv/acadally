@@ -264,6 +264,7 @@ export default function ProgressChpt() {
     } finally {
       setIsPopupOpenBuy(false);
       setCallBuyHome(false);
+      setGemCount(1);
     }
   };
 
@@ -505,7 +506,7 @@ export default function ProgressChpt() {
                       </p>
                       <p style={{ color: "#FD6845", fontSize: "14px" }}>
                         You need {remainingCoinsStatus} more discovery coins to
-                        buy {buyMoreGems} gem.
+                        buy {gemCount} gem.
                       </p>
                     </>
                   )}

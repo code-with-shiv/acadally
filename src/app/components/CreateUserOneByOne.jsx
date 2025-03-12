@@ -657,6 +657,8 @@ export default function CreateUserOneByOne({
           );
 
           setSubjectOptionData(subjectOptions);
+          console.log('subjectOptions',subjectOptions)
+          console.log('subjectValues',subjectValues);
           const filteredsubject = subjectOptions.filter((item) =>
             Array.isArray(subjectValues)
               ? subjectValues.includes(item.value)
@@ -681,7 +683,7 @@ export default function CreateUserOneByOne({
     const fetchTeacherData = async () => {
       try {
         const response = await axiosInstance.get(
-          `onboarding/teacher/user/${userid}/?session_id=${API_SESSION_ID},`,
+          `onboarding/teacher/user/${userid}/?session_id=${API_SESSION_ID}`,
           {}
         );
         const data = response.data;

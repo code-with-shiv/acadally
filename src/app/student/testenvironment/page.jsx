@@ -598,7 +598,7 @@ let quiz_type =
         if(homeId == 1){
         router.push(`/student?courseId=${course_id}&chapterId=${chapter_id}&status=${status}`);
         }else if(homeId == 2){
-          router.push(`/student/progresschapter?courseid=${course_id}&chapterid=${chapter_id}&tab=performance`);
+          router.push(`/student/progresschapter?courseid=${course_id}&chapterid=${chapter_id}`);
         }else{
           router.push(`/student/progresschapter?courseid=${course_id}&chapterid=${chapter_id}&tab=performance`);
         }
@@ -748,7 +748,7 @@ let quiz_type =
         : "";
 
     router.push(
-      `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&home=1&topic_id=${topicId}&status=${status}`
+      `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&home=${homeId}&topic_id=${topicId}&status=${status}`
     );
   };
 
@@ -756,7 +756,15 @@ let quiz_type =
   const handleGoHome = () => {
     setIsLoader(true);
 
-    router.push(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
+    if(homeId == 1){
+      router.push(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
+      }else if(homeId == 2){
+        router.push(`/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`);
+      }else{
+        router.push(`/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`);
+      }
+
+    // router.push(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
   };
 
   // useEffect(() => {

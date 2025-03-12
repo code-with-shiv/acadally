@@ -22,6 +22,7 @@ import ReviewAccuracy from "../../../../public/images/studentimg/reviewAccuracy.
 import { useRouter } from "next/navigation";
 import popupImg from "../../../../public/images/studentimg/CoinSparc.svg";
 import Loader from "../../components/studentcomponent/Loader";
+import axiosInstance from "../../auth";
 const HomeAssignedChapter = ({
   chapterData,
   balanceData,
@@ -100,13 +101,48 @@ const HomeAssignedChapter = ({
     locked,
     start_gems,
     chapterName,
-    subjectName
+    subjectName,
+    lu_ids
   ) => {
     console.log('popupType',popupType);
-
+    console.log('lu_ids',lu_ids)
     if(popupType == 'Booster'){
       // alert();
       setIsBoosterPopupOpen(true);
+
+      
+
+      const startPaaTest = async () => {
+        try {
+          const response = await axiosInstance.post('/test_generator/start_paa', {
+            section_id: sectionId,
+            course_id: courseId,
+            chapter_id: chapterId,
+            topic_id: topicId,
+            lu_ids: lu_ids,
+          });
+          // setIsBoosterPopupOpen(false);
+          // console.log('responseresponse',response);
+
+          if(response.data.status == 'Success'){
+            
+            localStorage.setItem('paa',JSON.stringify(response.data));
+
+            router.push(
+              `student/booster`
+            );
+            // setIsBoosterPopupOpen(false);
+          }
+
+          console.log('PAA Test Started:', response.data);
+        } catch (error) {
+          setIsBoosterPopupOpen(false);
+          console.error('Error starting PAA test:', error);
+        }
+      };
+  
+      startPaaTest();
+
       return;
     }
 
@@ -237,6 +273,32 @@ console.log("required_gem", required_gem);
     }
   }, [newChapterId]);
 
+  // useEffect(() => {
+  //   const startPaaTest = async () => {
+  //     try {
+  //       const response = await axiosInstance.post('/test_generator/start_paa', {
+  //         section_id: 2,
+  //         course_id: 1,
+  //         chapter_id: 139,
+  //         topic_id: 1,
+  //         lu_ids: ['LU000265', 'LU000598', 'LU000017'],
+  //       }, {
+  //         headers: {
+  //           Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzQxNjc4MzE0LCJpYXQiOjE3NDE2NzY1MTQsImp0aSI6ImMzMTg5NGE4OTZlYTRjNjQ4NjdkOGI3ODk4ZWNiZDM0IiwidXNlcl9pZCI6IjE3Iiwicm9sZXMiOiJzdHVkZW50In0.UOJkmw4Kc20HQdVnOAGLMJux2LAfcZ3G9stOn_Nhn1Y`
+  //         }
+  //       });
+
+  //       console.log('PAA Test Started:', response.data);
+  //     } catch (error) {
+  //       console.error('Error starting PAA test:', error);
+  //     }
+  //   };
+
+  //   startPaaTest();
+  // }, []); // Runs only once when the component mounts
+
+ // Empty dependency array ensures it runs only once on mount
+
   // setIsBoosterPopupOpen(false); // Close the popup when loading is complete
   // useEffect(() => {
   //   // Simulate data loading
@@ -253,7 +315,10 @@ console.log("required_gem", required_gem);
   //   }, 100); // Adjust the interval to change the speed of the loader
   //   return () => clearInterval(interval); // Cleanup the interval on component unmount
   // }, []);
+
+
   useEffect(() => {
+    if(isBoosterPopupOpen){
     const interval = setInterval(() => {
       setProgress((oldProgress) => {
         if (oldProgress >= 100) {
@@ -264,7 +329,8 @@ console.log("required_gem", required_gem);
     }, 100); // Adjust speed of progress
 
     return () => clearInterval(interval); // Cleanup interval on unmount
-  }, []);
+  }
+  }, [isBoosterPopupOpen]);
 
 
   return (
@@ -358,7 +424,8 @@ console.log("required_gem", required_gem);
                         chapter.crq_locked,
                         chapter.crq[0].required_gem,
                         chapter.chapter_name,
-                        chapter.subject_name
+                        chapter.subject_name,
+                        []
                         // chapter.crq[0].topics,
                       )
                     }
@@ -433,8 +500,8 @@ console.log("required_gem", required_gem);
                                     false,
                                     activity.required_gem,
                                     chapter.chapter_name,
-                                    chapter.subject_name
-                                    // activity.required_gem
+                                    chapter.subject_name,
+                                    activity?.lu_ids ? activity?.lu_ids : []
                                   )
                                 }
                               >
@@ -500,7 +567,8 @@ console.log("required_gem", required_gem);
                           chapter.clt_locked,
                           chapter.clt[0].required_gem,
                           chapter.chapter_name,
-                          chapter.subject_name
+                          chapter.subject_name,
+                          []
                         )
                       }
                     >
@@ -791,7 +859,7 @@ const OopsPopUp = ({ handleBuyGem, setOopspopShow, setCallBuyHome }) => (
       </div>
       <div className="popup-content">
         <h3 style={{ color: "#5E5E5E", marginBottom: "12px" }}>
-          You need 2 gems to attempt this quiz. Buy them using discovery coins.
+          You need 1 gems to attempt this quiz. Buy them using discovery coins.
         </h3>
       </div>
       <div className="popup-footer">
