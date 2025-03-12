@@ -649,7 +649,6 @@ const Reports = () => {
 
             {/* <Modal show={showPopup} onHide={() => setShowPopup(false)} centered>
                 <div className="custom-modal">
-
                     <div className="dfjs ">
                         <h3 className=" ">Overall Accuracy</h3>
                         <button

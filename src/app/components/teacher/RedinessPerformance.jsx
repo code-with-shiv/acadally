@@ -23,6 +23,11 @@ import { Modal } from "react-bootstrap";
 import { RxCross2 } from "react-icons/rx";
 import ReportStudent from '../../../../public/images/teacher/ReportStudent.svg';
 
+import ReportBoosterArrow1 from '../../../../public/images/teacher/ReportBoosterArrow1.png';
+import ReportBoosterArrow2 from '../../../../public/images/teacher/ReportBoosterArrow2.png';
+import ReportShot from '../../../../public/images/teacher/ReportShot.svg';
+import { FiChevronUp } from 'react-icons/fi'; // Chevron icons for toggle
+
 import { getChapter_Crq_Performance, getChapterPerformance, getChapterPerformanceBreakdown, getChapterTopicPerformance, chapter_subtopic_student_attempts } from '../../api/teacherAPI';
 import ClassDropdown from "./ClassDropdown";
 import { set } from 'date-fns';
@@ -283,23 +288,23 @@ const RedinessPerformance = () => {
         try {
             // Fetch students' attempts for the selected subtopic
             const response = await chapter_subtopic_student_attempts(class_id, course_id, chapter_id, topic_id, lu_id);
-    
+
             if (response?.status === "success" && response.data) {
                 const data = response.data;
-    
+
                 // Process students needing attention
                 const attentionStudents = {
                     not_attempted: data.not_attempted || [],
                     critical: data.critical || [],
                     developing: data.developing || [],
                 };
-    
+
                 // Process students doing well
                 const wellPerformingStudents = {
                     proficient: data.proficient || [],
                     master: [], // No "master" in the API response, keeping empty for consistency
                 };
-    
+
                 setStudentsNeedingAttention(attentionStudents);
                 setStudentsDoingWell(wellPerformingStudents);
             }
@@ -307,6 +312,117 @@ const RedinessPerformance = () => {
             console.error("Error fetching subtopic student attempts:", error);
         }
     };
+
+
+
+    const [toggleState, setToggleState] = useState({});
+
+    const toggleSubtopic = (index) => {
+        setToggleState(prevState => ({
+            ...prevState,
+            [index]: !prevState[index]
+        }));
+    };
+
+
+    const SubtopicBox = ({ status, title, index, toggleState, toggleSubtopic }) => {
+        return (
+            <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px' }}>
+                <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span className="subtopic-line" style={{ height: '50px' }}></span>
+                        <p className="df g5">
+                            {title}
+                            <span className={`status-badge ${status}`}>{status}</span>
+                        </p>
+                    </div>
+
+                    <div
+                        className="subtopic-toggle-icon"
+                        style={{ cursor: 'pointer', fontSize: '24px' }}
+                        onClick={() => toggleSubtopic(index)}
+                    >
+                        {toggleState[index] ? <FiChevronUp /> : <FiChevronDown />}
+                    </div>
+                </div>
+
+                {toggleState[index] && (
+                    <div className="subtopic-content">
+
+
+                        <div className='reportfeedbackCard1'>
+                            <div className='report-boosterPaa'>
+                                <button class="reportBtnProficient">Proficient</button>
+                                Difference between temperature and thermometers
+                            </div>
+                        </div>
+
+
+
+                        <div className='reportfeedbackCard2'>
+                            <div class="flexarrow">
+                                <Image src={ReportBoosterArrow1} alt="Assignment Icon" width={60} height={60} />
+                            </div>
+
+                            <div className='report-boosterPaa'>
+                                <button class="reportBtnProficient">Proficient</button>
+                                Difference between temperature and thermometers
+                            </div>
+                        </div>
+
+                        <div className='reportfeedbackCard3'>
+                            <div class="flexarrow">
+                                <Image src={ReportBoosterArrow1} alt="Assignment Icon" width={60} height={60} />
+                            </div>
+
+                            <div className='report-boosterPaa'>
+                                <button class="reportBtnNeedspractice">Need Practice</button>
+                                Difference between temperature and thermometers
+                            </div>
+                        </div>
+
+
+                        <div className='reportfeedbackCard3'>
+                            <div class="flexarrow" style={{ top: '-80px', left: '18px' }}>
+                                <Image src={ReportBoosterArrow2} alt="Assignment Icon" width={60} height={140} />
+                            </div>
+
+                            <div className='report-boosterPaa'>
+                                <button class="reportBtnProficient">Proficient</button>
+                                Difference between temperature and thermometers
+                            </div>
+                        </div>
+
+                        <div className='reportfeedbackCard3'>
+                            <div class="flexarrow" style={{ top: '-80px', left: '18px' }}>
+                                <Image src={ReportBoosterArrow2} alt="Assignment Icon" width={60} height={140} />
+                            </div>
+
+                            <div className='report-boosterPaa'>
+                                <button class="reportBtnProficient">Proficient</button>
+                                Difference between temperature and thermometers
+                            </div>
+                        </div>
+
+
+                    </div>
+                )}
+            </div>
+        );
+    };
+
+
+
+    const subtopics = [
+        { title: "Numerical expansion of whole numbers", status: "Developing" },
+        { title: "Understanding fractions", status: "Critical" },
+        { title: "Basic Algebra", status: "Mastery" },
+        { title: "Advanced Equations", status: "Proficient" }
+    ];
+
+
+
+
 
     return (
         <div className="class-overview-container">
@@ -357,7 +473,12 @@ const RedinessPerformance = () => {
                             <p style={{ color: '#3EA8FF' }}>{(completion * 100).toFixed(0)}%</p>
                             <div style={{ width: 45, height: 45 }}>
 
-                                <CircularProgressbar value={completion * 100} strokeWidth={25} styles={buildStyles({ pathColor: '#3EA8FF' })} />
+                                <CircularProgressbar value={completion * 100} strokeWidth={25} styles={buildStyles({
+                                    textSize: '24px',
+                                    pathColor: '#3EA8FF',
+                                    textColor: '#6166AE',
+                                    trailColor: '#E0E0E0',
+                                })} />
                             </div>
                         </div>
                     </div>
@@ -404,8 +525,23 @@ const RedinessPerformance = () => {
                     </button>
                 </div>
                 <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <p style={{ fontSize: '12px' }}><Image src={ReportSearch} alt="Issue" width={20} height={20} /> Search </p>
-                    <p style={{ fontSize: '12px' }}> <Image src={Issue} alt="Issue" width={20} height={20} />Sort by </p>
+
+
+                    {/* <p style={{ fontSize: '12px' }}><Image src={ReportSearch} alt="Issue" width={20} height={20} /> Search </p>
+                    <p style={{ fontSize: '12px' }}> <Image src={Issue} alt="Issue" width={20} height={20} />Sort by </p> */}
+
+
+
+                    <div class="report-search-container">
+                        <div class="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
+                        <input type="text" class="report-search-input" placeholder="Search" />
+                    </div>
+
+                    <p style={{ fontSize: '12px' }}> <Image src={ReportShot} alt="Report Shot" width={15} height={15} /> Sort by </p>
+
+
+
+
                     <button className="reportNotAttempt" onClick={() => setShowPopup(true)}>Not Attempted <FaChevronRight /> </button>
                 </div>
             </div>
@@ -520,7 +656,7 @@ const RedinessPerformance = () => {
                             </div>
 
                             <div style={{ width: '10%', marginTop: '25px' }}>
-                                <button className='viewReportBtn'>
+                                <button className='viewReportBtn' onClick={() => setPopupOpen(true)}>
                                     View Details
                                     <Image src={ReportBtn} alt="Issue" width={20} height={20} />
                                 </button>
@@ -671,7 +807,7 @@ const RedinessPerformance = () => {
                             <h3 className="triangle-popup-heading" style={{ marginBottom: '20px' }}>Subtopics ({topicPerformance?.subtopics.length || 0})</h3>
                             <div className="subtopic-container">
                                 {topicPerformance?.subtopics.map((subtopic, index) => (
-                                    <div key={index} className={`subtopic-box ${subtopic.completion === 1 ? "completed" : subtopic.completion === 0 ? "pending" : "default"}`}  onClick={() => handleSubtopicClick(class_id, course_id, chapter_id, topicPerformance.topic_id, subtopic.subtopic_id)} style={{cursor:"pointer"}}>
+                                    <div key={index} className={`subtopic-box ${subtopic.completion === 1 ? "completed" : subtopic.completion === 0 ? "pending" : "default"}`} onClick={() => handleSubtopicClick(class_id, course_id, chapter_id, topicPerformance.topic_id, subtopic.subtopic_id)} style={{ cursor: "pointer" }}>
                                         <p><span className="subtopic-line"></span> {subtopic.subtopic_name}</p>
                                         {subtopic.completion === 1 ? (
                                             <Image src={ReportBadge} alt="Badge" className="subtopic-icon" width={40} height={40} />
@@ -735,6 +871,144 @@ const RedinessPerformance = () => {
                     </div>
                 </div>
             )}
+
+
+
+
+
+
+
+
+
+
+            {isPopupOpen && (
+
+                <div className="triangle-popup-overlay">
+                    <div className="triangle-popup-box">
+                        {/* Header */}
+
+                        <div className="dfjs " style={{ marginBottom: '30px' }}>
+                            <h3 className="dfa triangle-popup-heading" style={{ gap: '10px' }}>Understanding Elementary Shapes <Image src={Issue} alt="Issue" width={20} height={20} /></h3>
+                            <button
+                                className="close-button"
+                                onClick={handleClosePopup}
+                            >
+                                {" "}
+                                <RxCross2 />{" "}
+                            </button>
+                        </div>
+
+
+                        <div className="classes-container">
+
+                            <div className="class-card" style={{ width: '50%' }}>
+                                <div className='dfa mb20' style={{ gap: '5px' }}>
+                                    <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Chapter Proficiency Level</span>
+                                    <Image src={Issue} alt="book" width={20} height={20} />
+                                </div>
+                                <div style={{ width: '100%' }}>
+                                    <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
+                                        <ProgressBar
+                                            now={30}
+                                            key={1}
+                                            style={{ backgroundColor: '#9DCA45' }}
+                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>30%</span>}
+                                        />
+                                        <ProgressBar
+                                            now={35}
+                                            key={2}
+                                            style={{ backgroundColor: '#FFCA28' }}
+                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>30%</span>}
+                                        />
+                                        <ProgressBar
+                                            now={35}
+                                            key={3}
+                                            style={{ backgroundColor: '#FD6845' }}
+                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>30%</span>}
+                                        />
+                                    </ProgressBar>
+                                </div>
+                            </div>
+
+                            <div className="class-card  reportpercentbg1">
+                                <div className='dfa mb20' style={{ gap: '5px' }} >
+                                    <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Completion</span>
+                                    <Image src={Issue} alt="Issue" width={20} height={20} />
+                                </div>
+                                <div className='dfjs reportmainpercent'>
+                                    <p style={{ color: '#3EA8FF' }}>85% </p>
+                                    <div style={{ width: 40, height: 40 }}>
+                                        <CircularProgressbar
+                                            value={30}
+                                            strokeWidth={25}
+                                            styles={buildStyles({
+                                                pathColor: `#3EA8FF`,
+                                                textColor: '#3EA8FF',
+                                                trailColor: '#DAE1E8',
+                                            })}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="class-card reportpercentbg2">
+                                <div className='dfa mb20' style={{ gap: '5px' }}>
+                                    <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
+                                    <Image src={Issue} alt="Issue" width={20} height={20} />
+                                </div>
+                                <div className='dfjs reportmainpercent'>
+                                    <p style={{ color: '#1C4CC3' }}>85% </p>
+                                    <Image src={ReportVector} alt="ReportVector" width={40} height={40} />
+                                </div>
+                            </div>
+
+                            <div className="class-card reportpercentbg3">
+                                <div className='dfa mb20' style={{ gap: '5px' }}>
+                                    <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Growth</span>
+                                    <Image src={Issue} alt="Issue" width={20} height={20} />
+                                </div>
+                                <div className='dfjs reportmainpercent'>
+                                    <p style={{ color: '#24AD60' }}>4  <span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' }}>level up(s)</span></p>
+                                    <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
+                                </div>
+                            </div>
+
+                        </div>
+
+                        {/* Subtopics */}
+                        <div className="triangle-popup-subtopics mt20 mb20">
+                            <div className='dfjs mb20'>
+                                <h3 className='triangle-popup-heading'>Topics (03)</h3>
+
+                                <div className='dfa' style={{ gap: '5px' }}>
+                                    <Image src={ReportShot} alt="Report Shot" width={20} height={20} />
+                                    Sort by
+                                </div>
+                            </div>
+
+                            <div className="subtopic-container">
+                                {subtopics.map((subtopic, index) => (
+                                    <SubtopicBox
+                                        key={index}
+                                        index={index}
+                                        title={subtopic.title}
+                                        status={subtopic.status}
+                                        toggleState={toggleState}
+                                        toggleSubtopic={toggleSubtopic}
+                                    />
+                                ))}
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+
+            )}
+
+
+
+
         </div>
 
     );

@@ -225,7 +225,7 @@ export default function TotalUser({
       )}
       <div
         className="table-wrapper"
-        style={{ maxHeight: "50vh", marginTop: "10px" }}
+        style={{ maxHeight: "60vh", marginTop: "10px" }}
       >
         <table {...getTableProps()} className="table">
           <thead>
