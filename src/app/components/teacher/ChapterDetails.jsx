@@ -803,13 +803,21 @@ const Mensuration = () => {
                       >
                         <p
                           className="chapter-name"
-                          style={{ fontSize: "18px", color: "#6166AE" }}
+                          style={{ fontSize: "18px", color: "#6166AE", cursor:"pointer" }}
                         >
                           {ChapterData?.crq?.name} {/* Display the CRQ name */}
                         </p>
                         <p className="subheading">
                           Mensuration -{" "}
-                          <span style={{ color: "#6166AE", fontWeight: "600" }}>
+                          <span style={{ color: "#6166AE", fontWeight: "600",cursor:"pointer" }} onClick={() => {
+                          handleQuestionData(
+                            ChapterData.class_id,
+                            ChapterData.chapter_id,
+                            ChapterData.course_id,
+                            null,
+                            "CRQ"
+                          );
+                        }}>
                             {ChapterData?.crq?.questions_count} Questions
                           </span>
                         </p>
@@ -942,7 +950,16 @@ const Mensuration = () => {
                                     </p>
                                     <p className="subheading">
                                       {topic.topic_name} - 
-                                      <span style={{ color: "#6166AE", fontWeight: "600" }}>
+                                      <span style={{ color: "#6166AE", fontWeight: "600",cursor:"pointer" }} 
+                                      onClick={() => {
+                                        handleQuestionData(
+                                          ChapterData.class_id,
+                                          ChapterData.chapter_id,
+                                          ChapterData.course_id,
+                                          topic.topic_id,
+                                          "PE"
+                                        );
+                                      }}>
                                         {assignment?.question_count} Questions
                                       </span>
                                       {assignment.description}
@@ -1102,15 +1119,21 @@ const Mensuration = () => {
                         >
                           <p
                             className="chapter-name"
-                            style={{ fontSize: "18px", color: "#6166AE" }}
+                            style={{ fontSize: "18px", color: "#6166AE",cursor:"pointer" }}
                           >
                             {ChapterData?.clt.name}
                           </p>
                           <p className="subheading">
                             {ChapterData?.chapter_name} -{" "}
-                            <span
-                              style={{ color: "#6166AE", fontWeight: "600" }}
-                            >
+                            <span style={{ color: "#6166AE", fontWeight: "600",cursor:"pointer" }} onClick={() => {
+                            handleQuestionData(
+                              ChapterData.class_id,
+                              ChapterData.chapter_id,
+                              ChapterData.course_id,
+                              null,
+                              "CLT"
+                            );
+                          }} >
                               {ChapterData?.clt?.question_count
                                 ? ChapterData?.clt?.question_count
                                 : 0}{" "}

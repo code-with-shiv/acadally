@@ -493,3 +493,44 @@ export const getChapterPerformance = async (class_id, course_id, chapter_id) => 
     throw error;
   }
 }
+
+export const getChapterPerformanceBreakdown = async (class_id, course_id, chapter_id, lu_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/reports/chapter_crq_performance_breakdown/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&lu_id=${lu_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter performance:', error);
+    throw error;
+  }
+}
+
+export const getChapterTopicPerformance = async (class_id, course_id, chapter_id, lu_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/reports/chapter_topic_performance_breakdown/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&topic_id=${lu_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter performance:', error);
+    throw error;
+  }
+}
+
+export const chapter_subtopic_student_attempts = async (class_id, course_id, chapter_id, topic_id, lu_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/reports/chapter_subtopic_student_attempts/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&topic_id=${topic_id}&lu_id=${lu_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter performance:', error);
+    throw error;
+  }
+}
+
+export const chapter_student_performance_breakdown = async (class_id, course_id, student_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/reports/student_performance/?class_id=${class_id}&course_id=${course_id}&student_id=${student_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching student performance:', error);
+    throw error;
+  }
+}
+
