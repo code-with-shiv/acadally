@@ -11,6 +11,7 @@ import Down from "../../../../public/images/teacher/Down.svg";
 import FAQ from "../../../../public/images/teacher/FAQ.svg";
 import Ticket from "../../../../public/images/teacher/Ticket.svg";
 import TeacherFeadback from '../../../../public/images/teacher/TeacherFeadback.svg';
+import SuccesPopup from '../../../../public/images/teacher/SuccesPopup.svg';
 
 import { useChaptersList } from '../../hooks/teacher/useChaptersList';
 import ClassDropdown from "./ClassDropdown";
@@ -98,6 +99,7 @@ const Feedback = () => {
   const [selectedChapter, setSelectedChapter] = useState(null);
   const [selectedTopic, setSelectedTopic] = useState(null);
   const [uploadedFiles, setUploadedFiles] = useState([]);
+  const [successPopup, setSuccessPopup] = useState(false);
 
   const [activeIndex, setActiveIndex] = useState(null);
   // const toggleFAQ = (index) => {
@@ -263,8 +265,18 @@ const Feedback = () => {
       const response = await addTicket(formData);
       console.log("API Response:", response);
       if (response.status === 200 || response.status === 201) {
-        alert("Ticket submitted successfully!");
-        setIsModalOpen(false);
+        // alert("Ticket submitted successfully!");
+        // setIsModalOpen(false);
+
+
+        setIsModalOpen(false); // Close the modal form
+        setSuccessPopup(true); // Show success popup
+
+        // Hide popup after 3 seconds
+        setTimeout(() => {
+          setSuccessPopup(false);
+        }, 3000);
+
 
         // Fetch tickets again after submitting the form
         fetchTickets(teacherData?.teacher_id); // Call the function to get updated tickets list
@@ -295,8 +307,6 @@ const Feedback = () => {
       answer: `
       
       Click on the "Forgot Password" button on the login page.
-      \nEnter your registered mobile number or username.
-      \nFollow the on-screen instructions to verify your identity and create a new password.
       <ul>
           <li>Enter your registered mobile number or username.</li>
           <li>Follow the on-screen instructions to verify your identity and create a new password.</li>
@@ -376,7 +386,7 @@ const Feedback = () => {
 
                   <div style={{ width: '85%' }}>
                     <div className="dfjs">
-                      <h4 className="chapter-name" style={{ fontSize: '16px' }}>{ticket.subject}</h4>
+                      <h4 className="chapter-name" style={{ fontSize: '12px' }}>{ticket.subject}</h4>
                       <button className="ticket-button">Ticket No. {ticket.ticketNo}</button>
                     </div>
                     <div>
@@ -558,6 +568,34 @@ const Feedback = () => {
             </div>
           </div>
         )}
+
+
+
+
+
+        {/* {successPopup && (
+          <div className="success-popup">
+            <div className="success-popup-content">
+              <Image src={Calendar} alt="Success Icon" className="success-icon" width={50} height={50} />
+              <h3>Woo hoo!</h3>
+              <p>Your Ticket has been raised successfully.</p>
+            </div>
+          </div>
+        )} */}
+
+
+{successPopup && (
+  <div className="success-popup-overlay">
+    <div className="success-popup">
+      <div className="success-popup-content">
+      <Image src={SuccesPopup} alt="Success Icon" className="success-icon" width={80} height={80} />
+      <h3>Woo hoo!</h3>
+        <p>Your Ticket has been raised successfully.</p>
+      </div>
+    </div>
+  </div>
+)}
+
       </div>
     </div>
   );

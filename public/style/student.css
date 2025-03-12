@@ -3521,7 +3521,7 @@ input[type=file] {
     border: none;
     padding: 5px 10px;
     border-radius: 20px;
-    font-size: 12px;
+    font-size: 11px;
     cursor: pointer;
     transition: background-color 0.3s ease;
 }
@@ -3585,7 +3585,7 @@ input[type=file] {
     cursor: pointer;
 }
 
-/* .faq-content {
+/* .faq-content p{
     font-size: 14px;
     color: #5E5E5E;
 } */
@@ -4271,6 +4271,64 @@ input[type=file] {
 }
 
 
+.success-popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6); /* Dull black background */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999999;
+  }
+  
+  .success-popup {
+    width: 400px;
+    height: 400px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    padding: 40px;
+    text-align: center;
+    z-index: 1000;
+    animation: fadeIn 0.3s ease-in-out;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .success-popup-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .success-popup h3 {
+    color: #333;
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: 15px;
+  }
+  
+  .success-popup p {
+    color: #555;
+    font-size: 16px;
+  }
+  
+  .success-icon {
+    width: 120px;
+    height: 120px;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
 
 
 

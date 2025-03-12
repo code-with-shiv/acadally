@@ -500,7 +500,7 @@ useEffect(() => {
         <div className="buttonGroup">
           <div className="left">
             <button className="cancelButton" onClick={toggleModal}>
-              Move to New Class
+            Bulk move to new class
             </button>
           </div>
           <div className="right">

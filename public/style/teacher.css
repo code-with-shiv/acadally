@@ -1540,6 +1540,37 @@ p {
   justify-content: center;
 }
 
+.g5 {
+  gap: 5px;
+}
+
+.g10 {
+  gap: 10px;
+}
+
+.g15 {
+  gap: 15px;
+}
+
+.g20 {
+  gap: 20px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .assignment,
 .media-item {
   margin-top: 4px;
@@ -1842,7 +1873,7 @@ span.unassigned.fw {
   border: none;
   padding: 5px 10px;
   border-radius: 20px;
-  font-size: 12px;
+  font-size: 11px;
   cursor: pointer;
   transition: background-color 0.3s ease;
 }
@@ -2829,6 +2860,75 @@ span.unassigned.fw {
 
 
 
+.success-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  /* Dull black background */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999999;
+}
+
+.success-popup {
+  width: 400px;
+  height: 400px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  padding: 40px;
+  text-align: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease-in-out;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.success-popup-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.success-popup h3 {
+  color: #333;
+  font-size: 24px;
+  font-weight: bold;
+  margin-top: 15px;
+}
+
+.success-popup p {
+  color: #555;
+  font-size: 16px;
+}
+
+.success-icon {
+  width: 120px;
+  height: 120px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+
+
 
 
 
@@ -2871,6 +2971,7 @@ span.unassigned.fw {
   font-size: 14px;
   font-weight: 500;
   color: white;
+  text-align: center;
 }
 
 .Mastery {
@@ -3015,15 +3116,41 @@ span.unassigned.fw {
   color: #535353;
 }
 
+
+
+.BoosterReportsubtopic {
+  background: white;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+  font-size: 14px;
+  font-weight: 500;
+  color: #535353;
+
+}
+
+.subtopic-content {
+  border-top: 1px solid #EDEDED;
+  margin-top: 10px;
+  padding: 10px 0px;
+
+  display: flex
+;
+    align-items: flex-end;
+    justify-content: flex-end;
+    flex-direction: column;
+}
+
+
 .subtopic-line {
   width: 3px;
-  height: 20px; /* Set a fixed height so it appears */
+  height: 20px;
   border-radius: 5px;
   display: inline-block;
   margin-right: 10px;
 }
 
-/* Corrected CSS to show the colored lines */
 .pending .subtopic-line {
   background-color: #fd6845;
 }
@@ -3036,38 +3163,30 @@ span.unassigned.fw {
   background-color: #6166AE;
 }
 
+
+
+
+
+.developing .subtopic-line {
+  background-color: #FFCA28;
+}
+
+.critical .subtopic-line {
+  background-color: #FD6845;
+}
+
+.mastery .subtopic-line {
+  background-color: #24AD60;
+}
+
+.proficient .subtopic-line {
+  background-color: #9DCA45;
+}
+
 .subtopic-icon {
   width: 20px;
   height: 20px;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 .triangle-student-category {
   margin-bottom: 20px;
@@ -3154,26 +3273,109 @@ span.unassigned.fw {
   background: #ffffff;
 }
 
-/* Different odd-row colors for each category */
 .notAttempted-odd {
-  background: #EFEFEF; /* Light Grey */
+  background: #EFEFEF;
 }
 
 .critical-odd {
-  background: #FFE1DA; /* Light Red */
+  background: #FFE1DA;
 }
 
 .developing-odd {
-  background: #FFF4D4; /* Light Yellow */
+  background: #FFF4D4;
 }
 
 .master-odd {
-  background: #BDE6CF; /* Light Green */
+  background: #BDE6CF;
 }
 
 .proficient-odd {
-  background: #E2EFC7; /* Light Yellow-Green */
+  background: #E2EFC7;
 }
+
+
+.report-boosterPaa{
+  display: flex;
+  gap: 10px;
+  flex-direction: column;
+  background-color: #fff;
+  padding: 10px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
+  margin-bottom: 15px;
+  position: relative;
+  z-index: 10;
+  height: 85px;
+  width: 100%;
+}
+
+
+
+.reportBtnNeedspractice,
+.reportBtnProficient {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 140px;
+  height: 35px;
+  border: none;
+  background-color: #ffd599;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 20px;
+  transition: opacity .3s ease;
+}
+.reportBtnProficient {
+  background-color: #80e6cd;
+}
+
+.flexarrow {
+  position: relative;
+  top: -10px;
+  left: 10px;
+}
+
+.reportfeedbackCard1, 
+.reportfeedbackCard2,
+.reportfeedbackCard3, 
+.reportfeedbackCard4,
+.reportfeedbackCard5 {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  align-items: flex-start;
+  width: 100%;
+  height: 100px;
+}
+
+.reportfeedbackCard2{
+  width: 100%;
+}
+
+.reportfeedbackCard3{
+  width: 94%;
+}
+
+.reportfeedbackCard4{
+  width: 88%;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
