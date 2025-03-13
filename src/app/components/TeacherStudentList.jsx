@@ -289,7 +289,7 @@ export default function TeacherStudentList({
   const handlereshuffle = () => {
     setIsLoader(true);
     router.push(
-      `/onboarding/userdashboard/reshufflestudent?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`
+      `/onboarding/userdashboard/reshufflestudent?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&sectionid=${sectionId}`
     );
   };
 
@@ -1329,7 +1329,7 @@ const ActionMenu = ({
 
               {errorconfirm == 1 && (
                 <div style={{ textAlign: "right", color: "red" }}>
-                  Username does not match
+                  Username not correct
                 </div>
               )}
 

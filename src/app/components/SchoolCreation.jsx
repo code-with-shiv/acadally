@@ -364,7 +364,7 @@ export default function SchoolCreation({ schoolEditId }) {
           setSchoolName(response.data.data.school_name);
           setSchoolCode(response.data.data.school_shortcode);
           setSchoolType(response.data.data.school_type);
-          setBoard(response.data.data.school_board);
+          setBoard(response.data.data.board_id);
           setAddress(response.data.data.school_address);
           setLocation(response.data.data.school_city);
           setCountry(response.data.data.school_country);
@@ -479,14 +479,14 @@ export default function SchoolCreation({ schoolEditId }) {
     }
     formData.append(
       "session_start",
-      typeof startDate == "object"
-        ? startDate.toISOString().split("T")[0]
-        : startDate
+      typeof startDate == "object" ? startDate.toISOString().split("T")[0] : startDate
     );
+
     formData.append(
       "session_end",
       typeof endDate == "object" ? endDate.toISOString().split("T")[0] : endDate
     );
+
     if (uploadImage != null) {
       formData.append("school_logo", uploadImage);
     }
@@ -550,11 +550,11 @@ export default function SchoolCreation({ schoolEditId }) {
         }
       } catch (error) {
         console.error(
-          "Error creating school:",
+          "Error updating school:",
           error.response?.data || error.message
         );
         setIsLoader(false);
-        toast.error(error.response.data.message, {
+        toast.error(error?.response?.data?.message || "Error updating school:", {
           position: "bottom-center",
           autoClose: 5000,
           hideProgressBar: false,

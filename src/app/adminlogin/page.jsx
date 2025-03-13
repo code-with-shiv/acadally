@@ -126,10 +126,10 @@ export default function Login() {
                 </span>
               </div>
             </div>
-            <div className="remember-me">
+            {/* <div className="remember-me">
               <input type="checkbox" />
               Remember Me
-            </div>
+            </div> */}
             {errorMessage && <p className="error-message">{errorMessage}</p>}
             <button type="submit" className="login-button">
               Login to Continue

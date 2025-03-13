@@ -360,7 +360,7 @@ const Feedback = ({ studentId }) => {
 
             formData.append("activities", "");
         }
-        formData.append("subject", selectedSubject?.label || "");
+        formData.append("subject",`S - ${selectedIssueType?.value}`);
         formData.append("status", "Open");
         formData.append("priority", "");
         formData.append("issue_type", selectedIssueType?.value || "");
