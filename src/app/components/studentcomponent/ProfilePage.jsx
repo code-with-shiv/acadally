@@ -206,41 +206,42 @@ const ProfilePage = ({ subjectData }) => {
                       {badge.collected > -1 && (
   <div
     className="profile-badge-collection"
-    style={{
-      pointerEvents:
-        (badge.badge_type === "rockstar" ||
-          badge.badge_type === "ninja" ||
-          badge.badge_type === "marvel") &&
-        badge.collected < 1
-          ? "none"
-          : "auto",
-          cursor:
-        (badge.badge_type === "rockstar" ||
-          badge.badge_type === "ninja" ||
-          badge.badge_type === "marvel") &&
-        badge.collected < 1
-          ? "not-allowed"
-          : "pointer",
+    style={{cursor:'pointer'}}
+    // style={{
+    //   pointerEvents:
+    //     (badge.badge_type === "rockstar" ||
+    //       badge.badge_type === "ninja" ||
+    //       badge.badge_type === "marvel") &&
+    //     badge.collected < 1
+    //       ? "none"
+    //       : "auto",
+    //       cursor:
+    //     (badge.badge_type === "rockstar" ||
+    //       badge.badge_type === "ninja" ||
+    //       badge.badge_type === "marvel") &&
+    //     badge.collected < 1
+    //       ? "not-allowed"
+    //       : "pointer",
 
-      opacity:
-        (badge.badge_type === "rockstar" ||
-          badge.badge_type === "ninja" ||
-          badge.badge_type === "marvel") &&
-        badge.collected < 1
-          ? 0.5
-          : 1,
-    }}
+    //   opacity:
+    //     (badge.badge_type === "rockstar" ||
+    //       badge.badge_type === "ninja" ||
+    //       badge.badge_type === "marvel") &&
+    //     badge.collected < 1
+    //       ? 0.5
+    //       : 1,
+    // }}
     onClick={() => {
-      if (
-        !(
-          (badge.badge_type === "rockstar" ||
-            badge.badge_type === "ninja" ||
-            badge.badge_type === "marvel") &&
-          badge.collected < 1
-        )
-      ) {
+      // if (
+      //   !(
+      //     (badge.badge_type === "rockstar" ||
+      //       badge.badge_type === "ninja" ||
+      //       badge.badge_type === "marvel") &&
+      //     badge.collected < 1
+      //   )
+      // ) {
         handleBadgeClick(badge.badge_type);
-      }
+      // }
     }}
   >
     {badge.collected} Collected{" "}
