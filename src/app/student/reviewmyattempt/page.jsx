@@ -18,6 +18,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import axiosInstance from "../../auth";
 import DOMPurify from "dompurify";
 import Loader from "../../components/studentcomponent/Loader";
+import reviewmyicon from "../../../../public/images/studentimg/reviewmyicon.svg";
 // Component for rendering the question and handling quiz logic
 const Quiz = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -406,10 +407,10 @@ let questionValue = `Report Question => q.${reportedQuestionId}`
               <span className="question-segment-img">
                 {" "}
                 <Image
-                  src={
-                    questions[currentQuestionIndex].icon
-                      ? questions[currentQuestionIndex].icon
-                      : ""
+                  src={reviewmyicon
+                    // questions[currentQuestionIndex].icon
+                    //   ? questions[currentQuestionIndex].icon
+                    //   : ""
                   }
                   width={40}
                   height={40}

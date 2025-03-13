@@ -230,13 +230,34 @@ console.log('dob',dob);
   }, []);
 
   const handleImageUpload = (event) => {
+    // const file = event.target.files[0];
+    // if (file) {
+    //   const imageUrl = URL.createObjectURL(file); // Create a temporary URL to preview the image
+    //   setProfilePic(imageUrl);
+    //   setUploadUrl(file);
+    // }
+    // event.target.value = "";
+
     const file = event.target.files[0];
-    if (file) {
-      const imageUrl = URL.createObjectURL(file); // Create a temporary URL to preview the image
-      setProfilePic(imageUrl);
-      setUploadUrl(file);
+
+  if (file) {
+    const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+
+    if (file.size > maxSize) {
+      // alert("File size must be 5MB or less.");
+      event.target.value = ""; // Reset input field
+      toast.error("File size must be 5MB or less.");
+      return;
     }
-    event.target.value = "";
+
+    const imageUrl = URL.createObjectURL(file); // Create a temporary URL to preview the image
+    setProfilePic(imageUrl);
+    setUploadUrl(file);
+  }
+
+  event.target.value = ""; // Reset input field after upload
+
+    
   };
   const handleAddEmoji = async () => {
     setIsloader(true);
