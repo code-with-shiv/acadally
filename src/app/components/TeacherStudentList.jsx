@@ -249,6 +249,7 @@ export default function TeacherStudentList({
   };
 
   const handleDeleteAll = async () => {
+    setIsLoader(true);
     let matchStringAll = `${typeDeleteAll} ${schoolName}`;
     if (matchStringAll == confirmTextAll) {
       try {
@@ -271,11 +272,15 @@ export default function TeacherStudentList({
         } else {
           console.error(`Failed to ${typeDeleteAll} user`);
         }
+        setIsLoader(false);
       } catch (error) {
+        setIsLoader(false);
         console.error("An error occurred:", error);
       }
+      setIsLoader(false);
       setShowModal(false);
     } else {
+      setIsLoader(false);
       setErrorConfirmAll(1);
     }
   };
@@ -750,11 +755,24 @@ export default function TeacherStudentList({
                     onClick={(e) => e.stopPropagation()}
                   >
                     <h2>{`${typeDeleteAll} Users ? `}</h2>
-                    <p>
+                    {/* <p>
                       Your Users will be permanently deleted with no chance of
                       recovery. this cannot be undone.
-                    </p>
+                    </p> */}
 
+{typeDeleteAll == 'Suspend' ? (
+  <p>
+   {`Your Users will be removed from all the classes they are currently assigned to.`}
+  </p>
+) : typeDeleteAll == 'Reactivate' ? (
+  <p>
+    {`To reactivate this User, you must assign them to at least one class.`}
+  </p>
+) : (
+  <p>
+    {`Your Users will be permanently deleted with no chance of recovery. This cannot be undone.`}
+  </p>
+)}
                     <p>
                       Type <strong>{`${typeDeleteAll} ${schoolName}`}</strong>{" "}
                       to confirm:
@@ -786,7 +804,8 @@ export default function TeacherStudentList({
                         Cancel
                       </button>
                       <button onClick={handleDeleteAll} className="confirm-btn">
-                        Delete
+
+                      {typeDeleteAll == 'Suspend' ? 'Suspend' : typeDeleteAll == 'Reactivate' ? 'Reactivate' : 'Delete'}
                       </button>
                     </div>
                   </div>
@@ -1158,6 +1177,7 @@ const ActionMenu = ({
   const username = row.original.username;
   // setCallApi(6);
   const handleDelete = async () => {
+    setIsLoader(true);
     setShowDeleteModal(false);
 
     let matchString = `${typeDelete} ${username}`;
@@ -1178,6 +1198,7 @@ const ActionMenu = ({
           }
         );
         if (response.status == 200) {
+          setIsLoader(false);
           toast.success(response.data.message, {
             position: "bottom-center",
             autoClose: 5000,
@@ -1193,9 +1214,11 @@ const ActionMenu = ({
             setCallApi((prev) => (prev === 0 ? 1 : 0));
           }, 4000);
         } else {
+          setIsLoader(false);
           console.error(`Failed to ${typeDelete} user`);
         }
       } catch (error) {
+        setIsLoader(false);
         toast.error(error.message, {
           position: "bottom-center",
           autoClose: 5000,
@@ -1209,8 +1232,10 @@ const ActionMenu = ({
         });
         console.error("An error occurred:", error);
       }
+      setIsLoader(false);
       setShowModal(false);
     } else {
+      setIsLoader(false);
       setErrorConfirm(1);
     }
   };
@@ -1307,9 +1332,23 @@ const ActionMenu = ({
               onClick={(e) => e.stopPropagation()}
             >
               <h2>{`${typeDelete} ${role} ?`}</h2>
-              <p>
+              {/* <p>
                 {`Your ${role} will be permanently deleted with no chance of recovery. this cannot be undone.`}
-              </p>
+              </p> */}
+
+{typeDelete == 'Suspend' ? (
+  <p>
+   {`This ${role} will be removed from all the classes they are currently assigned to.`}
+  </p>
+) : typeDelete == 'Reactivate' ? (
+  <p>
+    {`To reactivate this ${role}, you must assign them to at least one class.`}
+  </p>
+) : (
+  <p>
+    {`Your ${role} will be permanently deleted with no chance of recovery. This cannot be undone.`}
+  </p>
+)}
 
               <p>
                 Type <strong>{`${typeDelete} ${username}`}</strong> to confirm:
@@ -1338,7 +1377,7 @@ const ActionMenu = ({
                   Cancel
                 </button>
                 <button onClick={handleDelete} className="confirm-btn">
-                  Delete
+                {typeDelete == 'Suspend' ? 'Suspend' : typeDelete == 'Reactivate' ? 'Reactivate' : 'Delete'}
                 </button>
               </div>
             </div>

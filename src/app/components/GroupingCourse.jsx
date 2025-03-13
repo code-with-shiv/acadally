@@ -772,6 +772,8 @@ if(gradeName > 0){
       ? selectedOptions.value
       : ""; // If it's an object, take the value
     setGradeName(value);
+    setSubjectlabel('');
+    setSubjects([]);
   };
 
   const isFormValid = () => {
