@@ -36,7 +36,7 @@ export default function ReshuffleStudent({ schoolId, schoolName,
   const [classSection, setClassSection] = useState([]);
   const [disableBtn, setDisableBtn] = useState(true);
   const [isLoader, setIsLoader] = useState(false);
-  const [newSection,setNewSection] = useState(0);
+  const [newSection,setNewSection] = useState([]);
   const router = useRouter();
   // Function to toggle modal
   console.log('test',appliedFilters);
@@ -290,12 +290,14 @@ export default function ReshuffleStudent({ schoolId, schoolName,
 
     console.log('appliedFiltersnew',appliedFilters);
     let newval = [newSection];
-    
+    console.log('newval',newval);
     let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
+
     if(class_id.length > 0){
       class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
-    }else{
-      class_id = newval;
+    }
+    else{
+      class_id =newval;
     }
     console.log('class_id',class_id);
     const apiUrl = class_id ? `onboarding/school/${schoolId}/reshuffle_students/?session_id=${API_SESSION_ID}&class_id=${class_id}` : `onboarding/school/${schoolId}/reshuffle_students/?session_id=${API_SESSION_ID}`;
