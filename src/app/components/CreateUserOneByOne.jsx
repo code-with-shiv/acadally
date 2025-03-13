@@ -46,7 +46,7 @@ export default function CreateUserOneByOne({
   const [logsData, setLogsData] = useState("");
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false); // State for password moda
   const [mobileNumberError, setMobileNumberError] = useState("");
-
+const[recall,setRecall] = useState(0);
   // Toggle password modal
   const toggleLogs = () => setIsLogsOpen(!isLogsOpen);
   const togglePasswordModal = () =>
@@ -486,6 +486,7 @@ export default function CreateUserOneByOne({
               },
             });
             setIsLoader(false);
+            setRecall((prev) => (prev == 0 ? 1 : 0));
             const successMsg = response.data.message;
             toast.success(successMsg, {
               position: "bottom-center",
@@ -566,6 +567,7 @@ export default function CreateUserOneByOne({
               },
             });
             setIsLoader(false);
+            setRecall((prev) => (prev == 0 ? 1 : 0));
             const successMsg = response.data.message;
             toast.success(successMsg, {
               position: "bottom-center",
@@ -801,7 +803,7 @@ export default function CreateUserOneByOne({
       setRolelabel(roleOptionsValue);
       setRoleName("teacher");
     }
-  }, [userRole, userid, classOptionData]); // Dependencies to watch for changes
+  }, [userRole, userid, classOptionData,recall]); // Dependencies to watch for changes
 
   const handleGoBack = () => {
     setIsLoader(true);

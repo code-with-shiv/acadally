@@ -166,7 +166,7 @@ const Quiz = () => {
     let description = descriptions.join(", ");
     console.log('description',description);
     
-let questionValue = `Report Question => q.${reportedQuestionId}`
+let questionValue = `RQ - ${reportedQuestionId}`
 let quiz_type =
       popupType == "Quest"
         ? "PE"

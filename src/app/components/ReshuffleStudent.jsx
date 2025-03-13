@@ -9,14 +9,15 @@ import Select, { components } from "react-select";
 import { FaAngleDown } from "react-icons/fa6";
 import axiosInstance from "../auth";
 import { useRouter } from "next/navigation";
-
+import Loader from "../components/Loader";
 const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 
 export default function ReshuffleStudent({ schoolId, schoolName,
   schoolCode,
   board,
   setAppliedFilters,
-  appliedFilters
+  appliedFilters,
+  sectionId
 }) {
   const [selectedClass, setSelectedClass] = useState({});
   const [isClassSelected, setIsClassSelected] = useState(false);
@@ -34,12 +35,22 @@ export default function ReshuffleStudent({ schoolId, schoolName,
   const [totalStudent, setTotalStudent] = useState(0);
   const [classSection, setClassSection] = useState([]);
   const [disableBtn, setDisableBtn] = useState(true);
+  const [isLoader, setIsLoader] = useState(false);
+  const [newSection,setNewSection] = useState(0);
   const router = useRouter();
   // Function to toggle modal
+  console.log('test',appliedFilters);
   const toggleModal = () => {
     setShowModal(!showModal);
   };
+
+  useEffect(() =>{
+    if(sectionId > 0){
+      setNewSection([sectionId]);
+    }
+  },[sectionId]);
   useEffect(() => {
+    setIsLoader(true);
     const apiCall = async () => {
       try {
         const response = await axiosInstance.get(`onboarding/schools/${schoolId}/sections_names/?session_id=${API_SESSION_ID}
@@ -76,6 +87,7 @@ export default function ReshuffleStudent({ schoolId, schoolName,
       } catch (error) {
         console.error("Error:", error);
       } finally {
+        setIsLoader(false);
       }
     };
     if (schoolId > 0) {
@@ -164,6 +176,12 @@ export default function ReshuffleStudent({ schoolId, schoolName,
       row.userId.toLowerCase().includes(searchInput.toLowerCase())
     );
   }, [searchInput, reshuffleData]);
+
+  // useEffect(() => {
+  //   console.log("reshuffleData updated:", reshuffleData);
+  // }, [reshuffleData]);
+
+  
   const columns = useMemo(
     () => [
       {
@@ -270,7 +288,16 @@ export default function ReshuffleStudent({ schoolId, schoolName,
 
   const reshuffleStudents = async () => {
 
+    console.log('appliedFiltersnew',appliedFilters);
+    let newval = [newSection];
+    
     let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
+    if(class_id.length > 0){
+      class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
+    }else{
+      class_id = newval;
+    }
+    console.log('class_id',class_id);
     const apiUrl = class_id ? `onboarding/school/${schoolId}/reshuffle_students/?session_id=${API_SESSION_ID}&class_id=${class_id}` : `onboarding/school/${schoolId}/reshuffle_students/?session_id=${API_SESSION_ID}`;
     try {
       const response = await axiosInstance({
@@ -303,6 +330,7 @@ export default function ReshuffleStudent({ schoolId, schoolName,
       });
       setSelectedClass({});
       setReshuffleData(transformedData);
+      // sectionId
     } catch (error) {
       console.error("Error calling the reshuffle API:", error);
     }
@@ -310,7 +338,7 @@ export default function ReshuffleStudent({ schoolId, schoolName,
 
   useEffect(() => {
     reshuffleStudents(); // Call the API when the component mounts
-  }, [callApi, schoolId]);
+  }, [callApi, schoolId,appliedFilters,newSection]);
 // console.log("selectedFlatRows",selectedFlatRows);
 
 useEffect(() => {
@@ -446,7 +474,7 @@ useEffect(() => {
           </div>
         </div>
         {isFilterOpen && <FilterBox toggleFilter={toggleFilter} appliedFilters={appliedFilters}
-          setAppliedFilters={setAppliedFilters} classOptions={classSection} setCallApi={setCallApi} />}
+          setAppliedFilters={setAppliedFilters} classOptions={classSection} setCallApi={setCallApi} setNewSection={setNewSection} />}
         <table {...getTableProps()} className="table">
           <thead>
             {headerGroups.map((headerGroup, headerGroupIndex) => (
@@ -511,6 +539,8 @@ useEffect(() => {
           </div>
         </div>
       </div>
+
+      {isLoader ? <Loader /> : ""}
       {showModal && (
         <>
           <div className="modal-overlay" onClick={toggleModal}>
@@ -555,7 +585,7 @@ useEffect(() => {
     </div>
   );
 }
-const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptions, setCallApi }) => {
+const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptions, setCallApi,setNewSection }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedClasses, setSelectedClasses] = useState(appliedFilters || []); // Initialize from applied filters
   const [showMoreClasses, setShowMoreClasses] = useState(false);
@@ -580,7 +610,9 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptio
     if ([...selectedClasses].length > 0) {
       setCallApi((prev) => (prev == 0 ? 1 : 0));
     }
+    console.log('selectedClasses',selectedClasses);
     setAppliedFilters([...selectedClasses]); // Persist the selection
+    setNewSection([]);
     toggleFilter(); // Close the modal
   };
 
@@ -590,6 +622,7 @@ const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptio
     setCallApi((prev) => (prev == 0 ? 1 : 0));
     setAppliedFilters([]);
     setSelectedClasses([]);
+    setNewSection([]);
   };
 
   return (

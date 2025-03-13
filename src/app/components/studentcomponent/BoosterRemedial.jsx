@@ -27,11 +27,11 @@ const BoosterRemedial = () => {
   const [showVideoPopup, setShowVideoPopup] = useState(false);
   const [showReportPopup, setShowReportPopup] = useState(false);
   const [paaData, setPaaData] = useState([]);
-  const [progressPercentage,setProgressPercentage] =useState(0);
-  const [progressLevel,setProgressLevel] = useState(0);
+  const [progressPercentage, setProgressPercentage] = useState(0);
+  const [progressLevel, setProgressLevel] = useState(0);
 
   const router = useRouter();
-  
+
   const handleBoostClick = () => {
     router.push("/student/boosterquiz"); // Update with your desired route
   };
@@ -45,7 +45,8 @@ const BoosterRemedial = () => {
           // ✅ Correct comparison
           setPaaData(parsedPaa);
 
-          const progress = (parsedPaa?.data?.topic_bar?.topic_percentage / 100) * 100;
+          const progress =
+            (parsedPaa?.data?.topic_bar?.topic_percentage / 100) * 100;
 
           setProgressPercentage(progress);
           setProgressLevel(parsedPaa?.data?.topic_bar?.label);
@@ -57,82 +58,89 @@ const BoosterRemedial = () => {
   }, []); // ✅ Empty dependency array prevents continuous re-renders
 
   console.log("paaData", paaData);
- 
 
-//   const feedback = [
-//     {
-//       lu_id: "LU000971",
-//       lu_name: "Measurement of length of line segments using ruler and divider",
-//       tag: null,
-//       child: [
-//         {
-//           lu_id: "CH001",
-//           lu_name: "Using a ruler for measurement",
-//           tag: null,
-//           child: [{
-//             lu_id: "CH0015",
-//             lu_name: " CH0023  measurement Using a ruler for measurement",
-//             tag: null,
-//             level: 1,
-//           },
-//             {
-//               lu_id: "CH0015",
-//               lu_name: " CH0015 Using a ruler for measurement",
-//               tag: null,
-//               level: 1,
-//               child: [
-//                 {
-//                   lu_id: "CH0015",
-//                   lu_name: " CH0023  measurement Using a ruler for measurement",
-//                   tag: null,
-//                   level: 1,
-//                 },
-//             ]
-//             },
-            
-//           ],
-//         }
-//       ],
-//     },
-//     {
-//       lu_id: "LU000972",
-//       lu_name: "Comparison of line segments by observation method",
-//       tag: null,
-//       child: [
-//         {
-//           lu_id: "CH003",
-//           lu_name: "Visual comparison of lines",
-//           tag: null,
-//           child: [
-//             {
-//               lu_id: "CH001",
-//               lu_name: "Using a ruler for measurement",
-//               tag: null,
-//               level: 1,
-//             },
-//             {
-//               lu_id: "CH002",
-//               lu_name: "Using a divider",
-//               tag: null,
-//               child: [
-//                 {
-//                   lu_id: "CH0015",
-//                   lu_name: " CH0015 Using a ruler for measurement",
-//                   tag: null,
-//                   level: 1,
-//                 },
-                
-//               ],
-              
-//             },
-//           ],
-//         },
-//       ],
-//     },
-//   ];
+  //   const feedback = [
+  //     {
+  //       lu_id: "LU000971",
+  //       lu_name: "Measurement of length of line segments using ruler and divider",
+  //       tag: null,
+  //       child: [
+
+  //         {
+  //             lu_id: "CH0015",
+  //             lu_name: " CH0015 Using a ruler for measurement",
+  //             tag: null,
+  //             level: 1,
+  //             child: [ ]
+  //           },
+  //         {
+  //           lu_id: "CH001",
+  //           lu_name: "Using a ruler for measurement",
+  //           tag: null,
+  //           child: [{
+  //             lu_id: "CH0015",
+  //             lu_name: " CH0023  measurement Using a ruler for measurement",
+  //             tag: null,
+  //             level: 1,
+  //           },
+  //             {
+  //               lu_id: "CH0015",
+  //               lu_name: " CH0015 Using a ruler for measurement",
+  //               tag: null,
+  //               level: 1,
+  //               child: [
+  //                 {
+  //                   lu_id: "CH0015",
+  //                   lu_name: " CH0023  measurement Using a ruler for measurement",
+  //                   tag: null,
+  //                   level: 1,
+  //                 },
+  //             ]
+  //             },
+
+  //           ],
+  //         }
+  //       ],
+  //     },
+  //     {
+  //       lu_id: "LU000972",
+  //       lu_name: "Comparison of line segments by observation method",
+  //       tag: null,
+  //       child: [
+  //         {
+  //           lu_id: "CH003",
+  //           lu_name: "Visual comparison of lines",
+  //           tag: null,
+  //           child: [
+  //             {
+  //               lu_id: "CH001",
+  //               lu_name: "Using a ruler for measurement",
+  //               tag: null,
+  //               level: 1,
+  //             },
+  //             {
+  //               lu_id: "CH002",
+  //               lu_name: "Using a divider",
+  //               tag: null,
+  //               child: [
+  //                 {
+  //                   lu_id: "CH0015",
+  //                   lu_name: " CH0015 Using a ruler for measurement",
+  //                   tag: null,
+  //                   level: 1,
+  //                 },
+
+  //               ],
+
+  //             },
+  //           ],
+  //         },
+  //       ],
+  //     },
+  //   ];
 
   console.log("paaData", paaData);
-//   console.log("feedback", feedback);
+  //   console.log("feedback", feedback);
   const quizlength = paaData?.data?.booster_module?.length || 0;
   console.log("quizlength", quizlength);
   return (
@@ -168,7 +176,7 @@ const BoosterRemedial = () => {
             </div>
           </div>
         </div>
-        
+
         <div style={{ position: "relative", top: "-4px" }}>
           <div
             className="plant-container"
@@ -182,9 +190,24 @@ const BoosterRemedial = () => {
           >
             <Image src={ProgressTree} alt="plant" width={35} height={35} />
             {/* opacitytree1 */}
-            <Image src={progressLevel == 1 ? ProgressTree : opacitytree1} alt="plant" width={35} height={35} />
-            <Image src={progressLevel == 2 ? ProgressTree : opacitytree2} alt="plant" width={35} height={35} />
-            <Image src={progressLevel == 3 ? ProgressTree : opacitytree3} alt="plant" width={35} height={35} />
+            <Image
+              src={progressLevel == 1 ? ProgressTree : opacitytree1}
+              alt="plant"
+              width={35}
+              height={35}
+            />
+            <Image
+              src={progressLevel == 2 ? ProgressTree : opacitytree2}
+              alt="plant"
+              width={35}
+              height={35}
+            />
+            <Image
+              src={progressLevel == 3 ? ProgressTree : opacitytree3}
+              alt="plant"
+              width={35}
+              height={35}
+            />
           </div>
 
           <div className="progress-flowerbar-background">
@@ -200,12 +223,7 @@ const BoosterRemedial = () => {
             ></div>
           </div>
         </div>
-        
-
       </div>
-
-
-
 
       <div className="booster-card-main">
         <div
@@ -225,18 +243,7 @@ const BoosterRemedial = () => {
                   <div
                     className="flexarrow"
                     style={index === 1 || index === 2 ? { top: "-330px" } : {}}
-                  >
-                    {/* <Image
-            src={
-              index === 0
-                ? SmallArrow
-                : index === 1 || index === 2
-                ? VeryBigArrow
-                : VeryBigArrow // Fallback if needed
-            }
-            alt="Arrow Icon"
-          /> */}
-                  </div>
+                  ></div>
 
                   <div className="booster-feedback-topcard2">
                     <div className="dfac1">
@@ -358,7 +365,7 @@ const BoosterRemedial = () => {
                                       className="flexarrow"
                                       style={{
                                         top: "-170px",
-                                        left: "110px",
+                                        left: "30px",
                                       }}
                                     >
                                       <Image
@@ -367,7 +374,7 @@ const BoosterRemedial = () => {
                                       />
                                     </div>
 
-                                    <div className="booster-feedback-topcard3">
+                                    <div className="booster-feedback-topcard4">
                                       <div className="dfac1">
                                         <p className="topcard-txt">
                                           {itemchild.lu_name}
@@ -377,73 +384,74 @@ const BoosterRemedial = () => {
                                   </div>
                                 )}
 
+                                {Array.isArray(itemchild?.child) &&
+                                  itemchild?.child.map((sub, itemsub) => {
+                                    //   if (itemIndex == 0) return null; // Skip first item
 
-{Array.isArray(itemchild?.child) &&
-                          itemchild?.child.map((sub, itemsub) => {
-                            //   if (itemIndex == 0) return null; // Skip first item
+                                    console.log("itemIndex", sub);
 
-                            console.log("itemIndex", sub);
+                                    return (
+                                      <div key={itemsub}>
+                                        {itemsub == 0 && (
+                                          <div className="d-flex feedback-needscard1">
+                                            <div
+                                              className="flexarrow"
+                                              style={{
+                                                top: "-20px",
+                                                left: "30px",
+                                              }}
+                                            >
+                                              <Image
+                                                src={BoosterUpArrow}
+                                                alt="Coin Icon"
+                                              />
+                                            </div>
 
-                            return (
-                              <div key={itemsub}>
-                                {itemsub == 0 && (
-                                  <div className="d-flex feedback-needscard1">
-                                    <div
-                                      className="flexarrow"
-                                      style={{ top: "-20px", left: "30px" }}
-                                    >
-                                      <Image
-                                        src={BoosterUpArrow}
-                                        alt="Coin Icon"
-                                      />
-                                    </div>
+                                            <div
+                                              className={
+                                                {
+                                                  0: "booster-feedback-topcard5",
+                                                  1: "booster-feedback-topcard6",
+                                                  2: "booster-feedback-topcard7",
+                                                }[itemsub] || ""
+                                              }
+                                            >
+                                              <div className="dfac1">
+                                                <p className="topcard-txt">
+                                                  {sub.lu_name}
+                                                </p>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        )}
 
-                                    <div
-                                      className={
-                                        {
-                                          0: "booster-feedback-topcard5",
-                                          1: "booster-feedback-topcard6",
-                                          2: "booster-feedback-topcard7",
-                                        }[itemsub] || ""
-                                      }
-                                    >
-                                      <div className="dfac1">
-                                        <p className="topcard-txt">
-                                          {sub.lu_name}
-                                        </p>
+                                        {itemsub > 0 && (
+                                          <div className="d-flex feedback-needscard1">
+                                            <div
+                                              className="flexarrow"
+                                              style={{
+                                                top: "-170px",
+                                                left: "110px",
+                                              }}
+                                            >
+                                              <Image
+                                                src={BoosterUpBigArrow}
+                                                alt="Coin Icon"
+                                              />
+                                            </div>
+
+                                            <div className="booster-feedback-topcard3">
+                                              <div className="dfac1">
+                                                <p className="topcard-txt">
+                                                  {sub.lu_name}
+                                                </p>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        )}
                                       </div>
-                                    </div>
-                                  </div>
-                                )}
-
-                                {itemsub > 0 && (
-                                  <div className="d-flex feedback-needscard1">
-                                    <div
-                                      className="flexarrow"
-                                      style={{
-                                        top: "-170px",
-                                        left: "110px",
-                                      }}
-                                    >
-                                      <Image
-                                        src={BoosterUpBigArrow}
-                                        alt="Coin Icon"
-                                      />
-                                    </div>
-
-                                    <div className="booster-feedback-topcard3">
-                                      <div className="dfac1">
-                                        <p className="topcard-txt">
-                                          {sub.lu_name}
-                                        </p>
-                                      </div>
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
-
+                                    );
+                                  })}
                               </div>
                             );
                           })}
