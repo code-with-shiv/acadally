@@ -1,5 +1,5 @@
 "use client"
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useTable, useSortBy, useRowSelect } from "react-table";
 import { FaArrowLeft, FaCaretDown, FaCaretUp } from "react-icons/fa";
 import { FiFilter } from "react-icons/fi";
@@ -10,6 +10,7 @@ import { FaAngleDown } from "react-icons/fa6";
 import axiosInstance from "../auth";
 import { useRouter } from "next/navigation";
 import Loader from "../components/Loader";
+import axios from "axios";
 const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 
 export default function ReshuffleStudent({ schoolId, schoolName,
@@ -17,7 +18,9 @@ export default function ReshuffleStudent({ schoolId, schoolName,
   board,
   setAppliedFilters,
   appliedFilters,
-  sectionId
+  sectionId,
+  setNewSection,
+  newSection
 }) {
   const [selectedClass, setSelectedClass] = useState({});
   const [isClassSelected, setIsClassSelected] = useState(false);
@@ -36,19 +39,21 @@ export default function ReshuffleStudent({ schoolId, schoolName,
   const [classSection, setClassSection] = useState([]);
   const [disableBtn, setDisableBtn] = useState(true);
   const [isLoader, setIsLoader] = useState(false);
-  const [newSection,setNewSection] = useState([]);
+  // const [data, setData] = useState([]);
+
+  // const [newSection,setNewSection] = useState([]);
   const router = useRouter();
   // Function to toggle modal
   console.log('test',appliedFilters);
   const toggleModal = () => {
     setShowModal(!showModal);
   };
-
-  useEffect(() =>{
-    if(sectionId > 0){
-      setNewSection([sectionId]);
-    }
-  },[sectionId]);
+console.log('newSection11',newSection);
+  // useEffect(() =>{
+  //   if(sectionId > 0){
+  //     setNewSection([sectionId]);
+  //   }
+  // },[sectionId]);
   useEffect(() => {
     setIsLoader(true);
     const apiCall = async () => {
@@ -172,11 +177,16 @@ export default function ReshuffleStudent({ schoolId, schoolName,
   };
   // Filter the data based on search input
   const data = useMemo(() => {
+    console.log('reshuffleDatanew',reshuffleData);
     return reshuffleData.filter((row) =>
       row.userId.toLowerCase().includes(searchInput.toLowerCase())
     );
   }, [searchInput, reshuffleData]);
 
+  // useEffect(() => {
+  //   setData(reshuffleData.filter(row => row.userId.toLowerCase().includes(searchInput.toLowerCase())));
+  // }, [searchInput, reshuffleData]);
+  
   // useEffect(() => {
   //   console.log("reshuffleData updated:", reshuffleData);
   // }, [reshuffleData]);
@@ -286,61 +296,192 @@ export default function ReshuffleStudent({ schoolId, schoolName,
     // Add any other logic you need to handle here
   };
 
-  const reshuffleStudents = async () => {
+  const controllerRef = useRef(null); // Store the AbortController
 
-    console.log('appliedFiltersnew',appliedFilters);
-    let newval = [newSection];
-    console.log('newval',newval);
-    let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
+const reshuffleStudents = async () => {
+  // Cancel the previous request if there is one
+  if (controllerRef.current) {
+    controllerRef.current.abort();
+  }
 
-    if(class_id.length > 0){
-      class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
+  // Create a new controller for the new request
+  controllerRef.current = new AbortController();
+  const { signal } = controllerRef.current;
+
+  console.log("appliedFiltersnew", appliedFilters);
+
+  let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
+  let apiUrl = `onboarding/school/${schoolId}/reshuffle_students/?session_id=${API_SESSION_ID}`;
+
+  console.log("newtest", newSection);
+  if (newSection > 0 && class_id) {
+    console.log("A");
+    apiUrl += `&class_id=${class_id}`;
+  } else if (newSection > 0) {
+    console.log("B");
+    apiUrl += `&class_id=${sectionId}`;
+  } else if (class_id) {
+    console.log("C");
+    apiUrl += `&class_id=${class_id}`;
+  } else {
+    if (newSection > 0) {
+      console.log("D");
+      apiUrl += `&class_id=${newSection}`;
     }
-    else{
-      class_id =newval;
-    }
-    console.log('class_id',class_id);
-    const apiUrl = class_id ? `onboarding/school/${schoolId}/reshuffle_students/?session_id=${API_SESSION_ID}&class_id=${class_id}` : `onboarding/school/${schoolId}/reshuffle_students/?session_id=${API_SESSION_ID}`;
-    try {
-      const response = await axiosInstance({
-        method: "get", // Use 'post' if this API requires it
-        url: apiUrl,
-      });
+  }
+
+  try {
+    const response = await axiosInstance.get(apiUrl, { signal });
+
+    if (response.data.status === "success") {
+      console.log("Latest API Response:", response);
       setTotalStudent(response.data.data.students_count);
-      const reshuffledClassData = response.data.data.classes.map(
-        (reshuffle) => ({
-          label: reshuffle.section_name,
-          value: reshuffle.class_code,
-        })
-      );
+
+      const reshuffledClassData = response.data.data.classes.map((reshuffle) => ({
+        label: reshuffle.section_name,
+        value: reshuffle.class_code,
+      }));
 
       setReshuffledClassDatas(reshuffledClassData);
-      const transformedData = response.data.data.students.map((student) => {
-        return {
-          userId: student.user_id.toString(),
-          firstName: student.first_name,
-          lastName: student.last_name,
-          classSection: student.class_name,
-          moveTo: [
-            ...student.reshuffle_classes.map((reshuffle) => ({
-              label: reshuffle.section_name,
-              value: reshuffle.class_code,
-            })),
-          ],
-          status: "",
-        };
-      });
+
+      const transformedData = response.data.data.students.map((student) => ({
+        userId: student.user_id.toString(),
+        firstName: student.first_name,
+        lastName: student.last_name,
+        classSection: student.class_name,
+        moveTo: student.reshuffle_classes.map((reshuffle) => ({
+          label: reshuffle.section_name,
+          value: reshuffle.class_code,
+        })),
+        status: "",
+      }));
+
       setSelectedClass({});
       setReshuffleData(transformedData);
-      // sectionId
-    } catch (error) {
+    }
+  } catch (error) {
+    if (axios.isCancel(error)) {
+      console.log("Previous API call cancelled:", error.message);
+    } else {
       console.error("Error calling the reshuffle API:", error);
     }
-  };
+  }
+};
 
-  useEffect(() => {
-    reshuffleStudents(); // Call the API when the component mounts
-  }, [callApi, schoolId,appliedFilters,newSection]);
+// useEffect to trigger reshuffleStudents()
+useEffect(() => {
+  console.log("Triggered useEffect with:", { schoolId, newSection, appliedFilters });
+
+  reshuffleStudents(); // Call API when any dependency changes
+
+  return () => {
+    if (controllerRef.current) {
+      controllerRef.current.abort();
+    }
+  };
+}, [callApi, schoolId, appliedFilters, newSection]);
+
+//   const reshuffleStudents = async () => {
+
+//     console.log('appliedFiltersnew',appliedFilters);
+
+
+//     let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
+//     let apiUrl = `onboarding/school/${schoolId}/reshuffle_students/?session_id=${API_SESSION_ID}`;
+// console.log('newtest',newSection);
+//     if (newSection > 0 && class_id) {
+//       console.log('class_idee',class_id);
+//       console.log('newSection',newSection);
+//       console.log('A');
+//       apiUrl += `&class_id=${class_id}`;
+//     } else if (newSection > 0) {
+//       console.log('B');
+//       apiUrl += `&class_id=${sectionId}`;
+//     } else if(class_id) {
+//       console.log('C');
+//       apiUrl += `&class_id=${class_id}`;
+//     }else{
+//       if(newSection > 0){
+//         console.log('d');
+//       apiUrl += `&class_id=${newSection}`;
+//       }
+//     }
+
+//     try {
+//       const response = await axiosInstance.get(apiUrl);
+
+      
+//       if(response.data.status == 'success'){
+
+      
+//       console.log('responseresponse',response);
+//       setTotalStudent(response.data.data.students_count);
+//       const reshuffledClassData = response.data.data.classes.map(
+//         (reshuffle) => ({
+//           label: reshuffle.section_name,
+//           value: reshuffle.class_code,
+//         })
+//       );
+
+//       setReshuffledClassDatas(reshuffledClassData);
+//       const transformedData = response.data.data.students.map((student) => {
+//         return {
+//           userId: student.user_id.toString(),
+//           firstName: student.first_name,
+//           lastName: student.last_name,
+//           classSection: student.class_name,
+//           moveTo: [
+//             ...student.reshuffle_classes.map((reshuffle) => ({
+//               label: reshuffle.section_name,
+//               value: reshuffle.class_code,
+//             })),
+//           ],
+//           status: "",
+//         };
+//       });
+//       setSelectedClass({});
+//       setReshuffleData(transformedData);
+//     }
+//       // sectionId
+//     } catch (error) {
+//       console.error("Error calling the reshuffle API:", error);
+//     }
+//   };
+
+//   useEffect(() => {
+//   console.log("Triggered useEffect with:", { schoolId, newSection, appliedFilters });
+//   if (schoolId > 0) {
+//     reshuffleStudents();
+//   }
+  
+//   if (schoolId > 0 && appliedFilters.length > 0) {
+//     reshuffleStudents();
+//   }
+
+//   if (schoolId > 0 && newSection > 0) {
+//     reshuffleStudents();
+//   }
+
+//   console.log('schoolnewSection',appliedFilters);
+//     console.log('schoolnewSection2',newSection);
+//     console.log('schoolnewSection2',schoolId);
+  
+// }, [callApi, schoolId, appliedFilters, newSection]);
+
+
+// useEffect(() => {
+//   console.log("Triggered useEffect with:", { schoolId, newSection, appliedFilters });
+
+//   // setReshuffleData([]);
+//   if (schoolId > 0 ) {
+//     reshuffleStudents();
+//   }
+
+//   console.log('schoolnewSection',appliedFilters);
+//     console.log('schoolnewSection2',newSection);
+//     console.log('schoolnewSection2',schoolId);
+  
+// }, [schoolId]);
 // console.log("selectedFlatRows",selectedFlatRows);
 
 useEffect(() => {
@@ -397,9 +538,11 @@ useEffect(() => {
             "Content-Type": "application/json",
           },
         });
-        callApi == 0 ? setCallApi(1) : setCallApi(0);
+        // callApi == 0 ? setCallApi(1) : setCallApi(0);
+        setCallApi((prev) => (prev == 0 ? 1 : 0));
       } catch (error) {
-        callApi == 0 ? setCallApi(1) : setCallApi(0);
+        // callApi == 0 ? setCallApi(1) : setCallApi(0);
+        setCallApi((prev) => (prev == 0 ? 1 : 0));
         console.error("Error calling API:", error);
       }
     };
@@ -476,7 +619,7 @@ useEffect(() => {
           </div>
         </div>
         {isFilterOpen && <FilterBox toggleFilter={toggleFilter} appliedFilters={appliedFilters}
-          setAppliedFilters={setAppliedFilters} classOptions={classSection} setCallApi={setCallApi} setNewSection={setNewSection} />}
+          setAppliedFilters={setAppliedFilters} classOptions={classSection} setCallApi={setCallApi} setNewSection={setNewSection} newSection={newSection}/>}
         <table {...getTableProps()} className="table">
           <thead>
             {headerGroups.map((headerGroup, headerGroupIndex) => (
@@ -587,7 +730,7 @@ useEffect(() => {
     </div>
   );
 }
-const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptions, setCallApi,setNewSection }) => {
+const FilterBox = ({ toggleFilter, appliedFilters, setAppliedFilters, classOptions, setCallApi,setNewSection,newSection }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedClasses, setSelectedClasses] = useState(appliedFilters || []); // Initialize from applied filters
   const [showMoreClasses, setShowMoreClasses] = useState(false);

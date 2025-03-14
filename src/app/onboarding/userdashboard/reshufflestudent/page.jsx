@@ -12,6 +12,7 @@ export default function Reshuffling() {
   const [schoolId, setSchoolid] = useState(0);
   const [schoolName, setSchoolName] = useState("");
   const [schoolCode, setSchoolCode] = useState("");
+  const [newSection,setNewSection] = useState(0);
   const [board, setBoard] = useState("");
   const [sectionId, setSectionId] = useState(0);
   const [sidebarActive, setSidebarActive] = useState("Schools");
@@ -35,11 +36,12 @@ export default function Reshuffling() {
   useEffect(() => {
     if(sectionId > 0){
     const sectionArray = Array.isArray(sectionId) ? sectionId : [Number(sectionId)];
+    setNewSection(sectionId);
     setAppliedFilters(sectionArray);
     console.log("sectionArraysectionArray",sectionArray);
     }
   }, [sectionId]);
-
+console.log('home',newSection);
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 925) {
@@ -77,7 +79,7 @@ console.log('sectionidparam',sectionidparam);
         {schoolId > 0 && ( // Only render ReshuffleStud           ent when schoolId is valid
         <main>
           <ReshuffleStudent schoolId={schoolId} schoolName={schoolName} schoolCode={schoolCode} board={board} setAppliedFilters={setAppliedFilters}
-            appliedFilters={appliedFilters} sectionId={sectionId}/>
+            appliedFilters={appliedFilters} sectionId={sectionId} setNewSection={setNewSection} newSection={newSection}/>
         </main>
       )}
 
