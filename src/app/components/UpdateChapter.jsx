@@ -306,7 +306,9 @@ export default function AddChapter({ courseid }) {
 
                         if (course.chapters && course.chapters.length > 0) {
                             const formattedChapters = course.chapters.map((chapter) => ({
+                                id: chapter.id,
                                 name: chapter.name,
+                                is_locked: chapter.is_locked,
                                 topics: chapter.topics.map((topic) => ({
                                     id: topic.id,
                                     title: topic.name,
@@ -454,8 +456,9 @@ export default function AddChapter({ courseid }) {
         // Prepare formatted chapters data by filtering out unchecked units
         const formattedChaptersData = {
             chapters: chapters.map((chapter, chapterIndex) => ({
+                id: chapter.id,
                 name: chapter.name,
-                is_locked: false,
+                is_locked: chapter.is_locked,
                 topics: chapter.topics.map((topic, topicIndex) => ({
                     id: topic.id,
                     name: topic.title,

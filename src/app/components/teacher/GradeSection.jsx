@@ -340,7 +340,17 @@ const GradeSection = () => {
 
 
 
+    // Search State
+    const [searchQuery, setSearchQuery] = useState("");
 
+    // Filtered Chapters & Students
+    const filteredChapters = chapters.filter((chapter) =>
+        chapter.chapter_name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    const filteredStudents = students.filter((student) =>
+        student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
     return (
         <div className="class-overview-container">
             {/* {loading ? <Loader /> : ''} */}
@@ -356,7 +366,7 @@ const GradeSection = () => {
                        
                         <div class="report-search-container">
                             <div class="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
-                            <input type="text" class="report-search-input" placeholder="Search" />
+                            <input type="text" class="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}/>
                         </div>
 
                         <p style={{ fontSize: '12px' }}> <Image src={ReportShot} alt="Report Shot" width={15} height={15} /> Sort by </p>
@@ -402,7 +412,7 @@ const GradeSection = () => {
                 {/* Render Chapters Tab */}
                 {activeTab === "chapters" && (
                     <div>
-                        {chapters.map((chapter, index) => (
+                        {filteredChapters.map((chapter, index) => (
                             <div key={index} className="chart-section topic-title mb20" onClick={() => setPopupOpen(true)}>
                                 <div className="assignment" style={{ width: '30%' }}>
                                     <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
@@ -479,7 +489,7 @@ const GradeSection = () => {
                 {/* Render Students Tab */}
                 {activeTab === "students" && (
                     <div>
-                        {students.map((student, index) => (
+                        {filteredStudents.map((student, index) => (
                             <div key={index} className="chart-section topic-title mb20">
                                 <div className="assignment" style={{ width: '30%' }}>
                                     <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
@@ -494,7 +504,25 @@ const GradeSection = () => {
                                         </p>
                                     </div>
                                 </div>
-
+                                
+                                <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
+                                    <Image src={ReportFlag} alt="Flag" width={20} height={20} />
+                                    <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
+                                    <div style={{ width: 40, height: 40 }}>
+                                        <CircularProgressbar
+                                            value={student.completion*100}
+                                            text={`${student.completion*100}%`}
+                                            strokeWidth={10}
+                                            styles={buildStyles({
+                                                textSize: '24px',
+                                                pathColor: `#6166AE`,
+                                                textColor: '#6166AE',
+                                                trailColor: '#E0E0E0',
+                                            })}
+                                        />
+                                    </div>
+                                </div>
+                                
                                 <div style={{
                                     width: '1.5px',
                                     height: '50px',
@@ -503,18 +531,18 @@ const GradeSection = () => {
                                 }}></div>
 
                                 <div className="df" style={{ width: '30%' }}>
-                                    <p className="subheading" style={{ fontSize: "14px" }}>Learning Progress</p>
+                                    <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
                                     <div style={{ width: '100%' }}>
-                                        <ProgressBar style={{ height: '25px', borderRadius: '5px' }}>
-                                            <ProgressBar
-                                                now={student.completion_reach || 0}
-                                                key={index}
-                                                style={{ backgroundColor: '#24AD60' }}
-                                                label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{student.completion_reach}%</span>}
-                                            />
+                                        <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
+                                            <ProgressBar now={student.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{student.proficiency_level?.master * 100}%</span>} />
+                                            <ProgressBar now={student.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{student.proficiency_level?.proficiency * 100}%</span>} />
+                                            <ProgressBar now={student.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{student.proficiency_level?.developing * 100}%</span>} />
+                                            <ProgressBar now={student.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{student.proficiency_level?.critical * 100}%</span>} />
                                         </ProgressBar>
                                     </div>
                                 </div>
+                                
+
 
                                 <div style={{ width: '10%', marginTop: '25px' }}>
                                     <button className='viewReportBtn' onClick={() => router.push(`studentdetails/?class_id=${class_id}&course_id=${course_id}&student_id=${student.student_id}`)}>

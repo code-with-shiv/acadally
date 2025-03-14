@@ -1366,7 +1366,7 @@ const Mensuration = () => {
                   </button>
                 </div>
                 <p className="modalDetail">
-                  Understanding Elementary Shapes - <span>{selectedAssignment?.length} Questions</span>
+                  {selectedAssignment?.chapter_name} - <span>{selectedAssignment?.length} Questions</span>
                 </p>
                 <div className="view-toggle">
                   <button

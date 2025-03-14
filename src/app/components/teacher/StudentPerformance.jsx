@@ -18,11 +18,14 @@ import ReportBtn from '../../../../public/images/teacher/ReportBtn.svg';
 import { Modal } from "react-bootstrap";
 import ReportVector from '../../../../public/images/teacher/ReportVector.svg';
 import ReportGrow from '../../../../public/images/teacher/ReportGrow.svg';
-import { chapter_student_performance_breakdown } from '../../api/teacherAPI';
+import { student_performance, chapter_student_performance_breakdown } from '../../api/teacherAPI';
 import ReportStudent from '../../../../public/images/teacher/ReportStudent.svg';
 
 import ReportBoosterArrow1 from '../../../../public/images/teacher/ReportBoosterArrow1.png';
 import ReportBoosterArrow2 from '../../../../public/images/teacher/ReportBoosterArrow2.png';
+import BoosterUpArrow from '../../../../public/images/studentimg/BoosterUpArrow.svg';
+import BoosterUpBigArrow from '../../../../public/images/studentimg/BoosterUpBigArrow.svg';
+
 import ReportShot from '../../../../public/images/teacher/ReportShot.svg';
 import { FiChevronDown, FiChevronUp } from 'react-icons/fi'; // Chevron icons for toggle
 
@@ -35,13 +38,13 @@ const StudentPerformance = () => {
     const [activeTab, setActiveTab] = useState("ongoing");
     const [selectedClass, setSelectedClass] = useState(null);
     const [showPopup, setShowPopup] = useState(false);
-    const [isPopupOpen, setPopupOpen] = useState(false);
+    const [isStudentPopupOpen, setStudentPopupOpen] = useState(false);
     const [class_id, setClassId] = useState(null);
     const [course_id, setCourseId] = useState(null);
     const [student_id, setChapterId] = useState(null);
 
     const handleClosePopup = () => {
-        setPopupOpen(false);
+        setStudentPopupOpen(false);
     };
 
     useEffect(() => {
@@ -169,7 +172,7 @@ const StudentPerformance = () => {
     useEffect(() => {
         const fetchPerformanceData = async () => {
             try {
-                const response = await chapter_student_performance_breakdown(class_id, course_id, student_id);
+                const response = await student_performance(class_id, course_id, student_id);
                 if (response?.status === "success" && response.data) {
                     setStudentPerformance(response.data);
                 }
@@ -200,115 +203,280 @@ const StudentPerformance = () => {
 
 
 
-    
-    
-        const [toggleState, setToggleState] = useState({});
-    
-        const toggleSubtopic = (index) => {
-            setToggleState(prevState => ({
-                ...prevState,
-                [index]: !prevState[index]
-            }));
-        };
-    
-    
-        const SubtopicBox = ({ status, title, index, toggleState, toggleSubtopic }) => {
-            return (
-                <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px' }}>
-                    <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <span className="subtopic-line" style={{ height: '50px' }}></span>
-                            <p className="df g5">
-                                {title}
-                                <span className={`status-badge ${status}`}>{status}</span>
-                            </p>
-                        </div>
-    
-                        <div
-                            className="subtopic-toggle-icon"
-                            style={{ cursor: 'pointer', fontSize: '24px' }}
-                            onClick={() => toggleSubtopic(index)}
-                        >
-                            {toggleState[index] ? <FiChevronUp /> : <FiChevronDown />}
-                        </div>
+
+
+    const [toggleState, setToggleState] = useState({});
+
+    const toggleSubtopic = (index) => {
+        setToggleState(prevState => ({
+            ...prevState,
+            [index]: !prevState[index]
+        }));
+    };
+
+
+    const SubtopicBox = ({ status, title, index, toggleState, toggleSubtopic, paaFeedback }) => {
+        return (
+            <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px' }}>
+                <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span className="subtopic-line" style={{ height: '50px' }}></span>
+                        <p className="df g5">
+                            {title}
+                            <span className={`status-badge ${status.toLowerCase()}`}>{status}</span>
+                        </p>
                     </div>
-    
-                    {toggleState[index] && (
-                        <div className="subtopic-content">
-    
-    
-                            <div className='reportfeedbackCard1'>
-                                <div className='report-boosterPaa'>
-                                    <button class="reportBtnProficient">Proficient</button>
-                                    Difference between temperature and thermometers
-                                </div>
-                            </div>
-    
-    
-    
-                            <div className='reportfeedbackCard2'>
-                                <div class="flexarrow">
-                                    <Image src={ReportBoosterArrow1} alt="Assignment Icon" width={60} height={60} />
-                                </div>
-    
-                                <div className='report-boosterPaa'>
-                                    <button class="reportBtnProficient">Proficient</button>
-                                    Difference between temperature and thermometers
-                                </div>
-                            </div>
-    
-                            <div className='reportfeedbackCard3'>
-                                <div class="flexarrow">
-                                    <Image src={ReportBoosterArrow1} alt="Assignment Icon" width={60} height={60} />
-                                </div>
-    
-                                <div className='report-boosterPaa'>
-                                    <button class="reportBtnNeedspractice">Need Practice</button>
-                                    Difference between temperature and thermometers
-                                </div>
-                            </div>
-    
-    
-                            <div className='reportfeedbackCard3'>
-                                <div class="flexarrow" style={{ top: '-80px', left: '18px' }}>
-                                    <Image src={ReportBoosterArrow2} alt="Assignment Icon" width={60} height={140} />
-                                </div>
-    
-                                <div className='report-boosterPaa'>
-                                    <button class="reportBtnProficient">Proficient</button>
-                                    Difference between temperature and thermometers
-                                </div>
-                            </div>
-    
-                            <div className='reportfeedbackCard3'>
-                                <div class="flexarrow" style={{ top: '-80px', left: '18px' }}>
-                                    <Image src={ReportBoosterArrow2} alt="Assignment Icon" width={60} height={140} />
-                                </div>
-    
-                                <div className='report-boosterPaa'>
-                                    <button class="reportBtnProficient">Proficient</button>
-                                    Difference between temperature and thermometers
-                                </div>
-                            </div>
-    
-    
-                        </div>
-                    )}
+
+                    <div
+                        className="subtopic-toggle-icon"
+                        style={{ cursor: 'pointer', fontSize: '24px' }}
+                        onClick={() => toggleSubtopic(index)}
+                    >
+                        {toggleState[index] ? <FiChevronUp /> : <FiChevronDown />}
+                    </div>
                 </div>
-            );
-        };
-    
-    
-    
+
+                {toggleState[index] && (
+                    <div className="subtopic-content" style={{ gap: '10px' }}>
+                        {paaFeedback?.map((feedback, feedbackIndex) => (
+                            <div key={feedbackIndex} style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                {/* Parent Learning Unit */}
+                                <div className="d-flex feedback-needscard1">
+                                    <div className="flexarrow" >
+                                        {/* <Image src={ReportBoosterArrow1} alt="Arrow Icon" width={30} height={30} /> */}
+                                    </div>
+                                    <div className="booster-feedback-topcard1">
+                                        <div className="dfac1">
+                                            {feedback?.tag && (
+                                                <button className={feedback.tag === "proficient" ? "proficient" : "needspractice"}>
+                                                    {feedback.tag}
+                                                </button>
+                                            )}
+                                            <p className="topcard-txt">{feedback.lu_name}</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Child Learning Units */}
+                                {Array.isArray(feedback.child) &&
+                                    feedback.child.map((child, childIndex) => (
+                                        <div key={childIndex} >
+                                            {childIndex == 0 && (
+                                                <div className="d-flex feedback-needscard1">
+                                                    <div className="flexarrow" style={{ top: "-20px", left: "30px" }} >
+                                                        <Image src={BoosterUpArrow} alt="Coin Icon" />
+                                                    </div>
+                                                    <div
+                                                        className={
+                                                            {
+                                                                0: "booster-feedback-topcard3",
+                                                                1: "booster-feedback-topcard4",
+                                                                2: "booster-feedback-topcard5",
+                                                            }[childIndex] || ""
+                                                        }
+                                                    >
+                                                        <div className="dfac1">
+                                                            <p className="topcard-txt">{child.lu_name}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+                                            {childIndex > 0 && (
+                                                <div className="d-flex feedback-needscard1">
+                                                    <div className="flexarrow" style={{ top: "-170px", left: "30px", }}>
+                                                        <Image src={BoosterUpBigArrow} alt="Coin Icon" />
+                                                    </div>
+                                                    <div className="booster-feedback-topcard3">
+                                                        <div className="dfac1">
+                                                            <p className="topcard-txt">{child.lu_name}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+                                            {Array.isArray(child.child) &&
+                                                child.child.map((grandchild, grandchildIndex) => (
+                                                    <div key={grandchildIndex} >
+                                                        {grandchildIndex == 0 && (
+                                                            <div className="d-flex feedback-needscard1">
+                                                                <div className="flexarrow" style={{ top: "-20px", left: "30px" }} >
+                                                                    <Image src={BoosterUpArrow} alt="Coin Icon" />
+                                                                </div>
+                                                                <div
+                                                                    className={
+                                                                        {
+                                                                            0: "booster-feedback-topcard4",
+                                                                            1: "booster-feedback-topcard5",
+                                                                            2: "booster-feedback-topcard6",
+                                                                        }[grandchildIndex] || ""
+                                                                    }
+                                                                >
+                                                                    <div className="dfac1">
+                                                                        <p className="topcard-txt">
+                                                                            {grandchild.lu_name}
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                        {grandchildIndex > 0 && (
+                                                            <div className="d-flex feedback-needscard1">
+                                                                <div className="flexarrow" style={{ top: "-170px", left: "30px", }}>
+                                                                    <Image src={BoosterUpBigArrow} alt="Coin Icon" />
+                                                                </div>
+                                                                <div className="booster-feedback-topcard4">
+                                                                    <div className="dfac1">
+                                                                        <p className="topcard-txt">
+                                                                            {grandchild.lu_name}
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        )}
+
+                                                        {/* Nested Sub-Children */}
+                                                        {Array.isArray(grandchild.child) &&
+                                                            grandchild.child.map((subchild, subIndex) => (
+                                                                <div key={subIndex} >
+                                                                    {subIndex == 0 && (
+                                                                        <div className="d-flex feedback-needscard1">
+                                                                            <div className="flexarrow" style={{ top: "-20px", left: "30px", }}>
+                                                                                <Image src={BoosterUpArrow} alt="Coin Icon" />
+                                                                            </div>
+                                                                            <div
+                                                                                className={
+                                                                                    {
+                                                                                        0: "booster-feedback-topcard5",
+                                                                                        1: "booster-feedback-topcard6",
+                                                                                        2: "booster-feedback-topcard7",
+                                                                                    }[subIndex] || ""
+                                                                                }
+                                                                            >
+                                                                                <div className="dfac1">
+                                                                                    <p className="topcard-txt">
+                                                                                        {subchild.lu_name}
+                                                                                    </p>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    )}
+                                                                    {subIndex > 0 && (
+                                                                        <div className="d-flex feedback-needscard1">
+                                                                            <div className="flexarrow" style={{ top: "-170px", left: "110px", }}>
+                                                                                <Image src={BoosterUpBigArrow} alt="Coin Icon" />
+                                                                            </div>
+                                                                            <div className="booster-feedback-topcard3">
+                                                                                <div className="dfac1">
+                                                                                    <p className="topcard-txt">
+                                                                                        {subchild.lu_name}
+                                                                                    </p>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            ))}
+                                                    </div>
+                                                ))}
+                                        </div>
+                                    ))}
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+        );
+    };
+
+
+
+
     const subtopics = [
-        { title: "Numerical expansion of whole numbers", status: "Developing" },
-        { title: "Understanding fractions", status: "Critical" },
-        { title: "Basic Algebra", status: "Mastery" },
-        { title: "Advanced Equations", status: "Proficient" }
+        { title: "Numerical expansion of whole numbers", status: "developing" },
+        { title: "Understanding fractions", status: "critical" },
+        { title: "Basic Algebra", status: "mastery" },
+        { title: "Advanced Equations", status: "proficient" }
     ];
 
 
+    const [studentData, setStudentData] = useState({
+        chapter_name: "",
+        student_name: "",
+        student_proficiency_level: {},
+        completion: 0,
+        accuracy: {},
+        growth: 0,
+        topics: [],
+    });
 
+
+    const handleStudentClick = async (class_id, course_id, chapter_id, student_id) => {
+        setStudentPopupOpen(true);
+
+        try {
+            const response = await chapter_student_performance_breakdown(class_id, course_id, chapter_id, student_id);
+
+            if (response?.status === "success" && response.data) {
+                const { chapter_name, student_name, student_proficiency_level, completion, accuracy, growth, topics } = response.data;
+
+                setStudentData({
+                    chapter_name,
+                    student_name,
+                    student_proficiency_level,
+                    completion,
+                    accuracy,
+                    growth,
+                    topics,
+                });
+            }
+        } catch (error) {
+            console.error("Error fetching topic performance:", error);
+        }
+    };
+
+
+    const feedback = [
+        {
+            lu_id: "LU000971",
+            lu_name: "Child 1",
+            tag: null,
+            child: [
+                {
+                    lu_id: "CH0015",
+                    lu_name: "  Child 1 1",
+                    tag: null,
+                    level: 1,
+                    child: []
+                },
+                {
+                    lu_id: "CH001",
+                    lu_name: "Child 1 2",
+                    tag: null,
+                    child: [
+                        {
+                            lu_id: "CH0015",
+                            lu_name: " Child 1 2 1",
+                            tag: null,
+                            level: 1,
+                        },
+                        {
+                            lu_id: "CH0015",
+                            lu_name: "Child 1 2 2",
+                            tag: null,
+                            level: 1,
+                            child: [
+                                {
+                                    lu_id: "CH0015",
+                                    lu_name: " Child 1 2 2 1",
+                                    tag: null,
+                                    level: 1,
+                                },
+                            ]
+                        },
+                    ],
+                }
+            ],
+        },
+    ];
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
@@ -357,8 +525,8 @@ const StudentPerformance = () => {
                     </div>
                 </div>
 
-                <div className="class-card reportpercentbg2" onClick={() => setShowPopup(true)}>
-                    <div className='dfa mb20' style={{ gap: '5px', cursor: 'pointer' }}>
+                <div className="class-card reportpercentbg2" onClick={() => setShowPopup(true)} style={{ cursor: 'pointer' }}>
+                    <div className='dfa mb20' style={{ gap: '5px' }}>
                         <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
                         <Image src={Issue} alt="Issue" width={20} height={20} />
                     </div>
@@ -425,7 +593,7 @@ const StudentPerformance = () => {
                         </div>
 
                         <div style={{ width: '10%', marginTop: '25px' }}>
-                            <button className='viewReportBtn' onClick={() => setPopupOpen(true)}>
+                            <button className='viewReportBtn' onClick={() => handleStudentClick(class_id, course_id, chapter.chapter_id, student_id)} >
                                 View Reports
                                 <Image src={ReportBtn} alt="Issue" width={20} height={20} />
                             </button>
@@ -473,28 +641,9 @@ const StudentPerformance = () => {
                     </div>
                 </div>
             </Modal>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            {isPopupOpen && (
-
+            {isStudentPopupOpen && (
                 <div className="triangle-popup-overlay">
                     <div className="triangle-popup-box">
-                        {/* Header */}
-
                         <div className="dfjs " style={{ marginBottom: '30px' }}>
                             <h3 className="dfa triangle-popup-heading" style={{ gap: '10px' }}>Understanding Elementary Shapes <Image src={Issue} alt="Issue" width={20} height={20} /></h3>
                             <button
@@ -505,10 +654,7 @@ const StudentPerformance = () => {
                                 <RxCross2 />{" "}
                             </button>
                         </div>
-
-
                         <div className="classes-container">
-
                             <div className="class-card" style={{ width: '50%' }}>
                                 <div className='dfa mb20' style={{ gap: '5px' }}>
                                     <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Chapter Proficiency Level</span>
@@ -595,14 +741,16 @@ const StudentPerformance = () => {
                             </div>
 
                             <div className="subtopic-container">
-                                {subtopics.map((subtopic, index) => (
+                                {studentData.topics.map((topic, index) => (
                                     <SubtopicBox
-                                        key={index}
+                                        key={topic.category}
                                         index={index}
-                                        title={subtopic.title}
-                                        status={subtopic.status}
+                                        title={topic.topic_name}
+                                        status={topic.category}
                                         toggleState={toggleState}
                                         toggleSubtopic={toggleSubtopic}
+                                         paaFeedback={topic.paa_feedback}
+                                        // paaFeedback={feedback}
                                     />
                                 ))}
                             </div>
@@ -610,23 +758,7 @@ const StudentPerformance = () => {
                         </div>
                     </div>
                 </div>
-
-
             )}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         </div>
     );
 };

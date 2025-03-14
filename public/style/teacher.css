@@ -2974,23 +2974,23 @@ span.unassigned.fw {
   text-align: center;
 }
 
-.Mastery {
+.mastery {
   background-color: #24AD60;
 }
 
-.Proficient {
+.proficient {
   background-color: #9DCA45;
 }
 
-.Critical {
+.critical {
   background-color: #FD6845;
 }
 
-.Developing {
+.developing {
   background-color: #FFCA28;
 }
 
-.Unattempted {
+.unattempted {
   background-color: #949494;
 }
 
@@ -3310,6 +3310,56 @@ span.unassigned.fw {
 }
 
 
+.feedback-needscard1 {
+  display: flex;
+  align-items: center;
+  /* justify-content: flex-start; */
+  justify-content: end;
+  align-items: flex-start;
+  height: 85px;
+}
+
+
+
+.booster-feedback-topcard1,
+.booster-feedback-topcard2,
+.booster-feedback-topcard3,
+.booster-feedback-topcard4 ,
+.booster-feedback-topcard5 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #fff;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 10;
+    height: 85px;
+    width: 100%;
+}
+
+.booster-feedback-topcard2 {
+    /* align-items: flex-start; */
+    align-items: center;
+    width: 92%;
+}
+
+.booster-feedback-topcard3 {
+    align-items: center;
+    width: 85%;
+}
+
+.booster-feedback-topcard4 {
+    align-items: center;
+    width: 78%;
+}
+
+.booster-feedback-topcard5 {
+    align-items: center;
+    width: 70%;
+}
 
 .reportBtnNeedspractice,
 .reportBtnProficient {
