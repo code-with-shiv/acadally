@@ -524,9 +524,20 @@ export const chapter_subtopic_student_attempts = async (class_id, course_id, cha
   }
 }
 
-export const chapter_student_performance_breakdown = async (class_id, course_id, student_id) => {
+export const student_performance = async (class_id, course_id, student_id) => {
   try {
     const response = await axiosInstance.get(`/teacherapis/reports/student_performance/?class_id=${class_id}&course_id=${course_id}&student_id=${student_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching student performance:', error);
+    throw error;
+  }
+}
+
+
+export const chapter_student_performance_breakdown = async (class_id, course_id, chapter_id, student_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/reports/chapter_student_performance_breakdown/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&student_id=${student_id}`);
     return response.data;
   } catch (error) {
     console.error('Error fetching student performance:', error);

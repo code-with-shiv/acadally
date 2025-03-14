@@ -136,7 +136,7 @@ export default function Courses() {
           class: course.sections.map(section => section.section_name).join(', '),
           subject: course.subject,
           board: course.board,
-          updatedOn: new Date(course.updated_on).toLocaleDateString(),
+          updatedOn: course.updated_on,
           is_chapter_added: course.is_chapter_added,
         }));
         setTableData(formattedData);
