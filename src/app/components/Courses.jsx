@@ -134,7 +134,7 @@ export default function Courses() {
           courseName: course.course_name,
           schoolName: course.school_name,
           class: course.sections.map(section => section.section_name).join(', '),
-          subject: course.subject,
+          subject: course.subject_name,
           board: course.board,
           updatedOn: course.updated_on,
           is_chapter_added: course.is_chapter_added,

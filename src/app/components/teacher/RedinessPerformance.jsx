@@ -658,6 +658,19 @@ const RedinessPerformance = () => {
         },
     ];
 
+        // Search State
+        const [searchQuery, setSearchQuery] = useState("");
+
+    // Filtered Chapters & Students
+    const filteredDisplayedTopics = displayedTopics.filter((topic) => {
+        const nameToSearch = selectedChapter === "readiness" ? topic.subtopic_name : topic.topic_name;
+        return nameToSearch.toLowerCase().includes(searchQuery.toLowerCase());
+    });
+    
+    const filteredStudents = students?.filter((student) =>
+        student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
@@ -768,7 +781,7 @@ const RedinessPerformance = () => {
 
                     <div className="report-search-container">
                         <div className="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
-                        <input type="text" className="report-search-input" placeholder="Search" />
+                        <input type="text" class="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}/>
                     </div>
 
                     <p style={{ fontSize: '12px' }}> <Image src={ReportShot} alt="Report Shot" width={15} height={15} /> Sort by </p>
@@ -781,7 +794,7 @@ const RedinessPerformance = () => {
             </div>
             <div>
                 {activeTab === "subtopic" ? (
-                    displayedTopics?.map((sub, index) => {
+                    filteredDisplayedTopics?.map((sub, index) => {
                         const level = selectedChapter === "readiness" ? sub.subtopic_proficiency_level : sub.topic_proficiency_level;
                         const name = selectedChapter === "readiness" ? sub.subtopic_name : sub.topic_name;
                         const topicid = selectedChapter === "readiness" ? sub.subtopic_id : sub.topic_id;
@@ -844,7 +857,7 @@ const RedinessPerformance = () => {
                         );
                     })
                 ) : (
-                    students.map((student, index) => (
+                    filteredStudents.map((student, index) => (
                         <div
                             key={index}
                             className="chart-section topic-title mb20"
