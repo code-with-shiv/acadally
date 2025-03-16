@@ -17,6 +17,8 @@ import { set } from 'date-fns';
 import { ToastContainer } from 'react-toastify';
 import "react-toastify/dist/ReactToastify.css";
 
+import { useSearchParams } from 'next/navigation';
+
 
 const leapApiUrl = process.env.NEXT_PUBLIC_ONBOARDING_API_URL;
 const yourBearerToken = process.env.NEXT_PUBLIC_BEARER_TOKEN;
@@ -569,6 +571,8 @@ export default function AddChapter({ courseid }) {
         setShowPreview(!showPreview);
     };
 
+    const searchParams = useSearchParams();
+
     const handleSubmit = async () => {
         setLoading(true);
         console.log('Submitting course data:', chapters);
@@ -596,7 +600,7 @@ export default function AddChapter({ courseid }) {
         };
 
         console.log('Formatted chapters data:', formattedChaptersData);
-
+        
         try {
 
             const response = await axiosInstance.post(`onboarding/chapters/${courseid}/create/`, formattedChaptersData);
@@ -604,9 +608,10 @@ export default function AddChapter({ courseid }) {
             if (response.status == 201) {
                 console.log('Course data submitted successfully!');
                 toast.success('Course data submitted successfully!');
-                // setShowPreview(false);
+                const schoolId_urlFromURL = searchParams.get("school_id");
+                
                 setTimeout(() => {
-                    router.push('/onboarding/course/list');
+                    router.push('/onboarding/course/list?school_id='+schoolId_urlFromURL);
                 }, 2000); // 2000ms = 2 seconds
                 // router.push('/onboarding/course/list');
             } else {

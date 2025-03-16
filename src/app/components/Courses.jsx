@@ -20,7 +20,7 @@ import "react-toastify/dist/ReactToastify.css";
 const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 export default function Courses() {
   const searchParams = useSearchParams();
-  const [schoolId, setSchoolId] = useState(null);
+  const [schoolId, setSchoolId] = useState(0);
   const [tableData, setTableData] = useState([]);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -518,6 +518,11 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
   const [confirmText, setConfirmText] = useState('');
   const courseName = row.original.courseName;
 
+
+  const searchParams = useSearchParams();
+
+  const [schoolId_url, setSchoolId_url] = useState(0);
+
   const handleDelete = async () => {
     try {
       // Assuming row contains the course ID and the API URL is dynamic
@@ -544,16 +549,24 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
   const handleModalClose = () => {
     setShowModal(false);
   };
+
+
+    useEffect(() => {
+    const schoolId_urlFromURL = searchParams.get("school_id");
+    if (schoolId_urlFromURL) {
+      setSchoolId_url(schoolId_urlFromURL);
+    }
+  }, [searchParams]);
   return (
     <div className="action-buttons">
       {/* added condition on row.original.is_chapter_added if true then show view course else show update */}
       {row.original.is_chapter_added ? (
-        <Link href={`/onboarding/course/updatechapter/${row.original.id}`} passHref>
+        <Link href={`/onboarding/course/updatechapter/${row.original.id}?school_id=${schoolId_url}`} passHref>
           {/* <Link href="/onboarding/course/" passHref> */}
           <button className='update-create-chapter create-class-btn' style={{width:'115px'}}>Update Course</button>
         </Link>
       ) : (
-        <Link href={`/onboarding/course/addchapter/${row.original.id}`} passHref>
+        <Link href={`/onboarding/course/addchapter/${row.original.id}?school_id=${schoolId_url}`} passHref>
           {/* <Link href="/onboarding/course/addchapter/" passHref> */}
           <button className="update-create-chapter create-class-btn" style={{width:'115px', backgroundColor:'#ff8a00' , borderColor:'#ff8a00'}}>Create Now</button>
         </Link>
