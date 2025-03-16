@@ -29,7 +29,7 @@ export default function CreateUserOneByOne({
   const [lastName, setLastName] = useState("");
   const [userName, setUserName] = useState("");
   const [className, setClassName] = useState("");
-  const [subjectName, setSubjectName] = useState("");
+  const [subjectName, setSubjectName] = useState([]);
   const [roleName, setRoleName] = useState("");
   const [genderName, setGenderName] = useState("");
   const [admissionNumber, setAdmissionNumber] = useState("");
@@ -355,7 +355,7 @@ const[recall,setRecall] = useState(0);
             setLastName("");
             setUserName("");
             setClassName("");
-            setSubjectName("");
+            setSubjectName([]);
             setRoleName("");
             setAdmissionNumber("");
             setMobileNumber("");
@@ -824,7 +824,7 @@ const[recall,setRecall] = useState(0);
     setLastName("");
     setUserName("");
     setClassName("");
-    setSubjectName("");
+    setSubjectName([]);
     setRoleName("");
     setAdmissionNumber("");
     setMobileNumber("");
@@ -982,7 +982,9 @@ const[recall,setRecall] = useState(0);
                   placeholder="Enter Username"
                   value={userName}
                   onChange={(e) => setUserName(e.target.value)}
+                  disabled={userRole === "teacher" || userRole === "student"} // ✅ Corrected "disabled"
                 />
+
               </div>
               <div className="inputGroup">
                 <label>Role</label>
