@@ -210,137 +210,117 @@ const GradeSection = () => {
     };
 
 
-    const [toggleState, setToggleState] = useState({});
+    // const [toggleState, setToggleState] = useState({});
 
-    const toggleSubtopic = (index) => {
-        setToggleState(prevState => ({
-            ...prevState,
-            [index]: !prevState[index]
-        }));
-    };
-
-
-    const SubtopicBox = ({ status, title, index, toggleState, toggleSubtopic }) => {
-        return (
-            <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px' }}>
-                <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span className="subtopic-line" style={{ height: '50px' }}></span>
-                        <p className="df g5">
-                            {title}
-                            <span className={`status-badge ${status}`}>{status}</span>
-                        </p>
-                    </div>
-
-                    <div
-                        className="subtopic-toggle-icon"
-                        style={{ cursor: 'pointer', fontSize: '24px' }}
-                        onClick={() => toggleSubtopic(index)}
-                    >
-                        {toggleState[index] ? <FiChevronUp /> : <FiChevronDown />}
-                    </div>
-                </div>
-
-                {toggleState[index] && (
-                    <div className="subtopic-content">
+    // const toggleSubtopic = (index) => {
+    //     setToggleState(prevState => ({
+    //         ...prevState,
+    //         [index]: !prevState[index]
+    //     }));
+    // };
 
 
-                        <div className='reportfeedbackCard1'>
-                            <div className='report-boosterPaa'>
-                                <button class="reportBtnProficient">Proficient</button>
-                                Difference between temperature and thermometers
-                            </div>
-                        </div>
+    // const SubtopicBox = ({ status, title, index, toggleState, toggleSubtopic }) => {
+    //     return (
+    //         <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px' }}>
+    //             <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+    //                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+    //                     <span className="subtopic-line" style={{ height: '50px' }}></span>
+    //                     <p className="df g5">
+    //                         {title}
+    //                         <span className={`status-badge ${status}`}>{status}</span>
+    //                     </p>
+    //                 </div>
+
+    //                 <div
+    //                     className="subtopic-toggle-icon"
+    //                     style={{ cursor: 'pointer', fontSize: '24px' }}
+    //                     onClick={() => toggleSubtopic(index)}
+    //                 >
+    //                     {toggleState[index] ? <FiChevronUp /> : <FiChevronDown />}
+    //                 </div>
+    //             </div>
+
+    //             {toggleState[index] && (
+    //                 <div className="subtopic-content">
 
 
-
-                        <div className='reportfeedbackCard2'>
-                            <div class="flexarrow">
-                                <Image src={ReportBoosterArrow1} alt="Assignment Icon" width={60} height={60} />
-                            </div>
-
-                            <div className='report-boosterPaa'>
-                                <button class="reportBtnProficient">Proficient</button>
-                                Difference between temperature and thermometers
-                            </div>
-                        </div>
-
-                        <div className='reportfeedbackCard3'>
-                            <div class="flexarrow">
-                                <Image src={ReportBoosterArrow1} alt="Assignment Icon" width={60} height={60} />
-                            </div>
-
-                            <div className='report-boosterPaa'>
-                                <button class="reportBtnNeedspractice">Need Practice</button>
-                                Difference between temperature and thermometers
-                            </div>
-                        </div>
-
-
-                        <div className='reportfeedbackCard3'>
-                            <div class="flexarrow" style={{ top: '-80px', left: '18px' }}>
-                                <Image src={ReportBoosterArrow2} alt="Assignment Icon" width={60} height={140} />
-                            </div>
-
-                            <div className='report-boosterPaa'>
-                                <button class="reportBtnProficient">Proficient</button>
-                                Difference between temperature and thermometers
-                            </div>
-                        </div>
-
-                        <div className='reportfeedbackCard3'>
-                            <div class="flexarrow" style={{ top: '-80px', left: '18px' }}>
-                                <Image src={ReportBoosterArrow2} alt="Assignment Icon" width={60} height={140} />
-                            </div>
-
-                            <div className='report-boosterPaa'>
-                                <button class="reportBtnProficient">Proficient</button>
-                                Difference between temperature and thermometers
-                            </div>
-                        </div>
-
-
-                    </div>
-                )}
-            </div>
-        );
-    };
+    //                     <div className='reportfeedbackCard1'>
+    //                         <div className='report-boosterPaa'>
+    //                             <button class="reportBtnProficient">Proficient</button>
+    //                             Difference between temperature and thermometers
+    //                         </div>
+    //                     </div>
 
 
 
+    //                     <div className='reportfeedbackCard2'>
+    //                         <div class="flexarrow">
+    //                             <Image src={ReportBoosterArrow1} alt="Assignment Icon" width={60} height={60} />
+    //                         </div>
+
+    //                         <div className='report-boosterPaa'>
+    //                             <button class="reportBtnProficient">Proficient</button>
+    //                             Difference between temperature and thermometers
+    //                         </div>
+    //                     </div>
+
+    //                     <div className='reportfeedbackCard3'>
+    //                         <div class="flexarrow">
+    //                             <Image src={ReportBoosterArrow1} alt="Assignment Icon" width={60} height={60} />
+    //                         </div>
+
+    //                         <div className='report-boosterPaa'>
+    //                             <button class="reportBtnNeedspractice">Need Practice</button>
+    //                             Difference between temperature and thermometers
+    //                         </div>
+    //                     </div>
 
 
+    //                     <div className='reportfeedbackCard3'>
+    //                         <div class="flexarrow" style={{ top: '-80px', left: '18px' }}>
+    //                             <Image src={ReportBoosterArrow2} alt="Assignment Icon" width={60} height={140} />
+    //                         </div>
+
+    //                         <div className='report-boosterPaa'>
+    //                             <button class="reportBtnProficient">Proficient</button>
+    //                             Difference between temperature and thermometers
+    //                         </div>
+    //                     </div>
+
+    //                     <div className='reportfeedbackCard3'>
+    //                         <div class="flexarrow" style={{ top: '-80px', left: '18px' }}>
+    //                             <Image src={ReportBoosterArrow2} alt="Assignment Icon" width={60} height={140} />
+    //                         </div>
+
+    //                         <div className='report-boosterPaa'>
+    //                             <button class="reportBtnProficient">Proficient</button>
+    //                             Difference between temperature and thermometers
+    //                         </div>
+    //                     </div>
 
 
+    //                 </div>
+    //             )}
+    //         </div>
+    //     );
+    // };
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    const subtopics = [
-        { title: "Numerical expansion of whole numbers", status: "Developing" },
-        { title: "Understanding fractions", status: "Critical" },
-        { title: "Basic Algebra", status: "Mastery" },
-        { title: "Advanced Equations", status: "Proficient" }
-    ];
+    // const subtopics = [
+    //     { title: "Numerical expansion of whole numbers", status: "Developing" },
+    //     { title: "Understanding fractions", status: "Critical" },
+    //     { title: "Basic Algebra", status: "Mastery" },
+    //     { title: "Advanced Equations", status: "Proficient" }
+    // ];
 
 
 
 
     // Search State
+    
+    
+    
     const [searchQuery, setSearchQuery] = useState("");
 
     // Filtered Chapters & Students
@@ -533,11 +513,11 @@ const GradeSection = () => {
                                 <div className="df" style={{ width: '30%' }}>
                                     <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
                                     <div style={{ width: '100%' }}>
-                                        <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
-                                            <ProgressBar now={student.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{student.proficiency_level?.master * 100}%</span>} />
-                                            <ProgressBar now={student.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{student.proficiency_level?.proficiency * 100}%</span>} />
-                                            <ProgressBar now={student.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{student.proficiency_level?.developing * 100}%</span>} />
-                                            <ProgressBar now={student.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{student.proficiency_level?.critical * 100}%</span>} />
+                                        <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
+                                            <ProgressBar now={student.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{student.proficiency_level?.master * 100}%</span>} />
+                                            <ProgressBar now={student.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{student.proficiency_level?.proficiency * 100}%</span>} />
+                                            <ProgressBar now={student.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{student.proficiency_level?.developing * 100}%</span>} />
+                                            <ProgressBar now={student.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{student.proficiency_level?.critical * 100}%</span>} />
                                         </ProgressBar>
                                     </div>
                                 </div>
@@ -563,13 +543,12 @@ const GradeSection = () => {
 
 
 
-
+{/* 
 
             {isPopupOpen && (
 
             <div className="triangle-popup-overlay">
                 <div className="triangle-popup-box">
-                    {/* Header */}
 
                     <div className="dfjs " style={{ marginBottom: '30px' }}>
                         <h3 className="dfa triangle-popup-heading" style={{ gap: '10px' }}>Understanding Elementary Shapes <Image src={Issue} alt="Issue" width={20} height={20} /></h3>
@@ -581,8 +560,6 @@ const GradeSection = () => {
                             <RxCross2 />{" "}
                         </button>
                     </div>
-
-
                     <div className="classes-container">
 
                         <div className="class-card" style={{ width: '50%' }}>
@@ -658,8 +635,6 @@ const GradeSection = () => {
                         </div>
 
                     </div>
-
-                    {/* Subtopics */}
                     <div className="triangle-popup-subtopics mt20 mb20">
                         <div className='dfjs mb20'>
                             <h3 className='triangle-popup-heading'>Topics (03)</h3>
@@ -686,22 +661,8 @@ const GradeSection = () => {
                     </div>
                 </div>
             </div>
-
-
             )} 
-
-
-
-
-
-
-
-
-
-
-
-
-
+ */}
 
         </div>
     );

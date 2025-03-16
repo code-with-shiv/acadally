@@ -835,7 +835,7 @@ const RedinessPerformance = () => {
                                 <div className='df' style={{ width: '40%' }}>
                                     <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
                                     <div style={{ width: '100%' }}>
-                                        <ProgressBar style={{ height: '25px', borderRadius: '5px' }}>
+                                        <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
 
                                             <ProgressBar now={level.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level.proficiency * 100}%</span>} />
 

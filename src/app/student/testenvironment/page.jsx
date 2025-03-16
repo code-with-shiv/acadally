@@ -866,11 +866,13 @@ let quiz_type =
                 
               // </>
               ))}
-             <span onClick={handleReportClick} style={{ cursor: "pointer" }}>
+             {/* <span onClick={handleReportClick} style={{ cursor: "pointer" }}>
                 <FiFlag style={{ color: "#FD6845" }} /> Report
-              </span>
+              </span> */}
             </div>
-            <div className="question-section-report"></div>
+            <div className="question-section-report"><span onClick={handleReportClick} style={{ cursor: "pointer" }}>
+                <FiFlag style={{ color: "#FD6845" }} /> Report
+              </span></div>
           </div>
 
           <div className="question-box">
@@ -1203,7 +1205,7 @@ let quiz_type =
               {feedbackData?.lu_list.length > 0 ? (
                   feedbackData.lu_list.map((item, index) => (
                     // <p key={index}>{item.lu_name}</p>
-                    <div key={index} className="dfjs">
+                    <div key={index} className="dfjs" style={{gap:'5px' , marginBottom:'5px'}}>
                 <div className="progress-icon">
           <Image src={
               item.lu_status == "developing"
@@ -1217,7 +1219,7 @@ let quiz_type =
                 : BeginnerIcon // Default fallback
             } alt="Proficient Icon" />
         </div>
-                <p> {item.lu_name}</p>
+                <p style={{width:'100%'}}> {item.lu_name}</p>
                 </div>
                   ))
                 ) : null}

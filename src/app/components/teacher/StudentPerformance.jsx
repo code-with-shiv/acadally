@@ -263,8 +263,8 @@ const StudentPerformance = () => {
                                         <div key={childIndex} >
                                             {childIndex == 0 && (
                                                 <div className="d-flex feedback-needscard1">
-                                                    <div className="flexarrow" style={{ top: "-20px", left: "30px" }} >
-                                                        <Image src={BoosterUpArrow} alt="Coin Icon" />
+                                                    <div className="flexarrow" style={{ top: "-10px", left: "5px" }} >
+                                                        <Image src={BoosterUpArrow} alt="Coin Icon" width={70} height={70} />
                                                     </div>
                                                     <div
                                                         className={
@@ -283,7 +283,7 @@ const StudentPerformance = () => {
                                             )}
                                             {childIndex > 0 && (
                                                 <div className="d-flex feedback-needscard1">
-                                                    <div className="flexarrow" style={{ top: "-170px", left: "30px", }}>
+                                                    <div className="flexarrow" style={{ top: "-170px", left: "5px", }}>
                                                         <Image src={BoosterUpBigArrow} alt="Coin Icon" />
                                                     </div>
                                                     <div className="booster-feedback-topcard3">
@@ -298,7 +298,7 @@ const StudentPerformance = () => {
                                                     <div key={grandchildIndex} >
                                                         {grandchildIndex == 0 && (
                                                             <div className="d-flex feedback-needscard1">
-                                                                <div className="flexarrow" style={{ top: "-20px", left: "30px" }} >
+                                                                <div className="flexarrow" style={{ top: "-10px", left: "5px" }} >
                                                                     <Image src={BoosterUpArrow} alt="Coin Icon" />
                                                                 </div>
                                                                 <div
@@ -320,7 +320,7 @@ const StudentPerformance = () => {
                                                         )}
                                                         {grandchildIndex > 0 && (
                                                             <div className="d-flex feedback-needscard1">
-                                                                <div className="flexarrow" style={{ top: "-170px", left: "30px", }}>
+                                                                <div className="flexarrow" style={{ top: "-170px", left: "5px", }}>
                                                                     <Image src={BoosterUpBigArrow} alt="Coin Icon" />
                                                                 </div>
                                                                 <div className="booster-feedback-topcard4">
@@ -339,7 +339,7 @@ const StudentPerformance = () => {
                                                                 <div key={subIndex} >
                                                                     {subIndex == 0 && (
                                                                         <div className="d-flex feedback-needscard1">
-                                                                            <div className="flexarrow" style={{ top: "-20px", left: "30px", }}>
+                                                                            <div className="flexarrow" style={{ top: "-10px", left: "5px" }}>
                                                                                 <Image src={BoosterUpArrow} alt="Coin Icon" />
                                                                             </div>
                                                                             <div
@@ -499,10 +499,10 @@ const StudentPerformance = () => {
 
                     <div style={{ width: '100%' }}>
                         <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
-                            <ProgressBar now={studentPerformance?.student_proficiency_level.master * 100} style={{ backgroundColor: '#24AD60' }} label="Mastery" />
-                            <ProgressBar now={studentPerformance?.student_proficiency_level.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label="Proficiency" />
-                            <ProgressBar now={studentPerformance?.student_proficiency_level.developing * 100} style={{ backgroundColor: '#FFCA28' }} label="Developing" />
-                            <ProgressBar now={studentPerformance?.student_proficiency_level.critical * 100} style={{ backgroundColor: '#FD6845' }} label="Critical" />
+                            <ProgressBar now={studentPerformance?.student_proficiency_level.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{studentPerformance?.student_proficiency_level.master * 100} % </span>} />
+                            <ProgressBar now={studentPerformance?.student_proficiency_level.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{studentPerformance?.student_proficiency_level.proficiency * 100} % </span>} />
+                            <ProgressBar now={studentPerformance?.student_proficiency_level.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{studentPerformance?.student_proficiency_level.developing * 100} % </span>} />
+                            <ProgressBar now={studentPerformance?.student_proficiency_level.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{studentPerformance?.student_proficiency_level.critical * 100} % </span>} />
                         </ProgressBar>
                     </div>
                 </div>
@@ -566,31 +566,36 @@ const StudentPerformance = () => {
                         </div>
 
                         {/* Completion */}
-                        <div className='dfjs' style={{ gap: '10px', width: '13%' }}>
+                        <div className='dfa' style={{ gap: '10px', width: '15%' }}>
                             {/* <Image src={ReportFlag} alt="Issue" width={20} height={20} /> */}
                             {chapter.flag && <Image src={ReportFlag} alt="Flag" width={20} height={20} />}
                             {chapter.badge && <Image src={ReportBadge} alt="Badge" width={20} height={20} />}
 
-                            <span className="subheading">Completion</span>
+                            <span className="subheading" style={{ fontSize: '12px' }}>Completion</span>
                             <div style={{ width: 40, height: 40 }}>
                                 <CircularProgressbar
                                     value={chapter.completion * 100}
                                     text={`${(chapter.completion * 100).toFixed(0)}%`}
                                     strokeWidth={10}
-                                    styles={buildStyles({ pathColor: `#6166AE`, textColor: '#6166AE', trailColor: '#E0E0E0' })}
+                                    styles={buildStyles({ textSize: '24px', pathColor: `#6166AE`, textColor: '#6166AE', trailColor: '#E0E0E0' })}
                                 />
                             </div>
                         </div>
 
                         {/* Proficiency */}
-                        <div style={{ width: '30%' }}>
-                            <ProgressBar style={{ height: '25px', borderRadius: '5px' }}>
-                                <ProgressBar now={chapter.chapter_proficiency_level.master * 100} style={{ backgroundColor: "#24AD60" }} label="Mastery" />
-                                <ProgressBar now={chapter.chapter_proficiency_level.proficiency * 100} style={{ backgroundColor: "#9DCA45" }} label="Proficiency" />
-                                <ProgressBar now={chapter.chapter_proficiency_level.developing * 100} style={{ backgroundColor: "#FFCA28" }} label="Developing" />
-                                <ProgressBar now={chapter.chapter_proficiency_level.critical * 100} style={{ backgroundColor: "#FD6845" }} label="Critical" />
-                            </ProgressBar>
+
+                        <div className='df' style={{ width: '30%' }}>
+                            <p className="subheading" style={{ fontSize: "12px" }}>Proficiency</p>
+                            <div style={{ width: '100%' }}>
+                                <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
+                                    <ProgressBar now={studentPerformance?.student_proficiency_level.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }} >{studentPerformance?.student_proficiency_level.master * 100}% </span>} />
+                                    <ProgressBar now={studentPerformance?.student_proficiency_level.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{studentPerformance?.student_proficiency_level.proficiency * 100}% </span>} />
+                                    <ProgressBar now={studentPerformance?.student_proficiency_level.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{studentPerformance?.student_proficiency_level.developing * 100}% </span>} />
+                                    <ProgressBar now={studentPerformance?.student_proficiency_level.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{studentPerformance?.student_proficiency_level.critical * 100}% </span>} />
+                                </ProgressBar>
+                            </div>
                         </div>
+
 
                         <div style={{ width: '10%', marginTop: '25px' }}>
                             <button className='viewReportBtn' onClick={() => handleStudentClick(class_id, course_id, chapter.chapter_id, student_id)} >
@@ -749,8 +754,8 @@ const StudentPerformance = () => {
                                         status={topic.category}
                                         toggleState={toggleState}
                                         toggleSubtopic={toggleSubtopic}
-                                         paaFeedback={topic.paa_feedback}
-                                        // paaFeedback={feedback}
+                                        paaFeedback={topic.paa_feedback}
+                                    // paaFeedback={feedback}
                                     />
                                 ))}
                             </div>
