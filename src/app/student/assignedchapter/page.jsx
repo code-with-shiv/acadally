@@ -9,7 +9,6 @@ import BoosterRemedial from '../../components/studentcomponent/BoosterRemedial';
 import BoosterTestEnvironment from '../../components/studentcomponent/BoosterTestEnvironment';
 
 
-
 export default function AssignedChpt() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
@@ -24,9 +23,9 @@ export default function AssignedChpt() {
       {/* <Sidebar isCollapsed={isSidebarCollapsed} toggleSidebar={toggleSidebar} /> */}
         {/* <AssignedChapter/>
         <ProgressRight/> */}
-        <BoosterRemedial/>
+        {/* <BoosterRemedial/> */}
 
-        {/* <BoosterTestEnvironment/> */}
+        <BoosterTestEnvironment/>
         
     </div>
   );

@@ -8,8 +8,8 @@ import DOMPurify from "dompurify";
 import { RxCross2 } from "react-icons/rx";
 import Image from "next/image";
 import Left from "../../../../public/images/teacher/left.svg";
-import AssignmentIcon from "../../../../public/images/teacher/CRQ.svg";
-import VideoIcon from "../../../../public/images/teacher/CRQ.svg";
+import AssignmentIcon from "../../../../public/images/teacher/Quiz.svg";
+import VideoIcon from "../../../../public/images/teacher/Videos.svg";
 import Up from "../../../../public/images/teacher/up.svg";
 import Down from "../../../../public/images/teacher/Down.svg";
 import DataAnalytics from "../../../../public/images/teacher/DataAnalyticsHover.svg";
@@ -803,21 +803,21 @@ const Mensuration = () => {
                       >
                         <p
                           className="chapter-name"
-                          style={{ fontSize: "18px", color: "#6166AE", cursor:"pointer" }}
+                          style={{ fontSize: "18px", color: "#6166AE", cursor: "pointer" }}
                         >
                           {ChapterData?.crq?.name} {/* Display the CRQ name */}
                         </p>
                         <p className="subheading">
                           Mensuration -{" "}
-                          <span style={{ color: "#6166AE", fontWeight: "600",cursor:"pointer" }} onClick={() => {
-                          handleQuestionData(
-                            ChapterData.class_id,
-                            ChapterData.chapter_id,
-                            ChapterData.course_id,
-                            null,
-                            "CRQ"
-                          );
-                        }}>
+                          <span style={{ color: "#6166AE", fontWeight: "600", cursor: "pointer" }} onClick={() => {
+                            handleQuestionData(
+                              ChapterData.class_id,
+                              ChapterData.chapter_id,
+                              ChapterData.course_id,
+                              null,
+                              "CRQ"
+                            );
+                          }}>
                             {ChapterData?.crq?.questions_count} Questions
                           </span>
                         </p>
@@ -949,17 +949,17 @@ const Mensuration = () => {
                                       {assignment.name}
                                     </p>
                                     <p className="subheading">
-                                      {topic.topic_name} - 
-                                      <span style={{ color: "#6166AE", fontWeight: "600",cursor:"pointer" }} 
-                                      onClick={() => {
-                                        handleQuestionData(
-                                          ChapterData.class_id,
-                                          ChapterData.chapter_id,
-                                          ChapterData.course_id,
-                                          topic.topic_id,
-                                          "PE"
-                                        );
-                                      }}>
+                                      {topic.topic_name} -
+                                      <span style={{ color: "#6166AE", fontWeight: "600", cursor: "pointer" }}
+                                        onClick={() => {
+                                          handleQuestionData(
+                                            ChapterData.class_id,
+                                            ChapterData.chapter_id,
+                                            ChapterData.course_id,
+                                            topic.topic_id,
+                                            "PE"
+                                          );
+                                        }}>
                                         {assignment?.question_count} Questions
                                       </span>
                                       {assignment.description}
@@ -1119,21 +1119,21 @@ const Mensuration = () => {
                         >
                           <p
                             className="chapter-name"
-                            style={{ fontSize: "18px", color: "#6166AE",cursor:"pointer" }}
+                            style={{ fontSize: "18px", color: "#6166AE", cursor: "pointer" }}
                           >
                             {ChapterData?.clt.name}
                           </p>
                           <p className="subheading">
                             {ChapterData?.chapter_name} -{" "}
-                            <span style={{ color: "#6166AE", fontWeight: "600",cursor:"pointer" }} onClick={() => {
-                            handleQuestionData(
-                              ChapterData.class_id,
-                              ChapterData.chapter_id,
-                              ChapterData.course_id,
-                              null,
-                              "CLT"
-                            );
-                          }} >
+                            <span style={{ color: "#6166AE", fontWeight: "600", cursor: "pointer" }} onClick={() => {
+                              handleQuestionData(
+                                ChapterData.class_id,
+                                ChapterData.chapter_id,
+                                ChapterData.course_id,
+                                null,
+                                "CLT"
+                              );
+                            }} >
                               {ChapterData?.clt?.question_count
                                 ? ChapterData?.clt?.question_count
                                 : 0}{" "}
@@ -1598,8 +1598,7 @@ const Mensuration = () => {
               <div className="modal-content" style={{ padding: '0px' }}>
                 <div className="modal-content-header">
                   <h2>
-                    Are you sure you want to assign all the Topics to below
-                    chapter?
+                    There are a few topics in this chapter that have not been assigned to students.
                   </h2>
                   <div className="chapter-title">
                     <span style={{ color: "#fff" }}>

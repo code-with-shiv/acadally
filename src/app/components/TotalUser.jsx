@@ -5,7 +5,10 @@ import { FiFilter } from "react-icons/fi";
 import { FaArrowLeft } from "react-icons/fa";
 import { IoSearchOutline } from "react-icons/io5";
 import { FiEdit3 } from "react-icons/fi";
+
 import Image from "next/image";
+
+import Onbouser from "../../../public/images/Onbouser.svg";
 import redDelete from "../../../public/images/redDelet.svg";
 import Loader from "../components/Loader";
 import { useRouter } from "next/navigation";
@@ -170,14 +173,12 @@ export default function TotalUser({
               <button onClick={handleBulkUpload} className="userPageLink">
                 Bulk Upload
               </button>
-              <button onClick={handleUserList} className="simple-button">
-                <FiEdit3
-                  style={{
-                    marginLeft: "30px",
-                    cursor: "pointer",
-                    color: "#3B3E98",
-                    fontSize: "20px",
-                  }}
+              <button onClick={handleUserList} className="simple-button" style={{cursor: "pointer" , marginLeft:'10px'}}>
+                <Image
+                  src={Onbouser}
+                  alt="User"
+                  width={20}
+                  height={20}
                 />
               </button>
             </div>
@@ -257,28 +258,28 @@ export default function TotalUser({
             })}
           </tbody> */}
           <tbody {...getTableBodyProps()} className="tbody_scroll">
-  {rows.length === 0 ? (
-    // If no rows, display the "No School Available" message
-    <tr>
-      <td colSpan={columns.length} className="no-data-message">
-      No Users are available.
-      </td>
-    </tr>
-  ) : (
-    rows.map((row, rowIndex) => {
-      prepareRow(row);
-      return (
-        <tr {...row.getRowProps()} key={rowIndex}>
-          {row.cells.map((cell, cellIndex) => (
-            <td {...cell.getCellProps()} key={cellIndex}>
-              {cell.render("Cell")}
-            </td>
-          ))}
-        </tr>
-      );
-    })
-  )}
-</tbody>
+            {rows.length === 0 ? (
+              // If no rows, display the "No School Available" message
+              <tr>
+                <td colSpan={columns.length} className="no-data-message">
+                  No Users are available.
+                </td>
+              </tr>
+            ) : (
+              rows.map((row, rowIndex) => {
+                prepareRow(row);
+                return (
+                  <tr {...row.getRowProps()} key={rowIndex}>
+                    {row.cells.map((cell, cellIndex) => (
+                      <td {...cell.getCellProps()} key={cellIndex}>
+                        {cell.render("Cell")}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
 
         </table>
       </div>

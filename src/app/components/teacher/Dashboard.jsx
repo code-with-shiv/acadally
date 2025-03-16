@@ -610,7 +610,7 @@ const MainContent = () => {
                   tick={({ x, y, payload }) => {
                     const { value } = payload;
                     return (
-                      <g transform={`translate(${x},${y})`}>
+                      <g transform={`translate(${x},${y - 10})`}>
                         <text
                           x={0}
                           y={0}
