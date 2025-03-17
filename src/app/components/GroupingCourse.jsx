@@ -385,11 +385,13 @@ export default function ClassGrouping({
 
   const handleEdit = useCallback(
     (index) => {
+      console.log('index',index);
       setSectionPublicId(index.courseId);
       const coursename = index.courseName;
       const subjectname = index.subject;
+      const subjectid = index.subjectid;
       const subjectObject = {
-        value: subjectname, // Set value to the original string
+        value: subjectid, // Set value to the original string
         label: subjectname, // Set label to the original string
       };
       setSubjectlabel(subjectObject);
@@ -412,7 +414,7 @@ export default function ClassGrouping({
       const getSection = async () => {
         try {
           const response = await axiosInstance.get(
-            `onboarding/sections/?school_id=${schoolId}&grade=${firstNumber}&subject=${subjectname}&session_id=${API_SESSION_ID}`,
+            `onboarding/sections/?school_id=${schoolId}&grade=${firstNumber}&subject=${subjectid}&session_id=${API_SESSION_ID}`,
             {
               headers: {
                 "Content-Type": "application/json",
@@ -668,7 +670,8 @@ export default function ClassGrouping({
               courseId: item.course_id,
               courseCode: item.short_code,
               courseName: item.course_name,
-              subject: item.subject,
+              subject: item.subject_name,
+              subjectid: item.subject,
               sections: item.sections
                 .map((section) => section.section_name) // Map over sections and get each section_name
                 .join(", "),
