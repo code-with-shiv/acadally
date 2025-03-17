@@ -317,9 +317,6 @@ const Reports = () => {
                     <div className='dfa mb20' style={{ gap: '5px', cursor: 'pointer' }}>
                         <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
 
-
-
-
                         <div className="tooltip-container">
                             <Image src={Issue} alt="Issue" width={20} height={20} />
                             <div className="tooltip">
@@ -339,12 +336,6 @@ const Reports = () => {
                 <div className="class-card reportpercentbg3">
                     <div className='dfa mb20' style={{ gap: '5px' }}>
                         <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Growth</span>
-
-
-
-
-
-
                         <div className="tooltip-container">
                             <Image src={Issue} alt="Issue" width={20} height={20} />
                             <div className="tooltip">

@@ -12,7 +12,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import Issue from '../../../../public/images/teacher/Issue.svg';
 import Left from '../../../../public/images/teacher/left.svg';
-import ReportSearch from '../../../../public/images/teacher/ReportSearch.svg';
+import ReportSearch from '../../../../public/images/teacher/Graysearch.svg';
 import ReportChapter from '../../../../public/images/teacher/ReportChapter.svg';
 import ReportFlag from '../../../../public/images/teacher/ReportFlag.svg';
 import ReportBadge from '../../../../public/images/teacher/ReportBadge.svg';
@@ -460,8 +460,8 @@ const RedinessPerformance = () => {
 
                                             {childIndex == 0 && (
                                                 <div className="d-flex feedback-needscard1">
-                                                    <div className="flexarrow" style={{ top: "-20px", left: "30px" }} >
-                                                        <Image src={BoosterUpArrow} alt="Coin Icon" />
+                                                    <div className="flexarrow" style={{ top: "-10px", left: "5px" }} >
+                                                        <Image src={BoosterUpArrow} alt="Coin Icon" width={70} height={70} />
                                                     </div>
                                                     <div
                                                         className={
@@ -480,10 +480,10 @@ const RedinessPerformance = () => {
                                             )}
                                             {childIndex > 0 && (
                                                 <div className="d-flex feedback-needscard1">
-                                                    <div className="flexarrow" style={{ top: "-170px", left: "30px", }}>
-                                                        <Image src={BoosterUpBigArrow} alt="Coin Icon" />
+                                                    <div className="flexarrow" style={{ top: "-100px", left: "9px", }}>
+                                                        <Image src={BoosterUpBigArrow} alt="Coin Icon" width={70} height={150} />
                                                     </div>
-                                                    
+
                                                     <div className="booster-feedback-topcard3">
                                                         <div className="dfac1">
                                                             <p className="topcard-txt">{child.lu_name}</p>
@@ -495,12 +495,12 @@ const RedinessPerformance = () => {
                                             {/* Grandchild Learning Units */}
                                             {Array.isArray(child.child) &&
                                                 child.child.map((grandchild, grandchildIndex) => (
-                                                    <div key={grandchildIndex} >
+                                                    <div key={grandchildIndex} style={{ display: 'flex', flexDirection: 'column', gap: '10px', margin: '10px 0px' }}>
 
                                                         {grandchildIndex == 0 && (
                                                             <div className="d-flex feedback-needscard1">
-                                                                <div className="flexarrow" style={{ top: "-20px", left: "30px" }} >
-                                                                    <Image src={BoosterUpArrow} alt="Coin Icon" />
+                                                                <div className="flexarrow" style={{ top: "-10px", left: "5px" }} >
+                                                                    <Image src={BoosterUpArrow} alt="Coin Icon" width={70} height={70} />
                                                                 </div>
                                                                 <div
                                                                     className={
@@ -521,8 +521,8 @@ const RedinessPerformance = () => {
                                                         )}
                                                         {grandchildIndex > 0 && (
                                                             <div className="d-flex feedback-needscard1">
-                                                                <div className="flexarrow" style={{ top: "-170px", left: "30px",}}>
-                                                                    <Image src={BoosterUpBigArrow} alt="Coin Icon" />
+                                                                <div className="flexarrow" style={{ top: "-100px", left: "9px" }}>
+                                                                    <Image src={BoosterUpBigArrow} alt="Coin Icon" width={70} height={150} />
                                                                 </div>
                                                                 <div className="booster-feedback-topcard4">
                                                                     <div className="dfac1">
@@ -537,8 +537,8 @@ const RedinessPerformance = () => {
                                                         {/* Nested Sub-Children */}
                                                         {Array.isArray(grandchild.child) &&
                                                             grandchild.child.map((subchild, subIndex) => (
-                                                                <div key={subIndex} >
-                                                                    
+                                                                <div key={subIndex}  >
+
                                                                     {/* <div className="flexarrow" style={{ top: "-110px", left: "90px" }}>
                                                                         <Image src={BoosterUpBigArrow} alt="Big Arrow Icon" width={50} height={50} />
                                                                     </div>
@@ -553,8 +553,8 @@ const RedinessPerformance = () => {
 
                                                                     {subIndex == 0 && (
                                                                         <div className="d-flex feedback-needscard1">
-                                                                            <div className="flexarrow" style={{top: "-20px", left: "30px",}}>
-                                                                                <Image src={BoosterUpArrow} alt="Coin Icon"/>
+                                                                            <div className="flexarrow" style={{ top: "-10px", left: "5px" }} >
+                                                                                <Image src={BoosterUpArrow} alt="Coin Icon" width={70} height={70} />
                                                                             </div>
                                                                             <div
                                                                                 className={
@@ -575,8 +575,8 @@ const RedinessPerformance = () => {
                                                                     )}
                                                                     {subIndex > 0 && (
                                                                         <div className="d-flex feedback-needscard1">
-                                                                            <div className="flexarrow" style={{ top: "-170px", left: "110px",}}>
-                                                                                <Image src={BoosterUpBigArrow} alt="Coin Icon"/>
+                                                                            <div className="flexarrow" style={{ top: "-100px", left: "9px" }}>
+                                                                                <Image src={BoosterUpBigArrow} alt="Coin Icon" width={70} height={150} />
                                                                             </div>
                                                                             <div className="booster-feedback-topcard3">
                                                                                 <div className="dfac1">
@@ -588,7 +588,7 @@ const RedinessPerformance = () => {
                                                                         </div>
                                                                     )}
                                                                 </div>
-                                                                
+
                                                             ))}
                                                     </div>
                                                 ))}
@@ -658,15 +658,15 @@ const RedinessPerformance = () => {
         },
     ];
 
-        // Search State
-        const [searchQuery, setSearchQuery] = useState("");
+    // Search State
+    const [searchQuery, setSearchQuery] = useState("");
 
     // Filtered Chapters & Students
     const filteredDisplayedTopics = displayedTopics.filter((topic) => {
         const nameToSearch = selectedChapter === "readiness" ? topic.subtopic_name : topic.topic_name;
         return nameToSearch.toLowerCase().includes(searchQuery.toLowerCase());
     });
-    
+
     const filteredStudents = students?.filter((student) =>
         student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
     );
@@ -696,10 +696,20 @@ const RedinessPerformance = () => {
 
             <div className="classes-container mb30">
 
-                <div className="class-card" style={{ width: '58%' }}>
+                <div className="class-card" style={{ width: '54%' }}>
                     <div className='dfa mb20' style={{ gap: '5px' }}>
                         <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Concept Proficiency Level</span>
-                        <Image src={Issue} alt="book" width={20} height={20} />
+                        <div className="tooltip-container">
+                            <Image src={Issue} alt="Issue" width={20} height={20} />
+                            <div className="tooltip">
+                                <div className="chart-Legend" style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', flexDirection: 'column' }}>
+                                    <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                                    <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                                    <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
+                                    <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div style={{ width: '100%' }}>
                         <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
@@ -710,11 +720,17 @@ const RedinessPerformance = () => {
                     </div>
                 </div>
 
-                <div className='dfjs' style={{ gap: '15px', width: '40%' }}>
+                <div className='dfjs' style={{ gap: '10px', width: '43%' }}>
                     <div className="class-card" style={{ width: '100%' }}>
                         <div className='dfa mb20' style={{ gap: '5px' }} >
                             <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Completion</span>
-                            <Image src={Issue} alt="Issue" width={20} height={20} />
+                            <div className="tooltip-container">
+                                <Image src={Issue} alt="Issue" width={20} height={20} />
+                                <div className="tooltip">
+                                    <h3>Completion</h3>
+                                    <p>% of students who attempted the quiz out of total assigned students</p>
+                                </div>
+                            </div>
                         </div>
                         <div className='dfjs reportmainpercent'>
                             <p style={{ color: '#3EA8FF' }}>{(completion * 100).toFixed(0)}%</p>
@@ -733,7 +749,14 @@ const RedinessPerformance = () => {
                     <div className="class-card" style={{ width: '100%' }}>
                         <div className='dfa mb20' style={{ gap: '5px' }}>
                             <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
-                            <Image src={Issue} alt="Issue" width={20} height={20} />
+
+                            <div className="tooltip-container">
+                                <Image src={Issue} alt="Issue" width={20} height={20} />
+                                <div className="tooltip">
+                                    <h3>Accuracy</h3>
+                                    <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
+                                </div>
+                            </div>
                         </div>
                         <div className='dfjs reportmainpercent'>
                             <p style={{ color: '#1C4CC3' }}>{((accuracy?.overall_accuracy || 0) * 100).toFixed(0)}%</p>
@@ -744,7 +767,13 @@ const RedinessPerformance = () => {
                     <div className="class-card" style={{ width: '100%' }}>
                         <div className='dfa mb20' style={{ gap: '5px' }}>
                             <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Growth</span>
-                            <Image src={Issue} alt="Issue" width={20} height={20} />
+                            <div className="tooltip-container">
+                                <Image src={Issue} alt="Issue" width={20} height={20} />
+                                <div className="tooltip">
+                                    <h3>Growth</h3>
+                                    <p>Number of level ups achieved in Proficiency.</p>
+                                </div>
+                            </div>
                         </div>
                         <div className='dfjs reportmainpercent'>
                             <p style={{ color: '#24AD60' }}>4  <span style={{ fontWeight: '400', fontSize: '10px', color: '#535353' }}>level up(s)</span></p>
@@ -781,7 +810,7 @@ const RedinessPerformance = () => {
 
                     <div className="report-search-container">
                         <div className="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
-                        <input type="text" class="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}/>
+                        <input type="text" class="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                     </div>
 
                     <p style={{ fontSize: '12px' }}> <Image src={ReportShot} alt="Report Shot" width={15} height={15} /> Sort by </p>
@@ -982,7 +1011,32 @@ const RedinessPerformance = () => {
                         <div className="dfjs" style={{ marginBottom: "30px" }}>
                             <h3 className="dfa triangle-popup-heading">
                                 {topicPerformance?.topic_name || "Topic Name"}
-                                <Image src={Issue} alt="Issue" width={20} height={20} />
+
+                                
+                                <div className="tooltip-container">
+                                    <Image src={Issue} alt="Issue" width={20} height={20} />
+                                    <div className="tooltip" style={{ left: '-120px', width: '350px' }}>
+                                        <div className="chart-Legend" style={{ display: 'flex', alignItems: 'flex-start', gap: '5px' }}>
+                                            <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                                            <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                                            <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
+                                            <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
+                                        </div>
+                                        <div style={{ margin: '5px 0px' }}>
+                                            <h3 style={{ margin: '0px' }}>Completion</h3>
+                                            <p>% of students who attempted the quiz out of total assigned students</p>
+                                        </div>
+                                        <div style={{ margin: '5px 0px' }}>
+                                            <h3 style={{ margin: '0px' }}>Accuracy</h3>
+                                            <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
+                                        </div>
+                                        <div style={{ margin: '5px 0px' }}>
+                                            <h3 style={{ margin: '0px' }}>Growth</h3>
+                                            <p>Number of level ups achieved in Proficiency.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
                             </h3>
                             <button className="close-button" onClick={handleClosePopup}>
                                 <RxCross2 />
@@ -994,7 +1048,6 @@ const RedinessPerformance = () => {
                             <div className="class-card" style={{ width: "50%" }}>
                                 <div className='dfa mb20' style={{ gap: '5px' }}>
                                     <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Overall Proficiency Level</span>
-                                    <Image src={Issue} alt="book" width={20} height={20} />
                                 </div>
                                 <div style={{ width: '100%' }}>
                                     <ProgressBar style={{ height: "40px", borderRadius: "10px" }}>
@@ -1010,7 +1063,6 @@ const RedinessPerformance = () => {
 
                                 <div className='dfa mb20' style={{ gap: '5px' }} >
                                     <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Completion</span>
-                                    <Image src={Issue} alt="Issue" width={20} height={20} />
                                 </div>
                                 <div className='dfjs reportmainpercent'>
                                     <p style={{ color: '#3EA8FF' }}>{(topicPerformance?.completion * 100).toFixed(0)}% </p>
@@ -1032,7 +1084,6 @@ const RedinessPerformance = () => {
                             <div className="class-card reportpercentbg2">
                                 <div className='dfa mb20' style={{ gap: '5px' }}>
                                     <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
-                                    <Image src={Issue} alt="Issue" width={20} height={20} />
                                 </div>
                                 <div className='dfjs reportmainpercent'>
                                     <p style={{ color: '#1C4CC3' }}>{(topicPerformance?.accuracy?.overall_accuracy * 100).toFixed(0)}% </p>
@@ -1045,7 +1096,6 @@ const RedinessPerformance = () => {
                             <div className="class-card reportpercentbg3">
                                 <div className='dfa mb20' style={{ gap: '5px' }}>
                                     <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Growth</span>
-                                    <Image src={Issue} alt="Issue" width={20} height={20} />
                                 </div>
                                 <div className='dfjs reportmainpercent'>
                                     <p style={{ color: '#24AD60' }}>{topicPerformance?.growth || 0}  <span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' }}>level up(s)</span></p>
@@ -1132,7 +1182,33 @@ const RedinessPerformance = () => {
 
                         <div className="dfjs " style={{ marginBottom: '30px' }}>
                             <h3 className="dfa triangle-popup-heading" style={{ gap: '10px' }}>
-                                {studentData.chapter_name} - {studentData.student_name} <Image src={Issue} alt="Issue" width={20} height={20} /></h3>
+                                {studentData.chapter_name} - {studentData.student_name}
+
+                                <div className="tooltip-container">
+                                    <Image src={Issue} alt="Issue" width={20} height={20} />
+                                    <div className="tooltip" style={{ left: '-120px', width: '350px' }}>
+                                        <div className="chart-Legend" style={{ display: 'flex', alignItems: 'flex-start', gap: '5px' }}>
+                                            <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                                            <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                                            <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
+                                            <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
+                                        </div>
+                                        <div style={{ margin: '5px 0px' }}>
+                                            <h3 style={{ margin: '0px' }}>Completion</h3>
+                                            <p>% of students who attempted the quiz out of total assigned students</p>
+                                        </div>
+                                        <div style={{ margin: '5px 0px' }}>
+                                            <h3 style={{ margin: '0px' }}>Accuracy</h3>
+                                            <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
+                                        </div>
+                                        <div style={{ margin: '5px 0px' }}>
+                                            <h3 style={{ margin: '0px' }}>Growth</h3>
+                                            <p>Number of level ups achieved in Proficiency.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </h3>
                             <button
                                 className="close-button"
                                 onClick={() => setStudentPopupOpen(false)}
@@ -1147,7 +1223,6 @@ const RedinessPerformance = () => {
                             <div className="class-card" style={{ width: '50%' }}>
                                 <div className='dfa mb20' style={{ gap: '5px' }}>
                                     <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Chapter Proficiency Level</span>
-                                    <Image src={Issue} alt="book" width={20} height={20} />
                                 </div>
                                 <div style={{ width: '100%' }}>
                                     <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
@@ -1179,13 +1254,9 @@ const RedinessPerformance = () => {
                                 </div>
                             </div>
 
-                            {/* Completion */}
-
-
                             <div className="class-card  reportpercentbg1">
                                 <div className='dfa mb20' style={{ gap: '5px' }} >
                                     <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Completion</span>
-                                    <Image src={Issue} alt="Issue" width={20} height={20} />
                                 </div>
                                 <div className='dfjs reportmainpercent'>
                                     <p style={{ color: '#3EA8FF' }}>{(studentData.completion * 100).toFixed(2)}%</p>
@@ -1208,7 +1279,6 @@ const RedinessPerformance = () => {
                             <div className="class-card reportpercentbg2">
                                 <div className='dfa mb20' style={{ gap: '5px' }}>
                                     <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
-                                    <Image src={Issue} alt="Issue" width={20} height={20} />
                                 </div>
                                 <div className='dfjs reportmainpercent'>
                                     <p style={{ color: '#1C4CC3' }}>{(studentData.accuracy.overall_accuracy * 100).toFixed(2)}%</p>
@@ -1216,12 +1286,9 @@ const RedinessPerformance = () => {
                                 </div>
                             </div>
 
-                            {/* Growth */}
-
                             <div className="class-card reportpercentbg3">
                                 <div className='dfa mb20' style={{ gap: '5px' }}>
                                     <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Growth</span>
-                                    <Image src={Issue} alt="Issue" width={20} height={20} />
                                 </div>
                                 <div className='dfjs reportmainpercent'>
                                     <p style={{ color: '#24AD60' }}>

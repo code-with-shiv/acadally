@@ -1301,7 +1301,7 @@ export default function AddChapter({ courseid }) {
                                             placeholder="Select Board"
                                             value={PopupBoard}
                                             onChange={handlePopupBoardChange}
-                                             menuPosition="fixed"
+                                            //  menuPosition="fixed"
                                         />
                                     </div>
                                     <div className="inputGroup" style={{ width: "32%" }}>
@@ -1313,7 +1313,7 @@ export default function AddChapter({ courseid }) {
                                             value={PopupPublication}
                                             onChange={handlePopupPublicationChange}
                                             isDisabled={!PopupBoard}
-                                             menuPosition="fixed"
+                                            //  menuPosition="fixed"
                                         />
                                     </div>
 
@@ -1326,7 +1326,7 @@ export default function AddChapter({ courseid }) {
                                             value={PopupGrade}
                                             onChange={handlePopupGradeChange}
                                             isDisabled={!PopupPublication}
-                                             menuPosition="fixed"
+                                            //  menuPosition="fixed"
                                         />
                                     </div>
                                 </div>
@@ -1340,7 +1340,7 @@ export default function AddChapter({ courseid }) {
                                             value={PopupSubject}
                                             onChange={handlePopupSubjectChange}
                                             isDisabled={!PopupGrade}
-                                             menuPosition="fixed"
+                                            //  menuPosition="fixed"
                                         />
                                     </div>
 
@@ -1353,7 +1353,7 @@ export default function AddChapter({ courseid }) {
                                             value={PopupChapter}
                                             onChange={handlePopupChapterChange}
                                             isDisabled={!PopupSubject}
-                                             menuPosition="fixed"
+                                            //  menuPosition="fixed"
                                         />
                                     </div>
                                     <div className="inputGroup" style={{ width: "32%" }}>
@@ -1364,7 +1364,7 @@ export default function AddChapter({ courseid }) {
                                             placeholder="Select Topic"
                                             onChange={handlePopupTopicChange}
                                             isDisabled={!PopupChapter}
-                                             menuPosition="fixed"
+                                            //  menuPosition="fixed"
                                         />
                                     </div>
                                 </div>
@@ -1428,7 +1428,7 @@ export default function AddChapter({ courseid }) {
                                             placeholder="Select Board"
                                             value={PopupBoard}
                                             onChange={handlePopupBoardChange}
-                                             menuPosition="fixed"
+                                            //  menuPosition="fixed"
                                         />
                                     </div>
                                     <div className="inputGroup" style={{ width: "32%" }}>
@@ -1440,7 +1440,7 @@ export default function AddChapter({ courseid }) {
                                             value={PopupPublication}
                                             onChange={handlePopupPublicationChange}
                                             isDisabled={!PopupBoard}
-                                            menuPosition="fixed"
+                                            // menuPosition="fixed"
                                         />
                                     </div>
 
@@ -1453,7 +1453,7 @@ export default function AddChapter({ courseid }) {
                                             value={PopupGrade}
                                             onChange={handlePopupGradeChange}
                                             isDisabled={!PopupPublication}
-                                            menuPosition="fixed"
+                                            // menuPosition="fixed"
                                         />
                                     </div>
                                 </div>
@@ -1467,7 +1467,7 @@ export default function AddChapter({ courseid }) {
                                             value={PopupSubject}
                                             onChange={handlePopupSubjectChange}
                                             isDisabled={!PopupGrade}
-                                            menuPosition="fixed"
+                                            // menuPosition="fixed"
                                         />
                                     </div>
 
@@ -1480,7 +1480,7 @@ export default function AddChapter({ courseid }) {
                                             value={PopupChapter}
                                             onChange={handlePopupChapterChange}
                                             isDisabled={!PopupSubject}
-                                            menuPosition="fixed"
+                                            // menuPosition="fixed"
                                         />
                                     </div>
                                 </div>
@@ -1562,7 +1562,7 @@ export default function AddChapter({ courseid }) {
                                             placeholder="Select Board"
                                             value={PopupBoard}
                                             onChange={handlePopupBoardChange}
-                                            menuPosition="fixed"
+                                            // menuPosition="fixed"
                                         />
                                     </div>
                                     <div className="inputGroup" style={{ width: "32%" }}>
@@ -1574,7 +1574,7 @@ export default function AddChapter({ courseid }) {
                                             value={PopupPublication}
                                             onChange={handlePopupPublicationChange}
                                             isDisabled={!PopupBoard}
-                                            menuPosition="fixed"
+                                            // menuPosition="fixed"
                                         />
                                     </div>
 
@@ -1587,7 +1587,7 @@ export default function AddChapter({ courseid }) {
                                             value={PopupGrade}
                                             onChange={handlePopupGradeChange}
                                             isDisabled={!PopupPublication}
-                                            menuPosition="fixed"
+                                            // menuPosition="fixed"
                                         />
                                     </div>
                                 </div>
@@ -1601,7 +1601,7 @@ export default function AddChapter({ courseid }) {
                                             value={PopupSubject}
                                             onChange={handlePopupSubjectChange}
                                             isDisabled={!PopupGrade}
-                                            menuPosition="fixed"
+                                            // menuPosition="fixed"
                                         />
                                     </div>
 
@@ -1614,7 +1614,7 @@ export default function AddChapter({ courseid }) {
                                             value={PopupChapter}
                                             onChange={handlePopupChapterChange}
                                             isDisabled={!PopupSubject}
-                                            menuPosition="fixed"
+                                            // menuPosition="fixed"
                                         />
                                     </div>
                                 </div>

@@ -494,7 +494,17 @@ const StudentPerformance = () => {
                 <div className="class-card" style={{ width: '50%' }}>
                     <div className='dfa mb20' style={{ gap: '5px' }}>
                         <span className='chapter-name'>Overall Proficiency Level</span>
-                        <Image src={Issue} alt="book" width={20} height={20} />
+                        <div className="tooltip-container">
+                            <Image src={Issue} alt="Issue" width={20} height={20} />
+                            <div className="tooltip">
+                                <div className="chart-Legend" style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', flexDirection: 'column' }}>
+                                    <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                                    <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                                    <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
+                                    <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <div style={{ width: '100%' }}>
@@ -511,7 +521,13 @@ const StudentPerformance = () => {
                 <div className="class-card  reportpercentbg1">
                     <div className='dfa mb20' style={{ gap: '5px' }} >
                         <span className='chapter-name'>Completion</span>
-                        <Image src={Issue} alt="Issue" width={20} height={20} />
+                        <div className="tooltip-container">
+                            <Image src={Issue} alt="Issue" width={20} height={20} />
+                            <div className="tooltip">
+                                <h3>Completion</h3>
+                                <p>% of students who attempted the quiz out of total assigned students</p>
+                            </div>
+                        </div>
                     </div>
                     <div className='dfjs reportmainpercent'>
                         <p style={{ color: "#3EA8FF" }}>{(studentPerformance?.completion * 100).toFixed(0)}% </p>
@@ -528,7 +544,13 @@ const StudentPerformance = () => {
                 <div className="class-card reportpercentbg2" onClick={() => setShowPopup(true)} style={{ cursor: 'pointer' }}>
                     <div className='dfa mb20' style={{ gap: '5px' }}>
                         <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
-                        <Image src={Issue} alt="Issue" width={20} height={20} />
+                        <div className="tooltip-container">
+                            <Image src={Issue} alt="Issue" width={20} height={20} />
+                            <div className="tooltip">
+                                <h3>Accuracy</h3>
+                                <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
+                            </div>
+                        </div>
                     </div>
                     <div className='dfjs reportmainpercent'>
                         <p style={{ color: '#1C4CC3' }}>{studentPerformance?.accuracy.overall_accuracy * 100}% </p>
@@ -540,7 +562,13 @@ const StudentPerformance = () => {
                 <div className="class-card reportpercentbg3">
                     <div className='dfa mb20' style={{ gap: '5px' }}>
                         <span className='chapter-name'>Growth</span>
-                        <Image src={Issue} alt="Issue" width={20} height={20} />
+                        <div className="tooltip-container">
+                            <Image src={Issue} alt="Issue" width={20} height={20} />
+                            <div className="tooltip">
+                                <h3>Growth</h3>
+                                <p>Number of level ups achieved in Proficiency.</p>
+                            </div>
+                        </div>
                     </div>
                     <div className='dfjs reportmainpercent'>
                         <p style={{ color: "#24AD60" }}>{studentPerformance?.growth} <span style={{ fontWeight: "400", fontSize: "11px", color: "#535353" }}>level up(s)</span></p>
@@ -650,7 +678,32 @@ const StudentPerformance = () => {
                 <div className="triangle-popup-overlay">
                     <div className="triangle-popup-box">
                         <div className="dfjs " style={{ marginBottom: '30px' }}>
-                            <h3 className="dfa triangle-popup-heading" style={{ gap: '10px' }}>Understanding Elementary Shapes <Image src={Issue} alt="Issue" width={20} height={20} /></h3>
+                            <h3 className="dfa triangle-popup-heading" style={{ gap: '10px' }}>Understanding Elementary Shapes
+                                <div className="tooltip-container">
+                                    <Image src={Issue} alt="Issue" width={20} height={20} />
+                                    <div className="tooltip" style={{ left: '-120px', width: '350px' }}>
+                                        <div className="chart-Legend" style={{ display: 'flex', alignItems: 'flex-start', gap: '5px' }}>
+                                            <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                                            <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                                            <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
+                                            <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
+                                        </div>
+                                        <div style={{ margin: '5px 0px' }}>
+                                            <h3 style={{ margin: '0px' }}>Completion</h3>
+                                            <p>% of students who attempted the quiz out of total assigned students</p>
+                                        </div>
+                                        <div style={{ margin: '5px 0px' }}>
+                                            <h3 style={{ margin: '0px' }}>Accuracy</h3>
+                                            <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
+                                        </div>
+                                        <div style={{ margin: '5px 0px' }}>
+                                            <h3 style={{ margin: '0px' }}>Growth</h3>
+                                            <p>Number of level ups achieved in Proficiency.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </h3>
                             <button
                                 className="close-button"
                                 onClick={handleClosePopup}
@@ -663,7 +716,7 @@ const StudentPerformance = () => {
                             <div className="class-card" style={{ width: '50%' }}>
                                 <div className='dfa mb20' style={{ gap: '5px' }}>
                                     <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Chapter Proficiency Level</span>
-                                    <Image src={Issue} alt="book" width={20} height={20} />
+                                    {/* <Image src={Issue} alt="book" width={20} height={20} /> */}
                                 </div>
                                 <div style={{ width: '100%' }}>
                                     <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
@@ -692,7 +745,7 @@ const StudentPerformance = () => {
                             <div className="class-card  reportpercentbg1">
                                 <div className='dfa mb20' style={{ gap: '5px' }} >
                                     <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Completion</span>
-                                    <Image src={Issue} alt="Issue" width={20} height={20} />
+                                    {/* <Image src={Issue} alt="Issue" width={20} height={20} /> */}
                                 </div>
                                 <div className='dfjs reportmainpercent'>
                                     <p style={{ color: '#3EA8FF' }}>85% </p>
@@ -713,7 +766,7 @@ const StudentPerformance = () => {
                             <div className="class-card reportpercentbg2">
                                 <div className='dfa mb20' style={{ gap: '5px' }}>
                                     <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
-                                    <Image src={Issue} alt="Issue" width={20} height={20} />
+                                    {/* <Image src={Issue} alt="Issue" width={20} height={20} /> */}
                                 </div>
                                 <div className='dfjs reportmainpercent'>
                                     <p style={{ color: '#1C4CC3' }}>85% </p>
@@ -724,7 +777,7 @@ const StudentPerformance = () => {
                             <div className="class-card reportpercentbg3">
                                 <div className='dfa mb20' style={{ gap: '5px' }}>
                                     <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Growth</span>
-                                    <Image src={Issue} alt="Issue" width={20} height={20} />
+                                    {/* <Image src={Issue} alt="Issue" width={20} height={20} /> */}
                                 </div>
                                 <div className='dfjs reportmainpercent'>
                                     <p style={{ color: '#24AD60' }}>4  <span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' }}>level up(s)</span></p>

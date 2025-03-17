@@ -127,8 +127,10 @@ const UpcomingChapter = () => {
                                             <div className="icon-container">
                                                 <Image src={Chapter} alt="Student Icon" width={30} height={30} />
                                             </div>
-                                            <span className="class-name"  style={{ cursor: 'pointer' }}  onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.name}</span>
-                                            <span className='topic-count'>{chapter.topics_count} Topics </span>
+                                            <div className="df" style={{alignItems:'flex-start'}}>
+                                                <span className="class-name"  style={{ cursor: 'pointer' }}  onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.name}</span>
+                                                <span className='subheading' style={{fontSize:'14px'}}>{chapter.topics_count} Topics </span>
+                                            </div>
                                         </div>
                                     </td>
                                     {/* <td className="learning-index">
