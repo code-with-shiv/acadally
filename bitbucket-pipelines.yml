@@ -75,7 +75,7 @@ pipelines:
               else
                 STATUS="FAILED";
               fi
-              curl -X POST -H 'Content-type: application/json' --data "{\"text\":\"Deployment Status for $BITBUCKET_REPO_SLUG branch: main is $STEP2_STATUS.\nDependency-Check: $STEP1_STATUS\nDeployment: $STEP2_STATUS\nDeploy-commit: $BITBUCKET_COMMIT\nURL: https://leap2.acadally.com\"}" $SLACK_WEBHOOK_URL
+              curl -X POST -H 'Content-type: application/json' --data "{\"text\":\"Deployment Status for $BITBUCKET_REPO_SLUG branch: $BITBUCKET_BRANCH is $STEP2_STATUS.\nDependency-Check: $STEP1_STATUS\nDeployment: $STEP2_STATUS\nDeploy-commit: $BITBUCKET_COMMIT\nURL: https://leap2.acadally.com\"}" $SLACK_WEBHOOK_URL
       
       - step:
           name: Send 2nd Slack Notification
@@ -93,4 +93,4 @@ pipelines:
               else
                 STATUS="FAILED";
               fi
-              curl -X POST -H 'Content-type: application/json' --data "{\"text\":\"Deployment Status for $BITBUCKET_REPO_SLUG branch: main is $STEP2_STATUS.\nDependency-Check: $STEP1_STATUS\nDeployment: $STEP2_STATUS\nDeploy-commit: $BITBUCKET_COMMIT\nURL: https://leap2.acadally.com\"}" $SLACK_WEBHOOK_URL_Acad
+              curl -X POST -H 'Content-type: application/json' --data "{\"text\":\"Deployment Status for $BITBUCKET_REPO_SLUG branch: $BITBUCKET_BRANCH is $STEP2_STATUS.\nDependency-Check: $STEP1_STATUS\nDeployment: $STEP2_STATUS\nDeploy-commit: $BITBUCKET_COMMIT\nURL: https://leap2.acadally.com\"}" $SLACK_WEBHOOK_URL_Acad
