@@ -99,9 +99,10 @@ const CompletedChapters = () => {
                                         <div className="icon-container">
                                             <Image src={Chapter} alt="Student Icon" width={30} height={30} />
                                         </div>
-                                        <p className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId) }>{chapter.chapter_name}</p>
-
-                                        <span className='topic-count'>{chapter.total_topic_count} Topics </span>
+                                        <div className="df" style={{alignItems:'flex-start'}}>
+                                            <p className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId) }>{chapter.chapter_name}</p>
+                                            <span className='subheading' style={{fontSize:'14px'}}>{chapter.total_topic_count} Topics </span>
+                                        </div>
                                     </div>
                                 </td>
                                 <td>

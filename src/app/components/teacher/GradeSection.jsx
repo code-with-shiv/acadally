@@ -439,7 +439,7 @@ const GradeSection = () => {
                                 <div className='df' style={{ width: '30%' }}>
                                     <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
                                     <div style={{ width: '100%' }}>
-                                        <ProgressBar style={{ height: '25px', borderRadius: '5px' }}>
+                                        <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
                                             {chapter.proficiency && chapter.proficiency.map((value, idx) => {
                                                 const colors = ['#24AD60', '#9DCA45', '#FFCA28', '#FD6845'];
                                                 return (

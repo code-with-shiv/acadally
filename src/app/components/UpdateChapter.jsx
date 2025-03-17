@@ -69,6 +69,7 @@ export default function AddChapter({ courseid }) {
     const [PopupChapter, setPopupChapter] = useState(null);
     const [PopupChapterOptions, setPopupChapterOptions] = useState([]);
 
+    const [isLoader, setIsLoader] = useState(false);
     const [PopupTopic, setPopupTopic] = useState([]);
     const [PopupTopicOptions, setPopupTopicOptions] = useState([]);
 
@@ -451,6 +452,7 @@ export default function AddChapter({ courseid }) {
     };
 
     const handleSubmit = async () => {
+        setIsLoader(true);
         console.log('Submitting course data:', chapters);
 
         // Prepare formatted chapters data by filtering out unchecked units
@@ -491,6 +493,9 @@ export default function AddChapter({ courseid }) {
             }
         } catch (error) {
             console.error('Error updateting course data:', error);
+           
+        }finally{
+            setIsLoader(false);
         }
     };
 
@@ -845,7 +850,7 @@ export default function AddChapter({ courseid }) {
 
     return (
         <DndProvider backend={HTML5Backend}>
-            {loading ? <Loader /> : ''}
+            
             <ToastContainer />
             <div className="right_content">
                 <div className="sch-creation-container">
@@ -1140,7 +1145,7 @@ export default function AddChapter({ courseid }) {
                                     </div>
                                 </div>
                                 <div className="topic-container">
-                                    {loading ? <Loader /> : ''}
+                                    {/* {loading ? <Loader /> : ''} */}
                                     <div className="topic-title" >
                                         <span style={{ color: '#FF8A00', display: 'flex', alignItems: 'center' }} >LU’s ({popupLus.length})</span>
                                         <div className="right-section lu-item">
@@ -1267,7 +1272,7 @@ export default function AddChapter({ courseid }) {
 
                                 {/* Display topics and their learning units */}
                                 <div className="chapters-section">
-                                    {loading ? <Loader /> : ''}
+                                    {/* {loading ? <Loader /> : ''} */}
                                     {PopupTopicLu.length > 0 &&
                                         PopupTopicLu.map((topic, topicIndex) => {
                                             const topicSelected = selectedTopics[`${topic.id}_all_selected`] || false;
@@ -1405,7 +1410,7 @@ export default function AddChapter({ courseid }) {
 
                                 {/* Display topics and their learning units */}
                                 <div className="chapters-section">
-                                    {loading ? <Loader /> : ''}
+                                    {/* {loading ? <Loader /> : ''} */}
                                     {PopupTopicLu.length > 0 &&
                                         PopupTopicLu.map((topic, topicIndex) => {
                                             const topicSelected = selectedTopics[`${topic.id}_all_selected`] || false;
@@ -1466,6 +1471,8 @@ export default function AddChapter({ courseid }) {
                     </button>
                 </div>
             </div>
+            {isLoader ? <Loader /> : ""}
         </DndProvider>
+        
     );
 }
