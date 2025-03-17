@@ -20,8 +20,10 @@ import BoosterRaiseTicketIcon from "../../../../public/images/studentimg/Booster
 import opacitytree1 from "../../../../public/images/studentimg/opacitytree1.svg";
 import opacitytree2 from "../../../../public/images/studentimg/opacitytree2.svg";
 import opacitytree3 from "../../../../public/images/studentimg/opacitytree3.svg";
-
+import { useRouter } from 'next/navigation';
+import Paapopup from "../../../../public/images/studentimg/Paapopup.png";
 const BoosterQuiz = () => {
+    const router = useRouter();
     const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
     const [showSubmitPopup, setShowSubmitPopup] = useState(false);
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -31,7 +33,7 @@ const BoosterQuiz = () => {
     const [progressPercentage,setProgressPercentage] =useState(0);
     const [progressLevel,setProgressLevel] = useState(0);
     const [showReportPopup, setShowReportPopup] = useState(false);
-
+    const[isPopupOpenFeedback,setIsPopupOpenFeedback] = useState(false);
     useEffect(() => {
         const storedPaa = localStorage.getItem("paa");
         if (storedPaa) {
@@ -108,6 +110,32 @@ const BoosterQuiz = () => {
             const response = await axiosInstance.post("/test_generator/submit_booster", finalData);
             console.log("Response: Submission", response.data);
             // alert("Submission successful!");
+            if(response.data.status == 'Success'){
+                // alert("Submission successful!");
+                if(response.data.data.sumbit == true && response.data.data.topic_before == response.data.data.topic_after){
+                    router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}`
+                      );
+                }
+                if(response.data.data.sumbit == false){
+                    setCurrentQuestionIndex(0);
+                    setSelectedOptionIndex(null);
+                    setTestResponse({});
+        
+        // Reset the questions from booster_module
+        if (paaData?.data?.booster_module) {
+            setPaaData(prev => ({
+                ...prev,
+                data: {
+                    ...prev.data,
+                    booster_module: response.data.data.booster_module, // Keep the booster questions
+                }
+            }));
+        }
+    
+        // Update local storage to refresh the quiz state
+        localStorage.setItem("paa", JSON.stringify(paaData));
+                }
+            }
           } catch (error) {
             console.error("Error submitting:", error.response?.data || error.message);
             // alert("Failed to submit booster.");
@@ -119,6 +147,27 @@ console.log('finalData',finalData);
         alert('Quiz submitted! Check console for responses.');
     };
 
+
+    // const handleRestartQuiz = () => {
+    //     setCurrentQuestionIndex(0);
+    //     setSelectedOptionIndex(null);
+    //     setTestResponse({});
+        
+    //     // Reset the questions from booster_module
+    //     if (paaData?.data?.booster_module) {
+    //         setPaaData(prev => ({
+    //             ...prev,
+    //             data: {
+    //                 ...prev.data,
+    //                 booster_module: prev.data.booster_module, // Keep the booster questions
+    //             }
+    //         }));
+    //     }
+    
+    //     // Update local storage to refresh the quiz state
+    //     localStorage.setItem("paa", JSON.stringify(paaData));
+    // };
+    
     return (
         <div className="booster-container">
            
@@ -237,8 +286,8 @@ console.log('finalData',finalData);
             {showSubmitPopup && (
                 <div className="popup-overlay">
                     <div className="quiz-popup-box">
-                        <h3>Quit Quiz?</h3>
-                        <p>Are you sure you want to quit this quiz?</p>
+                        <h3>Submit Quiz?</h3>
+                        <p>Are you sure you want to Submit this quiz?</p>
                         <div className="quiz-popup-btn" style={{ gap: '15px' }}>
                             <button onClick={() => setShowSubmitPopup(false)} className="btn-lft" style={{ width: '170px' }}>Cancel</button>
                             <button onClick={handleSubmitQuiz} className="btn-rgt" style={{ width: '170px' }}>Yes</button>
@@ -271,6 +320,33 @@ console.log('finalData',finalData);
                     </div>
                 </div>
             )}
+
+
+{isPopupOpenFeedback && (
+        <div className="popup-overlay">
+          <div className="quiz-popup-box">
+            <h3 style={{color:'#3EA8FF'}}>Yay!</h3>
+            <p>You have become developing in this topic.</p>
+            <div className="button-icon" style={{marginTop:'30px'}}>
+              <Image
+                src={Paapopup}
+                alt="Boost Icon"
+                width={200}
+                height={80}
+              />
+            </div>
+            <div className="quiz-popup-btn">
+              <button className="btn-rgt" style={{ width: '100%' }}>Continue</button>
+            </div>
+          </div>
+        </div>
+      )} 
+
+
+
+
+
+
         </div>
     );
 };

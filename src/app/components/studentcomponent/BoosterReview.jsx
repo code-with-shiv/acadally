@@ -1,6 +1,6 @@
 
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { FiArrowLeft } from 'react-icons/fi';
@@ -15,6 +15,8 @@ import BoosterTree from '../../../../public/images/studentimg/BoosterTree.png';
 import BoosterTreeApple from '../../../../public/images/studentimg/BoosterTreeApple.png';
 import ProgressTree from '../../../../public/images/studentimg/ProgressNewTree.svg';
 import BoosterRaiseTicketIcon from "../../../../public/images/studentimg/BoosterRaiseTicketIcon.svg";
+import axiosInstance from '../../auth';
+import { useSearchParams } from 'next/navigation';
 
 
 
@@ -28,38 +30,101 @@ const BoosterReview = () => {
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [showReportPopup, setShowReportPopup] = useState(false);
     const progressPercentage = (80 / 100) * 100;
+    const[data,setData] = useState([]);
+    const[questions,setQuestions] = useState([]);
 
-    const questions = [
-        {
-            question: "Which of the following groups of nutrients are called 'energy giving nutrients'?",
-            options: ['Carbohydrates and proteins', 'Fats and proteins', 'Carbohydrates and fats', 'Proteins and vitamins'],
-            answer: 3,
-            correct_answer:2,
-            correct_solution:"solution text will be shown here"
-        },
-        {
-            question: "What is the primary source of energy for the body?",
-            options: ['Vitamins', 'Carbohydrates', 'Proteins', 'Fats'],
-            answer: 1,
-            correct_answer:1,
-            correct_solution:"solution text will be shown here"
-        },
-        {
-            question: "Which of the following groups of nutrients are called 'energy giving nutrients'?",
-            options: ['Carbohydrates and proteins', 'Fats and proteins', 'Carbohydrates and fats', 'Proteins and vitamins'],
-            answer: 3,
-            correct_answer:0,
-            correct_solution:"solution text aaaa will be shown here"
-        },
-        {
-            question: "What is the primary source of energy for the body?",
-            options: ['Vitamins', 'Carbohydrates', 'Proteins', 'Fats'],
-            answer: 1,
-            correct_answer:2,
-            correct_solution:"solution text ddddd will be shown here"
-        },
-        // Add 3 more questions as needed
-    ];
+    const searchParams = useSearchParams();
+
+    // Extract parameters from the URL
+    const chapterId = searchParams.get("chapterid");
+    const sectionId = searchParams.get("sectionid");
+    const courseId = searchParams.get("courseid");
+    const topicId = searchParams.get("topicid");
+    const version = searchParams.get("version");
+
+    // Store in state
+    const [params, setParams] = useState({});
+
+    useEffect(() => {
+        if (!chapterId || !sectionId || !courseId || !topicId || !version) return;
+
+        setParams({
+            chapter_id: chapterId,
+            section_id: sectionId,
+            course_id: courseId,
+            topic_id: topicId,
+            version: version,
+        });
+    }, [chapterId, sectionId, courseId, topicId, version]);
+
+    useEffect(() => {
+        if (!params) return; // Ensure params are set before making the API call
+
+        const fetchData = async () => {
+            try {
+                const response = await axiosInstance.get("/studentapis/paa_review", {
+                    params: params, // Use `params` directly
+                });
+
+                if (response.data.status === "Success") {
+                    const transformedData = transformData(response.data.data);
+                    console.log("data11", transformedData);
+                    setQuestions(transformedData);
+                    setData(transformedData);
+                }
+            } catch (err) {
+                console.error("Error fetching data:", err.message);
+            }
+        };
+
+        fetchData();
+    }, [params]); // Depend on `params`
+
+
+
+    // Transformation function defined outside of useEffect
+    const transformData = (apiData) => {
+        return apiData.map((item) => ({
+            question: item.qdata?.question || "", // Keep the HTML content
+            options: Object.values(item.qdata?.options || {}), // Convert options object to an array
+            answer: item.answer, // Selected answer
+            correct_answer: item.qdata?.correct_answer, // Correct answer
+            correct_solution: item.qdata?.correct_solution, // Solution text
+        }));
+    };
+
+
+    // const questions = [
+    //     {
+    //         question: "Which of the following groups of nutrients are called 'energy giving nutrients'?",
+    //         options: ['Carbohydrates and proteins', 'Fats and proteins', 'Carbohydrates and fats', 'Proteins and vitamins'],
+    //         answer: 3,
+    //         correct_answer:2,
+    //         correct_solution:"solution text will be shown here"
+    //     },
+    //     {
+    //         question: "What is the primary source of energy for the body?",
+    //         options: ['Vitamins', 'Carbohydrates', 'Proteins', 'Fats'],
+    //         answer: 1,
+    //         correct_answer:1,
+    //         correct_solution:"solution text will be shown here"
+    //     },
+    //     {
+    //         question: "Which of the following groups of nutrients are called 'energy giving nutrients'?",
+    //         options: ['Carbohydrates and proteins', 'Fats and proteins', 'Carbohydrates and fats', 'Proteins and vitamins'],
+    //         answer: 3,
+    //         correct_answer:0,
+    //         correct_solution:"solution text aaaa will be shown here"
+    //     },
+    //     {
+    //         question: "What is the primary source of energy for the body?",
+    //         options: ['Vitamins', 'Carbohydrates', 'Proteins', 'Fats'],
+    //         answer: 1,
+    //         correct_answer:2,
+    //         correct_solution:"solution text ddddd will be shown here"
+    //     },
+    //     // Add 3 more questions as needed
+    // ];
 
 
     const handleSubmitQuiz = () => {
@@ -81,7 +146,7 @@ const BoosterReview = () => {
     const [isOptionSelected, setIsOptionSelected] = useState(false);
 
     const handleNextQuestion = () => {
-        if (currentQuestionIndex < questions.length - 1) {
+        if (currentQuestionIndex < questions?.length - 1) {
             setCurrentQuestionIndex(currentQuestionIndex + 1);
             setSelectedOptionIndex(null);
             setIsOptionSelected(false);
@@ -143,10 +208,12 @@ const BoosterReview = () => {
                 <div className="question-box">
 
 
-                <p className="boosterQuestion">{questions[currentQuestionIndex].question}</p>
+                <p className="boosterQuestion" 
+   dangerouslySetInnerHTML={{ __html: questions[currentQuestionIndex]?.question }} />
+
                     <div className="options">
 
-                    {questions[currentQuestionIndex].options.map((option, index) => {
+                    {questions[currentQuestionIndex]?.options?.map((option, index) => {
                          const correctIndex = questions[currentQuestionIndex]?.correct_answer;
                          const selectedAnswer = questions[currentQuestionIndex]?.answer;
                        
@@ -176,7 +243,8 @@ const BoosterReview = () => {
                                 }}
                                 >
                                 <span className="option-label-box">{String.fromCharCode(65 + index)}</span>
-                                <span className="option-text">{option}</span>
+                                <span className="option-text" dangerouslySetInnerHTML={{ __html: option }} />
+
                                 </div>
                             );
                             })}
@@ -223,7 +291,7 @@ const BoosterReview = () => {
                         Next
                     </button> */}
 
-{currentQuestionIndex === questions.length - 1 ? (
+{currentQuestionIndex === questions?.length - 1 ? (
         <button
             className="btn-rgt"
             style={{ width: '180px', height: '50px' }}

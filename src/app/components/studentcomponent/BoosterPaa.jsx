@@ -1,127 +1,166 @@
-
-'use client';
-import React, { useState } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
-import { FiArrowLeft } from 'react-icons/fi';
+"use client";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { FiArrowLeft } from "react-icons/fi";
 import { RxCross1 } from "react-icons/rx";
-import VideoCamera from '../../../../public/images/studentimg/BoosterVideo.svg';
-import HexagonCheck from '../../../../public/images/studentimg/HexagonCheck.svg';
-import BoosterFlag from '../../../../public/images/studentimg/BoosterFlag.svg';
-import BostPlant from '../../../../public/images/studentimg/BostPlant.svg';
-import BostTree from '../../../../public/images/studentimg/BostTree.svg';
-import BostArrow from '../../../../public/images/studentimg/BostArrow.svg';
-import BoosterTree from '../../../../public/images/studentimg/BoosterTree.png';
-import BoosterTreeApple from '../../../../public/images/studentimg/BoosterTreeApple.png';
-
-
-
-
+import VideoCamera from "../../../../public/images/studentimg/BoosterVideo.svg";
+import HexagonCheck from "../../../../public/images/studentimg/HexagonCheck.svg";
+import BoosterFlag from "../../../../public/images/studentimg/BoosterFlag.svg";
+import BostPlant from "../../../../public/images/studentimg/BostPlant.svg";
+import BostTree from "../../../../public/images/studentimg/BostTree.svg";
+import BostArrow from "../../../../public/images/studentimg/BostArrow.svg";
+import BoosterTree from "../../../../public/images/studentimg/BoosterTree.png";
+import BoosterTreeApple from "../../../../public/images/studentimg/BoosterTreeApple.png";
 // Component for rendering the question and handling quiz logic
 const BoosterPaa = () => {
-    const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
-    const [showSubmitPopup, setShowSubmitPopup] = useState(false);
-    const [videoUrl, setVideoUrl] = useState('');
-    const [showVideoPopup, setShowVideoPopup] = useState(false);
+  const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
+  const [showSubmitPopup, setShowSubmitPopup] = useState(false);
+  const [videoUrl, setVideoUrl] = useState("");
+  const [showVideoPopup, setShowVideoPopup] = useState(false);
+  const [showReportPopup, setShowReportPopup] = useState(false);
+  const [path, setPath] = useState(2);
+    const[paa,setPaaData] = useState([]);
 
-    const [showReportPopup, setShowReportPopup] = useState(false);
+  useEffect(() => {
+    const storedPaa = localStorage.getItem("paa");
+    if (storedPaa) {
+      try {
+        const parsedPaa = JSON.parse(storedPaa);
+        if (parsedPaa?.status == "Success") {
+          // ✅ Correct comparison
+          setPaaData(parsedPaa);
 
-    return (
-        <div className="booster-container">
-            
+        //   const progress =
+        //     (parsedPaa?.data?.topic_bar?.topic_percentage / 100) * 100;
 
-            {/* ============================================================ */}
-            {/* ------------------------------------------------------------ */}
-            {/* ============================================================ */}
+        //   setProgressPercentage(progress);
+        //   setProgressLevel(parsedPaa?.data?.topic_bar?.label);
+        }
+      } catch (error) {
+        console.error("Error parsing paa:", error);
+      }
+    }
+  }, []); // ✅ Empty dependency array prevents continuous re-renders
 
+  const startPaaTest = async () => {
+    console.log('paa',paa);
+    try {
+      const response = await axiosInstance.post('/test_generator/start_paa', {
+        section_id: paa.data.section_d,
+        course_id: paa.data.course_id,
+        chapter_id: paa.data.chapter_id,
+        topic_id: paa.data.topic_id,
+        lu_ids: paa.data.lu_list,
+      });
+      // setIsBoosterPopupOpen(false);
+      // console.log('responseresponse',response);
 
+      if(response.data.status == 'Success'){
+        localStorage.removeItem('paa');
+        localStorage.setItem('paa',JSON.stringify(response.data));
 
-{/* 
+        router.push(
+          `student/booster`
+        );
+        // setIsBoosterPopupOpen(false);
+      }
 
+      console.log('PAA Test Started:', response.data);
+    } catch (error) {
+    //   setIsBoosterPopupOpen(false);
+      console.error('Error starting PAA test:', error);
+    }
+  };
 
-            <div className="booster-card-cont-main">
-                <div className="proficiency-status">Yay! <span style={{ display: 'block' }}>
-                    You've become proficient in the topic “Comparison of large numbers”.  Time to achieve mastery!
-                </span></div>
+//   startPaaTest();
 
-                <div className="booster-progress-container">
+//   return;
 
-                    <div className="booster-progress-stage">
-                        <Image src={BostPlant} alt="Development" />
-                        <p>Development</p>
-                    </div>
-                    <div className="booster-progress-arrow">
-                        <Image src={BostArrow} alt="Arrow" />
-                    </div>
-                    <div className="booster-progress-stage">
-                        <Image src={BostTree} alt="Proficient" />
-                        <p>Proficient</p>
-                    </div>
-                </div>
+  return (
+    <div className="booster-container">
+      {path === 1 && (
+        <>
+          <div className="booster-card-cont-main">
+            <div className="proficiency-status">
+              Yay!{" "}
+              <span style={{ display: "block" }}>
+                You have become proficient in the topic “Comparison of large
+                numbers”. Time to achieve mastery!
+              </span>
             </div>
-            <div className="btn-container">
-                <button className="btn-lft">Go to Journey</button>
-                <button className="btn-rgt">Boost</button>
+            <div className="booster-progress-container">
+              <div className="booster-progress-stage">
+                <Image src={BostPlant} alt="Development" />
+                <p>Development</p>
+              </div>
+              <div className="booster-progress-arrow">
+                <Image src={BostArrow} alt="Arrow" />
+              </div>
+              <div className="booster-progress-stage">
+                <Image src={BostTree} alt="Proficient" />
+                <p>Proficient</p>
+              </div>
             </div>
- */}
-
-
-
-
-            {/* ============================================================ */}
-            {/* ------------------------------------------------------------ */}
-            {/* ============================================================ */}
-
-
-
-            <div className="booster-card-cont-main">
-                <div className="proficiency-status"> Yay!  <span style={{ display: 'block' }}>
-                You are proficient in the topic “Comparison of large numbers”. Time to achieve mastery!
-                </span></div>
-
-                <div className="booster-progress-container" style={{ margin: '0px' }}>
-                    <div>
-                        <Image src={BoosterTree} alt="Development" width={250} height={250}/>
-                    </div>
-                </div>
+          </div>
+          <div className="btn-container">
+            <button className="btn-lft">Go to Journey</button>
+            <button className="btn-rgt" onClick={startPaaTest}>Next</button>
+          </div>
+        </>
+      )}
+      {path == 2 && (
+        <div className="booster-card-cont-main">
+          <div className="proficiency-status">
+            Yay!
+            <span style={{ display: "block" }}>
+              You are proficient in the topic “Comparison of large numbers”.
+              Time to achieve mastery!
+            </span>
+          </div>
+          <div className="booster-progress-container" style={{ margin: "0px" }}>
+            <div>
+              <Image
+                src={BoosterTree}
+                alt="Development"
+                width={250}
+                height={250}
+              />
             </div>
-            <div className="btn-container">
-                <button className="btn-lft">Go to Journey</button>
-                <button className="btn-rgt">Boost</button>
-            </div>
-
-
-
-
-
-
-            {/* ============================================================ */}
-            {/* ------------------------------------------------------------ */}
-            {/* ============================================================ */}
-
-
-{/*             
-                <div className="booster-card-cont-main">
-                    <div className="proficiency-status"> Awesome! <span style={{ display: 'block' }}>
-                        You’ve mastered the topic ‘Comparison of Large Numbers’ like a pro!
-                    </span></div>
-
-                    <div className="booster-progress-container" style={{ margin: '0px' }}>
-                        <div>
-                            <Image src={BoosterTreeApple} alt="Development" width={250} height={250} />
-                        </div>
-                    </div>
-                </div>
-                <div className="btn-container">
-                    <button className="btn-lft">Go to Journey</button>
-                    <button className="btn-rgt">Boost</button>
-                </div>
-
-            */}
-
-
+          </div>
+          {/* :white_tick: Moved btn-container inside the main div */}
+          <div className="btn-container">
+            <button className="btn-lft">Go to Journey</button>
+            <button className="btn-rgt" onClick={startPaaTest}>Next</button>
+          </div>
         </div>
-    );
+      )}
+      {path == 3 && (
+        <div className="booster-card-cont-main">
+          <div className="proficiency-status">
+            Awesome!
+            <span style={{ display: "block" }}>
+              You’ve mastered the topic ‘Comparison of Large Numbers’ like a
+              pro!
+            </span>
+          </div>
+          <div className="booster-progress-container" style={{ margin: "0px" }}>
+            <div>
+              <Image
+                src={BoosterTreeApple}
+                alt="Development"
+                width={250}
+                height={250}
+              />
+            </div>
+          </div>
+          <div className="btn-container">
+            <button className="btn-lft">Go to Journey</button>
+            <button className="btn-rgt">Boost</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 };
 export default BoosterPaa;
-

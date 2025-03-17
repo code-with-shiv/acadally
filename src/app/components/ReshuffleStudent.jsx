@@ -497,7 +497,7 @@ useEffect(() => {
   const getCheckedRows = () => {
     const checkedRowsData = selectedFlatRows.map((row) => {
       return {
-        userid: row.original.userId, // Adjust based on your data structure
+        userid: Number(row.original.userId), // Adjust based on your data structure
         classcode: selectedClass[row.id] || null, // Include selected class or null if not selected
       };
     });
