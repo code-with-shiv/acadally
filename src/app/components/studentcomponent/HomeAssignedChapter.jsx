@@ -129,7 +129,7 @@ const HomeAssignedChapter = ({
             localStorage.setItem('paa',JSON.stringify(response.data));
             setIsBoosterPopupOpen(false);
             router.push(
-              `/student/booster`
+              `/student/booster?home=1`
             );
             // setIsBoosterPopupOpen(false);
           }

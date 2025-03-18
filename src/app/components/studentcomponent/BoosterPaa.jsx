@@ -13,7 +13,7 @@ import BostArrow from "../../../../public/images/studentimg/BostArrow.svg";
 import BoosterTree from "../../../../public/images/studentimg/BoosterTree.png";
 import BoosterTreeApple from "../../../../public/images/studentimg/BoosterTreeApple.png";
 // Component for rendering the question and handling quiz logic
-const BoosterPaa = ({pathId}) => {
+const BoosterPaa = ({pathId,homeId}) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -46,8 +46,19 @@ useEffect(() => {
       }
     }
   }, []); // ✅ Empty dependency array prevents continuous re-renders
+
+
+  const handleJourney = () => {
+    if(homeId == 1){
+    router.push(`/student?chapterId=${paaData?.data?.chapter_id}&courseId=${paaData?.data?.course_id}`);
+    }else if(homeId == 2){
+      router.push(`/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}`);
+    }else{
+      router.push(`/student/`);
+    }
+}
 const PaaReview = () => {
-    router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}`
+    router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}`
     );
 }
   const startPaaTest = async () => {
@@ -68,7 +79,7 @@ const PaaReview = () => {
         localStorage.setItem('paa',JSON.stringify(response.data));
 
         router.push(
-          `student/booster`
+          `student/booster?&home=${homeId}`
         );
         // setIsBoosterPopupOpen(false);
       }
@@ -111,7 +122,7 @@ const PaaReview = () => {
             </div>
           </div>
           <div className="btn-container">
-            <button className="btn-lft">Go to Journey</button>
+            <button className="btn-lft" onClick={handleJourney}>Go to Journey</button>
             <button className="btn-rgt" onClick={startPaaTest}>Next</button>
           </div>
         </>
@@ -137,7 +148,7 @@ const PaaReview = () => {
           </div>
           {/* :white_tick: Moved btn-container inside the main div */}
           <div className="btn-container">
-            <button className="btn-lft">Go to Journey</button>
+            <button className="btn-lft" onClick={handleJourney}>Go to Journey</button>
             <button className="btn-rgt" onClick={startPaaTest}>Next</button>
           </div>
         </div>
@@ -162,8 +173,8 @@ const PaaReview = () => {
             </div>
           </div>
           <div className="btn-container">
-            <button className="btn-lft">Go to Journey</button>
-            <button className="btn-rgt" onClick={PaaReview}>Boost</button>
+            <button className="btn-lft" onClick={handleJourney}>Go to Journey</button>
+            <button className="btn-rgt" onClick={PaaReview}>Review my attempt</button>
           </div>
         </div>
       )}

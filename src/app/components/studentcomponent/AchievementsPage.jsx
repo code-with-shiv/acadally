@@ -30,6 +30,12 @@ const AchievementsPage = ({ subjectData,typeBadge }) => {
     }
   }, [subjectData]);
   
+  const handleChapter = (course_id, chapter_id) => {
+    console.log(`Navigating to course: ${course_id}, chapter: ${chapter_id}`);
+
+    router.push(`/student/progresschapter?chapterid=${chapter_id}&courseid=${course_id}`);
+  };
+  
   return (
     <div className="achievements-container">
       <div className="achievements-back-arrow">
@@ -46,7 +52,18 @@ const AchievementsPage = ({ subjectData,typeBadge }) => {
           {subjectData &&
             subjectData.data &&
             subjectData.data.medals.map((badge, index) => (
-              <div key={index} className="achievements-badge-item" style={{ justifyContent: 'space-between' }}>
+              <div key={index} className="achievements-badge-item" style={{ justifyContent: 'space-between',cursor: (typeBadge == 'rockstar' || 
+               typeBadge == 'ninja' || 
+               typeBadge == 'marvel') 
+        ? 'pointer' 
+        : 'default'
+        }} onClick={
+          typeBadge == 'rockstar' ||
+          typeBadge == 'ninja' ||
+          typeBadge == 'marvel'
+                  ? () => handleChapter(badge.course_id, badge.chapter_id)
+                  : undefined
+              }>
                 {/* ========================= */}
                 <div style={{ display: 'flex', flexDirection: 'row', gap: '15px' }} >
                   <span>
@@ -97,7 +114,24 @@ const AchievementsPage = ({ subjectData,typeBadge }) => {
     {subjectData &&
             subjectData.data &&
             subjectData.data.bar.map((badge, index) => (
-              <div key={index} className="achievements-badge-item" style={{ justifyContent: 'space-between' }}>
+              // <div key={index} className="achievements-badge-item" style={{ justifyContent: 'space-between' }} >
+              <div
+              key={index}
+              className="achievements-badge-item"
+              style={{ justifyContent: 'space-between',cursor: (typeBadge == 'rockstar' || 
+                typeBadge == 'ninja' || 
+                typeBadge == 'marvel') 
+         ? 'pointer' 
+         : 'default'}}
+              onClick={
+                typeBadge == 'rockstar' ||
+                typeBadge == 'ninja' ||
+                typeBadge == 'marvel'
+                        ? () => handleChapter(badge.course_id, badge.chapter_id)
+                        : undefined
+                    }
+            >
+          
                 {/* ========================= */}
                 <div style={{ display: 'flex', flexDirection: 'row', gap: '15px' }} >
                   <span>
