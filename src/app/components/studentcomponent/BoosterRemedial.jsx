@@ -326,6 +326,17 @@ const handleReview = () => {
                               }
                             >
                               <div className="dfac1">
+                              <button
+                          className={
+                            item?.tag == "Proficent"
+                              ? "proficient"
+                              : item?.tag == "Need Practice"
+                              ? "needspractice"
+                              : ""
+                          }
+                        >
+                          {item?.tag}
+                        </button>
                                 <p className="topcard-txt">{item.lu_name}</p>
                               </div>
                             </div>
@@ -346,6 +357,18 @@ const handleReview = () => {
 
                             <div className="booster-feedback-topcard3">
                               <div className="dfac1">
+
+                              <button
+                          className={
+                            item?.tag == "Proficent"
+                              ? "proficient"
+                              : item?.tag == "Need Practice"
+                              ? "needspractice"
+                              : ""
+                          }
+                        >
+                          {item?.tag}
+                        </button>
                                 <p className="topcard-txt">{item.lu_name}</p>
                               </div>
                             </div>
@@ -382,6 +405,17 @@ const handleReview = () => {
                                       }
                                     >
                                       <div className="dfac1">
+                                      <button
+                          className={
+                            itemchild?.tag == "Proficent"
+                              ? "proficient"
+                              : itemchild?.tag == "Need Practice"
+                              ? "needspractice"
+                              : ""
+                          }
+                        >
+                          {itemchild?.tag}
+                        </button>
                                         <p className="topcard-txt">
                                           {itemchild.lu_name}
                                         </p>
@@ -407,6 +441,17 @@ const handleReview = () => {
 
                                     <div className="booster-feedback-topcard4">
                                       <div className="dfac1">
+                                      <button
+                          className={
+                            itemchild?.tag == "Proficent"
+                              ? "proficient"
+                              : itemchild?.tag == "Need Practice"
+                              ? "needspractice"
+                              : ""
+                          }
+                        >
+                          {itemchild?.tag}
+                        </button>
                                         <p className="topcard-txt">
                                           {itemchild.lu_name}
                                         </p>
@@ -448,6 +493,17 @@ const handleReview = () => {
                                               }
                                             >
                                               <div className="dfac1">
+                                              <button
+                          className={
+                            sub?.tag == "Proficent"
+                              ? "proficient"
+                              : sub?.tag == "Need Practice"
+                              ? "needspractice"
+                              : ""
+                          }
+                        >
+                          {sub?.tag}
+                        </button>
                                                 <p className="topcard-txt">
                                                   {sub.lu_name}
                                                 </p>
@@ -473,6 +529,17 @@ const handleReview = () => {
 
                                             <div className="booster-feedback-topcard3">
                                               <div className="dfac1">
+                                              <button
+                          className={
+                            sub?.tag == "Proficent"
+                              ? "proficient"
+                              : sub?.tag == "Need Practice"
+                              ? "needspractice"
+                              : ""
+                          }
+                        >
+                          {sub?.tag}
+                        </button>
                                                 <p className="topcard-txt">
                                                   {sub.lu_name}
                                                 </p>
