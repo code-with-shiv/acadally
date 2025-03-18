@@ -102,7 +102,8 @@ export default function Courses() {
       console.log('schoolId:', schoolId);
       if (selectedSchools.length > 0) {
         query += `school_id=${selectedSchools.join(',')}&`; // Include selected schools
-      } else if (schoolIdFromURL) {
+      } else if (schoolIdFromURL > 0) {
+        console.log('schoolIdFromURL - ', schoolIdFromURL);
         query += `school_id=${schoolIdFromURL}&`; // Include schoolId in query if available
       }
 
