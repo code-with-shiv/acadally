@@ -13,7 +13,7 @@ import BostArrow from "../../../../public/images/studentimg/BostArrow.svg";
 import BoosterTree from "../../../../public/images/studentimg/BoosterTree.png";
 import BoosterTreeApple from "../../../../public/images/studentimg/BoosterTreeApple.png";
 // Component for rendering the question and handling quiz logic
-const BoosterPaa = () => {
+const BoosterPaa = ({pathId}) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -21,7 +21,11 @@ const BoosterPaa = () => {
   const [showReportPopup, setShowReportPopup] = useState(false);
   const [path, setPath] = useState(2);
     const[paa,setPaaData] = useState([]);
-
+    
+useEffect(() => {
+    setPath(pathId);
+   
+}, [pathId]);
   useEffect(() => {
     const storedPaa = localStorage.getItem("paa");
     if (storedPaa) {
@@ -82,7 +86,7 @@ const PaaReview = () => {
 
   return (
     <div className="booster-container">
-      {path === 1 && (
+      {path == 1 && (
         <>
           <div className="booster-card-cont-main">
             <div className="proficiency-status">
