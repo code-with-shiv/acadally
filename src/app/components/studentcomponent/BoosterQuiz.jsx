@@ -22,7 +22,7 @@ import opacitytree2 from "../../../../public/images/studentimg/opacitytree2.svg"
 import opacitytree3 from "../../../../public/images/studentimg/opacitytree3.svg";
 import { useRouter } from 'next/navigation';
 import Paapopup from "../../../../public/images/studentimg/Paapopup.png";
-const BoosterQuiz = () => {
+const BoosterQuiz = ({homeId}) => {
     const router = useRouter();
     const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
     const [showSubmitPopup, setShowSubmitPopup] = useState(false);
@@ -125,13 +125,13 @@ const BoosterQuiz = () => {
                     setIsPopupOpenFeedback(true);
 
                 }else if(response.data.data.topic_before == 1 && response.data.data.topic_after == 2){
-                    router.push(`/student/advancepaa?id=1`);
+                    router.push(`/student/advancepaa?id=1&home=${homeId}`);
                 }else if(response.data.data.topic_before == 2 && response.data.data.topic_after == 2){
-                    router.push(`/student/advancepaa?id=2`);
+                    router.push(`/student/advancepaa?id=2&home=${homeId}`);
                 }else if((response.data.data.topic_before == 2 && response.data.data.topic_after == 3) || response.data.data.topic_after == 3){
-                    router.push(`/student/advancepaa?id=3`);
+                    router.push(`/student/advancepaa?id=3&home=${homeId}`);
                 }else if(response.data.data.sumbit == true){
-                    router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}`
+                    router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}`
                       );
                 }else if(response.data.data.sumbit == false){
                     setShowSubmitPopup(false);
@@ -170,7 +170,7 @@ console.log('finalData',finalData);
     const handleContinue = () => {
         setIsPopupOpenFeedback(false);
         if(showNextQuestion == true){
-            router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}`
+            router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}`
             );
         }else{
 
@@ -193,6 +193,7 @@ console.log('finalData',finalData);
         }
 
     }
+    console.log('home',homeId);
     return (
         <div className="booster-container">
            

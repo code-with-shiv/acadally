@@ -395,7 +395,7 @@ const Progress = ({
         localStorage.setItem('paa',JSON.stringify(response.data));
         // setIsBoosterPopupOpen(false);
         router.push(
-          `/student/booster`
+          `/student/booster?home=2`
         );
         // setIsBoosterPopupOpen(false);
       }

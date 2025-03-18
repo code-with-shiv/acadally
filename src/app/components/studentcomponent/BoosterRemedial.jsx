@@ -20,7 +20,7 @@ import opacitytree1 from "../../../../public/images/studentimg/opacitytree1.svg"
 import opacitytree2 from "../../../../public/images/studentimg/opacitytree2.svg";
 import opacitytree3 from "../../../../public/images/studentimg/opacitytree3.svg";
 // Component for rendering the question and handling quiz logic
-const BoosterRemedial = () => {
+const BoosterRemedial = ({homeId}) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -29,13 +29,14 @@ const BoosterRemedial = () => {
   const [paaData, setPaaData] = useState([]);
   const [progressPercentage, setProgressPercentage] = useState(0);
   const [progressLevel, setProgressLevel] = useState(0);
-
+console.log('homeId',homeId);
   const router = useRouter();
 
   const handleBoostClick = () => {
-    router.push("/student/boosterquiz"); // Update with your desired route
+    router.push(`/student/boosterquiz?home=${homeId}`); // Update with your desired route
   };
 
+  
   useEffect(() => {
     const storedPaa = localStorage.getItem("paa");
     if (storedPaa) {
@@ -57,7 +58,13 @@ const BoosterRemedial = () => {
     }
   }, []); // ✅ Empty dependency array prevents continuous re-renders
   const handleJourney = () => {
-    router.push(`/student/`);
+    if(homeId == 1){
+    router.push(`/student?chapterId=${paaData?.data?.chapter_id}&courseId=${paaData?.data?.course_id}`);
+    }else if(homeId == 2){
+      router.push(`/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}`);
+    }else{
+      router.push(`/student/`);
+    }
 }
 
 const handleReview = () => {

@@ -26,7 +26,7 @@ import opacitytree3 from "../../../../public/images/studentimg/opacitytree3.svg"
 
 
 // Component for rendering the question and handling quiz logic
-const BoosterReview = () => {
+const BoosterReview = ({homeId}) => {
     const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
     const [showSubmitPopup, setShowSubmitPopup] = useState(false);
     const [videoUrl, setVideoUrl] = useState('');
@@ -167,8 +167,17 @@ console.log('progressLevel',progressLevel);
             setIsOptionSelected(false);
         }
     };
+    console.log('params',params.chapter_id);
+    console.log('params',params.course_id);
 const handleQuitReview = () => {
-    router.push(`/student/`);
+  console.log('params',params);
+  if(homeId == 1){
+    router.push(`/student?chapterId=${params.chapter_id}&courseId=${params.course_id}`);
+    }else if(homeId == 2){
+      router.push(`/student/progresschapter?chapterid=${params.chapter_id}&courseid=${params.course_id}`);
+    }else{
+      router.push(`/student/`);
+    }
 }
 
 
@@ -293,9 +302,9 @@ let questionValue = `RQ - ${reportedQuestionId}`
 
             <div className="dfjs">
                 <div className="progressheader">
-                    <Link href="/studentweb/progress" style={{ display: 'flex' }}>
+                    <span style={{ display: 'flex' }}  onClick={() => setShowSubmitPopup(true)}>
                         <FiArrowLeft className="booster-backicon" />
-                    </Link>
+                    </span>
                     <h2  >Booster</h2>
                 </div>
 
