@@ -205,6 +205,36 @@ const ClassOverview = () => {
   };
 
 
+  const CustomBarLabel = ({ x, y, width, height, value, name,dataKey }) => {
+    if (value === 0) return null; // Hide label if value is 0
+    const nameToFind = name; // Change this dynamically
+    const result = barChartData.find((item) => item.name === nameToFind);
+    let labelvalue;
+    if(dataKey == 'Attempted'){
+      labelvalue = result?.Attempted;
+    }else{
+      labelvalue = result?.NotAttempted;
+    }
+
+    return (
+      <text
+        x={x + width / 2}
+        y={y + height / 2}
+        fill="#fff"
+        fontSize={10}
+        fontWeight="bold"
+        textAnchor="middle"
+        dominantBaseline="middle"
+      >
+        {labelvalue}
+      </text>
+    );
+  };
+  
+ 
+
+  
+  
   // Transform API response data into timelineData
   const timelineData = React.useMemo(() => {
     console.log('chapterTimelinenew', chapterTimeline);
@@ -641,8 +671,20 @@ const ClassOverview = () => {
 
                   <Tooltip content={<CustomTooltip />} />
 
-                  <Bar dataKey="Attempted" stackId="combined" fill="#9DCA45" label={{ position: 'inside', fill: '#fff', style: { fontSize: 10 } }} />
-                  <Bar dataKey="NotAttempted" stackId="combined" fill="#FD6845" label={{ position: 'inside', fill: '#fff', style: { fontSize: 10 } }} />
+                  <Bar dataKey="Attempted" stackId="combined" fill="#9DCA45"
+                  label={<CustomBarLabel dataKey="Attempted" />}
+
+
+
+                  // label={{ position: 'inside', fill: '#fff', style: { fontSize: 10 } }}
+                  />
+
+                  <Bar dataKey="NotAttempted" stackId="combined" fill="#FD6845"
+                 label={<CustomBarLabel dataKey="NotAttempted" />}
+
+
+                  // label={{ position: 'inside', fill: '#fff', style: { fontSize: 10 } }}
+                  />
 
                 </BarChart>
               </ResponsiveContainer>

@@ -56,7 +56,14 @@ const BoosterRemedial = () => {
       }
     }
   }, []); // ✅ Empty dependency array prevents continuous re-renders
+  const handleJourney = () => {
+    router.push(`/student/`);
+}
 
+const handleReview = () => {
+    router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}`
+    );
+}
   console.log("paaData", paaData);
 
   //   const feedback = [
@@ -140,6 +147,7 @@ const BoosterRemedial = () => {
   //   ];
 
   console.log("paaData", paaData);
+  
   //   console.log("feedback", feedback);
   const quizlength = paaData?.data?.booster_module?.length || 0;
   console.log("quizlength", quizlength);
@@ -165,14 +173,30 @@ const BoosterRemedial = () => {
               <span className="chapterTitle" style={{ color: "#8AB424" }}>
                 Booster
               </span>
-              <span>
+              {/* <span onClick={handleReview} style={{cursor: 'pointer'}}>
                 <Image
                   src={BoosterRaiseTicketIcon}
                   alt="plant"
                   width={25}
                   height={25}
                 />
-              </span>
+              </span> */}
+
+                        <span 
+                            onClick={paaData?.data?.review ? handleReview : null} 
+                            style={{
+                                cursor: paaData?.data?.review ? 'pointer' : 'not-allowed', 
+                                opacity: paaData?.data?.review ? 1 : 0.5
+                            }}
+                        >
+                            <Image
+                                src={BoosterRaiseTicketIcon}
+                                alt="plant"
+                                width={25}
+                                height={25}
+                            />
+                        </span>
+
             </div>
           </div>
         </div>
@@ -250,9 +274,9 @@ const BoosterRemedial = () => {
                       {group?.tag ? (
                         <button
                           className={
-                            group?.tag === "proficient"
+                            group?.tag == "Proficent"
                               ? "proficient"
-                              : group?.tag === "needspractice"
+                              : group?.tag == "Need Practice"
                               ? "needspractice"
                               : ""
                           }
@@ -463,9 +487,9 @@ const BoosterRemedial = () => {
           })}
         </div>
       </div>
-
+ 
       <div className="btn-container" style={{ marginTop: "50px" }}>
-        <button className="btn-lft">Go to Journey</button>
+        <button className="btn-lft" onClick={handleJourney}>Go to Journey</button>
         <button
           className="btn-rgt"
           onClick={handleBoostClick}

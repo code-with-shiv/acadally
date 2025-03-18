@@ -42,7 +42,10 @@ const BoosterPaa = () => {
       }
     }
   }, []); // ✅ Empty dependency array prevents continuous re-renders
-
+const PaaReview = () => {
+    router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}`
+    );
+}
   const startPaaTest = async () => {
     console.log('paa',paa);
     try {
@@ -156,7 +159,7 @@ const BoosterPaa = () => {
           </div>
           <div className="btn-container">
             <button className="btn-lft">Go to Journey</button>
-            <button className="btn-rgt">Boost</button>
+            <button className="btn-rgt" onClick={PaaReview}>Boost</button>
           </div>
         </div>
       )}

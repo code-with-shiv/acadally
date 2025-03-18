@@ -377,6 +377,35 @@ const Progress = ({
     router.push(`/student/progress?courseId=${courseId}&chapterId=${chapterId}`);
   };
   console.log('feedbackDatafeedbackData', feedbackData);
+
+  const handleBoost = async(topicId,sectionId,lu_ids) => {
+    try {
+      const response = await axiosInstance.post('/test_generator/start_paa', {
+        section_id: sectionId,
+        course_id: courseId,
+        chapter_id: chapterId,
+        topic_id: topicId,
+        lu_ids: lu_ids,
+      });
+      // setIsBoosterPopupOpen(false);
+      // console.log('responseresponse',response);
+
+      if(response.data.status == 'Success'){
+        console.log('responseresponse11',response);
+        localStorage.setItem('paa',JSON.stringify(response.data));
+        // setIsBoosterPopupOpen(false);
+        router.push(
+          `/student/booster`
+        );
+        // setIsBoosterPopupOpen(false);
+      }
+
+      console.log('PAA Test Started:', response.data);
+    } catch (error) {
+      // setIsBoosterPopupOpen(false);
+      console.error('Error starting PAA test:', error);
+    }
+  }
   return (
     <div className="progress-chapter-container">
       {/* Header Section */}
@@ -557,7 +586,15 @@ const Progress = ({
                             );
                           } else if (item.having_PAA) {
                             return (
-                              <button className="progress-chapter-action progressAtempted progressBooster">
+                              <button className="progress-chapter-action progressAtempted progressBooster" 
+                              onClick={() =>
+                                handleBoost(
+                                  item.topic_id,
+                                  // progressChapterDataTab.data.school_id,
+                                  progressChapterDataTab.data.section_id,
+                                  item.lu_ids_on_that_topic,
+                                )
+                              }>
                                 Boost
                                 <Image
                                   src={ProgressLamp}
