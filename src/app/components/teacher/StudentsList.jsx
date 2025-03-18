@@ -64,12 +64,12 @@ const Students = () => {
 
     const studentsData = studentsList?.students?.map((student) => ({
         name: student.student_name,
-        conceptReach: student.completion_reach,
+        completion: student.completion,
         learningIndex: student.learning_index || 0,
         activityLog: student.activity_log,
     })) || [];
 
-    
+
     const customStyles = {
         control: (base) => ({
             ...base,
@@ -150,12 +150,12 @@ const Students = () => {
             </div>
 
 
-            
+
             <div className="students-table-container">
                 <table className="students-table">
                     <thead>
                         <tr>
-                            <th style={{textAlign:'left'}}>Student Name</th>
+                            <th style={{ textAlign: 'left' }}>Student Name</th>
                             <th>Completion Rate (C.R.)</th>
                             <th>Learning Index (L.I.)</th>
                             <th>Activity Log</th>
@@ -204,8 +204,8 @@ const Students = () => {
                                         <div className='dfjc'>
                                             <div className="circular-progress-container">
                                                 <CircularProgressbar
-                                                    value={student.conceptReach}
-                                                    text={`${student.conceptReach}%`}
+                                                    value={student.completion != null ? (student.completion * 100) : 0}
+                                                    text={student.completion != null ? `${(student.completion * 100).toFixed(0)}%` : "N/A"}
                                                     styles={buildStyles({
                                                         textSize: '24px',
                                                         pathColor: '#6166AE',

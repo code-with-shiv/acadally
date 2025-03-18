@@ -63,8 +63,8 @@ const CompletedChapters = () => {
 
     const handleViewDetails = (chapterId, classId, courseId) => {
         router.push(`/teacher/chapter_details?chapter_id=${chapterId}&class_id=${classId}&course_id=${courseId}`);
-      };
-    
+    };
+
     return (
         <div className="class-overview-container">
             {/* {chaptersLoading ? <Loader /> : ''} */}
@@ -85,7 +85,7 @@ const CompletedChapters = () => {
                 <table className="students-table">
                     <thead>
                         <tr>
-                            <th style={{textAlign:'left'}}>Chapter name</th>
+                            <th style={{ textAlign: 'left' }}>Chapter name</th>
                             <th>Completion Rate (C.R.)</th>
                             <th>Learning Index (L.I.)</th>
                             <th>Action</th>
@@ -99,18 +99,18 @@ const CompletedChapters = () => {
                                         <div className="icon-container">
                                             <Image src={Chapter} alt="Student Icon" width={30} height={30} />
                                         </div>
-                                        <div className="df" style={{alignItems:'flex-start'}}>
-                                            <p className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId) }>{chapter.chapter_name}</p>
-                                            <span className='subheading' style={{fontSize:'14px'}}>{chapter.total_topic_count} Topics </span>
+                                        <div className="df" style={{ alignItems: 'flex-start' }}>
+                                            <p className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</p>
+                                            <span className='subheading' style={{ fontSize: '14px' }}>{chapter.total_topic_count} Topics </span>
                                         </div>
                                     </div>
                                 </td>
                                 <td>
                                     <div className='dfjc'>
-                                        <div className="circular-progress-container" style={{width:'40px'}}>
+                                        <div className="circular-progress-container" style={{ width: '40px' }}>
                                             <CircularProgressbar
-                                                value={chapter.completion_rate}
-                                                text={chapter.completion_rate == null ? 'N/A' :`${chapter.completion_rate}%`}
+                                                value={chapter.completion != null ? (chapter.completion * 100) : 0}
+                                                text={chapter.completion != null ? `${(chapter.completion * 100).toFixed(0)}%` : "N/A"}
                                                 styles={buildStyles({
                                                     textSize: '24px',
                                                     pathColor: '#6166AE',
@@ -124,7 +124,7 @@ const CompletedChapters = () => {
                                 <td className="learning-index">
                                     <div className="progress-header">
                                         <span className="learning-index-label">Learning Index</span>
-                                        <span className="learning-index-percentage">{chapter.learning_index == null ? 'N/A': `${chapter.learning_index}%`}</span>
+                                        <span className="learning-index-percentage">{chapter.learning_index == null ? 'N/A' : `${chapter.learning_index}%`}</span>
                                     </div>
                                     <ProgressBar
                                         completed={chapter.learning_index}
