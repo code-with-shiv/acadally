@@ -62,9 +62,11 @@ const Reports = () => {
         name: chapter.chapter_name,
         class: chapter.class_name,
         learningIndex: chapter.learning_index,
-        completion: chapter.completion_rate,
+        completion: chapter.completion,
         section_id: chapter.section_id,
-        course_id: chapter.course_id
+        course_id: chapter.course_id,
+        icon: chapter.icon,
+        grade:chapter.grade
     })) || [];
 
     const endedChapters = AssignedChapter?.recent_ended_chapters?.map((chapter) => ({
@@ -72,9 +74,11 @@ const Reports = () => {
         name: chapter.chapter_name,
         class: chapter.class_name,
         learningIndex: chapter.learning_index,
-        completion: chapter.completion_rate,
+        completion: chapter.completion,
         section_id: chapter.section_id,
-        course_id: chapter.course_id
+        course_id: chapter.course_id,
+        icon: chapter.icon,
+        grade:chapter.grade
     })) || [];
 
     const data = activeTab === "ongoing" ? ongoingChapters : endedChapters;
@@ -187,7 +191,7 @@ const Reports = () => {
                     const chapterData = { name: chapter.chapter_name };
                     result.data.grade_performance.forEach(section => {
                         const classData = section.chapters.find(ch => ch.chapter_name === chapter.chapter_name);
-                        chapterData[section.section_name] = classData ? classData.chapter_proficiency : 0;
+                        chapterData[section.section_name] = classData ? Math.floor(classData.chapter_proficiency*100) : 0;
                     });
                     return chapterData;
                 });
@@ -226,9 +230,9 @@ const Reports = () => {
         router.push(`reports/classdetails/?class_id=${classId}&course_id=${courseId}`);
     };
 
-    const handleChapterReportClick = (classId, courseId, chapterid) => {
+    const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
         // Redirect to /report/class with the class_id and course_id as query parameters
-        router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}`);
+        router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
     };
     return (
         <div className="class-overview-container">
@@ -261,22 +265,22 @@ const Reports = () => {
                     <div style={{ width: '100%' }}>
                         <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
                             <ProgressBar
-                                now={teacher_proficiency_level?.proficiency || 0}
+                                now={teacher_proficiency_level?.proficiency*100 || 0}
                                 key={1}
                                 style={{ backgroundColor: '#9DCA45' }}
-                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{teacher_proficiency_level?.proficiency || 0}%</span>}
+                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(teacher_proficiency_level?.proficiency*100) || 0}%</span>}
                             />
                             <ProgressBar
-                                now={teacher_proficiency_level?.developing || 0}
+                                now={teacher_proficiency_level?.developing*100 || 0}
                                 key={2}
                                 style={{ backgroundColor: '#FFCA28' }}
-                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{teacher_proficiency_level?.developing || 0}%</span>}
+                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(teacher_proficiency_level?.developing*100) || 0}%</span>}
                             />
                             <ProgressBar
-                                now={teacher_proficiency_level?.critical || 0}
+                                now={teacher_proficiency_level?.critical*100 || 0}
                                 key={3}
                                 style={{ backgroundColor: '#FD6845' }}
-                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{teacher_proficiency_level?.critical || 0}%</span>}
+                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(teacher_proficiency_level?.critical*100) || 0}%</span>}
                             />
                         </ProgressBar>
                     </div>
@@ -297,10 +301,10 @@ const Reports = () => {
 
                     </div>
                     <div className='dfjs reportmainpercent'>
-                        <p style={{ color: '#3EA8FF' }}> {completion * 100 || 'N/A'}%</p>
+                        <p style={{ color: '#3EA8FF' }}> {Math.floor(completion * 100) || 'N/A'}%</p>
                         <div style={{ width: 40, height: 40 }}>
                             <CircularProgressbar
-                                value={completion || 0}
+                                value={completion*100 || 0}
                                 strokeWidth={25}
                                 styles={buildStyles({
                                     pathColor: `#3EA8FF`,
@@ -327,7 +331,7 @@ const Reports = () => {
                     </div>
 
                     <div className='dfjs reportmainpercent'>
-                        <p style={{ color: '#1C4CC3' }}>{completion || 0} </p>
+                        <p style={{ color: '#1C4CC3' }}>{Math.floor(accuracy?.overall_accuracy*100) || 0}% </p>
                         <Image src={ReportVector} alt="ReportVector" width={40} height={40} />
                     </div>
                 </div>
@@ -389,7 +393,7 @@ const Reports = () => {
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                     <h3 className="chart-title" style={{ margin: '0px', fontSize: '16px', fontWeight: '700', color: '#6166AE' }}>
-                        Grade 6
+                        Grade {selectedGrade}
                     </h3>
                     <div className="class-tabs">
                         {/* Dynamically generate class tabs */}
@@ -576,7 +580,7 @@ const Reports = () => {
                         <div className='dfjs' style={{ width: '100%', alignItems: 'flex-start' }}>
                             <div style={{ display: 'flex', gap: '2px' }}>
                                 <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
-                                    <Image src={Issue} alt="book" width={30} height={30} />
+                                    <Image src={chapter.icon} alt="book" width={30} height={30} />
                                 </div>
                                 <div>
                                     <h4 className="chapter-name">{chapter.name}</h4>
@@ -613,14 +617,13 @@ const Reports = () => {
                                         </ProgressBar>
                                     </div>
                                 </div>
-                                {/* Circular Progress Bar for Completion */}
                                 <div style={{ width: '45px' }}>
                                     <CircularProgressbar
-                                        value={chapter.completion}
-                                        text={`${chapter.completion}%`}
+                                        value={chapter.completion != null ? (chapter.completion * 100) : 0} 
+                                        text={chapter.completion != null ? `${(chapter.completion * 100).toFixed(0)}%` : "N/A"} 
                                         styles={buildStyles({
                                             textSize: '24px',
-                                            pathColor: `#6166AE`,
+                                            pathColor: '#6166AE',
                                             textColor: '#6166AE',
                                             trailColor: '#E0E0E0',
                                         })}
@@ -628,7 +631,7 @@ const Reports = () => {
                                 </div>
                             </div>
                             <div className="chapter-card-buttons">
-                                <button className="end-chapter-button" onClick={() => handleChapterReportClick(chapter.section_id, chapter.course_id, chapter.id)}>
+                                <button className="end-chapter-button" onClick={() => handleChapterReportClick(chapter.section_id, chapter.course_id, chapter.id,chapter.grade)}>
                                     View Chapter Report
                                 </button>
                             </div>
@@ -676,40 +679,6 @@ const Reports = () => {
                     </div>
                 </div>
             </Modal>
-
-
-
-
-            {/* <Modal show={showPopup} onHide={() => setShowPopup(false)} centered>
-                <div className="custom-modal">
-                    <div className="dfjs ">
-                        <h3 className=" ">Overall Accuracy</h3>
-                        <button
-                            className="close-button"
-                            onClick={() => setShowPopup(false)}
-                        >
-                            {" "}
-                            <RxCross2 />{" "}
-                        </button>
-                    </div>
-
-                    <div className="progress-list" style={{marginTop:'20px'}}>
-                        {progressData.map((item, index) => (
-                            <div key={index} className="progress-item">
-                                <div className="progress-info">
-                                    <div style={{ height: '30px', width: '50px', marginLeft: '-5px' }}>
-                                        <Image src={ReportStudent} alt="book" width={40} height={40} />
-                                    </div>
-                                    <span className="ReportPopupTitle">Understanding Perimeter</span>
-                                </div>
-                                <span className={`status-badge ${item.color}`}>{item.status}</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </Modal> */}
-
-
         </div>
     );
 };

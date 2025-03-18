@@ -101,7 +101,7 @@ const MainContent = () => {
     courseId: chapter.course_id,
     assignedTopics: `${chapter.assigned_topic_count} / ${chapter.total_topic_count}`,
     learningIndex: chapter.learning_index,
-    completion: chapter.completion_rate,
+    completion: chapter.completion,
     icon: chapter.icon,
   })) || [];
 
@@ -114,7 +114,7 @@ const MainContent = () => {
     courseId: chapter.course_id,
     assignedTopics: `${chapter.assigned_topic_count} / ${chapter.total_topic_count}`,
     learningIndex: chapter.learning_index,
-    completion: chapter.completion_rate,
+    completion: chapter.completion,
     icon: chapter.icon,
   })) || [];
 
@@ -341,6 +341,11 @@ const MainContent = () => {
       }
     }
   }
+
+  const handleChapterReportClick = (classId, courseId, chapterid) => {
+    // Redirect to /report/class with the class_id and course_id as query parameters
+    router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}`);
+};
   return (
     <div className="main-content">
       {/* My Classes Section */}
@@ -466,7 +471,7 @@ const MainContent = () => {
                     </div>
                   </div>
                   <div style={{ position: 'relative', right: '0px' }} >
-                    <Image src={ReportIcon} alt="Assignment Icon" width={30} height={30} />
+                    <Image src={ReportIcon} alt="Assignment Icon" width={30} height={30} onClick={() => handleChapterReportClick(chapter.classId, chapter.courseId, chapter.id)} />
                   </div>
                 </div>
                 <div className="chapter-details">
@@ -495,8 +500,8 @@ const MainContent = () => {
                     {/* Circular Progress Bar for Completion */}
                     <div style={{ width: '45px' }}>
                       <CircularProgressbar
-                        value={chapter.completion}
-                        text={chapter.completion == null ? 'N/A' : `${chapter.completion}%`}
+                                        value={chapter.completion != null ? (chapter.completion * 100) : 0} 
+                                        text={chapter.completion != null ? `${(chapter.completion * 100).toFixed(0)}%` : "N/A"} 
                         styles={buildStyles({
                           textSize: '24px',
                           pathColor: `#6166AE`,
