@@ -16,7 +16,11 @@ import BoosterTreeApple from '../../../../public/images/studentimg/BoosterTreeAp
 import ProgressTree from '../../../../public/images/studentimg/ProgressNewTree.svg';
 import BoosterRaiseTicketIcon from "../../../../public/images/studentimg/BoosterRaiseTicketIcon.svg";
 import axiosInstance from '../../auth';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+
+import opacitytree1 from "../../../../public/images/studentimg/opacitytree1.svg";
+import opacitytree2 from "../../../../public/images/studentimg/opacitytree2.svg";
+import opacitytree3 from "../../../../public/images/studentimg/opacitytree3.svg";
 
 
 
@@ -29,12 +33,14 @@ const BoosterReview = () => {
     const [showVideoPopup, setShowVideoPopup] = useState(false);
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [showReportPopup, setShowReportPopup] = useState(false);
-    const progressPercentage = (80 / 100) * 100;
+    // const progressPercentage = (80 / 100) * 100;
     const[data,setData] = useState([]);
     const[questions,setQuestions] = useState([]);
-
+    const [reportedQuestionId, setReportedQuestionId] = useState(0);
     const searchParams = useSearchParams();
-
+    const [progressPercentage, setProgressPercentage] = useState(0);
+    const [progressLevel, setProgressLevel] = useState(0);
+const [studentData, setStudentData] = useState([]);
     // Extract parameters from the URL
     const chapterId = searchParams.get("chapterid");
     const sectionId = searchParams.get("sectionid");
@@ -42,9 +48,11 @@ const BoosterReview = () => {
     const topicId = searchParams.get("topicid");
     const version = searchParams.get("version");
 
+    const router = useRouter();
     // Store in state
     const [params, setParams] = useState({});
-
+console.log('progressPercentage',progressPercentage);
+console.log('progressLevel',progressLevel);
     useEffect(() => {
         if (!chapterId || !sectionId || !courseId || !topicId || !version) return;
 
@@ -67,7 +75,13 @@ const BoosterReview = () => {
                 });
 
                 if (response.data.status === "Success") {
-                    const transformedData = transformData(response.data.data);
+
+                    const progress =(response?.data?.data?.topic_bar?.topic_percentage / 100) * 100;
+
+                    setProgressPercentage(progress);
+                    setProgressLevel(response.data.data.topic_bar.label);
+
+                    const transformedData = transformData(response.data.data.question_data);
                     console.log("data11", transformedData);
                     setQuestions(transformedData);
                     setData(transformedData);
@@ -85,6 +99,7 @@ const BoosterReview = () => {
     // Transformation function defined outside of useEffect
     const transformData = (apiData) => {
         return apiData.map((item) => ({
+            question_id:item.qdata?.question_id,
             question: item.qdata?.question || "", // Keep the HTML content
             options: Object.values(item.qdata?.options || {}), // Convert options object to an array
             answer: item.answer, // Selected answer
@@ -152,7 +167,127 @@ const BoosterReview = () => {
             setIsOptionSelected(false);
         }
     };
+const handleQuitReview = () => {
+    router.push(`/student/`);
+}
 
+
+useEffect(() => {
+    const fetchStudentInfo = async () => {
+      try {
+        const response = await axiosInstance.get(
+          "studentapis/get_student_info"
+        );
+        if (response.data.status == "Success") {
+          setStudentData(response.data.data);
+        //   setUserName(response.data.data.username);
+        //   setStudentid(response.data.data);
+          console.log('response.data.data.studnet_id',response.data.data.student_id)
+        }
+      } catch (err) {
+        console.error("Error fetching student info:", err);
+        // setError(err.message);
+      } finally {
+        // setIsLoading(false);
+      }
+    };
+    fetchStudentInfo();
+  }, []);
+
+const handleSubmit = async () => {
+    const selectedIssues = Object.keys(checkboxValues).filter(
+      (key) => checkboxValues[key]
+    );
+    console.log('studentData',studentData);
+    let descriptions = [];
+
+    if (checkboxValues.typo_in_question == true) {
+      descriptions.push("There is a typo in this question");
+    }
+    if (checkboxValues.wrong_answer == true) {
+      descriptions.push("The answer is wrong");
+    }
+    if (checkboxValues.image_not_visible == true) {
+      descriptions.push("I can not see the image");
+    }
+    if (checkboxValues.mistake_in_solution == true) {
+      descriptions.push("There is a mistake in the solution");
+    }
+    if (checkboxValues.technical_issue == true) {
+      descriptions.push("There is some tech issue");
+    }
+    if (textareaValue) {
+      descriptions.push(textareaValue);
+    }
+    
+    let description = descriptions.join(", ");
+    console.log('description',description);
+    
+let questionValue = `RQ - ${reportedQuestionId}`
+// console.log('data',data);
+
+          const formData = new FormData();
+          formData.append("userid", studentData?.student_id || "");
+          formData.append("class", studentData?.section_name || "");
+          formData.append("is_parent", "No");
+          formData.append("email", studentData?.email || "");
+          formData.append("school",studentData?.school_name || "");
+          formData.append("chapter", reviewChapterName || "");
+          formData.append("topic", reviewTopicName || "");
+          formData.append("activities", Booster || "");
+          formData.append("subject", questionValue || "");
+          formData.append("status", "Open");
+          formData.append("priority", "");
+          formData.append("issue_type", "Content");
+          formData.append("name", studentData?.first_name + studentData?.last_name);
+          formData.append("description", description || "");
+          formData.append("subjects", reviewSubjectName || "");
+      
+          formData.forEach((value, key) => {
+            console.log(`${key}:`, value);
+        });
+
+    // try {
+    //   const response = await axiosInstance.post('/onboarding/add_ticket/', formData, {
+    //     headers: {
+    //       "Content-Type": "multipart/form-data",  // ✅ Ensures correct format for file uploads
+    //     },
+    //   });
+    //   console.log('responseresponse',response);
+    //   setShowReportPopup(false); // Close the popup
+    // } catch (error) {
+    //   console.error("Error submitting the issue:", error);
+    // }
+  };
+  const [checkboxValues, setCheckboxValues] = useState({
+    typo_in_question: false,
+    wrong_answer: false,
+    image_not_visible: false,
+    mistake_in_solution: false,
+    technical_issue: false,
+  });
+
+  const [textareaValue, setTextareaValue] = useState("");
+  const handleCheckboxChange = (key) => {
+    setCheckboxValues((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
+
+  const handleTextareaChange = (e) => {
+    setTextareaValue(e.target.value);
+  };
+
+  const handleReportClick = () => {
+    setTextareaValue("");
+    const currentQuestion = questions[currentQuestionIndex];
+    console.log(currentQuestion);
+    console.log('question_id',currentQuestion.question_id);
+    setReportedQuestionId(currentQuestion.question_id);
+    setShowReportPopup(true); // Open modal
+    // Report
+  };
     return (
         <div className="booster-container">
 
@@ -164,13 +299,76 @@ const BoosterReview = () => {
                     <h2  >Booster</h2>
                 </div>
 
-                <span className='boosterReport' onClick={() => setShowReportPopup(true)}>
+                <span className='boosterReport' onClick={() => {handleReportClick();setShowReportPopup(true)}}>
                     <Image src={BoosterFlag} alt="Booster Flag" width={20} height={20} />
                     Report
                 </span>
             </div>
 
-            <div className="progressCard"  >
+            <div className="progressCard">
+        <div style={{ width: "100%", padding: "10px 10px 5px" }}>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "5px",
+              width: "100%",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <span className="chapterTitle" style={{ color: "#8AB424" }}>
+                Booster
+              </span>
+              <span>
+                <Image
+                  src={BoosterRaiseTicketIcon}
+                  alt="plant"
+                  width={25}
+                  height={25}
+                />
+              </span>
+            </div>
+          </div>
+        </div>
+        <div style={{ position: "relative", top: "-4px" }}>
+          <div
+            className="plant-container"
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flex: 1,
+              top: "20px",
+            }}
+          >
+            <Image src={ProgressTree} alt="plant" width={35} height={35} />
+            {/* opacitytree1 */}
+            <Image src={progressLevel >= 1 ? ProgressTree : opacitytree1} alt="plant" width={35} height={35} />
+            <Image src={progressLevel >= 2 ? ProgressTree : opacitytree2} alt="plant" width={35} height={35} />
+            <Image src={progressLevel >= 3 ? ProgressTree : opacitytree3} alt="plant" width={35} height={35} />
+          </div>
+          <div className="progress-flowerbar-background">
+            <div
+              className="progress-flowerbar-fill"
+              style={{ width: `${progressPercentage}%` }}
+            ></div>
+          </div>
+          <div className="progress-bar">
+            <div
+              className="progress-fill"
+              style={{ width: `${progressPercentage}%` }}
+            ></div>
+          </div>
+        </div>
+      </div>
+
+            {/* <div className="progressCard"  >
                 <div style={{ width: '100%', padding: '10px 10px 5px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', width: '100%' }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -202,7 +400,7 @@ const BoosterReview = () => {
                     </div>
                 </div>
 
-            </div>
+            </div> */}
 
             <div className="question-section">
                 <div className="question-box">
@@ -354,38 +552,118 @@ const BoosterReview = () => {
 
 
             {showReportPopup && (
+                // <div className="popup-overlay">
+                //     <div className="quiz-popup-box" style={{ minWidth: '500px' }}>
+                //         <h3 style={{ width: '60%', margin: '0 auto' }}>What is the issue in this question?</h3>
+                //         <p style={{ fontSize: '18', fontWeight: '700', textAlign: 'left', marginTop: '20px' }} >Select Issue Type</p>
+                //         <div className="report-issue-options boosterCheckbox">
+                //             <label ><input type="checkbox" /> This question seems incorrect</label>
+                //             <label><input type="checkbox" /> This question is unclear</label>
+                //             <label><input type="checkbox" /> There is no correct option</label>
+                //             <label><input type="checkbox" /> I can not see the image</label>
+                //             <label><input type="checkbox" /> There is a mistake in the image</label>
+                //             <label><input type="checkbox" /> There is some tech issue</label>
+                //         </div>
+                //         <div style={{ marginTop: '10px', textAlign: 'left' }}>
+                //             <p>Describe the issue:</p>
+                //             <textarea placeholder="Type here" rows="4" className="booster-report-textarea"></textarea>
+                //         </div>
+                //         <div className="quiz-popup-btn" style={{ gap: '15px' }}>
+                //             <button onClick={() => setShowReportPopup(false)} className="btn-lft" style={{ width: '100%' }}>Cancel</button>
+                //             <button onClick={() => setShowReportPopup(false)} className="btn-rgt" style={{ width: '100%' }}>Submit Issue</button>
+                //         </div>
+                //     </div>
+                // </div>
+
                 <div className="popup-overlay">
-                    <div className="quiz-popup-box" style={{ minWidth: '500px' }}>
-                        <h3 style={{ width: '60%', margin: '0 auto' }}>What is the issue in this question?</h3>
-                        <p style={{ fontSize: '18', fontWeight: '700', textAlign: 'left', marginTop: '20px' }} >Select Issue Type</p>
-                        <div className="report-issue-options boosterCheckbox">
-                            <label ><input type="checkbox" /> This question seems incorrect</label>
-                            <label><input type="checkbox" /> This question is unclear</label>
-                            <label><input type="checkbox" /> There is no correct option</label>
-                            <label><input type="checkbox" /> I can not see the image</label>
-                            <label><input type="checkbox" /> There is a mistake in the image</label>
-                            <label><input type="checkbox" /> There is some tech issue</label>
-                        </div>
-                        <div style={{ marginTop: '10px', textAlign: 'left' }}>
-                            <p>Describe the issue:</p>
-                            <textarea placeholder="Type here" rows="4" className="booster-report-textarea"></textarea>
-                        </div>
-                        <div className="quiz-popup-btn" style={{ gap: '15px' }}>
-                            <button onClick={() => setShowReportPopup(false)} className="btn-lft" style={{ width: '100%' }}>Cancel</button>
-                            <button onClick={() => setShowReportPopup(false)} className="btn-rgt" style={{ width: '100%' }}>Submit Issue</button>
-                        </div>
-                    </div>
-                </div>
+          <div className="quiz-popup-box" style={{ minWidth: "500px" }}>
+            <h3 style={{ fontSize: "22", textAlign: "left" }}>
+              Report an issue in this question
+            </h3>
+            <p style={{ fontSize: "18", textAlign: "left" }}>
+              What is the issue?
+            </p>
+            <div className="report-issue-options">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={checkboxValues.incorrect}
+                  onChange={() => handleCheckboxChange("typo_in_question")}
+                />{" "}
+                There is a typo in this question{" "}
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={checkboxValues.noCorrectOption}
+                  onChange={() => handleCheckboxChange("wrong_answer")}
+                />{" "}
+                The answer is wrong
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={checkboxValues.noImage}
+                  onChange={() => handleCheckboxChange("image_not_visible")}
+                />{" "}
+                I can not see the image
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={checkboxValues.imageMistake}
+                  onChange={() => handleCheckboxChange("mistake_in_solution")}
+                />{" "}
+                There is a mistake in the solution
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={checkboxValues.techIssue}
+                  onChange={() => handleCheckboxChange("technical_issue")}
+                />{" "}
+                There is some tech issue
+              </label>
+            </div>
+            <div style={{ marginTop: "10px", textAlign: "left" }}>
+              <p>Describe the issue:</p>
+              <textarea
+                value={textareaValue}
+                onChange={handleTextareaChange}
+                placeholder="Type here"
+                rows="4"
+                className="report-textarea"
+              ></textarea>
+            </div>
+            <div className="quiz-popup-btn">
+              <button
+                onClick={() => setShowReportPopup(false)}
+                className="cancel-btn"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  handleSubmit(); // Call handleSubmit function
+                  setShowReportPopup(false); // Close the popup after submit
+                }}
+                className="yes-btn"
+              >
+                Submit Issue
+              </button>
+            </div>
+          </div>
+        </div>
             )}
 
 {showSubmitPopup && (
                 <div className="popup-overlay">
                     <div className="quiz-popup-box">
-                        <h3>Quit Quiz?</h3>
-                        <p>Are you sure you want to quit this quiz?</p>
+                        <h3>Quit Review?</h3>
+                        <p>Are you sure you want to finish this quiz?</p>
                         <div className="quiz-popup-btn" style={{ gap: '15px' }}>
                             <button  className="btn-lft" style={{ width: '170px' }}>Cancel</button>
-                            <button  className="btn-rgt" style={{ width: '170px' }}>Yes</button>
+                            <button  className="btn-rgt" style={{ width: '170px' }} onClick={handleQuitReview}>Yes</button>
                         </div>
                     </div>
                 </div>

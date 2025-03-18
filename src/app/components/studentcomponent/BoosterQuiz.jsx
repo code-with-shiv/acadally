@@ -34,6 +34,7 @@ const BoosterQuiz = () => {
     const [progressLevel,setProgressLevel] = useState(0);
     const [showReportPopup, setShowReportPopup] = useState(false);
     const[isPopupOpenFeedback,setIsPopupOpenFeedback] = useState(false);
+    const[showNextQuestion,setShowNextQuestion] = useState(false);
     useEffect(() => {
         const storedPaa = localStorage.getItem("paa");
         if (storedPaa) {
@@ -111,30 +112,49 @@ const BoosterQuiz = () => {
             console.log("Response: Submission", response.data);
             // alert("Submission successful!");
             if(response.data.status == 'Success'){
+
                 // alert("Submission successful!");
-                if(response.data.data.sumbit == true && response.data.data.topic_before == response.data.data.topic_after){
+                if(response.data.data.topic_before == 0 && response.data.data.topic_after == 1){
+                    setShowSubmitPopup(false);
+                    if(response.data.data.sumbit == true){
+
+                    setShowNextQuestion(true);
+                    }else{
+                        setShowNextQuestion(false);
+                    }
+                    setIsPopupOpenFeedback(true);
+
+                }else if(response.data.data.topic_before == 1 && response.data.data.topic_after == 2){
+                    router.push(`/student/advancepaa?id=1`);
+                }else if(response.data.data.topic_before == 2 && response.data.data.topic_after == 2){
+                    router.push(`/student/advancepaa?id=2`);
+                }else if((response.data.data.topic_before == 2 && response.data.data.topic_after == 3) || response.data.data.topic_after == 3){
+                    router.push(`/student/advancepaa?id=3`);
+                }else if(response.data.data.sumbit == true){
                     router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}`
                       );
-                }
-                if(response.data.data.sumbit == false){
+                }else if(response.data.data.sumbit == false){
+                    setShowSubmitPopup(false);
                     setCurrentQuestionIndex(0);
                     setSelectedOptionIndex(null);
                     setTestResponse({});
         
-        // Reset the questions from booster_module
-        if (paaData?.data?.booster_module) {
-            setPaaData(prev => ({
-                ...prev,
-                data: {
-                    ...prev.data,
-                    booster_module: response.data.data.booster_module, // Keep the booster questions
+                // Reset the questions from booster_module
+                if (paaData?.data?.booster_module) {
+                    setPaaData(prev => ({
+                        ...prev,
+                        data: {
+                            ...prev.data,
+                            booster_module: response.data.data.booster_module, // Keep the booster questions
+                        }
+                    }));
                 }
-            }));
-        }
-    
-        // Update local storage to refresh the quiz state
-        localStorage.setItem("paa", JSON.stringify(paaData));
-                }
+            
+                // Update local storage to refresh the quiz state
+                localStorage.setItem("paa", JSON.stringify(paaData));
+                        }
+
+
             }
           } catch (error) {
             console.error("Error submitting:", error.response?.data || error.message);
@@ -144,30 +164,35 @@ const BoosterQuiz = () => {
           }
       
 console.log('finalData',finalData);
-        alert('Quiz submitted! Check console for responses.');
+        // alert('Quiz submitted! Check console for responses.');
     };
-
-
-    // const handleRestartQuiz = () => {
-    //     setCurrentQuestionIndex(0);
-    //     setSelectedOptionIndex(null);
-    //     setTestResponse({});
-        
-    //     // Reset the questions from booster_module
-    //     if (paaData?.data?.booster_module) {
-    //         setPaaData(prev => ({
-    //             ...prev,
-    //             data: {
-    //                 ...prev.data,
-    //                 booster_module: prev.data.booster_module, // Keep the booster questions
-    //             }
-    //         }));
-    //     }
     
-    //     // Update local storage to refresh the quiz state
-    //     localStorage.setItem("paa", JSON.stringify(paaData));
-    // };
-    
+    const handleContinue = () => {
+        setIsPopupOpenFeedback(false);
+        if(showNextQuestion == true){
+            router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}`
+            );
+        }else{
+
+            setCurrentQuestionIndex(0);
+            setSelectedOptionIndex(null);
+            setTestResponse({});
+
+            // Reset the questions from booster_module
+            if (paaData?.data?.booster_module) {
+                setPaaData(prev => ({
+                    ...prev,
+                    data: {
+                        ...prev.data,
+                        booster_module: response.data.data.booster_module, // Keep the booster questions
+                    }
+                }));
+            }
+            // Update local storage to refresh the quiz state
+            localStorage.setItem("paa", JSON.stringify(paaData));
+        }
+
+    }
     return (
         <div className="booster-container">
            
@@ -187,7 +212,7 @@ console.log('finalData',finalData);
 
 
 
-           <div className="progressCard">
+        <div className="progressCard">
         <div style={{ width: "100%", padding: "10px 10px 5px" }}>
           <div
             style={{
@@ -231,9 +256,9 @@ console.log('finalData',finalData);
           >
             <Image src={ProgressTree} alt="plant" width={35} height={35} />
             {/* opacitytree1 */}
-            <Image src={progressLevel == 1 ? ProgressTree : opacitytree1} alt="plant" width={35} height={35} />
-            <Image src={progressLevel == 2 ? ProgressTree : opacitytree2} alt="plant" width={35} height={35} />
-            <Image src={progressLevel == 3 ? ProgressTree : opacitytree3} alt="plant" width={35} height={35} />
+            <Image src={progressLevel >= 1 ? ProgressTree : opacitytree1} alt="plant" width={35} height={35} />
+            <Image src={progressLevel >= 2 ? ProgressTree : opacitytree2} alt="plant" width={35} height={35} />
+            <Image src={progressLevel >= 3 ? ProgressTree : opacitytree3} alt="plant" width={35} height={35} />
           </div>
           <div className="progress-flowerbar-background">
             <div
@@ -272,11 +297,13 @@ console.log('finalData',finalData);
 
                 <div className="button-section" style={{ marginTop: "40px" }}>
                     {currentQuestionIndex < questions?.length - 1 ? (
-                        <button className="btn-rgt" onClick={handleNextQuestion} disabled={selectedOptionIndex === null}>
+                        <button className="btn-rgt" onClick={handleNextQuestion} disabled={selectedOptionIndex === null}
+                        style={{ opacity: selectedOptionIndex === null ? '40%' : '100%' }}>
                             Next
                         </button>
                     ) : (
-                        <button className="btn-rgt" onClick={() => setShowSubmitPopup(true)} disabled={Object.keys(testResponse).length !== questions?.length}>
+                        <button className="btn-rgt" onClick={() => setShowSubmitPopup(true)} disabled={Object.keys(testResponse).length !== questions?.length}
+                        style={{ opacity: selectedOptionIndex === null ? '40%' : '100%' }}>
                             Submit
                         </button>
                     )}
@@ -336,7 +363,7 @@ console.log('finalData',finalData);
               />
             </div>
             <div className="quiz-popup-btn">
-              <button className="btn-rgt" style={{ width: '100%' }}>Continue</button>
+              <button className="btn-rgt" style={{ width: '100%' }} onClick={handleContinue}>Continue</button>
             </div>
           </div>
         </div>

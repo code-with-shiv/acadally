@@ -125,11 +125,11 @@ const HomeAssignedChapter = ({
           // console.log('responseresponse',response);
 
           if(response.data.status == 'Success'){
-            
+            console.log('responseresponse11',response);
             localStorage.setItem('paa',JSON.stringify(response.data));
-
+            setIsBoosterPopupOpen(false);
             router.push(
-              `student/booster`
+              `/student/booster`
             );
             // setIsBoosterPopupOpen(false);
           }

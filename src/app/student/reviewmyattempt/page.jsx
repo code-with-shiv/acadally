@@ -292,7 +292,7 @@ const Quiz = () => {
     let description = descriptions.join(", ");
     console.log('description',description);
     
-let questionValue = `Report Question => q.${reportedQuestionId}`
+let questionValue = `RQ - ${reportedQuestionId}`
 // console.log('data',data);
 
           const formData = new FormData();

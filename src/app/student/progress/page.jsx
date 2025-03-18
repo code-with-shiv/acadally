@@ -541,8 +541,7 @@ export default function StudentWeb() {
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
               <p style={{ fontSize: "12px", fontWeight: "700" }}>
-                You can earn these by exploring fun activities like quizzes,
-                watching videos, or reviewing your attempts.
+              You spend these to take on chapter quizzes like Readiness, Quests, and Milestones.
               </p>
               <p
                 style={{
