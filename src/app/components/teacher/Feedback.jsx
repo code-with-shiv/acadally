@@ -225,17 +225,17 @@ const Feedback = () => {
     }
   };
 
-  // const handleFileUpload = (event) => {
-  //   const files = Array.from(event.target.files);
-  //   setUploadedFiles([...uploadedFiles, ...files]);
-  // };
-
   const handleFileUpload = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      setUploadedFiles(file);
-    }
+    const files = Array.from(event.target.files);
+    setUploadedFiles([...uploadedFiles, ...files]);
   };
+
+  // const handleFileUpload = (event) => {
+  //   const file = event.target.files[0];
+  //   if (file) {
+  //     setUploadedFiles(file);
+  //   }
+  // };
 
   const removeFile = (index) => {
     setUploadedFiles('');
@@ -270,7 +270,7 @@ const Feedback = () => {
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      setLoading(false);
+      // setLoading(false);
       return;
     }
 
