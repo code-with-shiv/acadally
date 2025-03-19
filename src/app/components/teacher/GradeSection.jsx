@@ -248,8 +248,8 @@ const GradeSection = () => {
                                     <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
                                     <div style={{ width: 40, height: 40 }}>
                                         <CircularProgressbar
-                                            value={chapter.completion !== null ? chapter.completion*100 : 0} // Default to 0 if null
-                                            text={chapter.completion !== null ? `${chapter.completion*100}%` : "N/A"} // Show N/A if null
+                                            value={chapter.completion !== null ? Math.floor(chapter.completion*100) : 0} // Default to 0 if null
+                                            text={chapter.completion !== null ? `${Math.floor(chapter.completion*100)}%` : "N/A"} // Show N/A if null
                                             strokeWidth={10}
                                             styles={buildStyles({
                                                 textSize: '24px',

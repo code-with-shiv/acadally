@@ -126,24 +126,30 @@ const ClassOverview = () => {
     ? [
       {
         chapterId: classOverview?.ongoing_chapter?.chapter_id || 0,
+        class_id: classOverview?.ongoing_chapter?.section_id || 0,
+        course_id: classOverview?.ongoing_chapter?.course_id || 0,
         name: classOverview?.ongoing_chapter?.chapter_name || "N/A",
         class: classOverview?.ongoing_chapter?.class_name || "N/A",
         assignedTopics: `${classOverview?.ongoing_chapter?.assigned_topic_count || 0} / ${classOverview?.ongoing_chapter?.total_topic_count || 0}`,
         learningIndex: classOverview?.ongoing_chapter?.Learning_index || 0,
         completion: classOverview?.ongoing_chapter?.CR || 0,
-        icon: classOverview?.ongoing_chapter?.icon || MathsIcon
+        icon: classOverview?.ongoing_chapter?.icon || MathsIcon,
+        grade:classOverview?.ongoing_chapter?.grade
       }
     ]
     : activeTab === "ended" && classOverview?.recent_ended_chapter
       ? [
         {
           chapterId: classOverview?.recent_ended_chapter?.chapter_id || 0,
+          class_id: classOverview?.ongoing_chapter?.section_id || 0,
+          course_id: classOverview?.ongoing_chapter?.course_id || 0,
           name: classOverview?.recent_ended_chapter?.chapter_name || "N/A",
           class: classOverview?.recent_ended_chapter?.class_name || "N/A",
           assignedTopics: `${classOverview?.recent_ended_chapter?.assigned_topic_count || 0} / ${classOverview?.recent_ended_chapter?.total_topic_count || 0}`,
           learningIndex: classOverview?.recent_ended_chapter?.Learning_index || 0,
           completion: classOverview?.recent_ended_chapter?.CR || 0,
-          icon: classOverview?.recent_ended_chapter?.icon || PhysicsIcon
+          icon: classOverview?.recent_ended_chapter?.icon || PhysicsIcon,
+          grade:classOverview?.ongoing_chapter?.grade
         }
       ]
       : [];
@@ -456,6 +462,15 @@ const ClassOverview = () => {
     setIsModalOpen(false);
   }
 
+  const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
+    // Redirect to /report/class with the class_id and course_id as query parameters
+    router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
+};
+
+const handleClassClick = (class_id,course_id ) => {
+  router.push(`reports/classdetails/?class_id=${class_id}&course_id=${course_id}`);
+};
+
   return (
     <div className="class-overview-container">
       {classesLoading || classOverviewLoading || chapterTimelineLoading ? <Skeleton height="50px" /> : ''}
@@ -549,7 +564,7 @@ const ClassOverview = () => {
             Last Ended Chapter
           </button>
         </div>
-        <div className="toggle-section-right">
+        <div className="toggle-section-right" onClick={() => handleClassClick(classId,courseId)} style={{cursor:"pointer"}}>
           {/* <Skeleton width="25px" height="25px" /> */}
           <Image src={DataAnalytics} alt='Data Analytics Icon' width={25} height={25} />
           <span>View Grade - Section Reports</span>
@@ -586,7 +601,7 @@ const ClassOverview = () => {
                   </div>
                 </div>
                 <div style={{ position: 'relative', right: '0px' }} >
-                  <Image src={ReportIcon} alt="Assignment Icon" width={30} height={30} />
+                <Image src={ReportIcon} alt="Assignment Icon" width={30} height={30} onClick={() => handleChapterReportClick(chapter.class_id, chapter.course_id, chapter.chapterId, chapter.grade)} />
                 </div>
               </div>
               <p className="class-chapters">

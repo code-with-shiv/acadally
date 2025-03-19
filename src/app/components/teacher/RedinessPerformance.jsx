@@ -199,8 +199,6 @@ const RedinessPerformance = () => {
         setSelectedClass(selectedOption);
     };
 
-
-    // Fetch API based on selectedChapter state
     useEffect(() => {
         if (class_id === null || course_id === null || chapter_id === null) return;
 
@@ -301,24 +299,6 @@ const RedinessPerformance = () => {
 
     const handleStudentClick = async (class_id, course_id, chapter_id, student_id) => {
         if (selectedChapter === "readiness") {
-            // setSubTopicPopup(true);
-            // try {
-            //     const response = await getChapterPerformanceBreakdown(class_id, course_id, chapter_id, lu_id);
-
-            //     if (response?.status === "success" && Array.isArray(response.data)) {
-            //         // Transform API response to match `progressData` format
-            //         const updatedProgressData = response.data.map(student => ({
-            //             status: student.category.charAt(0).toUpperCase() + student.category.slice(1), // Capitalize first letter
-            //             color: categoryColorMap[student.category] || "Unknown", // Map category to color
-            //             student_name: student.student_name, // Add student name
-            //             subtopic_name: student.subtopic_name // Include subtopic name
-            //         }));
-
-            //         setProgressData(updatedProgressData);
-            //     }
-            // } catch (error) {
-            //     console.error("Error fetching progress data:", error);
-            // }
         } else {
             setStudentPopupOpen(true);
 
@@ -675,7 +655,7 @@ const RedinessPerformance = () => {
     const filteredStudents = students?.filter((student) =>
         student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
     );
-
+    console.log('grade - ',grade, ' courseid - ',course_id);
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
@@ -856,8 +836,8 @@ const RedinessPerformance = () => {
                                     <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
                                     <div style={{ width: 40, height: 40 }}>
                                         <CircularProgressbar
-                                            value={sub.completion}
-                                            text={`${sub.completion}%`}
+                                            value={sub.completion !== null ? Math.floor(sub.completion*100) : 0} // Default to 0 if null
+                                            text={sub.completion !== null ? `${Math.floor(sub.completion*100)}%` : "N/A"} 
                                             strokeWidth={10}
                                             styles={buildStyles({
                                                 textSize: '24px',
@@ -911,8 +891,8 @@ const RedinessPerformance = () => {
                                 <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
                                 <div style={{ width: 40, height: 40 }}>
                                     <CircularProgressbar
-                                        value={student.completion}
-                                        text={`${student.completion}%`}
+                                        value={student.completion !== null ? Math.floor(student.completion*100) : 0} // Default to 0 if null
+                                        text={student.completion !== null ? `${Math.floor(student.completion*100)}%` : "N/A"} 
                                         strokeWidth={10}
                                         styles={buildStyles({
                                             textSize: '24px',
