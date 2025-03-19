@@ -902,20 +902,22 @@ export default function AddChapter({ courseid }) {
                                             <div className="drag-handle">
                                                 <Image src="/images/drag.svg" alt="Drag Chapter" width={30} height={30} />
                                             </div>
+                                            
+                                            {chapter.is_locked === false && (
+                                                <div style={{ display: 'flex',alignItems:'center' , gap: '10px' }}>
+                                                    {editChapterIndex === chapterIndex ? (
+                                                        <button onClick={() => handleSaveClick(chapterIndex)} className='edit-save-btn-orange'>Save</button>
+                                                    ) : (
+                                                        <FiEdit3
+                                                            className="edit-icon"
+                                                            style={{ fontSize: '20px' }}
+                                                            onClick={() => handleEditClick(chapterIndex, chapter.name)}
+                                                        />
+                                                    )}
 
-                                            <div style={{ display: 'flex',alignItems:'center' , gap: '10px' }}>
-                                                {editChapterIndex === chapterIndex ? (
-                                                    <button onClick={() => handleSaveClick(chapterIndex)} className='edit-save-btn-orange'>Save</button>
-                                                ) : (
-                                                    <FiEdit3
-                                                        className="edit-icon"
-                                                        style={{ fontSize: '20px' }}
-                                                        onClick={() => handleEditClick(chapterIndex, chapter.name)}
-                                                    />
-                                                )}
-
-                                                <FiTrash2 className="delete-icon" style={{ fontSize: '20px' }} onClick={() => handleDeleteChapter(chapterIndex)} />
-                                            </div>
+                                                    <FiTrash2 className="delete-icon" style={{ fontSize: '20px' }} onClick={() => handleDeleteChapter(chapterIndex)} />
+                                                </div>
+                                            )}
                                         </div>
 
 
