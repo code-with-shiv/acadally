@@ -639,6 +639,10 @@ const Mensuration = () => {
     return cleaned;
   };
 
+
+  const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
+    router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
+};
   return (
     <div className="class-overview-container">
       {loading ? (
@@ -705,7 +709,7 @@ const Mensuration = () => {
             </div>
 
             <div style={{ display: "flex", gap: "10px" }}>
-              <div className="toggle-section-right">
+              <div className="toggle-section-right" onClick={() => handleChapterReportClick(ChapterData.class_id, ChapterData.course_id, ChapterData.chapter_id, ChapterData.grade)}>
                 <Image
                   src={DataAnalytics}
                   alt="Data Analytics Icon"
