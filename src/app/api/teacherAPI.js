@@ -14,7 +14,11 @@ export const fetchTeacherDetails = async () => {
 
 export const fetchTeacherClasses = async (subject) => {
   try {
-    const response = await axiosInstance.get(`/teacherapis/classes/details/?subject=${subject}`);
+    const url = subject
+    ? `/teacherapis/classes/details/?subject=${subject}`
+    : `/teacherapis/classes/details/`;
+
+    const response = await axiosInstance.get(url);
     return response.data;
   } catch (error) {
     console.error('Error fetching teacher classes:', error);
@@ -23,7 +27,11 @@ export const fetchTeacherClasses = async (subject) => {
 }
 export const fetchTeacherAssignedChapter = async (subject) => {
   try {
-    const response = await axiosInstance.get(`/teacherapis/assigned_chapters/?subject=${subject}`);
+    const url = subject
+    ? `/teacherapis/assigned_chapters/?subject=${subject}`
+    : `/teacherapis/assigned_chapters/`;
+
+    const response = await axiosInstance.get(url);
     return response.data
   } catch (error) {
     console.error('Error fetching teacher classes:', error);

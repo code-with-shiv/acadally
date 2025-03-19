@@ -23,8 +23,8 @@ import { X } from "lucide-react";
 import { getTeacherPerformance } from '../../api/teacherAPI'; // Assuming you have an API call function
 import { useTeacherClasses } from '../../hooks/teacher/useTeacherClasses';
 import Skeleton from '../../components/Skeleton';
-import { useTeacherAssignedChapter } from '../../hooks/teacher/useTeacherAssignedChapter';
-import { getTeacherClassPerformance } from '../../api/teacherAPI';
+// import { useTeacherAssignedChapter } from '../../hooks/teacher/useTeacherAssignedChapter';
+import { getTeacherClassPerformance, fetchTeacherClasses, fetchTeacherAssignedChapter } from '../../api/teacherAPI';
 // import Loader from "../../components/Loader";
 import { useRouter } from "next/navigation";
 
@@ -40,9 +40,51 @@ const Reports = () => {
     const [showPopup, setShowPopup] = useState(false);
     const router = useRouter();
 
-    console.log('selectedSubject - ', selectedSubject);
-    const { classes, loading: classesLoading, error: classesError } = useTeacherClasses(selectedSubject.label);
-    const { AssignedChapter, loading: assignedChapterLoading, error: assignedChapterError, refetch } = useTeacherAssignedChapter(selectedSubject.label);
+    // States for storing the response data, loading states, and error handling
+    const [classes, setClasses] = useState([]);
+    const [AssignedChapter, setAssignedChapter] = useState([]);
+    const [classesLoading, setClassesLoading] = useState(true);
+    const [assignedChapterLoading, setAssignedChapterLoading] = useState(true);
+    const [classesError, setClassesError] = useState(null);
+    const [assignedChapterError, setAssignedChapterError] = useState(null);
+
+    useEffect(() => {
+        // Only call API functions if selectedSubject.label exists
+        if (selectedSubject?.label) {
+            // Fetch teacher classes
+            const fetchClasses = async () => {
+                try {
+                    setClassesLoading(true);
+                    const data = await fetchTeacherClasses(selectedSubject.label);
+                    setClasses(data.data);
+                } catch (error) {
+                    setClassesError(error);
+                } finally {
+                    setClassesLoading(false);
+                }
+            };
+
+            // Fetch assigned chapters
+            const fetchAssignedChapter = async () => {
+                try {
+                    setAssignedChapterLoading(true);
+                    const data = await fetchTeacherAssignedChapter(selectedSubject.label);
+                    setAssignedChapter(data.data);
+                } catch (error) {
+                    setAssignedChapterError(error);
+                } finally {
+                    setAssignedChapterLoading(false);
+                }
+            };
+
+            // Call the fetch functions
+            fetchClasses();
+            fetchAssignedChapter();
+        }
+    }, [selectedSubject?.label]); // Re-run the effect when selectedSubject.label changes
+
+
+    console.log('AssignedChapter - ', AssignedChapter);
 
     const ongoingChapters = AssignedChapter?.ongoing_chapters?.map((chapter) => ({
         id: chapter.chapter_id,
@@ -53,7 +95,8 @@ const Reports = () => {
         section_id: chapter.section_id,
         course_id: chapter.course_id,
         icon: chapter.icon,
-        grade: chapter.grade
+        grade: chapter.grade,
+        assigned_topic_count: chapter.assigned_topic_count
     })) || [];
 
     const endedChapters = AssignedChapter?.recent_ended_chapters?.map((chapter) => ({
@@ -65,7 +108,8 @@ const Reports = () => {
         section_id: chapter.section_id,
         course_id: chapter.course_id,
         icon: chapter.icon,
-        grade: chapter.grade
+        grade: chapter.grade,
+        assigned_topic_count: chapter.assigned_topic_count
     })) || [];
 
     const data = activeTab === "ongoing" ? ongoingChapters : endedChapters;
@@ -274,7 +318,7 @@ const Reports = () => {
                 </div>
 
                 <div className="dfjs g20" style={{ width: '47%' }}>
-                    
+
                     <div className="class-card reportpercentbg1" >
                         <div className='dfa mb20' style={{ gap: '5px' }} >
                             <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Completion</span>
@@ -581,7 +625,7 @@ const Reports = () => {
                         </div>
                         <div className="chapter-details">
                             <p className="class-chapters">
-                                <Image src={BookAlt} alt='book' width={15} height={15} /> Assigned Topics: <span style={{ color: '#6166AE' }}>{chapter.assignedTopics}</span>
+                                <Image src={BookAlt} alt='book' width={15} height={15} /> Assigned Topics: <span style={{ color: '#6166AE' }}>{chapter.assigned_topic_count}</span>
                             </p>
                             <div className="teacher-progress" style={{ display: 'flex', alignItems: 'center', gap: '20px', marginTop: '10px' }}>
                                 <div style={{ flex: 1 }}>

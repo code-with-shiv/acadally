@@ -21,8 +21,8 @@ export const useTeacherClasses = (subject) => {
         setLoading(false);
       }
     };
+    getClasses();
     if(subject){
-      getClasses();
     }
   }, [subject]);
 

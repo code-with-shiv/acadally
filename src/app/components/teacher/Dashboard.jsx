@@ -342,10 +342,11 @@ const MainContent = () => {
     }
   }
 
-  const handleChapterReportClick = (classId, courseId, chapterid) => {
+  const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
     // Redirect to /report/class with the class_id and course_id as query parameters
-    router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}`);
+    router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
 };
+
   return (
     <div className="main-content">
       {/* My Classes Section */}
@@ -471,7 +472,7 @@ const MainContent = () => {
                     </div>
                   </div>
                   <div style={{ position: 'relative', right: '0px' }} >
-                    <Image src={ReportIcon} alt="Assignment Icon" width={30} height={30} onClick={() => handleChapterReportClick(chapter.classId, chapter.courseId, chapter.id)} />
+                    <Image src={ReportIcon} alt="Assignment Icon" width={30} height={30} onClick={() => handleChapterReportClick(chapter.classId, chapter.courseId, chapter.id, chapter.grade)} />
                   </div>
                 </div>
                 <div className="chapter-details">
