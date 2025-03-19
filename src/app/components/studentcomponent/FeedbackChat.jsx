@@ -250,7 +250,7 @@ const FeedbackChat = () => {
                                             📄 <a href={msg.file} target="_blank" rel="noopener noreferrer">Attachment</a>
                                         </div>
                                     ) : msg.fileType === "image" ? (
-                                        <img src={msg.file} alt="Attachment" className="attached-file" />
+                                        <Image src={msg.file} alt="Attachment" className="attached-file" />
                                     ) : (
                                         <p className="message-text">{msg.text}</p>
                                     )}
