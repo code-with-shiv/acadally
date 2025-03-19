@@ -12,6 +12,8 @@ import BostTree from "../../../../public/images/studentimg/BostTree.svg";
 import BostArrow from "../../../../public/images/studentimg/BostArrow.svg";
 import BoosterTree from "../../../../public/images/studentimg/BoosterTree.png";
 import BoosterTreeApple from "../../../../public/images/studentimg/BoosterTreeApple.png";
+import axiosInstance from "../../auth";
+import { useRouter } from "next/navigation";
 // Component for rendering the question and handling quiz logic
 const BoosterPaa = ({pathId,homeId}) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -21,7 +23,7 @@ const BoosterPaa = ({pathId,homeId}) => {
   const [showReportPopup, setShowReportPopup] = useState(false);
   const [path, setPath] = useState(2);
     const[paa,setPaaData] = useState([]);
-    
+    const router = useRouter();
 useEffect(() => {
     setPath(pathId);
    
@@ -79,7 +81,7 @@ const PaaReview = () => {
         localStorage.setItem('paa',JSON.stringify(response.data));
 
         router.push(
-          `student/booster?&home=${homeId}`
+          `/student/booster?&home=${homeId}`
         );
         // setIsBoosterPopupOpen(false);
       }

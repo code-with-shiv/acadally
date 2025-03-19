@@ -281,7 +281,7 @@ const handleReview = () => {
                       {group?.tag ? (
                         <button
                           className={
-                            group?.tag == "Proficent"
+                            group?.tag == "proficient"
                               ? "proficient"
                               : group?.tag == "Need Practice"
                               ? "needspractice"
@@ -328,7 +328,7 @@ const handleReview = () => {
                               <div className="dfac1">
                               <button
                           className={
-                            item?.tag == "Proficent"
+                            item?.tag == "proficient"
                               ? "proficient"
                               : item?.tag == "Need Practice"
                               ? "needspractice"
@@ -360,7 +360,7 @@ const handleReview = () => {
 
                               <button
                           className={
-                            item?.tag == "Proficent"
+                            item?.tag == "proficient"
                               ? "proficient"
                               : item?.tag == "Need Practice"
                               ? "needspractice"
@@ -407,7 +407,7 @@ const handleReview = () => {
                                       <div className="dfac1">
                                       <button
                           className={
-                            itemchild?.tag == "Proficent"
+                            itemchild?.tag == "proficient"
                               ? "proficient"
                               : itemchild?.tag == "Need Practice"
                               ? "needspractice"
@@ -443,7 +443,7 @@ const handleReview = () => {
                                       <div className="dfac1">
                                       <button
                           className={
-                            itemchild?.tag == "Proficent"
+                            itemchild?.tag == "proficient"
                               ? "proficient"
                               : itemchild?.tag == "Need Practice"
                               ? "needspractice"
@@ -495,7 +495,7 @@ const handleReview = () => {
                                               <div className="dfac1">
                                               <button
                           className={
-                            sub?.tag == "Proficent"
+                            sub?.tag == "proficient"
                               ? "proficient"
                               : sub?.tag == "Need Practice"
                               ? "needspractice"
@@ -531,7 +531,7 @@ const handleReview = () => {
                                               <div className="dfac1">
                                               <button
                           className={
-                            sub?.tag == "Proficent"
+                            sub?.tag == "proficient"
                               ? "proficient"
                               : sub?.tag == "Need Practice"
                               ? "needspractice"
