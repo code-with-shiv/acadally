@@ -23,12 +23,17 @@ const ClassDropdown = ({ onClassChange, grade, subject }) => {
 
     // Generate class options for the dropdown
     const classOptions = useMemo(() => {
-        return classesList?.map((classData) => ({
+        const options = [
+            { value: '', label: 'Select Class', sectionId: null, courseId: null } // Default "Select Class" option
+        ];
+
+        // Add actual class options if classesList is available
+        return [...options, ...(classesList?.map((classData) => ({
             value: classData.class_name,
             label: classData.class_name,
             sectionId: classData.section_id,
             courseId: classData.course_id,
-        })) || [];
+        })) || [])];
     }, [classesList]); // Recalculate only when classesList changes
 
     // Handle dropdown change
