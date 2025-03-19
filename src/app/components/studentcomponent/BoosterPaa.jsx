@@ -14,6 +14,7 @@ import BoosterTree from "../../../../public/images/studentimg/BoosterTree.png";
 import BoosterTreeApple from "../../../../public/images/studentimg/BoosterTreeApple.png";
 import axiosInstance from "../../auth";
 import { useRouter } from "next/navigation";
+import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
 // Component for rendering the question and handling quiz logic
 const BoosterPaa = ({pathId,homeId}) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -21,8 +22,9 @@ const BoosterPaa = ({pathId,homeId}) => {
   const [videoUrl, setVideoUrl] = useState("");
   const [showVideoPopup, setShowVideoPopup] = useState(false);
   const [showReportPopup, setShowReportPopup] = useState(false);
+  const [isLoader, setIsloader] = useState(false);
   const [path, setPath] = useState(2);
-    const[paa,setPaaData] = useState([]);
+    const[paaData,setPaaData] = useState([]);
     const router = useRouter();
 useEffect(() => {
     setPath(pathId);
@@ -34,7 +36,7 @@ useEffect(() => {
       try {
         const parsedPaa = JSON.parse(storedPaa);
         if (parsedPaa?.status == "Success") {
-          // ✅ Correct comparison
+        
           setPaaData(parsedPaa);
 
         //   const progress =
@@ -51,6 +53,7 @@ useEffect(() => {
 
 
   const handleJourney = () => {
+    setIsloader(true);
     if(homeId == 1){
     router.push(`/student?chapterId=${paaData?.data?.chapter_id}&courseId=${paaData?.data?.course_id}`);
     }else if(homeId == 2){
@@ -58,20 +61,24 @@ useEffect(() => {
     }else{
       router.push(`/student/`);
     }
+    // setIsloader(false);
 }
 const PaaReview = () => {
+  setIsloader(true);
     router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}`
     );
+    // setIsloader(false);
 }
   const startPaaTest = async () => {
-    console.log('paa',paa);
+    // console.log('paa',paa);
+    setIsloader(true);
     try {
       const response = await axiosInstance.post('/test_generator/start_paa', {
-        section_id: paa.data.section_d,
-        course_id: paa.data.course_id,
-        chapter_id: paa.data.chapter_id,
-        topic_id: paa.data.topic_id,
-        lu_ids: paa.data.lu_list,
+        section_id: paaData.data.section_d,
+        course_id: paaData.data.course_id,
+        chapter_id: paaData.data.chapter_id,
+        topic_id: paaData.data.topic_id,
+        lu_ids: paaData.data.lu_list,
       });
       // setIsBoosterPopupOpen(false);
       // console.log('responseresponse',response);
@@ -83,12 +90,14 @@ const PaaReview = () => {
         router.push(
           `/student/booster?&home=${homeId}`
         );
+        setIsloader(false);
         // setIsBoosterPopupOpen(false);
       }
 
       console.log('PAA Test Started:', response.data);
     } catch (error) {
     //   setIsBoosterPopupOpen(false);
+    setIsloader(false);
       console.error('Error starting PAA test:', error);
     }
   };
@@ -180,6 +189,7 @@ const PaaReview = () => {
           </div>
         </div>
       )}
+      {isLoader ? <LoaderPaa /> : ""}
     </div>
   );
 };

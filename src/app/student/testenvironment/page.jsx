@@ -16,7 +16,7 @@ import DOMPurify from "dompurify";
 import { FiFlag } from "react-icons/fi";
 // import ProgressPopupTree from "../../../../public/images/studentimg/ProgressPopupTree.svg";
 // Component for rendering the question and handling quiz logic ProgressPopupTree.svg
-
+// import Loader from "../../components/studentcomponent/Loader";
 import ProgressPopupTree from "../../../../public/images/studentimg/ProgressPopupTree.svg";
 import ProgressConcept from "../../../../public/images/studentimg/ProgressConcept.svg";
 import ProgressTree from "../../../../public/images/studentimg/ProgressNewTree.svg";
@@ -112,6 +112,44 @@ const Quiz = () => {
       ...prev,
       [key]: !prev[key],
     }));
+  };
+
+
+
+  const startPaaTest = async () => {
+    // console.log('paa',paa);
+    setIsLoader(true);
+
+    const formattedList = feedbackData?.lu_list?.map(item => item.lu_name);
+    try {
+      
+      const response = await axiosInstance.post('/test_generator/start_paa', {
+        section_id: feedbackData?.section_d,
+        course_id: feedbackData?.course_id,
+        chapter_id: feedbackData?.chapter_id,
+        topic_id: feedbackData?.topic_id,
+        lu_ids: formattedList
+      });
+      // setIsBoosterPopupOpen(false);
+      // console.log('responseresponse',response);
+
+      if(response.data.status == 'Success'){
+        localStorage.removeItem('paa');
+        localStorage.setItem('paa',JSON.stringify(response.data));
+
+        router.push(
+          `/student/booster?&home=${homeId}`
+        );
+        setIsLoader(false);
+        // setIsBoosterPopupOpen(false);
+      }
+
+      console.log('PAA Test Started:', response.data);
+    } catch (error) {
+    //   setIsBoosterPopupOpen(false);
+    setIsLoader(false);
+      console.error('Error starting PAA test:', error);
+    }
   };
 
   const handleTextareaChange = (e) => {
@@ -483,7 +521,7 @@ let quiz_type =
 
   // Handle submit confirmation
   const handleContinue = () => {
-    setIsLoader(true);
+    // setIsLoader(true);
     setShowSubmitPopup(false);
     setShowResultPopup(false);
   
@@ -983,7 +1021,7 @@ let quiz_type =
                 : "Next Question"}
             </button>
           </div>
-          {isLoader ? <Loader /> : ""}
+          {/* {isLoader ? <Loader /> : ""} */}
         </div>
         {showSubmitPopup && (
           <div className="popup-overlay">
@@ -1163,7 +1201,7 @@ let quiz_type =
 
               {feedbackData?.quiz_type === "PE" && (
   <div style={{ display: "flex", justifyContent: "flex-end" }}>
-    <button className="progressBooster">
+    <button className="progressBooster" onClick={startPaaTest}>
       Boost
       <Image
         src={ProgressLamp}
@@ -1317,6 +1355,7 @@ let quiz_type =
         </div>
       )}
 
+{isLoader ? <Loader /> : ""}
 
       </div>
     )

@@ -75,7 +75,8 @@ const Progress = ({
   const [rewardPoint, setRewardPoint] = useState(0);
   const [isPopupOpenFeedbackClt, setIsPopupOpenFeedbackClt] = useState(false);
   const [showFilterDiv, setShowFilterDiv] = useState("");
-
+  const[isBoosterPopupOpen,setIsBoosterPopupOpen] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [feedbackData, setFeedbackData] = useState([]);
   const [popupTitle, setTitle] = useState("");
   // const[titleFeedback,setTitleFeedback] = useState('');
@@ -160,7 +161,7 @@ const Progress = ({
     chapterName,
     subjectName
   ) => {
-
+    // setIsloader(true);
     console.log('chapterName',chapterName);
     console.log('topicName',topicName);
     localStorage.setItem("reward_awarded", rewardAwarded);
@@ -280,7 +281,20 @@ const Progress = ({
     }
   };
 
+  useEffect(() => {
+    if(isBoosterPopupOpen){
+    const interval = setInterval(() => {
+      setProgress((oldProgress) => {
+        if (oldProgress >= 100) {
+          return 0; // Restart progress from 0 when it reaches 100
+        }
+        return Math.min(oldProgress + 2, 100);
+      });
+    }, 100); // Adjust speed of progress
 
+    return () => clearInterval(interval); // Cleanup interval on unmount
+  }
+  }, [isBoosterPopupOpen]);
 
   const handleClt = (
     topicId,
@@ -351,6 +365,7 @@ const Progress = ({
 
   const handlereviewCRQ = () => {
     console.log("handleReview");
+    setIsloader(true);
     router.push(
       `/student/reviewmyattempt?school_id=${schoolIdFeedback}&section_id=${sectionId}&course_id=${courseId}&test_type=CRQ&chapter_id=${chapterId}&home=2&topic_id=0`
     );
@@ -358,11 +373,13 @@ const Progress = ({
 
 
   const handleGoHomeCRQ = () => {
+    setIsloader(true);
     router.push(`/student/progress?courseId=${courseId}&chapterId=${chapterId}`);
   };
 
 
   const handlereviewCLT = () => {
+    setIsloader(true);
     console.log("handleReview");
     router.push(
       `/student/reviewmyattempt?school_id=${schoolIdFeedback}&section_id=${sectionId}&course_id=${courseId}&test_type=CLT&chapter_id=${chapterId}&home=2&topic_id=0`
@@ -370,15 +387,18 @@ const Progress = ({
   };
 
   const handleGoBack = () => {
+    setIsloader(true);
     router.push('/student/progress');
   };
 
   const handleGoHomeCLT = () => {
+    setIsloader(true);
     router.push(`/student/progress?courseId=${courseId}&chapterId=${chapterId}`);
   };
   console.log('feedbackDatafeedbackData', feedbackData);
 
   const handleBoost = async(topicId,sectionId,lu_ids) => {
+    setIsBoosterPopupOpen(true);
     try {
       const response = await axiosInstance.post('/test_generator/start_paa', {
         section_id: sectionId,
@@ -401,8 +421,10 @@ const Progress = ({
       }
 
       console.log('PAA Test Started:', response.data);
+      setIsBoosterPopupOpen(false);
     } catch (error) {
       // setIsBoosterPopupOpen(false);
+      setIsBoosterPopupOpen(false);
       console.error('Error starting PAA test:', error);
     }
   }
@@ -971,6 +993,35 @@ const Progress = ({
             <div className="quiz-popup-btn">
               <button className="cancel-btn" onClick={handleGoHomeCLT}>Go to journey</button>
               <button className="yes-btn" onClick={handlereviewCLT}>Review my attempt</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {isBoosterPopupOpen && (
+        <div className="popup-overlay">
+          <div className="quiz-popup-box" style={{ width: "450px" }}>
+            {/* <div className="popup-header" style={{ marginTop: '20px', padding: '10px' }}>
+              <button
+                className="close-btn"
+                style={{ padding: '8px' }}
+                onClick={() => setIsPopupOpen(false)}
+              >
+                <RxCross2 />
+              </button>
+            </div> */}
+            <h3 style={{ marginBottom: '20px' }}>Hey Explorer, we are loading your progress for this topic:</h3>
+            <p>Difference between temperature and thermometers</p>
+            <div className="quiz-popup-btn" style={{ marginTop: '30px' }}>
+              <div className= " customProgressWrapper">
+                <div
+                  className= 'customProgressBar'
+                  style={{
+                    width: `${progress}%`,
+                  }}
+                >
+                  {/* {progress}% */}
+                </div>
+              </div>
             </div>
           </div>
         </div>
