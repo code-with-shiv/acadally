@@ -32,7 +32,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { fetchTeacherAssignedChapter } from '../../api/teacherAPI';
 
-export const useTeacherAssignedChapter = () => {
+export const useTeacherAssignedChapter = (subject) => {
   const [AssignedChapter, setAssignedChapter] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -40,17 +40,18 @@ export const useTeacherAssignedChapter = () => {
   // Define the fetch function using useCallback
   const getAssignedChapter = useCallback(async () => {
     try {
+      
       setLoading(true);
-      const response = await fetchTeacherAssignedChapter();
-      console.log('responseresponse',response.data);
-      setAssignedChapter(response.data); // Assuming response has a `data` field
-      setError(null); // Reset error if successful
+      const response = await fetchTeacherAssignedChapter(subject);
+      setAssignedChapter(response.data); 
+      setError(null);
+
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [subject]);
 
   // Fetch data on mount
   useEffect(() => {

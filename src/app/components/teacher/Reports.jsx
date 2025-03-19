@@ -28,20 +28,6 @@ import { getTeacherClassPerformance } from '../../api/teacherAPI';
 // import Loader from "../../components/Loader";
 import { useRouter } from "next/navigation";
 
-// Sample data for the chart
-// const chartData2 = [
-//     { name: 'Knowing Our Numbers', Class6A: 60, Class6B: 70, Class6C: 80 },
-//     { name: 'Whole Numbers', Class6A: 70, Class6B: 80, Class6C: 90 },
-//     { name: 'Playing with Numbers', Class6A: 65, Class6B: 75, Class6C: 85 },
-//     { name: 'Basic Geometrical...', Class6A: 60, Class6B: 80, Class6C: 70 },
-//     { name: 'Understanding Elements...', Class6A: 75, Class6B: 85, Class6C: 90 },
-//     { name: 'Integers', Class6A: 70, Class6B: 80, Class6C: 75 },
-//     { name: 'Fractions', Class6A: 65, Class6B: 70, Class6C: 80 },
-//     { name: 'Decimals', Class6A: 75, Class6B: 85, Class6C: 90 },
-// ];
-
-
-
 const Reports = () => {
     const [activeTab, setActiveTab] = useState("ongoing");
     const [selectedClass, setSelectedClass] = useState('All');
@@ -53,9 +39,10 @@ const Reports = () => {
     const [loading, setLoading] = useState(true);
     const [showPopup, setShowPopup] = useState(false);
     const router = useRouter();
-
-    const { classes, loading: classesLoading, error: classesError } = useTeacherClasses();
-    const { AssignedChapter, loading: assignedChapterLoading, error: assignedChapterError, refetch } = useTeacherAssignedChapter();
+    
+    console.log('selectedSubject - ',selectedSubject);
+    const { classes, loading: classesLoading, error: classesError } = useTeacherClasses(selectedSubject.label);
+    const { AssignedChapter, loading: assignedChapterLoading, error: assignedChapterError, refetch } = useTeacherAssignedChapter(selectedSubject.label);
 
     const ongoingChapters = AssignedChapter?.ongoing_chapters?.map((chapter) => ({
         id: chapter.chapter_id,

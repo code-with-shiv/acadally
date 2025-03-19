@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { fetchTeacherClasses } from '../../api/teacherAPI';
 
-export const useTeacherClasses = () => {
+export const useTeacherClasses = (subject) => {
   const [classes, setClasses] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -12,7 +12,7 @@ export const useTeacherClasses = () => {
     const getClasses = async () => {
       try {
         setLoading(true);
-        const response = await fetchTeacherClasses();
+        const response = await fetchTeacherClasses(subject);
         // console.log("fdsfsd  -- ",response);
         setClasses(response.data); // Assuming response has a `data` field
       } catch (err) {
@@ -21,9 +21,10 @@ export const useTeacherClasses = () => {
         setLoading(false);
       }
     };
-
-    getClasses();
-  }, []);
+    if(subject){
+      getClasses();
+    }
+  }, [subject]);
 
   return { classes, loading, error };
 };
