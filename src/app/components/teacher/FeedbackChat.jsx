@@ -6,21 +6,23 @@ import Issue from "../../../../public/images/teacher/Issue.svg";
 import Calendar from "../../../../public/images/teacher/Calendar.svg";
 import Ticket from "../../../../public/images/teacher/Ticket.svg";
 import Book from "../../../../public/images/teacher/book-alt.svg";
-// import Ticket from "../../../../public/images/teacher/Ticket.svg";
-
+import Chapter from "../../../../public/images/teacher/Maths.svg";
+import ticketGreenButton from "../../../../public/images/studentimg/ticketGreenButton.svg";
 import FeedbackDummy3 from "../../../../public/images/teacher/FeedbackDummy3.png";
 import AcadallyChatLogo from "../../../../public/images/teacher/AcadallyChatLogo.svg";
 import { useSearchParams } from "next/navigation";
 import React, { useState, useEffect, useRef } from 'react';
 import { getTicketDetails } from "../../api/teacherAPI";
-
+import Loader from "../../components/teacher/Loader";
 import { useRouter } from "next/navigation";
+
+
 const FeedbackChat = () => {
     const searchParams = useSearchParams();
     const ticketId = searchParams.get("ticketId"); // ✅ Get ticketId from URL
 
     const [ticketDetails, setTicketDetails] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const [isLoader, setIsLoader] = useState(false);
     const [messages, setMessages] = useState([]);
     const chatRef = useRef(null);
     const [attachments, setAttachments] = useState(null);
@@ -34,7 +36,7 @@ const FeedbackChat = () => {
 
     const fetchTicketDetails = async (id) => {
         try {
-            setLoading(true);
+            setIsLoader(true);
             const response = await getTicketDetails(id);
             if (response.data?.status === "success") {
                 const ticketData = response.data.data.docs[0]; // Extract ticket details
@@ -62,7 +64,7 @@ const FeedbackChat = () => {
         } catch (error) {
             console.error("Error fetching ticket details:", error);
         } finally {
-            setLoading(false);
+            setIsLoader(false);
         }
     };
 
@@ -78,8 +80,8 @@ const FeedbackChat = () => {
         <div className="main-content">
             <div className="class-overview-header">
                 <div className="classheading">
-                    <span style={{cursor:'pointer'}}>
-                        <Image src={left} alt="Left Icon" width={20} height={20}  onClick={() => router.push(`/teacher/feedback`)}/>
+                    <span style={{ cursor: 'pointer' }}>
+                        <Image src={left} alt="Left Icon" width={20} height={20} onClick={() => router.push(`/teacher/feedback`)} />
                     </span>
                     <h2>Feedback</h2>
                 </div>
@@ -94,9 +96,9 @@ const FeedbackChat = () => {
                         </div>
                         <div style={{ width: '90%' }}>
                             <div className="dfjs">
-                                <h4 className="chapter-name" style={{ fontSize: '16px' }}>{ticketDetails?.subject}</h4>
+                                <h4 className="chapter-name" style={{ fontSize: '16px' }}>Ticket No. {ticketDetails?.name} </h4>
                                 <button className="ticket-button" style={{ fontSize: '11px', padding: '5px 10px' }}>
-                                    Ticket No. {ticketDetails?.name}
+                                    {ticketDetails?.subject}
                                 </button>
                             </div>
                             <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>
@@ -107,15 +109,15 @@ const FeedbackChat = () => {
 
                     <div className="chapter-details">
                         <div className="class-chapters">
-                            <Image src={Book} alt="Issue Icon" width={20} height={20} />
+                            <Image src={Chapter} alt="Issue Icon" width={20} height={20} />
                             <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>
                                 Chapter : <span style={{ color: '#6166AE' }}>{ticketDetails?.chapter}</span>
                             </p>
                         </div>
-                        <div className="class-chapters"  style={{marginTop:'5px'}}>
+                        <div className="class-chapters" style={{ marginTop: '5px' }}>
                             <Image src={Book} alt="Issue Icon" width={20} height={20} />
                             <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>
-                            Topic : <span style={{ color: '#6166AE' }}>{ticketDetails?.topic}</span>
+                                Topic : <span style={{ color: '#6166AE' }}>{ticketDetails?.topic}</span>
                             </p>
                         </div>
                     </div>
@@ -135,9 +137,9 @@ const FeedbackChat = () => {
                                         {/* Check if attachment is an image */}
                                         {attachment.file_url.match(/\.(jpeg|jpg|gif|png|webp)$/i) ? (
                                             <a href={attachment.file_url} target="_blank" rel="noopener noreferrer">
-                                                <img 
-                                                    src={attachment.file_url} 
-                                                    alt="Attachment Preview" 
+                                                <Image 
+                                                    src={attachment.file_url}
+                                                    alt="Attachment Preview"
                                                     className="attachment-preview"
                                                 />
                                             </a>
@@ -158,14 +160,14 @@ const FeedbackChat = () => {
                         <Image src={Calendar} alt="Calendar Icon" width={20} height={20} />
                         <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>
                             Created on: <span style={{ color: '#6166AE' }}>
-                            {new Date(ticketDetails?.date_of_issue).toLocaleDateString('en-GB')}
+                                {new Date(ticketDetails?.date_of_issue).toLocaleDateString('en-GB')}
                             </span>
                         </p>
                     </div>
                 </div>
 
                 {/* Chat Section */}
-              {/* Show chat container only if there are messages */}
+                {/* Show chat container only if there are messages */}
                 {messages.length > 0 && (
                     <div className="chat-container">
                         <div className="chat-header">
@@ -179,16 +181,31 @@ const FeedbackChat = () => {
                                     )}
                                     <div className="message-box">
                                         <p className="message-text">{msg.text}</p>
-                                        <span className="message-time">{msg.time}</span>
+                                        <span className="message-time">  {new Date(ticketDetails?.date_of_issue).toLocaleDateString('en-GB')}</span>
                                     </div>
                                 </div>
                             ))}
                         </div>
+
+                        {ticketDetails?.ticket_status == 'Resolved' && (
+                            <div class="ticket-container">
+                                <div className="dfa" style={{ gap: '10px' }}>
+                                    <Image src={ticketGreenButton} alt='Calander' width={40} height={40} />
+                                    <div class="ticket-info">
+                                        <p class="status">Ticket Closed</p>
+                                        <p class="resolved-date"><span style={{ fontWeight: '700' }}>Resolved Date:</span> 10 Sept 2024</p>
+                                    </div>
+                                </div>
+                                <button class="raise-ticket-btn">Raise a new ticket</button>
+                            </div>
+                        )}
+
                     </div>
                 )}
 
 
             </div>
+            {isLoader ? <Loader /> : ""}
         </div>
     );
 };

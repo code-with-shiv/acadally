@@ -8,7 +8,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import Issue from '../../../../public/images/teacher/Issue.svg';
 import Left from '../../../../public/images/teacher/left.svg';
-import ReportSearch from '../../../../public/images/teacher/ReportSearch.svg';
+import ReportSearch from '../../../../public/images/teacher/Graysearch.svg';
 import { RxCross2 } from "react-icons/rx";
 
 import ReportGrow from '../../../../public/images/teacher/ReportGrow.svg';

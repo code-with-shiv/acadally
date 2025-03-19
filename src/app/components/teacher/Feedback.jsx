@@ -18,7 +18,7 @@ import ClassDropdown from "./ClassDropdown";
 import { useChapterData } from "../../hooks/teacher/useChapterData";
 import { addTicket } from "../../api/teacherAPI";
 import { useTeacher } from '../../context/TeacherContext';
-// import Loader from "../Loader";
+import Loader from "../../components/teacher/Loader";
 import { getTicketsList } from "../../api/teacherAPI";
 
 import { useRouter } from "next/navigation";
@@ -101,6 +101,7 @@ const Feedback = () => {
   const [uploadedFiles, setUploadedFiles] = useState([]);
   const [successPopup, setSuccessPopup] = useState(false);
 
+  const [isLoader, setIsLoader] = useState(false);
   const [activeIndex, setActiveIndex] = useState(null);
   const [errors, setErrors] = useState({});
   // const toggleFAQ = (index) => {
@@ -119,7 +120,7 @@ const Feedback = () => {
   const [chapterId, setChapterId] = useState(null);
 
   const [description, setDescription] = useState("");
-  const [loading, setLoading] = useState(false);
+  // const [loading, setLoading] = useState(false);
 
   // Fetch chapters when class or course changes
   const { ChaptersList, loading: chaptersLoading, error: chaptersError } = useChaptersList(classId, courseId);
@@ -140,6 +141,7 @@ const Feedback = () => {
 
   // Function to fetch ticket list
   const fetchTickets = async (userid) => {
+    setIsLoader(true);
     try {
       const response = await getTicketsList(userid);
       console.log("TicketsList API Response:", response);
@@ -157,11 +159,12 @@ const Feedback = () => {
           issueType: ticket[8] || "N/A", // "issue_type"
           description: ticket[9] || "No description provided", // "description"
         })) || [];
-
         setTicketData(tickets);
       }
     } catch (error) {
       console.error("Error fetching tickets:", error);
+    } finally {
+      setIsLoader(false);
     }
   };
 
@@ -222,19 +225,29 @@ const Feedback = () => {
     }
   };
 
+  // const handleFileUpload = (event) => {
+  //   const files = Array.from(event.target.files);
+  //   setUploadedFiles([...uploadedFiles, ...files]);
+  // };
+
   const handleFileUpload = (event) => {
-    const files = Array.from(event.target.files);
-    setUploadedFiles([...uploadedFiles, ...files]);
+    const file = event.target.files[0];
+    if (file) {
+      setUploadedFiles(file);
+    }
   };
 
   const removeFile = (index) => {
-    setUploadedFiles(uploadedFiles.filter((_, i) => i !== index));
+    setUploadedFiles('');
+    // setUploadedFiles(uploadedFiles.filter((_, i) => i !== index));
   };
+
+
 
 
 
   const handleSubmit = async () => {
-    setLoading(true);
+    setIsLoader(true);
     setErrors({});
 
     const newErrors = {};
@@ -262,6 +275,7 @@ const Feedback = () => {
     }
 
 
+   
     const formData = new FormData();
     formData.append("userid", teacherData?.teacher_id);
     formData.append("class", selectedClass?.label || "");
@@ -284,9 +298,14 @@ const Feedback = () => {
     formData.append("activities", "");
 
     // Attach files to FormData
-    uploadedFiles.forEach((file) => {
-      formData.append("content", file);
-    });
+    // uploadedFiles.forEach((file) => {
+    //   formData.append("content", file);
+    // });
+
+    // Attach files to FormData
+    if (uploadedFiles) {
+      formData.append("content", uploadedFiles);
+    }
 
     try {
       // Call `addTicket` API
@@ -315,7 +334,7 @@ const Feedback = () => {
       console.error("API Submission Error:", error);
       alert("Failed to submit ticket. Please try again.");
     }
-    // setLoading(false);
+    setIsLoader(false);
   };
 
 
@@ -443,18 +462,18 @@ const Feedback = () => {
 
                   {/* Progress Bar */}
                   <div className="progress-wrapper">
-                    <div className={`step step-1 ${activeStep >= 1 ? 'active' : 'inactive'}`}>1</div>
-                    <div className={`connector connector-1 ${activeStep >= 2 ? 'active' : 'inactive'}`}></div>
-                    <div className={`step step-2 ${activeStep >= 2 ? 'active' : 'inactive'}`}>2</div>
-                    <div className={`connector connector-2 ${activeStep >= 3 ? 'active' : 'inactive'} dashed`}></div>
-                    <div className={`step step-3 ${activeStep >= 3 ? 'active' : 'inactive'}`}>3</div>
+                    <div className={`step step-1 ${activeStep >= 1 ? 'active step-1' : 'inactive'}`}>1</div>
+                    <div className={`connectorr connectorr-1 ${activeStep >= 2 ? 'active' : 'inactive dashed'}`}></div>
+                    <div className={`step step-2 ${activeStep >= 2 ? 'active  step-2' : 'inactive'}`}>2</div>
+                    <div className={`connectorr connectorr-2 ${activeStep >= 3 ? 'active' : 'inactive dashed'} `}></div>
+                    <div className={`step step-3 ${activeStep >= 3 ? 'active  step-3' : 'inactive'}`}>3</div>
                   </div>
 
                   {/* Status Labels */}
                   <div className="labels">
-                    <span className="status-label" style={{ color: activeStep === 1 ? '#6166AE' : 'gray' }}>Open</span>
-                    <span className="status-label" style={{ marginLeft: '10px', color: activeStep === 2 ? '#6166AE' : 'gray' }}>Under Resolution</span>
-                    <span className="status-label" style={{ color: activeStep === 3 ? '#6166AE' : 'gray' }}>Resolved</span>
+                    <span className="status-label" style={{ color: activeStep === 1 ? 'gray' : 'gray' }}>Open</span>
+                    <span className="status-label" style={{ marginLeft: '10px', color: activeStep === 2 ? 'gray' : 'gray' }}>Under Resolution</span>
+                    <span className="status-label" style={{ color: activeStep === 3 ? 'gray' : 'gray' }}>Resolved</span>
                   </div>
 
                   <button
@@ -584,6 +603,7 @@ const Feedback = () => {
                   </div>
                 ))}
               </div>
+              
             </div>
           </div>
   
@@ -599,33 +619,18 @@ const Feedback = () => {
       </div>
         )}
 
-
-
-
-
-        {/* {successPopup && (
-          <div className="success-popup">
-            <div className="success-popup-content">
-              <Image src={Calendar} alt="Success Icon" className="success-icon" width={50} height={50} />
-              <h3>Woo hoo!</h3>
-              <p>Your Ticket has been raised successfully.</p>
+        {successPopup && (
+          <div className="success-popup-overlay">
+            <div className="success-popup">
+              <div className="success-popup-content">
+                <Image src={SuccesPopup} alt="Success Icon" className="success-icon" width={80} height={80} />
+                <h3>Woo hoo!</h3>
+                <p>Your Ticket has been raised successfully.</p>
+              </div>
             </div>
           </div>
-        )} */}
-
-
-{successPopup && (
-  <div className="success-popup-overlay">
-    <div className="success-popup">
-      <div className="success-popup-content">
-      <Image src={SuccesPopup} alt="Success Icon" className="success-icon" width={80} height={80} />
-      <h3>Woo hoo!</h3>
-        <p>Your Ticket has been raised successfully.</p>
-      </div>
-    </div>
-  </div>
-)}
-
+        )}
+        {isLoader ? <Loader /> : ""}
       </div>
     </div>
   );

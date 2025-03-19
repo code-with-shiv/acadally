@@ -388,7 +388,7 @@ let questionValue = `RQ - ${reportedQuestionId}`
           </div>
 
           <div className="question-section-report dfa">
-            <p className="dfa" style={{ gap:"5px" }}>
+            <p className="dfa" style={{ gap:"5px" , margin:'0px' }}>
               <MdOutlineWatchLater style={{ color: "#FF8A00" }} /> Time Spent on
               this Question -{" "}
               <span style={{ color: "#949494" }}>
