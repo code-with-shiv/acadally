@@ -102,6 +102,7 @@ const Feedback = () => {
   const [successPopup, setSuccessPopup] = useState(false);
 
   const [activeIndex, setActiveIndex] = useState(null);
+  const [errors, setErrors] = useState({});
   // const toggleFAQ = (index) => {
   //   setActiveIndex(activeIndex === index ? null : index);
   // };
@@ -234,6 +235,33 @@ const Feedback = () => {
 
   const handleSubmit = async () => {
     setLoading(true);
+    setErrors({});
+
+    const newErrors = {};
+
+    if (!selectedClass?.label) {
+      newErrors.class = 'Please select a class.';
+    }
+
+    if (!selectedIssueType?.value) {
+      newErrors.issueType = 'Please select an issue type.';
+    }
+
+    if (selectedIssueType?.value === "Content" && (!selectedChapter?.label || !selectedTopic?.label)) {
+      newErrors.content = 'Please select both chapter and topic for content-related issues.';
+    }
+
+    if (!description) {
+      newErrors.description = 'Please describe the issue.';
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      setLoading(false);
+      return;
+    }
+
+
     const formData = new FormData();
     formData.append("userid", teacherData?.teacher_id);
     formData.append("class", selectedClass?.label || "");
@@ -468,105 +496,107 @@ const Feedback = () => {
         </div>
 
         {isModalOpen && (
-          <div className='modal-overlay'>
-            <div className='modal-content'>
-              <h3 className='Feedback-modal-head'>Feedback</h3>
-
+        <div className='modal-overlay'>
+        <div className='modal-content'>
+          <h3 className='Feedback-modal-head'>Feedback</h3>
+  
+          <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
+            <label>Class</label>
+            <ClassDropdown onClassChange={handleClassSelect} style={{ width: '100%' }} />
+            {errors.class && <span className="error-text">{errors.class}</span>} {/* Display error under class field */}
+          </div>
+  
+          <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
+            <label>Issue Type</label>
+            <Select
+              instanceId='issue-select'
+              value={selectedIssueType}
+              onChange={setSelectedIssueType}
+              options={issueTypeOptions}
+              placeholder='Select Issue Type'
+              styles={customStyles}
+              isSearchable={false}
+              components={{ DropdownIndicator: () => <FiChevronDown /> }}
+            />
+            {errors.issueType && <span className="error-text">{errors.issueType}</span>} {/* Display error under issue type */}
+          </div>
+  
+          {selectedIssueType?.value === "Content" && (
+            <>
               <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
-                <label>Class</label>
-                <ClassDropdown onClassChange={handleClassSelect} style={{ width: '100%' }} />
-              </div>
-              <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
-                <label>Issue Type</label>
+                <label>Chapter</label>
                 <Select
-                  instanceId='issue-select'
-                  value={selectedIssueType}
-                  onChange={setSelectedIssueType}
-                  options={issueTypeOptions}
-                  placeholder='Select Issue Type'
+                  instanceId='chapter-select'
+                  value={selectedChapter}
+                  onChange={handleChapterSelect}
+                  options={chapterOptions}
+                  placeholder='Select Chapter'
+                  styles={customStyles}
+                  isSearchable={false}
+                  components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                />
+                {errors.content && <span className="error-text">{errors.content}</span>} {/* Display error under chapter/topic fields */}
+              </div>
+  
+              <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
+                <label>Topic</label>
+                <Select
+                  instanceId='topic-select'
+                  value={selectedTopic}
+                  onChange={setSelectedTopic}
+                  options={topicOptions}
+                  placeholder='Select Topic'
                   styles={customStyles}
                   isSearchable={false}
                   components={{ DropdownIndicator: () => <FiChevronDown /> }}
                 />
               </div>
-
-
-              {selectedIssueType?.value === "Content" && (
-                <>
-
-                  <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
-                    <label>Chapter</label>
-                    <Select
-                      instanceId='chapter-select'
-                      value={selectedChapter}
-                      onChange={handleChapterSelect}
-                      options={chapterOptions}
-                      placeholder='Select Chapter'
-                      styles={customStyles}
-                      isSearchable={false}
-                      components={{ DropdownIndicator: () => <FiChevronDown /> }}
-                    />
-                  </div>
-
-                  <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
-                    <label>Topic</label>
-                    <Select
-                      instanceId='topic-select'
-                      value={selectedTopic}
-                      onChange={setSelectedTopic}
-                      options={topicOptions}
-                      placeholder='Select Topic'
-                      styles={customStyles}
-                      isSearchable={false}
-                      components={{ DropdownIndicator: () => <FiChevronDown /> }}
-                    />
-                  </div>
-                </>
-              )}
-
-              <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
-                <label>Describe the issue</label>
-                <textarea
-                  className='issue-description'
-                  placeholder='Enter the issue details...'
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                />
+            </>
+          )}
+  
+          <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
+            <label>Describe the issue</label>
+            <textarea
+              className='issue-description'
+              placeholder='Enter the issue details...'
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+            {errors.description && <span className="error-text">{errors.description}</span>} {/* Display error under description */}
+          </div>
+  
+          <div className='file-upload-container'>
+            <label>Attachments</label>
+            <div className='dfjs' style={{ gap: '5px' }}>
+              <div className='file-upload-box' style={{ minWidth: '35%' }}>
+                <input type='file' className='file-upload-input' multiple accept='image/*, .pdf' onChange={handleFileUpload} />
+                <span className='file-upload-text'>
+                  <Image src={Calendar} alt='book' width={15} height={15} />
+                  Browse Images
+                </span>
               </div>
-
-              <div className='file-upload-container'>
-                <label>Attachments</label>
-                <div className='dfjs' style={{ gap: '5px' }}>
-                  <div className='file-upload-box' style={{ minWidth: '35%' }}>
-                    <input type='file' className='file-upload-input' multiple accept='image/*, .pdf' onChange={handleFileUpload} />
-                    <span className='file-upload-text'>
-                      <Image src={Calendar} alt='book' width={15} height={15} />
-                      Browse Images
-                    </span>
+  
+              <div className='uploaded-files'>
+                {uploadedFiles.map((file, index) => (
+                  <div key={index} className='uploaded-file'>
+                    <span>{file.name}</span>
+                    <button onClick={() => removeFile(index)}>X</button>
                   </div>
-
-                  <div className='uploaded-files'>
-                    {uploadedFiles.map((file, index) => (
-                      <div key={index} className='uploaded-file'>
-                        <span>{file.name}</span>
-                        <button onClick={() => removeFile(index)}>X</button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                ))}
               </div>
-
-              <div className="modal-buttons" style={{ padding: '0px', marginTop: '40px' }}>
-                <button onClick={() => setIsModalOpen(false)} className="modal-no-button" >
-                  Cancel
-                </button>
-                <button className="modal-yes-button" onClick={handleSubmit}>
-                  Submit
-                </button>
-              </div>
-
             </div>
           </div>
+  
+          <div className="modal-buttons" style={{ padding: '0px', marginTop: '40px' }}>
+            <button onClick={() => setIsModalOpen(false)} className="modal-no-button" >
+              Cancel
+            </button>
+            <button className="modal-yes-button" onClick={handleSubmit}>
+              Submit
+            </button>
+          </div>
+        </div>
+      </div>
         )}
 
 
