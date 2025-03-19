@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import Loader from "../components/Loader";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_ONBOARDING_API_URL
-
+console.log('API_BASE_URL',API_BASE_URL);
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
