@@ -15,10 +15,14 @@ import BoosterUpArrow from "../../../../public/images/studentimg/BoosterUpArrow.
 import BoosterUpBigArrow from "../../../../public/images/studentimg/BoosterUpBigArrow.svg";
 import { useRouter } from "next/navigation";
 import ProgressTree from "../../../../public/images/studentimg/ProgressNewTree.svg";
+import ProgressNewPlant from "../../../../public/images/studentimg/ProgressNewPlant.svg";
+import ProgressFruitTree from "../../../../public/images/studentimg/ProgressFruitTree.svg";
+import ProgressHalfPlant from "../../../../public/images/studentimg/ProgressHalfPlant.svg";
 import BoosterRaiseTicketIcon from "../../../../public/images/studentimg/BoosterRaiseTicketIcon.svg";
 import opacitytree1 from "../../../../public/images/studentimg/opacitytree1.svg";
 import opacitytree2 from "../../../../public/images/studentimg/opacitytree2.svg";
 import opacitytree3 from "../../../../public/images/studentimg/opacitytree3.svg";
+import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
 // Component for rendering the question and handling quiz logic
 const BoosterRemedial = ({homeId}) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -26,6 +30,7 @@ const BoosterRemedial = ({homeId}) => {
   const [videoUrl, setVideoUrl] = useState("");
   const [showVideoPopup, setShowVideoPopup] = useState(false);
   const [showReportPopup, setShowReportPopup] = useState(false);
+  const [isLoader, setIsloader] = useState(false);
   const [paaData, setPaaData] = useState([]);
   const [progressPercentage, setProgressPercentage] = useState(0);
   const [progressLevel, setProgressLevel] = useState(0);
@@ -33,6 +38,7 @@ console.log('homeId',homeId);
   const router = useRouter();
 
   const handleBoostClick = () => {
+    setIsloader(true);
     router.push(`/student/boosterquiz?home=${homeId}`); // Update with your desired route
   };
 
@@ -40,6 +46,7 @@ console.log('homeId',homeId);
   useEffect(() => {
     const storedPaa = localStorage.getItem("paa");
     if (storedPaa) {
+      setIsloader(true);
       try {
         const parsedPaa = JSON.parse(storedPaa);
         if (parsedPaa?.status == "Success") {
@@ -54,10 +61,13 @@ console.log('homeId',homeId);
         }
       } catch (error) {
         console.error("Error parsing paa:", error);
+      }finally{
+        setIsloader(false);
       }
     }
   }, []); // ✅ Empty dependency array prevents continuous re-renders
   const handleJourney = () => {
+    setIsloader(true);
     if(homeId == 1){
     router.push(`/student?chapterId=${paaData?.data?.chapter_id}&courseId=${paaData?.data?.course_id}`);
     }else if(homeId == 2){
@@ -68,7 +78,8 @@ console.log('homeId',homeId);
 }
 
 const handleReview = () => {
-    router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}`
+  setIsloader(true);
+    router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}`
     );
 }
   console.log("paaData", paaData);
@@ -188,7 +199,7 @@ const handleReview = () => {
                   height={25}
                 />
               </span> */}
-
+                    {paaData?.data?.review &&(
                         <span 
                             onClick={paaData?.data?.review ? handleReview : null} 
                             style={{
@@ -203,6 +214,7 @@ const handleReview = () => {
                                 height={25}
                             />
                         </span>
+                      )}
 
             </div>
           </div>
@@ -219,22 +231,22 @@ const handleReview = () => {
               top: "20px",
             }}
           >
-            <Image src={ProgressTree} alt="plant" width={35} height={35} />
+            <Image src={ProgressNewPlant} alt="plant" width={35} height={35} />
             {/* opacitytree1 */}
             <Image
-              src={progressLevel == 1 ? ProgressTree : opacitytree1}
+              src={progressLevel == 1 ? ProgressHalfPlant : opacitytree1}
               alt="plant"
               width={35}
               height={35}
             />
             <Image
-              src={progressLevel == 2 ? ProgressTree : opacitytree2}
+              src={progressLevel == 2 ? ProgressTree : opacitytree3}
               alt="plant"
               width={35}
               height={35}
             />
             <Image
-              src={progressLevel == 3 ? ProgressTree : opacitytree3}
+              src={progressLevel == 3 ? ProgressFruitTree : opacitytree2}
               alt="plant"
               width={35}
               height={35}
@@ -281,7 +293,7 @@ const handleReview = () => {
                       {group?.tag ? (
                         <button
                           className={
-                            group?.tag == "proficient"
+                            group?.tag == "Proficient"
                               ? "proficient"
                               : group?.tag == "Need Practice"
                               ? "needspractice"
@@ -328,7 +340,7 @@ const handleReview = () => {
                               <div className="dfac1">
                               <button
                           className={
-                            item?.tag == "proficient"
+                            item?.tag == "Proficient"
                               ? "proficient"
                               : item?.tag == "Need Practice"
                               ? "needspractice"
@@ -360,7 +372,7 @@ const handleReview = () => {
 
                               <button
                           className={
-                            item?.tag == "proficient"
+                            item?.tag == "Proficient"
                               ? "proficient"
                               : item?.tag == "Need Practice"
                               ? "needspractice"
@@ -407,7 +419,7 @@ const handleReview = () => {
                                       <div className="dfac1">
                                       <button
                           className={
-                            itemchild?.tag == "proficient"
+                            itemchild?.tag == "Proficient"
                               ? "proficient"
                               : itemchild?.tag == "Need Practice"
                               ? "needspractice"
@@ -443,7 +455,7 @@ const handleReview = () => {
                                       <div className="dfac1">
                                       <button
                           className={
-                            itemchild?.tag == "proficient"
+                            itemchild?.tag == "Proficient"
                               ? "proficient"
                               : itemchild?.tag == "Need Practice"
                               ? "needspractice"
@@ -495,7 +507,7 @@ const handleReview = () => {
                                               <div className="dfac1">
                                               <button
                           className={
-                            sub?.tag == "proficient"
+                            sub?.tag == "Proficient"
                               ? "proficient"
                               : sub?.tag == "Need Practice"
                               ? "needspractice"
@@ -531,7 +543,7 @@ const handleReview = () => {
                                               <div className="dfac1">
                                               <button
                           className={
-                            sub?.tag == "proficient"
+                            sub?.tag == "Proficient"
                               ? "proficient"
                               : sub?.tag == "Need Practice"
                               ? "needspractice"
@@ -567,12 +579,14 @@ const handleReview = () => {
         <button
           className="btn-rgt"
           onClick={handleBoostClick}
-          disabled={quizlength > 0 ? false : true}
-          style={{ opacity: quizlength > 0 ? "100%" : "30%" }}
+          disabled={(quizlength > 0 && paaData?.data?.booster_enable) ? false : true}
+          style={{ opacity: (quizlength > 0 && paaData?.data?.booster_enable) ? "100%" : "30%",cursor: (quizlength > 0 && paaData?.data?.booster_enable) ? 'pointer' :'not-allowed' }}
         >
           Boost
         </button>
       </div>
+
+      {isLoader ? <LoaderPaa /> : ""}
     </div>
   );
 };

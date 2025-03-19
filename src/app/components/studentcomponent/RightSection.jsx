@@ -319,7 +319,7 @@ const RightSection = ({
         </>
       )}
 
-{chapterStatus == 1 && (
+{/* {chapterStatus == 1 && (
 <>
 <div className="chapter-progress-card">
         <div className="chapter-content">
@@ -331,7 +331,7 @@ const RightSection = ({
         </div>
       </div>
       </>
-)}
+)} */}
     </div>
   );
 };

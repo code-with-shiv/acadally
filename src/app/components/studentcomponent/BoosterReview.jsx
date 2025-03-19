@@ -17,7 +17,7 @@ import ProgressTree from '../../../../public/images/studentimg/ProgressNewTree.s
 import BoosterRaiseTicketIcon from "../../../../public/images/studentimg/BoosterRaiseTicketIcon.svg";
 import axiosInstance from '../../auth';
 import { useRouter, useSearchParams } from 'next/navigation';
-
+import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
 import opacitytree1 from "../../../../public/images/studentimg/opacitytree1.svg";
 import opacitytree2 from "../../../../public/images/studentimg/opacitytree2.svg";
 import opacitytree3 from "../../../../public/images/studentimg/opacitytree3.svg";
@@ -34,6 +34,7 @@ const BoosterReview = ({homeId}) => {
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [showReportPopup, setShowReportPopup] = useState(false);
     // const progressPercentage = (80 / 100) * 100;
+    const [isLoader, setIsloader] = useState(false);
     const[data,setData] = useState([]);
     const[questions,setQuestions] = useState([]);
     const [reportedQuestionId, setReportedQuestionId] = useState(0);
@@ -41,6 +42,7 @@ const BoosterReview = ({homeId}) => {
     const [progressPercentage, setProgressPercentage] = useState(0);
     const [progressLevel, setProgressLevel] = useState(0);
 const [studentData, setStudentData] = useState([]);
+const[topicName,setTopicName] = useState('');
     // Extract parameters from the URL
     const chapterId = searchParams.get("chapterid");
     const sectionId = searchParams.get("sectionid");
@@ -67,7 +69,7 @@ console.log('progressLevel',progressLevel);
 
     useEffect(() => {
         if (!params) return; // Ensure params are set before making the API call
-
+        setIsloader(true);
         const fetchData = async () => {
             try {
                 const response = await axiosInstance.get("/studentapis/paa_review", {
@@ -77,7 +79,7 @@ console.log('progressLevel',progressLevel);
                 if (response.data.status === "Success") {
 
                     const progress =(response?.data?.data?.topic_bar?.topic_percentage / 100) * 100;
-
+                    setTopicName(response?.data?.data?.topic_name);
                     setProgressPercentage(progress);
                     setProgressLevel(response.data.data.topic_bar.label);
 
@@ -85,8 +87,10 @@ console.log('progressLevel',progressLevel);
                     console.log("data11", transformedData);
                     setQuestions(transformedData);
                     setData(transformedData);
+                    setIsloader(false);
                 }
             } catch (err) {
+              setIsloader(false);
                 console.error("Error fetching data:", err.message);
             }
         };
@@ -170,6 +174,7 @@ console.log('progressLevel',progressLevel);
     console.log('params',params.chapter_id);
     console.log('params',params.course_id);
 const handleQuitReview = () => {
+  setIsloader(true);
   console.log('params',params);
   if(homeId == 1){
     router.push(`/student?chapterId=${params.chapter_id}&courseId=${params.course_id}`);
@@ -178,6 +183,7 @@ const handleQuitReview = () => {
     }else{
       router.push(`/student/`);
     }
+    setIsloader(false);
 }
 
 
@@ -204,6 +210,7 @@ useEffect(() => {
   }, []);
 
 const handleSubmit = async () => {
+  setIsloader(true);
     const selectedIssues = Object.keys(checkboxValues).filter(
       (key) => checkboxValues[key]
     );
@@ -241,8 +248,8 @@ let questionValue = `RQ - ${reportedQuestionId}`
           formData.append("is_parent", "No");
           formData.append("email", studentData?.email || "");
           formData.append("school",studentData?.school_name || "");
-          formData.append("chapter", reviewChapterName || "");
-          formData.append("topic", reviewTopicName || "");
+          formData.append("chapter", 'reviewChapterName' || "");
+          formData.append("topic", 'reviewTopicName' || "");
           formData.append("activities", Booster || "");
           formData.append("subject", questionValue || "");
           formData.append("status", "Open");
@@ -250,23 +257,25 @@ let questionValue = `RQ - ${reportedQuestionId}`
           formData.append("issue_type", "Content");
           formData.append("name", studentData?.first_name + studentData?.last_name);
           formData.append("description", description || "");
-          formData.append("subjects", reviewSubjectName || "");
+          formData.append("subjects", 'reviewSubjectName' || "");
       
           formData.forEach((value, key) => {
             console.log(`${key}:`, value);
         });
 
-    // try {
-    //   const response = await axiosInstance.post('/onboarding/add_ticket/', formData, {
-    //     headers: {
-    //       "Content-Type": "multipart/form-data",  // ✅ Ensures correct format for file uploads
-    //     },
-    //   });
-    //   console.log('responseresponse',response);
-    //   setShowReportPopup(false); // Close the popup
-    // } catch (error) {
-    //   console.error("Error submitting the issue:", error);
-    // }
+    try {
+      const response = await axiosInstance.post('/onboarding/add_ticket/', formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",  // ✅ Ensures correct format for file uploads
+        },
+      });
+      console.log('responseresponse',response);
+      setShowReportPopup(false); // Close the popup
+      setIsloader(true);
+    } catch (error) {
+      setIsloader(true);
+      console.error("Error submitting the issue:", error);
+    }
   };
   const [checkboxValues, setCheckboxValues] = useState({
     typo_in_question: false,
@@ -302,10 +311,10 @@ let questionValue = `RQ - ${reportedQuestionId}`
 
             <div className="dfjs">
                 <div className="progressheader">
-                    <span style={{ display: 'flex' }}  onClick={() => setShowSubmitPopup(true)}>
+                    <span style={{ display: 'flex' }}  onClick={handleQuitReview}>
                         <FiArrowLeft className="booster-backicon" />
                     </span>
-                    <h2  >Booster</h2>
+                    <h2>Booster</h2>
                 </div>
 
                 <span className='boosterReport' onClick={() => {handleReportClick();setShowReportPopup(true)}}>
@@ -332,16 +341,16 @@ let questionValue = `RQ - ${reportedQuestionId}`
               }}
             >
               <span className="chapterTitle" style={{ color: "#8AB424" }}>
-                Booster
+              {topicName}
               </span>
-              <span>
+              {/* <span>
                 <Image
                   src={BoosterRaiseTicketIcon}
                   alt="plant"
                   width={25}
                   height={25}
                 />
-              </span>
+              </span> */}
             </div>
           </div>
         </div>
@@ -497,8 +506,8 @@ let questionValue = `RQ - ${reportedQuestionId}`
                     >
                         Next
                     </button> */}
-
-{currentQuestionIndex === questions?.length - 1 ? (
+{/* handleQuitReview */}
+{/* {currentQuestionIndex == questions?.length - 1 ? (
         <button
             className="btn-rgt"
             style={{ width: '180px', height: '50px' }}
@@ -506,15 +515,15 @@ let questionValue = `RQ - ${reportedQuestionId}`
         >
             Submit
         </button>
-    ) : (
+    ) : ( */}
         <button
             className="btn-rgt"
             style={{ width: '180px', height: '50px' }}
-            onClick={handleNextQuestion}
+            onClick={currentQuestionIndex == questions?.length - 1 ? handleQuitReview : handleNextQuestion}
         >
             Next
         </button>
-    )}
+    {/* )} */}
 
 
                 </div>
@@ -668,15 +677,19 @@ let questionValue = `RQ - ${reportedQuestionId}`
 {showSubmitPopup && (
                 <div className="popup-overlay">
                     <div className="quiz-popup-box">
-                        <h3>Quit Review?</h3>
-                        <p>Are you sure you want to finish this quiz?</p>
+                        <h3>Quit Quiz??</h3>
+                        <p>Are you sure you want to quit?
+                        Your quiz progress won’t be saved.</p>
                         <div className="quiz-popup-btn" style={{ gap: '15px' }}>
-                            <button  className="btn-lft" style={{ width: '170px' }}>Cancel</button>
+                            <button  className="btn-lft" style={{ width: '170px' }} onClick={() => setShowSubmitPopup(false)}
+                            >Cancel</button>
                             <button  className="btn-rgt" style={{ width: '170px' }} onClick={handleQuitReview}>Yes</button>
                         </div>
                     </div>
                 </div>
             )}
+
+{isLoader ? <LoaderPaa /> : ""}
         </div>
     );
 };
