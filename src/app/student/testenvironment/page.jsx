@@ -98,7 +98,7 @@ const Quiz = () => {
   const[studentData,setStudentData] = useState();
   const [showReportPopup, setShowReportPopup] = useState(false);
   const router = useRouter();
-
+  console.log('feedbackData11',feedbackData);
   const [checkboxValues, setCheckboxValues] = useState({
     typo_in_question: false,
     wrong_answer: false,
@@ -1167,13 +1167,13 @@ let quiz_type =
             <div className="button-icon">
             <Image
   src={
-    feedbackData.icon_state == "developing"
+    feedbackData.icon_tag == "developing"
       ? feedback2
-      : feedbackData.icon_state == "proficient"
+      : feedbackData.icon_tag == "proficient"
       ? feedback3
-      : feedbackData.icon_state == "beginner"
+      : feedbackData.icon_tag == "beginner"
       ? feedback1
-      : feedbackData.icon_state == "master"
+      : feedbackData.icon_tag == "master"
       ? feedback4
       : feedback1 // Default fallback
   }
@@ -1185,7 +1185,11 @@ let quiz_type =
             </div>
             <div className="progressPopupContent">
               <h3>{feedbackData.feedback_msg}</h3>
-              <div className="progressConceptBox">
+              
+              <div className="progressConceptList">
+                {feedbackData?.lu_list.length > 0 ? (
+                  <>
+                  <div className="progressConceptBox">
                 <Image
                   src={ProgressConcept}
                   alt="Boost Icon"
@@ -1194,15 +1198,30 @@ let quiz_type =
                 />
                 <p>Concepts that need practice:</p>
               </div>
-              <div className="progressConceptList">
-                {feedbackData?.lu_list.length > 0 ? (
-                  feedbackData.lu_list.map((item, index) => (
-                    <p key={index}>{item.lu_name}</p>
-                  ))
+                    
+                    {feedbackData.lu_list.map((item, index) => (
+                      <p key={index}>{item.lu_name}</p>
+                    ))}
+                  </>
                 ) : null}
               </div>
 
-              {feedbackData?.quiz_type === "PE" && (
+
+              {/* {feedbackData?.quiz_type === "PE" && feedbackData?.lu_list.length > 0 &&(
+              <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                <button className="progressBooster" onClick={startPaaTest}>
+                  Boost
+                  <Image
+                    src={ProgressLamp}
+                    alt="Boost Icon"
+                    width={20}
+                    height={20}
+                    className="button-icon"
+                  />
+                </button>
+              </div>
+)} */}
+{feedbackData?.quiz_type == "PE" && feedbackData?.lu_list?.length > 0 && (
   <div style={{ display: "flex", justifyContent: "flex-end" }}>
     <button className="progressBooster" onClick={startPaaTest}>
       Boost
@@ -1216,6 +1235,7 @@ let quiz_type =
     </button>
   </div>
 )}
+
 
             </div>
             <div className="quiz-popup-btn">
@@ -1233,17 +1253,10 @@ let quiz_type =
             <h2>{popupTitle}</h2>
             <div className="progressPopupContent">
               <h3>{feedbackData.feedback_msg}</h3>
-              <div className="progressConceptBox">
-                <Image
-                  src={ProgressConcept}
-                  alt="Boost Icon"
-                  width={30}
-                  height={30}
-                />
-                <p>Concepts that need practice:</p>
-              </div>
+              
               <div className="progressConceptList">
-              {feedbackData?.lu_list.length > 0 ? (
+              {/* {feedbackData?.lu_list.length > 0 ? (
+                <p>Concepts that need practice:</p>
                   feedbackData.lu_list.map((item, index) => (
                     // <p key={index}>{item.lu_name}</p>
                     <div key={index} className="dfjs" style={{gap:'5px' , marginBottom:'5px'}}>
@@ -1263,7 +1276,43 @@ let quiz_type =
                 <p style={{width:'100%'}}> {item.lu_name}</p>
                 </div>
                   ))
-                ) : null}
+                ) : null} */}
+                {feedbackData?.lu_list.length > 0 ? (
+  <>
+  <div className="progressConceptBox">
+                <Image
+                  src={ProgressConcept}
+                  alt="Boost Icon"
+                  width={30}
+                  height={30}
+                />
+                <p>Concepts that need practice:</p>
+              </div>
+    
+        {feedbackData.lu_list.map((item, index) => (
+          <div key={index} className="dfjs" style={{ gap: '5px', marginBottom: '5px' }}>
+            <div className="progress-icon">
+              <Image
+                src={
+                  item.lu_status == "developing"
+                    ? DevelopingIcon
+                    : item.lu_status == "proficient"
+                    ? ProficientIcon
+                    : item.lu_status == "beginner"
+                    ? BeginnerIcon
+                    : item.lu_status == "master"
+                    ? MasterIcon
+                    : BeginnerIcon // Default fallback
+                }
+                alt="Proficient Icon"
+              />
+            </div>
+            <p style={{ width: '100%' }}>{item.lu_name}</p>
+          </div>
+        ))}
+      </>
+    ) : null}
+
               </div >
             </div>
             <div className="quiz-popup-btn">
