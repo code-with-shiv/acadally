@@ -109,7 +109,7 @@ export default function StudentWeb() {
     };
 
     fetchSubjectCard(); // Call the API when the component mounts
-  }, []);
+  }, [reCallCard]);
 
   useEffect(() => {
     if (subjectData && subjectData.data && subjectData.data.length > 0) {

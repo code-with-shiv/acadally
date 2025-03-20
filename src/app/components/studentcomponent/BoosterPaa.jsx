@@ -114,8 +114,7 @@ const PaaReview = () => {
             <div className="proficiency-status">
               Yay!{" "}
               <span style={{ display: "block" }}>
-                You have become proficient in the topic “Comparison of large
-                numbers”. Time to achieve mastery!
+                {`You have become proficient in the topic "${paaData?.data?.topic_name}". Time to achieve mastery!`}
               </span>
             </div>
             <div className="booster-progress-container">
@@ -143,8 +142,8 @@ const PaaReview = () => {
           <div className="proficiency-status">
             Yay!
             <span style={{ display: "block" }}>
-              You are proficient in the topic “Comparison of large numbers”.
-              Time to achieve mastery!
+              {`You are proficient in the topic “${paaData?.data?.topic_name}”.
+              Time to achieve mastery!`}
             </span>
           </div>
           <div className="booster-progress-container" style={{ margin: "0px" }}>
@@ -169,8 +168,8 @@ const PaaReview = () => {
           <div className="proficiency-status">
             Awesome!
             <span style={{ display: "block" }}>
-              You’ve mastered the topic ‘Comparison of Large Numbers’ like a
-              pro!
+             {`You have mastered the topic "${paaData?.data?.topic_name}" like a
+              pro!`}
             </span>
           </div>
           <div className="booster-progress-container" style={{ margin: "0px" }}>

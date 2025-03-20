@@ -189,7 +189,7 @@ const handleReview = () => {
               }}
             >
               <span className="chapterTitle" style={{ color: "#8AB424" }}>
-                Booster
+                {paaData?.data?.topic_name}
               </span>
               {/* <span onClick={handleReview} style={{cursor: 'pointer'}}>
                 <Image

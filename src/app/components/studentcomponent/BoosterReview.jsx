@@ -21,7 +21,8 @@ import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
 import opacitytree1 from "../../../../public/images/studentimg/opacitytree1.svg";
 import opacitytree2 from "../../../../public/images/studentimg/opacitytree2.svg";
 import opacitytree3 from "../../../../public/images/studentimg/opacitytree3.svg";
-
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 
 
@@ -43,6 +44,8 @@ const BoosterReview = ({homeId}) => {
     const [progressLevel, setProgressLevel] = useState(0);
 const [studentData, setStudentData] = useState([]);
 const[topicName,setTopicName] = useState('');
+const[chapterName,setChapterName] = useState('');
+const[subjectName,setSubjectName] = useState('');
     // Extract parameters from the URL
     const chapterId = searchParams.get("chapterid");
     const sectionId = searchParams.get("sectionid");
@@ -80,6 +83,8 @@ console.log('progressLevel',progressLevel);
 
                     const progress =(response?.data?.data?.topic_bar?.topic_percentage / 100) * 100;
                     setTopicName(response?.data?.data?.topic_name);
+                    setChapterName(response?.data?.data?.chapter_name);
+                    setSubjectName(response?.data?.data?.subject_name);
                     setProgressPercentage(progress);
                     setProgressLevel(response.data.data.topic_bar.label);
 
@@ -248,16 +253,16 @@ let questionValue = `RQ - ${reportedQuestionId}`
           formData.append("is_parent", "No");
           formData.append("email", studentData?.email || "");
           formData.append("school",studentData?.school_name || "");
-          formData.append("chapter", 'reviewChapterName' || "");
-          formData.append("topic", 'reviewTopicName' || "");
-          formData.append("activities", Booster || "");
+          formData.append("chapter", chapterName || "");
+          formData.append("topic", topicName || "");
+          formData.append("activities", 'Booster' || "");
           formData.append("subject", questionValue || "");
           formData.append("status", "Open");
           formData.append("priority", "");
           formData.append("issue_type", "Content");
           formData.append("name", studentData?.first_name + studentData?.last_name);
           formData.append("description", description || "");
-          formData.append("subjects", 'reviewSubjectName' || "");
+          formData.append("subjects", subjectName || "");
       
           formData.forEach((value, key) => {
             console.log(`${key}:`, value);
@@ -270,10 +275,33 @@ let questionValue = `RQ - ${reportedQuestionId}`
         },
       });
       console.log('responseresponse',response);
+
+      
       setShowReportPopup(false); // Close the popup
-      setIsloader(true);
+      setIsloader(false);
+
+      toast.success('Ticket Created Successfully!', {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+    });
     } catch (error) {
-      setIsloader(true);
+      setIsloader(false);
+      toast.error(error, {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+    });
       console.error("Error submitting the issue:", error);
     }
   };
@@ -688,7 +716,18 @@ let questionValue = `RQ - ${reportedQuestionId}`
                     </div>
                 </div>
             )}
-
+<ToastContainer
+                    position="bottom-center"
+                    autoClose={5000}
+                    hideProgressBar={false}
+                    newestOnTop={false}
+                    closeOnClick
+                    rtl={false}
+                    pauseOnFocusLoss
+                    draggable
+                    pauseOnHover
+                    theme="colored"
+                />
 {isLoader ? <LoaderPaa /> : ""}
         </div>
     );

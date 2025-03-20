@@ -106,6 +106,7 @@ const HomeAssignedChapter = ({
   ) => {
     console.log('popupType',popupType);
     console.log('lu_ids',lu_ids)
+    setReviewTopicName(heading)
     if(popupType == 'Booster'){
       // alert();
       setIsBoosterPopupOpen(true);
@@ -120,6 +121,9 @@ const HomeAssignedChapter = ({
             chapter_id: chapterId,
             topic_id: topicId,
             lu_ids: lu_ids,
+            subject_name:subjectName,
+            chapter_name:chapterName,
+            topic_name:heading,
           });
           // setIsBoosterPopupOpen(false);
           // console.log('responseresponse',response);
@@ -170,7 +174,7 @@ console.log("required_gem", required_gem);
     setRewardawarded(reward_awarded);
 
     setReviewChapterName(chapterName);
-    setReviewTopicName(heading)
+    
     setReviewSubjectName(subjectName)
     let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&topicId=${topicId}&startGems=${start_gems}&popupType=${popupType}&home=1&status=${chapterStatus}&chapterName=${chapterName}&topic=${heading}&subject=${subjectName}`;
     setTestUrl(redirectUrl);
@@ -767,7 +771,7 @@ console.log("required_gem", required_gem);
               </button>
             </div> */}
             <h3 style={{ marginBottom: '20px' }}>Hey Explorer, we are loading your progress for this topic:</h3>
-            <p>Difference between temperature and thermometers</p>
+            <p>{reviewTopicName}</p>
             <div className="quiz-popup-btn" style={{ marginTop: '30px' }}>
               <div className= " customProgressWrapper">
                 <div

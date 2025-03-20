@@ -45,7 +45,7 @@ const BoosterQuiz = ({homeId}) => {
           try {
             const parsedPaa = JSON.parse(storedPaa);
             if (parsedPaa?.status == "Success") {
-              // ✅ Correct comparison
+              
               setPaaData(parsedPaa);
               const progress = (parsedPaa?.data?.topic_bar?.topic_percentage / 100) * 100;
 
@@ -214,19 +214,21 @@ console.log('finalData',finalData);
     console.log('home',homeId);
     return (
         <div className="booster-container">
-           
+
            <div className="dfjs">
                 <div className="progressheader">
+
                     <span onClick={() => setShowSubmitPopup(true)} style={{ display: 'flex' }}>
                         <FiArrowLeft className="booster-backicon" />
                     </span>
-                    <h2  >Booster</h2>
+
+                    <h2>Booster</h2>
                 </div>
 
-                <span className='boosterReport' onClick={() => setShowReportPopup(true)}>
+                {/* <span className='boosterReport' onClick={() => setShowReportPopup(true)}>
                     <Image src={BoosterFlag} alt="Booster Flag" width={20} height={20} />
                     Report
-                </span>
+                </span> */}
             </div>
 
 
@@ -249,7 +251,7 @@ console.log('finalData',finalData);
               }}
             >
               <span className="chapterTitle" style={{ color: "#8AB424" }}>
-                Booster
+              {paaData?.data?.topic_name}
               </span>
               {/* <span>
                 <Image
