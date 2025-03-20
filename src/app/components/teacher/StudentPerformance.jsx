@@ -1,7 +1,7 @@
 
 'use client';
 import '../../../../public/style/teacher.css';
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Select from 'react-select';
 import Image from 'next/image';
 import { useSearchParams, useRouter } from "next/navigation";
@@ -10,7 +10,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import Issue from '../../../../public/images/teacher/Issue.svg';
 import Left from '../../../../public/images/teacher/left.svg';
-import ReportSearch from '../../../../public/images/teacher/ReportSearch.svg';
+import ReportSearch from '../../../../public/images/teacher/Graysearch.svg';
 import ReportChapter from '../../../../public/images/teacher/ReportChapter.svg';
 import ReportFlag from '../../../../public/images/teacher/ReportFlag.svg';
 import ReportBadge from '../../../../public/images/teacher/ReportBadge.svg';
@@ -42,7 +42,50 @@ const StudentPerformance = () => {
     const [class_id, setClassId] = useState(null);
     const [course_id, setCourseId] = useState(null);
     const [student_id, setChapterId] = useState(null);
-   const [isLoader, setIsLoader] = useState(false);
+    const [isLoader, setIsLoader] = useState(false);
+
+    const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+    const [selectedOption, setSelectedOption] = useState(null);
+
+    // Reference for the tooltip container
+    const tooltipRef = useRef(null);
+    const buttonRef = useRef(null);
+
+    // Options to display in the tooltip
+    const options = [
+        'Badged first',
+        'Flagged first',
+        'Proficiency - High to Low',
+        'Proficiency - Low to High',
+        'Completion - High to Low',
+        'Completion - Low to high',
+    ];
+
+    const handleTooltipToggle = () => {
+        setIsTooltipVisible(!isTooltipVisible);
+    };
+
+    const handleSelectOption = (option) => {
+        setSelectedOption(option);
+        setIsTooltipVisible(false); // Close the tooltip after selecting
+    };
+    // Close the tooltip if clicked outside
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (
+                tooltipRef.current && !tooltipRef.current.contains(event.target) &&
+                buttonRef.current && !buttonRef.current.contains(event.target)
+            ) {
+                setIsTooltipVisible(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
 
     const handleClosePopup = () => {
         setStudentPopupOpen(false);
@@ -180,7 +223,7 @@ const StudentPerformance = () => {
                 }
             } catch (error) {
                 console.error("Error fetching student performance:", error);
-            }finally {
+            } finally {
                 setIsLoader(false);
             }
         };
@@ -415,7 +458,7 @@ const StudentPerformance = () => {
 
     const handleStudentClick = async (class_id, course_id, chapter_id, student_id) => {
         setStudentPopupOpen(true);
-        setIsLoader(true); 
+        setIsLoader(true);
         try {
             const response = await chapter_student_performance_breakdown(class_id, course_id, chapter_id, student_id);
 
@@ -434,8 +477,8 @@ const StudentPerformance = () => {
             }
         } catch (error) {
             console.error("Error fetching topic performance:", error);
-        }finally {
-            setIsLoader(false); 
+        } finally {
+            setIsLoader(false);
         }
     };
 
@@ -485,7 +528,17 @@ const StudentPerformance = () => {
     ];
     const handleGoBack = () => {
         router.back();
-      };
+    };
+    //   const [searchQuery, setSearchQuery] = useState("");
+    
+    //     const filteredChapters = chapters.filter((chapter) =>
+    //         chapter.chapter_name.toLowerCase().includes(searchQuery.toLowerCase())
+    //     );
+    
+    //     const filteredStudents = students.filter((student) =>
+    //         student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
+    //     );
+
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
@@ -592,6 +645,52 @@ const StudentPerformance = () => {
             {/* Chapters Section */}
             <div className='dfjs mt20' style={{ marginBottom: '20px' }}>
                 <h3 className='triangle-popup-heading'>Chapters ({studentPerformance?.chapters.length})</h3>
+
+                <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+
+                    <div class="report-search-container">
+                        <div class="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
+                        <input type="text" class="report-search-input" placeholder="Search"
+                        //  value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+                        />
+                    </div>
+                    <div style={{ fontSize: '12px' }}>
+                        <div className="tch_repo_tooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
+                            <Image src={ReportShot}
+                                alt="Issue"
+                                width={15}
+                                height={15}
+                                onClick={handleTooltipToggle}
+                            />
+
+                            {isTooltipVisible && (
+                                <div className="tch_repo_tooltip-click" ref={tooltipRef}>
+                                    <div
+                                        className="chart-Legend"
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'flex-start',
+                                            flexDirection: 'column',
+                                        }}
+                                    >
+                                        {options.map((option, index) => (
+                                            <p
+                                                key={index}
+                                                className={selectedOption === option ? 'active' : ''}
+                                                style={{ fontSize: '13px', cursor: 'pointer', padding: '8px', width: '100%', margin: '0px' }}
+                                                onClick={() => handleSelectOption(option)}
+                                            >
+                                                {option}
+                                            </p>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                        Sort by
+                    </div>
+
+                </div>
             </div>
 
             {/* Chapters List */}
@@ -695,7 +794,7 @@ const StudentPerformance = () => {
 
                             <div className="dfjs " style={{ marginBottom: '30px' }}>
                                 <h3 className="dfa triangle-popup-heading">
-                                    {studentData.chapter_name} - {studentData.student_name}
+                                    {studentData.chapter_name} 
 
                                     <div className="tch_repo_tooltip-container" style={{ marginLeft: '10px' }}>
                                         <Image src={Issue} alt="Issue" width={20} height={20} />
@@ -820,8 +919,7 @@ const StudentPerformance = () => {
                                 <div className="dfjs mb20">
                                     <h3 className="triangle-popup-heading">Topics ({studentData.topics.length})</h3>
                                     <div className='dfa' style={{ gap: '5px' }}>
-                                        <Image src={ReportShot} alt="Report Shot" width={20} height={20} />
-                                        Sort by
+                                      
                                     </div>
                                 </div>
 
@@ -844,7 +942,7 @@ const StudentPerformance = () => {
                     </div>
                 </div>
             )}
-             {isLoader ? <Loader /> : ""}
+            {isLoader ? <Loader /> : ""}
         </div>
     );
 
