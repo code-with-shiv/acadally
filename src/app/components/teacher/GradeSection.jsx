@@ -26,7 +26,7 @@ import ReportShot from '../../../../public/images/teacher/ReportShot.svg';
 
 import { getChapters, getStudents, getTeacherClassPerformance } from '../../api/teacherAPI';
 import ClassDropdown from "./ClassDropdown";
-// import Loader from "../../components/Loader";
+import Loader from "../../components/teacher/Loader";
 
 const GradeSection = () => {
     const router = useRouter();
@@ -36,7 +36,7 @@ const GradeSection = () => {
     const [students, setStudents] = useState([]);
     const [loading, setLoading] = useState(true);
     const [isPopupOpen, setPopupOpen] = useState(false);
-
+    const [isLoader, setIsLoader] = useState(false);
     const [class_id, setClassId] = useState(null);
     const [course_id, setCourseId] = useState(null); 
 
@@ -117,7 +117,7 @@ const GradeSection = () => {
     };
 
     useEffect(() => {
-        setLoading(true);
+        setIsLoader(true); 
         if (!class_id || !course_id) return;
 
         // Fetch chapters
@@ -129,7 +129,7 @@ const GradeSection = () => {
                 console.error('Error fetching chapters:', error);
             }
 
-            setLoading(false);
+            setIsLoader(false);
         };
 
         // Fetch students
@@ -141,7 +141,7 @@ const GradeSection = () => {
                 console.error('Error fetching students:', error);
             }
 
-            setLoading(false);
+            setIsLoader(false);
         };
 
         fetchChapters();
@@ -166,15 +166,24 @@ const GradeSection = () => {
     );
 
     const handleChapterReportClick = (classId, courseId, chapterid) => {
+        setIsLoader(true);
         // Redirect to /report/class with the class_id and course_id as query parameters
         router.push(`chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}`);
     };
+    const handleStudentDetailsClick = (classId, courseId, studentId) => {
+        setIsLoader(true);
+        // Redirect to /studentdetails with class_id, course_id, and student_id as query parameters
+        router.push(`studentdetails/?class_id=${classId}&course_id=${courseId}&student_id=${studentId}`);
+    };
+    const handleGoBack = () => {
+        router.back();
+      };
+
     return (
         <div className="class-overview-container">
-            {/* {loading ? <Loader /> : ''} */}
             <div className="class-overview-header">
                 <div className="classheading">
-                    <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
+                    <span onClick={handleGoBack} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </span>
                     <h2>{chapters[0]?.class_name}</h2>
@@ -272,30 +281,30 @@ const GradeSection = () => {
                                 <div className='df' style={{ width: '30%' }}>
                                     <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
                                     <div style={{ width: '100%' }}>
-                                    <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
+                                    <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
                                         <ProgressBar
                                             now={chapter.proficiency_level.master * 100}
                                             key={1}
                                             style={{ backgroundColor: '#24AD60' }}
-                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{chapter.proficiency_level.master * 100}%</span>}
+                                            label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.master * 100)}%</span>}
                                         />
                                         <ProgressBar
                                             now={chapter.proficiency_level.proficiency * 100}
                                             key={2}
                                             style={{ backgroundColor: '#9DCA45' }}
-                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{chapter.proficiency_level.proficiency * 100}%</span>}
+                                            label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.proficiency * 100)}%</span>}
                                         />
                                         <ProgressBar
                                             now={chapter.proficiency_level.developing * 100}
                                             key={3}
                                             style={{ backgroundColor: '#FFCA28' }}
-                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{chapter.proficiency_level.developing * 100}%</span>}
+                                            label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.developing * 100)}%</span>}
                                         />
                                         <ProgressBar
                                             now={chapter.proficiency_level.critical * 100}
                                             key={4}
                                             style={{ backgroundColor: '#FD6845' }}
-                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{chapter.proficiency_level.critical * 100}%</span>}
+                                            label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.critical * 100)}%</span>}
                                         />
                                     </ProgressBar>
                                     </div>
@@ -368,7 +377,7 @@ const GradeSection = () => {
                                     </div>
                                 </div>
                                 <div style={{ width: '10%', marginTop: '25px' }}>
-                                    <button className='viewReportBtn' onClick={() => router.push(`studentdetails/?class_id=${class_id}&course_id=${course_id}&student_id=${student.student_id}`)}>
+                                    <button className='viewReportBtn' onClick={() => handleStudentDetailsClick(class_id, course_id, student.student_id)}>
                                         View Reports
                                         <Image src={ReportBtn} alt="Report Button" width={20} height={20} />
                                     </button>
@@ -378,6 +387,7 @@ const GradeSection = () => {
                     </div>
                 )}
             </div>
+            {isLoader ? <Loader /> : ""}
         </div>
     );
 };

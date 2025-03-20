@@ -22,7 +22,8 @@ import { fetchcriticaltaskslist } from '../../api/teacherAPI';
 
 // import BaseModal from './modals/BaseModal';
 import EndChapterModal from './modals/EndChapterModal';
-import Loader from "../Loader";
+
+import Loader from "../../components/teacher/Loader";
 
 const criticalTasksData = [
   { title: "New Chapter Alert", description: "Have you started any new chapter in Class?", class: "6A - Maths" },
@@ -49,7 +50,7 @@ const MainContent = () => {
   const [recallTodo, setRecallTodo] = useState(0);
   // const [isModalOpen, setIsModalOpen] = useState(false);
   const [quickChapterData, setQuickChapterData] = useState([]);
-
+ const [isLoader, setIsLoader] = useState(false);
   const [isAssigned, setIsAssigned] = useState(false);
   const [isCheckboxVisible, setIsCheckboxVisible] = useState(false);
   const [isVisible, setIsvisible] = useState(false);
@@ -61,6 +62,7 @@ const MainContent = () => {
   console.log("AssignedChapter", AssignedChapter);
 
   useEffect(() => {
+    setIsLoader(true); 
     const fetchData = async () => {
       try {
         const response = await fetchcriticaltaskslist();
@@ -78,6 +80,7 @@ const MainContent = () => {
       } finally {
         // Optionally handle any cleanup or set loading state here
         // setIsLoading(false);
+        setIsLoader(false); 
         // setIsAssignModalOpen(false);
       }
     };
@@ -232,12 +235,11 @@ const MainContent = () => {
   }
 
   const handleQuickEndDetails = async (chapterId, classId, courseId) => {
-    // setIsLoading(true);
-    setClassId(classId); // Example class ID
-    setCourseId(courseId); // Example course ID
-    setChapterId(chapterId); // Example chapter ID
+    setIsLoader(true); 
+    setClassId(classId);
+    setCourseId(courseId);
+    setChapterId(chapterId);
     console.log("Navigating to:", chapterId, classId, courseId);
-
     setChapterId(chapterId);
     try {
 
@@ -258,7 +260,7 @@ const MainContent = () => {
       toast.error('Error chapter details. Please try again.');
       console.error('Error chapter details', err);
     } finally {
-      // setIsLoading(false);
+      setIsLoader(false); 
       // setIsAssignModalOpen(false);
     }
 
@@ -267,6 +269,7 @@ const MainContent = () => {
   }
 
   const handleQuickEndChapter = async (chapterId, classId, courseId, isAssigned) => {
+    setIsLoader(true); 
     console.log('handleQuickEndChapter', quickChapterData);
     console.log('chapterIdchapterId', chapterId + '===' + classId + '===' + courseId, isAssigned);
     // const topicIds = quickChapterData?.data?.topics?.map(topic => topic.topic_id) || [];
@@ -288,7 +291,7 @@ const MainContent = () => {
       // toast.error('Error chapter details. Please try again.');
       console.error('Error chapter details', err);
     } finally {
-      // setIsLoading(false);
+      setIsLoader(false);
       refetch();
       setIsModalOpen(false);
     }
@@ -301,42 +304,26 @@ const MainContent = () => {
   console.log('================================', notificationsCount);
 
   const handleTodoList = async (type, class_id, course_id, chapter_id, school_id, header, case_message) => {
-
+    setIsLoader(true); 
     if (type == 1) {
       router.push(`/teacher/class_overview/upcoming_chapters?class_id=${class_id}&course_id=${course_id}`);
     } else if (type == 2 || type == 3) {
       router.push(`/teacher/chapter_details?chapter_id=${chapter_id}&class_id=${class_id}&course_id=${course_id}`);
     } else {
-      // TodoListUpdate
       try {
-
-        // {
-        //   school_id,
-        //   header,
-        // case_message,
-        //   section_id,  
-        //   course_id,
-        //   chapter_id
-        // }
         const response = await TodoListUpdate(school_id,
           header,
           case_message,
           class_id,
           course_id,
           chapter_id);
-
-        // setQuickChapterData(response);
         console.log('API Response: TodoListUpdate', response);
-        // setIsModalOpen(true);
-
-
-
       } catch (err) {
         // toast.error('Error chapter details. Please try again.');
         console.error('Error TodoListUpdate', err);
       } finally {
         setRecallTodo((pre) => (pre === 0 ? 1 : 0));
-        // setIsLoading(false);
+        setIsLoader(false); 
         // setIsAssignModalOpen(false);
       }
     }
@@ -352,24 +339,7 @@ const MainContent = () => {
       {/* My Classes Section */}
       <div className="my-classes-section">
         <h3 className="section-title">My Classes</h3>
-        {classesLoading ? (
-          <div className="classes-container">
-            {Array.from({ length: 3 }).map((_, index) => (
-              <div key={index} className="class-card">
-                <div style={{ display: "flex", gap: "10px" }}>
-                  <div className="icon-container">
-                    <Skeleton width="30px" height="30px" borderRadius="50%" />
-                  </div>
-                  <div className="class-cont">
-                    <Skeleton width="100px" height="20px" />
-                    <Skeleton width="140px" height="15px" style={{ marginTop: "5px" }} />
-                  </div>
-                </div>
-                <Skeleton width="180px" height="15px" style={{ marginTop: "10px" }} />
-              </div>
-            ))}
-          </div>
-        ) : (
+        
           <div className="classes-container">
             {classes?.classes?.map((classItem, index) => (
               <div
@@ -412,7 +382,6 @@ const MainContent = () => {
               </div>
             ))}
           </div>
-        )}
       </div>
 
       {/* Toggle Buttons */}
@@ -431,28 +400,7 @@ const MainContent = () => {
         </button>
       </div>
 
-      {/* Chapter Cards Section */}
-      {assignedChapterLoading ? (
-        <div className="chapter-cards">
-          {Array.from({ length: 2 }).map((_, index) => (
-            <div key={index} className="chapter-card">
-              <div style={{ display: "flex", gap: "10px" }}>
-                <div className="icon-container">
-                  <Skeleton width="30px" height="30px" borderRadius="50%" />
-                </div>
-                <div>
-                  <Skeleton width="150px" height="20px" />
-                  <Skeleton width="100px" height="15px" style={{ marginTop: "5px" }} />
-                </div>
-              </div>
-              <div className="chapter-details">
-                <Skeleton width="200px" height="15px" style={{ marginTop: "10px" }} />
-                <Skeleton width="100%" height="10px" style={{ marginTop: "10px" }} />
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
+     
         <div className="chapter-cards">
           {(activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData).map(
             (chapter, index) => (
@@ -558,7 +506,6 @@ const MainContent = () => {
             )
           )}
         </div>
-      )}
 
       {/* Chart Section and Critical Task Box */}
       <div style={{ display: "flex", gap: "20px" }}>
@@ -599,9 +546,7 @@ const MainContent = () => {
 
           </div>
 
-          {assignedChapterLoading ? (
-            <Skeleton height="375px" />
-          ) : (
+          
             <ResponsiveContainer width="100%" height={375}>
               <BarChart
                 data={activeTab === "ongoing" ? ongoingData : endedData}
@@ -695,21 +640,11 @@ const MainContent = () => {
 
               </BarChart>
             </ResponsiveContainer>
-          )}
         </div>
 
         {/* Critical Task Box */}
         <div className="critical-task-box" style={{ flex: 1 }}>
-          <h3 className="critical-task-title">
-            {assignedChapterLoading ? <Skeleton width="150px" height="20px" /> : `Critical Task (${notificationsCount})`}
-          </h3>
-          {assignedChapterLoading ? (
-            Array.from({ length: 3 }).map((_, index) => (
-              <div key={index} style={{ marginTop: "10px" }}>
-                <Skeleton width="100%" height="60px" />
-              </div>
-            ))
-          ) : (
+          
             <div className="critical-task-card">
               {criticalTasksListData?.message?.data?.notification
                 ?.map((task, index) => (
@@ -728,8 +663,6 @@ const MainContent = () => {
                     </div>
                     <div className="critical-task-footer">
 
-                      {/* <button className="starting-button">Starting Soon</button>
-                  <button className="start-task-button">Start Now</button> */}
                       {task.header_condition === 'start_chapter' ? (
                         <>
                           <button className="starting-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}
@@ -764,13 +697,10 @@ const MainContent = () => {
                           <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }}  >View Reports</button>
                         </>
                       ) : null}
-
-
                     </div>
                   </div>
                 ))}
             </div>
-          )}
         </div>
       </div>
 
@@ -860,7 +790,7 @@ const MainContent = () => {
           </div>
         </div>
       )}
-
+ {isLoader ? <Loader /> : ""}
     </div>
   );
 };

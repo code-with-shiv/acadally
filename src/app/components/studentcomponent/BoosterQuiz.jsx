@@ -26,214 +26,214 @@ import ProgressNewPlant from "../../../../public/images/studentimg/ProgressNewPl
 import ProgressFruitTree from "../../../../public/images/studentimg/ProgressFruitTree.svg";
 import ProgressHalfPlant from "../../../../public/images/studentimg/ProgressHalfPlant.svg";
 import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
-const BoosterQuiz = ({homeId}) => {
-    const router = useRouter();
-    const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
-    const [showSubmitPopup, setShowSubmitPopup] = useState(false);
-    const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-    const [testResponse, setTestResponse] = useState({}); // Store questionid: answer pair
-    const [isLoader, setIsloader] = useState(false);
-    const [paaData, setPaaData] = useState([]);
-    const [progressPercentage,setProgressPercentage] =useState(0);
-    const [progressLevel,setProgressLevel] = useState(0);
-    const [showReportPopup, setShowReportPopup] = useState(false);
-    const[isPopupOpenFeedback,setIsPopupOpenFeedback] = useState(false);
-    const[showNextQuestion,setShowNextQuestion] = useState(false);
-    useEffect(() => {
-        const storedPaa = localStorage.getItem("paa");
-        if (storedPaa) {
-          try {
-            const parsedPaa = JSON.parse(storedPaa);
-            if (parsedPaa?.status == "Success") {
-              
-              setPaaData(parsedPaa);
-              const progress = (parsedPaa?.data?.topic_bar?.topic_percentage / 100) * 100;
+const BoosterQuiz = ({ homeId }) => {
+  const router = useRouter();
+  const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
+  const [showSubmitPopup, setShowSubmitPopup] = useState(false);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [testResponse, setTestResponse] = useState({}); // Store questionid: answer pair
+  const [isLoader, setIsloader] = useState(false);
+  const [paaData, setPaaData] = useState([]);
+  const [progressPercentage, setProgressPercentage] = useState(0);
+  const [progressLevel, setProgressLevel] = useState(0);
+  const [showReportPopup, setShowReportPopup] = useState(false);
+  const [isPopupOpenFeedback, setIsPopupOpenFeedback] = useState(false);
+  const [showNextQuestion, setShowNextQuestion] = useState(false);
+  useEffect(() => {
+    const storedPaa = localStorage.getItem("paa");
+    if (storedPaa) {
+      try {
+        const parsedPaa = JSON.parse(storedPaa);
+        if (parsedPaa?.status == "Success") {
+
+          setPaaData(parsedPaa);
+          const progress = (parsedPaa?.data?.topic_bar?.topic_percentage / 100) * 100;
 
           setProgressPercentage(progress);
           setProgressLevel(parsedPaa?.data?.topic_bar?.label);
-            }
-          } catch (error) {
-            console.error("Error parsing paa:", error);
-          }
         }
-      }, []); // ✅ Empty dependency array prevents continuous re-renders
-    
-      console.log("paaData", paaData);
+      } catch (error) {
+        console.error("Error parsing paa:", error);
+      }
+    }
+  }, []); // ✅ Empty dependency array prevents continuous re-renders
 
-      const questions = paaData?.data?.booster_module?.map(item => ({
-        questionid: item.question_id, // Keep question_id as questionid
-        question: item.question, // Retain HTML tags
-        options: Object.values(item.options), // Convert options object to array
+  console.log("paaData", paaData);
+
+  const questions = paaData?.data?.booster_module?.map(item => ({
+    questionid: item.question_id, // Keep question_id as questionid
+    question: item.question, // Retain HTML tags
+    options: Object.values(item.options), // Convert options object to array
+  }));
+
+  console.log('questions', questions);
+
+
+  // const questions = [
+  //     {
+  //         questionid: 1,
+  //         question: "Which of the following groups of nutrients are called 'energy giving nutrients'?",
+  //         options: ['Carbohydrates and proteins', 'Fats and proteins', 'Carbohydrates and fats', 'Proteins and vitamins']
+
+  //     },
+  //     {
+  //         questionid: 2,
+  //         question: "What is the capital of France?",
+  //         options: ['London', 'Berlin', 'Paris', 'Madrid']
+
+  //     }
+  // ];
+
+  const handleOptionSelect = (index) => {
+    setSelectedOptionIndex(index);
+    setTestResponse((prev) => ({
+      ...prev,
+      [questions[currentQuestionIndex]?.questionid]: index, // Storing 1-based index
     }));
-    
-    console.log('questions',questions);
+  };
+  const handleNextQuestion = () => {
+    setSelectedOptionIndex(null);
+    setCurrentQuestionIndex((prevIndex) => prevIndex + 1);
+  };
 
-    
-    // const questions = [
-    //     {
-    //         questionid: 1,
-    //         question: "Which of the following groups of nutrients are called 'energy giving nutrients'?",
-    //         options: ['Carbohydrates and proteins', 'Fats and proteins', 'Carbohydrates and fats', 'Proteins and vitamins']
-            
-    //     },
-    //     {
-    //         questionid: 2,
-    //         question: "What is the capital of France?",
-    //         options: ['London', 'Berlin', 'Paris', 'Madrid']
-        
-    //     }
-    // ];
+  const handleSubmitQuiz = async () => {
+    console.log("Test Response:", testResponse);
 
-    const handleOptionSelect = (index) => {
-                setSelectedOptionIndex(index);
-                setTestResponse((prev) => ({
-                    ...prev,
-                    [questions[currentQuestionIndex]?.questionid]: index, // Storing 1-based index
-                }));
-            };
-    const handleNextQuestion = () => {
-        setSelectedOptionIndex(null);
-        setCurrentQuestionIndex((prevIndex) => prevIndex + 1);
+    const finalData = {
+      section_id: paaData?.data?.section_id,
+      course_id: paaData?.data?.course_id,
+      chapter_id: paaData?.data?.chapter_id,
+      topic_id: paaData?.data?.topic_id,
+      booster_key: paaData?.data?.booster_key,
+      global_key: paaData?.data?.global_key,
+      test_response: testResponse,
+      lu_ids: paaData?.data?.lu_list,
+      version: paaData?.data?.version
     };
 
-    const handleSubmitQuiz = async() => {
-        console.log("Test Response:", testResponse);
 
-        const finalData = {
-            section_id: paaData?.data?.section_id,
-            course_id: paaData?.data?.course_id,
-            chapter_id: paaData?.data?.chapter_id,
-            topic_id: paaData?.data?.topic_id,
-            booster_key: paaData?.data?.booster_key,
-            global_key: paaData?.data?.global_key,
-            test_response: testResponse,
-            lu_ids: paaData?.data?.lu_list,
-            version: paaData?.data?.version
-          };
+    try {
+      const response = await axiosInstance.post("/test_generator/submit_booster", finalData);
+      console.log("Response: Submission", response.data);
+      // alert("Submission successful!");
+      if (response.data.status == 'Success') {
 
+        // alert("Submission successful!");
+        if (response.data.data.topic_before == 0 && response.data.data.topic_after == 1) {
+          setShowSubmitPopup(false);
+          if (response.data.data.submit == true) {
 
-          try {
-            const response = await axiosInstance.post("/test_generator/submit_booster", finalData);
-            console.log("Response: Submission", response.data);
-            // alert("Submission successful!");
-            if(response.data.status == 'Success'){
-
-                // alert("Submission successful!");
-                if(response.data.data.topic_before == 0 && response.data.data.topic_after == 1){
-                    setShowSubmitPopup(false);
-                    if(response.data.data.submit == true){
-
-                    setShowNextQuestion(true);
-                    }else{
-                        setShowNextQuestion(false);
-                    }
-                    setIsPopupOpenFeedback(true);
-
-                }else if(response.data.data.topic_before == 1 && response.data.data.topic_after == 2){
-                    router.push(`/student/advancepaa?id=1&home=${homeId}`);
-                }else if(response.data.data.topic_before == 2 && response.data.data.topic_after == 2){
-                    router.push(`/student/advancepaa?id=2&home=${homeId}`);
-                }else if((response.data.data.topic_before == 2 && response.data.data.topic_after == 3) || response.data.data.topic_after == 3){
-                    router.push(`/student/advancepaa?id=3&home=${homeId}`);
-                }else if(response.data.data.submit == true){
-                    router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}`
-                      );
-                }else if(response.data.data.submit == false){
-                    setShowSubmitPopup(false);
-                    setCurrentQuestionIndex(0);
-                    setSelectedOptionIndex(null);
-                    setTestResponse({});
-        
-                // Reset the questions from booster_module
-                if (paaData?.data?.booster_module) {
-                    setPaaData(prev => ({
-                        ...prev,
-                        data: {
-                            ...prev.data,
-                            booster_module: response.data.data.booster_module, // Keep the booster questions
-                        }
-                    }));
-                }
-            
-                // Update local storage to refresh the quiz state
-                localStorage.setItem("paa", JSON.stringify(paaData));
-                        }
-
-
-            }
-          } catch (error) {
-            console.error("Error submitting:", error.response?.data || error.message);
-            // alert("Failed to submit booster.");
-          } finally {
-            // setLoading(false);
+            setShowNextQuestion(true);
+          } else {
+            setShowNextQuestion(false);
           }
-      
-console.log('finalData',finalData);
-        // alert('Quiz submitted! Check console for responses.');
-    };
-    
-    const handleContinue = () => {
-        setIsPopupOpenFeedback(false);
-        if(showNextQuestion == true){
-            router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}`
-            );
-        }else{
+          setIsPopupOpenFeedback(true);
 
-            setCurrentQuestionIndex(0);
-            setSelectedOptionIndex(null);
-            setTestResponse({});
+        } else if (response.data.data.topic_before == 1 && response.data.data.topic_after == 2) {
+          router.push(`/student/advancepaa?id=1&home=${homeId}`);
+        } else if (response.data.data.topic_before == 2 && response.data.data.topic_after == 2) {
+          router.push(`/student/advancepaa?id=2&home=${homeId}`);
+        } else if ((response.data.data.topic_before == 2 && response.data.data.topic_after == 3) || response.data.data.topic_after == 3) {
+          router.push(`/student/advancepaa?id=3&home=${homeId}`);
+        } else if (response.data.data.submit == true) {
+          router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}`
+          );
+        } else if (response.data.data.submit == false) {
+          setShowSubmitPopup(false);
+          setCurrentQuestionIndex(0);
+          setSelectedOptionIndex(null);
+          setTestResponse({});
 
-            // Reset the questions from booster_module
-            if (paaData?.data?.booster_module) {
-                setPaaData(prev => ({
-                    ...prev,
-                    data: {
-                        ...prev.data,
-                        booster_module: response.data.data.booster_module, // Keep the booster questions
-                    }
-                }));
-            }
-            // Update local storage to refresh the quiz state
-            localStorage.setItem("paa", JSON.stringify(paaData));
+          // Reset the questions from booster_module
+          if (paaData?.data?.booster_module) {
+            setPaaData(prev => ({
+              ...prev,
+              data: {
+                ...prev.data,
+                booster_module: response.data.data.booster_module, // Keep the booster questions
+              }
+            }));
+          }
+
+          // Update local storage to refresh the quiz state
+          localStorage.setItem("paa", JSON.stringify(paaData));
         }
 
+
+      }
+    } catch (error) {
+      console.error("Error submitting:", error.response?.data || error.message);
+      // alert("Failed to submit booster.");
+    } finally {
+      // setLoading(false);
     }
 
-    const handleQuitReview = () => {
-      setIsloader(true);
-      // console.log('params',params);
-      if(homeId == 1){
-        router.push(`/student?chapterId=${paaData?.data?.chapter_id}&courseId=${paaData?.data?.course_id}&home=${homeId}`);
-        }else if(homeId == 2){
-          router.push(`/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}&home=${homeId}`);
-        }else{
-          router.push(`/student?home=${homeId}`);
-        }
-        setIsloader(false);
+    console.log('finalData', finalData);
+    // alert('Quiz submitted! Check console for responses.');
+  };
+
+  const handleContinue = () => {
+    setIsPopupOpenFeedback(false);
+    if (showNextQuestion == true) {
+      router.push(`/student/boosterreview?chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}`
+      );
+    } else {
+
+      setCurrentQuestionIndex(0);
+      setSelectedOptionIndex(null);
+      setTestResponse({});
+
+      // Reset the questions from booster_module
+      if (paaData?.data?.booster_module) {
+        setPaaData(prev => ({
+          ...prev,
+          data: {
+            ...prev.data,
+            booster_module: response.data.data.booster_module, // Keep the booster questions
+          }
+        }));
+      }
+      // Update local storage to refresh the quiz state
+      localStorage.setItem("paa", JSON.stringify(paaData));
     }
-    console.log('home',homeId);
-    return (
-        <div className="booster-container">
 
-           <div className="dfjs">
-                <div className="progressheader">
+  }
 
-                    <span onClick={() => setShowSubmitPopup(true)} style={{ display: 'flex' }}>
-                        <FiArrowLeft className="booster-backicon" />
-                    </span>
+  const handleQuitReview = () => {
+    setIsloader(true);
+    // console.log('params',params);
+    if (homeId == 1) {
+      router.push(`/student?chapterId=${paaData?.data?.chapter_id}&courseId=${paaData?.data?.course_id}&home=${homeId}`);
+    } else if (homeId == 2) {
+      router.push(`/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}&home=${homeId}`);
+    } else {
+      router.push(`/student?home=${homeId}`);
+    }
+    setIsloader(false);
+  }
+  console.log('home', homeId);
+  return (
+    <div className="booster-container">
 
-                    <h2>Booster</h2>
-                </div>
+      <div className="dfjs">
+        <div className="progressheader">
 
-                {/* <span className='boosterReport' onClick={() => setShowReportPopup(true)}>
+          <span onClick={() => setShowSubmitPopup(true)} style={{ display: 'flex' }}>
+            <FiArrowLeft className="booster-backicon" />
+          </span>
+
+          <h2>Booster</h2>
+        </div>
+
+        {/* <span className='boosterReport' onClick={() => setShowReportPopup(true)}>
                     <Image src={BoosterFlag} alt="Booster Flag" width={20} height={20} />
                     Report
                 </span> */}
-            </div>
+      </div>
 
 
 
-        <div className="progressCard">
+      <div className="progressCard">
         <div style={{ width: "100%", padding: "10px 10px 5px" }}>
           <div
             style={{
@@ -251,7 +251,7 @@ console.log('finalData',finalData);
               }}
             >
               <span className="chapterTitle" style={{ color: "#8AB424" }}>
-              {paaData?.data?.topic_name}
+                {paaData?.data?.topic_name}
               </span>
               {/* <span>
                 <Image
@@ -298,96 +298,99 @@ console.log('finalData',finalData);
       </div>
 
 
-        {questions &&(
-            <div className="question-section">
-                
-<div className="question-box">
-    <p className="boosterQuestion" dangerouslySetInnerHTML={{ __html: questions[currentQuestionIndex]?.question }}></p>
-    <div className="options">
-        {questions[currentQuestionIndex]?.options?.map((option, index) => (
-            <div
-                key={index}
-                className={`option-card ${selectedOptionIndex === index ? 'selected' : ''}`}
-                onClick={() => handleOptionSelect(index)}
-            >
-                <span className="option-label-box">{String.fromCharCode(65 + index)}</span>
-                <span className="option-text" dangerouslySetInnerHTML={{ __html: option }}></span>
-            </div>
-        ))}
-    </div>
-</div>
+      {questions && (
+        <div className="question-section">
 
-                <div className="button-section" style={{ marginTop: "40px" }}>
-                    {/* {currentQuestionIndex < questions?.length - 1 ? ( */}
-                        <button
-                        className="btn-rgt"
-                        onClick={() =>
-                            currentQuestionIndex < questions?.length - 1
-                                ? handleNextQuestion()
-                                : handleSubmitQuiz()
-                        }
-                        disabled={selectedOptionIndex === null}
-                        style={{ opacity: selectedOptionIndex === null ? '40%' : '100%' }}
-                    >
-                        Next
-                    </button>
-                    
-                    {/* ) : (
+          <div className="question-box">
+            <p className="boosterQuestion" dangerouslySetInnerHTML={{ __html: questions[currentQuestionIndex]?.question }}></p>
+            <div className="options">
+              {questions[currentQuestionIndex]?.options?.map((option, index) => (
+                <div
+                  key={index}
+                  className={`option-card ${selectedOptionIndex === index ? 'selected' : ''}`}
+                  onClick={() => handleOptionSelect(index)}
+                >
+                  <span className="option-label-box">{String.fromCharCode(65 + index)}</span>
+                  <span className="option-text" dangerouslySetInnerHTML={{ __html: option }}></span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="button-section" style={{ marginTop: "40px" }}>
+            {/* {currentQuestionIndex < questions?.length - 1 ? ( */}
+            <div>
+
+            </div>
+            <button
+              className="btn-rgt"
+              onClick={() =>
+                currentQuestionIndex < questions?.length - 1
+                  ? handleNextQuestion()
+                  : handleSubmitQuiz()
+              }
+              disabled={selectedOptionIndex === null}
+              style={{ opacity: selectedOptionIndex === null ? '40%' : '100%' }}
+            >
+              Next
+            </button>
+
+            {/* ) : (
                         <button className="btn-rgt" onClick={() => setShowSubmitPopup(true)} disabled={Object.keys(testResponse).length !== questions?.length}
                         style={{ opacity: selectedOptionIndex === null ? '40%' : '100%' }}>
                             Submit
                         </button>
                     )} */}
-                </div>
-            </div>
-)}
-            {showSubmitPopup && (
-                <div className="popup-overlay">
-                <div className="quiz-popup-box">
-                    <h3>Quit Quiz?</h3>
-                    <p>Are you sure you want to quit?</p>                   
-                    <p>Your quiz progress won’t be saved.</p>
-                    <div className="quiz-popup-btn" style={{ gap: '15px' }}>
-                        <button  className="btn-lft" style={{ width: '170px' }} onClick={() => setShowSubmitPopup(false)}
-                        >Cancel</button>
-                        <button  className="btn-rgt" style={{ width: '170px' }} onClick={handleQuitReview}>Yes</button>
-                    </div>
-                </div>
-            </div>
-            )}
-
-{showReportPopup && (
-                <div className="popup-overlay">
-                    <div className="quiz-popup-box" style={{ minWidth: '500px' }}>
-                        <h3 style={{ width:'60%' , margin:'0 auto' }}>What is the issue in this question?</h3>
-                        <p style={{ fontSize: '18', fontWeight:'700', textAlign: 'left' , marginTop:'20px' }} >Select Issue Type</p>
-                        <div className="report-issue-options boosterCheckbox">
-                            <label ><input type="checkbox" /> This question seems incorrect</label>
-                            <label><input type="checkbox" /> This question is unclear</label>
-                            <label><input type="checkbox" /> There is no correct option</label>
-                            <label><input type="checkbox" /> I can not see the image</label>
-                            <label><input type="checkbox" /> There is a mistake in the image</label>
-                            <label><input type="checkbox" /> There is some tech issue</label>
-                        </div>
-                        <div style={{ marginTop: '10px', textAlign: 'left' }}>
-                            <p>Describe the issue:</p>
-                            <textarea placeholder="Type here" rows="4" className="booster-report-textarea"></textarea>
-                        </div>
-                        <div className="quiz-popup-btn" style={{gap:'15px'}}>
-                            <button onClick={() => setShowReportPopup(false)} className="btn-lft"  style={{width:'100%'}}>Cancel</button>
-                            <button onClick={() => setShowReportPopup(false)} className="btn-rgt"  style={{width:'100%'}}>Submit Issue</button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-
-{isPopupOpenFeedback && (
+          </div>
+        </div>
+      )}
+      {showSubmitPopup && (
         <div className="popup-overlay">
           <div className="quiz-popup-box">
-            <h3 style={{color:'#3EA8FF'}}>Yay!</h3>
+            <h3>Quit Quiz?</h3>
+            <p>Are you sure you want to quit?</p>
+            <p>Your quiz progress won’t be saved.</p>
+            <div className="quiz-popup-btn" style={{ gap: '15px' }}>
+              <button className="btn-lft" style={{ width: '170px' }} onClick={() => setShowSubmitPopup(false)}
+              >Cancel</button>
+              <button className="btn-rgt" style={{ width: '170px' }} onClick={handleQuitReview}>Yes</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showReportPopup && (
+        <div className="popup-overlay">
+          <div className="quiz-popup-box" style={{ minWidth: '500px' }}>
+            <h3 style={{ width: '60%', margin: '0 auto' }}>What is the issue in this question?</h3>
+            <p style={{ fontSize: '18', fontWeight: '700', textAlign: 'left', marginTop: '20px' }} >Select Issue Type</p>
+            <div className="report-issue-options boosterCheckbox">
+              <label ><input type="checkbox" /> This question seems incorrect</label>
+              <label><input type="checkbox" /> This question is unclear</label>
+              <label><input type="checkbox" /> There is no correct option</label>
+              <label><input type="checkbox" /> I can not see the image</label>
+              <label><input type="checkbox" /> There is a mistake in the image</label>
+              <label><input type="checkbox" /> There is some tech issue</label>
+            </div>
+            <div style={{ marginTop: '10px', textAlign: 'left' }}>
+              <p>Describe the issue:</p>
+              <textarea placeholder="Type here" rows="4" className="booster-report-textarea"></textarea>
+            </div>
+            <div className="quiz-popup-btn" style={{ gap: '15px' }}>
+              <button onClick={() => setShowReportPopup(false)} className="btn-lft" style={{ width: '100%' }}>Cancel</button>
+              <button onClick={() => setShowReportPopup(false)} className="btn-rgt" style={{ width: '100%' }}>Submit Issue</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+      {isPopupOpenFeedback && (
+        <div className="popup-overlay">
+          <div className="quiz-popup-box">
+            <h3 style={{ color: '#3EA8FF' }}>Yay!</h3>
             <p>You have become developing in this topic.</p>
-            <div className="button-icon" style={{marginTop:'30px'}}>
+            <div className="button-icon" style={{ marginTop: '30px' }}>
               <Image
                 src={Paapopup}
                 alt="Boost Icon"
@@ -400,11 +403,11 @@ console.log('finalData',finalData);
             </div>
           </div>
         </div>
-      )} 
+      )}
 
 
 
-{/* {showSubmitPopup && (
+      {/* {showSubmitPopup && (
                 <div className="popup-overlay">
                     <div className="quiz-popup-box">
                         <h3>Quit Quiz??</h3>
@@ -419,9 +422,9 @@ console.log('finalData',finalData);
                 </div>
             )} */}
 
-{isLoader ? <LoaderPaa /> : ""}
-        </div>
-    );
+      {isLoader ? <LoaderPaa /> : ""}
+    </div>
+  );
 };
 
 export default BoosterQuiz;
