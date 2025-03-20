@@ -238,7 +238,7 @@ export default function StudentWeb() {
         setDecrease(false);
         setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
         if (storedFirstTime || storedTodayLogin) {
-          setIncrease(10);
+          setIncrease(50);
         }
 
         if (storedReview) {
@@ -899,13 +899,13 @@ export default function StudentWeb() {
               <h2>Welcome to AcadAlly!</h2>
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
-              <p>A Quest assesses your understanding of a topic.</p>
-              <p>Take this quiz when you&apos;ve learnt the topic in class.</p>
+              <p>For hopping on, you’ve earned 50 discovery coins and 50 gems.
+              </p>
             </div>
             <div className="rewards-container">
               <div className="coin-reward-item">
                 <Image src={Coin} alt="Coins Icon" width={50} height={50} />
-                <span>+10 Coins</span>
+                <span>+50 Coins</span>
               </div>
               <div className="gems-reward-item">
                 <Image src={Gems} alt="Gems Icon" width={50} height={50} />
