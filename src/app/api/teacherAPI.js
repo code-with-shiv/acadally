@@ -42,8 +42,6 @@ export const fetchTeacherAssignedChapter = async (subject) => {
 // fetch teacher class list with option grade and subject 
 export const fetchTeacherClassesList = async (grade, subject) => {
   try {
-    console.log("grade:", grade, "subject:", subject);
-
     let response;
 
     // Check if grade and subject are provided
@@ -502,15 +500,24 @@ export const getChapterPerformance = async (class_id, course_id, chapter_id) => 
   }
 }
 
-export const getChapterPerformanceBreakdown = async (class_id, course_id, chapter_id, lu_id) => {
+export const getChapterPerformanceBreakdown = async (class_id, course_id, chapter_id, lu_id, fetch_type) => {
   try {
-    const response = await axiosInstance.get(`/teacherapis/reports/chapter_crq_performance_breakdown/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&lu_id=${lu_id}`);
+    let url; // Declare url variable
+
+    if (fetch_type === 'topic') {
+      url = `/teacherapis/reports/chapter_crq_performance_breakdown/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&lu_id=${lu_id}`;
+    } else {
+      url = `/teacherapis/reports/chapter_crq_performance_breakdown/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&student_id=${lu_id}`;
+    }
+
+    const response = await axiosInstance.get(url);
     return response.data;
   } catch (error) {
     console.error('Error fetching chapter performance:', error);
     throw error;
   }
-}
+};
+
 
 export const getChapterTopicPerformance = async (class_id, course_id, chapter_id, lu_id) => {
   try {

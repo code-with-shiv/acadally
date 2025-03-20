@@ -207,10 +207,10 @@ const GradeSection = () => {
         student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
-    const handleChapterReportClick = (classId, courseId, chapterid) => {
+    const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
         setIsLoader(true);
         // Redirect to /report/class with the class_id and course_id as query parameters
-        router.push(`chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}`);
+        router.push(`chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
     };
     const handleStudentDetailsClick = (classId, courseId, studentId) => {
         setIsLoader(true);
@@ -321,14 +321,16 @@ const GradeSection = () => {
                                         <p className="subheading" style={{ fontSize: "12px" }}>
                                             Assigned Topics :
                                             <span style={{ color: "#6166AE", fontWeight: "600", marginLeft: '5px' }}>
-                                                {chapter.topics_count}
+                                                {chapter.topics_count} / {chapter.topics_count}
                                             </span>
                                         </p>
                                     </div>
                                 </div>
 
                                 <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
-                                    <Image src={ReportFlag} alt="Flag" width={20} height={20} />
+                                    {/* <Image src={ReportFlag} alt="Flag" width={20} height={20} /> */}
+                                    {chapter.flag && <Image src={ReportFlag} alt="Flag" width={20} height={20} />}
+                                    {chapter.badge && <Image src={ReportBadge} alt="Badge" width={20} height={20} />}
                                     <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
                                     <div style={{ width: 40, height: 40 }}>
                                         <CircularProgressbar
@@ -386,7 +388,7 @@ const GradeSection = () => {
                                 </div>
 
                                 <div style={{ width: '10%', marginTop: '25px' }}>
-                                    <button className='viewReportBtn' onClick={() => handleChapterReportClick(chapter.section_id, chapter.course_id, chapter.chapter_id)}>
+                                    <button className='viewReportBtn' onClick={() => handleChapterReportClick(chapter.section_id, chapter.course_id, chapter.chapter_id,chapter.grade)}>
                                         View Reports
                                         <Image src={ReportBtn} alt="Report Btn" width={20} height={20} />
                                     </button>

@@ -49,38 +49,30 @@ const Reports = () => {
     const [assignedChapterError, setAssignedChapterError] = useState(null);
 
     useEffect(() => {
-        // Only call API functions if selectedSubject.label exists
         if (selectedSubject?.label) {
-            // Fetch teacher classes
-            setIsLoader(true);
-            const fetchClasses = async () => {
+            setIsLoader(true);  // Start the loader when the API calls are made
+    
+            const fetchClassesAndAssignedChapters = async () => {
                 try {
-                    const data = await fetchTeacherClasses(selectedSubject.label);
-                    setClasses(data.data);
+                    // Fetch classes
+                    const classesData = await fetchTeacherClasses(selectedSubject.label);
+                    setClasses(classesData.data);
+    
+                    // Fetch assigned chapters
+                    const assignedChapterData = await fetchTeacherAssignedChapter(selectedSubject.label);
+                    setAssignedChapter(assignedChapterData.data);
                 } catch (error) {
                     setClassesError(error);
-                } finally {
-                    setIsLoader(false);
-                }
-            };
-
-            // Fetch assigned chapters
-            const fetchAssignedChapter = async () => {
-                try {
-                    const data = await fetchTeacherAssignedChapter(selectedSubject.label);
-                    setAssignedChapter(data.data);
-                } catch (error) {
                     setAssignedChapterError(error);
                 } finally {
+                    // Only stop the loader if both fetches are done
                     setIsLoader(false);
                 }
             };
-
-            // Call the fetch functions
-            fetchClasses();
-            fetchAssignedChapter();
+    
+            fetchClassesAndAssignedChapters();  // Call the function to fetch both classes and chapters
         }
-    }, [selectedSubject?.label]); // Re-run the effect when selectedSubject.label changes
+    }, [selectedSubject?.label]);
 
     const fetchTeacherPerformanceData = async () => {
         setIsLoader(true); 

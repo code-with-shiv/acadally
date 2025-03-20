@@ -572,6 +572,7 @@ export default function AddChapter({ courseid }) {
     };
 
     const searchParams = useSearchParams();
+    const schoolId_urlFromURL = searchParams.get("school_id");
 
     const handleSubmit = async () => {
         setLoading(true);
@@ -608,7 +609,6 @@ export default function AddChapter({ courseid }) {
             if (response.status == 201) {
                 console.log('Course data submitted successfully!');
                 toast.success('Course data submitted successfully!');
-                const schoolId_urlFromURL = searchParams.get("school_id");
                 
                 setTimeout(() => {
                     router.push('/onboarding/course/list?school_id='+schoolId_urlFromURL);
@@ -985,8 +985,12 @@ export default function AddChapter({ courseid }) {
             <div className="right_content">
                 <div className="sch-creation-container">
                     <div className="left-section" >
-                        <Link href="/onboarding/course/list" className="link-button" style={{ display: showPreview ? 'none' : 'block' }}>
-                            <FaArrowLeft />
+                    <Link 
+                        href={`/onboarding/course/list?school_id=${schoolId_urlFromURL}`} 
+                        className="link-button" 
+                        style={{ display: showPreview ? 'none' : 'block' }}
+                        >
+                        <FaArrowLeft />
                         </Link>
                         <span>{schoolName}</span>
                     </div>

@@ -168,7 +168,6 @@ const Feedback = () => {
     }
   };
 
-  console.log('tickets - ', ticketData);
   // Reset chapter and topic when class changes
   useEffect(() => {
     setSelectedChapter(null);
