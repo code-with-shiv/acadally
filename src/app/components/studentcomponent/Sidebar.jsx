@@ -21,6 +21,7 @@ import sidebarLeft from "../../../../public/images/studentimg/sidebarLeft.svg";
 import sidebarRight from "../../../../public/images/studentimg/sidebarRight.svg";
 import { useRouter } from "next/navigation";
 import axiosInstance from "../../auth";
+import userprofiledefault from "../../../../public/images/studentimg/userprofiledefault.svg";
 const Sidebar = ({
   isCollapsed,
   activeTab,
@@ -278,7 +279,7 @@ const Sidebar = ({
           style={{ cursor: "pointer" }}
         >
           <Image
-            src={studentData.profile_url ? studentData.profile_url : ''}
+            src={studentData.profile_url ? studentData.profile_url : userprofiledefault}
             // User_img
             alt="User Avatar"
             className="avatar"
