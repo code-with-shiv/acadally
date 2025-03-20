@@ -23,6 +23,8 @@ import { Modal } from "react-bootstrap";
 import { RxCross2 } from "react-icons/rx";
 import ReportStudent from '../../../../public/images/teacher/ReportStudent.svg';
 import StudentNotAttempt from '../../../../public/images/teacher/StudentNotAttempt.svg';
+import ReportBlurMan from '../../../../public/images/teacher/ReportBlurMan.svg';
+import ReportRedMan from '../../../../public/images/teacher/ReportRedMan.svg';
 
 
 import ReportBoosterArrow1 from '../../../../public/images/teacher/ReportBoosterArrow1.png';
@@ -49,7 +51,9 @@ const RedinessPerformance = () => {
     const [class_id, setClassId] = useState(null);
     const [course_id, setCourseId] = useState(null);
     const [chapter_id, setChapterId] = useState(null);
-    const [grade, setGrade] = useState(0);
+    const [grade, setGrade] = useState(null);
+    const [AccuracyPopup, setAccuracyPopup] = useState(false);
+    const [TopicAccuracyPopup, setTopicAccuracyPopup] = useState(null);
 
     const [isPopupOpen, setPopupOpen] = useState(false);
     const [isStudentPopupOpen, setStudentPopupOpen] = useState(false);
@@ -265,9 +269,6 @@ const RedinessPerformance = () => {
         fetchData();
     }, [class_id, course_id, chapter_id, selectedChapter]); // ✅ Added selectedChapter as a dependency
 
-
-    console.log('performanceData - ', performanceData);
-
     const { chapter_name, chapter_proficiency_level, completion, accuracy, sub_topics = [], topics = [], students, non_attempted_students } = performanceData || {};
     const displayedTopics = selectedChapter === "readiness" ? sub_topics : topics;
 
@@ -285,21 +286,22 @@ const RedinessPerformance = () => {
     const [topicPerformance, setTopicPerformance] = useState(null);
     const [studentsNeedingAttention, setStudentsNeedingAttention] = useState([]);
     const [studentsDoingWell, setStudentsDoingWell] = useState([]);
-
-    const handleTopicSelect = async (class_id, course_id, chapter_id, lu_id) => {
-        setIsLoader(true);
+    const [TopicAccuracy, setTopicAccuracy] = useState(null);
+    
+    const handleTopicSelect = async (class_id, course_id, chapter_id, lu_id, type) => {
+        setIsLoader(true); 
         if (selectedChapter === "readiness") {
             setSubTopicPopup(true);
             try {
-                const response = await getChapterPerformanceBreakdown(class_id, course_id, chapter_id, lu_id);
+                const response = await getChapterPerformanceBreakdown(class_id, course_id, chapter_id, lu_id, type);
 
                 if (response?.status === "success" && Array.isArray(response.data)) {
                     // Transform API response to match `progressData` format
                     const updatedProgressData = response.data.map(student => ({
                         status: student.category.charAt(0).toUpperCase() + student.category.slice(1), // Capitalize first letter
                         color: categoryColorMap[student.category] || "Unknown", // Map category to color
-                        student_name: student.student_name, // Add student name
-                        subtopic_name: student.subtopic_name // Include subtopic name
+                        student_name: (type == 'topic') ? student.student_name: student.subtopic_name, // Add student name
+                        subtopic_name: (type == 'topic') ? student.subtopic_name: student.student_name,// Include subtopic name
                     }));
 
                     setProgressData(updatedProgressData);
@@ -334,6 +336,7 @@ const RedinessPerformance = () => {
                     setTopicPerformance(data);
                     setStudentsNeedingAttention(attentionStudents);
                     setStudentsDoingWell(wellPerformingStudents);
+                    setTopicAccuracy(data.accuracy);
                 }
             } catch (error) {
                 console.error("Error fetching topic performance:", error);
@@ -342,7 +345,6 @@ const RedinessPerformance = () => {
             }
         }
     };
-
 
     const handleStudentClick = async (class_id, course_id, chapter_id, student_id) => {
         setIsLoader(true);
@@ -367,6 +369,7 @@ const RedinessPerformance = () => {
                         growth,
                         topics,
                     });
+                    setTopicAccuracy(response.data.accuracy);
                 }
             } catch (error) {
                 console.error("Error fetching topic performance:", error);
@@ -467,9 +470,6 @@ const RedinessPerformance = () => {
                                                     {feedback.tag}
                                                 </button>
                                             )}
-                                            <button className='reportBtnProficient'>
-                                                proficient
-                                            </button>
                                             <p className="topcard-txt">{feedback.lu_name}</p>
                                         </div>
                                     </div>
@@ -722,7 +722,7 @@ const RedinessPerformance = () => {
                     <h2>{chapter_name}</h2>
                 </div>
                 <div className="dropdown-container">
-                    {grade && course_id && (
+                    {grade != null && course_id != null && (
                         <ClassDropdown onClassChange={handleClassSelect} grade={grade} subject={course_id} />
                     )}
                 </div>
@@ -799,8 +799,8 @@ const RedinessPerformance = () => {
                         </div>
                     </div>
 
-                    <div className="class-card reportpercentbg2">
-                        <div className='dfa mb20' style={{ gap: '5px' }}>
+                    <div className="class-card reportpercentbg2" onClick={() => setAccuracyPopup(true)}>
+                        <div className='dfa mb20' style={{ gap: '5px',cursor:"pointer" }} >
                             <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
                             <div className="tch_repo_tooltip-container">
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
@@ -859,7 +859,7 @@ const RedinessPerformance = () => {
 
                     <div className="report-search-container">
                         <div className="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
-                        <input type="text" class="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                        <input type="text" className="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                     </div>
 
                     <div style={{ fontSize: '12px' }}>
@@ -912,7 +912,7 @@ const RedinessPerformance = () => {
                             <div
                                 key={index}
                                 className="chart-section topic-title mb20"
-                                onClick={() => handleTopicSelect(class_id, course_id, chapter_id, topicid)} // Call the function properly
+                                onClick={() => handleTopicSelect(class_id, course_id, chapter_id, topicid, 'topic')} // Call the function properly
                                 style={{ cursor: "pointer" }}
                             >
                                 <div className="assignment" style={{ width: '20%' }}>
@@ -995,25 +995,32 @@ const RedinessPerformance = () => {
                             <div className='df' style={{ width: '40%' }}>
                                 <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
                                 <div style={{ width: '100%' }}>
-                                    <ProgressBar style={{ height: '25px', borderRadius: '5px' }}>
-                                        {student.proficiency?.map((value, idx) => {
-                                            const colors = ['#24AD60', '#9DCA45', '#FFCA28', '#FD6845'];
-                                            return (
-                                                <ProgressBar
-                                                    now={value}
-                                                    key={idx}
-                                                    style={{ backgroundColor: colors[idx] }}
-                                                    label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{value}%</span>}
-                                                />
-                                            );
-                                        })}
+                                <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
+                                    {selectedChapter === "performance" && (
+                                        <ProgressBar
+                                            now={student.student_proficiency_level?.master * 100}
+                                            key={1}
+                                            style={{ backgroundColor: '#24AD60' }}
+                                            label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.student_proficiency_level?.master * 100)}%</span>}
+                                        />
+                                    )}
+                                    <ProgressBar now={student.student_proficiency_level.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{student.student_proficiency_level.proficiency * 100}%</span>} />
+
+                                    <ProgressBar now={student.student_proficiency_level.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{student.student_proficiency_level.developing * 100}%</span>} />
+
+                                    <ProgressBar now={student.student_proficiency_level.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{student.student_proficiency_level.critical * 100}%</span>} />
                                     </ProgressBar>
                                 </div>
                             </div>
 
                             <div style={{ width: '10%', marginTop: '25px' }}>
-                                <button className='viewReportBtn'
-                                    onClick={() => handleStudentClick(class_id, course_id, chapter_id, student.student_id)} >
+                            <button 
+                                className='viewReportBtn' 
+                                onClick={() => selectedChapter === "readiness" 
+                                    ? handleTopicSelect(class_id, course_id, chapter_id, student.student_id) 
+                                    : handleStudentClick(class_id, course_id, chapter_id, student.student_id)
+                                }
+                                >
                                     View Details
                                     <Image src={ReportBtn} alt="Issue" width={20} height={20} />
                                 </button>
@@ -1074,7 +1081,7 @@ const RedinessPerformance = () => {
                                     </div>
                                     <span className="ReportPopupTitle">{item.student_name}</span>
                                 </div>
-                                <span className={`status-badge ${item.color}`}>{item.status}</span>
+                                <span className={`status-badge ${item.color.toLowerCase()}`}>{item.status}</span>
                             </div>
                         ))}
                     </div>
@@ -1129,9 +1136,17 @@ const RedinessPerformance = () => {
                                 </div>
                                 <div style={{ width: '100%' }}>
                                     <ProgressBar style={{ height: "40px", borderRadius: "10px" }}>
-                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.proficiency * 100} key={1} style={{ backgroundColor: "#9DCA45" }} label={Math.floor(topicPerformance?.topic_proficiency_level.proficiency * 100)} />
-                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.developing * 100} key={2} style={{ backgroundColor: "#FFCA28" }} label={Math.floor(topicPerformance?.topic_proficiency_level.developing * 100)} />
-                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.critical * 100} key={3} style={{ backgroundColor: "#FD6845" }} label={Math.floor(topicPerformance?.topic_proficiency_level.critical * 100)} />
+                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.master * 100} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{topicPerformance?.topic_proficiency_level.master * 100}%</span>}
+                                        />
+                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.proficiency * 100} key={1} style={{ backgroundColor: "#9DCA45" }} 
+                                        label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{topicPerformance?.topic_proficiency_level.proficiency * 100}%</span>}
+                                        />
+                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.developing * 100} key={2} style={{ backgroundColor: "#FFCA28" }} 
+                                        label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{topicPerformance?.topic_proficiency_level.developing * 100}%</span>}
+                                        />
+                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.critical * 100} key={3} style={{ backgroundColor: "#FD6845" }} 
+                                        label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{topicPerformance?.topic_proficiency_level.critical * 100}%</span>}
+                                        />
                                     </ProgressBar>
                                 </div>
                             </div>
@@ -1159,8 +1174,8 @@ const RedinessPerformance = () => {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="class-card reportpercentbg2">
-                                    <div className='dfa mb20' style={{ gap: '5px' }}>
+                                <div className="class-card reportpercentbg2" onClick={() => setTopicAccuracyPopup(true)}>
+                                    <div className='dfa mb20' style={{ gap: '5px', cursor: "pointer" }}>
                                         <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
                                     </div>
                                     <div className='dfjs reportmainpercent'>
@@ -1169,17 +1184,6 @@ const RedinessPerformance = () => {
                                     </div>
                                 </div>
                             </div>
-                            {/* Growth */}
-
-                            {/* <div className="class-card reportpercentbg3">
-                                <div className='dfa mb20' style={{ gap: '5px' }}>
-                                    <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Growth</span>
-                                </div>
-                                <div className='dfjs reportmainpercent'>
-                                    <p style={{ color: '#24AD60' }}>{topicPerformance?.growth || 0}  <span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' }}>level up(s)</span></p>
-                                    <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
-                                </div>
-                            </div> */}
                         </div>
 
                         {/* Subtopics */}
@@ -1189,11 +1193,8 @@ const RedinessPerformance = () => {
                                 {topicPerformance?.subtopics.map((subtopic, index) => (
                                     <div key={index} className={`subtopic-box ${subtopic.completion === 1 ? "completed" : subtopic.completion === 0 ? "pending" : "default"}`} onClick={() => handleSubtopicClick(class_id, course_id, chapter_id, topicPerformance.topic_id, subtopic.subtopic_id)} style={{ cursor: "pointer" }}>
                                         <p style={{ margin: '0px', display: 'flex', alignItems: 'center' }} ><span className="subtopic-line"></span> {subtopic.subtopic_name}</p>
-                                        {subtopic.completion === 1 ? (
-                                            <Image src={ReportBadge} alt="Badge" className="subtopic-icon" width={40} height={40} />
-                                        ) : subtopic.completion === 0 ? (
-                                            <Image src={ReportFlag} alt="Flag" className="subtopic-icon" width={40} height={40} />
-                                        ) : null}
+                                        {subtopic.flag && <Image src={ReportBadge} alt="Badge" className="subtopic-icon" width={40} height={40} />}
+                                        {subtopic.badge && <Image src={ReportFlag} alt="Flag" className="subtopic-icon" width={40} height={40} />}
                                     </div>
                                 ))}
                             </div>
@@ -1352,8 +1353,8 @@ const RedinessPerformance = () => {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="class-card reportpercentbg2">
-                                    <div className='dfa mb20' style={{ gap: '5px' }}>
+                                <div className="class-card reportpercentbg2" onClick={() => setTopicAccuracyPopup(true)}>
+                                    <div className='dfa mb20' style={{ gap: '5px',cursor:"pointer" }}>
                                         <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
                                     </div>
                                     <div className='dfjs reportmainpercent'>
@@ -1392,7 +1393,7 @@ const RedinessPerformance = () => {
                                         key={topic.category}
                                         index={index}
                                         title={topic.topic_name}
-                                        status={topic.category}
+                                        status={topic.category === "master" ? "mastery" : topic.category}
                                         toggleState={toggleState}
                                         toggleSubtopic={toggleSubtopic}
                                         paaFeedback={topic.paa_feedback}
@@ -1404,6 +1405,86 @@ const RedinessPerformance = () => {
                     </div>
                 </div>
             )}
+
+                 {/* Modal Popup */}
+            <Modal show={AccuracyPopup} onHide={() => setAccuracyPopup(false)} centered>
+                <div className="custom-modal">
+
+                    <div className="dfjs ">
+                        <h3 className=" ">Overall Accuracy</h3>
+                        <button
+                            className="close-button"
+                            onClick={() => setAccuracyPopup(false)}
+                        >
+                            {" "}
+                            <RxCross2 />{" "}
+                        </button>
+                    </div>
+
+                    <div className="summary">
+                        <p>Total Question Attempted <span className="highlight">{accuracy?.total_questions_attempted}</span></p>
+                        <p>Overall Accuracy <span className="highlight">{accuracy?.overall_accuracy * 100}%</span></p>
+                    </div>
+
+                    <div className="accuracy-container">
+                        <div className="accuracy-box blue">
+
+                            <Image src={ReportBlurMan} alt='book' width={40} height={40} />
+                            <div className="accuracy-text">
+                                <span className="percent">{Math.floor(accuracy?.level_1_accuracy * 100)}%</span>
+                                <p>Remember & Understand</p>
+                            </div>
+                        </div>
+                        <div className="accuracy-box orange">
+                            <Image src={ReportRedMan} alt='book' width={40} height={40} />
+                            <div className="accuracy-text">
+                                <span className="percent">{Math.floor(accuracy?.level_2_accuracy * 100)}%</span>
+                                <p>Apply & Analyze</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </Modal>
+
+                             {/* Modal Popup */}
+            <Modal show={TopicAccuracyPopup} onHide={() => setTopicAccuracyPopup(false)} centered>
+                <div className="custom-modal">
+
+                    <div className="dfjs ">
+                        <h3 className=" ">Overall Accuracy</h3>
+                        <button
+                            className="close-button"
+                            onClick={() => setTopicAccuracyPopup(false)}
+                        >
+                            {" "}
+                            <RxCross2 />{" "}
+                        </button>
+                    </div>
+
+                    <div className="summary">
+                        <p>Total Question Attempted <span className="highlight">{TopicAccuracy?.total_questions_attempted}</span></p>
+                        <p>Overall Accuracy <span className="highlight">{TopicAccuracy?.overall_accuracy * 100}%</span></p>
+                    </div>
+
+                    <div className="accuracy-container">
+                        <div className="accuracy-box blue">
+
+                            <Image src={ReportBlurMan} alt='book' width={40} height={40} />
+                            <div className="accuracy-text">
+                                <span className="percent">{Math.floor(TopicAccuracy?.level_1_accuracy * 100)}%</span>
+                                <p>Remember & Understand</p>
+                            </div>
+                        </div>
+                        <div className="accuracy-box orange">
+                            <Image src={ReportRedMan} alt='book' width={40} height={40} />
+                            <div className="accuracy-text">
+                                <span className="percent">{Math.floor(TopicAccuracy?.level_2_accuracy * 100)}%</span>
+                                <p>Apply & Analyze</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </Modal>
             {isLoader ? <Loader /> : ""}
         </div>
 

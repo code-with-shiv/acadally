@@ -17,6 +17,8 @@ import Loader from "../components/Loader";
 import { ToastContainer } from 'react-toastify';
 import "react-toastify/dist/ReactToastify.css";
 
+import { useSearchParams } from 'next/navigation';
+
 
 const leapApiUrl = process.env.NEXT_PUBLIC_ONBOARDING_API_URL;
 const yourBearerToken = process.env.NEXT_PUBLIC_BEARER_TOKEN;
@@ -848,6 +850,9 @@ export default function AddChapter({ courseid }) {
 
     console.log('chapters ', chapters);
 
+    const searchParams = useSearchParams();
+    const schoolId_urlFromURL = searchParams.get("school_id");
+
     return (
         <DndProvider backend={HTML5Backend}>
             
@@ -855,8 +860,12 @@ export default function AddChapter({ courseid }) {
             <div className="right_content">
                 <div className="sch-creation-container">
                     <div className="left-section" >
-                        <Link href="/onboarding/course/list" className="link-button" style={{ display: showPreview ? 'none' : 'block' }}>
-                            <FaArrowLeft />
+                    <Link 
+                        href={`/onboarding/course/list?school_id=${schoolId_urlFromURL}`} 
+                        className="link-button" 
+                        style={{ display: showPreview ? 'none' : 'block' }}
+                        >
+                        <FaArrowLeft />
                         </Link>
                         <span>{schoolName}</span>
                     </div>

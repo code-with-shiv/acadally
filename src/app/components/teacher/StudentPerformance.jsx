@@ -929,7 +929,7 @@ const StudentPerformance = () => {
                                             key={topic.category}
                                             index={index}
                                             title={topic.topic_name}
-                                            status={topic.category}
+                                            status={topic.category === "master" ? "mastery" : topic.category}
                                             toggleState={toggleState}
                                             toggleSubtopic={toggleSubtopic}
                                             paaFeedback={topic.paa_feedback}
