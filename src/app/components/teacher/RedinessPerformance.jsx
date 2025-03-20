@@ -1,7 +1,7 @@
 'use client';
 import '../../../../public/style/teacher.css';
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import Select from 'react-select';
 import { FiChevronDown } from 'react-icons/fi';
 import { FaChevronRight } from "react-icons/fa6";
@@ -31,7 +31,7 @@ import BoosterUpArrow from '../../../../public/images/studentimg/BoosterUpArrow.
 import BoosterUpBigArrow from '../../../../public/images/studentimg/BoosterUpBigArrow.svg';
 import Loader from "../../components/teacher/Loader";
 import ReportShot from '../../../../public/images/teacher/ReportShot.svg';
-import { FiChevronUp } from 'react-icons/fi'; 
+import { FiChevronUp } from 'react-icons/fi';
 import { getChapter_Crq_Performance, getChapterPerformance, getChapterPerformanceBreakdown, getChapterTopicPerformance, chapter_subtopic_student_attempts, chapter_student_performance_breakdown } from '../../api/teacherAPI';
 import ClassDropdown from "./ClassDropdown";
 import { set } from 'date-fns';
@@ -53,6 +53,49 @@ const RedinessPerformance = () => {
 
     const [isPopupOpen, setPopupOpen] = useState(false);
     const [isStudentPopupOpen, setStudentPopupOpen] = useState(false);
+    const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+    const [selectedOption, setSelectedOption] = useState(null);
+
+    const tooltipRef = useRef(null);
+    const buttonRef = useRef(null);
+
+    // Options to display in the tooltip
+    const options = [
+        'Badged first',
+        'Flagged first',
+        'Proficiency - High to Low',
+        'Proficiency - Low to High',
+        'Completion - High to Low',
+        'Completion - Low to high',
+    ];
+
+    const handleTooltipToggle = () => {
+        setIsTooltipVisible(!isTooltipVisible);
+    };
+
+    const handleSelectOption = (option) => {
+        setSelectedOption(option);
+        setIsTooltipVisible(false); // Close the tooltip after selecting
+    };
+
+    // Close the tooltip if clicked outside
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (
+                tooltipRef.current && !tooltipRef.current.contains(event.target) &&
+                buttonRef.current && !buttonRef.current.contains(event.target)
+            ) {
+                setIsTooltipVisible(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
+
 
     const [studentData, setStudentData] = useState({
         chapter_name: "",
@@ -198,7 +241,7 @@ const RedinessPerformance = () => {
     };
 
     useEffect(() => {
-        setIsLoader(true); 
+        setIsLoader(true);
         if (class_id === null || course_id === null || chapter_id === null) return;
 
         const fetchData = async () => {
@@ -244,7 +287,7 @@ const RedinessPerformance = () => {
     const [studentsDoingWell, setStudentsDoingWell] = useState([]);
 
     const handleTopicSelect = async (class_id, course_id, chapter_id, lu_id) => {
-        setIsLoader(true); 
+        setIsLoader(true);
         if (selectedChapter === "readiness") {
             setSubTopicPopup(true);
             try {
@@ -263,8 +306,8 @@ const RedinessPerformance = () => {
                 }
             } catch (error) {
                 console.error("Error fetching progress data:", error);
-            }finally {
-                setIsLoader(false); 
+            } finally {
+                setIsLoader(false);
             }
         } else {
             setPopupOpen(true);
@@ -294,15 +337,15 @@ const RedinessPerformance = () => {
                 }
             } catch (error) {
                 console.error("Error fetching topic performance:", error);
-            }finally {
-                setIsLoader(false); 
+            } finally {
+                setIsLoader(false);
             }
         }
     };
 
 
     const handleStudentClick = async (class_id, course_id, chapter_id, student_id) => {
-        setIsLoader(true); 
+        setIsLoader(true);
         if (selectedChapter === "readiness") {
         } else {
             setStudentPopupOpen(true);
@@ -327,8 +370,8 @@ const RedinessPerformance = () => {
                 }
             } catch (error) {
                 console.error("Error fetching topic performance:", error);
-            }finally {
-                setIsLoader(false); 
+            } finally {
+                setIsLoader(false);
             }
         }
     };
@@ -343,7 +386,7 @@ const RedinessPerformance = () => {
     };
 
     const handleSubtopicClick = async (class_id, course_id, chapter_id, topic_id, lu_id) => {
-        setIsLoader(true); 
+        setIsLoader(true);
         console.log(class_id, course_id, chapter_id, topic_id, lu_id);
         try {
             // Fetch students' attempts for the selected subtopic
@@ -371,7 +414,7 @@ const RedinessPerformance = () => {
         } catch (error) {
             console.error("Error fetching subtopic student attempts:", error);
         } finally {
-            setIsLoader(false); 
+            setIsLoader(false);
         }
     };
 
@@ -665,10 +708,10 @@ const RedinessPerformance = () => {
     const filteredStudents = students?.filter((student) =>
         student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
     );
-    console.log('grade - ',grade, ' courseid - ',course_id);
+    console.log('grade - ', grade, ' courseid - ', course_id);
     const handleGoBack = () => {
         router.back();
-      };
+    };
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
@@ -713,6 +756,15 @@ const RedinessPerformance = () => {
                     </div>
                     <div style={{ width: '100%' }}>
                         <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
+                        
+                            {selectedChapter === "performance" && (
+                                <ProgressBar
+                                    now={chapter_proficiency_level?.master * 100}
+                                    key={1}
+                                    style={{ backgroundColor: '#24AD60' }}
+                                    label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter_proficiency_level?.master * 100)}%</span>}
+                                />
+                            )}
                             <ProgressBar now={chapter_proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(chapter_proficiency_level?.proficiency * 100)}%</span>} />
                             <ProgressBar now={chapter_proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(chapter_proficiency_level?.developing * 100)}%</span>} />
                             <ProgressBar now={chapter_proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(chapter_proficiency_level?.critical * 100)}%</span>} />
@@ -810,7 +862,41 @@ const RedinessPerformance = () => {
                         <input type="text" class="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                     </div>
 
-                    <p style={{ fontSize: '12px' }}> <Image src={ReportShot} alt="Report Shot" width={15} height={15} /> Sort by </p>
+                    <div style={{ fontSize: '12px' }}>
+                        <div className="tch_repo_tooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
+                            <Image src={ReportShot}
+                                alt="Issue"
+                                width={15}
+                                height={15}
+                                onClick={handleTooltipToggle}
+                            />
+
+                            {isTooltipVisible && (
+                                <div className="tch_repo_tooltip-click" ref={tooltipRef}>
+                                    <div
+                                        className="chart-Legend"
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'flex-start',
+                                            flexDirection: 'column',
+                                        }}
+                                    >
+                                        {options.map((option, index) => (
+                                            <p
+                                                key={index}
+                                                className={selectedOption === option ? 'active' : ''}
+                                                style={{ fontSize: '13px', cursor: 'pointer', padding: '8px', width: '100%', margin: '0px' }}
+                                                onClick={() => handleSelectOption(option)}
+                                            >
+                                                {option}
+                                            </p>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                        Sort by
+                    </div>
 
                     <button className="reportNotAttempt" onClick={() => setShowPopup(true)}>Not Attempted <FaChevronRight /> </button>
                 </div>
@@ -840,8 +926,8 @@ const RedinessPerformance = () => {
                                     <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
                                     <div style={{ width: 40, height: 40 }}>
                                         <CircularProgressbar
-                                            value={sub.completion !== null ? Math.floor(sub.completion*100) : 0} // Default to 0 if null
-                                            text={sub.completion !== null ? `${Math.floor(sub.completion*100)}%` : "N/A"} 
+                                            value={sub.completion !== null ? Math.floor(sub.completion * 100) : 0} // Default to 0 if null
+                                            text={sub.completion !== null ? `${Math.floor(sub.completion * 100)}%` : "N/A"}
                                             strokeWidth={10}
                                             styles={buildStyles({
                                                 textSize: '24px',
@@ -859,13 +945,9 @@ const RedinessPerformance = () => {
                                     <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
                                     <div style={{ width: '100%' }}>
                                         <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
-
                                             <ProgressBar now={level.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level.proficiency * 100}%</span>} />
-
                                             <ProgressBar now={level.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level.developing * 100}%</span>} />
-
                                             <ProgressBar now={level.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level.critical * 100}%</span>} />
-
                                         </ProgressBar>
                                     </div>
                                 </div>
@@ -895,8 +977,8 @@ const RedinessPerformance = () => {
                                 <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
                                 <div style={{ width: 40, height: 40 }}>
                                     <CircularProgressbar
-                                        value={student.completion !== null ? Math.floor(student.completion*100) : 0} // Default to 0 if null
-                                        text={student.completion !== null ? `${Math.floor(student.completion*100)}%` : "N/A"} 
+                                        value={student.completion !== null ? Math.floor(student.completion * 100) : 0} // Default to 0 if null
+                                        text={student.completion !== null ? `${Math.floor(student.completion * 100)}%` : "N/A"}
                                         strokeWidth={10}
                                         styles={buildStyles({
                                             textSize: '24px',
@@ -1048,7 +1130,7 @@ const RedinessPerformance = () => {
                                 <div style={{ width: '100%' }}>
                                     <ProgressBar style={{ height: "40px", borderRadius: "10px" }}>
                                         <ProgressBar now={topicPerformance?.topic_proficiency_level.proficiency * 100} key={1} style={{ backgroundColor: "#9DCA45" }} label={Math.floor(topicPerformance?.topic_proficiency_level.proficiency * 100)} />
-                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.developing * 100} key={2} style={{ backgroundColor: "#FFCA28" }} label={Math.floor(topicPerformance?.topic_proficiency_level.developing * 100)}/>
+                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.developing * 100} key={2} style={{ backgroundColor: "#FFCA28" }} label={Math.floor(topicPerformance?.topic_proficiency_level.developing * 100)} />
                                         <ProgressBar now={topicPerformance?.topic_proficiency_level.critical * 100} key={3} style={{ backgroundColor: "#FD6845" }} label={Math.floor(topicPerformance?.topic_proficiency_level.critical * 100)} />
                                     </ProgressBar>
                                 </div>
@@ -1322,7 +1404,7 @@ const RedinessPerformance = () => {
                     </div>
                 </div>
             )}
-             {isLoader ? <Loader /> : ""}
+            {isLoader ? <Loader /> : ""}
         </div>
 
     );

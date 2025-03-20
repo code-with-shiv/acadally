@@ -99,6 +99,13 @@ const Sidebar = ({
     router.push(`/student/raiseticket`);
   };
 
+  const handleNotification = () => {
+    setIsLoader(true);
+    router.push(`/student/notification`);
+  };
+
+
+
   const handleGemChange = (increment) => {
     if (gemCount + increment >= 1) {
       let totalCount = gemCount + increment;
@@ -341,16 +348,13 @@ const Sidebar = ({
       </nav>
 
       <div className="bottom-icons">
-        <Link href="/" className="bottom-cards">
+        <button className="bottom-cards" onClick={handleNotification}>
           {" "}
-          <Image src={Bell} alt="Bell Icon" width={25} />{" "}
-        </Link>
-        {/* <Link href="/" className="bottom-cards">
-          {" "}
-          <Image src={Faq} alt="Faq Icon" width={25} />
-        </Link> */}
+          <Image src={Bell} alt="Help Icon" width={25} />
+        </button>
+
+
         <button className="bottom-cards" onClick={handleRaiseTicket}>
-          {/* <Link href="/" className="bottom-cards"  onClick={handleRaiseTicket}> */}
           {" "}
           <Image src={Help} alt="Help Icon" width={25} />
         </button>

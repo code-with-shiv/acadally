@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo , useRef} from 'react';
 import Select from 'react-select';
 // import { FiChevronDown } from 'react-icons/fi';
 import Image from 'next/image';
@@ -38,14 +38,56 @@ const GradeSection = () => {
     const [isPopupOpen, setPopupOpen] = useState(false);
     const [isLoader, setIsLoader] = useState(false);
     const [class_id, setClassId] = useState(null);
-    const [course_id, setCourseId] = useState(null); 
+    const [course_id, setCourseId] = useState(null);
 
     const studentsNeedingAttention = ["notAttempted", "critical", "developing"];
     const studentsDoingWell = ["master", "proficient"];
     const handleClosePopup = () => {
         setPopupOpen(false);
     };
+    const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+    const [selectedOption, setSelectedOption] = useState(null);
 
+     // Reference for the tooltip container
+  const tooltipRef = useRef(null);
+  const buttonRef = useRef(null);
+
+    // Options to display in the tooltip
+    const options = [
+        'Badged first',
+        'Flagged first',
+        'Proficiency - High to Low',
+        'Proficiency - Low to High',
+        'Completion - High to Low',
+        'Completion - Low to high',
+    ];
+
+    const handleTooltipToggle = () => {
+        setIsTooltipVisible(!isTooltipVisible);
+    };
+
+    const handleSelectOption = (option) => {
+        setSelectedOption(option);
+        setIsTooltipVisible(false); // Close the tooltip after selecting
+    };
+
+     // Close the tooltip if clicked outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        tooltipRef.current && !tooltipRef.current.contains(event.target) && 
+        buttonRef.current && !buttonRef.current.contains(event.target)
+      ) {
+        setIsTooltipVisible(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
     useEffect(() => {
         const searchParams = new URLSearchParams(window.location.search);
@@ -117,7 +159,7 @@ const GradeSection = () => {
     };
 
     useEffect(() => {
-        setIsLoader(true); 
+        setIsLoader(true);
         if (!class_id || !course_id) return;
 
         // Fetch chapters
@@ -154,7 +196,7 @@ const GradeSection = () => {
         setCourseId(newCourseId);
         setSelectedClass(selectedOption);
     };
-        
+
     const [searchQuery, setSearchQuery] = useState("");
 
     const filteredChapters = chapters.filter((chapter) =>
@@ -177,7 +219,7 @@ const GradeSection = () => {
     };
     const handleGoBack = () => {
         router.back();
-      };
+    };
 
     return (
         <div className="class-overview-container">
@@ -190,14 +232,47 @@ const GradeSection = () => {
                 </div>
                 <div className='dfa' style={{ gap: '10px' }}>
                     <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                       
+
                         <div class="report-search-container">
                             <div class="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
-                            <input type="text" class="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}/>
+                            <input type="text" class="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                        </div>
+                        <div style={{ fontSize: '12px' }}>
+                            <div className="tch_repo_tooltip-container-click" style={{marginRight:'5px'}} ref={buttonRef}>
+                                <Image src={ReportShot}
+                                    alt="Issue"
+                                    width={15}
+                                    height={15}
+                                    onClick={handleTooltipToggle}
+                                />
+
+                                {isTooltipVisible && (
+                                    <div className="tch_repo_tooltip-click" ref={tooltipRef}>
+                                        <div
+                                            className="chart-Legend"
+                                            style={{
+                                                display: 'flex',
+                                                alignItems: 'flex-start',
+                                                flexDirection: 'column',
+                                            }}
+                                        >
+                                            {options.map((option, index) => (
+                                                <p
+                                                    key={index}
+                                                    className={selectedOption === option ? 'active' : ''}
+                                                    style={{ fontSize: '13px', cursor: 'pointer', padding: '8px', width:'100%' , margin:'0px' }}
+                                                    onClick={() => handleSelectOption(option)}
+                                                >
+                                                    {option}
+                                                </p>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                            Sort by
                         </div>
 
-                        <p style={{ fontSize: '12px' }}> <Image src={ReportShot} alt="Report Shot" width={15} height={15} /> Sort by </p>
-                    
                     </div>
                     <div className="dropdown-container">
                         <ClassDropdown onClassChange={handleClassSelect} />
@@ -257,8 +332,8 @@ const GradeSection = () => {
                                     <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
                                     <div style={{ width: 40, height: 40 }}>
                                         <CircularProgressbar
-                                            value={chapter.completion !== null ? Math.floor(chapter.completion*100) : 0} // Default to 0 if null
-                                            text={chapter.completion !== null ? `${Math.floor(chapter.completion*100)}%` : "N/A"} // Show N/A if null
+                                            value={chapter.completion !== null ? Math.floor(chapter.completion * 100) : 0} // Default to 0 if null
+                                            text={chapter.completion !== null ? `${Math.floor(chapter.completion * 100)}%` : "N/A"} // Show N/A if null
                                             strokeWidth={10}
                                             styles={buildStyles({
                                                 textSize: '24px',
@@ -281,32 +356,32 @@ const GradeSection = () => {
                                 <div className='df' style={{ width: '30%' }}>
                                     <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
                                     <div style={{ width: '100%' }}>
-                                    <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
-                                        <ProgressBar
-                                            now={chapter.proficiency_level.master * 100}
-                                            key={1}
-                                            style={{ backgroundColor: '#24AD60' }}
-                                            label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.master * 100)}%</span>}
-                                        />
-                                        <ProgressBar
-                                            now={chapter.proficiency_level.proficiency * 100}
-                                            key={2}
-                                            style={{ backgroundColor: '#9DCA45' }}
-                                            label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.proficiency * 100)}%</span>}
-                                        />
-                                        <ProgressBar
-                                            now={chapter.proficiency_level.developing * 100}
-                                            key={3}
-                                            style={{ backgroundColor: '#FFCA28' }}
-                                            label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.developing * 100)}%</span>}
-                                        />
-                                        <ProgressBar
-                                            now={chapter.proficiency_level.critical * 100}
-                                            key={4}
-                                            style={{ backgroundColor: '#FD6845' }}
-                                            label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.critical * 100)}%</span>}
-                                        />
-                                    </ProgressBar>
+                                        <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
+                                            <ProgressBar
+                                                now={chapter.proficiency_level.master * 100}
+                                                key={1}
+                                                style={{ backgroundColor: '#24AD60' }}
+                                                label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.master * 100)}%</span>}
+                                            />
+                                            <ProgressBar
+                                                now={chapter.proficiency_level.proficiency * 100}
+                                                key={2}
+                                                style={{ backgroundColor: '#9DCA45' }}
+                                                label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.proficiency * 100)}%</span>}
+                                            />
+                                            <ProgressBar
+                                                now={chapter.proficiency_level.developing * 100}
+                                                key={3}
+                                                style={{ backgroundColor: '#FFCA28' }}
+                                                label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.developing * 100)}%</span>}
+                                            />
+                                            <ProgressBar
+                                                now={chapter.proficiency_level.critical * 100}
+                                                key={4}
+                                                style={{ backgroundColor: '#FD6845' }}
+                                                label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.critical * 100)}%</span>}
+                                            />
+                                        </ProgressBar>
                                     </div>
                                 </div>
 
@@ -339,14 +414,14 @@ const GradeSection = () => {
                                         </p>
                                     </div>
                                 </div>
-                                
+
                                 <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
                                     <Image src={ReportFlag} alt="Flag" width={20} height={20} />
                                     <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
                                     <div style={{ width: 40, height: 40 }}>
                                         <CircularProgressbar
-                                            value={Math.floor(student.completion*100)}
-                                            text={`${Math.floor(student.completion*100)}%`}
+                                            value={Math.floor(student.completion * 100)}
+                                            text={`${Math.floor(student.completion * 100)}%`}
                                             strokeWidth={10}
                                             styles={buildStyles({
                                                 textSize: '24px',
@@ -357,7 +432,7 @@ const GradeSection = () => {
                                         />
                                     </div>
                                 </div>
-                                
+
                                 <div style={{
                                     width: '1.5px',
                                     height: '50px',
