@@ -103,7 +103,7 @@ const ProfilePage = ({ subjectData }) => {
     setIsloader(true);
     router.push(`/student/editprofile`);
   };
-  // console.log(subjectData);
+  console.log('subjectData',subjectData);
   return (
     <div className="profile-container">
       {subjectData && subjectData.data && (

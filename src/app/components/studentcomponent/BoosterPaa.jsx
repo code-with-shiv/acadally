@@ -74,7 +74,7 @@ const PaaReview = () => {
     setIsloader(true);
     try {
       const response = await axiosInstance.post('/test_generator/start_paa', {
-        section_id: paaData.data.section_d,
+        section_id: paaData.data.section_id,
         course_id: paaData.data.course_id,
         chapter_id: paaData.data.chapter_id,
         topic_id: paaData.data.topic_id,

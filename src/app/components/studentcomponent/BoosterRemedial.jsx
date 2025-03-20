@@ -338,6 +338,7 @@ const handleReview = () => {
                               }
                             >
                               <div className="dfac1">
+                              {item?.tag ? (
                               <button
                           className={
                             item?.tag == "Proficient"
@@ -349,6 +350,8 @@ const handleReview = () => {
                         >
                           {item?.tag}
                         </button>
+                              ):null}
+
                                 <p className="topcard-txt">{item.lu_name}</p>
                               </div>
                             </div>
@@ -369,7 +372,7 @@ const handleReview = () => {
 
                             <div className="booster-feedback-topcard3">
                               <div className="dfac1">
-
+{item?.tag ? (
                               <button
                           className={
                             item?.tag == "Proficient"
@@ -381,6 +384,7 @@ const handleReview = () => {
                         >
                           {item?.tag}
                         </button>
+):null }
                                 <p className="topcard-txt">{item.lu_name}</p>
                               </div>
                             </div>
@@ -417,6 +421,7 @@ const handleReview = () => {
                                       }
                                     >
                                       <div className="dfac1">
+                                      {itemchild?.tag ? (
                                       <button
                           className={
                             itemchild?.tag == "Proficient"
@@ -428,6 +433,7 @@ const handleReview = () => {
                         >
                           {itemchild?.tag}
                         </button>
+                                      ):null}
                                         <p className="topcard-txt">
                                           {itemchild.lu_name}
                                         </p>
@@ -453,6 +459,7 @@ const handleReview = () => {
 
                                     <div className="booster-feedback-topcard4">
                                       <div className="dfac1">
+                                      {itemchild?.tag ? (
                                       <button
                           className={
                             itemchild?.tag == "Proficient"
@@ -464,6 +471,7 @@ const handleReview = () => {
                         >
                           {itemchild?.tag}
                         </button>
+                                      ):null}
                                         <p className="topcard-txt">
                                           {itemchild.lu_name}
                                         </p>
@@ -505,6 +513,7 @@ const handleReview = () => {
                                               }
                                             >
                                               <div className="dfac1">
+                                              {sub?.tag ? (
                                               <button
                           className={
                             sub?.tag == "Proficient"
@@ -516,6 +525,7 @@ const handleReview = () => {
                         >
                           {sub?.tag}
                         </button>
+                                              ):null}
                                                 <p className="topcard-txt">
                                                   {sub.lu_name}
                                                 </p>
@@ -541,6 +551,7 @@ const handleReview = () => {
 
                                             <div className="booster-feedback-topcard3">
                                               <div className="dfac1">
+                                              {sub?.tag ? (
                                               <button
                           className={
                             sub?.tag == "Proficient"
@@ -552,6 +563,7 @@ const handleReview = () => {
                         >
                           {sub?.tag}
                         </button>
+                                              ):null}
                                                 <p className="topcard-txt">
                                                   {sub.lu_name}
                                                 </p>
