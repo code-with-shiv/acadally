@@ -13,6 +13,7 @@ import ReportGrow from '../../../../public/images/teacher/ReportGrow.svg';
 import ReportVector from '../../../../public/images/teacher/ReportVector.svg';
 import BookAlt from '../../../../public/images/teacher/book-alt.svg';
 
+import Loader from "../../components/teacher/Loader";
 import ReportStudent from '../../../../public/images/teacher/ReportStudent.svg';
 import ReportTeacher from '../../../../public/images/teacher/ReportTeacher.svg';
 import ReportBlurMan from '../../../../public/images/teacher/ReportBlurMan.svg';
@@ -25,7 +26,6 @@ import { useTeacherClasses } from '../../hooks/teacher/useTeacherClasses';
 import Skeleton from '../../components/Skeleton';
 // import { useTeacherAssignedChapter } from '../../hooks/teacher/useTeacherAssignedChapter';
 import { getTeacherClassPerformance, fetchTeacherClasses, fetchTeacherAssignedChapter } from '../../api/teacherAPI';
-// import Loader from "../../components/Loader";
 import { useRouter } from "next/navigation";
 
 const Reports = () => {
@@ -36,7 +36,7 @@ const Reports = () => {
     const [chartData, setChartData] = useState([]);
     const [sectionNames, setSectionNames] = useState([]);
     const [selectedGrade, setSelectedGrade] = useState(6);
-    const [loading, setLoading] = useState(true);
+    const [isLoader, setIsLoader] = useState(false);
     const [showPopup, setShowPopup] = useState(false);
     const router = useRouter();
 
@@ -52,28 +52,27 @@ const Reports = () => {
         // Only call API functions if selectedSubject.label exists
         if (selectedSubject?.label) {
             // Fetch teacher classes
+            setIsLoader(true);
             const fetchClasses = async () => {
                 try {
-                    setClassesLoading(true);
                     const data = await fetchTeacherClasses(selectedSubject.label);
                     setClasses(data.data);
                 } catch (error) {
                     setClassesError(error);
                 } finally {
-                    setClassesLoading(false);
+                    setIsLoader(false);
                 }
             };
 
             // Fetch assigned chapters
             const fetchAssignedChapter = async () => {
                 try {
-                    setAssignedChapterLoading(true);
                     const data = await fetchTeacherAssignedChapter(selectedSubject.label);
                     setAssignedChapter(data.data);
                 } catch (error) {
                     setAssignedChapterError(error);
                 } finally {
-                    setAssignedChapterLoading(false);
+                    setIsLoader(false);
                 }
             };
 
@@ -82,6 +81,67 @@ const Reports = () => {
             fetchAssignedChapter();
         }
     }, [selectedSubject?.label]); // Re-run the effect when selectedSubject.label changes
+
+    const fetchTeacherPerformanceData = async () => {
+        setIsLoader(true); 
+        try {
+            const response = await getTeacherPerformance();
+            if (response.status === "success") {
+                setTeacherData(response.data);
+            }
+        } catch (error) {
+            console.error("Error fetching teacher performance data:", error);
+        } finally {
+            setIsLoader(false); 
+        }
+    };
+
+    const { teacher_proficiency_level, completion, accuracy, growth, subject_list, grades } = teacherData || {};
+
+    const fetchClassPerformanceData = async () => {
+        setIsLoader(true); 
+        if (!selectedSubject || !selectedGrade) return;
+        try {
+            const result = await getTeacherClassPerformance(selectedSubject.value, selectedGrade);
+            if (result.status === 'success') {
+                const uniqueSections = result.data.grade_performance.map(section => section.section_name);
+                setSectionNames([...new Set(uniqueSections)]);
+                const formattedData = result.data.grade_performance[0].chapters.map(chapter => {
+                    const chapterData = { name: chapter.chapter_name };
+                    result.data.grade_performance.forEach(section => {
+                        const classData = section.chapters.find(ch => ch.chapter_name === chapter.chapter_name);
+                        chapterData[section.section_name] = classData ? Math.floor(classData.chapter_proficiency * 100) : 0;
+                    });
+                    return chapterData;
+                });
+                setChartData(formattedData);
+            }
+        } catch (error) {
+            console.error('Error fetching performance data:', error);
+        } finally {
+            setIsLoader(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchTeacherPerformanceData();
+    }, []);
+
+    useEffect(() => {
+        fetchClassPerformanceData();
+    }, [selectedSubject, selectedGrade]);
+
+    useEffect(() => {
+        setIsLoader(true); 
+        if (teacherData?.subject_list?.length > 0) {
+            setSelectedSubject({ label: teacherData.subject_list[0], value: teacherData.subject_list[0] });
+        }
+        if (teacherData?.grades?.length > 0) {
+            setSelectedGrade(teacherData.grades[0]);
+        } 
+        setIsLoader(false);
+    }, [teacherData]);
+
 
 
     console.log('AssignedChapter - ', AssignedChapter);
@@ -195,63 +255,6 @@ const Reports = () => {
     ];
 
 
-
-    const fetchTeacherPerformanceData = async () => {
-        try {
-            const response = await getTeacherPerformance();
-            if (response.status === "success") {
-                setTeacherData(response.data);
-            }
-        } catch (error) {
-            console.error("Error fetching teacher performance data:", error);
-        }
-    };
-
-
-    const { teacher_proficiency_level, completion, accuracy, growth, subject_list, grades } = teacherData || {};
-
-    const fetchClassPerformanceData = async () => {
-        // setLoading(true);
-        if (!selectedSubject || !selectedGrade) return;
-        try {
-            const result = await getTeacherClassPerformance(selectedSubject.value, selectedGrade);
-            if (result.status === 'success') {
-                const uniqueSections = result.data.grade_performance.map(section => section.section_name);
-                setSectionNames([...new Set(uniqueSections)]);
-                const formattedData = result.data.grade_performance[0].chapters.map(chapter => {
-                    const chapterData = { name: chapter.chapter_name };
-                    result.data.grade_performance.forEach(section => {
-                        const classData = section.chapters.find(ch => ch.chapter_name === chapter.chapter_name);
-                        chapterData[section.section_name] = classData ? Math.floor(classData.chapter_proficiency * 100) : 0;
-                    });
-                    return chapterData;
-                });
-                setChartData(formattedData);
-            }
-        } catch (error) {
-            console.error('Error fetching performance data:', error);
-        } finally {
-            // setLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        fetchTeacherPerformanceData();
-    }, []);
-
-    useEffect(() => {
-        fetchClassPerformanceData();
-    }, [selectedSubject, selectedGrade]);
-
-    useEffect(() => {
-        if (teacherData?.subject_list?.length > 0) {
-            setSelectedSubject({ label: teacherData.subject_list[0], value: teacherData.subject_list[0] });
-        }
-        if (teacherData?.grades?.length > 0) {
-            setSelectedGrade(teacherData.grades[0]);
-        }
-    }, [teacherData]);
-
     const filteredData = selectedClass === 'All' ? chartData : chartData.filter(data => Object.keys(data).includes(selectedClass));
     const colors = ['#6166AE', '#9DCA45', '#FF8A00']; // Define a consistent color array
 
@@ -267,7 +270,7 @@ const Reports = () => {
     };
     return (
         <div className="class-overview-container">
-            {/* {loading ? <Loader /> : ''} */}
+           
             <div className="class-overview-header">
                 <div className="classheading">
                     <h2>Performance Overview</h2>
@@ -552,7 +555,7 @@ const Reports = () => {
 
             <div className="chapter-cards">
                 {/* Loading state with Skeletons */}
-                {classesLoading ? (
+                {/* {classesLoading ? (
                     <div className="classes-container">
                         {Array.from({ length: 3 }).map((_, index) => (
                             <div key={index} className="class-card">
@@ -569,7 +572,7 @@ const Reports = () => {
                             </div>
                         ))}
                     </div>
-                ) : (
+                ) : ( */}
                     <div className="classes-container">
                         {classes?.classes?.map((classItem, index) => (
                             <div className="chapter-cards" key={index} onClick={() => handleClassClick(classItem.section_id, classItem.course_id)}
@@ -588,7 +591,7 @@ const Reports = () => {
                         ))}
                     </div>
 
-                )}
+                {/* )} */}
             </div>
 
 
@@ -630,7 +633,7 @@ const Reports = () => {
                             <div className="teacher-progress" style={{ display: 'flex', alignItems: 'center', gap: '20px', marginTop: '10px' }}>
                                 <div style={{ flex: 1 }}>
                                     <div className="progress-header">
-                                        <p className="learning-index-label">Learning Index</p>
+                                        <p className="learning-index-label">Proficiency</p>
                                     </div>
                                     <div style={{ width: '100%' }}>
                                         <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
@@ -714,6 +717,7 @@ const Reports = () => {
                     </div>
                 </div>
             </Modal>
+            {isLoader ? <Loader /> : ""}
         </div>
     );
 };

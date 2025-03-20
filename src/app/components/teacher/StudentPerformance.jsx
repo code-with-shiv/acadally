@@ -25,7 +25,7 @@ import ReportBoosterArrow1 from '../../../../public/images/teacher/ReportBooster
 import ReportBoosterArrow2 from '../../../../public/images/teacher/ReportBoosterArrow2.png';
 import BoosterUpArrow from '../../../../public/images/studentimg/BoosterUpArrow.svg';
 import BoosterUpBigArrow from '../../../../public/images/studentimg/BoosterUpBigArrow.svg';
-
+import Loader from "../../components/teacher/Loader";
 import ReportShot from '../../../../public/images/teacher/ReportShot.svg';
 import { FiChevronDown, FiChevronUp } from 'react-icons/fi'; // Chevron icons for toggle
 
@@ -42,6 +42,7 @@ const StudentPerformance = () => {
     const [class_id, setClassId] = useState(null);
     const [course_id, setCourseId] = useState(null);
     const [student_id, setChapterId] = useState(null);
+   const [isLoader, setIsLoader] = useState(false);
 
     const handleClosePopup = () => {
         setStudentPopupOpen(false);
@@ -170,6 +171,7 @@ const StudentPerformance = () => {
     const [studentPerformance, setStudentPerformance] = useState(null);
 
     useEffect(() => {
+        setIsLoader(true);
         const fetchPerformanceData = async () => {
             try {
                 const response = await student_performance(class_id, course_id, student_id);
@@ -178,6 +180,8 @@ const StudentPerformance = () => {
                 }
             } catch (error) {
                 console.error("Error fetching student performance:", error);
+            }finally {
+                setIsLoader(false);
             }
         };
 
@@ -411,7 +415,7 @@ const StudentPerformance = () => {
 
     const handleStudentClick = async (class_id, course_id, chapter_id, student_id) => {
         setStudentPopupOpen(true);
-
+        setIsLoader(true); 
         try {
             const response = await chapter_student_performance_breakdown(class_id, course_id, chapter_id, student_id);
 
@@ -430,6 +434,8 @@ const StudentPerformance = () => {
             }
         } catch (error) {
             console.error("Error fetching topic performance:", error);
+        }finally {
+            setIsLoader(false); 
         }
     };
 
@@ -477,11 +483,14 @@ const StudentPerformance = () => {
             ],
         },
     ];
+    const handleGoBack = () => {
+        router.back();
+      };
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
                 <div className="classheading">
-                    <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
+                    <span onClick={handleGoBack} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </span>
                     <h2>{studentPerformance?.student_name}</h2>
@@ -835,6 +844,7 @@ const StudentPerformance = () => {
                     </div>
                 </div>
             )}
+             {isLoader ? <Loader /> : ""}
         </div>
     );
 

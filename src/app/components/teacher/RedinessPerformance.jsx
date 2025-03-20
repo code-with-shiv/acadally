@@ -29,11 +29,9 @@ import ReportBoosterArrow1 from '../../../../public/images/teacher/ReportBooster
 import ReportBoosterArrow2 from '../../../../public/images/teacher/ReportBoosterArrow2.png';
 import BoosterUpArrow from '../../../../public/images/studentimg/BoosterUpArrow.svg';
 import BoosterUpBigArrow from '../../../../public/images/studentimg/BoosterUpBigArrow.svg';
-
-
+import Loader from "../../components/teacher/Loader";
 import ReportShot from '../../../../public/images/teacher/ReportShot.svg';
-import { FiChevronUp } from 'react-icons/fi'; // Chevron icons for toggle
-
+import { FiChevronUp } from 'react-icons/fi'; 
 import { getChapter_Crq_Performance, getChapterPerformance, getChapterPerformanceBreakdown, getChapterTopicPerformance, chapter_subtopic_student_attempts, chapter_student_performance_breakdown } from '../../api/teacherAPI';
 import ClassDropdown from "./ClassDropdown";
 import { set } from 'date-fns';
@@ -47,7 +45,7 @@ const RedinessPerformance = () => {
     const [loading, setLoading] = useState(true);
     const [showPopup, setShowPopup] = useState(false);
     const [subTopicPopup, setSubTopicPopup] = useState(false);
-
+    const [isLoader, setIsLoader] = useState(false);
     const [class_id, setClassId] = useState(null);
     const [course_id, setCourseId] = useState(null);
     const [chapter_id, setChapterId] = useState(null);
@@ -200,6 +198,7 @@ const RedinessPerformance = () => {
     };
 
     useEffect(() => {
+        setIsLoader(true); 
         if (class_id === null || course_id === null || chapter_id === null) return;
 
         const fetchData = async () => {
@@ -216,7 +215,7 @@ const RedinessPerformance = () => {
             } catch (error) {
                 console.error(`Error fetching ${selectedChapter} data:`, error);
             } finally {
-                setLoading(false);
+                setIsLoader(false);
             }
         };
 
@@ -245,6 +244,7 @@ const RedinessPerformance = () => {
     const [studentsDoingWell, setStudentsDoingWell] = useState([]);
 
     const handleTopicSelect = async (class_id, course_id, chapter_id, lu_id) => {
+        setIsLoader(true); 
         if (selectedChapter === "readiness") {
             setSubTopicPopup(true);
             try {
@@ -263,6 +263,8 @@ const RedinessPerformance = () => {
                 }
             } catch (error) {
                 console.error("Error fetching progress data:", error);
+            }finally {
+                setIsLoader(false); 
             }
         } else {
             setPopupOpen(true);
@@ -292,12 +294,15 @@ const RedinessPerformance = () => {
                 }
             } catch (error) {
                 console.error("Error fetching topic performance:", error);
+            }finally {
+                setIsLoader(false); 
             }
         }
     };
 
 
     const handleStudentClick = async (class_id, course_id, chapter_id, student_id) => {
+        setIsLoader(true); 
         if (selectedChapter === "readiness") {
         } else {
             setStudentPopupOpen(true);
@@ -322,6 +327,8 @@ const RedinessPerformance = () => {
                 }
             } catch (error) {
                 console.error("Error fetching topic performance:", error);
+            }finally {
+                setIsLoader(false); 
             }
         }
     };
@@ -336,6 +343,7 @@ const RedinessPerformance = () => {
     };
 
     const handleSubtopicClick = async (class_id, course_id, chapter_id, topic_id, lu_id) => {
+        setIsLoader(true); 
         console.log(class_id, course_id, chapter_id, topic_id, lu_id);
         try {
             // Fetch students' attempts for the selected subtopic
@@ -362,6 +370,8 @@ const RedinessPerformance = () => {
             }
         } catch (error) {
             console.error("Error fetching subtopic student attempts:", error);
+        } finally {
+            setIsLoader(false); 
         }
     };
 
@@ -656,11 +666,14 @@ const RedinessPerformance = () => {
         student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
     );
     console.log('grade - ',grade, ' courseid - ',course_id);
+    const handleGoBack = () => {
+        router.back();
+      };
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
                 <div className="classheading" >
-                    <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
+                    <span onClick={handleGoBack} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </span>
                     <h2>{chapter_name}</h2>
@@ -700,9 +713,9 @@ const RedinessPerformance = () => {
                     </div>
                     <div style={{ width: '100%' }}>
                         <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
-                            <ProgressBar now={chapter_proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{chapter_proficiency_level?.proficiency * 100}%</span>} />
-                            <ProgressBar now={chapter_proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{chapter_proficiency_level?.developing * 100}%</span>} />
-                            <ProgressBar now={chapter_proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{chapter_proficiency_level?.critical * 100}%</span>} />
+                            <ProgressBar now={chapter_proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(chapter_proficiency_level?.proficiency * 100)}%</span>} />
+                            <ProgressBar now={chapter_proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(chapter_proficiency_level?.developing * 100)}%</span>} />
+                            <ProgressBar now={chapter_proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(chapter_proficiency_level?.critical * 100)}%</span>} />
                         </ProgressBar>
                     </div>
                 </div>
@@ -792,21 +805,12 @@ const RedinessPerformance = () => {
                 </div>
                 <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
 
-
-                    {/* <p style={{ fontSize: '12px' }}><Image src={ReportSearch} alt="Issue" width={20} height={20} /> Search </p>
-                    <p style={{ fontSize: '12px' }}> <Image src={Issue} alt="Issue" width={20} height={20} />Sort by </p> */}
-
-
-
                     <div className="report-search-container">
                         <div className="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
                         <input type="text" class="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                     </div>
 
                     <p style={{ fontSize: '12px' }}> <Image src={ReportShot} alt="Report Shot" width={15} height={15} /> Sort by </p>
-
-
-
 
                     <button className="reportNotAttempt" onClick={() => setShowPopup(true)}>Not Attempted <FaChevronRight /> </button>
                 </div>
@@ -1043,9 +1047,9 @@ const RedinessPerformance = () => {
                                 </div>
                                 <div style={{ width: '100%' }}>
                                     <ProgressBar style={{ height: "40px", borderRadius: "10px" }}>
-                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.proficiency * 100} key={1} style={{ backgroundColor: "#9DCA45" }} label="Proficiency" />
-                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.developing * 100} key={2} style={{ backgroundColor: "#FFCA28" }} label="Developing" />
-                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.critical * 100} key={3} style={{ backgroundColor: "#FD6845" }} label="Critical" />
+                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.proficiency * 100} key={1} style={{ backgroundColor: "#9DCA45" }} label={Math.floor(topicPerformance?.topic_proficiency_level.proficiency * 100)} />
+                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.developing * 100} key={2} style={{ backgroundColor: "#FFCA28" }} label={Math.floor(topicPerformance?.topic_proficiency_level.developing * 100)}/>
+                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.critical * 100} key={3} style={{ backgroundColor: "#FD6845" }} label={Math.floor(topicPerformance?.topic_proficiency_level.critical * 100)} />
                                     </ProgressBar>
                                 </div>
                             </div>
@@ -1174,7 +1178,7 @@ const RedinessPerformance = () => {
 
                         <div className="dfjs " style={{ marginBottom: '30px' }}>
                             <h3 className="dfa triangle-popup-heading" style={{ gap: '10px' }}>
-                                {studentData.chapter_name} - {studentData.student_name}
+                                {studentData.chapter_name}
 
                                 <div className="tch_repo_tooltip-container">
                                     <Image src={Issue} alt="Issue" width={20} height={20} />
@@ -1318,6 +1322,7 @@ const RedinessPerformance = () => {
                     </div>
                 </div>
             )}
+             {isLoader ? <Loader /> : ""}
         </div>
 
     );

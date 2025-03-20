@@ -1682,8 +1682,30 @@ button.navLink {
     border: 1px solid #3EA8FF;
 }
 
+
+
+
 /* =========================== RED OPTION CARD ========================== */
-.red-card {
+.booster-red-card{
+    border: 1px solid #E95436;
+    border-bottom: 3px solid #E95436;
+    background-color: #FFB8AA;
+    color: #E95436;
+}
+
+.booster-red-card span.option-label-box {
+    color: #E95436;
+    border: 1px solid #E95436;
+}
+.booster-red-card::after {
+    content: "Your Answer";
+    font-weight: bold;
+    position: absolute;
+    right: 95px;
+}
+
+/* =========================== RED OPTION CARD ========================== */
+.red-card{
     border: 1px solid #E95436;
     border-bottom: 3px solid #E95436;
     background-color: #FFB8AA;
@@ -1722,6 +1744,15 @@ button.navLink {
     color: #6FCF97;
     right: 60px;
 }
+
+.booster-correctanswer::after {
+    content: "Correct Answer";
+    font-weight: bold;
+    position: absolute;
+    color: #6FCF97;
+    right: 95px;
+}
+
 
 .option-text {
     font-size: 16px;
@@ -1871,7 +1902,7 @@ button.navLink {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: 25px;
+    margin-top: 20px;
 }
 
 .popup-middle {
@@ -2602,8 +2633,8 @@ button.navLink {
 .report-issue-options {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    margin: 20px 0;
+    gap: 5px;
+    margin: 10px 0;
     text-align: left;
 }
 
@@ -4450,30 +4481,25 @@ input[type=file] {
     margin-bottom: 20px;
     position: relative;
     z-index: 10;
-}
-
-.booster-feedback-topcard2 {
-    /* align-items: flex-start; */
-    align-items: center;
-    width: 92%;
+    width: 100%;
     height: 105px;
 }
 
 .booster-feedback-topcard3 {
     align-items: center;
-    width: 85%;
+    width: 92%;
     height: 105px;
 }
 
 .booster-feedback-topcard4 {
     align-items: center;
-    width: 78%;
+    width: 85%;
     height: 105px;
 }
 
 .booster-feedback-topcard5 {
     align-items: center;
-    width: 70%;
+    width: 78%;
     height: 105px;
 }
 

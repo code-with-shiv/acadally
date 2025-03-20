@@ -23,7 +23,7 @@ import { updateEndedChapter } from "../../api/teacherAPI";
 import { UpdateAssignChapter } from "../../api/teacherAPI";
 import { fetchQuestionList } from "../../api/teacherAPI";
 import { updateEndedChapterTopic } from "../../api/teacherAPI";
-import Loader from "../Loader";
+import Loader from "../../components/teacher/Loader";
 import Skeleton from "../../components/Skeleton";
 import axiosInstance from '../../auth';
 
@@ -37,7 +37,7 @@ const Mensuration = () => {
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [expandedTopic, setExpandedTopic] = useState(null);
   const { ChapterData, loading, error, fetchData } = useChapterData();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoader, setIsLoader] = useState(false);
   const [selectedTopicIds, setSelectedTopicIds] = useState([]);
 
   const [chapterId, setChapterId] = useState(null);
@@ -93,6 +93,7 @@ const Mensuration = () => {
 
 
   useEffect(() => {
+    setIsLoader(true);
     const fetchClasses = async () => {
       try {
         console.log("ChapterData?.gradenew", ChapterData?.grade);
@@ -118,6 +119,8 @@ const Mensuration = () => {
         }
       } catch (err) {
         console.error("Error fetching classes:", err);
+      } finally {
+        setIsLoader(false);
       }
     };
 
@@ -136,7 +139,7 @@ const Mensuration = () => {
   };
 
   const handleDropdownChange = (selectedOption) => {
-    
+
     const newSectionId = selectedOption.sectionId;
     const newCourseId = selectedOption.courseId;
 
@@ -156,7 +159,7 @@ const Mensuration = () => {
   };
 
   const handleStartChapter = async () => {
-    setIsLoading(true);
+    setIsLoader(true);
     console.log(
       "chapter_id",
       chapterId,
@@ -201,7 +204,7 @@ const Mensuration = () => {
       toast.error("Error starting chapter. Please try again.");
       console.error("Error starting chapter:", err);
     } finally {
-      setIsLoading(false);
+      setIsLoader(false);
       setIsAssignModalOpen(false);
     }
   };
@@ -231,7 +234,7 @@ const Mensuration = () => {
         return;
       }
     }
-    setIsLoading(true);
+    setIsLoader(true);
     console.log(
       "chapter_id",
       chapterId,
@@ -271,7 +274,7 @@ const Mensuration = () => {
     } catch (err) {
       console.error("Error assigning chapter:", err);
     } finally {
-      setIsLoading(false);
+      setIsLoader(false);
       setIsAssignModalOpen(false);
     }
   };
@@ -367,7 +370,7 @@ const Mensuration = () => {
   };
 
   const openEndChapterModal = async () => {
-    setIsLoading(true);
+    setIsLoader(true);
     console.log(
       "chapter_id",
       chapterId,
@@ -408,7 +411,7 @@ const Mensuration = () => {
     } catch (err) {
       console.error("Error Ended Chapter:", err);
     } finally {
-      setIsLoading(false);
+      setIsLoader(false);
       setIsAssignModalOpen(false);
     }
   };
@@ -507,7 +510,7 @@ const Mensuration = () => {
     topic_id,
     type
   ) => {
-
+    setIsLoader(true);
     const transformApiResponse = (apiResponse) => {
       if (!apiResponse || !apiResponse.data || !apiResponse.data.questions) {
         return [];
@@ -549,7 +552,7 @@ const Mensuration = () => {
       // toast.error('Error chapter details. Please try again.');
     } finally {
       // Optionally handle any cleanup or set loading state here
-      // setIsLoading(false);
+      setIsLoader(false);
       // setIsAssignModalOpen(false);
     }
   };
@@ -642,7 +645,7 @@ const Mensuration = () => {
 
   const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
     router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
-};
+  };
   return (
     <div className="class-overview-container">
       {loading ? (
@@ -1465,7 +1468,7 @@ const Mensuration = () => {
                     <iframe
                       width="100%"
                       height="400px"
-                      src={selectedMedia.url} 
+                      src={selectedMedia.url}
                       frameBorder="0"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen
@@ -1542,6 +1545,7 @@ const Mensuration = () => {
         </>
       )
       }
+      {isLoader ? <Loader /> : ""}
     </div >
   );
 };
