@@ -131,7 +131,7 @@ const BoosterQuiz = ({ homeId }) => {
 
         } else if (response.data.data.topic_before == 1 && response.data.data.topic_after == 2) {
           router.push(`/student/advancepaa?id=1&home=${homeId}`);
-        } else if (response.data.data.topic_before == 2 && response.data.data.topic_after == 2) {
+        } else if (response.data.data.topic_before == 0 && response.data.data.topic_after == 2) {
           router.push(`/student/advancepaa?id=2&home=${homeId}`);
         } else if ((response.data.data.topic_before == 2 && response.data.data.topic_after == 3) || response.data.data.topic_after == 3) {
           router.push(`/student/advancepaa?id=3&home=${homeId}`);
