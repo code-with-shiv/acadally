@@ -119,16 +119,19 @@ const Quiz = () => {
   const startPaaTest = async () => {
     // console.log('paa',paa);
     setIsLoader(true);
-
+    console.log('feedbackData',feedbackData);
     const formattedList = feedbackData?.lu_list?.map(item => item.lu_name);
     try {
       
       const response = await axiosInstance.post('/test_generator/start_paa', {
-        section_id: feedbackData?.section_d,
+        section_id: feedbackData?.section_id,
         course_id: feedbackData?.course_id,
         chapter_id: feedbackData?.chapter_id,
         topic_id: feedbackData?.topic_id,
-        lu_ids: formattedList
+        lu_ids: formattedList,
+        subject_name:reviewSubjectName,
+        chapter_name:reviewChapterName,
+        topic_name:reviewTopicName,
       });
       // setIsBoosterPopupOpen(false);
       // console.log('responseresponse',response);

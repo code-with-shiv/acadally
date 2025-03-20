@@ -84,7 +84,7 @@ const Progress = ({
   const [sectionId, setSectionId] = useState(0);
   const [schoolIdFeedback, setSchoolIdFeedback] = useState(0);
   const [isPopupOpenFeedback, setIsPopupOpenFeedback] = useState(false);
-
+  const [topicNameBoost,setTopicNameBoost] = useState('');
   const router = useRouter();
 
   const imageMap = {
@@ -397,7 +397,8 @@ const Progress = ({
   };
   console.log('feedbackDatafeedbackData', feedbackData);
 
-  const handleBoost = async(topicId,sectionId,lu_ids) => {
+  const handleBoost = async(topicId,sectionId,lu_ids,chapter_name,subject_name,topic_name) => {
+    setTopicNameBoost(topic_name);
     setIsBoosterPopupOpen(true);
     try {
       const response = await axiosInstance.post('/test_generator/start_paa', {
@@ -406,6 +407,9 @@ const Progress = ({
         chapter_id: chapterId,
         topic_id: topicId,
         lu_ids: lu_ids,
+        chapter_name:chapter_name,
+        subject_name:subject_name,
+        topic_name:topic_name
       });
       // setIsBoosterPopupOpen(false);
       // console.log('responseresponse',response);
@@ -612,9 +616,11 @@ const Progress = ({
                               onClick={() =>
                                 handleBoost(
                                   item.topic_id,
-                                  // progressChapterDataTab.data.school_id,
                                   progressChapterDataTab.data.section_id,
                                   item.lu_ids_on_that_topic,
+                                  progressChapterDataTab?.data?.chapter_name,
+                                  progressChapterDataTab?.data?.subject_name,
+                                  item.topic_name
                                 )
                               }>
                                 Boost
@@ -1010,7 +1016,7 @@ const Progress = ({
               </button>
             </div> */}
             <h3 style={{ marginBottom: '20px' }}>Hey Explorer, we are loading your progress for this topic:</h3>
-            <p>Difference between temperature and thermometers</p>
+            <p>{topicNameBoost}</p>
             <div className="quiz-popup-btn" style={{ marginTop: '30px' }}>
               <div className= " customProgressWrapper">
                 <div
