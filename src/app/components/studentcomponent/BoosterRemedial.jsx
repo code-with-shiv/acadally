@@ -234,19 +234,19 @@ const handleReview = () => {
             <Image src={ProgressNewPlant} alt="plant" width={35} height={35} />
             {/* opacitytree1 */}
             <Image
-              src={progressLevel == 1 ? ProgressHalfPlant : opacitytree1}
+              src={progressLevel >= 1 ? ProgressHalfPlant : opacitytree1}
               alt="plant"
               width={35}
               height={35}
             />
             <Image
-              src={progressLevel == 2 ? ProgressTree : opacitytree3}
+              src={progressLevel >= 2 ? ProgressTree : opacitytree3}
               alt="plant"
               width={35}
               height={35}
             />
             <Image
-              src={progressLevel == 3 ? ProgressFruitTree : opacitytree2}
+              src={progressLevel >= 3 ? ProgressFruitTree : opacitytree2}
               alt="plant"
               width={35}
               height={35}
