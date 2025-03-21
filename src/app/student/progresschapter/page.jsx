@@ -344,6 +344,46 @@ export default function ProgressChpt() {
     }
   };
 
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const storedFirstTime = localStorage.getItem("firstTime"); // Store the result as a boolean
+      const storedTodayLogin = localStorage.getItem("todayLogin");
+      const storedReview = localStorage.getItem("storedReviewclaim");
+     
+      // Set the state based on the conditions
+      if (storedFirstTime || storedTodayLogin || storedReview) {
+        setCoin(true);
+        setDecrease(false);
+        setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+        if (storedFirstTime || storedTodayLogin) {
+          setIncrease(50);
+        }
+
+        if (storedReview) {
+          setIncrease(storedReview);
+        }
+
+        if (storedFirstTime) {
+          setGems(true);
+          setIncreaseGems(50);
+        } else {
+          setGems(false);
+          setIncreaseGems(0);
+          setDecreaseGems(0);
+        }
+      } else {
+        setGems(false);
+        setCoin(false);
+        setIncrease(0);
+        setDecrease(0);
+        setIncreaseGems(0);
+        setDecreaseGems(0);
+        setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+      }
+    }
+  }, [reCall]); // This effect should run only once on mount (when the component is loaded)
+
   return (
     <div className="student_container">
       <Sidebar
@@ -406,6 +446,7 @@ export default function ProgressChpt() {
             tabValue={tabValue}
             setCallBuyHome={setCallBuyHome}
             handleBuyGem={handleBuyGem}
+            setReCall={setReCall}
           />
         ) : (
           <Loader />

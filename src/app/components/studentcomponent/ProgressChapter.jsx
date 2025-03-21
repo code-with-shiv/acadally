@@ -9,6 +9,7 @@ import Coin from "../../../../public/images/studentimg/Coin.svg";
 import ReadinessPink from "../../../../public/images/studentimg/ReadinessPink.svg";
 import Loader from "../../components/studentcomponent/Loader";
 import Gems from "../../../../public/images/studentimg/Gems.svg";
+import popupImg from "../../../../public/images/studentimg/CoinSparc.svg";
 import Oops from "../../../../public/images/studentimg/oops.svg";
 import ProgressChapter1 from "../../../../public/images/studentimg/ProgressChapter1.svg";
 import ProgressChapter2 from "../../../../public/images/studentimg/ProgressChapter2.svg";
@@ -55,6 +56,7 @@ const Progress = ({
   tabValue,
   setCallBuyHome,
   handleBuyGem,
+  setReCall
 }) => {
   console.log("showKey", showKey);
   // State to manage the active tab (readiness or performance)
@@ -85,6 +87,7 @@ const Progress = ({
   const [schoolIdFeedback, setSchoolIdFeedback] = useState(0);
   const [isPopupOpenFeedback, setIsPopupOpenFeedback] = useState(false);
   const [topicNameBoost,setTopicNameBoost] = useState('');
+  const [reviewPopClaimShow, setReviewPopClaimShow] = useState(false);
   const router = useRouter();
 
   const imageMap = {
@@ -432,6 +435,27 @@ const Progress = ({
       console.error('Error starting PAA test:', error);
     }
   }
+
+
+  useEffect(() => {
+    const storedReview = localStorage.getItem("review");
+    if (storedReview) {
+      setReviewPopClaimShow(true);
+    }
+  }, []);
+
+
+  const handleCloseClaimShow = () => {
+    const storedReviewClaim = localStorage.getItem("review");
+
+    if (storedReviewClaim) {
+      localStorage.setItem("storedReviewclaim", storedReviewClaim);
+      setReCall((prevState) => (prevState === 0 ? 1 : 0));
+    }
+    localStorage.removeItem("review");
+    setReviewPopClaimShow(false);
+  };
+
   return (
     <div className="progress-chapter-container">
       {/* Header Section */}
@@ -1076,6 +1100,37 @@ const Progress = ({
           </div>
         </div>
       )}
+
+
+{reviewPopClaimShow && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-body">
+              <h2>Congratulations!</h2>
+              <Image src={popupImg} alt="Badge Popup" className="popup-img" />
+              <h3 className="modal-badge-title">
+                <span>
+                  <Image
+                    src={Coin}
+                    alt="Discovery Coins"
+                    width={25}
+                    height={25}
+                  />
+                  +{localStorage.getItem("review")}
+                </span>
+              </h3>
+              <p className="modal-badge-description">
+                You’ve earned {localStorage.getItem("review")} discovery coins
+                for reviewing your attempt.
+              </p>
+              <button className="claim-btn" onClick={handleCloseClaimShow}>
+                Claim
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
 {isLoader ? <Loader /> : ""}
     </div>
   );
