@@ -55,6 +55,7 @@ const BoosterReview = ({ homeId }) => {
   const courseId = searchParams.get("courseid");
   const topicId = searchParams.get("topicid");
   const version = searchParams.get("version");
+  const boosterKey = searchParams.get("booster_key");
 
   const router = useRouter();
   // Store in state
@@ -62,7 +63,7 @@ const BoosterReview = ({ homeId }) => {
   console.log('progressPercentage', progressPercentage);
   console.log('progressLevel', progressLevel);
   useEffect(() => {
-    if (!chapterId || !sectionId || !courseId || !topicId || !version) return;
+    if (!chapterId || !sectionId || !courseId || !topicId || !version || !boosterKey) return;
 
     setParams({
       chapter_id: chapterId,
@@ -70,8 +71,9 @@ const BoosterReview = ({ homeId }) => {
       course_id: courseId,
       topic_id: topicId,
       version: version,
+      boosterKey:boosterKey,
     });
-  }, [chapterId, sectionId, courseId, topicId, version]);
+  }, [chapterId, sectionId, courseId, topicId, version,boosterKey]);
 
   useEffect(() => {
     // if (!params) return; // Ensure params are set before making the API call
@@ -200,6 +202,9 @@ const BoosterReview = ({ homeId }) => {
         chapter_id: params.chapter_id,
         topic_id: params.topic_id,
         lu_ids: luList,
+        chapter_name:chapterName,
+        subject_name:subjectName,
+        topic_name:topicName
       });
       // setIsBoosterPopupOpen(false);
       // console.log('responseresponse',response);
