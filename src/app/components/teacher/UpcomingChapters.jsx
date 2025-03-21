@@ -12,6 +12,8 @@ import StartChapterModal from './modals/StartChapterModal';
 import { useChapterData } from '../../hooks/teacher/useChapterData';
 import ClassDropdown from "./ClassDropdown";
 import Skeleton from '../../components/Skeleton';
+import Loader from "../../components/teacher/Loader";
+
 
 const UpcomingChapter = () => {
     const router = useRouter();
@@ -20,8 +22,10 @@ const UpcomingChapter = () => {
     const [selectedClass, setSelectedClass] = useState(null); // Holds the selected dropdown value
     const [classId, setClassId] = useState(null); // Class ID for fetching data
     const [courseId, setCourseId] = useState(null); // Course ID for fetching data
+    const [isLoader, setIsLoader] = useState(false);
 
     useEffect(() => {
+        setIsLoader(true);
         const searchParams = new URLSearchParams(window.location.search);
         const class_id = parseInt(searchParams.get('class_id'), 10);
         const course_id = parseInt(searchParams.get('course_id'), 10);
@@ -30,6 +34,7 @@ const UpcomingChapter = () => {
             setClassId(class_id);
             setCourseId(course_id);
         }
+        setIsLoader(false);
     }, []);
 
     const { UpcomingChaptersList, loading: UpcomingChapterLoading, error: UpcomingChapterError } = useUpcomingChapters(classId, courseId);
@@ -38,9 +43,9 @@ const UpcomingChapter = () => {
     const chapterList = UpcomingChaptersList?.upcoming_chapters.map((chapter) => ({
         chapter_id: chapter.chapter_id,
         name: chapter.chapter_name,
-        number: chapter.topics_count.toString(),       // Topics count
-        assignment: chapter.assignments_count.toString(), // Assignments count
-        multimedia: chapter.multimedia_count.toString(),   // Multimedia count
+        number: chapter.topics_count.toString(),
+        assignment: chapter.assignments_count.toString(),
+        multimedia: chapter.multimedia_count.toString(),
         topics_count: chapter.topics_count
     }));
 
@@ -57,7 +62,7 @@ const UpcomingChapter = () => {
         setCourseId(newCourseId);
         setSelectedClass(selectedOption);  // Update selected class
     };
- 
+
     const closeModal = () => {
         setActiveModal(null);
     };
@@ -65,7 +70,7 @@ const UpcomingChapter = () => {
     const handleViewDetails = (chapterId, classId, courseId) => {
         router.push(`/teacher/chapter_details?chapter_id=${chapterId}&class_id=${classId}&course_id=${courseId}`);
     };
-    
+
     return (
         <div className="class-overview-container">
             {/* Header Section */}
@@ -77,7 +82,7 @@ const UpcomingChapter = () => {
                     <h2>Upcoming Chapters ({upcoming_chapters_count})</h2>
                 </div>
 
-                
+
                 <div className="dropdown-container">
                     <ClassDropdown onClassChange={handleClassSelect} />
                 </div>
@@ -88,48 +93,23 @@ const UpcomingChapter = () => {
                 <table className="students-table">
                     <thead>
                         <tr>
-                            <th style={{textAlign:'left'}}>Chapter name</th>
-                            {/* <th># of Topics</th> */}
+                            <th style={{ textAlign: 'left' }}>Chapter name</th>
                             <th>No. of Resources</th>
                             <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
 
-                        {UpcomingChapterLoading ? (
-                            Array.from({ length: 5 }).map((_, index) => (
-                                <tr key={index}>
-                                    <td className="student-name">
-                                        <div className="student-info">
-                                            <div className="icon-container">
-                                                <Skeleton width="30px" height="30px" borderRadius="50%" />
-                                            </div>
-                                            <Skeleton width="100px" height="20px" style={{ marginLeft: '10px' }} />
-                                        </div>
-                                    </td>
-                                    <td className="concept-reach">
-                                        <Skeleton width="50px" height="50px" borderRadius="50%" />
-                                    </td>
-                                    <td className="learning-index">
-                                        <Skeleton width="80px" height="10px" style={{ marginBottom: '5px' }} />
-                                        <Skeleton width="100%" height="10px" />
-                                    </td>
-                                    <td className="class-students">
-                                        <Skeleton width="120px" height="15px" />
-                                    </td>
-                                </tr>
-                            ))
-                        ) : (
-                            chapterList?.map((chapter, index) => (
+                           {chapterList?.map((chapter, index) => (
                                 <tr key={index}>
                                     <td className="student-name">
                                         <div className="student-info">
                                             <div className="icon-container">
                                                 <Image src={Chapter} alt="Student Icon" width={30} height={30} />
                                             </div>
-                                            <div className="df" style={{alignItems:'flex-start'}}>
-                                                <span className="class-name"  style={{ cursor: 'pointer' }}  onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.name}</span>
-                                                <span className='subheading' style={{fontSize:'14px'}}>{chapter.topics_count} Topics </span>
+                                            <div className="df" style={{ alignItems: 'flex-start' }}>
+                                                <span className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.name}</span>
+                                                <span className='subheading' style={{ fontSize: '14px' }}>{chapter.topics_count} Topics </span>
                                             </div>
                                         </div>
                                     </td>
@@ -154,8 +134,10 @@ const UpcomingChapter = () => {
                                         }>Quick Assign</button>
                                     </td>
                                 </tr>
-                            ))
-                        )}
+                            ))}
+
+
+                        {/* )} */}
                     </tbody>
                 </table>
             </div>
@@ -167,6 +149,7 @@ const UpcomingChapter = () => {
                     ChapterData={ChapterData}
                 />
             )}
+            {UpcomingChapterLoading || isLoader ? <Loader /> : ''}
         </div>
     );
 };

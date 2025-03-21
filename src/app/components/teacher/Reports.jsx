@@ -51,13 +51,13 @@ const Reports = () => {
     useEffect(() => {
         if (selectedSubject?.label) {
             setIsLoader(true);  // Start the loader when the API calls are made
-    
+
             const fetchClassesAndAssignedChapters = async () => {
                 try {
                     // Fetch classes
                     const classesData = await fetchTeacherClasses(selectedSubject.label);
                     setClasses(classesData.data);
-    
+
                     // Fetch assigned chapters
                     const assignedChapterData = await fetchTeacherAssignedChapter(selectedSubject.label);
                     setAssignedChapter(assignedChapterData.data);
@@ -69,13 +69,13 @@ const Reports = () => {
                     setIsLoader(false);
                 }
             };
-    
+
             fetchClassesAndAssignedChapters();  // Call the function to fetch both classes and chapters
         }
     }, [selectedSubject?.label]);
 
     const fetchTeacherPerformanceData = async () => {
-        setIsLoader(true); 
+        setIsLoader(true);
         try {
             const response = await getTeacherPerformance();
             if (response.status === "success") {
@@ -84,14 +84,14 @@ const Reports = () => {
         } catch (error) {
             console.error("Error fetching teacher performance data:", error);
         } finally {
-            setIsLoader(false); 
+            setIsLoader(false);
         }
     };
 
     const { teacher_proficiency_level, completion, accuracy, growth, subject_list, grades } = teacherData || {};
 
     const fetchClassPerformanceData = async () => {
-        setIsLoader(true); 
+        setIsLoader(true);
         if (!selectedSubject || !selectedGrade) return;
         try {
             const result = await getTeacherClassPerformance(selectedSubject.value, selectedGrade);
@@ -124,13 +124,13 @@ const Reports = () => {
     }, [selectedSubject, selectedGrade]);
 
     useEffect(() => {
-        setIsLoader(true); 
+        setIsLoader(true);
         if (teacherData?.subject_list?.length > 0) {
             setSelectedSubject({ label: teacherData.subject_list[0], value: teacherData.subject_list[0] });
         }
         if (teacherData?.grades?.length > 0) {
             setSelectedGrade(teacherData.grades[0]);
-        } 
+        }
         setIsLoader(false);
     }, [teacherData]);
 
@@ -148,7 +148,8 @@ const Reports = () => {
         course_id: chapter.course_id,
         icon: chapter.icon,
         grade: chapter.grade,
-        assigned_topic_count: chapter.assigned_topic_count
+        assigned_topic_count: chapter.assigned_topic_count,
+        proficiency_level: chapter.proficiency_level
     })) || [];
 
     const endedChapters = AssignedChapter?.recent_ended_chapters?.map((chapter) => ({
@@ -161,7 +162,8 @@ const Reports = () => {
         course_id: chapter.course_id,
         icon: chapter.icon,
         grade: chapter.grade,
-        assigned_topic_count: chapter.assigned_topic_count
+        assigned_topic_count: chapter.assigned_topic_count,
+        proficiency_level: chapter.proficiency_level
     })) || [];
 
     const data = activeTab === "ongoing" ? ongoingChapters : endedChapters;
@@ -262,7 +264,7 @@ const Reports = () => {
     };
     return (
         <div className="class-overview-container">
-           
+
             <div className="class-overview-header">
                 <div className="classheading">
                     <h2>Performance Overview</h2>
@@ -565,23 +567,23 @@ const Reports = () => {
                         ))}
                     </div>
                 ) : ( */}
-                    <div className="classes-container">
-                        {classes?.classes?.map((classItem, index) => (
-                            <div className="chapter-cards" key={index} onClick={() => handleClassClick(classItem.section_id, classItem.course_id)}
-                                style={{ cursor: "pointer" }}>
-                                <div className="custom-class-card">
-                                    <div className="custom-card-content">
-                                        <div className="custom-icon-container">
-                                            <Image src={classItem.icon} alt={`${classItem.class_name} Icon`} width={40} height={40} />
-                                        </div>
-                                        <div className="custom-text-container">
-                                            <h3 className="custom-class-name">{classItem.class_name}</h3>
-                                        </div>
+                <div className="classes-container">
+                    {classes?.classes?.map((classItem, index) => (
+                        <div className="chapter-cards" key={index} onClick={() => handleClassClick(classItem.section_id, classItem.course_id)}
+                            style={{ cursor: "pointer" }}>
+                            <div className="custom-class-card">
+                                <div className="custom-card-content">
+                                    <div className="custom-icon-container">
+                                        <Image src={classItem.icon} alt={`${classItem.class_name} Icon`} width={40} height={40} />
+                                    </div>
+                                    <div className="custom-text-container">
+                                        <h3 className="custom-class-name">{classItem.class_name}</h3>
                                     </div>
                                 </div>
                             </div>
-                        ))}
-                    </div>
+                        </div>
+                    ))}
+                </div>
 
                 {/* )} */}
             </div>
@@ -629,21 +631,12 @@ const Reports = () => {
                                     </div>
                                     <div style={{ width: '100%' }}>
                                         <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
-                                            {chapter.learningIndex?.map((percent, i) => (
-                                                <ProgressBar
-                                                    key={i}
-                                                    now={percent}
-                                                    style={{
-                                                        backgroundColor:
-                                                            i === 0 ? '#24AD60' :
-                                                                i === 1 ? '#9DCA45' :
-                                                                    i === 2 ? '#FFCA28' : '#FD6845'
-                                                    }}
 
-                                                    // label={`${percent}%`}
-                                                    label={<span style={{ fontSize: '12px' }}>{`${percent}%`}</span>}
-                                                />
-                                            ))}
+                                            <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
+                                            <ProgressBar now={chapter.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.proficiency * 100)}%</span>} />
+                                            <ProgressBar now={chapter.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.developing * 100)}%</span>} />
+                                            <ProgressBar now={chapter.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.critical * 100)}%</span>} />
+
                                         </ProgressBar>
                                     </div>
                                 </div>
@@ -672,7 +665,7 @@ const Reports = () => {
 
             {/* Modal Popup */}
             <Modal show={showPopup} onHide={() => setShowPopup(false)} centered>
-                <div className="custom-modal">
+                <div className="tch-modal-content">
 
                     <div className="dfjs ">
                         <h3 className=" ">Overall Accuracy</h3>
@@ -692,19 +685,18 @@ const Reports = () => {
 
                     <div className="accuracy-container">
                         <div className="accuracy-box blue">
-
-                            <Image src={ReportBlurMan} alt='book' width={40} height={40} />
                             <div className="accuracy-text">
-                                <span className="percent">{accuracy?.level_1_accuracy * 100}%</span>
-                                <p>Remember & Understand</p>
+                                <Image src={ReportBlurMan} alt='book' width={50} height={50} />
+                                <span className="accuracy-text-span">{accuracy?.level_1_accuracy * 100}%</span>
                             </div>
+                            <p className="accuracy-text-p">Remember & Understand (basic)</p>
                         </div>
                         <div className="accuracy-box orange">
-                            <Image src={ReportRedMan} alt='book' width={40} height={40} />
                             <div className="accuracy-text">
-                                <span className="percent">{accuracy?.level_2_accuracy * 100}%</span>
-                                <p>Apply & Analyze</p>
+                                <Image src={ReportRedMan} alt='book' width={50} height={50} />
+                                <span className="accuracy-text-span">{accuracy?.level_2_accuracy * 100}%</span>
                             </div>
+                            <p className="accuracy-text-p">Apply & Analyze (advanced)</p>
                         </div>
                     </div>
                 </div>

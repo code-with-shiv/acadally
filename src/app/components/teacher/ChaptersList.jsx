@@ -10,10 +10,11 @@ import { useChaptersList } from '../../hooks/teacher/useChaptersList';
 import { useSearchParams, useRouter } from "next/navigation";
 import ClassDropdown from "./ClassDropdown";
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
-import ProgressBar from '@ramonak/react-progress-bar';
+import ProgressBar from 'react-bootstrap/ProgressBar';
+import 'bootstrap/dist/css/bootstrap.min.css';
 import StartChapterModal from './modals/StartChapterModal';
 import { useChapterData } from '../../hooks/teacher/useChapterData';
-// import Loader from "../Loader";
+import Loader from "../../components/teacher/Loader";
 import Skeleton from '../../components/Skeleton';
 
 const ChaptersList = () => {
@@ -23,8 +24,10 @@ const ChaptersList = () => {
     const [selectedClass, setSelectedClass] = useState(null);
     const [classId, setClassId] = useState(null); // Class ID for fetching data
     const [courseId, setCourseId] = useState(null); // Course ID for fetching data
+    const [isLoader, setIsLoader] = useState(false);
 
     useEffect(() => {
+        setIsLoader(true);
         const searchParams = new URLSearchParams(window.location.search);
         const class_id = parseInt(searchParams.get('class_id'), 10);
         const course_id = parseInt(searchParams.get('course_id'), 10);
@@ -33,6 +36,7 @@ const ChaptersList = () => {
             setClassId(class_id);
             setCourseId(course_id);
         }
+        setIsLoader(false);
     }, []);
 
     const { ChaptersList, loading: chaptersLoading, error: chaptersError } = useChaptersList(classId, courseId);
@@ -46,9 +50,13 @@ const ChaptersList = () => {
 
     const chapterData = ChaptersList?.chapters?.map((chapter) => ({
         name: chapter.chapter_name,
-        number: chapter.topics_count.toString(),       // Topics count
-        completion_rate: chapter.completion_rate, // Assignments count
-        learning_index: chapter.learning_index   // Multimedia count
+        topics_count: chapter.topics_count,
+        number: chapter.topics_count.toString(),
+        completion: chapter.completion,
+        learning_index: chapter.learning_index,
+        proficiency_level: chapter.proficiency_level,
+        assignments_count: chapter.assignments_count,
+        multimedia_count: chapter.multimedia_count
     }));
 
     const chapters_count = ChaptersList?.chapters_count;
@@ -69,7 +77,6 @@ const ChaptersList = () => {
 
     return (
         <div className="class-overview-container">
-            {/* {chaptersLoading ? <Loader /> : ''} */}
             <div className="class-overview-header">
                 <div className="classheading">
                     <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
@@ -90,9 +97,9 @@ const ChaptersList = () => {
                 <table className="students-table">
                     <thead>
                         <tr>
-                            <th style={{textAlign:'left'}}>Chapter name</th>
-                            <th>Concept Reach (C.R.)</th>
-                            <th>Learning Index (L.I.)</th>
+                            <th style={{ textAlign: 'left' }}>Chapter name</th>
+                            <th>Completion Rate (C.R.)</th>
+                            <th>Proficiency</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -128,46 +135,54 @@ const ChaptersList = () => {
                                             <div className="icon-container">
                                                 <Image src={Chapter} alt="Student Icon" width={30} height={30} />
                                             </div>
-                                            <span className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</span>
-                                        </div>
-                                    </td>
-                                    <td >
-                                        <div className='dfjc'>
-                                            <div className="circular-progress-container">
-                                                <CircularProgressbar
-                                                    value={chapter.completion_rate}
-                                                    text={chapter.completion_rate == null ? 'N/A' : `${chapter.completion_rate}%`}
-                                                    styles={buildStyles({
-                                                        textSize: '24px',
-                                                        pathColor: '#6166AE',
-                                                        textColor: '#6166AE',
-                                                        trailColor: '#e0e0e0',
-                                                    })}
-                                                    style={{ width: '30px' }}
-                                                />
+                                            <div className="df" style={{ alignItems: 'flex-start' }}>
+                                                <p className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</p>
+                                                <span className='subheading' style={{ fontSize: '14px' }}>{chapter.topics_count} Topics </span>
                                             </div>
+
+
+                                            {/* <span className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</span> */}
                                         </div>
                                     </td>
-                                    <td className="learning-index">
-                                        <div className="progress-header">
-                                            <span className="learning-index-label">Learning Index</span>
-                                            <span className="learning-index-percentage">
-
-                                                {chapter.learning_index == null ? 'N/A' : `${chapter.learning_index}%`}
-
-                                                {/* {chapter.learning_index}% */}
-                                            </span>
+                                    <td>
+                                        <div className="dfjc">
+                                            {chapter.status === "ongoing" && (
+                                                <div className="circular-progress-container">
+                                                    <CircularProgressbar
+                                                        value={chapter.completion * 100}
+                                                        text={chapter.completion == null ? 'N/A' : `${chapter.completion * 100}%`}
+                                                        styles={buildStyles({
+                                                            textSize: '24px',
+                                                            pathColor: '#6166AE',
+                                                            textColor: '#6166AE',
+                                                            trailColor: '#e0e0e0',
+                                                        })}
+                                                        style={{ width: '30px' }}
+                                                    />
+                                                </div>
+                                            )}
                                         </div>
-                                        <ProgressBar
-                                            completed={chapter.learning_index}
-                                            height="10px"
-                                            bgColor="#6166AE"
-                                            baseBgColor="#e0e0e0"
-                                            isLabelVisible={false}
-                                            labelColor="#6166AE"
-                                            maxCompleted={100}
-                                        />
                                     </td>
+
+                                    <td className="learning-index" style={{ width: '220px' }}>
+                                        {chapter.status === "ongoing" || chapter.status === "completed" ? (
+                                            <div className="dfjc">
+                                                <ProgressBar style={{ width: '100%', height: '15px', borderRadius: '2px' }}>
+                                                    <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
+                                                    <ProgressBar now={chapter.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.proficiency * 100)}</span>} />
+                                                    <ProgressBar now={chapter.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.developing * 100)}%</span>} />
+                                                    <ProgressBar now={chapter.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.critical * 100)}%</span>} />
+                                                </ProgressBar>
+                                            </div>
+                                        ) : chapter.status === "upcoming" ? (
+                                            <div className="resources-info" style={{ fontSize: '10px', color: '#949494' }}>
+                                                <span> Assignment - {chapter.assignments_count}</span>
+                                                <span className="vertical-line"></span>
+                                                <span> Multimedia - {chapter.multimedia_count}</span>
+                                            </div>
+                                        ) : null}
+                                    </td>
+
                                     <td className="action" style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
                                         {/* Conditionally render buttons based on chapter status */}
                                         {chapter.status === "upcoming" && (
@@ -222,6 +237,7 @@ const ChaptersList = () => {
                     ChapterData={ChapterData}
                 />
             )}
+            {chaptersLoading || isLoader ? <Loader /> : ''}
         </div>
     );
 };

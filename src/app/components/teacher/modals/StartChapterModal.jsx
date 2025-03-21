@@ -61,10 +61,10 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
     };
 console.log('================================',ChapterData);
     return (
-        <div className="modal-overlay">
-            <div className="modal-content" style={{padding:'0px'}}>
+        <div className="tch-modal-overlay">
+            <div className="tch-modal-content" style={{padding:'0px'}}>
                 {/* Modal Header */}
-                <div className="modal-content-header">
+                <div className="tch-modal-content-header">
                     <h2>Are you sure you want to assign all the Topics to below chapter?</h2>
                     {isLoading ? (
                         <p>Loading...</p>

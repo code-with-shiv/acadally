@@ -514,8 +514,8 @@ const Feedback = () => {
         </div>
 
         {isModalOpen && (
-        <div className='modal-overlay'>
-        <div className='modal-content'>
+        <div className='tch-modal-overlay'>
+        <div className='Feedback-tch-modal-content'>
           <h3 className='Feedback-modal-head'>Feedback</h3>
   
           <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
