@@ -71,7 +71,7 @@ const BoosterReview = ({ homeId }) => {
       course_id: courseId,
       topic_id: topicId,
       version: version,
-      boosterKey:boosterKey,
+      booster_key:boosterKey,
     });
   }, [chapterId, sectionId, courseId, topicId, version,boosterKey]);
 
