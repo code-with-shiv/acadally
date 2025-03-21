@@ -1286,8 +1286,8 @@ button.navLink {
     border-radius: 7px;
     border: 1px solid #D9D9D9;
     border-bottom: 4px solid #D9D9D9;
-    /* border: 1px solid #FF8A00;
-    border-bottom: 4px solid #FF8A00; */
+    border: 1px solid #FF8A00;
+    border-bottom: 4px solid #FF8A00;
     transition: box-shadow 0.3s ease;
 }
 
