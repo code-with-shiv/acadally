@@ -634,7 +634,7 @@ const Progress = ({
                                 {item.is_topic_saved ? "Resume Quest" : "Attempt Quest"}
                               </button>
                             );
-                          } else if (item.having_PAA) {
+                          } else if (item.having_PAA && item.topic_state !== "master") {
                             return (
                               <button className="progress-chapter-action progressAtempted progressBooster" 
                               onClick={() =>

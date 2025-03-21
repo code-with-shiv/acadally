@@ -74,15 +74,16 @@ const BoosterReview = ({ homeId }) => {
   }, [chapterId, sectionId, courseId, topicId, version]);
 
   useEffect(() => {
-    if (!params) return; // Ensure params are set before making the API call
-    setIsloader(true);
+    // if (!params) return; // Ensure params are set before making the API call
+    
     const fetchData = async () => {
+      setIsloader(true);
       try {
         const response = await axiosInstance.get("/studentapis/paa_review", {
           params: params, // Use `params` directly
         });
 
-        if (response.data.status === "Success") {
+        if (response.data.status == "Success") {
 
           const progress = (response?.data?.data?.topic_bar?.topic_percentage / 100) * 100;
           setTopicName(response?.data?.data?.topic_name);
@@ -92,6 +93,17 @@ const BoosterReview = ({ homeId }) => {
           setProgressLevel(response.data.data.topic_bar.label);
           setLuList(response.data.data.lu_list);
 
+          const transformData = (apiData) => {
+            return apiData.map((item) => ({
+              question_id: item.qdata?.question_id,
+              question: item.qdata?.question || "", // Keep the HTML content
+              options: Object.values(item.qdata?.options || {}), // Convert options object to an array
+              answer: item.answer, // Selected answer
+              correct_answer: item.qdata?.correct_answer, // Correct answer
+              correct_solution: item.qdata?.correct_solution, // Solution text
+            }));
+          };
+          
           const transformedData = transformData(response.data.data.question_data);
           console.log("data11", transformedData);
           setQuestions(transformedData);
@@ -103,23 +115,15 @@ const BoosterReview = ({ homeId }) => {
         console.error("Error fetching data:", err.message);
       }
     };
-
+    if(params.section_id > 0){
     fetchData();
+    }
   }, [params]); // Depend on `params`
 
 
 
   // Transformation function defined outside of useEffect
-  const transformData = (apiData) => {
-    return apiData.map((item) => ({
-      question_id: item.qdata?.question_id,
-      question: item.qdata?.question || "", // Keep the HTML content
-      options: Object.values(item.qdata?.options || {}), // Convert options object to an array
-      answer: item.answer, // Selected answer
-      correct_answer: item.qdata?.correct_answer, // Correct answer
-      correct_solution: item.qdata?.correct_solution, // Solution text
-    }));
-  };
+  
 
 
   // const questions = [
