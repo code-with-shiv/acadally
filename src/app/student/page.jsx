@@ -237,8 +237,10 @@ export default function StudentWeb() {
         setCoin(true);
         setDecrease(false);
         setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
-        if (storedFirstTime || storedTodayLogin) {
+        if (storedFirstTime) {
           setIncrease(50);
+        }else if(storedTodayLogin){
+          setIncrease(10);
         }
 
         if (storedReview) {
