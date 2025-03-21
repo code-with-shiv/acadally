@@ -120,7 +120,7 @@ const Quiz = () => {
     // console.log('paa',paa);
     setIsLoader(true);
     console.log('feedbackData',feedbackData);
-    const formattedList = feedbackData?.lu_list?.map(item => item.lu_name);
+    const formattedList = feedbackData?.topic_lu;
     try {
       
       const response = await axiosInstance.post('/test_generator/start_paa', {

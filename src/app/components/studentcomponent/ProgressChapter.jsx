@@ -912,7 +912,7 @@ const Progress = ({
             </div>
             <div className="progressPopupContent">
               <h3>{feedbackData.feedback_msg}</h3>
-              <div className="progressConceptBox">
+              {/* <div className="progressConceptBox">
                 <Image
                   src={ProgressConcept}
                   alt="Boost Icon"
@@ -920,13 +920,25 @@ const Progress = ({
                   height={20}
                 />
                 <p>Concepts that need practice:</p>
-              </div>
+              </div> */}
               <div className="progressConceptList">
-                {feedbackData?.data?.lu_list.length > 0 ? (
+                {/* {feedbackData?.data?.lu_list.length > 0 ? (
                   feedbackData.data?.lu_list.map((item, index) => (
                     <p key={index}>{item.lu_name}</p>
                   ))
-                ) : null}
+                ) : null} */}
+                {feedbackData?.data?.lu_list.length > 0 && (
+                  <>
+                    <div className="progressConceptBox">
+                      <Image src={ProgressConcept} alt="Boost Icon" width={20} height={20} />
+                      <p>Concepts that need practice:</p>
+                    </div>
+                    {feedbackData.data?.lu_list.map((item, index) => (
+                      <p key={index}>{item.lu_name}</p>
+                    ))}
+                  </>
+                )}
+
               </div>
 
               {feedbackData?.quiz_type === "PE" && (
@@ -959,7 +971,12 @@ const Progress = ({
             <h2>{popupTitle}</h2>
             <div className="progressPopupContent">
               <h3>{feedbackData.feedback_msg}</h3>
-              <div className="progressConceptBox">
+              
+              <div className="progressConceptList">
+
+                {/* {feedbackData?.lu_list?.length > 0 ? (
+                  <>
+                <div className="progressConceptBox">
                 <Image
                   src={ProgressConcept}
                   alt="Boost Icon"
@@ -967,10 +984,7 @@ const Progress = ({
                   height={20}
                 />
                 <p>Concepts that need practice:</p>
-              </div>
-              <div className="progressConceptList">
-
-                {feedbackData?.lu_list?.length > 0 ? (
+                </div>
                   feedbackData.lu_list.map((item, index) => (
                     <div className="dfjs" key={index}>
                       <div className="progress-icon">
@@ -991,8 +1005,38 @@ const Progress = ({
                       </div>
                       <p>{item.lu_name}</p>
                     </div>
+                    </>
                   ))
-                ) : null}
+                ) : null} */}
+{feedbackData?.lu_list?.length > 0 && (
+  <>
+    <div className="progressConceptBox">
+      <Image src={ProgressConcept} alt="Boost Icon" width={20} height={20} />
+      <p>Concepts that need practice:</p>
+    </div>
+    {feedbackData.lu_list.map((item, index) => (
+      <div className="dfjs" key={index}>
+        <div className="progress-icon">
+          <Image
+            src={
+              item.lu_status === "developing"
+                ? DevelopingIcon
+                : item.lu_status === "proficient"
+                ? ProficientIcon
+                : item.lu_status === "beginner"
+                ? BeginnerIcon
+                : item.lu_status === "master"
+                ? MasterIcon
+                : BeginnerIcon // Default fallback
+            }
+            alt="Progress Icon"
+          />
+        </div>
+        <p>{item.lu_name}</p>
+      </div>
+    ))}
+  </>
+)}
 
               </div >
             </div>

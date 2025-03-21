@@ -310,7 +310,8 @@ export default function ProgressChpt() {
   }, [badgesData]);
 
    // Handle Claim button click (hide the popup)
-   const handleClaim = async (medalName,chapterId,count,courseId,sectionId,month,studentid) => {
+   const handleClaim = async (medalName,chapterId,count,courseId,sectionId,month,studentid,year) => {
+    console.log('test');
     console.log('medalName==='+medalName,'chapterId==='+chapterId,'count==='+count,'courseId==='+courseId,'sectionId==='+sectionId,'month==='+month);
 
     setIsLoader(true);
@@ -541,6 +542,7 @@ export default function ProgressChpt() {
 
 
 {visibleBadges.map((badge, index) => (
+  console.log('badge',badge),
         <div className="modal-overlay" key={index}>
           <div className="modal-content">
             <div className="modal-body">
