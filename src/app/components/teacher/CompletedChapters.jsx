@@ -10,10 +10,11 @@ import { useCompletedChapters } from '../../hooks/teacher/useCompletedChapters';
 import { useSearchParams, useRouter } from "next/navigation";
 import ClassDropdown from "./ClassDropdown";
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
-import ProgressBar from '@ramonak/react-progress-bar';
+import ProgressBar from 'react-bootstrap/ProgressBar';
+import 'bootstrap/dist/css/bootstrap.min.css';
 import StartChapterModal from './modals/StartChapterModal';
 import { useChapterData } from '../../hooks/teacher/useChapterData';
-import Loader from "../Loader";
+import Loader from "../../components/teacher/Loader";
 
 const CompletedChapters = () => {
     const router = useRouter();
@@ -22,6 +23,7 @@ const CompletedChapters = () => {
     const [selectedClass, setSelectedClass] = useState(null);
     const [classId, setClassId] = useState(null); // Class ID for fetching data
     const [courseId, setCourseId] = useState(null); // Course ID for fetching data
+    // const [isLoader, setIsLoader] = useState(false);
 
     useEffect(() => {
         const searchParams = new URLSearchParams(window.location.search);
@@ -40,13 +42,14 @@ const CompletedChapters = () => {
     const handleClassSelect = (newSectionId, newCourseId, selectedOption) => {
         setClassId(newSectionId);
         setCourseId(newCourseId);
-        setSelectedClass(selectedOption);  // Update selected class
+        setSelectedClass(selectedOption);
     };
 
     const chapterData = CompletedChapters?.chapters?.map((chapter) => ({
-        name: chapter.chapter_name,      // Topics count
-        completion_rate: chapter.completion_rate, // Assignments count
-        learning_index: chapter.learning_index   // Multimedia count
+        name: chapter.chapter_name,
+        completion_rate: chapter.completion_rate,
+        learning_index: chapter.learning_index,
+        proficiency_level: chapter.proficiency_level
     }));
 
     const chapters_count = CompletedChapters?.chapters_count;
@@ -67,7 +70,7 @@ const CompletedChapters = () => {
 
     return (
         <div className="class-overview-container">
-            {/* {chaptersLoading ? <Loader /> : ''} */}
+            {chaptersLoading ? <Loader /> : ''}
             <div className="class-overview-header">
                 <div className="classheading">
                     <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
@@ -87,7 +90,7 @@ const CompletedChapters = () => {
                         <tr>
                             <th style={{ textAlign: 'left' }}>Chapter name</th>
                             <th>Completion Rate (C.R.)</th>
-                            <th>Learning Index (L.I.)</th>
+                            <th>Proficiency</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -121,20 +124,14 @@ const CompletedChapters = () => {
                                         </div>
                                     </div>
                                 </td>
-                                <td className="learning-index">
-                                    <div className="progress-header">
-                                        <span className="learning-index-label">Learning Index</span>
-                                        <span className="learning-index-percentage">{chapter.learning_index == null ? 'N/A' : `${chapter.learning_index}%`}</span>
-                                    </div>
-                                    <ProgressBar
-                                        completed={chapter.learning_index}
-                                        height="10px"
-                                        bgColor="#6166AE"
-                                        baseBgColor="#e0e0e0"
-                                        isLabelVisible={false}
-                                        labelColor="#6166AE"
-                                        maxCompleted={100}
-                                    />
+                                <td className="learning-index" style={{ width: '220px' }}>
+                                    <ProgressBar style={{ height: '15px', borderRadius: '2px' }}>
+
+                                        <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
+                                        <ProgressBar now={chapter.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.proficiency * 100)}%</span>} />
+                                        <ProgressBar now={chapter.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.developing * 100)}%</span>} />
+                                        <ProgressBar now={chapter.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.critical * 100)}%</span>} />
+                                    </ProgressBar>
                                 </td>
                                 <td className="action">
                                     <button className="view-report-button" onClick={() => handleViewReportClick(chapter.chapter_id)}>

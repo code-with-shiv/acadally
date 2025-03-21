@@ -6,7 +6,9 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Toolti
 import Image from 'next/image';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
-import ProgressBar from '@ramonak/react-progress-bar';
+// import ProgressBar from '@ramonak/react-progress-bar';
+import ProgressBar from 'react-bootstrap/ProgressBar';
+import 'bootstrap/dist/css/bootstrap.min.css';
 import CO1 from '../../../../public/images/teacher/CO1.svg';
 import CO2 from '../../../../public/images/teacher/CO2.svg';
 import CO3 from '../../../../public/images/teacher/CO3.svg';
@@ -132,9 +134,10 @@ const ClassOverview = () => {
         class: classOverview?.ongoing_chapter?.class_name || "N/A",
         assignedTopics: `${classOverview?.ongoing_chapter?.assigned_topic_count || 0} / ${classOverview?.ongoing_chapter?.total_topic_count || 0}`,
         learningIndex: classOverview?.ongoing_chapter?.Learning_index || 0,
-        completion: classOverview?.ongoing_chapter?.CR || 0,
+        completion: classOverview?.ongoing_chapter?.completion*100 || 0,
         icon: classOverview?.ongoing_chapter?.icon || MathsIcon,
-        grade:classOverview?.ongoing_chapter?.grade
+        grade: classOverview?.ongoing_chapter?.grade,
+        proficiency_level: classOverview?.ongoing_chapter?.proficiency_level
       }
     ]
     : activeTab === "ended" && classOverview?.recent_ended_chapter
@@ -147,15 +150,16 @@ const ClassOverview = () => {
           class: classOverview?.recent_ended_chapter?.class_name || "N/A",
           assignedTopics: `${classOverview?.recent_ended_chapter?.assigned_topic_count || 0} / ${classOverview?.recent_ended_chapter?.total_topic_count || 0}`,
           learningIndex: classOverview?.recent_ended_chapter?.Learning_index || 0,
-          completion: classOverview?.recent_ended_chapter?.CR || 0,
+          completion: classOverview?.recent_ended_chapter?.completion*100 || 0,
           icon: classOverview?.recent_ended_chapter?.icon || PhysicsIcon,
-          grade:classOverview?.ongoing_chapter?.grade
+          grade: classOverview?.recent_ended_chapter?.grade,
+          proficiency_level: classOverview?.recent_ended_chapter?.proficiency_level
         }
       ]
       : [];
 
-      const barChartDataCount = (classOverview?.ongoing_chapter?.students_attempted_readiness?.length || 0) 
-       + (classOverview?.ongoing_chapter?.students_not_attempted_readiness?.length || 0);
+  const barChartDataCount = (classOverview?.ongoing_chapter?.students_attempted_readiness?.length || 0)
+    + (classOverview?.ongoing_chapter?.students_not_attempted_readiness?.length || 0);
 
   const barChartData = activeTab === "ongoing" ? [
     {
@@ -211,14 +215,14 @@ const ClassOverview = () => {
   };
 
 
-  const CustomBarLabel = ({ x, y, width, height, value, name,dataKey }) => {
+  const CustomBarLabel = ({ x, y, width, height, value, name, dataKey }) => {
     if (value === 0) return null; // Hide label if value is 0
     const nameToFind = name; // Change this dynamically
     const result = barChartData.find((item) => item.name === nameToFind);
     let labelvalue;
-    if(dataKey == 'Attempted'){
+    if (dataKey == 'Attempted') {
       labelvalue = result?.Attempted;
-    }else{
+    } else {
       labelvalue = result?.NotAttempted;
     }
 
@@ -236,11 +240,11 @@ const ClassOverview = () => {
       </text>
     );
   };
-  
- 
 
-  
-  
+
+
+
+
   // Transform API response data into timelineData
   const timelineData = React.useMemo(() => {
     console.log('chapterTimelinenew', chapterTimeline);
@@ -371,7 +375,7 @@ const ClassOverview = () => {
   };
 
 
-  
+
   if (!isClient) {
     return null;
   }
@@ -465,11 +469,11 @@ const ClassOverview = () => {
   const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
     // Redirect to /report/class with the class_id and course_id as query parameters
     router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
-};
+  };
 
-const handleClassClick = (class_id,course_id ) => {
-  router.push(`reports/classdetails/?class_id=${class_id}&course_id=${course_id}`);
-};
+  const handleClassClick = (class_id, course_id) => {
+    router.push(`reports/classdetails/?class_id=${class_id}&course_id=${course_id}`);
+  };
 
   return (
     <div className="class-overview-container">
@@ -564,7 +568,7 @@ const handleClassClick = (class_id,course_id ) => {
             Last Ended Chapter
           </button>
         </div>
-        <div className="toggle-section-right" onClick={() => handleClassClick(classId,courseId)} style={{cursor:"pointer"}}>
+        <div className="toggle-section-right" onClick={() => handleClassClick(classId, courseId)} style={{ cursor: "pointer" }}>
           {/* <Skeleton width="25px" height="25px" /> */}
           <Image src={DataAnalytics} alt='Data Analytics Icon' width={25} height={25} />
           <span>View Grade - Section Reports</span>
@@ -600,8 +604,8 @@ const handleClassClick = (class_id,course_id ) => {
                     <p className="class-students">{chapter.class}</p>
                   </div>
                 </div>
-                <div style={{ position: 'relative', right: '0px' }} >
-                <Image src={ReportIcon} alt="Assignment Icon" width={30} height={30} onClick={() => handleChapterReportClick(chapter.class_id, chapter.course_id, chapter.chapterId, chapter.grade)} />
+                <div className='cp' style={{ position: 'relative', right: '0px' }} >
+                  <Image src={ReportIcon} alt="Assignment Icon" width={30} height={30} onClick={() => handleChapterReportClick(chapter.class_id, chapter.course_id, chapter.chapterId, chapter.grade)} />
                 </div>
               </div>
               <p className="class-chapters">
@@ -609,21 +613,20 @@ const handleClassClick = (class_id,course_id ) => {
               </p>
               <div className="progress-section">
                 <div style={{ flex: 1 }}>
-                  <div className="progress-header">
-                    <p className="learning-index-label">Learning Index</p>
-                    <span className="learning-index-percentage">{chapter.learningIndex}%</span>
+                  <div className='df'>
+                    <p className="learning-index-label" style={{ fontSize: "12px" }}>Proficiency</p>
+                    <div style={{ width: '100%' }}>
+                      <ProgressBar style={{ height: '15px', borderRadius: '5px' }}>
+                        <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
+                        <ProgressBar now={chapter.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.proficiency * 100)}%</span>} />
+                        <ProgressBar now={chapter.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.developing * 100)}%</span>} />
+                        <ProgressBar now={chapter.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.critical * 100)}%</span>} />
+                      </ProgressBar>
+                    </div>
                   </div>
-                  <ProgressBar
-                    completed={chapter.learningIndex}
-                    height="10px"
-                    bgColor="#6166AE"
-                    baseBgColor="#e0e0e0"
-                    isLabelVisible={false}
-                    labelColor="#6166AE"
-                    maxCompleted={100}
-                  />
+
                 </div>
-                <div style={{ width: 45, height: 45 }}>
+                <div style={{ width: 40 }}>
                   <CircularProgressbar
                     value={chapter.completion}
                     text={`${chapter.completion}%`}
@@ -687,7 +690,7 @@ const handleClassClick = (class_id,course_id ) => {
                   <Tooltip content={<CustomTooltip />} />
 
                   <Bar dataKey="Attempted" stackId="combined" fill="#9DCA45"
-                  label={<CustomBarLabel dataKey="Attempted" />}
+                    label={<CustomBarLabel dataKey="Attempted" />}
 
 
 
@@ -695,7 +698,7 @@ const handleClassClick = (class_id,course_id ) => {
                   />
 
                   <Bar dataKey="NotAttempted" stackId="combined" fill="#FD6845"
-                 label={<CustomBarLabel dataKey="NotAttempted" />}
+                    label={<CustomBarLabel dataKey="NotAttempted" />}
 
 
                   // label={{ position: 'inside', fill: '#fff', style: { fontSize: 10 } }}
@@ -725,9 +728,9 @@ const handleClassClick = (class_id,course_id ) => {
       </div>
 
       {isModalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-content" style={{ padding: '0px' }}>
-            <div className="modal-content-header">
+        <div className="tch-modal-overlay">
+          <div className="tch-modal-content" style={{ padding: '0px' }}>
+            <div className="tch-modal-content-header">
               <h2>
                 {checkAssigned
                   ? "Unassigned topic won’t be in the milestone quiz. Do you want to end this chapter without assigning the milestone?"

@@ -72,9 +72,9 @@ const FeedbackChat = () => {
         chatRef.current?.scrollTo(0, chatRef.current.scrollHeight);
     }, [messages]);
 
-    if (loading) {
-        return <p>Loading ticket details...</p>;
-    }
+    // if (loading) {
+    //     return <p>Loading ticket details...</p>;
+    // }
 
     return (
         <div className="main-content">
@@ -141,6 +141,7 @@ const FeedbackChat = () => {
                                                     src={attachment.file_url}
                                                     alt="Attachment Preview"
                                                     className="attachment-preview"
+                                                    width={40} height={40}
                                                 />
                                             </a>
                                         ) : (

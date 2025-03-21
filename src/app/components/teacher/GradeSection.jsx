@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo , useRef} from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import Select from 'react-select';
 // import { FiChevronDown } from 'react-icons/fi';
 import Image from 'next/image';
@@ -48,9 +48,9 @@ const GradeSection = () => {
     const [isTooltipVisible, setIsTooltipVisible] = useState(false);
     const [selectedOption, setSelectedOption] = useState(null);
 
-     // Reference for the tooltip container
-  const tooltipRef = useRef(null);
-  const buttonRef = useRef(null);
+    // Reference for the tooltip container
+    const tooltipRef = useRef(null);
+    const buttonRef = useRef(null);
 
     // Options to display in the tooltip
     const options = [
@@ -71,23 +71,23 @@ const GradeSection = () => {
         setIsTooltipVisible(false); // Close the tooltip after selecting
     };
 
-     // Close the tooltip if clicked outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (
-        tooltipRef.current && !tooltipRef.current.contains(event.target) && 
-        buttonRef.current && !buttonRef.current.contains(event.target)
-      ) {
-        setIsTooltipVisible(false);
-      }
-    };
+    // Close the tooltip if clicked outside
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (
+                tooltipRef.current && !tooltipRef.current.contains(event.target) &&
+                buttonRef.current && !buttonRef.current.contains(event.target)
+            ) {
+                setIsTooltipVisible(false);
+            }
+        };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
+        document.addEventListener('mousedown', handleClickOutside);
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
 
     useEffect(() => {
         const searchParams = new URLSearchParams(window.location.search);
@@ -238,7 +238,7 @@ const GradeSection = () => {
                             <input type="text" class="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                         </div>
                         <div style={{ fontSize: '12px' }}>
-                            <div className="tch_repo_tooltip-container-click" style={{marginRight:'5px'}} ref={buttonRef}>
+                            <div className="tch_repo_tooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
                                 <Image src={ReportShot}
                                     alt="Issue"
                                     width={15}
@@ -260,7 +260,7 @@ const GradeSection = () => {
                                                 <p
                                                     key={index}
                                                     className={selectedOption === option ? 'active' : ''}
-                                                    style={{ fontSize: '13px', cursor: 'pointer', padding: '8px', width:'100%' , margin:'0px' }}
+                                                    style={{ fontSize: '13px', cursor: 'pointer', padding: '8px', width: '100%', margin: '0px' }}
                                                     onClick={() => handleSelectOption(option)}
                                                 >
                                                     {option}
@@ -328,9 +328,14 @@ const GradeSection = () => {
                                 </div>
 
                                 <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
-                                    {/* <Image src={ReportFlag} alt="Flag" width={20} height={20} /> */}
-                                    {chapter.flag && <Image src={ReportFlag} alt="Flag" width={20} height={20} />}
-                                    {chapter.badge && <Image src={ReportBadge} alt="Badge" width={20} height={20} />}
+                                    {(chapter.flag || chapter.badge) ? (
+                                        <>
+                                            {chapter.flag && <Image src={ReportFlag} alt="Flag" width={20} height={20} />}
+                                            {chapter.badge && <Image src={ReportBadge} alt="Badge" width={20} height={20} />}
+                                        </>
+                                    ) : (
+                                        <div style={{ width: '20px', height: '20px' }} />
+                                    )}
                                     <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
                                     <div style={{ width: 40, height: 40 }}>
                                         <CircularProgressbar
@@ -388,7 +393,7 @@ const GradeSection = () => {
                                 </div>
 
                                 <div style={{ width: '10%', marginTop: '25px' }}>
-                                    <button className='viewReportBtn' onClick={() => handleChapterReportClick(chapter.section_id, chapter.course_id, chapter.chapter_id,chapter.grade)}>
+                                    <button className='viewReportBtn' onClick={() => handleChapterReportClick(chapter.section_id, chapter.course_id, chapter.chapter_id, chapter.grade)}>
                                         View Reports
                                         <Image src={ReportBtn} alt="Report Btn" width={20} height={20} />
                                     </button>
@@ -418,7 +423,15 @@ const GradeSection = () => {
                                 </div>
 
                                 <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
-                                    <Image src={ReportFlag} alt="Flag" width={20} height={20} />
+                                    {(student.flag || student.badge) ? (
+                                        <>
+                                            {student.flag && <Image src={ReportFlag} alt="Flag" width={20} height={20} />}
+                                            {student.badge && <Image src={ReportBadge} alt="Badge" width={20} height={20} />}
+                                        </>
+                                    ) : (
+                                        <div style={{ width: '20px', height: '20px' }} />
+                                    )}
+                                    
                                     <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
                                     <div style={{ width: 40, height: 40 }}>
                                         <CircularProgressbar

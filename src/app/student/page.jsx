@@ -70,7 +70,7 @@ export default function StudentWeb() {
   const [discoveryCoinsPopup, setDiscoveryCoinsPopup] = useState(false);
   const [discoveryGemsPopup, setDiscoveryGemsPopup] = useState(false);
   const [visibleBadges, setVisibleBadges] = useState([]);
-  const[studentId,setStudentid] = useState(0);
+  const [studentId, setStudentid] = useState(0);
   const [badges, setBadges] = useState(false);
   const [badgesData, setBadgesData] = useState([]);
   const chapterIdparam = searchParams.get("chapterId");
@@ -78,7 +78,7 @@ export default function StudentWeb() {
   const statusparam = searchParams.get("status");
   const [key, setKey] = useState(0);
 
-  console.log('key',key);
+  console.log('key', key);
   useEffect(() => {
     chapterIdparam ? setNewChapterId(chapterIdparam) : 0;
     courseIdparam ? setNewCourseId(courseIdparam) : 0;
@@ -87,10 +87,10 @@ export default function StudentWeb() {
   }, [chapterIdparam, courseIdparam, statusparam]);
 
   useEffect(() => {
-// console.log('chapterStatuschapterStatus',chapterStatus);
-    if(chapterStatus == 1){
+    // console.log('chapterStatuschapterStatus',chapterStatus);
+    if (chapterStatus == 1) {
       setActiveTab('progress');
-    }else{
+    } else {
       setActiveTab('home');
       setCourseId(0);
     }
@@ -102,7 +102,7 @@ export default function StudentWeb() {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
 
-  
+
 
   useEffect(() => {
     // Function to fetch balance data
@@ -157,9 +157,9 @@ export default function StudentWeb() {
   }, [subjectData, key]);
 
   useEffect(() => {
-      if (newCourseId) {
-        setCourseId(newCourseId);
-      }
+    if (newCourseId) {
+      setCourseId(newCourseId);
+    }
   }, [newCourseId]);
 
   useEffect(() => {
@@ -201,8 +201,8 @@ export default function StudentWeb() {
           localStorage.getItem("UserLoginvaluedata")
         );
 
-        if(response.status == 201) {
-        // console.log('gamification_login',response);
+        if (response.status == 201) {
+          // console.log('gamification_login',response);
           setUserLoginvalue(response.data);
         }
         if (
@@ -231,7 +231,7 @@ export default function StudentWeb() {
       const storedFirstTime = localStorage.getItem("firstTime"); // Store the result as a boolean
       const storedTodayLogin = localStorage.getItem("todayLogin");
       const storedReview = localStorage.getItem("storedReviewclaim");
-     
+
       // Set the state based on the conditions
       if (storedFirstTime || storedTodayLogin || storedReview) {
         setCoin(true);
@@ -317,7 +317,7 @@ export default function StudentWeb() {
     setIsPopupOpenBuy(true);
   };
 
-  const handleGemChange = async(increment) => {
+  const handleGemChange = async (increment) => {
     if (gemCount + increment >= 1) {
       let totalCount = gemCount + increment;
       setGemCount(gemCount + increment);
@@ -335,13 +335,13 @@ export default function StudentWeb() {
       //     return 0; // Return 0 on error
       //   }
       // };
-  
+
       // const fetchcoins = await fetchBalance();
 
       let show_msg = true;
       let count_val = (gemCount + increment) * 50;
-      console.log('count_val',count_val);
-      console.log('balanceDataFetch',balanceDataFetch);
+      console.log('count_val', count_val);
+      console.log('balanceDataFetch', balanceDataFetch);
 
       if (balanceDataFetch >= count_val) {
         show_msg = true;
@@ -448,7 +448,7 @@ export default function StudentWeb() {
         );
 
         // console.log('response',response);
-        if(response.status == 200 ){
+        if (response.status == 200) {
           setBadgesData(response.data);
         }
 
@@ -470,22 +470,22 @@ export default function StudentWeb() {
     }
   }, [badgesData]);
 
-   // Handle Claim button click (hide the popup)
-   const handleClaim = async (medalName,chapterId,count,courseId,sectionId,month,studentid,year) => {
-    console.log('medalName==='+medalName,'chapterId==='+chapterId,'count==='+count,'courseId==='+courseId,'sectionId==='+sectionId,'month==='+month);
+  // Handle Claim button click (hide the popup)
+  const handleClaim = async (medalName, chapterId, count, courseId, sectionId, month, studentid, year) => {
+    console.log('medalName===' + medalName, 'chapterId===' + chapterId, 'count===' + count, 'courseId===' + courseId, 'sectionId===' + sectionId, 'month===' + month);
 
     setIsLoader(true);
     try {
-      const response = await axiosInstance.post(`/studentapis/badge_flag_seen`,{
-          medal_name: medalName,
-          student_id: studentid,
-          section_id: sectionId,
-          course_id: courseId,
-          chapter_id: chapterId,
-          count: count,
-          month: month,
-          year: year,
-        },
+      const response = await axiosInstance.post(`/studentapis/badge_flag_seen`, {
+        medal_name: medalName,
+        student_id: studentid,
+        section_id: sectionId,
+        course_id: courseId,
+        chapter_id: chapterId,
+        count: count,
+        month: month,
+        year: year,
+      },
 
       );
 
@@ -537,12 +537,11 @@ export default function StudentWeb() {
       />
 
       <div
-        className={`main-right-container ${
-          isSidebarCollapsed ? "collapsed" : ""
-        }`}
+        className={`main-right-container ${isSidebarCollapsed ? "collapsed" : ""
+          }`}
       >
         <>
-        {/* activeTab == "home" && */}
+          {/* activeTab == "home" && */}
           {
             (data && data.status == "Success" && data.data.default == true ? (
               <MainContent />
@@ -608,12 +607,14 @@ export default function StudentWeb() {
             <div className="popup-header buygem">
               <h2>Cost of a Gem</h2>
               <div className="gem-cost-section">
-                <div className="gem-info" style={{ display:'flex', flexDirection:'row', alignItems:'center'}}>
+                {/* <div className="gem-info" style={{ display:'flex', flexDirection:'row', alignItems:'center'}}> */}
+                <div className="gem-info">
                   <Image src={Gem} alt="Gem" width={35} height={35} />
                   <span className="text">1 gem</span>
                 </div>
                 <div className="equals">=</div>
-                <div className="coin-info" style={{ display:'flex', flexDirection:'column', alignItems:'center'}}>
+                {/* <div className="coin-info" style={{ display:'flex', flexDirection:'column', alignItems:'center'}}> */}
+                <div className="coin-info">
                   <Image src={CoinFrame} alt="Coins" width={50} height={50} />
                   <span className="text">50 coins</span>
                 </div>
@@ -698,7 +699,7 @@ export default function StudentWeb() {
                     onClick={() => {
                       setGemCount(amount);
                       handleGemChange(amount);
-                      
+
                     }}
                   >
                     <Image src={Gem} alt="Gems" width={20} height={20} />+
@@ -807,7 +808,7 @@ export default function StudentWeb() {
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
               <p style={{ fontSize: "12px", fontWeight: "700" }}>
-              You spend these to take on chapter quizzes like Readiness, Quests, and Milestones.
+                You spend these to take on chapter quizzes like Readiness, Quests, and Milestones.
               </p>
               <p
                 style={{
@@ -1020,7 +1021,7 @@ export default function StudentWeb() {
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
               <p style={{ fontSize: "12px", fontWeight: "700" }}>
-              You spend these to take on chapter quizzes like Readiness, Quests, and Milestones.
+                You spend these to take on chapter quizzes like Readiness, Quests, and Milestones.
               </p>
               <p
                 style={{
@@ -1048,7 +1049,7 @@ export default function StudentWeb() {
         </div>
       )}
 
-{/* {badgesData.status == 'Success' &&(
+      {/* {badgesData.status == 'Success' &&(
 <div className="modal-overlay">
           <div className="modal-content">
             <div className="modal-body">
@@ -1068,7 +1069,7 @@ export default function StudentWeb() {
         </div>
 )} */}
 
-{/* {badgesData.status === "Success" &&
+      {/* {badgesData.status === "Success" &&
   badgesData.data.some((badge) => badge.flag) && (
     <div className="modal-overlay">
       <div className="modal-content">
@@ -1087,25 +1088,25 @@ export default function StudentWeb() {
     </div>
   )} */}
       {visibleBadges.map((badge, index) => (
-        console.log('badgebadgebadgebadge',badge),
+        console.log('badgebadgebadgebadge', badge),
         <div className="modal-overlay" key={index}>
           <div className="modal-content">
             <div className="modal-body">
               <h2>Congratulations!</h2>
-              <Image src={badge.medal_name == 'book' ? quizard_full : badge.medal_name == 'go' ? gogetter_full : badge.medal_name == 'rockstar' ? rockstar_full : badge.medal_name == 'marvel' ? mastermarvel_full : badge.medal_name == 'ninja' ? ninja_full : ''} 
-              alt="Badge Popup" className="popup-img" />
+              <Image src={badge.medal_name == 'book' ? quizard_full : badge.medal_name == 'go' ? gogetter_full : badge.medal_name == 'rockstar' ? rockstar_full : badge.medal_name == 'marvel' ? mastermarvel_full : badge.medal_name == 'ninja' ? ninja_full : ''}
+                alt="Badge Popup" className="popup-img" />
               <h3 className="modal-badge-title">{badge.medal_name == 'book' ? 'Quizard' : badge.medal_name == 'go' ? 'Go Getter' : badge.medal_name == 'rockstar' ? 'Rockstar' : badge.medal_name == 'marvel' ? 'Master Marvel' : badge.medal_name == 'ninja' ? 'Review Ninja' : ''}</h3>
               <p className="modal-badge-description">
-              {badge.medal_name == 'book' ? 'Great! You’ve completed a total of 50 quizzes.' : badge.medal_name == 'go' ? 'Wonderful! You’ve earned 1500 coins this month.' : badge.medal_name == 'rockstar' ? `Yay! You’ve completed all the quizzes of ${badge.chapter_name}.` : badge.medal_name == 'marvel' ? `Superb! You are proficient in ${badge.chapter_name}` : badge.medal_name == 'ninja' ? `Awesome! You’ve reviewed all your quizzes of ${badge.chapter_name}.` : ''}
+                {badge.medal_name == 'book' ? 'Great! You’ve completed a total of 50 quizzes.' : badge.medal_name == 'go' ? 'Wonderful! You’ve earned 1500 coins this month.' : badge.medal_name == 'rockstar' ? `Yay! You’ve completed all the quizzes of ${badge.chapter_name}.` : badge.medal_name == 'marvel' ? `Superb! You are proficient in ${badge.chapter_name}` : badge.medal_name == 'ninja' ? `Awesome! You’ve reviewed all your quizzes of ${badge.chapter_name}.` : ''}
               </p>
-              <button className="claim-btn" onClick={() => handleClaim(badge.medal_name,badge.chapter_id,badge.count,badge.course_id,badge.section_id,badge.month,badge.student_id,badge.year)}>
+              <button className="claim-btn" onClick={() => handleClaim(badge.medal_name, badge.chapter_id, badge.count, badge.course_id, badge.section_id, badge.month, badge.student_id, badge.year)}>
                 Claim
               </button>
             </div>
           </div>
         </div>
       ))}
-{/* medal_name: "rockstar",
+      {/* medal_name: "rockstar",
           student_id: 135,
           section_id: 140,
           course_id: 59,

@@ -295,7 +295,7 @@ const StudentPerformance = () => {
                                     <div className="booster-feedback-topcard1">
                                         <div className="dfac1">
                                             {feedback?.tag && (
-                                                <button className={feedback.tag === "proficient" ? "proficient" : "needspractice"}>
+                                                <button className={feedback.tag === "reportBtnProficient" ? "reportBtnProficient" : "reportBtnNeedspractice"}>
                                                     {feedback.tag}
                                                 </button>
                                             )}
@@ -530,11 +530,11 @@ const StudentPerformance = () => {
         router.back();
     };
     //   const [searchQuery, setSearchQuery] = useState("");
-    
+
     //     const filteredChapters = chapters.filter((chapter) =>
     //         chapter.chapter_name.toLowerCase().includes(searchQuery.toLowerCase())
     //     );
-    
+
     //     const filteredStudents = students.filter((student) =>
     //         student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
     //     );
@@ -706,10 +706,14 @@ const StudentPerformance = () => {
 
                         {/* Completion */}
                         <div className='dfa' style={{ gap: '10px', width: '15%' }}>
-                            {/* <Image src={ReportFlag} alt="Issue" width={20} height={20} /> */}
-                            {chapter.flag && <Image src={ReportFlag} alt="Flag" width={20} height={20} />}
-                            {chapter.badge && <Image src={ReportBadge} alt="Badge" width={20} height={20} />}
-
+                            {(chapter.flag || chapter.badge) ? (
+                                <>
+                                    {chapter.flag && <Image src={ReportFlag} alt="Flag" width={20} height={20} />}
+                                    {chapter.badge && <Image src={ReportBadge} alt="Badge" width={20} height={20} />}
+                                </>
+                            ) : (
+                                <div style={{ width: '20px', height: '20px' }} />
+                            )}
                             <span className="subheading" style={{ fontSize: '12px' }}>Completion</span>
                             <div style={{ width: 40, height: 40 }}>
                                 <CircularProgressbar
@@ -748,7 +752,7 @@ const StudentPerformance = () => {
 
             {/* Modal Popup */}
             <Modal show={showPopup} onHide={() => setShowPopup(false)} centered>
-                <div className="custom-modal">
+                <div className="custom-modal tch-modal-content">
 
                     <div className="dfjs ">
                         <h3 className=" ">Overall Accuracy</h3>
@@ -768,19 +772,18 @@ const StudentPerformance = () => {
 
                     <div className="accuracy-container">
                         <div className="accuracy-box blue">
-
-                            <Image src={ReportBlurMan} alt='book' width={40} height={40} />
                             <div className="accuracy-text">
-                                <span className="percent">{studentPerformance?.accuracy.level_1_accuracy * 100}%</span>
-                                <p>Remember & Understand</p>
+                                <Image src={ReportBlurMan} alt='book' width={50} height={50} />
+                                <span className="accuracy-text-span">{Math.floor(studentPerformance?.level_1_accuracy * 100)}%</span>
                             </div>
+                            <p className="accuracy-text-p">Remember & Understand (basic)</p>
                         </div>
                         <div className="accuracy-box orange">
-                            <Image src={ReportRedMan} alt='book' width={40} height={40} />
                             <div className="accuracy-text">
-                                <span className="percent">{studentPerformance?.accuracy.level_2_accuracy * 100}%</span>
-                                <p>Apply & Analyze</p>
+                                <Image src={ReportRedMan} alt='book' width={50} height={50} />
+                                <span className="accuracy-text-span">{Math.floor(studentPerformance?.level_2_accuracy * 100)}%</span>
                             </div>
+                            <p className="accuracy-text-p">Apply & Analyze (advanced)</p>
                         </div>
                     </div>
                 </div>
@@ -794,7 +797,7 @@ const StudentPerformance = () => {
 
                             <div className="dfjs " style={{ marginBottom: '30px' }}>
                                 <h3 className="dfa triangle-popup-heading">
-                                    {studentData.chapter_name} 
+                                    {studentData.chapter_name}
 
                                     <div className="tch_repo_tooltip-container" style={{ marginLeft: '10px' }}>
                                         <Image src={Issue} alt="Issue" width={20} height={20} />
@@ -919,7 +922,7 @@ const StudentPerformance = () => {
                                 <div className="dfjs mb20">
                                     <h3 className="triangle-popup-heading">Topics ({studentData.topics.length})</h3>
                                     <div className='dfa' style={{ gap: '5px' }}>
-                                      
+
                                     </div>
                                 </div>
 

@@ -1129,7 +1129,7 @@ const Mensuration = () => {
                                                         ? "" : */}
                 {!isAllTopicsAssigned &&
                   ChapterData?.chapter_status === "completed" ? <button
-                    className="end-task-button"
+                    className="modal-no-button"
                     style={
                       !isMilestoneVisible
                         ? {
@@ -1175,58 +1175,62 @@ const Mensuration = () => {
                           </div>
                         </div>
                       ) : null}
-                    <button
-                      onClick={() =>
-                        ChapterData?.chapter_status === "completed"
-                          ? handleCompletetopic()
-                          : openAssignModal()
-                      }
-                      className={
-                        isMilestoneVisible
-                          ? "modal-yes-button"
-                          : "end-task-button"
-                      }
-                      style={
-                        !isMilestoneVisible
-                          ? {
-                            marginTop: "25px",
-                            fontSize: "15px",
-                            padding: "10px 40px",
-                          }
-                          : {}
-                      }
-                    >
-                      {ChapterData?.chapter_status === "completed"
-                        ? "Assign Pending"
-                        : isMilestoneVisible
-                          ? "End Chapter"
-                          : ChapterData?.chapter_status === "ongoing"
-                            ? "Assign Topic"
-                            : "Start & Assign"}
-                    </button>
 
-                    {ChapterData?.chapter_status == "completed" ? (
-                      <button
-                        className="end-task-button"
-                        style={
-                          !isMilestoneVisible
-                            ? {
-                              marginTop: "25px",
-                              fontSize: "15px",
-                              padding: "10px 40px",
+                    <div className='mt30 dfa' style={{ gap: "10px" }}>
+                        <button
+                          onClick={() =>
+                            ChapterData?.chapter_status === "completed"
+                              ? handleCompletetopic()
+                              : openAssignModal()
+                          }
+                          className={
+                            isMilestoneVisible
+                              ? "modal-yes-button"
+                              : "modal-no-button"
+                          }
+                          style={
+                            !isMilestoneVisible
+                              ? {
+                                marginTop: "25px",
+                                fontSize: "15px",
+                                padding: "10px 40px",
+                              }
+                              : {}
+                          }
+                        >
+                          {ChapterData?.chapter_status === "completed"
+                            ? "Assign Pending"
+                            : isMilestoneVisible
+                              ? "End Chapter"
+                              : ChapterData?.chapter_status === "ongoing"
+                                ? "Assign Topic"
+                                : "Start & Assign"}
+                        </button>
+                        {ChapterData?.chapter_status == "completed" ? (
+                          <button
+                            className="modal-no-button"
+                            style={
+                              !isMilestoneVisible
+                                ? {
+                                  marginTop: "25px",
+                                  fontSize: "15px",
+                                  padding: "10px 40px",
+                                }
+                                : {}
                             }
-                            : {}
-                        }
-                      >
-                        View Reports
-                      </button>
-                    ) : null}
+                          >
+                            View Reports
+                          </button>
+                          
+                          
+                        ) : null}
+                    </div>
                   </>
                 )}
               </div>
               {isAssignModalOpen && (
-                <div className="modal-overlay ">
-                  <div className="modal-content">
+                <div className="tch-modal-overlay ">
+                  <div className="tch-modal-content">
                     <h2 style={{ color: "#6166AE", fontSize: '24px', margin: '0px' }}>
                       Are you sure you want to{" "}
                       {isMilestoneVisible
@@ -1271,8 +1275,8 @@ const Mensuration = () => {
           )}
 
           {selectedAssignment && (
-            <div className="modal-overlay">
-              <div className="modal-content" style={{ minWidth: "1035px" }}>
+            <div className="tch-modal-overlay">
+              <div className="tch-modal-content" style={{ minWidth: "1035px" }}>
                 <div className="dfjs ">
                   <h3 className=" ">Quest</h3>
                   <button
@@ -1443,9 +1447,9 @@ const Mensuration = () => {
           )}
 
           {selectedMedia && (
-            <div className="modal-overlay">
+            <div className="tch-modal-overlay">
               <div
-                className="modal-content"
+                className="tch-modal-content"
                 style={{ minWidth: "800px", minHeight: "500px" }}
               >
                 <div className="dfjs ">
@@ -1482,9 +1486,9 @@ const Mensuration = () => {
           )}
 
           {isModalEndConfirmation && (
-            <div className="modal-overlay">
-              <div className="modal-content" style={{ padding: '0px' }}>
-                <div className="modal-content-header">
+            <div className="tch-modal-overlay">
+              <div className="tch-modal-content" style={{ padding: '0px' }}>
+                <div className="tch-modal-content-header">
                   <h2>
                     There are a few topics in this chapter that have not been assigned to students.
                   </h2>
