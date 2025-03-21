@@ -9,15 +9,14 @@ import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
 import Notification from "../../components/studentcomponent/Notification";
-
-
-
+import Loader from "../../components/studentcomponent/Loader";
 
 export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
   // const [activeTab, setActiveTab] = useState("progress");
+  const [isloader, setIsloader] = useState(false);
   const [activeTab, setActiveTab] = useState("");
   const [reCall, setReCall] = useState(0);
   const [coin, setCoin] = useState(false);
@@ -50,6 +49,29 @@ export default function StudentWeb() {
   const [subjectError, setSubjectError] = useState(null);
   const[studentId,setStudentid] = useState(0);
   const [recallUserApi, setRecallUserApi] = useState(0);
+  const[notifications,setNotifications] = useState([]);
+
+  useEffect(() => {
+    setIsloader(true);
+    const fetchNotifications = async () => {
+      try {
+        const response = await axiosInstance.get("/studentapis/read_notification");
+
+        if(response.data.status == 'SUCCESS'){
+        setNotifications(response.data);
+        console.log('read_notification',response);
+        }
+
+      } catch (error) {
+        console.error("Error fetching notifications:", error);
+      } finally {
+        setIsloader(false);
+      }
+    };
+
+    fetchNotifications();
+  }, []);
+
   // Function to toggle the sidebar
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -250,7 +272,7 @@ export default function StudentWeb() {
         }`}
       >
         {/* <Feedback studentId={studentId}/> */}
-        <Notification/>
+        <Notification notifications={notifications} setIsloader={setIsloader}/>
 
       </div>
 
@@ -366,6 +388,8 @@ export default function StudentWeb() {
           </div>
         </div>
       )}
+
+{isloader ? <Loader /> : ""}
     </div>
   );
 }

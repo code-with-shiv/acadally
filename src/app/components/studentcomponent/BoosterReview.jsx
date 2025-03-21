@@ -23,7 +23,9 @@ import opacitytree2 from "../../../../public/images/studentimg/opacitytree2.svg"
 import opacitytree3 from "../../../../public/images/studentimg/opacitytree3.svg";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-
+import ProgressNewPlant from "../../../../public/images/studentimg/ProgressNewPlant.svg";
+import ProgressFruitTree from "../../../../public/images/studentimg/ProgressFruitTree.svg";
+import ProgressHalfPlant from "../../../../public/images/studentimg/ProgressHalfPlant.svg";
 
 
 // Component for rendering the question and handling quiz logic
@@ -46,6 +48,7 @@ const BoosterReview = ({ homeId }) => {
   const [topicName, setTopicName] = useState('');
   const [chapterName, setChapterName] = useState('');
   const [subjectName, setSubjectName] = useState('');
+  const [luList, setLuList] = useState([]);
   // Extract parameters from the URL
   const chapterId = searchParams.get("chapterid");
   const sectionId = searchParams.get("sectionid");
@@ -87,6 +90,7 @@ const BoosterReview = ({ homeId }) => {
           setSubjectName(response?.data?.data?.subject_name);
           setProgressPercentage(progress);
           setProgressLevel(response.data.data.topic_bar.label);
+          setLuList(response.data.data.lu_list);
 
           const transformedData = transformData(response.data.data.question_data);
           console.log("data11", transformedData);
@@ -178,17 +182,51 @@ const BoosterReview = ({ homeId }) => {
   };
   console.log('params', params.chapter_id);
   console.log('params', params.course_id);
-  const handleQuitReview = () => {
+
+
+
+  const handleQuitReview = async () => {
     setIsloader(true);
     console.log('params', params);
-    if (homeId == 1) {
-      router.push(`/student?chapterId=${params.chapter_id}&courseId=${params.course_id}`);
-    } else if (homeId == 2) {
-      router.push(`/student/progresschapter?chapterid=${params.chapter_id}&courseid=${params.course_id}`);
-    } else {
-      router.push(`/student/`);
-    }
+
+    try {
+      const response = await axiosInstance.post('/test_generator/start_paa', {
+        section_id: params.section_id,
+        course_id: params.course_id,
+        chapter_id: params.chapter_id,
+        topic_id: params.topic_id,
+        lu_ids: luList,
+      });
+      // setIsBoosterPopupOpen(false);
+      // console.log('responseresponse',response);
+
+      if(response.data.status == 'Success'){
+        localStorage.removeItem('paa');
+        localStorage.setItem('paa',JSON.stringify(response.data));
+
+        router.push(
+          `/student/booster?&home=${homeId}`
+        );
+        setIsloader(false);
+        // setIsBoosterPopupOpen(false);
+      }
+
+      console.log('PAA Test Started:', response.data);
+    } catch (error) {
+    //   setIsBoosterPopupOpen(false);
     setIsloader(false);
+      console.error('Error starting PAA test:', error);
+    }
+
+
+    // if (homeId == 1) {
+    //   router.push(`/student?chapterId=${params.chapter_id}&courseId=${params.course_id}`);
+    // } else if (homeId == 2) {
+    //   router.push(`/student/progresschapter?chapterid=${params.chapter_id}&courseid=${params.course_id}`);
+    // } else {
+    //   router.push(`/student/`);
+    // }
+    // setIsloader(false);
   }
 
 
@@ -393,11 +431,11 @@ const BoosterReview = ({ homeId }) => {
               top: "20px",
             }}
           >
-            <Image src={ProgressTree} alt="plant" width={35} height={35} />
+            <Image src={ProgressNewPlant} alt="plant" width={35} height={35} />
             {/* opacitytree1 */}
-            <Image src={progressLevel >= 1 ? ProgressTree : opacitytree1} alt="plant" width={35} height={35} />
-            <Image src={progressLevel >= 2 ? ProgressTree : opacitytree2} alt="plant" width={35} height={35} />
-            <Image src={progressLevel >= 3 ? ProgressTree : opacitytree3} alt="plant" width={35} height={35} />
+            <Image src={progressLevel >= 1 ? ProgressHalfPlant : opacitytree1} alt="plant" width={35} height={35} />
+            <Image src={progressLevel >= 2 ? ProgressTree : opacitytree3} alt="plant" width={35} height={35} />
+            <Image src={progressLevel >= 3 ? ProgressFruitTree : opacitytree2} alt="plant" width={35} height={35} />
           </div>
           <div className="progress-flowerbar-background">
             <div
