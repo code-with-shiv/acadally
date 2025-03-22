@@ -63,25 +63,7 @@ const RedinessPerformance = () => {
     const tooltipRef = useRef(null);
     const buttonRef = useRef(null);
 
-    // Options to display in the tooltip
-    const options = [
-        'Badged first',
-        'Flagged first',
-        'Proficiency - High to Low',
-        'Proficiency - Low to High',
-        'Completion - High to Low',
-        'Completion - Low to high',
-    ];
-
-    const handleTooltipToggle = () => {
-        setIsTooltipVisible(!isTooltipVisible);
-    };
-
-    const handleSelectOption = (option) => {
-        setSelectedOption(option);
-        setIsTooltipVisible(false); // Close the tooltip after selecting
-    };
-
+    
     // Close the tooltip if clicked outside
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -697,21 +679,115 @@ const RedinessPerformance = () => {
     ];
 
     // Search State
-    const [searchQuery, setSearchQuery] = useState("");
+    const [searchQuery, setSearchQuery] = useState('');
+    const [filteredDisplayedTopics, setFilteredDisplayedTopics] = useState(displayedTopics);
+    const [filteredStudents, setFilteredStudents] = useState(students);
+    
 
     // Filtered Chapters & Students
-    const filteredDisplayedTopics = displayedTopics.filter((topic) => {
-        const nameToSearch = selectedChapter === "readiness" ? topic.subtopic_name : topic.topic_name;
-        return nameToSearch.toLowerCase().includes(searchQuery.toLowerCase());
-    });
+    useEffect(() => {
+        // Filtered Topics
+        const searchFilteredTopics = displayedTopics.filter((topic) => {
+            const nameToSearch = selectedChapter === "readiness" ? topic.subtopic_name : topic.topic_name;
+            return nameToSearch.toLowerCase().includes(searchQuery.toLowerCase());
+        });
+    
+        // Filtered Students
+        const searchFilteredStudents = students?.filter((student) =>
+            student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+    
+        // Update filtered data
+        setFilteredDisplayedTopics(searchFilteredTopics);
+        setFilteredStudents(searchFilteredStudents);
+    
+    }, [searchQuery, displayedTopics, students, selectedChapter]); 
 
-    const filteredStudents = students?.filter((student) =>
-        student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-    console.log('grade - ', grade, ' courseid - ', course_id);
+        // Options to display in the tooltip
+        const options = [
+            { id: 'badged-first', label: 'Badged first' },
+            { id: 'flagged-first', label: 'Flagged first' },
+            { id: 'proficiency-high-to-low', label: 'Proficiency - High to Low' },
+            { id: 'proficiency-low-to-high', label: 'Proficiency - Low to High' },
+            { id: 'completion-high-to-low', label: 'Completion - High to Low' },
+            { id: 'completion-low-to-high', label: 'Completion - Low to High' },
+        ];
+    
+        const handleTooltipToggle = () => {
+            setIsTooltipVisible(!isTooltipVisible);
+        };
+    
+        const handleSelectOption = (option) => {
+            setSelectedOption(option);
+            setIsTooltipVisible(false); // Close the tooltip after selecting
+            sortData(option);
+        };
+    
+        const sortData = (option) => {
+            let sortedTopics = [...filteredDisplayedTopics];
+            let sortedStudentsList = [...filteredStudents];
+        
+            switch (option) {
+                case 'badged-first':
+                    sortedTopics.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
+                    sortedStudentsList.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
+                    break;
+        
+                case 'flagged-first':
+                    sortedTopics.sort((a, b) => (b.flag ? 1 : 0) - (a.flag ? 1 : 0));
+                    sortedStudentsList.sort((a, b) => (b.flag ? 1 : 0) - (a.flag ? 1 : 0));
+                    break;
+        
+                case 'proficiency-high-to-low':
+                    sortedTopics.sort((a, b) => {
+                        const levelA = selectedChapter === "readiness" ? a.subtopic_proficiency_level : a.topic_proficiency_level;
+                        const levelB = selectedChapter === "readiness" ? b.subtopic_proficiency_level : b.topic_proficiency_level;
+                        return (levelB.proficiency || 0) - (levelA.proficiency || 0);
+                    });
+                    sortedStudentsList.sort((a, b) => {
+                        const levelA = a.student_proficiency_level;
+                        const levelB = b.student_proficiency_level;
+                        return (levelB.proficiency || 0) - (levelA.proficiency || 0);
+                    });
+                    break;
+        
+                case 'proficiency-low-to-high':
+                    sortedTopics.sort((a, b) => {
+                        const levelA = selectedChapter === "readiness" ? a.subtopic_proficiency_level : a.topic_proficiency_level;
+                        const levelB = selectedChapter === "readiness" ? b.subtopic_proficiency_level : b.topic_proficiency_level;
+                        return (levelA.proficiency || 0) - (levelB.proficiency || 0);
+                    });
+                    sortedStudentsList.sort((a, b) => {
+                        const levelA = a.student_proficiency_level;
+                        const levelB = b.student_proficiency_level;
+                        return (levelA.proficiency || 0) - (levelB.proficiency || 0);
+                    });
+                    break;
+        
+                case 'completion-high-to-low':
+                    sortedTopics.sort((a, b) => (b.completion || 0) - (a.completion || 0));
+                    sortedStudentsList.sort((a, b) => (b.completion || 0) - (a.completion || 0));
+                    break;
+        
+                case 'completion-low-to-high':
+                    console.log('zee  - ',option);
+                    sortedTopics.sort((a, b) => (a.completion || 0) - (b.completion || 0));
+                    sortedStudentsList.sort((a, b) => (a.completion || 0) - (b.completion || 0));
+                    break;
+        
+                default:
+                    break;
+            }
+            console.log('sortedTopics - ',option);
+            // Update the sorted data
+            setFilteredDisplayedTopics(sortedTopics);
+            setFilteredStudents(sortedStudentsList);
+        };
+    
     const handleGoBack = () => {
         router.back();
     };
+
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
@@ -881,14 +957,15 @@ const RedinessPerformance = () => {
                                             flexDirection: 'column',
                                         }}
                                     >
-                                        {options.map((option, index) => (
+                                         {options.map((option, index) => (
                                             <p
                                                 key={index}
-                                                className={selectedOption === option ? 'active' : ''}
+                                                id={option.id}
+                                                className={selectedOption === option.id ? 'active' : ''}
                                                 style={{ fontSize: '13px', cursor: 'pointer', padding: '8px', width: '100%', margin: '0px' }}
-                                                onClick={() => handleSelectOption(option)}
+                                                onClick={() => handleSelectOption(option.id)}
                                             >
-                                                {option}
+                                                {option.label}
                                             </p>
                                         ))}
                                     </div>
@@ -951,9 +1028,9 @@ const RedinessPerformance = () => {
                                     <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
                                     <div style={{ width: '100%' }}>
                                         <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
-                                            <ProgressBar now={level.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level.proficiency * 100}%</span>} />
-                                            <ProgressBar now={level.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level.developing * 100}%</span>} />
-                                            <ProgressBar now={level.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level.critical * 100}%</span>} />
+                                            <ProgressBar now={level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level?.proficiency * 100}%</span>} />
+                                            <ProgressBar now={level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level?.developing * 100}%</span>} />
+                                            <ProgressBar now={level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level?.critical * 100}%</span>} />
                                         </ProgressBar>
                                     </div>
                                 </div>

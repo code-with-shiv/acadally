@@ -269,12 +269,10 @@ const Feedback = () => {
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      // setLoading(false);
+      setIsLoader(false);
       return;
     }
 
-
-   
     const formData = new FormData();
     formData.append("userid", teacherData?.teacher_id);
     formData.append("class", selectedClass?.label || "");
@@ -297,11 +295,6 @@ const Feedback = () => {
     formData.append("activities", "");
 
     // Attach files to FormData
-    // uploadedFiles.forEach((file) => {
-    //   formData.append("content", file);
-    // });
-
-    // Attach files to FormData
     if (uploadedFiles) {
       formData.append("content", uploadedFiles);
     }
@@ -311,30 +304,42 @@ const Feedback = () => {
       const response = await addTicket(formData);
       console.log("API Response:", response);
       if (response.status === 200 || response.status === 201) {
-        // alert("Ticket submitted successfully!");
-        // setIsModalOpen(false);
+        // Close the modal and show success popup
+        setIsModalOpen(false);
+        setSuccessPopup(true);
 
-
-        setIsModalOpen(false); // Close the modal form
-        setSuccessPopup(true); // Show success popup
-
-        // Hide popup after 3 seconds
+        // Hide success popup after 3 seconds
         setTimeout(() => {
           setSuccessPopup(false);
         }, 3000);
 
-
         // Fetch tickets again after submitting the form
-        fetchTickets(teacherData?.teacher_id); // Call the function to get updated tickets list
+        fetchTickets(teacherData?.teacher_id);
+
+        // Reset the form fields after successful submission
+        resetForm();
       } else {
         alert("Error submitting ticket: " + (response.data?.error || "Unknown error"));
       }
     } catch (error) {
       console.error("API Submission Error:", error);
       alert("Failed to submit ticket. Please try again.");
+    } finally{
+      setIsLoader(false);
     }
-    setIsLoader(false);
-  };
+};
+
+// Function to reset the form fields
+const resetForm = () => {
+    setSelectedClass(null);         // Reset class selection
+    setSelectedIssueType(null);     // Reset issue type
+    setSelectedChapter(null);       // Reset chapter selection
+    setSelectedTopic(null);         // Reset topic selection
+    setDescription("");             // Reset description field
+    setUploadedFiles(null);         // Reset uploaded files
+    setErrors({});                  // Reset errors
+};
+
 
 
   const faqs = [
