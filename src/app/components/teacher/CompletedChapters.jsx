@@ -68,6 +68,10 @@ const CompletedChapters = () => {
         router.push(`/teacher/chapter_details?chapter_id=${chapterId}&class_id=${classId}&course_id=${courseId}`);
     };
 
+    const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
+        router.push(`/teacher/reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
+    };
+
     return (
         <div className="class-overview-container">
             {chaptersLoading ? <Loader /> : ''}
@@ -134,7 +138,7 @@ const CompletedChapters = () => {
                                     </ProgressBar>
                                 </td>
                                 <td className="action">
-                                    <button className="view-report-button" onClick={() => handleViewReportClick(chapter.chapter_id)}>
+                                    <button className="view-report-button" onClick={() => handleChapterReportClick(chapter.section_id, chapter.course_id, chapter.chapter_id, chapter.grade)}>
                                         View Report
                                     </button>
                                 </td>

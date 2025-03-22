@@ -75,6 +75,11 @@ const ChaptersList = () => {
         router.push(`/teacher/chapter_details?chapter_id=${chapterId}&class_id=${classId}&course_id=${courseId}`);
     };
 
+    const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
+        // Redirect to /report/class with the class_id and course_id as query parameters
+        router.push(`/teacher/reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
+      };
+
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
@@ -146,7 +151,7 @@ const ChaptersList = () => {
                                     </td>
                                     <td>
                                         <div className="dfjc">
-                                            {chapter.status === "ongoing" && (
+                                            {(chapter.status === "ongoing" || chapter.status === "completed") && (
                                                 <div className="circular-progress-container">
                                                     <CircularProgressbar
                                                         value={chapter.completion * 100}
@@ -215,7 +220,7 @@ const ChaptersList = () => {
 
                                                 <button
                                                     className="view-report-button"
-                                                    onClick={() => handleViewReportClick(chapter.chapter_id)}
+                                                    onClick={() => handleChapterReportClick(chapter.section_id, chapter.course_id, chapter.chapter_id, chapter.grade)}
                                                 >
                                                     View Report
                                                 </button>

@@ -224,45 +224,21 @@ const Feedback = () => {
     }
   };
 
-  const handleFileUpload = (event) => {
-    const files = Array.from(event.target.files);
-    setUploadedFiles([...uploadedFiles, ...files]);
-  };
-
-  // const handleFileUpload = (event) => {
-  //   const file = event.target.files[0];
-  //   if (file) {
-  //     setUploadedFiles(file);
-  //   }
-  // };
-
-  const removeFile = (index) => {
-    setUploadedFiles('');
-    // setUploadedFiles(uploadedFiles.filter((_, i) => i !== index));
-  };
-
-
-
-
-
   const handleSubmit = async () => {
     setIsLoader(true);
     setErrors({});
-
     const newErrors = {};
 
+    // Validate form fields
     if (!selectedClass?.label) {
       newErrors.class = 'Please select a class.';
     }
-
     if (!selectedIssueType?.value) {
       newErrors.issueType = 'Please select an issue type.';
     }
-
     if (selectedIssueType?.value === "Content" && (!selectedChapter?.label || !selectedTopic?.label)) {
       newErrors.content = 'Please select both chapter and topic for content-related issues.';
     }
-
     if (!description) {
       newErrors.description = 'Please describe the issue.';
     }
@@ -287,6 +263,7 @@ const Feedback = () => {
     formData.append("description", description);
     formData.append("subjects", selectedClass?.label || "");
 
+    // If it's a "Content" issue type, append chapter and topic
     if (selectedIssueType?.value === "Content") {
       formData.append("chapter", selectedChapter?.label || "");
       formData.append("topic", selectedTopic?.label || "");
@@ -294,13 +271,15 @@ const Feedback = () => {
 
     formData.append("activities", "");
 
-    // Attach files to FormData
-    if (uploadedFiles) {
-      formData.append("content", uploadedFiles);
+    // Attach files to FormData (Iterating through uploadedFiles to append each file)
+    if (uploadedFiles && uploadedFiles.length > 0) {
+      uploadedFiles.forEach((file, index) => {
+        formData.append("content", file);  // Appending each file to FormData
+      });
     }
 
     try {
-      // Call `addTicket` API
+      // Call `addTicket` API to submit the form data
       const response = await addTicket(formData);
       console.log("API Response:", response);
       if (response.status === 200 || response.status === 201) {
@@ -324,9 +303,21 @@ const Feedback = () => {
     } catch (error) {
       console.error("API Submission Error:", error);
       alert("Failed to submit ticket. Please try again.");
-    } finally{
+    } finally {
       setIsLoader(false);
     }
+  };
+
+const handleFileUpload = (event) => {
+    const files = event.target.files;
+    if (files.length > 0) {
+        // Add files to the uploadedFiles array
+        setUploadedFiles((prevFiles) => [...prevFiles, ...files]);
+    }
+};
+
+const removeFile = (index) => {
+    setUploadedFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
 };
 
 // Function to reset the form fields
