@@ -86,10 +86,12 @@ const Progress = ({
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', width: '100%' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                         <span className="chapterTitle">{chapter.chapter_name}</span>
+                        {chapter.status !== 'upcoming' &&(
                         <div className= 'statusOngoing'
                         >
                           {chapter.status}
                         </div>
+                        )}
                       </div>
                     </div>
                     {chapter.status !== 'Pending' && (

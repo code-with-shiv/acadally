@@ -40,7 +40,7 @@ const Notification = ({ notifications, setIsloader }) => {
         router.push(
           `/student/progresschapter?chapterid=${chapter_id}&courseid=${course_id}`
         );
-        setIsloader(false);
+        // setIsloader(false);
         console.log("Notification disabled:", response.data);
       } catch (error) {
         setIsloader(false);
