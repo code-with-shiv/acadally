@@ -367,7 +367,7 @@ let questionValue = `RQ - ${reportedQuestionId}`
 
       <div className="question-section">
         <div className="question-section-header">
-          <div className="question-navigation">
+          <div >
             {questions.map((question, index) => (
               <button
                 key={index}

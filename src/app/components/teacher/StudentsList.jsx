@@ -44,7 +44,7 @@ const Students = () => {
 
     // Set default selected class based on class_id and course_id from URL params
     useEffect(() => {
-        setIsLoader(true);
+        // setIsLoader(true);
         if (class_id && course_id && classOptions.length > 0) {
             const currentClass = classOptions.find(
                 (option) => option.sectionId === class_id && option.courseId === course_id
@@ -58,10 +58,17 @@ const Students = () => {
             }
         }
         // setIsLoader(false);
+
+    }, [class_id, course_id, classOptions]);
+
+    useEffect(() => {
         if (!classesLoading && !studentsLoading) {
             setIsLoader(false);
+        } else {
+            setIsLoader(true);
         }
-    }, [class_id, course_id, classOptions]);
+    }, [classesLoading, studentsLoading]);
+    
 
     const handleDropdownChange = (selectedOption) => {
         setSelectedClass(selectedOption);

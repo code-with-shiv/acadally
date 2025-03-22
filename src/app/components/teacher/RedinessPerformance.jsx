@@ -405,17 +405,27 @@ const RedinessPerformance = () => {
 
 
 
+    // const [toggleState, setToggleState] = useState({});
+
+    // const toggleSubtopic = (index) => {
+    //     setToggleState(prevState => ({
+    //         ...prevState,
+    //         [index]: !prevState[index]
+    //     }));
+    // };
+
     const [toggleState, setToggleState] = useState({});
 
-    const toggleSubtopic = (index) => {
-        setToggleState(prevState => ({
-            ...prevState,
-            [index]: !prevState[index]
-        }));
+    const toggleSubtopic = (id) => {
+    setToggleState(prev => ({
+        ...prev,
+        [id]: !prev[id]
+    }));
     };
 
 
-    const SubtopicBox = ({ status, title, index, toggleState, toggleSubtopic, paaFeedback }) => {
+    // const SubtopicBox = ({ status, title, index, toggleState, toggleSubtopic, paaFeedback }) => {
+    const SubtopicBox = ({ status, title, id, toggleState, toggleSubtopic, paaFeedback }) => {
         return (
             <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px' }}>
                 <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
@@ -430,9 +440,11 @@ const RedinessPerformance = () => {
                     <div
                         className="subtopic-toggle-icon"
                         style={{ cursor: 'pointer', fontSize: '24px' }}
-                        onClick={() => toggleSubtopic(index)}
+                        // onClick={() => toggleSubtopic(index)}
+                        onClick={() => toggleSubtopic(id)}
                     >
-                        {toggleState[index] ? <FiChevronUp /> : <FiChevronDown />}
+                        {/* {toggleState[index] ? <FiChevronUp /> : <FiChevronDown />} */}
+                        {toggleState[id] ? <FiChevronUp /> : <FiChevronDown />}
                     </div>
                 </div>
 
@@ -998,7 +1010,7 @@ const RedinessPerformance = () => {
                                 style={{ cursor: "pointer" }}
                             >
                                 <div className="assignment" style={{ width: '20%' }}>
-                                    <p className="chapter-name">{name}</p>
+                                    <p className="chapter-name" style={{fontWeight:'500', fontSize:'14px'}}>{name}</p>
                                 </div>
                                 <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
 
@@ -1063,7 +1075,7 @@ const RedinessPerformance = () => {
                             }
                             style={{ cursor: "pointer" }}>
                             <div className="assignment" style={{ width: '20%' }}>
-                                <p className="chapter-name">{student.student_name}</p>
+                                <p className="chapter-name" style={{fontWeight:'500', fontSize:'14px'}}>{student.student_name}</p>
                             </div>
                             <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
 
@@ -1329,7 +1341,7 @@ const RedinessPerformance = () => {
 
                         {/* Students Doing Well */}
                         <div className="triangle-student-category">
-                            <h3 className="triangle-popup-heading">Students Doing Well</h3>
+                            <h3 className="triangle-popup-heading" style={{ marginBottom: "20px" }}>Students Doing Well</h3>
                             <div className="triangle-student-group">
                                 {Object.keys(studentsDoingWell).map((key, index) => (
                                     <div key={index} className={`triangle-group ${key}`}>

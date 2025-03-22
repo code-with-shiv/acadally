@@ -29,19 +29,20 @@ const Header = ({ toggleSidebar }) => {
           <h2 className="header-title">Dashboard</h2>
           <p className="subheading">Welcome back to AcadAlly</p>
         </div>
-      ) : ''}
+      ) : (
+        <div className="header-title-placeholder"></div>
+      )}
 
-
-      <div className="search-bar">
-        {/* <div className="search-input-container">
+      {/* <div className="search-bar">
+        <div className="search-input-container">
           <Image src={SearchIcon} alt="Search Icon" className="search-icon" />
           <input
             type="text"
             placeholder="Search for class, chapter, reports and more."
             className="search-input"
           />
-        </div> */}
-      </div>
+        </div>
+      </div> */}
 
       <div className="header-right-section">
         <Link href="/teacher/feedback" className="notification-icon">

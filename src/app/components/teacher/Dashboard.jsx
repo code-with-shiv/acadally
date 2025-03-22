@@ -589,7 +589,7 @@ const MainContent = () => {
                   value="No. of Students"
                   angle={-90}
                   position="outsideLeft"
-                  dx={-10}
+                  dx={-20}
                   style={{
                     textAnchor: "middle",
                     fill: "#6166AE",

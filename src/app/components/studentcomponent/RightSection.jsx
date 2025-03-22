@@ -300,12 +300,12 @@ const RightSection = ({
                 )
               }
             >
-              <div className="cardimg">
+              <div >
                 <Image
                   src={subject.icon}
                   alt={`${subject.subject_name} Icon`}
-                  width={30}
-                  height={30}
+                  width={40}
+                  height={40}
                 />
               </div>
               <div className="card-content">

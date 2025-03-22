@@ -846,7 +846,8 @@ button.navLink {
 
 .progress-bar {
     width: 100%;
-    height: 20px;
+    /* height: 20px; */
+    height: 10px;
     background-color: #e0e0e0;
     overflow: hidden;
     border-radius: 10px;
@@ -1490,6 +1491,7 @@ button.navLink {
     border: 2px solid #6FCF97;
     background-color: #6FCF97;
     color: #fff;
+    margin: 3px;
 }
 
 .green.active {
@@ -1507,6 +1509,7 @@ button.navLink {
     border: 2px solid #FD6845;
     background-color: #FD6845;
     color: #fff;
+    margin: 3px;
 }
 
 .red.active {
@@ -1524,6 +1527,7 @@ button.navLink {
     border: 2px solid #949494;
     background-color: #949494;
     color: #fff;
+    margin: 3px;
 }
 
 .gray.active {
@@ -1537,6 +1541,7 @@ button.navLink {
     align-items: center;
     justify-content: space-between;
     margin-bottom: 20px;
+    gap: 10px;
 }
 
 .question-section-report {
@@ -2181,6 +2186,7 @@ button.navLink {
     border: 2px solid #949494;
     cursor: pointer;
     color: #FFFF;
+    margin: 3px;
 }
 
 .orange.active,
@@ -2514,7 +2520,6 @@ button.navLink {
     z-index: 1000;
     text-align: center;
 }
-
 .progress-modal-content,
 .modal-content {
     background: #fff;
@@ -2531,11 +2536,33 @@ button.navLink {
     overflow-y: auto;
     scrollbar-width: none;
 }
+.progress-modal-progressbar{
+    width: 100%;
+    height: 150px;
+    background-image: url('../images/studentimg/porgressbarPopupBG.png');
+    background-size: cover;
+    background-position: center;
+}
 
 .progress-modal-content {
     background-image: url('../images/studentimg/ProgressPopupBG.png');
 }
 
+.progress-modal-content-progressbar{
+    background: #fff;
+    padding: 20px;
+    border-radius: 15px;
+    max-width: 500px;
+    max-height: 95vh;
+    width: 100%;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    background-color: #fff;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.progress-modal-content-progressbar h2,
 .progress-modal-content h2 {
     text-align: center;
     font-size: 20px;

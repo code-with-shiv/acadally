@@ -138,32 +138,34 @@ const PaaReview = () => {
         </>
       )}
       {path == 2 && (
-        <div className="booster-card-cont-main">
-          <div className="proficiency-status">
-            Yay!
-            <span style={{ display: "block" }}>
-              {`You are proficient in the topic “${paaData?.data?.topic_name}”.
-              Time to achieve mastery!`}
-            </span>
-          </div>
-          <div className="booster-progress-container" style={{ margin: "0px" }}>
-            <div>
-              <Image
-                src={BoosterTree}
-                alt="Development"
-                width={250}
-                height={250}
-              />
+        <>
+            <div className="booster-card-cont-main">
+              <div className="proficiency-status">
+                Yay!
+                <span style={{ display: "block" }}>
+                  {`You are proficient in the topic “${paaData?.data?.topic_name}”.
+                  Time to achieve mastery!`}
+                </span>
+              </div>
+              <div className="booster-progress-container" style={{ margin: "0px" }}>
+                <div>
+                  <Image
+                    src={BoosterTree}
+                    alt="Development"
+                    width={250}
+                    height={250}
+                  />
+                </div>
+              </div>
             </div>
-          </div>
-          {/* :white_tick: Moved btn-container inside the main div */}
-          <div className="btn-container">
-            <button className="btn-lft" onClick={handleJourney}>Go to Journey</button>
-            <button className="btn-rgt" onClick={startPaaTest}>Next</button>
-          </div>
-        </div>
+            <div className="btn-container">
+                <button className="btn-lft" onClick={handleJourney}>Go to Journey</button>
+                <button className="btn-rgt" onClick={startPaaTest}>Next</button>
+            </div>
+        </>
       )}
       {path == 3 && (
+        <>
         <div className="booster-card-cont-main">
           <div className="proficiency-status">
             Awesome!
@@ -182,11 +184,13 @@ const PaaReview = () => {
               />
             </div>
           </div>
-          <div className="btn-container">
-            <button className="btn-lft" onClick={handleJourney}>Go to Journey</button>
-            <button className="btn-rgt" onClick={PaaReview}>Review my attempt</button>
-          </div>
+        
         </div>
+          <div className="btn-container">
+          <button className="btn-lft" onClick={handleJourney}>Go to Journey</button>
+          <button className="btn-rgt" onClick={PaaReview}>Review my attempt</button>
+        </div>
+        </>
       )}
       {isLoader ? <LoaderPaa /> : ""}
     </div>

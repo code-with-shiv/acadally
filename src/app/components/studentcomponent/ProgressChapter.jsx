@@ -33,7 +33,10 @@ import BeginnerIcon from "../../../../public/images/studentimg/BeginnerIcon.svg"
 import DevelopingIcon from "../../../../public/images/studentimg/DevelopingIcon.svg";
 import MasterIcon from "../../../../public/images/studentimg/MasterIcon.svg";
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
+import ProgressFlower from '../../../../public/images/studentimg/ProgressFlower.svg';
 import axiosInstance from "../../auth";
+
+
 const Progress = ({
   progressChapterData,
   progressChapterDataTab,
@@ -463,7 +466,7 @@ const Progress = ({
         <span onClick={handleGoBack} style={{ cursor: "pointer" }}>
           <Image src={backArrowImg} alt="Back" />
         </span>
-        <h2>
+        <h2 className="progresstitle" style={{margin:'0px'}}>
           {progressChapterDataTab?.data
             ? progressChapterDataTab?.data?.chapter_name
             : ""}
@@ -991,9 +994,49 @@ const Progress = ({
 
       {isPopupOpenFeedbackClt && (
         <div className="modal-overlay" onClick={() => setIsPopupOpenFeedbackClt(false)}>
-          <div className="progress-modal-content" onClick={(e) => e.stopPropagation()}>
-            <h2>{popupTitle}</h2>
-            <div className="progressPopupContent">
+          <div className="progress-modal-content-progressbar" onClick={(e) => e.stopPropagation()} style={{padding:'0px'}}>
+           
+
+            <div className="progress-modal-progressbar">
+                <h2 style={{padding:'20px' , marginBottom:'10px'}}>{popupTitle}</h2>
+
+                <div style={{ position: 'relative', top: '10px' }}>
+                  <div  style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      width: `${progressPercentage}%`, 
+                      transition: "width 0.3s ease-in-out",
+                      position: 'relative',
+                      top: '20px',
+                      zIndex: '10',
+                      minHeight: '30px',
+                    }}>
+                    <Image src={ProgressTree} alt="plant" width={35} height={35} />
+                    <Image src={ProgressTree} alt="plant" width={35} height={35} />
+                    <Image src={ProgressTree} alt="plant" width={35} height={35} />
+                    <Image src={ProgressTree} alt="plant" width={35} height={35} />
+                    <Image src={ProgressTree} alt="plant" width={35} height={35} />
+                    <Image src={ProgressTree} alt="plant" width={35} height={35} />
+                    <Image src={ProgressTree} alt="plant" width={35} height={35} />
+                    <Image src={ProgressTree} alt="plant" width={35} height={35} />
+                  </div>
+                  <div className="progress-flowerbar-background">
+                    <div className="progress-flowerbar-fill" style={{ width: `${progressPercentage}%` }}></div>
+                  </div>
+                  <div className="progress-bar">
+                    <div className="progress-fill" style={{ width: `${progressPercentage}%` }}></div>
+                  </div>
+                </div>
+
+
+
+            </div>
+
+
+
+
+            <div className="progressPopupContent" style={{margin:'20px'}}>
               <h3>{feedbackData.feedback_msg}</h3>
               
               <div className="progressConceptList">
@@ -1032,39 +1075,39 @@ const Progress = ({
                     </>
                   ))
                 ) : null} */}
-{feedbackData?.lu_list?.length > 0 && (
-  <>
-    <div className="progressConceptBox">
-      <Image src={ProgressConcept} alt="Boost Icon" width={20} height={20} />
-      <p>Concepts that need practice:</p>
-    </div>
-    {feedbackData.lu_list.map((item, index) => (
-      <div className="dfjs" key={index}>
-        <div className="progress-icon">
-          <Image
-            src={
-              item.lu_status === "developing"
-                ? DevelopingIcon
-                : item.lu_status === "proficient"
-                ? ProficientIcon
-                : item.lu_status === "beginner"
-                ? BeginnerIcon
-                : item.lu_status === "master"
-                ? MasterIcon
-                : BeginnerIcon // Default fallback
-            }
-            alt="Progress Icon"
-          />
-        </div>
-        <p>{item.lu_name}</p>
-      </div>
-    ))}
-  </>
-)}
+                    {feedbackData?.lu_list?.length > 0 && (
+                      <>
+                        <div className="progressConceptBox">
+                          <Image src={ProgressConcept} alt="Boost Icon" width={20} height={20} />
+                          <p>Concepts that need practice:</p>
+                        </div>
+                        {feedbackData.lu_list.map((item, index) => (
+                          <div className="dfjs" key={index} style={{gap:'10px'}}>
+                            <div className="progress-icon">
+                              <Image
+                                src={
+                                  item.lu_status === "developing"
+                                    ? DevelopingIcon
+                                    : item.lu_status === "proficient"
+                                    ? ProficientIcon
+                                    : item.lu_status === "beginner"
+                                    ? BeginnerIcon
+                                    : item.lu_status === "master"
+                                    ? MasterIcon
+                                    : BeginnerIcon // Default fallback
+                                }
+                                alt="Progress Icon"
+                              />
+                            </div>
+                            <p>{item.lu_name}</p>
+                          </div>
+                        ))}
+                      </>
+                    )}
 
               </div >
             </div>
-            <div className="quiz-popup-btn">
+            <div className="quiz-popup-btn"  style={{margin:'20px'}}>
               <button className="cancel-btn" onClick={handleGoHomeCLT}>Go to journey</button>
               <button className="yes-btn" onClick={handlereviewCLT}>Review my attempt</button>
             </div>
