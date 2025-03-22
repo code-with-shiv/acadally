@@ -103,7 +103,8 @@ const MainContent = () => {
     learningIndex: chapter.learning_index,
     completion: chapter.completion,
     icon: chapter.icon,
-    proficiency_level: chapter.proficiency_level
+    proficiency_level: chapter.proficiency_level,
+    grade : chapter.grade
   })) || [];
 
 
@@ -117,7 +118,8 @@ const MainContent = () => {
     learningIndex: chapter.learning_index,
     completion: chapter.completion,
     icon: chapter.icon,
-    proficiency_level: chapter.proficiency_level
+    proficiency_level: chapter.proficiency_level,
+    grade : chapter.grade
   })) || [];
 
 
@@ -468,7 +470,7 @@ const MainContent = () => {
                     </button>
 
                   ) : (
-                    <button className="view-report-button">View Report</button>
+                    <button className="view-report-button" onClick={() => handleChapterReportClick(chapter.classId, chapter.courseId, chapter.id, chapter.grade)}>View Report</button>
                   )}
                   {activeTab === "ongoing" && (
                     <button className="end-chapter-button" onClick={() => handleQuickEndDetails(chapter.id, chapter.classId, chapter.courseId)}>End Chapter</button>

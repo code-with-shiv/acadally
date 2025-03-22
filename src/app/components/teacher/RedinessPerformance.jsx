@@ -697,9 +697,14 @@ const RedinessPerformance = () => {
             student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
         );
     
-        // Update filtered data
-        setFilteredDisplayedTopics(searchFilteredTopics);
-        setFilteredStudents(searchFilteredStudents);
+        // Only update the state if filtered data has changed
+        if (JSON.stringify(filteredDisplayedTopics) !== JSON.stringify(searchFilteredTopics)) {
+            setFilteredDisplayedTopics(searchFilteredTopics);
+        }
+        
+        if (JSON.stringify(filteredStudents) !== JSON.stringify(searchFilteredStudents)) {
+            setFilteredStudents(searchFilteredStudents);
+        }
     
     }, [searchQuery, displayedTopics, students, selectedChapter]); 
 
@@ -1028,6 +1033,9 @@ const RedinessPerformance = () => {
                                     <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
                                     <div style={{ width: '100%' }}>
                                         <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
+                                            {selectedChapter === "performance" && (
+                                                <ProgressBar now={level?.master * 100} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{level?.master * 100}%</span>}/>
+                                            )}
                                             <ProgressBar now={level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level?.proficiency * 100}%</span>} />
                                             <ProgressBar now={level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level?.developing * 100}%</span>} />
                                             <ProgressBar now={level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level?.critical * 100}%</span>} />
@@ -1049,7 +1057,10 @@ const RedinessPerformance = () => {
                         <div
                             key={index}
                             className="chart-section topic-title mb20"
-                            onClick={() => handleStudentClick(class_id, course_id, chapter_id, student.student_id)}
+                            onClick={() => selectedChapter === "readiness"
+                                ? handleTopicSelect(class_id, course_id, chapter_id, student.student_id)
+                                : handleStudentClick(class_id, course_id, chapter_id, student.student_id)
+                            }
                             style={{ cursor: "pointer" }}>
                             <div className="assignment" style={{ width: '20%' }}>
                                 <p className="chapter-name">{student.student_name}</p>
@@ -1282,9 +1293,10 @@ const RedinessPerformance = () => {
                             <div className="subtopic-container">
                                 {topicPerformance?.subtopics.map((subtopic, index) => (
                                     <div key={index} className={`subtopic-box ${subtopic.completion === 1 ? "completed" : subtopic.completion === 0 ? "pending" : "default"}`} onClick={() => handleSubtopicClick(class_id, course_id, chapter_id, topicPerformance.topic_id, subtopic.subtopic_id)} style={{ cursor: "pointer" }}>
-                                        <p style={{ margin: '0px', display: 'flex', alignItems: 'center' }} ><span className="subtopic-line"></span> {subtopic.subtopic_name}</p>
-                                        {subtopic.flag && <Image src={ReportBadge} alt="Badge" className="subtopic-icon" width={40} height={40} />}
-                                        {subtopic.badge && <Image src={ReportFlag} alt="Flag" className="subtopic-icon" width={40} height={40} />}
+                                        
+                                        <p style={{ margin: '0px', display: 'flex', alignItems: 'center'}} ><span className="subtopic-line" style={{backgroundColor: subtopic.flag ? 'red' : subtopic.badge ? 'green' : 'transparent'}}></span> {subtopic.subtopic_name}</p>
+                                        {subtopic.flag && <Image src={ReportFlag} alt="Flag" className="subtopic-icon" width={40} height={40}/>}
+                                        {subtopic.badge && <Image src={ReportBadge} alt="Badge" className="subtopic-icon" width={40} height={40} />}
                                     </div>
                                 ))}
                             </div>
@@ -1471,10 +1483,10 @@ const RedinessPerformance = () => {
                         <div className="triangle-popup-subtopics mt20 mb20">
                             <div className="dfjs mb20">
                                 <h3 className="triangle-popup-heading">Topics ({studentData.topics.length})</h3>
-                                <div className='dfa' style={{ gap: '5px' }}>
+                                {/* <div className='dfa' style={{ gap: '5px' }}>
                                     <Image src={ReportShot} alt="Report Shot" width={20} height={20} />
                                     Sort by
-                                </div>
+                                </div> */}
                             </div>
 
                             <div className="subtopic-container">
@@ -1513,7 +1525,7 @@ const RedinessPerformance = () => {
 
                     <div className="summary">
                         <p>Total Question Attempted <span className="highlight">{accuracy?.total_questions_attempted}</span></p>
-                        <p>Overall Accuracy <span className="highlight">{accuracy?.overall_accuracy * 100}%</span></p>
+                        <p>Overall Accuracy <span className="highlight">{Math.floor(accuracy?.overall_accuracy * 100)}%</span></p>
                     </div>
 
                     <div className="accuracy-container">
@@ -1552,7 +1564,7 @@ const RedinessPerformance = () => {
 
                     <div className="summary">
                         <p>Total Question Attempted <span className="highlight">{TopicAccuracy?.total_questions_attempted}</span></p>
-                        <p>Overall Accuracy <span className="highlight">{TopicAccuracy?.overall_accuracy * 100}%</span></p>
+                        <p>Overall Accuracy <span className="highlight">{Math.floor(TopicAccuracy?.overall_accuracy * 100)}%</span></p>
                     </div>
                     <div className="accuracy-container">
                         <div className="accuracy-box blue">

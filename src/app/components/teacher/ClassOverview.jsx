@@ -47,7 +47,6 @@ const ClassOverview = () => {
   const [classNamePopup, setClassName] = useState(''); // Example course ID
   const [chapterNamePopup, setChapterName] = useState('');
   const { classesList, loading: classesLoading, error: classesError } = useTeacherClassesList('', '');
-  console.log('quickChapterDataquickChapterData', quickChapterData);
   // const response = await updateEndedChapter(chapterId, courseId, classId, topic_ids, isCLTChecked, isMilestoneVisible);
   // Generate class options for the dropdown
 
@@ -247,7 +246,6 @@ const ClassOverview = () => {
 
   // Transform API response data into timelineData
   const timelineData = React.useMemo(() => {
-    console.log('chapterTimelinenew', chapterTimeline);
     if (!Array.isArray(chapterTimeline) || chapterTimeline.length === 0) {
       return [
         [
@@ -261,7 +259,6 @@ const ClassOverview = () => {
     }
 
     const stripTime = (timestamp) => {
-      console.log('stripTime', timestamp);
       const date = new Date(timestamp * 1000);
       // return new Date(date.getFullYear(), date.getMonth(), date.getDate());
       return new Date(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes(), date.getSeconds());
@@ -292,8 +289,6 @@ const ClassOverview = () => {
     ];
   }, [chapterTimeline]);
 
-
-  console.log('================================timelineData', timelineData);
 
   const customStyles = {
     control: (base) => ({
@@ -380,11 +375,8 @@ const ClassOverview = () => {
     return null;
   }
 
-  console.log("timelineData", timelineData);
-  console.log("timelineOptions", timelineOptions);
   // Handle class selection and update state
   const handleClassSelect = (selectedOption) => {
-    console.log("Selected Class:", selectedOption);
     setClassId(selectedOption.sectionId);
     setCourseId(selectedOption.courseId);
     setSelectedClass(selectedOption);
@@ -397,12 +389,9 @@ const ClassOverview = () => {
 
 
   const handleNavigation = (link) => {
-    console.log("Navigating to:", link);
     router.push(`${link}?class_id=${classId}&course_id=${courseId}`);
   };
   const handleQuickEndDetails = async (chapterId, classId, courseId) => {
-    // setIsLoading(true);
-    console.log("Navigating to:", chapterId, classId, courseId);
 
     setChapterId(chapterId);
     try {
@@ -412,7 +401,6 @@ const ClassOverview = () => {
       const hasUnassignedTopics = response.data.topics.some(topic => topic.topic_assigned === false);
 
       setCheckAssigned(hasUnassignedTopics);
-      console.log('hasUnassignedTopics', hasUnassignedTopics);
       setQuickChapterData(response);
 
       setIsAssigned(response.data.is_assigned);
@@ -420,12 +408,10 @@ const ClassOverview = () => {
       setIsvisible(response.data.is_visible);
       setIsDisabled(response.data.is_disabled);
 
-      console.log('API Response: updateEndedChapter', response);
       setIsModalOpen(true);
 
     } catch (err) {
       // toast.error('Error chapter details. Please try again.');
-      console.error('Error chapter details', err);
     } finally {
       // setIsLoading(false);
       // setIsAssignModalOpen(false);
@@ -435,29 +421,19 @@ const ClassOverview = () => {
 
   }
 
-  console.log('classOverviewquickChapterData', quickChapterData);
-
   const handleQuickEndChapter = async (chapterId, classId, courseId, isAssigned) => {
-    console.log('handleQuickEndChapter', quickChapterData);
-    console.log('handleQuickEndChapterhandleQuickEndChapter', chapterId + '===' + classId + '===' + courseId, '===isAssigned', isAssigned);
     // const topicIds = quickChapterData?.data?.topics?.map(topic => topic.topic_id) || [];
     const topicIds = quickChapterData?.data?.topics
       ?.filter(topic => topic.topic_assigned === false) // Filter only unassigned topics
       .map(topic => topic.topic_id) || [];
-
-    console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...] format
-
     try {
 
       const response = await QuickEndChapter(classId, chapterId, topicIds, isAssigned);
 
-      // setQuickChapterData(response);
-      console.log('API Response: updateEndedChapter', response);
       // setIsModalOpen(true);
 
     } catch (err) {
       // toast.error('Error chapter details. Please try again.');
-      console.error('Error chapter details', err);
     } finally {
       refetch();
       // setIsLoading(false);
@@ -645,7 +621,7 @@ const ClassOverview = () => {
                     View Details
                   </button>
                 ) : (
-                  <button className="view-report-button">View Report</button>
+                  <button className="view-report-button" onClick={() => handleChapterReportClick(classId, courseId, chapter.chapterId, chapter.grade)}>View Report</button>
                 )}
                 {activeTab === 'ongoing' && <button className="end-chapter-button" onClick={() => handleQuickEndDetails(chapter.chapterId, classId, courseId)} >End Chapter</button>}
               </div>
@@ -745,7 +721,6 @@ const ClassOverview = () => {
             <div className="chapter-topics-section chapter-info">
 
               {quickChapterData?.data?.topics?.map((topic, index) => (
-                // console.log('quickChapterDatanew',quickChapterData),
                 <div key={index} className="chapter-topics-line">
                   <p>{topic.topic_name}</p>
 

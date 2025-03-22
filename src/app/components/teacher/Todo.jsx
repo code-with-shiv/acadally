@@ -177,6 +177,11 @@ const Todo = () => {
       : todoTasksListData?.message?.data?.notification?.filter(
         (task) => task.priority === activeType
       ) || [];
+
+
+      const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
+        router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
+      };
   return (
     <div className="main-content">
       <div className="class-overview-header">
@@ -468,7 +473,7 @@ const Todo = () => {
                     </>
                   ) : task.header_condition === "reports" ? (
                     <>
-                      <button className="modal-yes-button">View Reports</button>
+                      <button className="modal-yes-button" onClick={() => handleChapterReportClick(task.section_id, task.course_id, task.chapter_id, task.grade)}>View Reports</button>
                     </>
                   ) : null}
                 </div>
