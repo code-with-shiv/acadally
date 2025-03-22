@@ -38,7 +38,7 @@ const Notification = ({ notifications, setIsloader }) => {
         const response = await axiosInstance.get(url);
 
         router.push(
-          `/student?chapterId=${chapter_id}&courseId=${course_id}`
+          `/student/progresschapter?chapterid=${chapter_id}&courseid=${course_id}`
         );
         // setIsloader(false);
         console.log("Notification disabled:", response.data);
@@ -48,7 +48,7 @@ const Notification = ({ notifications, setIsloader }) => {
       }
     } else {
       router.push(
-        `/student?chapterId=${chapter_id}&courseId=${course_id}`
+        `/student/progresschapter?chapterid=${chapter_id}&courseid=${course_id}`
       );
       setIsloader(false);
     }
