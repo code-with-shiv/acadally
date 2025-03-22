@@ -136,8 +136,7 @@ const BoosterQuiz = ({ homeId }) => {
         } else if ((response.data.data.topic_before == 2 && response.data.data.topic_after == 3) || response.data.data.topic_after == 3) {
           router.push(`/student/advancepaa?id=3&home=${homeId}`);
         } else if (response.data.data.submit == true) {
-          router.push(`/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}`
-          );
+          router.push(`/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&only_topic=1`);
         } else if (response.data.data.submit == false) {
           setShowSubmitPopup(false);
           setCurrentQuestionIndex(0);
