@@ -56,7 +56,7 @@ const BoosterReview = ({ homeId }) => {
   const topicId = searchParams.get("topicid");
   const version = searchParams.get("version");
   const boosterKey = searchParams.get("booster_key");
-
+  const onlytopic = searchParams.get("only_topic");
   const router = useRouter();
   // Store in state
   const [params, setParams] = useState({});
@@ -65,15 +65,28 @@ const BoosterReview = ({ homeId }) => {
   useEffect(() => {
     if (!chapterId || !sectionId || !courseId || !topicId || !version || !boosterKey) return;
 
-    setParams({
-      chapter_id: chapterId,
-      section_id: sectionId,
-      course_id: courseId,
-      topic_id: topicId,
-      version: version,
-      booster_key:boosterKey,
-    });
-  }, [chapterId, sectionId, courseId, topicId, version,boosterKey]);
+    if(onlytopic == 1){
+      setParams({
+        chapter_id: chapterId,
+        section_id: sectionId,
+        course_id: courseId,
+        topic_id: topicId,
+        version: version,
+        booster_key:boosterKey,
+        only_topic:false,
+      });
+    }else{
+      setParams({
+        chapter_id: chapterId,
+        section_id: sectionId,
+        course_id: courseId,
+        topic_id: topicId,
+        version: version,
+        booster_key:boosterKey,
+      });
+    }
+    
+  }, [chapterId, sectionId, courseId, topicId, version,boosterKey,onlytopic]);
 
   useEffect(() => {
     // if (!params) return; // Ensure params are set before making the API call
