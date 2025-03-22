@@ -863,7 +863,8 @@ let quiz_type =
 
         <div className="question-section">
           <div className="question-section-header">
-            <div className="question-navigation">
+            {/* <div className="question-navigation"> */}
+            <div>
               {questions.map((_, index) => (
                 // <>
                 <button
