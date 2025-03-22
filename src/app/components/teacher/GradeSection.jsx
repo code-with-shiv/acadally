@@ -52,24 +52,11 @@ const GradeSection = () => {
     const tooltipRef = useRef(null);
     const buttonRef = useRef(null);
 
-    // Options to display in the tooltip
-    const options = [
-        'Badged first',
-        'Flagged first',
-        'Proficiency - High to Low',
-        'Proficiency - Low to High',
-        'Completion - High to Low',
-        'Completion - Low to high',
-    ];
 
     const handleTooltipToggle = () => {
         setIsTooltipVisible(!isTooltipVisible);
     };
 
-    const handleSelectOption = (option) => {
-        setSelectedOption(option);
-        setIsTooltipVisible(false); // Close the tooltip after selecting
-    };
 
     // Close the tooltip if clicked outside
     useEffect(() => {
@@ -198,15 +185,101 @@ const GradeSection = () => {
     };
 
     const [searchQuery, setSearchQuery] = useState("");
+    const [filteredChapters, setFilteredChapters] = useState(chapters);
+    const [filteredStudents, setFilteredStudents] = useState(students);
 
-    const filteredChapters = chapters.filter((chapter) =>
-        chapter.chapter_name.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    // Search filter for chapters
+    useEffect(() => {
+        const searchFilteredChapters = chapters.filter((chapter) =>
+            chapter.chapter_name.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+        setFilteredChapters(searchFilteredChapters);
+    }, [searchQuery, chapters]);
 
-    const filteredStudents = students.filter((student) =>
-        student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    // Search filter for students
+    useEffect(() => {
+        const searchFilteredStudents = students.filter((student) =>
+            student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+        setFilteredStudents(searchFilteredStudents);
+    }, [searchQuery, students]);
 
+
+    const handleSelectOption = (option) => {
+        setSelectedOption(option);
+        setIsTooltipVisible(false); 
+        sortData(option);
+    };
+
+
+
+    const options = [
+        { id: 'badged-first', label: 'Badged first' },
+        { id: 'flagged-first', label: 'Flagged first' },
+        { id: 'proficiency-high-to-low', label: 'Proficiency - High to Low' },
+        { id: 'proficiency-low-to-high', label: 'Proficiency - Low to High' },
+        { id: 'completion-high-to-low', label: 'Completion - High to Low' },
+        { id: 'completion-low-to-high', label: 'Completion - Low to High' },
+    ];
+    const sortData = (option) => {
+        let sortedChaptersList = [...filteredChapters];
+        let sortedStudentsList = [...filteredStudents];
+    
+        switch (option) {
+            case 'badged-first':
+                sortedChaptersList.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
+                sortedStudentsList.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
+                break;
+    
+            case 'flagged-first':
+                sortedChaptersList.sort((a, b) => (b.flag ? 1 : 0) - (a.flag ? 1 : 0));
+                sortedStudentsList.sort((a, b) => (b.flag ? 1 : 0) - (a.flag ? 1 : 0));
+                break;
+    
+            case 'proficiency-high-to-low':
+                sortedChaptersList.sort((a, b) => {
+                    const levelA = a.proficiency_level.proficiency || 0;
+                    const levelB = b.proficiency_level.proficiency || 0;
+                    return levelB - levelA;
+                });
+                sortedStudentsList.sort((a, b) => {
+                    const levelA = a.proficiency_level.proficiency || 0;
+                    const levelB = b.proficiency_level.proficiency || 0;
+                    return levelB - levelA;
+                });
+                break;
+    
+            case 'proficiency-low-to-high':
+                sortedChaptersList.sort((a, b) => {
+                    const levelA = a.proficiency_level.proficiency || 0;
+                    const levelB = b.proficiency_level.proficiency || 0;
+                    return levelA - levelB;
+                });
+                sortedStudentsList.sort((a, b) => {
+                    const levelA = a.proficiency_level.proficiency || 0;
+                    const levelB = b.proficiency_level.proficiency || 0;
+                    return levelA - levelB;
+                });
+                break;
+    
+            case 'completion-high-to-low':
+                sortedChaptersList.sort((a, b) => (b.completion || 0) - (a.completion || 0));
+                sortedStudentsList.sort((a, b) => (b.completion || 0) - (a.completion || 0));
+                break;
+    
+            case 'completion-low-to-high':
+                sortedChaptersList.sort((a, b) => (a.completion || 0) - (b.completion || 0));
+                sortedStudentsList.sort((a, b) => (a.completion || 0) - (b.completion || 0));
+                break;
+    
+            default:
+                break;
+        }
+    
+        // Update the sorted data
+        setFilteredChapters(sortedChaptersList);
+        setFilteredStudents(sortedStudentsList);
+    };
     const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
         setIsLoader(true);
         // Redirect to /report/class with the class_id and course_id as query parameters
@@ -233,9 +306,9 @@ const GradeSection = () => {
                 <div className='dfa' style={{ gap: '10px' }}>
                     <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
 
-                        <div class="report-search-container">
-                            <div class="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
-                            <input type="text" class="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                        <div className="report-search-container">
+                            <div className="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
+                            <input type="text" className="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                         </div>
                         <div style={{ fontSize: '12px' }}>
                             <div className="tch_repo_tooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
@@ -259,11 +332,12 @@ const GradeSection = () => {
                                             {options.map((option, index) => (
                                                 <p
                                                     key={index}
-                                                    className={selectedOption === option ? 'active' : ''}
+                                                    id={option.id}
+                                                    className={selectedOption === option.id ? 'active' : ''}
                                                     style={{ fontSize: '13px', cursor: 'pointer', padding: '8px', width: '100%', margin: '0px' }}
-                                                    onClick={() => handleSelectOption(option)}
+                                                    onClick={() => handleSelectOption(option.id)}
                                                 >
-                                                    {option}
+                                                    {option.label}
                                                 </p>
                                             ))}
                                         </div>
