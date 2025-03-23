@@ -170,43 +170,45 @@ const MainContent = () => {
     setIsClient(true);
   }, []);
 
-  // Custom X-Axis Tick Component
-  // const CustomXAxisTick = ({ x, y, payload }) => {
-  //   const { value } = payload;
 
-  //   return (
-  //     <g transform={`translate(${x},${y})`}>
-  //       <text x={0} y={0} dy={16} textAnchor="middle" fill="#666">
-  //         {/* <tspan x="0" dy="10">{activeTab === 'ongoing' ? '1 2' : '1 2 3'}</tspan> */}
-  //         <tspan x="0" dy="30">{value}</tspan>
-  //       </text>
-  //     </g>
-  //   );
-  // };
-
-  const CustomXAxisTick = ({ x, y, payload, index }) => {
+  const CustomXAxisTick = (activeTab) => ({ x, y, payload }) => {
     const { value } = payload;
-
-    const truncatedValue = value.length > 12 ? `${value.substring(0, 12)}...` : value;
-
+    const isEnded = activeTab === "ended";
+    const barCount = isEnded ? 3 : 2;
+    const barWidth = 12; // Approximate width of each bar
+    const spacing = barWidth * 2; // Adjust based on visual testing
+    const startX = -((barCount - 1) * spacing) / 2;
+  
     return (
       <g transform={`translate(${x},${y})`}>
+        {Array.from({ length: barCount }, (_, i) => (
+          <text
+            key={i}
+            x={startX + i * spacing}
+            y={10}
+            textAnchor="middle"
+            fill="#666"
+            fontSize="11"
+            fontWeight="500"
+          >
+            {i + 1}
+          </text>
+        ))}
         <text
+          fontSize="12"
           x={0}
           y={0}
-          dy={16}
-          textAnchor="middle"
+          dy={22}
+          textAnchor="end"
           fill="#666"
-          transform="rotate(-35)"
-          style={{ fontSize: '14px', whiteSpace: 'nowrap' }}
+          transform="rotate(-30)"
         >
-          <tspan x="0" dy="30">{truncatedValue}</tspan>
+          {value}
         </text>
       </g>
     );
   };
-
-
+  
 
   if (!isClient) {
     return null;
@@ -397,7 +399,7 @@ const MainContent = () => {
           onClick={() => setActiveTab("ended")}
           className={`toggle-button ${activeTab === "ended" ? "active" : ""}`}
         >
-          Last Ended Chapter
+          Last Ended Chapter({AssignedChapter?.total_recent_ended_chapters})
         </button>
       </div>
 
@@ -526,19 +528,19 @@ const MainContent = () => {
             <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               {activeTab === "ongoing" && (
                 <>
-                  <p> <span>1</span> Readiness</p>
-                  <p> <span>2</span> Quest</p>
-                  <p><span style={{ backgroundColor: '#6166AE' }}></span> Attempted</p>
-                  <p><span style={{ backgroundColor: '#FF8A00' }}></span> Not Attempted</p>
+                  <p style={{fontSize:'9px'}}> <span>1</span> Readiness</p>
+                  <p style={{fontSize:'9px'}}> <span>2</span> Quest</p>
+                  <p style={{fontSize:'9px'}}><span style={{ backgroundColor: '#6166AE' }}></span> Attempted</p>
+                  <p style={{fontSize:'9px'}}><span style={{ backgroundColor: '#FF8A00' }}></span> Not Attempted</p>
                 </>
               )}
               {activeTab === "ended" && (
                 <>
-                  <p><span>1</span> Readiness</p>
-                  <p><span>2</span> Quest</p>
-                  <p><span>3</span> Milestone</p>
-                  <p><span style={{ backgroundColor: '#6166AE' }}></span> Attempted</p>
-                  <p><span style={{ backgroundColor: '#FF8A00' }}></span> Not Attempted</p>
+                  <p style={{fontSize:'9px'}}><span>1</span> Readiness</p>
+                  <p style={{fontSize:'9px'}}><span>2</span> Quest</p>
+                  <p style={{fontSize:'9px'}}><span>3</span> Milestone</p>
+                  <p style={{fontSize:'9px'}}><span style={{ backgroundColor: '#6166AE' }}></span> Attempted</p>
+                  <p style={{fontSize:'9px'}}><span style={{ backgroundColor: '#FF8A00' }}></span> Not Attempted</p>
                 </>
               )}
             </div>
@@ -555,7 +557,7 @@ const MainContent = () => {
               barGap={5}
             >
               <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
-              <XAxis
+              {/* <XAxis
                 dataKey="name" interval={0}
                 height={40}
                 tick={({ x, y, payload }) => {
@@ -576,12 +578,12 @@ const MainContent = () => {
                     </g>
                   );
                 }}
+              /> */}
 
-
-
-
-              // tick={<CustomXAxisTick />}
-
+              <XAxis
+                dataKey="name"
+                interval={0}
+                tick={CustomXAxisTick(activeTab)}
               />
               <YAxis>
                 {/* value={activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData} */}
@@ -609,13 +611,13 @@ const MainContent = () => {
                       <p style={{ margin: '2px 0', fontSize: '12px', color: '#FF8A00' }}><samp>Readiness Not Attempted : </samp> {data.ReadinessNotAttempted}</p>
                       <p style={{ margin: '2px 0', fontSize: '12px', color: '#6166AE' }}><samp>Quest Attempted : </samp> {data.QuestAttempted}</p>
                       <p style={{ margin: '2px 0', fontSize: '12px', color: '#FF8A00' }}><samp> Quest Not Attempted :</samp> {data.QuestNotAttempted}</p>
-                      {/* {activeTab === "ended" && (
+                      {activeTab === "ended" && (
                           <>
                             <p style={{ margin: '2px 0',fontSize: '12px', color: '#6166AE'  }}><samp>Milestone Attempted : </samp> {data.MilestoneAttempted}</p>
                             <p style={{ margin: '2px 0', fontSize: '12px', color: '#FF8A00' }}><samp>Milestone Not Attempted :</samp> {data.MilestoneNotAttempted}</p>
                           </>
                         )}
-                         */}
+                        
 
                     </div>
                   );
@@ -626,17 +628,12 @@ const MainContent = () => {
               <Bar dataKey="ReadinessNotAttempted" stackId="readiness" fill="#FF8A00" />
               <Bar dataKey="QuestAttempted" stackId="quest" fill="#6166AE" />
               <Bar dataKey="QuestNotAttempted" stackId="quest" fill="#FF8A00" />
-
-              {/* <Bar dataKey="MilestoneAttempted" stackId="milestone" fill="#6166AE" />
-                <Bar dataKey="MilestoneNotAttempted" stackId="milestone" fill="#FF8A00" />
-
-                {activeTab === "ended" && (
-                  <>
-                    <Bar dataKey="MilestoneAttempted" stackId="milestone" fill="#6166AE" />
-                    <Bar dataKey="MilestoneNotAttempted" stackId="milestone" fill="#FF8A00" />
-                  </>
-                )} */}
-
+              {activeTab === "ended" && (
+                <>
+                  <Bar dataKey="MilestoneAttempted" stackId="milestone" fill="#6166AE" />
+                  <Bar dataKey="MilestoneNotAttempted" stackId="milestone" fill="#FF8A00" />
+                </>
+              )} 
 
             </BarChart>
           </ResponsiveContainer>

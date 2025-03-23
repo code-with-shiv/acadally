@@ -63,7 +63,7 @@ const RedinessPerformance = () => {
     const tooltipRef = useRef(null);
     const buttonRef = useRef(null);
 
-    
+
     // Close the tooltip if clicked outside
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -414,18 +414,16 @@ const RedinessPerformance = () => {
     //     }));
     // };
 
-    const [toggleState, setToggleState] = useState({});
+    const [activeSubtopicId, setActiveSubtopicId] = useState(null);
 
     const toggleSubtopic = (id) => {
-    setToggleState(prev => ({
-        ...prev,
-        [id]: !prev[id]
-    }));
+        setActiveSubtopicId(prevId => (prevId === id ? null : id));
     };
 
 
     // const SubtopicBox = ({ status, title, index, toggleState, toggleSubtopic, paaFeedback }) => {
-    const SubtopicBox = ({ status, title, id, toggleState, toggleSubtopic, paaFeedback }) => {
+    // const SubtopicBox = ({ status, title, id, toggleState, toggleSubtopic, paaFeedback }) => {
+    const SubtopicBox = ({ status, title, id, activeSubtopicId, toggleSubtopic, paaFeedback }) => {
         return (
             <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px' }}>
                 <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
@@ -444,11 +442,14 @@ const RedinessPerformance = () => {
                         onClick={() => toggleSubtopic(id)}
                     >
                         {/* {toggleState[index] ? <FiChevronUp /> : <FiChevronDown />} */}
-                        {toggleState[id] ? <FiChevronUp /> : <FiChevronDown />}
+                        {activeSubtopicId === id ? <FiChevronUp /> : <FiChevronDown />}
+
                     </div>
                 </div>
 
-                {toggleState[index] && (
+                {/* {toggleState[id] && ( */}
+                {activeSubtopicId === id && (
+
                     <div className="subtopic-content" style={{ gap: '10px' }}>
                         {paaFeedback?.map((feedback, feedbackIndex) => (
                             <div key={feedbackIndex} style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -694,7 +695,7 @@ const RedinessPerformance = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [filteredDisplayedTopics, setFilteredDisplayedTopics] = useState(displayedTopics);
     const [filteredStudents, setFilteredStudents] = useState(students);
-    
+
 
     // Filtered Chapters & Students
     useEffect(() => {
@@ -703,104 +704,104 @@ const RedinessPerformance = () => {
             const nameToSearch = selectedChapter === "readiness" ? topic.subtopic_name : topic.topic_name;
             return nameToSearch.toLowerCase().includes(searchQuery.toLowerCase());
         });
-    
+
         // Filtered Students
         const searchFilteredStudents = students?.filter((student) =>
             student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
         );
-    
+
         // Only update the state if filtered data has changed
         if (JSON.stringify(filteredDisplayedTopics) !== JSON.stringify(searchFilteredTopics)) {
             setFilteredDisplayedTopics(searchFilteredTopics);
         }
-        
+
         if (JSON.stringify(filteredStudents) !== JSON.stringify(searchFilteredStudents)) {
             setFilteredStudents(searchFilteredStudents);
         }
-    
-    }, [searchQuery, displayedTopics, students, selectedChapter]); 
 
-        // Options to display in the tooltip
-        const options = [
-            { id: 'badged-first', label: 'Badged first' },
-            { id: 'flagged-first', label: 'Flagged first' },
-            { id: 'proficiency-high-to-low', label: 'Proficiency - High to Low' },
-            { id: 'proficiency-low-to-high', label: 'Proficiency - Low to High' },
-            { id: 'completion-high-to-low', label: 'Completion - High to Low' },
-            { id: 'completion-low-to-high', label: 'Completion - Low to High' },
-        ];
-    
-        const handleTooltipToggle = () => {
-            setIsTooltipVisible(!isTooltipVisible);
-        };
-    
-        const handleSelectOption = (option) => {
-            setSelectedOption(option);
-            setIsTooltipVisible(false); // Close the tooltip after selecting
-            sortData(option);
-        };
-    
-        const sortData = (option) => {
-            let sortedTopics = [...filteredDisplayedTopics];
-            let sortedStudentsList = [...filteredStudents];
-        
-            switch (option) {
-                case 'badged-first':
-                    sortedTopics.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
-                    sortedStudentsList.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
-                    break;
-        
-                case 'flagged-first':
-                    sortedTopics.sort((a, b) => (b.flag ? 1 : 0) - (a.flag ? 1 : 0));
-                    sortedStudentsList.sort((a, b) => (b.flag ? 1 : 0) - (a.flag ? 1 : 0));
-                    break;
-        
-                case 'proficiency-high-to-low':
-                    sortedTopics.sort((a, b) => {
-                        const levelA = selectedChapter === "readiness" ? a.subtopic_proficiency_level : a.topic_proficiency_level;
-                        const levelB = selectedChapter === "readiness" ? b.subtopic_proficiency_level : b.topic_proficiency_level;
-                        return (levelB.proficiency || 0) - (levelA.proficiency || 0);
-                    });
-                    sortedStudentsList.sort((a, b) => {
-                        const levelA = a.student_proficiency_level;
-                        const levelB = b.student_proficiency_level;
-                        return (levelB.proficiency || 0) - (levelA.proficiency || 0);
-                    });
-                    break;
-        
-                case 'proficiency-low-to-high':
-                    sortedTopics.sort((a, b) => {
-                        const levelA = selectedChapter === "readiness" ? a.subtopic_proficiency_level : a.topic_proficiency_level;
-                        const levelB = selectedChapter === "readiness" ? b.subtopic_proficiency_level : b.topic_proficiency_level;
-                        return (levelA.proficiency || 0) - (levelB.proficiency || 0);
-                    });
-                    sortedStudentsList.sort((a, b) => {
-                        const levelA = a.student_proficiency_level;
-                        const levelB = b.student_proficiency_level;
-                        return (levelA.proficiency || 0) - (levelB.proficiency || 0);
-                    });
-                    break;
-        
-                case 'completion-high-to-low':
-                    sortedTopics.sort((a, b) => (b.completion || 0) - (a.completion || 0));
-                    sortedStudentsList.sort((a, b) => (b.completion || 0) - (a.completion || 0));
-                    break;
-        
-                case 'completion-low-to-high':
-                    console.log('zee  - ',option);
-                    sortedTopics.sort((a, b) => (a.completion || 0) - (b.completion || 0));
-                    sortedStudentsList.sort((a, b) => (a.completion || 0) - (b.completion || 0));
-                    break;
-        
-                default:
-                    break;
-            }
-            console.log('sortedTopics - ',option);
-            // Update the sorted data
-            setFilteredDisplayedTopics(sortedTopics);
-            setFilteredStudents(sortedStudentsList);
-        };
-    
+    }, [searchQuery, displayedTopics, students, selectedChapter]);
+
+    // Options to display in the tooltip
+    const options = [
+        { id: 'badged-first', label: 'Badged first' },
+        { id: 'flagged-first', label: 'Flagged first' },
+        { id: 'proficiency-high-to-low', label: 'Proficiency - High to Low' },
+        { id: 'proficiency-low-to-high', label: 'Proficiency - Low to High' },
+        { id: 'completion-high-to-low', label: 'Completion - High to Low' },
+        { id: 'completion-low-to-high', label: 'Completion - Low to High' },
+    ];
+
+    const handleTooltipToggle = () => {
+        setIsTooltipVisible(!isTooltipVisible);
+    };
+
+    const handleSelectOption = (option) => {
+        setSelectedOption(option);
+        setIsTooltipVisible(false); // Close the tooltip after selecting
+        sortData(option);
+    };
+
+    const sortData = (option) => {
+        let sortedTopics = [...filteredDisplayedTopics];
+        let sortedStudentsList = [...filteredStudents];
+
+        switch (option) {
+            case 'badged-first':
+                sortedTopics.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
+                sortedStudentsList.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
+                break;
+
+            case 'flagged-first':
+                sortedTopics.sort((a, b) => (b.flag ? 1 : 0) - (a.flag ? 1 : 0));
+                sortedStudentsList.sort((a, b) => (b.flag ? 1 : 0) - (a.flag ? 1 : 0));
+                break;
+
+            case 'proficiency-high-to-low':
+                sortedTopics.sort((a, b) => {
+                    const levelA = selectedChapter === "readiness" ? a.subtopic_proficiency_level : a.topic_proficiency_level;
+                    const levelB = selectedChapter === "readiness" ? b.subtopic_proficiency_level : b.topic_proficiency_level;
+                    return (levelB.proficiency || 0) - (levelA.proficiency || 0);
+                });
+                sortedStudentsList.sort((a, b) => {
+                    const levelA = a.student_proficiency_level;
+                    const levelB = b.student_proficiency_level;
+                    return (levelB.proficiency || 0) - (levelA.proficiency || 0);
+                });
+                break;
+
+            case 'proficiency-low-to-high':
+                sortedTopics.sort((a, b) => {
+                    const levelA = selectedChapter === "readiness" ? a.subtopic_proficiency_level : a.topic_proficiency_level;
+                    const levelB = selectedChapter === "readiness" ? b.subtopic_proficiency_level : b.topic_proficiency_level;
+                    return (levelA.proficiency || 0) - (levelB.proficiency || 0);
+                });
+                sortedStudentsList.sort((a, b) => {
+                    const levelA = a.student_proficiency_level;
+                    const levelB = b.student_proficiency_level;
+                    return (levelA.proficiency || 0) - (levelB.proficiency || 0);
+                });
+                break;
+
+            case 'completion-high-to-low':
+                sortedTopics.sort((a, b) => (b.completion || 0) - (a.completion || 0));
+                sortedStudentsList.sort((a, b) => (b.completion || 0) - (a.completion || 0));
+                break;
+
+            case 'completion-low-to-high':
+                console.log('zee  - ', option);
+                sortedTopics.sort((a, b) => (a.completion || 0) - (b.completion || 0));
+                sortedStudentsList.sort((a, b) => (a.completion || 0) - (b.completion || 0));
+                break;
+
+            default:
+                break;
+        }
+        console.log('sortedTopics - ', option);
+        // Update the sorted data
+        setFilteredDisplayedTopics(sortedTopics);
+        setFilteredStudents(sortedStudentsList);
+    };
+
     const handleGoBack = () => {
         router.back();
     };
@@ -885,15 +886,15 @@ const RedinessPerformance = () => {
                                 <CircularProgressbar value={completion * 100} strokeWidth={25} styles={buildStyles({
                                     textSize: '24px',
                                     pathColor: '#3EA8FF',
-                                    textColor: '#6166AE',
-                                    trailColor: '#E0E0E0',
+                                    textColor: '#3EA8FF',
+                                    trailColor: '#DAE1E8',
                                 })} />
                             </div>
                         </div>
                     </div>
 
-                    <div className="class-card reportpercentbg2" onClick={() => setAccuracyPopup(true)}>
-                        <div className='dfa mb20' style={{ gap: '5px', cursor: "pointer" }} >
+                    <div className="class-card reportpercentbg2 cp" onClick={() => setAccuracyPopup(true)}>
+                        <div className='dfa mb20 cp' style={{ gap: '5px', cursor: "pointer" }} >
                             <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
                             <div className="tch_repo_tooltip-container">
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
@@ -974,7 +975,7 @@ const RedinessPerformance = () => {
                                             flexDirection: 'column',
                                         }}
                                     >
-                                         {options.map((option, index) => (
+                                        {options.map((option, index) => (
                                             <p
                                                 key={index}
                                                 id={option.id}
@@ -1010,17 +1011,42 @@ const RedinessPerformance = () => {
                                 style={{ cursor: "pointer" }}
                             >
                                 <div className="assignment" style={{ width: '20%' }}>
-                                    <p className="chapter-name" style={{fontWeight:'500', fontSize:'14px'}}>{name}</p>
+                                    <p className="chapter-name" style={{ fontWeight: '500', fontSize: '14px' }}>{name}</p>
                                 </div>
                                 <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
 
-                                    {(sub.flag || sub.badge) ? (
+                                    {/* {(sub.flag || sub.badge) ? (
                                         <>
                                             {sub.flag && <Image src={ReportFlag} alt="Flag" width={20} height={20} />}
                                             {sub.badge && <Image src={ReportBadge} alt="Badge" width={20} height={20} />}
                                         </>
                                     ) : (
                                         <div style={{ width: '10px', height: '10px' }} />
+                                    )} */}
+
+                                    {(sub.flag || sub.badge) ? (
+                                        <>
+                                            {sub.flag && (
+                                                <div className="tch_repo_tooltip-container">
+                                                    <Image src={ReportFlag} alt="Flag" width={20} height={20} />
+                                                    <div className="tch_repo_tooltip">
+                                                        <h3>Flag</h3>
+                                                        <p>Areas/Students needing improvement</p>
+                                                    </div>
+                                                </div>
+                                            )}
+                                            {sub.badge && (
+                                                <div className="tch_repo_tooltip-container">
+                                                    <Image src={ReportBadge} alt="Badge" width={20} height={20} />
+                                                    <div className="tch_repo_tooltip">
+                                                        <h3>Badges</h3>
+                                                        <p>Areas/Students with excellent completion and proficiency</p>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <div style={{ width: '20px', height: '20px' }} />
                                     )}
 
                                     <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
@@ -1046,7 +1072,7 @@ const RedinessPerformance = () => {
                                     <div style={{ width: '100%' }}>
                                         <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
                                             {selectedChapter === "performance" && (
-                                                <ProgressBar now={level?.master * 100} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{level?.master * 100}%</span>}/>
+                                                <ProgressBar now={level?.master * 100} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{level?.master * 100}%</span>} />
                                             )}
                                             <ProgressBar now={level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level?.proficiency * 100}%</span>} />
                                             <ProgressBar now={level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{level?.developing * 100}%</span>} />
@@ -1075,18 +1101,44 @@ const RedinessPerformance = () => {
                             }
                             style={{ cursor: "pointer" }}>
                             <div className="assignment" style={{ width: '20%' }}>
-                                <p className="chapter-name" style={{fontWeight:'500', fontSize:'14px'}}>{student.student_name}</p>
+                                <p className="chapter-name" style={{ fontWeight: '500', fontSize: '14px' }}>{student.student_name}</p>
                             </div>
                             <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
 
-                                {(student.flag || student.badge) ? (
+                                {/* {(student.flag || student.badge) ? (
                                     <>
                                         {student.flag && <Image src={ReportFlag} alt="Flag" width={20} height={20} />}
                                         {student.badge && <Image src={ReportBadge} alt="Badge" width={20} height={20} />}
                                     </>
                                 ) : (
                                     <div style={{ width: '20px', height: '20px' }} />
+                                )} */}
+
+                                {(student.flag || student.badge) ? (
+                                    <>
+                                        {student.flag && (
+                                            <div className="tch_repo_tooltip-container">
+                                                <Image src={ReportFlag} alt="Flag" width={20} height={20} />
+                                                <div className="tch_repo_tooltip">
+                                                    <h3>Flag</h3>
+                                                    <p>Areas/Students needing improvement</p>
+                                                </div>
+                                            </div>
+                                        )}
+                                        {student.badge && (
+                                            <div className="tch_repo_tooltip-container">
+                                                <Image src={ReportBadge} alt="Badge" width={20} height={20} />
+                                                <div className="tch_repo_tooltip">
+                                                    <h3>Badges</h3>
+                                                    <p>Areas/Students with excellent completion and proficiency</p>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </>
+                                ) : (
+                                    <div style={{ width: '20px', height: '20px' }} />
                                 )}
+
                                 <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
                                 <div style={{ width: 40, height: 40 }}>
                                     <CircularProgressbar
@@ -1212,13 +1264,17 @@ const RedinessPerformance = () => {
 
                                 <div className="tch_repo_tooltip-container" style={{ marginLeft: '10px' }}>
                                     <Image src={Issue} alt="Issue" width={20} height={20} />
-                                    <div className="tch_repo_tooltip" style={{ left: '-120px', width: '350px' }}>
-                                        <div className="chart-Legend" style={{ display: 'flex', alignItems: 'flex-start', gap: '5px' }}>
-                                            <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
-                                            <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
-                                            <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
-                                            <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
-                                        </div>
+                                    <div className="tch_repo_tooltip" style={{ left: '-70px', width: '250px' }}>
+                                        <div className="chart-Legend">
+                                            <div className='dfjs'>
+                                                <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                                                <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                                            </div>
+                                            <div className='dfjs'>
+                                                <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
+                                                <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
+                                            </div>
+                                         </div>
                                         <div style={{ margin: '5px 0px' }}>
                                             <h3 style={{ margin: '0px' }}>Completion</h3>
                                             <p>% of students who attempted the quiz out of total assigned students</p>
@@ -1227,10 +1283,10 @@ const RedinessPerformance = () => {
                                             <h3 style={{ margin: '0px' }}>Accuracy</h3>
                                             <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
                                         </div>
-                                        <div style={{ margin: '5px 0px' }}>
+                                        {/* <div style={{ margin: '5px 0px' }}>
                                             <h3 style={{ margin: '0px' }}>Growth</h3>
                                             <p>Number of level ups achieved in Proficiency.</p>
-                                        </div>
+                                        </div> */}
                                     </div>
                                 </div>
 
@@ -1287,7 +1343,7 @@ const RedinessPerformance = () => {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="class-card reportpercentbg2" onClick={() => setTopicAccuracyPopup(true)}>
+                                <div className="class-card reportpercentbg2 cp" onClick={() => setTopicAccuracyPopup(true)}>
                                     <div className='dfa mb20' style={{ gap: '5px', cursor: "pointer" }}>
                                         <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
                                     </div>
@@ -1305,10 +1361,31 @@ const RedinessPerformance = () => {
                             <div className="subtopic-container">
                                 {topicPerformance?.subtopics.map((subtopic, index) => (
                                     <div key={index} className={`subtopic-box ${subtopic.completion === 1 ? "completed" : subtopic.completion === 0 ? "pending" : "default"}`} onClick={() => handleSubtopicClick(class_id, course_id, chapter_id, topicPerformance.topic_id, subtopic.subtopic_id)} style={{ cursor: "pointer" }}>
+
+                                        <p style={{ margin: '0px', display: 'flex', alignItems: 'center' }} ><span className="subtopic-line" style={{ backgroundColor: subtopic.flag ? 'red' : subtopic.badge ? 'green' : 'transparent' }}></span> {subtopic.subtopic_name}</p>
                                         
-                                        <p style={{ margin: '0px', display: 'flex', alignItems: 'center'}} ><span className="subtopic-line" style={{backgroundColor: subtopic.flag ? 'red' : subtopic.badge ? 'green' : 'transparent'}}></span> {subtopic.subtopic_name}</p>
-                                        {subtopic.flag && <Image src={ReportFlag} alt="Flag" className="subtopic-icon" width={40} height={40}/>}
-                                        {subtopic.badge && <Image src={ReportBadge} alt="Badge" className="subtopic-icon" width={40} height={40} />}
+                                        {/* {subtopic.flag && <Image src={ReportFlag} alt="Flag" className="subtopic-icon" width={40} height={40} />} */}
+                                        {subtopic.flag && (
+                                            <div className="tch_repo_tooltip-container">
+                                                <Image src={ReportFlag} alt="Flag"  className="subtopic-icon" width={40} height={40}  />
+                                                <div className="tch_repo_tooltip">
+                                                    <h3>Badges</h3>
+                                                    <p>Areas/Students with excellent completion and proficiency</p>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* {subtopic.badge && <Image src={ReportBadge} alt="Badge" className="subtopic-icon" width={40} height={40} />} */}
+                                        {subtopic.badge && (
+                                            <div className="tch_repo_tooltip-container">
+                                                <Image src={ReportBadge} alt="Badge"  className="subtopic-icon" width={40} height={40}  />
+                                                <div className="tch_repo_tooltip">
+                                                    <h3>Badges</h3>
+                                                    <p>Areas/Students with excellent completion and proficiency</p>
+                                                </div>
+                                            </div>
+                                        )}
+                                    
                                     </div>
                                 ))}
                             </div>
@@ -1394,10 +1471,10 @@ const RedinessPerformance = () => {
                                             <h3 style={{ margin: '0px' }}>Accuracy</h3>
                                             <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
                                         </div>
-                                        <div style={{ margin: '5px 0px' }}>
+                                        {/* <div style={{ margin: '5px 0px' }}>
                                             <h3 style={{ margin: '0px' }}>Growth</h3>
                                             <p>Number of level ups achieved in Proficiency.</p>
-                                        </div>
+                                        </div> */}
                                     </div>
                                 </div>
 
@@ -1467,7 +1544,7 @@ const RedinessPerformance = () => {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="class-card reportpercentbg2" onClick={() => setTopicAccuracyPopup(true)}>
+                                <div className="class-card reportpercentbg2 cp" onClick={() => setTopicAccuracyPopup(true)}>
                                     <div className='dfa mb20' style={{ gap: '5px', cursor: "pointer" }}>
                                         <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
                                     </div>
@@ -1502,16 +1579,15 @@ const RedinessPerformance = () => {
                             </div>
 
                             <div className="subtopic-container">
-                                {studentData.topics.map((topic, index) => (
+                                {studentData.topics.map((topic) => (
                                     <SubtopicBox
-                                        key={topic.category}
-                                        index={index}
+                                        key={topic.topic_id}
+                                        id={topic.topic_id}
                                         title={topic.topic_name}
                                         status={topic.category === "master" ? "mastery" : topic.category}
-                                        toggleState={toggleState}
+                                        activeSubtopicId={activeSubtopicId}
                                         toggleSubtopic={toggleSubtopic}
                                         paaFeedback={topic.paa_feedback}
-                                    // paaFeedback={feedback}
                                     />
                                 ))}
                             </div>

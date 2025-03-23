@@ -251,18 +251,13 @@ const StudentPerformance = () => {
 
 
 
-
-    const [toggleState, setToggleState] = useState({});
-
-    const toggleSubtopic = (index) => {
-        setToggleState(prevState => ({
-            ...prevState,
-            [index]: !prevState[index]
-        }));
+    const [activeSubtopicId, setActiveSubtopicId] = useState(null);
+    const toggleSubtopic = (id) => {
+        setActiveSubtopicId(prev => prev === id ? null : id);
     };
 
 
-    const SubtopicBox = ({ status, title, index, toggleState, toggleSubtopic, paaFeedback }) => {
+    const SubtopicBox = ({ status, title, id, activeSubtopicId, toggleSubtopic, paaFeedback }) => {
         return (
             <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px' }}>
                 <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
@@ -277,13 +272,13 @@ const StudentPerformance = () => {
                     <div
                         className="subtopic-toggle-icon"
                         style={{ cursor: 'pointer', fontSize: '24px' }}
-                        onClick={() => toggleSubtopic(index)}
+                        onClick={() => toggleSubtopic(id)}
                     >
-                        {toggleState[index] ? <FiChevronUp /> : <FiChevronDown />}
+                        {activeSubtopicId === id ? <FiChevronUp /> : <FiChevronDown />}
                     </div>
                 </div>
 
-                {toggleState[index] && (
+                {activeSubtopicId === id && (
                     <div className="subtopic-content" style={{ gap: '10px' }}>
                         {paaFeedback?.map((feedback, feedbackIndex) => (
                             <div key={feedbackIndex} style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -330,8 +325,8 @@ const StudentPerformance = () => {
                                             )}
                                             {childIndex > 0 && (
                                                 <div className="d-flex feedback-needscard1">
-                                                    <div className="flexarrow" style={{ top: "-170px", left: "5px", }}>
-                                                        <Image src={BoosterUpBigArrow} alt="Coin Icon" />
+                                                    <div className="flexarrow" style={{  top: "-100px", left: "9px", }}>
+                                                        <Image src={BoosterUpBigArrow} alt="Coin Icon" width={70} height={150}/>
                                                     </div>
                                                     <div className="booster-feedback-topcard3">
                                                         <div className="dfac1">
@@ -342,11 +337,11 @@ const StudentPerformance = () => {
                                             )}
                                             {Array.isArray(child.child) &&
                                                 child.child.map((grandchild, grandchildIndex) => (
-                                                    <div key={grandchildIndex} >
+                                                    <div key={grandchildIndex} style={{ display: 'flex', flexDirection: 'column', gap: '10px', margin: '10px 0px' }}>
                                                         {grandchildIndex == 0 && (
                                                             <div className="d-flex feedback-needscard1">
                                                                 <div className="flexarrow" style={{ top: "-10px", left: "5px" }} >
-                                                                    <Image src={BoosterUpArrow} alt="Coin Icon" />
+                                                                    <Image src={BoosterUpArrow} alt="Coin Icon" width={70} height={70} />
                                                                 </div>
                                                                 <div
                                                                     className={
@@ -387,7 +382,7 @@ const StudentPerformance = () => {
                                                                     {subIndex == 0 && (
                                                                         <div className="d-flex feedback-needscard1">
                                                                             <div className="flexarrow" style={{ top: "-10px", left: "5px" }}>
-                                                                                <Image src={BoosterUpArrow} alt="Coin Icon" />
+                                                                                <Image src={BoosterUpArrow} alt="Coin Icon" width={70} height={70} />
                                                                             </div>
                                                                             <div
                                                                                 className={
@@ -408,8 +403,8 @@ const StudentPerformance = () => {
                                                                     )}
                                                                     {subIndex > 0 && (
                                                                         <div className="d-flex feedback-needscard1">
-                                                                            <div className="flexarrow" style={{ top: "-170px", left: "110px", }}>
-                                                                                <Image src={BoosterUpBigArrow} alt="Coin Icon" />
+                                                                            <div className="flexarrow" style={{ top: "-100px", left: "9px" }}>
+                                                                                <Image src={BoosterUpBigArrow} alt="Coin Icon" width={70} height={150} />
                                                                             </div>
                                                                             <div className="booster-feedback-topcard3">
                                                                                 <div className="dfac1">
@@ -706,14 +701,40 @@ const StudentPerformance = () => {
 
                         {/* Completion */}
                         <div className='dfa' style={{ gap: '10px', width: '15%' }}>
-                            {(chapter.flag || chapter.badge) ? (
+                            {/* {(chapter.flag || chapter.badge) ? (
                                 <>
                                     {chapter.flag && <Image src={ReportFlag} alt="Flag" width={20} height={20} />}
                                     {chapter.badge && <Image src={ReportBadge} alt="Badge" width={20} height={20} />}
                                 </>
                             ) : (
                                 <div style={{ width: '20px', height: '20px' }} />
+                            )} */}
+
+                            {(chapter.flag || chapter.badge) ? (
+                                <>
+                                    {chapter.flag && (
+                                        <div className="tch_repo_tooltip-container">
+                                            <Image src={ReportFlag} alt="Flag" width={20} height={20} />
+                                            <div className="tch_repo_tooltip">
+                                                <h3>Flag</h3>
+                                                <p>Areas/Students needing improvement</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                    {chapter.badge && (
+                                        <div className="tch_repo_tooltip-container">
+                                            <Image src={ReportBadge} alt="Badge" width={20} height={20} />
+                                            <div className="tch_repo_tooltip">
+                                                <h3>Badges</h3>
+                                                <p>Areas/Students with excellent completion and proficiency</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                </>
+                            ) : (
+                                <div style={{ width: '20px', height: '20px' }} />
                             )}
+
                             <span className="subheading" style={{ fontSize: '12px' }}>Completion</span>
                             <div style={{ width: 40, height: 40 }}>
                                 <CircularProgressbar
@@ -925,21 +946,20 @@ const StudentPerformance = () => {
 
                                     </div>
                                 </div>
-
                                 <div className="subtopic-container">
-                                    {studentData.topics.map((topic, index) => (
-                                        <SubtopicBox
-                                            key={topic.category}
-                                            index={index}
-                                            title={topic.topic_name}
-                                            status={topic.category === "master" ? "mastery" : topic.category}
-                                            toggleState={toggleState}
-                                            toggleSubtopic={toggleSubtopic}
-                                            paaFeedback={topic.paa_feedback}
-                                        //  paaFeedback={feedback}
-                                        />
-                                    ))}
+                                {studentData.topics.map((topic) => (
+                                    <SubtopicBox
+                                    key={topic.topic_id}
+                                    id={topic.topic_id}
+                                    title={topic.topic_name}
+                                    status={topic.category === "master" ? "mastery" : topic.category}
+                                    activeSubtopicId={activeSubtopicId}
+                                    toggleSubtopic={toggleSubtopic}
+                                    paaFeedback={topic.paa_feedback}
+                                    />
+                                ))}
                                 </div>
+
                             </div>
                         </div>
                     </div>
