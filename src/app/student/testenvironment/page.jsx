@@ -98,6 +98,16 @@ const Quiz = () => {
   const[studentData,setStudentData] = useState();
   const [showReportPopup, setShowReportPopup] = useState(false);
   const router = useRouter();
+
+  const [validSequenceClt, setValidSequenceClt] = useState([]);
+  const [progressClt, setProgressClt] = useState(0);
+
+  const imageMap = {
+    0: ProgressPlant,
+    1: ProgressHalfPlant,
+    2: ProgressTree,
+    3: ProgressFruitTree,
+  };
   console.log('feedbackData11',feedbackData);
   const [checkboxValues, setCheckboxValues] = useState({
     typo_in_question: false,
@@ -439,6 +449,16 @@ let quiz_type =
           { params: apiParams }
         );
         console.log("quiz response", response);
+        if(response?.data?.data?.submit_flag == true){
+          if(homeId == 1){
+            router.push(`/student?courseId=${courseId}&chapterId=${chapterId}`);
+            }else if(homeId == 2){
+              router.push(`/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`);
+            }else{
+              router.push(`/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`);
+            }
+            return;
+        }
         setQuizTitle(response.data.data.name);
   
         const convertQuestions = (data) => {
@@ -617,6 +637,30 @@ let quiz_type =
         setTitle(response.data.data.title);
         console.log('response.data.data.feedback',response.data.data.feedback)
         setFeedbackData(response.data.data.feedback);
+
+
+        const totaltopiccount = response.data.data.feedback.topic_bar.length;
+            console.log("totaltopiccount", totaltopiccount);
+            // Count occurrences of "no_attempt"
+            const noAttemptCount = response.data.data.feedback.topic_bar.filter(
+              (topic) => topic == -1
+            ).length;
+
+            // Subtract "no_attempt" count
+            const finalCount = totaltopiccount - noAttemptCount;
+            console.log("finalCount", finalCount);
+
+            const progressPercentage =
+              totaltopiccount == 0 ? 0 : (finalCount / totaltopiccount) * 100;
+            const validSequence = response.data.data.feedback.topic_bar.filter((num) =>
+              [0, 1, 2, 3].includes(num)
+            );
+            console.log("progressPercentage", progressPercentage);
+            console.log("validSequence", validSequence);
+
+            setValidSequenceClt(validSequence);
+            setProgressClt(progressPercentage);
+
         setFeedbackType(response.data.data.quiz_type);
         setPopupCoin(response.data.data.coins);
         let accuracy_num = response.data.data.accuracy * 100;
@@ -1249,76 +1293,174 @@ let quiz_type =
 
 
 {isPopupOpenFeedbackClt && (
-        <div className="modal-overlay" onClick={() => setIsPopupOpen(false)}>
-          <div className="progress-modal-content" onClick={(e) => e.stopPropagation()}>
-            <h2>{popupTitle}</h2>
-            <div className="progressPopupContent">
-              <h3>{feedbackData.feedback_msg}</h3>
+  //       <div className="modal-overlay" onClick={() => setIsPopupOpen(false)}>
+  //         <div className="progress-modal-content" onClick={(e) => e.stopPropagation()}>
+  //           <h2>{popupTitle}</h2>
+  //           <div className="progressPopupContent">
+  //             <h3>{feedbackData.feedback_msg}</h3>
               
-              <div className="progressConceptList">
-              {/* {feedbackData?.lu_list.length > 0 ? (
-                <p>Concepts that need practice:</p>
-                  feedbackData.lu_list.map((item, index) => (
-                    // <p key={index}>{item.lu_name}</p>
-                    <div key={index} className="dfjs" style={{gap:'5px' , marginBottom:'5px'}}>
-                <div className="progress-icon">
-          <Image src={
-              item.lu_status == "developing"
-                ? DevelopingIcon
-                : item.lu_status == "proficient"
-                ? ProficientIcon
-                : item.lu_status == "beginner"
-                ? BeginnerIcon
-                : item.lu_status == "master"
-                ? MasterIcon
-                : BeginnerIcon // Default fallback
-            } alt="Proficient Icon" />
-        </div>
-                <p style={{width:'100%'}}> {item.lu_name}</p>
-                </div>
-                  ))
-                ) : null} */}
-                {feedbackData?.lu_list.length > 0 ? (
-  <>
-  <div className="progressConceptBox">
-                <Image
-                  src={ProgressConcept}
-                  alt="Boost Icon"
-                  width={30}
-                  height={30}
-                />
-                <p>Concepts that need practice:</p>
-              </div>
+  //             <div className="progressConceptList">
+  //               {feedbackData?.lu_list.length > 0 ? (
+  // <>
+  //             <div className="progressConceptBox">
+  //               <Image
+  //                 src={ProgressConcept}
+  //                 alt="Boost Icon"
+  //                 width={30}
+  //                 height={30}
+  //               />
+  //               <p>Concepts that need practice:</p>
+  //             </div>
     
-        {feedbackData.lu_list.map((item, index) => (
-          <div key={index} className="dfjs" style={{ gap: '5px', marginBottom: '5px' }}>
-            <div className="progress-icon">
-              <Image
-                src={
-                  item.lu_status == "developing"
-                    ? DevelopingIcon
-                    : item.lu_status == "proficient"
-                    ? ProficientIcon
-                    : item.lu_status == "beginner"
-                    ? BeginnerIcon
-                    : item.lu_status == "master"
-                    ? MasterIcon
-                    : BeginnerIcon // Default fallback
-                }
-                alt="Proficient Icon"
-              />
-            </div>
-            <p style={{ width: '100%' }}>{item.lu_name}</p>
-          </div>
-        ))}
-      </>
-    ) : null}
+  //       {feedbackData.lu_list.map((item, index) => (
+  //         <div key={index} className="dfjs" style={{ gap: '5px', marginBottom: '5px' }}>
+  //           <div className="progress-icon">
+  //             <Image
+  //               src={
+  //                 item.lu_status == "developing"
+  //                   ? DevelopingIcon
+  //                   : item.lu_status == "proficient"
+  //                   ? ProficientIcon
+  //                   : item.lu_status == "beginner"
+  //                   ? BeginnerIcon
+  //                   : item.lu_status == "master"
+  //                   ? MasterIcon
+  //                   : BeginnerIcon // Default fallback
+  //               }
+  //               alt="Proficient Icon"
+  //             />
+  //           </div>
+  //           <p style={{ width: '100%' }}>{item.lu_name}</p>
+  //         </div>
+  //       ))}
+  //     </>
+  //   ) : null}
 
-              </div >
+  //             </div >
+  //           </div>
+  //           <div className="quiz-popup-btn">
+  //           <button className="cancel-btn" onClick={handleGoHome}>Go to journey</button>
+  //           <button className="yes-btn" onClick={handlereview}>Review my attempt</button>
+  //           </div>
+  //         </div>
+  //       </div>
+
+
+  <div
+          className="modal-overlay"
+          onClick={() => setIsPopupOpenFeedbackClt(false)}
+        >
+          <div
+            className="progress-modal-content-progressbar"
+            onClick={(e) => e.stopPropagation()}
+            style={{ padding: "0px" }}
+          >
+            <div className="progress-modal-progressbar">
+              <h2 style={{ padding: "20px", marginBottom: "10px" }}>
+                {popupTitle}
+              </h2>
+
+              <div style={{ position: "relative", top: "10px" }}>
+                {validSequenceClt.length > 0 ? (
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      width: `${progressClt}%`,
+                      transition: "width 0.3s ease-in-out",
+                      position: "relative",
+                      top: "20px",
+                      zIndex: "10",
+                      minHeight: "30px",
+                    }}
+                  >
+                    {validSequenceClt.map(
+                      (num, i) => (
+                        console.log("num", num),
+                        (
+                          <div
+                            key={i}
+                            style={{
+                              display: "flex",
+                              justifyContent: "center",
+                              alignItems: "center",
+                              flex: 1,
+                            }}
+                          >
+                            <Image
+                              src={imageMap[num]}
+                              alt="progress stage"
+                              width={35}
+                              height={35}
+                            />
+                          </div>
+                        )
+                      )
+                    )}
+                  </div>
+                ) : (
+                  <div style={{ minHeight: "35px" }}></div>
+                )}
+
+                <div className="progress-flowerbar-background">
+                  <div
+                    className="progress-flowerbar-fill"
+                    style={{ width: `${progressClt}%` }}
+                  ></div>
+                </div>
+                <div className="progress-bar">
+                  <div
+                    className="progress-fill"
+                    style={{ width: `${progressClt}%` }}
+                  ></div>
+                </div>
+              </div>
             </div>
-            <div className="quiz-popup-btn">
+
+            <div className="progressPopupContent" style={{ margin: "20px" }}>
+              <h3>{feedbackData.feedback_msg}</h3>
+
+              <div className="progressConceptList">
+                {feedbackData?.lu_list?.length > 0 && (
+                  <>
+                    <div className="progressConceptBox">
+                      <Image
+                        src={ProgressConcept}
+                        alt="Boost Icon"
+                        width={20}
+                        height={20}
+                      />
+                      <p>Concepts that need practice:</p>
+                    </div>
+                    {feedbackData?.lu_list?.map((item, index) => (
+                      <div className="dfjs" key={index} style={{ gap: "10px" }}>
+                        <div className="progress-icon">
+                          <Image
+                            src={
+                              item.lu_status === "developing"
+                                ? DevelopingIcon
+                                : item.lu_status === "proficient"
+                                ? ProficientIcon
+                                : item.lu_status === "beginner"
+                                ? BeginnerIcon
+                                : item.lu_status === "master"
+                                ? MasterIcon
+                                : BeginnerIcon // Default fallback
+                            }
+                            alt="Progress Icon"
+                          />
+                        </div>
+                        <p>{item.lu_name}</p>
+                      </div>
+                    ))}
+                  </>
+                )}
+              </div>
+            </div>
+            <div className="quiz-popup-btn" style={{ margin: "20px" }}>
             <button className="cancel-btn" onClick={handleGoHome}>Go to journey</button>
-            <button className="yes-btn" onClick={handlereview}>Review my attempt</button>
+             <button className="yes-btn" onClick={handlereview}>Review my attempt</button>
             </div>
           </div>
         </div>
