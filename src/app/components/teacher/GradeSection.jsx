@@ -395,7 +395,7 @@ const GradeSection = () => {
                                         <p className="subheading" style={{ fontSize: "12px" }}>
                                             Assigned Topics :
                                             <span style={{ color: "#6166AE", fontWeight: "600", marginLeft: '5px' }}>
-                                                {chapter.topics_count} / {chapter.topics_count}
+                                                {chapter.topics_assigned > 0 ? chapter.topics_assigned : 0} / {chapter.topics_count}
                                             </span>
                                         </p>
                                     </div>
