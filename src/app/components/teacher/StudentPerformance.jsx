@@ -46,6 +46,7 @@ const StudentPerformance = () => {
 
     const [isTooltipVisible, setIsTooltipVisible] = useState(false);
     const [selectedOption, setSelectedOption] = useState(null);
+    const [TopicAccuracyPopup, setTopicAccuracyPopup] = useState(null);
 
     // Reference for the tooltip container
     const tooltipRef = useRef(null);
@@ -450,6 +451,7 @@ const StudentPerformance = () => {
         topics: [],
     });
 
+    const [TopicAccuracy, setTopicAccuracy] = useState(null);
 
     const handleStudentClick = async (class_id, course_id, chapter_id, student_id) => {
         setStudentPopupOpen(true);
@@ -469,6 +471,8 @@ const StudentPerformance = () => {
                     growth,
                     topics,
                 });
+
+                setTopicAccuracy(accuracy);
             }
         } catch (error) {
             console.error("Error fetching topic performance:", error);
@@ -912,7 +916,7 @@ const StudentPerformance = () => {
                                         </div>
                                     </div>
 
-                                    <div className="class-card reportpercentbg2">
+                                    <div className="class-card reportpercentbg2" style={{cursor: "pointer"}} onClick={() => setTopicAccuracyPopup(true)}>
                                         <div className='dfa mb20' style={{ gap: '5px' }}>
                                             <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
                                         </div>
@@ -965,6 +969,43 @@ const StudentPerformance = () => {
                     </div>
                 </div>
             )}
+
+            <Modal show={TopicAccuracyPopup} onHide={() => setTopicAccuracyPopup(false)} centered>
+                <div className="custom-modal tch-modal-content">
+
+                    <div className="dfjs ">
+                        <h3 className=" ">Overall Accuracy</h3>
+                        <button
+                            className="close-button"
+                            onClick={() => setTopicAccuracyPopup(false)}
+                        >
+                            {" "}
+                            <RxCross2 />{" "}
+                        </button>
+                    </div>
+
+                    <div className="summary">
+                        <p>Total Question Attempted <span className="highlight">{TopicAccuracy?.total_questions_attempted}</span></p>
+                        <p>Overall Accuracy <span className="highlight">{Math.floor(TopicAccuracy?.overall_accuracy * 100)}%</span></p>
+                    </div>
+                    <div className="accuracy-container">
+                        <div className="accuracy-box blue">
+                            <div className="accuracy-text">
+                                <Image src={ReportBlurMan} alt='book' width={50} height={50} />
+                                <span className="accuracy-text-span">{Math.floor(TopicAccuracy?.level_1_accuracy * 100)}%</span>
+                            </div>
+                            <p className="accuracy-text-p">Remember & Understand (basic)</p>
+                        </div>
+                        <div className="accuracy-box orange">
+                            <div className="accuracy-text">
+                                <Image src={ReportRedMan} alt='book' width={50} height={50} />
+                                <span className="accuracy-text-span">{Math.floor(TopicAccuracy?.level_2_accuracy * 100)}%</span>
+                            </div>
+                            <p className="accuracy-text-p">Apply & Analyze (advanced)</p>
+                        </div>
+                    </div>
+                </div>
+            </Modal>
             {isLoader ? <Loader /> : ""}
         </div>
     );

@@ -253,7 +253,8 @@ const Feedback = () => {
     formData.append("userid", teacherData?.teacher_id);
     formData.append("class", selectedClass?.label || "");
     formData.append("is_parent", "No");
-    formData.append("email", teacherData?.teacher_email);
+    // formData.append("email", teacherData?.teacher_email);
+    formData.append("email", "student@gmail.com");
     formData.append("school", teacherData?.school_name);
     formData.append("subject", 'Raise a Ticket');
     formData.append("status", "Open");
