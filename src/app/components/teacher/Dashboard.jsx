@@ -171,42 +171,48 @@ const MainContent = () => {
   }, []);
 
 
-  const CustomXAxisTick = (activeTab) => ({ x, y, payload }) => {
-    const { value } = payload;
-    const isEnded = activeTab === "ended";
-    const barCount = isEnded ? 3 : 2;
-    const barWidth = 12; // Approximate width of each bar
-    const spacing = barWidth * 2; // Adjust based on visual testing
-    const startX = -((barCount - 1) * spacing) / 2;
+  const CustomXAxisTick = (activeTab) => {
+    const TickComponent = ({ x, y, payload }) => {
+      const { value } = payload;
+      const isEnded = activeTab === "ended";
+      const barCount = isEnded ? 3 : 2;
+      const barWidth = 12;
+      const spacing = barWidth * 2;
+      const startX = -((barCount - 1) * spacing) / 2;
   
-    return (
-      <g transform={`translate(${x},${y})`}>
-        {Array.from({ length: barCount }, (_, i) => (
+      return (
+        <g transform={`translate(${x},${y})`}>
+          {Array.from({ length: barCount }, (_, i) => (
+            <text
+              key={i}
+              x={startX + i * spacing}
+              y={10}
+              textAnchor="middle"
+              fill="#666"
+              fontSize="11"
+              fontWeight="500"
+            >
+              {i + 1}
+            </text>
+          ))}
           <text
-            key={i}
-            x={startX + i * spacing}
-            y={10}
-            textAnchor="middle"
+            fontSize="12"
+            x={0}
+            y={0}
+            dy={22}
+            textAnchor="end"
             fill="#666"
-            fontSize="11"
-            fontWeight="500"
+            transform="rotate(-30)"
           >
-            {i + 1}
+            {value}
           </text>
-        ))}
-        <text
-          fontSize="12"
-          x={0}
-          y={0}
-          dy={22}
-          textAnchor="end"
-          fill="#666"
-          transform="rotate(-30)"
-        >
-          {value}
-        </text>
-      </g>
-    );
+        </g>
+      );
+    };
+  
+    TickComponent.displayName = 'CustomXAxisTick'; // ✅ This line fixes the lint error
+  
+    return TickComponent;
   };
   
 
@@ -580,11 +586,8 @@ const MainContent = () => {
                 }}
               /> */}
 
-              <XAxis
-                dataKey="name"
-                interval={0}
-                tick={CustomXAxisTick(activeTab)}
-              />
+              <XAxis dataKey="name" interval={0} tick={CustomXAxisTick(activeTab)} />
+
               <YAxis>
                 {/* value={activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData} */}
                 <Label
