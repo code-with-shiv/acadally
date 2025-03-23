@@ -335,7 +335,7 @@ const Sidebar = ({
           <Image src={BarChart} alt="Bar Chart" className="hover-image2" />
           <span> Progress</span>{" "}
         </button>
-        <button
+        {/* <button
           className={`navLink ${activeTab == "resources" ? "active" : ""}`}
           onClick={() => {
             setActiveTab("resources");
@@ -344,7 +344,7 @@ const Sidebar = ({
           {" "}
           <Image src={VideoCamera} alt="Video Camera" className="hover-image3" />
           <span>Resources</span>{" "}
-        </button>
+        </button> */}
       </nav>
 
       <div className="bottom-icons">
