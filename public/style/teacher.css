@@ -3212,6 +3212,10 @@ span.unassigned.fw {
   background-color: #FD6845;
 }
 
+.unattempted .subtopic-line {
+  background-color: #949494;
+}
+
 .mastery .subtopic-line {
   background-color: #24AD60;
 }

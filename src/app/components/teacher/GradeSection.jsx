@@ -207,7 +207,7 @@ const GradeSection = () => {
 
     const handleSelectOption = (option) => {
         setSelectedOption(option);
-        setIsTooltipVisible(false); 
+        setIsTooltipVisible(false);
         sortData(option);
     };
 
@@ -224,18 +224,18 @@ const GradeSection = () => {
     const sortData = (option) => {
         let sortedChaptersList = [...filteredChapters];
         let sortedStudentsList = [...filteredStudents];
-    
+
         switch (option) {
             case 'badged-first':
                 sortedChaptersList.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
                 sortedStudentsList.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
                 break;
-    
+
             case 'flagged-first':
                 sortedChaptersList.sort((a, b) => (b.flag ? 1 : 0) - (a.flag ? 1 : 0));
                 sortedStudentsList.sort((a, b) => (b.flag ? 1 : 0) - (a.flag ? 1 : 0));
                 break;
-    
+
             case 'proficiency-high-to-low':
                 sortedChaptersList.sort((a, b) => {
                     const levelA = a.proficiency_level.proficiency || 0;
@@ -248,7 +248,7 @@ const GradeSection = () => {
                     return levelB - levelA;
                 });
                 break;
-    
+
             case 'proficiency-low-to-high':
                 sortedChaptersList.sort((a, b) => {
                     const levelA = a.proficiency_level.proficiency || 0;
@@ -261,21 +261,21 @@ const GradeSection = () => {
                     return levelA - levelB;
                 });
                 break;
-    
+
             case 'completion-high-to-low':
                 sortedChaptersList.sort((a, b) => (b.completion || 0) - (a.completion || 0));
                 sortedStudentsList.sort((a, b) => (b.completion || 0) - (a.completion || 0));
                 break;
-    
+
             case 'completion-low-to-high':
                 sortedChaptersList.sort((a, b) => (a.completion || 0) - (b.completion || 0));
                 sortedStudentsList.sort((a, b) => (a.completion || 0) - (b.completion || 0));
                 break;
-    
+
             default:
                 break;
         }
-    
+
         // Update the sorted data
         setFilteredChapters(sortedChaptersList);
         setFilteredStudents(sortedStudentsList);
@@ -402,14 +402,40 @@ const GradeSection = () => {
                                 </div>
 
                                 <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
-                                    {(chapter.flag || chapter.badge) ? (
+                                    {/* {(chapter.flag || chapter.badge) ? (
                                         <>
                                             {chapter.flag && <Image src={ReportFlag} alt="Flag" width={20} height={20} />}
                                             {chapter.badge && <Image src={ReportBadge} alt="Badge" width={20} height={20} />}
                                         </>
                                     ) : (
                                         <div style={{ width: '20px', height: '20px' }} />
+                                    )} */}
+
+                                    {(chapter.flag || chapter.badge) ? (
+                                        <>
+                                            {chapter.flag && (
+                                                <div className="tch_repo_tooltip-container">
+                                                    <Image src={ReportFlag} alt="Flag" width={20} height={20} />
+                                                    <div className="tch_repo_tooltip">
+                                                        <h3>Flag</h3>
+                                                        <p>Areas/Students needing improvement</p>
+                                                    </div>
+                                                </div>
+                                            )}
+                                            {chapter.badge && (
+                                                <div className="tch_repo_tooltip-container">
+                                                    <Image src={ReportBadge} alt="Badge" width={20} height={20} />
+                                                    <div className="tch_repo_tooltip">
+                                                        <h3>Badges</h3>
+                                                        <p>Areas/Students with excellent completion and proficiency</p>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <div style={{ width: '20px', height: '20px' }} />
                                     )}
+
                                     <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
                                     <div style={{ width: 40, height: 40 }}>
                                         <CircularProgressbar
@@ -497,15 +523,34 @@ const GradeSection = () => {
                                 </div>
 
                                 <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
+                                   
                                     {(student.flag || student.badge) ? (
                                         <>
-                                            {student.flag && <Image src={ReportFlag} alt="Flag" width={20} height={20} />}
-                                            {student.badge && <Image src={ReportBadge} alt="Badge" width={20} height={20} />}
+                                            {student.flag && (
+                                                <div className="tch_repo_tooltip-container">
+                                                    <Image src={ReportFlag} alt="Flag" width={20} height={20} />
+                                                    <div className="tch_repo_tooltip">
+                                                        <h3>Flag</h3>
+                                                        <p>Areas/Students needing improvement</p>
+                                                    </div>
+                                                </div>
+                                            )}
+                                            {student.badge && (
+                                                <div className="tch_repo_tooltip-container">
+                                                    <Image src={ReportBadge} alt="Badge" width={20} height={20} />
+                                                    <div className="tch_repo_tooltip">
+                                                        <h3>Badges</h3>
+                                                        <p>Areas/Students with excellent completion and proficiency</p>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </>
                                     ) : (
                                         <div style={{ width: '20px', height: '20px' }} />
                                     )}
-                                    
+
+
+
                                     <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
                                     <div style={{ width: 40, height: 40 }}>
                                         <CircularProgressbar
