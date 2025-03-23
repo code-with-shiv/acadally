@@ -408,7 +408,7 @@ const Progress = ({
   const handleGoHomeCRQ = () => {
     setIsloader(true);
     router.push(
-      `/student/progress?courseId=${courseId}&chapterId=${chapterId}`
+      `/student/progress?courseid=${courseId}&chapterid=${chapterId}`
     );
   };
 
@@ -428,7 +428,7 @@ const Progress = ({
   const handleGoHomeCLT = () => {
     setIsloader(true);
     router.push(
-      `/student/progress?courseId=${courseId}&chapterId=${chapterId}`
+      `/student/progress?courseid=${courseId}&chapterid=${chapterId}`
     );
   };
   console.log("feedbackDatafeedbackData", feedbackData);
