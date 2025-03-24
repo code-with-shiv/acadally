@@ -7,8 +7,8 @@ import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList
 
 const ClassDropdown = ({ onClassChange, grade, subject }) => {
 
-    const [grades, setGrade] = useState(null);
-    const [subjects, setSubject] = useState(null);
+    const [grades, setGrade] = useState(grade);
+    const [subjects, setSubject] = useState(subject);
 
     useEffect(() => {
         setGrade(grade);

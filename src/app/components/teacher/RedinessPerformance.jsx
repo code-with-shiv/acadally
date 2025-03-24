@@ -1362,7 +1362,7 @@ const RedinessPerformance = () => {
                                 {topicPerformance?.subtopics.map((subtopic, index) => (
                                     <div key={index} className={`subtopic-box ${subtopic.completion === 1 ? "completed" : subtopic.completion === 0 ? "pending" : "default"}`} onClick={() => handleSubtopicClick(class_id, course_id, chapter_id, topicPerformance.topic_id, subtopic.subtopic_id)} style={{ cursor: "pointer" }}>
 
-                                        <p style={{ margin: '0px', display: 'flex', alignItems: 'center' }} ><span className="subtopic-line" style={{ backgroundColor: subtopic.flag ? 'red' : subtopic.badge ? 'green' : 'transparent' }}></span> {subtopic.subtopic_name}</p>
+                                        <p style={{ margin: '0px', display: 'flex', alignItems: 'center' }} ><span className="subtopic-line" style={{ backgroundColor: subtopic.flag ? 'red' : subtopic.badge ? 'green' : '' }}></span> {subtopic.subtopic_name}</p>
                                         
                                         {/* {subtopic.flag && <Image src={ReportFlag} alt="Flag" className="subtopic-icon" width={40} height={40} />} */}
                                         {subtopic.flag && (

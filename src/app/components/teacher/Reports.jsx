@@ -680,21 +680,21 @@ const Reports = () => {
 
                     <div className="summary">
                         <p>Total Question Attempted <span className="highlight">{accuracy?.total_questions_attempted}</span></p>
-                        <p>Overall Accuracy <span className="highlight">{accuracy?.overall_accuracy * 100}%</span></p>
+                        <p>Overall Accuracy <span className="highlight">{Math.floor(accuracy?.overall_accuracy * 100)}%</span></p>
                     </div>
 
                     <div className="accuracy-container">
                         <div className="accuracy-box blue">
                             <div className="accuracy-text">
                                 <Image src={ReportBlurMan} alt='book' width={50} height={50} />
-                                <span className="accuracy-text-span">{accuracy?.level_1_accuracy * 100}%</span>
+                                <span className="accuracy-text-span">{Math.floor(accuracy?.level_1_accuracy * 100)}%</span>
                             </div>
                             <p className="accuracy-text-p">Remember & Understand (basic)</p>
                         </div>
                         <div className="accuracy-box orange">
                             <div className="accuracy-text">
                                 <Image src={ReportRedMan} alt='book' width={50} height={50} />
-                                <span className="accuracy-text-span">{accuracy?.level_2_accuracy * 100}%</span>
+                                <span className="accuracy-text-span">{Math.floor(accuracy?.level_2_accuracy * 100)}%</span>
                             </div>
                             <p className="accuracy-text-p">Apply & Analyze (advanced)</p>
                         </div>
