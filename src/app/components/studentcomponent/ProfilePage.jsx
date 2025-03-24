@@ -17,11 +17,14 @@ const ProfilePage = ({ subjectData }) => {
   const [isLoader, setIsloader] = useState(false);
   const [showSignOutPopup, setshowSignOutPopup] = useState(false);
   const handleBadgeClick = (badge) => {
+    setIsloader(true);
     router.push(`/student/achievements?type_of_badge=${badge}`);
   };
 
   const handleGoBack = () => {
-    router.back();
+    // router.back();
+    
+    router.push('/student/');
   };
 
   const handleLogout = () => {
@@ -209,6 +212,8 @@ const ProfilePage = ({ subjectData }) => {
                         </div>
                       )} */}
                       {badge.collected > -1 && (
+                        <div style={{display:'flex', alignItems:'center', justifyContent:'space-between'}}>
+                          <div></div>
   <div
     className="profile-badge-collection"
     style={{cursor:'pointer'}}
@@ -252,6 +257,8 @@ const ProfilePage = ({ subjectData }) => {
     {badge.collected} Collected{" "}
     <Image src={rightArrowImg} alt="Arrow" className="profile-right-arrow" />
   </div>
+  </div>
+
 )}
 
                       {/* {badge.collected > -1 && (
