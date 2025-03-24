@@ -1,8 +1,9 @@
 'use client';
 import '../../../../public/style/teacher.css';
-import React from 'react';
+import React, { useState, useEffect, useRef } from "react";
 import Link from 'next/link';
 import Image from 'next/image';
+import { FiLogOut } from "react-icons/fi";
 import Help from '../../../../public/images/teacher/Help.svg';
 import NotificationIcon from '../../../../public/images/teacher/Bell.svg';
 import UserProfilePicture from '../../../../public/images/teacher/Placeholder.svg';
@@ -21,6 +22,39 @@ const Header = ({ toggleSidebar }) => {
   const currentPage = pathSegments[pathSegments.length - 1];
   // console.log('currentPage',currentPage);
   const { teacherData } = useTeacher();
+
+
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  // Ref to detect clicks outside the dropdown
+  const dropdownRef = useRef(null);
+  const handleDropdownToggle = () => {
+    setDropdownOpen((prevState) => !prevState);
+  };
+
+  const handleLogout = () => {
+    // Implement your logout logic here
+    localStorage.clear();
+    router.push("/login");
+    // For example, redirect to login page or clear authentication tokens
+  };
+
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+      const handleClickOutside = (event) => {
+        if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+          setDropdownOpen(false);
+        }
+      };
+      // Add event listener when dropdown is open
+      if (dropdownOpen) {
+        document.addEventListener("mousedown", handleClickOutside);
+      }
+      // Clean up the event listener
+      return () => {
+        document.removeEventListener("mousedown", handleClickOutside);
+      };
+    }, [dropdownOpen]);
 
   return (
     <div className="header">
@@ -69,10 +103,19 @@ const Header = ({ toggleSidebar }) => {
               </div>
               <div>
                 <FaChevronDown
+                onClick={handleDropdownToggle}
                   style={{ cursor: "pointer", marginLeft: "5px" }}
                 />
+                {dropdownOpen && (
+                  <div className="log-dropdown">
+                    <button onClick={handleLogout} className="log-dropdown-item">
+                      <FiLogOut />
+                      LOG OUT
+                    </button>
+                  </div>
+                )}
               </div>
-              
+
             </>
           ) : (
             <>

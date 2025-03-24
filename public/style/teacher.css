@@ -167,28 +167,28 @@
   color: #6166AE;
 }
 
-.active {
+.tch-active {
   background-color: white;
   color: #6166AE;
 }
 
-.tch-navink.active .hover-image1 {
+.tch-navink.tch-active .hover-image1 {
   content: url('../../public/images/teacher/Speed.svg');
 }
 
-.tch-navink.active .hover-image2 {
+.tch-navink.tch-active .hover-image2 {
   content: url('../../public/images/teacher/AssessmentHover.svg');
 }
 
-.tch-navink.active .hover-image3 {
+.tch-navink.tch-active .hover-image3 {
   content: url('../../public/images/teacher/DataAnalyticsHover.svg');
 }
 
-.tch-navink.active .hover-image4 {
+.tch-navink.tch-active .hover-image4 {
   content: url('../../public/images/teacher/BookOpenHover.svg');
 }
 
-.tch-navink.active .hover-image5 {
+.tch-navink.tch-active .hover-image5 {
   content: url('../../public/images/teacher/TodoHover.svg');
 }
 
@@ -337,6 +337,58 @@
 .header-title-placeholder {
   height: 40px;
 }
+
+
+
+
+
+
+
+/* Dropdown container */
+.log-dropdown {
+  position: absolute;
+  top: 85%;
+  right: 20px;
+  background-color: #fff;
+  border: 2px solid #6166AE;
+  border-radius: 4px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  margin-top: 8px;
+  min-width: 140px;
+  z-index: 1000;
+}
+
+.log-dropdown-item {
+  width: 100%;
+  padding: 5px 10px;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
+  color: #6166AE;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.log-dropdown-item svg {
+  font-size: 24px;
+  color: inherit;
+}
+
+/* Hover state */
+.log-dropdown-item:active {
+  background-color: #6166AE;
+  color: #fff;
+}
+
+.log-dropdown-item:active svg {
+  color: #fff;
+}
+
+
 
 /* ---------------------------------------------------------------- */
 /* ================================================================ */

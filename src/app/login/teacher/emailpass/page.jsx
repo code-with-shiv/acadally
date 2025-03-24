@@ -285,7 +285,7 @@ function EmailPass() {
                   </div>
 
                   <div className="d-flex align-items-center justify-content-between w-100 mb-4">
-                    <div className="form-check">
+                    {/* <div className="form-check">
                       <input
                         className="form-check-input teacher-check"
                         type="checkbox"
@@ -297,7 +297,8 @@ function EmailPass() {
                       >
                         Remember Me
                       </label>
-                    </div>
+                    </div> */}
+                    <div></div>
                     <Link href="/login/teacher/forgotpassword">
                       Forgot Password ?
                     </Link>
@@ -307,7 +308,7 @@ function EmailPass() {
                   </button>
                   <div className="help">
                     <p>Need Help Logging In?</p>
-                    <a href="/help.html">Click Here</a>
+                    <Link href="mailto:support@acadally.com"> Click Here</Link>
                   </div>
                 </form>
               </div>
