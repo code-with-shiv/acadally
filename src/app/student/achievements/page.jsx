@@ -9,6 +9,7 @@ import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
+import Loader from "../../components/studentcomponent/Loader";
 export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
@@ -188,6 +189,7 @@ export default function StudentWeb() {
   // );
 
   useEffect(() => {
+    setIsLoader(true);
     const fetchBadgeProfile = async () => {
       try {
         setSubjectLoading(true);
@@ -197,7 +199,9 @@ export default function StudentWeb() {
         // if(response.status == 200){
         setSubjectData(response.data);
         // }
+        setIsLoader(false);
       } catch (error) {
+        setIsLoader(false);
         setSubjectError(error.message || "Something went wrong");
       } finally {
         setSubjectLoading(false);
@@ -367,6 +371,7 @@ if(typeBadge !== ''){
           </div>
         </div>
       )}
+            {isLoader ? <Loader /> : ""}
     </div>
   );
 }

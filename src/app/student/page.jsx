@@ -124,7 +124,7 @@ export default function StudentWeb() {
 
   useEffect(() => {
     const fetchSubjectCard = async () => {
-      setCardLoading(true); // Start loading
+      setLoading(true); // Start loading
       try {
         const response = await axiosInstance.get(
           `studentapis/get_subject_card`
@@ -504,6 +504,7 @@ export default function StudentWeb() {
     }
   };
 
+  console.log('reCallCardreCallCard',reCallCard);
   return (
     <div className="student_container">
       <Sidebar
@@ -560,6 +561,7 @@ export default function StudentWeb() {
                 userName={userName}
                 chapterStatus={chapterStatus}
                 handleBuyGem={handleBuyGem}
+                reCallCard={reCallCard}
               />
             ))}
 
@@ -601,6 +603,8 @@ export default function StudentWeb() {
       </div>
 
       {isLoader ? <Loader /> : ""}
+      
+      {cardLoading ? <Loader /> : ""}
       {(isPopupOpenBuy || callBuyHome) && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
           <div className="popup-box">

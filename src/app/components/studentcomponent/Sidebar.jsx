@@ -184,7 +184,7 @@ const Sidebar = ({
     ) {
       timer = setInterval(() => {
         setCurCoins((prevCoins) => Math.min(prevCoins + 1)); // Increment by 1 but not above 100
-      }, 100); // Adjust interval as needed (100ms here)
+      }, 10); // Adjust interval as needed (100ms here)
     } else {
       clearInterval(timer);
       if (increase) {
@@ -202,7 +202,7 @@ const Sidebar = ({
         setCurCoins((prevCoins) => Math.max(prevCoins - 1, 0));
         if (curCoins - 1 == initialCoin - decrease) {
         }
-      }, 100); // Adjust interval as needed
+      }, 10); // Adjust interval as needed
     } else {
       clearInterval(timer);
       if (decrease) {
@@ -223,7 +223,7 @@ const Sidebar = ({
     if (increaseGems && curGems < initialGems + increaseGems) {
       timer = setInterval(() => {
         setCurGems((prevGems) => Math.min(prevGems + 1)); // Increment by 1 but not above 100
-      }, 100); // Adjust interval as needed (100ms here)
+      }, 10); // Adjust interval as needed (100ms here)
     } else {
       clearInterval(timer);
       if (increaseGems) {
@@ -239,7 +239,7 @@ const Sidebar = ({
     if (decreaseGems && curGems > 0) {
       timer = setInterval(() => {
         setCurGems((prevGems) => Math.max(prevGems - 1, 0)); // Decrement by 1 but not below 0
-      }, 100); // Adjust interval as needed (100ms here)
+      }, 10); // Adjust interval as needed (100ms here)
     } else {
       clearInterval(timer);
     }

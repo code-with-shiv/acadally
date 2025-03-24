@@ -116,7 +116,7 @@ const RightSection = ({
     ) {
       timer = setInterval(() => {
         setCurCoins((prevCoins) => Math.min(prevCoins + 1)); // Increment by 1 but not above 100
-      }, 100); // Adjust interval as needed (100ms here)
+      }, 10); // Adjust interval as needed (100ms here)
     } else {
       if (curCoins == 100 && typeof window !== "undefined") {
       }
@@ -134,7 +134,7 @@ const RightSection = ({
     if (decrease && curCoins !== null && curCoins > initialCoin - decrease) {
       timer = setInterval(() => {
         setCurCoins((prevCoins) => Math.max(prevCoins - 1, 0)); // Decrement by 1 but not below 0
-      }, 100); // Adjust interval as needed (100ms here)
+      }, 10); // Adjust interval as needed (100ms here)
     } else {
       clearInterval(timer);
       if (decrease) {
@@ -151,7 +151,7 @@ const RightSection = ({
     if (increaseGems && curGems < initialGems + increaseGems) {
       timer = setInterval(() => {
         setCurGems((prevGems) => Math.min(prevGems + 1)); // Increment by 1 but not above 100
-      }, 100); // Adjust interval as needed (100ms here)
+      }, 10); // Adjust interval as needed (100ms here)
     } else {
       clearInterval(timer);
       if (increaseGems) {
@@ -168,7 +168,7 @@ const RightSection = ({
     if (decreaseGems && curGems > 0) {
       timer = setInterval(() => {
         setCurGems((prevGems) => Math.max(prevGems - 1, 0)); // Decrement by 1 but not below 0
-      }, 100); // Adjust interval as needed (100ms here)
+      }, 10); // Adjust interval as needed (100ms here)
     } else {
       clearInterval(timer); // Stop decrementing when 0 is reached or decreaseGems is false
     }
@@ -182,6 +182,7 @@ const RightSection = ({
     setReCallCard,
     setIsLoader
   ) => {
+    setReCallCard((prevValue) => (prevValue == 1 ? 0 : 1));
     setCourseId(courseId);
     if (message && !fetchedCourseIds.has(courseId)) {
       try {
@@ -205,7 +206,7 @@ const RightSection = ({
           console.error("Error making API call:", error.message);
         }
       } finally {
-        setReCallCard((prevValue) => (prevValue == 1 ? 0 : 1));
+        // setReCallCard((prevValue) => (prevValue == 1 ? 0 : 1));
         setIsLoader(false);
       }
     }

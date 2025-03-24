@@ -81,15 +81,16 @@ const Progress = ({
                     handleChapterClick(chapter);
                   }
                 }}>
-                <div className="progressCard"  >
+                <div className={chapter.status == 'upcoming' ? "progressCardupcoming" : "progressCard"}  >
                   <div style={{ width: '100%', padding: '10px 10px 5px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', width: '100%' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                         <span className="chapterTitle">{chapter.chapter_name}</span>
                         {chapter.status !== 'upcoming' &&(
-                        <div className= 'statusOngoing'
+                        <div className= {chapter.status == 'completed' ? 'statusOngoingcompleted':'statusOngoing'}
                         >
-                          {chapter.status}
+                          {chapter.status == 'completed' ? 'Previous':'Ongoing'}
+                          {/* {chapter.status} */}
                         </div>
                         )}
                       </div>

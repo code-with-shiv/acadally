@@ -34,7 +34,8 @@ const HomeAssignedChapter = ({
   newChapterId,
   userName,
   chapterStatus,
-  handleBuyGem
+  handleBuyGem,
+  reCallCard
 }) => {
   const router = useRouter();
   const [chapterName, setChapterName] = useState("");
@@ -262,7 +263,7 @@ console.log("required_gem", required_gem);
 
   useEffect(() => {
     const scrollToElement = (newChapterId) => {
-      if (newChapterId === undefined || newChapterId === null) {
+      if (newChapterId == undefined || newChapterId == null) {
         return;
       }
       const targetElement = document.getElementById(String(newChapterId));
@@ -275,8 +276,21 @@ console.log("required_gem", required_gem);
     if (newChapterId && newChapterId > 0) {
       scrollToElement(newChapterId);
     }
+    console.log('newChapterIdval',newChapterId);
   }, [newChapterId]);
 
+  useEffect(() => {
+    const mainContent = document.querySelector(".mainContent");
+    if (mainContent) {
+      mainContent.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" }); // Fallback
+    }
+  }, [reCallCard]);
+  
+
+  // window.scrollTo({ top: 0, behavior: "smooth" });
+  console.log('reCallCard11',reCallCard);
   // useEffect(() => {
   //   const startPaaTest = async () => {
   //     try {

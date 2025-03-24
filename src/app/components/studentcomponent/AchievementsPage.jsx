@@ -6,10 +6,12 @@ import popupImg from "../../../../public/images/studentimg/popup-img.svg";
 import { useRouter } from "next/navigation";
 import ProgressBar from "@ramonak/react-progress-bar";
 import GreenCheck from "../../../../public/images/studentimg/GreenCheck.svg";
+import Loader from "../../components/studentcomponent/Loader";
 const AchievementsPage = ({ subjectData,typeBadge }) => {
   const router = useRouter();
   const [showModal, setShowModal] = useState(false);
   const [medalLength, setMedalLength] = useState(0);
+  const [isLoader, setIsloader] = useState(false);
   const handleShowModal = () => {
     setShowModal(true);
   };
@@ -31,6 +33,7 @@ const AchievementsPage = ({ subjectData,typeBadge }) => {
   }, [subjectData]);
   
   const handleChapter = (course_id, chapter_id) => {
+    setIsloader(true);
     console.log(`Navigating to course: ${course_id}, chapter: ${chapter_id}`);
 
     router.push(`/student/progresschapter?chapterid=${chapter_id}&courseid=${course_id}`);
@@ -70,7 +73,7 @@ const AchievementsPage = ({ subjectData,typeBadge }) => {
                     <Image
                       src={badge.icon}
                       alt={badge.chapter_name}
-                      className="achievements-badge-image"
+                      // className="achievements-badge-image"
                       width={50}
                       height={50}
                     />
@@ -138,7 +141,7 @@ const AchievementsPage = ({ subjectData,typeBadge }) => {
                     <Image
                       src={badge.icon}
                       alt={badge.chapter_name}
-                      className="achievements-badge-image"
+                      // className="achievements-badge-image"
                       width={50}
                       height={50}
                     />
@@ -245,6 +248,7 @@ const AchievementsPage = ({ subjectData,typeBadge }) => {
           </div>
         </div>
       )}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 };
