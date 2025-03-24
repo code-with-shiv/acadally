@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import "../../../../../public/style/login.css";
 import sliderimage from "../../../../../public/images/student-sliderimg1.svg";
