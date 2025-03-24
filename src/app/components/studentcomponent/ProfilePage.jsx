@@ -24,7 +24,12 @@ const ProfilePage = ({ subjectData }) => {
     router.back();
   };
 
-
+  const handleLogout = () => {
+    // Implement your logout logic here
+    localStorage.clear();
+    router.push("/login");
+    // For example, redirect to login page or clear authentication tokens
+  };
 
   // const [progress, setProgress] = useState(0);
 
@@ -96,9 +101,9 @@ const ProfilePage = ({ subjectData }) => {
 
 
 
-  const handleSubmitQuiz = () => {
-    setshowSignOutPopup(false);
-  };
+  // const handleSubmitQuiz = () => {
+  //   setshowSignOutPopup(false);
+  // };
   const handleEditProfile = () => {
     setIsloader(true);
     router.push(`/student/editprofile`);
@@ -299,9 +304,19 @@ const ProfilePage = ({ subjectData }) => {
               >
                 Cancel
               </button>
-              <button onClick={handleSubmitQuiz} className="yes-btn">
+              {/* <button onClick={handleSubmitQuiz} className="yes-btn">
+                Sign Out
+              </button> */}
+              <button 
+                className="yes-btn"
+                onClick={() => {
+                  handleLogout(); // Call the logout function to clear localStorage and other tasks
+                  router.push("/login"); // Redirect to the login page
+                }}
+              >
                 Sign Out
               </button>
+
             </div>
           </div>
         </div>

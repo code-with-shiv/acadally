@@ -499,7 +499,7 @@ function MobileOtp() {
                     }}
                   >
                     <p>Need Help Logging In?</p>
-                    <a href="/help.html">Click Here</a>
+                    <Link href="mailto:support@acadally.com"> Click Here</Link>
                   </div>
                 </form>
               </div>

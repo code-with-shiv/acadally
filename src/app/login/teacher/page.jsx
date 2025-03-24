@@ -300,16 +300,16 @@ function Teacher() {
                       <label>Enter Mobile Number or Username</label>
                       {error && <span>{errorMsg}</span>}
                     </div>
-                    <Link href="/login/teacher/forgotusername">
+                    {/* <Link href="/login/teacher/forgotusername">
                       Forgot Username?
-                    </Link>
+                    </Link> */}
                     <div className="space-130"></div>
                     <button type="submit" disabled={isDisabled}>
                       Sign In
                     </button>
                     <div className="help">
-                      <p>Need Help Logging In?</p>
-                      <Link href="help.html">Click Here</Link>
+                      <p>Need Help Logging In? </p>
+                      <Link href="mailto:support@acadally.com"> Click Here</Link>
                     </div>
                   </form>
                 </div>

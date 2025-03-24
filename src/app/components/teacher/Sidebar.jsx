@@ -72,26 +72,25 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
 
             {/* Sidebar Content */}
             <div className="sidebar-content">
-                <Link href="/teacher/dashboard" className={`tch-navink ${currentPage === 'dashboard' ? 'active' : ''}`}>
+                <Link href="/teacher/dashboard" className={`tch-navink ${currentPage === 'dashboard' ? 'tch-active' : ''}`}>
                     <Image src={Speed} alt="Dashboard" className="hover-image1" />
                     <span>Dashboard</span>
                 </Link>
 
-                <Link href="/teacher/class_overview" className={`tch-navink ${currentPage === 'class_overview' ? 'active' : ''}`}>
+                <Link href="/teacher/class_overview" className={`tch-navink ${currentPage === 'class_overview' ? 'tch-active' : ''}`}>
                     <Image src={Assessment} alt="Class Overview" className="hover-image2" />
                     <span>Class Overview</span>
                 </Link>
 
-                <Link href="/teacher/reports" className={`tch-navink ${currentPage === 'reports' ? 'active' : ''}`}>
+                <Link href="/teacher/reports" className={`tch-navink ${currentPage === 'reports' ? 'tch-active' : ''}`}>
                     <Image src={DataAnalytics} alt="Reports" className="hover-image3" />
                     <span>Reports</span>
                 </Link>
-
-                <Link href="/teacher/lesson_plans" className={`tch-navink ${currentPage === 'lesson_plans' ? 'active' : ''}`}>
+                {/* <Link href="/teacher/lesson_plans" className={`tch-navink ${currentPage === 'lesson_plans' ? 'tch-active' : ''}`}>
                     <Image src={BookOpen} alt="Lesson Plans" className="hover-image4" />
                     <span>Lesson Plans</span>
-                </Link>
-                <Link href="/teacher/todo" className={`tch-navink ${currentPage === 'todo' ? 'active' : ''}`}>
+                </Link> */}
+                <Link href="/teacher/todo" className={`tch-navink ${currentPage === 'todo' ? 'tch-active' : ''}`}>
                     <Image src={Todo} alt="todo" className="hover-image5" />
                     <span>To Do Task</span>
                 </Link>
