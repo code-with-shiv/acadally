@@ -22,6 +22,7 @@ import sidebarRight from "../../../../public/images/studentimg/sidebarRight.svg"
 import { useRouter } from "next/navigation";
 import axiosInstance from "../../auth";
 import userprofiledefault from "../../../../public/images/studentimg/userprofiledefault.svg";
+import { useStudent } from "../../context/StudentContext";
 const Sidebar = ({
   isCollapsed,
   activeTab,
@@ -66,27 +67,48 @@ const Sidebar = ({
   const [balanceDataFetch, setBalanceDataFetch] = useState(0);
   const [studentData, setStudentData] = useState([]);
   const router = useRouter();
-  useEffect(() => {
-    const fetchStudentInfo = async () => {
-      try {
-        const response = await axiosInstance.get(
-          "studentapis/get_student_info"
-        );
-        if (response.data.status == "Success") {
-          setStudentData(response.data.data);
-          setUserName(response.data.data.username);
-          setStudentid(response.data.data);
-          console.log('response.data.data.studnet_id',response.data.data.student_id)
-        }
-      } catch (err) {
-        console.error("Error fetching student info:", err);
-        // setError(err.message);
-      } finally {
-        // setIsLoading(false);
-      }
-    };
-    fetchStudentInfo();
-  }, [recallUserApi]);
+
+
+  const { studentDataInfo, isLoading, refetch } = useStudent();
+console.log('studentDataInfo',studentDataInfo);
+
+
+useEffect(() => {
+  if (studentDataInfo) {
+
+    setStudentData(studentDataInfo);
+    setUserName(studentDataInfo.username);
+    setStudentid(studentDataInfo);
+  }
+ 
+}, [studentDataInfo,recallUserApi]);
+useEffect(() => {
+  if (recallUserApi) {
+    refetch();
+  }
+}, [recallUserApi]);
+
+  // useEffect(() => {
+  //   const fetchStudentInfo = async () => {
+  //     try {
+  //       const response = await axiosInstance.get(
+  //         "studentapis/get_student_info"
+  //       );
+  //       if (response.data.status == "Success") {
+  //         setStudentData(response.data.data);
+  //         setUserName(response.data.data.username);
+  //         setStudentid(response.data.data);
+  //         console.log('response.data.data.studnet_id',response.data.data.student_id)
+  //       }
+  //     } catch (err) {
+  //       console.error("Error fetching student info:", err);
+  //       // setError(err.message);
+  //     } finally {
+  //       // setIsLoading(false);
+  //     }
+  //   };
+  //   fetchStudentInfo();
+  // }, [recallUserApi]);
 
   const handleGoBack = () => {
     setIsLoader(true);
