@@ -45,6 +45,7 @@ const Quiz = () => {
   const [responses, setResponses] = useState([]);
   const [questions, setQuestion] = useState([]);
   const [chapterId, setChapterId] = useState(0);
+  const [progress, setProgress] = useState(0);
   const [courseId, setCourseId] = useState(0);
   const [sectionId, setSectionId] = useState(0);
   const [topicId, setTopicId] = useState(0);
@@ -87,7 +88,7 @@ const Quiz = () => {
   const [reviewChapterName, setReviewChapterName] = useState("");
   const [reviewTopicName, setReviewTopicName] = useState("");
   const [reviewSubjectName, setReviewSubjectName] = useState("");
-  
+  const[isBoosterPopupOpen,setIsBoosterPopupOpen] = useState(false);
   const [reportedQuestionId, setReportedQuestionId] = useState(0);
   // const isFirstRender = useRef(true);
   const [isFirstRender, setIsFirstRender] = useState(1);
@@ -124,11 +125,25 @@ const Quiz = () => {
     }));
   };
 
+  useEffect(() => {
+    if(isBoosterPopupOpen){
+    const interval = setInterval(() => {
+      setProgress((oldProgress) => {
+        if (oldProgress >= 100) {
+          return 0; // Restart progress from 0 when it reaches 100
+        }
+        return Math.min(oldProgress + 2, 100);
+      });
+    }, 100); // Adjust speed of progress
 
+    return () => clearInterval(interval); // Cleanup interval on unmount
+  }
+  }, [isBoosterPopupOpen]);
 
   const startPaaTest = async () => {
     // console.log('paa',paa);
-    setIsLoader(true);
+    // setIsLoader(true);
+    setIsBoosterPopupOpen(true);
     console.log('feedbackData',feedbackData);
     const formattedList = feedbackData?.topic_lu;
     try {
@@ -153,14 +168,16 @@ const Quiz = () => {
         router.push(
           `/student/booster?&home=${homeId}`
         );
-        setIsLoader(false);
+        // setIsLoader(false);
+        setIsBoosterPopupOpen(false);
         // setIsBoosterPopupOpen(false);
       }
 
       console.log('PAA Test Started:', response.data);
     } catch (error) {
-    //   setIsBoosterPopupOpen(false);
-    setIsLoader(false);
+      setIsBoosterPopupOpen(false);
+    // setIsLoader(false);
+    // setIsBoosterPopupOpen(false);
       console.error('Error starting PAA test:', error);
     }
   };
@@ -882,6 +899,9 @@ let quiz_type =
     // Report
   };
 
+ 
+
+
   return (
     (
       <div className="quiz-container">
@@ -1545,6 +1565,36 @@ let quiz_type =
               >
                 Submit Issue
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+{isBoosterPopupOpen && (
+        <div className="popup-overlay">
+          <div className="quiz-popup-box" style={{ width: "450px" }}>
+            {/* <div className="popup-header" style={{ marginTop: '20px', padding: '10px' }}>
+              <button
+                className="close-btn"
+                style={{ padding: '8px' }}
+                onClick={() => setIsPopupOpen(false)}
+              >
+                <RxCross2 />
+              </button>
+            </div> */}
+            <h3 style={{ marginBottom: '20px' }}>Hey Explorer, we are loading your progress for this topic:</h3>
+            <p>{reviewTopicName}</p>
+            <div className="quiz-popup-btn" style={{ marginTop: '30px' }}>
+              <div className= " customProgressWrapper">
+                <div
+                  className= 'customProgressBar'
+                  style={{
+                    width: `${progress}%`,
+                  }}
+                >
+                  {/* {progress}% */}
+                </div>
+              </div>
             </div>
           </div>
         </div>
