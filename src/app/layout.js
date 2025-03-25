@@ -1,6 +1,6 @@
 import { Inter } from "next/font/google";
 // import "./globals.css";
-import { StudentProvider } from "./context/StudentContext";
+// import { StudentProvider } from "./context/StudentContext";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
@@ -16,9 +16,9 @@ export default function RootLayout({ children }) {
         <link rel="icon" href="/images/Acadally_Logo_colleps.svg" type="image/svg+xml" />
       </head>
       <body className={inter.className}>
-      <StudentProvider>
+      {/* <StudentProvider> */}
         {children}
-        </StudentProvider>
+        {/* </StudentProvider> */}
         </body>
     </html>
     
