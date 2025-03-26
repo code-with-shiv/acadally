@@ -47,6 +47,14 @@ const ClassDropdown = ({ onClassChange, grade, subject }) => {
         if (onClassChange) {
             onClassChange(newSectionId, newCourseId, selectedOption);
         }
+
+        router.push({
+            pathname: '/teacher/class_overview',
+            query: {
+              class_id: selectedOption.sectionId,
+              course_id: selectedOption.courseId
+            }
+        });
     };
 
     // Handle URL params for selecting class from the URL (optional, can be removed if not needed)

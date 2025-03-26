@@ -134,6 +134,7 @@ export default function AddChapter({ courseid }) {
     // Fetch publications when a board is selected
     useEffect(() => {
         if (board) {
+            setChapters(null);
             const fetchPublications = async () => {
                 const data = await fetchFromAPI(`board=${board.label}`);
                 if (data && data.publications) {
@@ -147,6 +148,7 @@ export default function AddChapter({ courseid }) {
     // Fetch grades when a publication is selected
     useEffect(() => {
         if (board && publication) {
+            setChapters(null);
             const fetchGrades = async () => {
                 const data = await fetchFromAPI(`board=${board.label}&publication=${publication.value}`);
                 if (data && data.grades) {
@@ -160,11 +162,16 @@ export default function AddChapter({ courseid }) {
     // Fetch subjects when a grade is selected
     useEffect(() => {
         if (board && publication && grade) {
+            setChapters(null);
             const fetchSubjects = async () => {
                 // const data = await fetchFromAPI(`board=${board.value}&publication=${publication.value}&grade=${grade.value}`);
                 const data = await fetchFromAPI(`board=${board.value}&grade=${grade.value}`);
-                if (data ) {
-                    setSubjectOptions(data.map((subject) => ({ value: subject.subject_id, label: subject.subject })));
+                if (data && data) {
+                    const subjects = Array.isArray(data) ? data : [data]; // Convert to array if it's a single subject
+                    console.log('subjects -- ', subjects);
+                    setSubjectOptions(subjects.map((subject) => ({ value: subject.subject_id, label: subject.subject })));
+                } else {
+                    console.error('Data is not in the expected format:', data);
                 }
             };
             fetchSubjects();

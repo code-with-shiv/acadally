@@ -604,8 +604,8 @@ const ClassOverview = () => {
                 </div>
                 <div style={{ width: 40 }}>
                   <CircularProgressbar
-                    value={chapter.completion}
-                    text={`${chapter.completion}%`}
+                    value={Math.floor(chapter.completion)}
+                    text={`${Math.floor(chapter.completion)}%`}
                     styles={buildStyles({
                       textSize: '24px',
                       pathColor: '#6166AE',
