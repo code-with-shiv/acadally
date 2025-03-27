@@ -55,49 +55,47 @@ export default function UserCreation({
     ];
 
     // create student template csv 
-
+ 
     const studentcreate = [
       ["username", "password", "firstname", "lastname", "email", "role1", "phone1", "coursecode", "classcode", "profile_field_admission_number"], // CSV headers
-      [, , "Minki", "Agarwal", "minki@gmail.com", "student", 8123409789, "c6a-maths,c6a-hindi", "c6a", "ghjk09823456"], // Example row
-      [, , "Gini", "Agarwal", "gini_ag@gmail.com", "student", 8123409780, "c6a-maths", "c6a", "ghjk09823452"], // Example row
-      [, , "Fena", "Goel", "fgoel@gmail.com", "student", 8755464318, "c6a-maths", "c6a", "ghjk09823450"], // Example row
-      [, , "Dina", "Agarwal", "dina_ag@gmail.com", "student", 8755464319, "c6a-maths", "c6a", "ghjk09823453"], // Example row
+      [, , "Minki", "Agarwal", "minki@gmail.com", "student", 8123409789, "c6a-math,c6a-hindi", "c6a", "ghjk09823456"], // Example row
+      [, , "Gini", "Agarwal", "gini_ag@gmail.com", "student", 8123409780, "c6a-math", "c6a", "ghjk09823452"], // Example row
+      [, , "Fena", "Goel", "fgoel@gmail.com", "student", 8755464318, "c6a-math", "c6a", "ghjk09823450"], // Example row
+      [, , "Dina", "Agarwal", "dina_ag@gmail.com", "student", 8755464319, "c6a-math", "c6a", "ghjk09823453"], // Example row
     ];
 
     // update student template csv
     const studentupdate = [
       ["username", "firstname", "lastname", "email", "profile_field_admission_number", "role1", "phone1", "coursecode", "classcode"], // CSV headers
-      ["dpsl057785", "Saif", "AliKhan", "saifalikhan@example.com", "ADM1017785", "student", 9012376851, "c6a-maths,c6a-science,c6a-art", "c6a"], // Example row
-      ["dpsl057784", "Taimur", "AliKhan", "taimurkhan@example.com", "ADM1017784", "student", 9012376851, "c6a-maths,c6a-science,c6a-art", "c6a"], // Example row
+      ["dpsl057785", "Saif", "AliKhan", "saifalikhan@example.com", "ADM1017785", "student", 9012376851, "c6a-math,c6a-science,c6a-art", "c6a"], // Example row
+      ["dpsl057784", "Taimur", "AliKhan", "taimurkhan@example.com", "ADM1017784", "student", 9012376851, "c6a-math,c6a-science,c6a-art", "c6a"], // Example row
     ];
 
     // create teacher template csv
     const teachercreate = [
       ["username", "password", "firstname", "lastname", "email", "profile_field_admission_number", "role1", "phone1", "coursecode", "classcode"], // CSV headers
-      [, , "Sarika", "Agarwal", "sarika@gmail.com", , "teacher", 7345128967, "c6a-maths,c6b-maths", "c6a,c6b"], // Example row
-      [, , "Rajni", "Agarwal", "sarika@gmail.com", , "teacher", 7345120967, "c6a-maths", "c6a"], // Example row
-      [, , "Sarika", "Goel", "sarika@gmail.com", , "teacher", 7345120967, "c6a-maths", "c6a"], // Example row
-      [, , "Sarika", "Agarwal", "sarika@gmail.com", , "teacher", 7345120967, "c6a-maths,c6a-hindi", "c6a"], // Example row
+      [, , "Sarika", "Agarwal", "sarika@gmail.com", , "teacher", 7345128967, "c6a-math,c6b-math", "c6a,c6b"], // Example row
+      [, , "Rajni", "Agarwal", "sarika@gmail.com", , "teacher", 7345120967, "c6a-math", "c6a"], // Example row
+      [, , "Sarika", "Goel", "sarika@gmail.com", , "teacher", 7345120967, "c6a-math", "c6a"], // Example row
+      [, , "Sarika", "Agarwal", "sarika@gmail.com", , "teacher", 7345120967, "c6a-math,c6a-hindi", "c6a"], // Example row
     ];
-
-
 
     // update teacher template csv
     const teacherupdate = [
       ["username", "firstname", "lastname", "email", "profile_field_admission_number", "role1", "phone1", "coursecode", "classcode"], // CSV headers
-      ["ranbir@example.com", "Ranbir", "Agarwal", "ranbir@example.com", "hj72539", "teacher", 9123040987, "c6a-maths", "c6a,c6b"], // Example row
-      ["ranbir@example.com", "Ranbir", "Kapoor", "ranbir@example.com", "hj72539", "teacher", 9123040987, "c8a-maths", "c8a"], // Example row
-      ["ranbir@example.com", "Ranbir", "Kapoor", "ranbir_4567@example.com", "hj72539", "teacher", 9123090987, "c8b-maths", "c8b"], // Example row
+      ["ranbir@example.com", "Ranbir", "Agarwal", "ranbir@example.com", "hj72539", "teacher", 9123040987, "c6a-", "c6a,c6b"], // Example row
+      ["ranbir@example.com", "Ranbir", "Kapoor", "ranbir@example.com", "hj72539", "teacher", 9123040987, "c8a-math", "c8a"], // Example row
+      ["ranbir@example.com", "Ranbir", "Kapoor", "ranbir_4567@example.com", "hj72539", "teacher", 9123090987, "c8b-math", "c8b"], // Example row
     ];
 
 
     // update teacher template csv
     const createstudents_classwise = [
       ["username", "password", "firstname", "lastname", "email", "profile_field_admission_number", "role1", "phone1", "coursecode"], // CSV headers
-      [, , "Minki", "Agarwal", "minki@gmail.com", "ghjk09823456", "student", 8123409789, "c6a-maths"], // Example row
-      [, , "Gini", "Agarwal", "gini_ag@gmail.com", "ghjk09823452", "student", 8123409780, "c6a-maths"], // Example row
-      [, , "Fena", "Goel", "fgoel@gmail.com", "ghjk09823450", "student", 8755464318, "c6a-maths"], // Example row
-      [, , "Dina", "Agarwal", "dina_ag@gmail.com", "ghjk09823453", "student", 8755464319, "c6a-maths"], // Example row
+      [, , "Minki", "Agarwal", "minki@gmail.com", "ghjk09823456", "student", 8123409789, "c6a-math"], // Example row
+      [, , "Gini", "Agarwal", "gini_ag@gmail.com", "ghjk09823452", "student", 8123409780, "c6a-math"], // Example row
+      [, , "Fena", "Goel", "fgoel@gmail.com", "ghjk09823450", "student", 8755464318, "c6a-math"], // Example row
+      [, , "Dina", "Agarwal", "dina_ag@gmail.com", "ghjk09823453", "student", 8755464319, "c6a-math"], // Example row
     ];
 
     let csvTemplateName = '';

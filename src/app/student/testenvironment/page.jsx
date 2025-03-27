@@ -14,6 +14,7 @@ import axiosInstance from "../../auth";
 import Loader from "../../components/studentcomponent/Loader";
 import DOMPurify from "dompurify";
 import { FiFlag } from "react-icons/fi";
+import { MathJax, MathJaxContext } from "better-react-mathjax";
 // import ProgressPopupTree from "../../../../public/images/studentimg/ProgressPopupTree.svg";
 // Component for rendering the question and handling quiz logic ProgressPopupTree.svg
 // import Loader from "../../components/studentcomponent/Loader";
@@ -278,6 +279,7 @@ let quiz_type =
         formData.append("subject", questionValue || "");
         formData.append("status", "Open");
         formData.append("priority", "");
+        formData.append("interface", "Student Application");
         formData.append("issue_type", "Content");
         formData.append("name", studentData?.first_name + studentData?.last_name);
         formData.append("description", description || "");
@@ -479,20 +481,26 @@ let quiz_type =
         setQuizTitle(response.data.data.name);
   
         const convertQuestions = (data) => {
-          return data.data.record.map((question) => {
-            const { question_id, qdata, option, time_taken } = question;
-            const { question: questionText, options } = qdata;
+          return data.data.question_data.map((questionsvalue) => {
+            const { question_id, question, option, time_taken,options,answer,is_latex } = questionsvalue;
+            console.log('questionquestionquestion',question);
+            // const { question: question, options } = question;
+            // const optionsArray = Object.values(options).map((opt) =>
+            //   opt.replace(/<[^>]+>/g, "").trim()
+            // );
             const optionsArray = Object.values(options).map((opt) =>
-              opt.replace(/<[^>]+>/g, "").trim()
+              opt
             );
-  
             return {
               questionId: question_id.toString(),
               selectedOption: option,
               timeTaken: time_taken,
-              question: questionText.replace(/<[^>]+>/g, "").trim(),
+              question: question,
+              is_latex:is_latex,
+              // question: question.replace(/<[^>]+>/g, "").trim(),
               options: optionsArray,
-              answer: optionsArray[0], // Modify logic as needed
+              // answer: optionsArray[0], // Modify logic as needed
+              answer: answer, // Modify logic as needed
             };
           });
         };
@@ -505,7 +513,8 @@ let quiz_type =
             timeTaken,
           })
         );
-  
+  console.log('questionsdataquestionsdata',questionsdata);
+  console.log('extractedDataextractedData',extractedData);
         const storedResponses = localStorage.getItem(`quizResponses_${quizKey}`);
         console.log("quiz storedResponses", storedResponses);
   
@@ -901,6 +910,19 @@ let quiz_type =
 
  
 
+  const processMathJaxContent = (inputStrings) => {
+    if (!inputStrings) return [];
+  
+    const cleanedInput = inputStrings
+      .replace("\\begin{aligned}", "")
+      .replace("\\end{aligned}", "")
+      .replaceAll("&", "")
+      .trim(); // Remove spaces;
+  
+    // Split by line breaks (\\)
+    return cleanedInput.split("\\\\").map((line) => `\\(${line}\\)`);
+  };
+  
 
   return (
     (
@@ -982,13 +1004,58 @@ let quiz_type =
           </div>
 
           <div className="question-box">
-            <p className="question" dangerouslySetInnerHTML={{
+            {/* <p className="question" dangerouslySetInnerHTML={{
                 __html: DOMPurify.sanitize(
                   questions[currentQuestionIndex].question
                 ),
               }}>
-              {/* {questions[currentQuestionIndex].question} */}
-            </p>
+            </p> */}
+
+
+<MathJaxContext>
+{questions[currentQuestionIndex].question.map((qItem, index) => (
+  // <div key={index}>
+  <React.Fragment key={index}>
+    {qItem.type == "text" ? (
+      questions[currentQuestionIndex].is_latex ? (
+
+        <div
+            style={{
+              maxWidth: "100%",
+              overflow: "hidden",
+              whiteSpace: "normal",
+              wordBreak: "break-word",
+              display: "block",
+              lineHeight: "1.5",
+              padding: "5px",
+              textAlign: "left",
+            }}
+          >
+   {processMathJaxContent(qItem.content).map((formattedLine, index) => (
+    <div key={index} style={{ marginBottom: "5px" }}>
+      <MathJax>{formattedLine}</MathJax>
+    </div>
+  ))}
+        </div>
+      ) : (
+        <p className="question"
+          dangerouslySetInnerHTML={{
+            __html: DOMPurify.sanitize(qItem.content),
+          }}
+        ></p>
+      )
+    ) : qItem.type == "image" && qItem.content ? (
+      <Image
+        src={qItem.content}
+        width={200}
+        height={200}
+        alt="Question Image"
+      />
+    ) : null}
+    </React.Fragment>
+  /* </div> */
+))}
+</MathJaxContext>
             <div className="options">
               {questions[currentQuestionIndex].options.map((option, index) => (
                 <div
@@ -1046,13 +1113,59 @@ let quiz_type =
                   <span className="option-label-box">
                     {String.fromCharCode(65 + index)}
                   </span>
-                  <span className="option-text" dangerouslySetInnerHTML={{
+                  {/* <span className="option-text" dangerouslySetInnerHTML={{
                 __html: DOMPurify.sanitize(
                   option
                 ),
               }}>
-                {/* {option} */}
-              </span>
+                
+              </span> */}
+               <MathJaxContext>
+              
+              
+                                  {option.map((optionchild, optIndex) => (
+                      <div key={optIndex} className="option-text">
+                        {/* {optionchild.type === "text" ? (
+                          processMathJaxContent(optionchild.content).map((formattedLine, lineIndex) => (
+                            <div key={lineIndex} style={{ marginBottom: "5px" }}>
+                              <MathJax>{formattedLine}</MathJax>
+                            </div>
+                          ))
+                        ) : optionchild.type === "image" && optionchild.content ? (
+                          <Image
+                            src={optionchild.content}
+                            width={200}
+                            height={200}
+                            alt="Option Image"
+                          />
+                        ) : null} */}
+                        {optionchild.type === "text" ? (
+                                questions[currentQuestionIndex].is_latex ? (
+                                  processMathJaxContent(optionchild.content).map(
+                                    (formattedLine, lineIndex) => (
+                                      <div key={lineIndex} style={{ marginBottom: "5px" }}>
+                                        <MathJax>{formattedLine}</MathJax>
+                                      </div>
+                                    )
+                                  )
+                                ) : (
+                                  <span className="option-text"
+                                    dangerouslySetInnerHTML={{
+                                      __html: DOMPurify.sanitize(optionchild.content),
+                                    }}
+                                  ></span>
+                                )
+                              ) : optionchild.type === "image" && optionchild.content ? (
+                                <Image
+                                  src={optionchild.content}
+                                  width={200}
+                                  height={200}
+                                  alt="Option Image"
+                                />
+                              ) : null}
+                      </div>
+                    ))}
+              </MathJaxContext>
                 </div>
               ))}
             </div>
@@ -1605,5 +1718,7 @@ let quiz_type =
       </div>
     )
   );
+// return('test');
+  // )
 };
 export default Quiz;

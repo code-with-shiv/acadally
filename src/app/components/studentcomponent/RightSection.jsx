@@ -285,7 +285,7 @@ const RightSection = ({
       {chapterStatus == 0 && (
         <>
           <div className="line"></div>
-          {subjectData?.data.map((subject) => (
+          {subjectData?.data?.map((subject) => (
             <div
               key={subject.course_id}
               className={`std-card ${

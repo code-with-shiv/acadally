@@ -8,7 +8,9 @@ import QuizIcon from "../../../../public/images/studentimg/Quiz.svg";
 import BeginnerIcon from "../../../../public/images/studentimg/BeginnerIcon.svg";
 import axiosInstance from "../../auth";
 import { useRouter, useSearchParams } from "next/navigation";
-
+import { MathJax, MathJaxContext } from "better-react-mathjax";
+import reviewmyicon from "../../../../public/images/studentimg/reviewmyicon.svg";
+import DOMPurify from "dompurify";
 const ReviewQuestion = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -66,8 +68,8 @@ const ReviewQuestion = () => {
             lu_ids: luIds.split(","),
           }
         );
-        console.log(response);
-        setResponseData(response.data.data);
+        console.log('question_data',response.data.data.question_data);
+        setResponseData(response.data.data.question_data);
       } catch (err) {
         console.error("Error fetching review questions:", err);
       }
@@ -111,6 +113,21 @@ const ReviewQuestion = () => {
   const handleGoHome = () => {
     router.push(`/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`);
   };
+
+
+  const processMathJaxContent = (inputStrings) => {
+    if (!inputStrings) return [];
+  
+    const cleanedInput = inputStrings
+      .replace("\\begin{aligned}", "")
+      .replace("\\end{aligned}", "")
+      .replaceAll("&", "")
+      .trim(); // Remove spaces;
+  
+    // Split by line breaks (\\)
+    return cleanedInput.split("\\\\").map((line) => `\\(${line}\\)`);
+  };
+
   return (
     <div className="quiz-container">
       <div className="progress-head">
@@ -172,7 +189,7 @@ const ReviewQuestion = () => {
             <div className="question-segment">
               <span className="question-segment-img">
                 {" "}
-                <Image src={responseData[currentQuestionIndex]?.icon} alt="Coin Icon" width={40} height={40}/>
+                <Image src={reviewmyicon} alt="Coin Icon" width={40} height={40}/>
               </span>
               <span>
                 {/* {responseData?.data?.lu_name
@@ -184,22 +201,68 @@ const ReviewQuestion = () => {
             </div>
             {/* <p dangerouslySetInnerHTML={{ __html: option }}>{responseData[currentQuestionIndex]?.qdata?.question}</p> */}
 
-            <p dangerouslySetInnerHTML={{ 
+
+<MathJaxContext>
+{responseData[currentQuestionIndex]?.question?.map((qItem, index) => (
+  console.log('latex',responseData[currentQuestionIndex].is_latex),
+  // <div key={index}>
+  <React.Fragment key={index}>
+    {qItem.type == "text" ? (
+      responseData[currentQuestionIndex].is_latex ? (
+
+        <div
+            style={{
+              maxWidth: "100%",
+              overflow: "hidden",
+              whiteSpace: "normal",
+              wordBreak: "break-word",
+              display: "block",
+              lineHeight: "1.5",
+              padding: "5px",
+              textAlign: "left",
+            }}
+          >
+   {processMathJaxContent(qItem.content).map((formattedLine, index) => (
+    <div key={index} style={{ marginBottom: "5px" }}>
+      <MathJax>{formattedLine}</MathJax>
+    </div>
+  ))}
+        </div>
+      ) : (
+        <p
+          dangerouslySetInnerHTML={{
+            __html: DOMPurify.sanitize(qItem.content),
+          }}
+        ></p>
+      )
+    ) : qItem.type == "image" && qItem.content ? (
+      <Image
+        src={qItem.content}
+        width={200}
+        height={200}
+        alt="Question Image"
+      />
+    ) : null}
+    </React.Fragment>
+  /* </div> */
+))}
+</MathJaxContext>
+            {/* <p dangerouslySetInnerHTML={{ 
               __html: (responseData[currentQuestionIndex]?.qdata?.question || "")
-            }}></p>
+            }}></p> */}
 
           </div>
           <div className="options">
-            {responseData[currentQuestionIndex]?.qdata?.options &&
+            {responseData[currentQuestionIndex]?.options &&
               Array.isArray(
-                Object.values(responseData[currentQuestionIndex].qdata.options)
+                Object.values(responseData[currentQuestionIndex].options)
               ) &&
               Object.values(
-                responseData[currentQuestionIndex].qdata.options
+                responseData[currentQuestionIndex].options
               ).map((option, index) => {
                 const isCorrectAnswer =
                   index ===
-                  responseData[currentQuestionIndex].qdata.correct_answer;
+                  responseData[currentQuestionIndex].correct_answer;
                 const isUserAnswer = responseData[currentQuestionIndex].answer;
                 const isUserOption = responseData[currentQuestionIndex].option;
 
@@ -228,10 +291,59 @@ const ReviewQuestion = () => {
                     <span className="option-label-box">
                       {String.fromCharCode(65 + index)}
                     </span>
-                    <span
+                   
+
+                   <MathJaxContext>
+                   
+                                       {option.map((optionchild, optIndex) => (
+                           <div key={optIndex} className="option-text">
+                             {/* {optionchild.type === "text" ? (
+                               processMathJaxContent(optionchild.content).map((formattedLine, lineIndex) => (
+                                 <div key={lineIndex} style={{ marginBottom: "5px" }}>
+                                   <MathJax>{formattedLine}</MathJax>
+                                 </div>
+                               ))
+                             ) : optionchild.type === "image" && optionchild.content ? (
+                               <Image
+                                 src={optionchild.content}
+                                 width={200}
+                                 height={200}
+                                 alt="Option Image"
+                               />
+                             ) : null} */}
+                             {optionchild.type === "text" ? (
+                                     responseData[currentQuestionIndex].is_latex ? (
+                                       processMathJaxContent(optionchild.content).map(
+                                         (formattedLine, lineIndex) => (
+                                           <div key={lineIndex} style={{ marginBottom: "5px" }}>
+                                             <MathJax>{formattedLine}</MathJax>
+                                           </div>
+                                         )
+                                       )
+                                     ) : (
+                                       <span className="option-text"
+                                         dangerouslySetInnerHTML={{
+                                           __html: DOMPurify.sanitize(optionchild.content),
+                                         }}
+                                       ></span>
+                                     )
+                                   ) : optionchild.type === "image" && optionchild.content ? (
+                                     <Image
+                                       src={optionchild.content}
+                                       width={200}
+                                       height={200}
+                                       alt="Option Image"
+                                     />
+                                   ) : null}
+                           </div>
+                         ))}
+                   </MathJaxContext>
+
+                    {/* <span
                       className="option-text"
                       dangerouslySetInnerHTML={{ __html: option }}
-                    ></span>
+                    ></span> */}
+
                   </div>
                 );
               })}

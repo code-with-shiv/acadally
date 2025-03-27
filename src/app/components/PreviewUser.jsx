@@ -62,7 +62,7 @@ export default function PreviewUser({
             contentEditable={editRowIndex == row.index}
             suppressContentEditableWarning={true}
             style={{
-              color: row.original.errorType.includes("username")
+              color: row.original.errorType?.split("-")[0].includes("username")
                 ? "red"
                 : "#000",
             }}
@@ -88,7 +88,7 @@ export default function PreviewUser({
                   contentEditable={editRowIndex == row.index}
                   suppressContentEditableWarning={true}
                   style={{
-                    color: row.original.errorType.includes("password")
+                    color: row.original.errorType?.split("-")[0].includes("password")
                       ? "red"
                       : "#000",
                   }}
@@ -114,7 +114,7 @@ export default function PreviewUser({
             contentEditable={editRowIndex == row.index}
             suppressContentEditableWarning={true}
             style={{
-              color: row.original.errorType.includes("firstname")
+              color: row.original.errorType?.split("-")[0].includes("firstname")
                 ? "red"
                 : "#000",
             }}
@@ -134,7 +134,7 @@ export default function PreviewUser({
             contentEditable={editRowIndex == row.index}
             suppressContentEditableWarning={true}
             style={{
-              color: row.original.errorType.includes("lastname")
+              color: row.original.errorType?.split("-")[0].includes("lastname")
                 ? "red"
                 : "#000",
             }}
@@ -154,7 +154,7 @@ export default function PreviewUser({
             contentEditable={editRowIndex == row.index}
             suppressContentEditableWarning={true}
             style={{
-              color: row.original.errorType.includes("class") ? "red" : "#000",
+              color: row.original.errorType?.split("-")[0].includes("class") ? "red" : "#000",
             }}
             onBlur={(e) =>
               handleInputChange(row.index, "class", e.target.textContent)
@@ -172,7 +172,7 @@ export default function PreviewUser({
             contentEditable={editRowIndex == row.index}
             suppressContentEditableWarning={true}
             style={{
-              color: row.original.errorType.includes("role") ? "red" : "#000",
+              color: row.original.errorType?.split("-")[0].includes("role") ? "red" : "#000",
             }}
             onBlur={(e) =>
               handleInputChange(row.index, "role", e.target.textContent)
@@ -190,7 +190,7 @@ export default function PreviewUser({
             contentEditable={editRowIndex == row.index}
             suppressContentEditableWarning={true}
             style={{
-              color: row.original.errorType.includes("email") ? "red" : "#000",
+              color: row.original.errorType?.split("-")[0].includes("email") ? "red" : "#000",
             }}
             onBlur={(e) =>
               handleInputChange(row.index, "email", e.target.textContent)
@@ -208,7 +208,7 @@ export default function PreviewUser({
             contentEditable={editRowIndex == row.index}
             suppressContentEditableWarning={true}
             style={{
-              color: row.original.errorType.includes("phone1") ? "red" : "#000",
+              color: row.original.errorType?.split("-")[0].includes("phone1") ? "red" : "#000",
             }}
             onBlur={(e) =>
               handleInputChange(row.index, "mobile", e.target.textContent)
@@ -226,7 +226,7 @@ export default function PreviewUser({
             contentEditable={editRowIndex == row.index}
             suppressContentEditableWarning={true}
             style={{
-              color: row.original.errorType.includes("gender") ? "red" : "#000",
+              color: row.original.errorType?.split("-")[0].includes("gender") ? "red" : "#000",
             }}
             onBlur={(e) =>
               handleInputChange(row.index, "gender", e.target.textContent)
@@ -244,7 +244,7 @@ export default function PreviewUser({
             contentEditable={editRowIndex === row.index}
             suppressContentEditableWarning={true}
             style={{
-              color: row.original.errorType.includes(
+              color: row.original.errorType?.split("-")[0].includes(
                 "profile_field_admission_number"
               )
                 ? "red"
@@ -267,7 +267,7 @@ export default function PreviewUser({
             contentEditable={editRowIndex == row.index}
             suppressContentEditableWarning={true}
             style={{
-              color: row.original.errorType.includes("coursecode")
+              color: row.original.errorType?.split("-")[0].includes("coursecode")
                 ? "red"
                 : "#000",
             }}

@@ -363,9 +363,11 @@ console.log("required_gem", required_gem);
                   style={{ backgroundColor: "rgba(255, 138, 0, 0.1)" }}
                 >
                   <Image
-                    src={OngoingMaths}
+                    src={chapter.icon}
                     alt="Ongoing Maths"
                     className="progress-show"
+                    width={30}
+                    height={30}
                   />
                 </div>
                 <div className="progress-details">
