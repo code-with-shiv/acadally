@@ -61,9 +61,9 @@ const customStyles = {
 };
 
 const issueTypeOptions = [
-    { value: 'content', label: 'Content issue' },
+    { value: 'Content', label: 'Content issue' },
     { value: 'Tech', label: 'Tech' },
-    { value: 'others', label: 'others' },
+    { value: 'Others', label: 'others' },
 ];
 
 const quizTypeOptions = [
@@ -342,14 +342,24 @@ const Feedback = ({ studentId }) => {
         formData.append("is_parent", "No");
         formData.append("email", studentId?.email || "");
         formData.append("school", studentId?.school_name || "");
+        formData.append("subject",`S - ${selectedIssueType?.value}`);
 
+        formData.append("status", "Open");
+        formData.append("priority", "");
+        formData.append("issue_type", selectedIssueType?.value || "");
 
+         
+        formData.append("name", studentId?.first_name + studentId?.last_name);
+        formData.append("description", description || "");
 
-        if (selectedIssueType?.value == 'content') {
+        formData.append("subjects", selectedSubject?.label || "");
+        formData.append("interface", "Student Application");
+
+        if (selectedIssueType?.value == 'Content') {
             formData.append("chapter", selectedChapter?.label || "");
             formData.append("topic", selectedTopic?.label || "");
             formData.append("activities", selectedQuiz?.label || "");
-        } else if (selectedIssueType?.value == 'others') {
+        } else if (selectedIssueType?.value == 'Others') {
             formData.append("chapter", selectedChapter?.label || "");
             formData.append("topic", selectedTopic?.label || "");
             formData.append("activities", "");
@@ -360,13 +370,9 @@ const Feedback = ({ studentId }) => {
 
             formData.append("activities", "");
         }
-        formData.append("subject",`S - ${selectedIssueType?.value}`);
-        formData.append("status", "Open");
-        formData.append("priority", "");
-        formData.append("issue_type", selectedIssueType?.value || "");
-        formData.append("name", studentId?.first_name + studentId?.last_name);
-        formData.append("description", description || "");
-        formData.append("subjects", selectedSubject?.label || "");
+        
+      
+        
 
         // if (selectedIssueType?.value === "Content") {
 
@@ -415,7 +421,7 @@ const Feedback = ({ studentId }) => {
                     });
                     return;
                 }
-            } else if (selectedIssueType?.value == 'content') {
+            } else if (selectedIssueType?.value == 'Content') {
                 if (!selectedSubject?.label) {
                     setIsLoader(false);
                     toast.error("Please Select Subject", {
@@ -482,7 +488,7 @@ const Feedback = ({ studentId }) => {
                     });
                     return;
                 }
-            } else if (selectedIssueType?.value == 'others') {
+            } else if (selectedIssueType?.value == 'Others') {
                 if (!selectedSubject?.label) {
                     setIsLoader(false);
                     toast.error("Please Select Subject", {
@@ -765,7 +771,7 @@ const Feedback = ({ studentId }) => {
                                     components={{ DropdownIndicator: () => <FiChevronDown /> }}
                                 />
                             </div>
-                            {(selectedIssueType?.value == "content" || selectedIssueType?.value == "others") && (
+                            {(selectedIssueType?.value == "Content" || selectedIssueType?.value == "Others") && (
                                 <>
                                     {/* <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>
                                         <label>Subject</label>
@@ -820,7 +826,7 @@ const Feedback = ({ studentId }) => {
                                     </div>
                                     )}
 
-                                    {(selectedIssueType?.value === "content" && selectedTopic?.value) && (
+                                    {(selectedIssueType?.value === "Content" && selectedTopic?.value) && (
 
 
                                         <div className='dropdown-container' style={{ width: '100%', textAlign: 'left', marginTop: '10px' }}>

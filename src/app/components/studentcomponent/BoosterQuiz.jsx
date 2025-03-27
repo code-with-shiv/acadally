@@ -14,7 +14,8 @@ import BostArrow from '../../../../public/images/studentimg/BostArrow.svg';
 import BoosterTree from '../../../../public/images/studentimg/BoosterTree.png';
 import BoosterTreeApple from '../../../../public/images/studentimg/BoosterTreeApple.png';
 import axiosInstance from '../../auth';
-
+import { MathJax, MathJaxContext } from "better-react-mathjax";
+import DOMPurify from "dompurify";
 import ProgressTree from "../../../../public/images/studentimg/ProgressNewTree.svg";
 import BoosterRaiseTicketIcon from "../../../../public/images/studentimg/BoosterRaiseTicketIcon.svg";
 import opacitytree1 from "../../../../public/images/studentimg/opacitytree1.svg";
@@ -64,6 +65,7 @@ const BoosterQuiz = ({ homeId }) => {
     questionid: item.question_id, // Keep question_id as questionid
     question: item.question, // Retain HTML tags
     options: Object.values(item.options), // Convert options object to array
+    is_latex:item.is_latex,
   }));
 
   console.log('questions', questions);
@@ -211,6 +213,20 @@ const BoosterQuiz = ({ homeId }) => {
     setIsloader(false);
   }
   console.log('home', homeId);
+
+
+  const processMathJaxContent = (inputStrings) => {
+    if (!inputStrings) return [];
+  
+    const cleanedInput = inputStrings
+      .replace("\\begin{aligned}", "")
+      .replace("\\end{aligned}", "")
+      .replaceAll("&", "")
+      .trim(); // Remove spaces;
+  
+    // Split by line breaks (\\)
+    return cleanedInput.split("\\\\").map((line) => `\\(${line}\\)`);
+  };
   return (
     <div className="booster-container">
 
@@ -301,7 +317,55 @@ const BoosterQuiz = ({ homeId }) => {
         <div className="question-section">
 
           <div className="question-box">
+
+
+          <MathJaxContext>
+{questions[currentQuestionIndex]?.question.map((qItem, index) => (
+  // <div key={index}>
+  <React.Fragment key={index}>
+    {qItem.type == "text" ? (
+      questions[currentQuestionIndex].is_latex ? (
+
+        <div
+            style={{
+              maxWidth: "100%",
+              overflow: "hidden",
+              whiteSpace: "normal",
+              wordBreak: "break-word",
+              display: "block",
+              lineHeight: "1.5",
+              padding: "5px",
+              textAlign: "left",
+            }}
+          >
+   {processMathJaxContent(qItem.content).map((formattedLine, index) => (
+    <div key={index} style={{ marginBottom: "5px" }}>
+      <MathJax>{formattedLine}</MathJax>
+    </div>
+  ))}
+        </div>
+      ) : (
+        <p className="boosterQuestion"
+          dangerouslySetInnerHTML={{
+            __html: DOMPurify.sanitize(qItem.content),
+          }}
+        ></p>
+      )
+    ) : qItem.type == "image" && qItem.content ? (
+      <Image
+        src={qItem.content}
+        width={200}
+        height={200}
+        alt="Question Image"
+      />
+    ) : null}
+    </React.Fragment>
+  /* </div> */
+))}
+</MathJaxContext>
+
             <p className="boosterQuestion" dangerouslySetInnerHTML={{ __html: questions[currentQuestionIndex]?.question }}></p>
+
             <div className="options">
               {questions[currentQuestionIndex]?.options?.map((option, index) => (
                 <div
@@ -310,7 +374,56 @@ const BoosterQuiz = ({ homeId }) => {
                   onClick={() => handleOptionSelect(index)}
                 >
                   <span className="option-label-box">{String.fromCharCode(65 + index)}</span>
-                  <span className="option-text" dangerouslySetInnerHTML={{ __html: option }}></span>
+
+                <MathJaxContext>
+                              
+                              
+                                                  {option.map((optionchild, optIndex) => (
+                                      <div key={optIndex} className="option-text">
+                                        {/* {optionchild.type === "text" ? (
+                                          processMathJaxContent(optionchild.content).map((formattedLine, lineIndex) => (
+                                            <div key={lineIndex} style={{ marginBottom: "5px" }}>
+                                              <MathJax>{formattedLine}</MathJax>
+                                            </div>
+                                          ))
+                                        ) : optionchild.type === "image" && optionchild.content ? (
+                                          <Image
+                                            src={optionchild.content}
+                                            width={200}
+                                            height={200}
+                                            alt="Option Image"
+                                          />
+                                        ) : null} */}
+                                        {optionchild.type === "text" ? (
+                                                questions[currentQuestionIndex].is_latex ? (
+                                                  processMathJaxContent(optionchild.content).map(
+                                                    (formattedLine, lineIndex) => (
+                                                      <div key={lineIndex} style={{ marginBottom: "5px" }}>
+                                                        <MathJax>{formattedLine}</MathJax>
+                                                      </div>
+                                                    )
+                                                  )
+                                                ) : (
+                                                  <span className="option-text"
+                                                    dangerouslySetInnerHTML={{
+                                                      __html: DOMPurify.sanitize(optionchild.content),
+                                                    }}
+                                                  ></span>
+                                                )
+                                              ) : optionchild.type === "image" && optionchild.content ? (
+                                                <Image
+                                                  src={optionchild.content}
+                                                  width={200}
+                                                  height={200}
+                                                  alt="Option Image"
+                                                />
+                                              ) : null}
+                                      </div>
+                                    ))}
+                              </MathJaxContext>
+                  {/* <span className="option-text" dangerouslySetInnerHTML={{ __html: option }}></span> */}
+
+
                 </div>
               ))}
             </div>

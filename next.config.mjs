@@ -43,7 +43,7 @@ const nextConfig = {
   // },
 
 images: {
-  domains: ["api.acadally.com","crm.acadally.com","leap2cdn-b8hhbrcsdugbacgc.z02.azurefd.net"],
+  domains: ["api.acadally.com","crm.acadally.com","leap2cdn-b8hhbrcsdugbacgc.z02.azurefd.net","plus.unsplash.com","thenamesfactory.com"],
 },
 
   webpack: (config, { isServer, webpack }) => {

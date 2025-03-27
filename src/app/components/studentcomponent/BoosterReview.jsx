@@ -26,7 +26,8 @@ import "react-toastify/dist/ReactToastify.css";
 import ProgressNewPlant from "../../../../public/images/studentimg/ProgressNewPlant.svg";
 import ProgressFruitTree from "../../../../public/images/studentimg/ProgressFruitTree.svg";
 import ProgressHalfPlant from "../../../../public/images/studentimg/ProgressHalfPlant.svg";
-
+import { MathJax, MathJaxContext } from "better-react-mathjax";
+import DOMPurify from "dompurify";
 
 // Component for rendering the question and handling quiz logic
 const BoosterReview = ({ homeId }) => {
@@ -110,12 +111,15 @@ const BoosterReview = ({ homeId }) => {
 
           const transformData = (apiData) => {
             return apiData.map((item) => ({
-              question_id: item.qdata?.question_id,
-              question: item.qdata?.question || "", // Keep the HTML content
-              options: Object.values(item.qdata?.options || {}), // Convert options object to an array
+              question_id: item.question_id,
+              question: item.question || "", // Keep the HTML content
+              options: Object.values(item.options), // Convert options object to an array
+              
               answer: item.answer, // Selected answer
-              correct_answer: item.qdata?.correct_answer, // Correct answer
-              correct_solution: item.qdata?.correct_solution, // Solution text
+              correct_answer: item.correct_answer, // Correct answer
+              correct_solution: item.correct_solution, // Solution text
+              is_latex:item.is_latex,
+              url:item.url,
             }));
           };
           
@@ -179,8 +183,10 @@ const BoosterReview = ({ homeId }) => {
   };
 
   const handleShowVideoClick = () => {
-    const videoURL = "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/6440ca19fac3f5d6b7bede74/main.mp4";
-    setVideoUrl(videoURL);
+
+    const currentQuestion = questions[currentQuestionIndex]?.url;
+    // const videoURL = "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/6440ca19fac3f5d6b7bede74/main.mp4";
+    setVideoUrl(currentQuestion);
     setShowVideoPopup(true);
   };
 
@@ -319,6 +325,7 @@ const BoosterReview = ({ homeId }) => {
     formData.append("subject", questionValue || "");
     formData.append("status", "Open");
     formData.append("priority", "");
+    formData.append("interface", "Student Application");
     formData.append("issue_type", "Content");
     formData.append("name", studentData?.first_name + studentData?.last_name);
     formData.append("description", description || "");
@@ -393,6 +400,19 @@ const BoosterReview = ({ homeId }) => {
     setReportedQuestionId(currentQuestion.question_id);
     setShowReportPopup(true); // Open modal
     // Report
+  };
+
+  const processMathJaxContent = (inputStrings) => {
+    if (!inputStrings) return [];
+  
+    const cleanedInput = inputStrings
+      .replace("\\begin{aligned}", "")
+      .replace("\\end{aligned}", "")
+      .replaceAll("&", "")
+      .trim(); // Remove spaces;
+  
+    // Split by line breaks (\\)
+    return cleanedInput.split("\\\\").map((line) => `\\(${line}\\)`);
   };
   return (
     <div className="booster-container">
@@ -511,9 +531,58 @@ const BoosterReview = ({ homeId }) => {
       <div className="question-section">
         <div className="question-box">
 
+{questions[currentQuestionIndex]?.question && (
+  console.log('newtes',questions[currentQuestionIndex]?.question),
+  <MathJaxContext>
+{questions[currentQuestionIndex]?.question.map((qItem, index) => (
+  // <div key={index}>
+  console.log('newteqItems',qItem),
+  <React.Fragment key={index}>
+    {qItem.type == "text" ? (
+      questions[currentQuestionIndex].is_latex ? (
+        console.log('is_latex',questions[currentQuestionIndex].is_latex),
+        <div
+            style={{
+              maxWidth: "100%",
+              overflow: "hidden",
+              whiteSpace: "normal",
+              wordBreak: "break-word",
+              display: "block",
+              lineHeight: "1.5",
+              padding: "5px",
+              textAlign: "left",
+            }}
+          >
+   {processMathJaxContent(qItem.content).map((formattedLine, index) => (
+    <div key={index} style={{ marginBottom: "5px" }}>
+      <MathJax>{formattedLine}</MathJax>
+    </div>
+  ))}
+        </div>
+      ) : (
+        console.log('is_latex2',questions[currentQuestionIndex].is_latex),
+        <p className="boosterQuestion"
+          dangerouslySetInnerHTML={{
+            __html: DOMPurify.sanitize(qItem.content),
+          }}
+        ></p>
+      )
+    ) : qItem.type == "image" && qItem.content ? (
+      <Image
+        src={qItem.content}
+        width={200}
+        height={200}
+        alt="Question Image"
+      />
+    ) : null}
+    </React.Fragment>
+  /* </div> */
+))}
+</MathJaxContext>
+)}
 
-          <p className="boosterQuestion"
-            dangerouslySetInnerHTML={{ __html: questions[currentQuestionIndex]?.question }} />
+          {/* <p className="boosterQuestion"
+            dangerouslySetInnerHTML={{ __html: questions[currentQuestionIndex]?.question }} /> */}
 
           <div className="options">
 
@@ -547,7 +616,56 @@ const BoosterReview = ({ homeId }) => {
                   }}
                 >
                   <span className="option-label-box">{String.fromCharCode(65 + index)}</span>
-                  <span className="option-text" dangerouslySetInnerHTML={{ __html: option }} />
+
+
+<MathJaxContext>
+                              
+                              
+                                                  {option.map((optionchild, optIndex) => (
+                                      <div key={optIndex} className="option-text">
+                                        {/* {optionchild.type === "text" ? (
+                                          processMathJaxContent(optionchild.content).map((formattedLine, lineIndex) => (
+                                            <div key={lineIndex} style={{ marginBottom: "5px" }}>
+                                              <MathJax>{formattedLine}</MathJax>
+                                            </div>
+                                          ))
+                                        ) : optionchild.type === "image" && optionchild.content ? (
+                                          <Image
+                                            src={optionchild.content}
+                                            width={200}
+                                            height={200}
+                                            alt="Option Image"
+                                          />
+                                        ) : null} */}
+                                        {optionchild.type === "text" ? (
+                                                questions[currentQuestionIndex].is_latex ? (
+                                                  processMathJaxContent(optionchild.content).map(
+                                                    (formattedLine, lineIndex) => (
+                                                      <div key={lineIndex} style={{ marginBottom: "5px" }}>
+                                                        <MathJax>{formattedLine}</MathJax>
+                                                      </div>
+                                                    )
+                                                  )
+                                                ) : (
+                                                  <span className="option-text"
+                                                    dangerouslySetInnerHTML={{
+                                                      __html: DOMPurify.sanitize(optionchild.content),
+                                                    }}
+                                                  ></span>
+                                                )
+                                              ) : optionchild.type === "image" && optionchild.content ? (
+                                                <Image
+                                                  src={optionchild.content}
+                                                  width={200}
+                                                  height={200}
+                                                  alt="Option Image"
+                                                />
+                                              ) : null}
+                                      </div>
+                                    ))}
+                              </MathJaxContext>
+
+                  {/* <span className="option-text" dangerouslySetInnerHTML={{ __html: option }} /> */}
 
                 </div>
               );
@@ -573,9 +691,55 @@ const BoosterReview = ({ homeId }) => {
               </div>
             </div>
             <div style={{ marginTop: "10px" }}>
-              <p>
+
+   <MathJaxContext>
+{questions[currentQuestionIndex]?.correct_solution.map((qItem, index) => (
+  // <div key={index}>
+  <React.Fragment key={index}>
+    {qItem.type == "text" ? (
+      questions[currentQuestionIndex].is_latex ? (
+
+        <div
+            style={{
+              maxWidth: "100%",
+              overflow: "hidden",
+              whiteSpace: "normal",
+              wordBreak: "break-word",
+              display: "block",
+              lineHeight: "1.5",
+              padding: "5px",
+              textAlign: "left",
+            }}
+          >
+   {processMathJaxContent(qItem.content).map((formattedLine, index) => (
+    <div key={index} style={{ marginBottom: "5px" }}>
+      <MathJax>{formattedLine}</MathJax>
+    </div>
+  ))}
+        </div>
+      ) : (
+        <p
+          dangerouslySetInnerHTML={{
+            __html: DOMPurify.sanitize(qItem.content),
+          }}
+        ></p>
+      )
+    ) : qItem.type == "image" && qItem.content ? (
+      <Image
+        src={qItem.content}
+        width={200}
+        height={200}
+        alt="Question Image"
+      />
+    ) : null}
+    </React.Fragment>
+  /* </div> */
+))}
+</MathJaxContext>
+
+              {/* <p>
                 {questions[currentQuestionIndex]?.correct_solution}
-              </p>
+              </p> */}
             </div>
           </div>
         </div>

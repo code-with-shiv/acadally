@@ -16,9 +16,11 @@ import HexagonCheck from "../../../../public/images/studentimg/HexagonCheck.svg"
 import useApi from "../../hooks/studentApiCall.js";
 import { useRouter, useSearchParams } from "next/navigation";
 import axiosInstance from "../../auth";
-import DOMPurify from "dompurify";
 import Loader from "../../components/studentcomponent/Loader";
 import reviewmyicon from "../../../../public/images/studentimg/reviewmyicon.svg";
+import QuestionComponent from "../../components/studentcomponent/RenderInline";
+import { MathJax, MathJaxContext } from "better-react-mathjax";
+import DOMPurify from "dompurify";
 // Component for rendering the question and handling quiz logic
 const Quiz = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -158,7 +160,7 @@ const Quiz = () => {
             }
           );
           if(response.status == 200) {
-            console.log(response);
+            console.log('review_my_attempt',response);
           setData(response.data);
           }
         } catch (err) {
@@ -178,6 +180,62 @@ const Quiz = () => {
 
   if (data) {
     questions = data.data.test.responses;
+  //   questions = [{
+  //     "question_id": 647301,
+  //     "question": [
+  //         {
+  //             "type": "image",
+  //             "content": "https://plus.unsplash.com/premium_photo-1664299631876-f143dc691c4d?q=80&w=1897&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+  //         },
+  //         {
+  //             "type": "text",
+  //             "content": "\\begin{aligned} &\\text{Given one zero } \\alpha = \\frac{2}{3}, \\text{ quadratic polynomial } 3x^2 + px + 4 \\\\ &\\text{Sum of zeroes } \\alpha + \\beta = -\\frac{p}{3} \\\\ &\\text{Product of zeroes } \\alpha \\cdot \\beta = \\frac{4}{3} \\\\ &\\therefore \\quad \\frac{2}{3} \\cdot \\beta = \\frac{4}{3} \\\\ &\\implies \\quad \\beta = 2 \\\\ &\\therefore \\quad \\frac{2}{3} + 2 = -\\frac{p}{3} \\\\ &\\implies \\quad \\frac{8}{3} = -\\frac{p}{3} \\\\ &\\implies \\quad p = -8 \\\\ &\\therefore \\quad \\text{The value of } p \\text{ is } -8 \\text{ and the other zero is } 2. \\end{aligned}"
+  //             // "content": "\\begin{aligned} &\\text{If one zero of the quadratic polynomial } 3x^2 + px + 4  \\text{ is } \\frac{2}{3},\\ &\\text{which of the following is the value of  which of the following is the value of which of the following is the value of which of the following is the value of } p \\text{ and the other zero of the polynomial?} \\end{aligned}"
+  //         },
+  //         {
+  //             "type": "image",
+  //             "content": "https://thenamesfactory.com/wp-content/uploads/2024/02/345-Funny-Monkey-Names.jpg"
+  //         }
+  //     ],
+  //     "options": [
+  //         [
+  //             {
+  //                 "type": "text",
+  //                 "content": "\\begin{aligned} &\\quad p = 8, \\quad \\text{other zero is } -2 \\end{aligned}"
+  //             }
+  //         ],
+  //         [
+  //             {
+  //                 "type": "text",
+  //                 "content": "\\begin{aligned} &\\quad p = -8, \\quad \\text{other zero is } -2 \\end{aligned}"
+  //             }
+  //         ],
+  //         [
+  //             {
+  //                 "type": "text",
+  //                 "content": "\\begin{aligned} &\\quad p = 8, \\quad \\text{other zero is } 2 \\end{aligned}"
+  //             }
+  //         ],
+  //         [
+  //             {
+  //                 "type": "text",
+  //                 "content": "\\begin{aligned} &\\quad p = -8, \\quad \\text{other zero is } 2 \\end{aligned}"
+  //             }
+  //         ]
+  //     ],
+  //     "correct_answer": 3,
+  //     "correct_solution": [
+  //         {
+  //             "type": "text",
+  //             "content": "\\begin{aligned} &\\text{Given one zero } \\alpha = \\frac{2}{3}, \\text{ quadratic polynomial } 3x^2 + px + 4 \\\\ &\\text{Sum of zeroes } \\alpha + \\beta = -\\frac{p}{3} \\\\ &\\text{Product of zeroes } \\alpha \\cdot \\beta = \\frac{4}{3} \\\\ &\\therefore \\quad \\frac{2}{3} \\cdot \\beta = \\frac{4}{3} \\\\ &\\implies \\quad \\beta = 2 \\\\ &\\therefore \\quad \\frac{2}{3} + 2 = -\\frac{p}{3} \\\\ &\\implies \\quad \\frac{8}{3} = -\\frac{p}{3} \\\\ &\\implies \\quad p = -8 \\\\ &\\therefore \\quad \\text{The value of } p \\text{ is } -8 \\text{ and the other zero is } 2. \\end{aligned}"
+  //         }
+  //     ],
+  //     "name": null,
+  //     "lu_id": "LU001436 : Relationship between zeroes and coefficients of a quadratic polynomial",
+  //     "lo_id": "(LU001436.003); Default - Apply",
+  //     "is_clone": 0,
+  //     "is_latex": true
+  // }];
     if (data.data.show_popup == true) {
       localStorage.setItem("review", Number(data.data.points));
     }
@@ -214,7 +272,8 @@ const Quiz = () => {
 
   const handleShowVideoClick = () => {
     const currentQuestion = questions[currentQuestionIndex];
-    setVideoUrl(currentQuestion.video_url);
+    // setVideoUrl(currentQuestion.video_url);
+    setVideoUrl(currentQuestion.url);
     setShowVideoPopup(true);
   };
 
@@ -307,6 +366,7 @@ let questionValue = `RQ - ${reportedQuestionId}`
           formData.append("subject", questionValue || "");
           formData.append("status", "Open");
           formData.append("priority", "");
+          formData.append("interface", "Student Application");
           formData.append("issue_type", "Content");
           formData.append("name", studentData?.first_name + studentData?.last_name);
           formData.append("description", description || "");
@@ -334,7 +394,19 @@ let questionValue = `RQ - ${reportedQuestionId}`
     setIsLoader(true);
     router.back();
   };
-
+  const processMathJaxContent = (inputStrings) => {
+    if (!inputStrings) return [];
+  
+    const cleanedInput = inputStrings
+      .replace("\\begin{aligned}", "")
+      .replace("\\end{aligned}", "")
+      .replaceAll("&", "")
+      .trim(); // Remove spaces;
+  
+    // Split by line breaks (\\)
+    return cleanedInput.split("\\\\").map((line) => `\\(${line}\\)`);
+  };
+  
   return (
     <div className="quiz-container">
       <div className="progress-head">
@@ -369,6 +441,7 @@ let questionValue = `RQ - ${reportedQuestionId}`
         <div className="question-section-header">
           <div >
             {questions.map((question, index) => (
+              console.log('questio',questions[currentQuestionIndex]),
               <button
                 key={index}
                 className={`${
@@ -407,32 +480,92 @@ let questionValue = `RQ - ${reportedQuestionId}`
               <span className="question-segment-img">
                 {" "}
                 <Image
-                  src={reviewmyicon
-                    // questions[currentQuestionIndex].icon
-                    //   ? questions[currentQuestionIndex].icon
-                    //   : ""
-                  }
+                  src={reviewmyicon}
                   width={40}
                   height={40}
                   alt="Coin Icon"
                 />
               </span>
-              <span>{questions[currentQuestionIndex].lu_name}</span>
+              <span>{questions[currentQuestionIndex].name}</span>
             </div>
-            <p
+            {/* {questions[currentQuestionIndex].question.type == 'text' ? (
+  questions[currentQuestionIndex].is_latex ? (
+    <MathJax>{`\\(${questions[currentQuestionIndex].question.content}\\)`}</MathJax>
+  ) : (
+    <p
+      dangerouslySetInnerHTML={{
+        __html: DOMPurify.sanitize(questions[currentQuestionIndex].question.content),
+      }}
+    ></p>
+  )
+) : questions[currentQuestionIndex].question.type == "image" ? (
+  <Image
+    src={questions[currentQuestionIndex].question.content || ""}
+    width={200}
+    height={200}
+    alt="Question Image"
+  />
+) : 'llll'} */}
+<MathJaxContext>
+{questions[currentQuestionIndex].question.map((qItem, index) => (
+  // <div key={index}>
+  <React.Fragment key={index}>
+    {qItem.type == "text" ? (
+      questions[currentQuestionIndex].is_latex ? (
+
+        <div
+            style={{
+              maxWidth: "100%",
+              overflow: "hidden",
+              whiteSpace: "normal",
+              wordBreak: "break-word",
+              display: "block",
+              lineHeight: "1.5",
+              padding: "5px",
+              textAlign: "left",
+            }}
+          >
+   {processMathJaxContent(qItem.content).map((formattedLine, index) => (
+    <div key={index} style={{ marginBottom: "5px" }}>
+      <MathJax>{formattedLine}</MathJax>
+    </div>
+  ))}
+        </div>
+      ) : (
+        <p
+          dangerouslySetInnerHTML={{
+            __html: DOMPurify.sanitize(qItem.content),
+          }}
+        ></p>
+      )
+    ) : qItem.type == "image" && qItem.content ? (
+      <Image
+        src={qItem.content}
+        width={200}
+        height={200}
+        alt="Question Image"
+      />
+    ) : null}
+    </React.Fragment>
+  /* </div> */
+))}
+</MathJaxContext>
+
+
+            {/* <p
               dangerouslySetInnerHTML={{
                 __html: DOMPurify.sanitize(
                   questions[currentQuestionIndex].qdata.question
                 ),
               }}
-            ></p>
+            ></p> */}
           </div>
           <div className="options">
-            {Object.values(questions[currentQuestionIndex].qdata.options).map(
+            {Object.values(questions[currentQuestionIndex].options).map(
               (option, index) => {
                 const isCorrectAnswer =
                   index ===
-                  questions[currentQuestionIndex].qdata.correct_answer;
+                  questions[currentQuestionIndex].correct_answer;
                 const isUserAnswer = questions[currentQuestionIndex].answer;
                 const isUserOption = questions[currentQuestionIndex].option;
                 let labelClass = "";
@@ -460,10 +593,61 @@ let questionValue = `RQ - ${reportedQuestionId}`
                     <span className="option-label-box">
                       {String.fromCharCode(65 + index)}
                     </span>
-                    <span
+
+                    <MathJaxContext>
+
+                    {option.map((optionchild, optIndex) => (
+        <div key={optIndex} className="option-text">
+          {/* {optionchild.type === "text" ? (
+            processMathJaxContent(optionchild.content).map((formattedLine, lineIndex) => (
+              <div key={lineIndex} style={{ marginBottom: "5px" }}>
+                <MathJax>{formattedLine}</MathJax>
+              </div>
+            ))
+          ) : optionchild.type === "image" && optionchild.content ? (
+            <Image
+              src={optionchild.content}
+              width={200}
+              height={200}
+              alt="Option Image"
+            />
+          ) : null} */}
+          {optionchild.type === "text" ? (
+                  questions[currentQuestionIndex].is_latex ? (
+                    processMathJaxContent(optionchild.content).map(
+                      (formattedLine, lineIndex) => (
+                        <div key={lineIndex} style={{ marginBottom: "5px" }}>
+                          <MathJax>{formattedLine}</MathJax>
+                        </div>
+                      )
+                    )
+                  ) : (
+                    <span className="option-text"
+                      dangerouslySetInnerHTML={{
+                        __html: DOMPurify.sanitize(optionchild.content),
+                      }}
+                    ></span>
+                  )
+                ) : optionchild.type === "image" && optionchild.content ? (
+                  <Image
+                    src={optionchild.content}
+                    width={200}
+                    height={200}
+                    alt="Option Image"
+                  />
+                ) : null}
+        </div>
+      ))}
+</MathJaxContext>
+
+
+                    {/* <span
                       className="option-text"
                       dangerouslySetInnerHTML={{ __html: option }}
-                    ></span>
+                    ></span> */}
+
+
+                    
                   </div>
                 );
               }
@@ -488,9 +672,55 @@ let questionValue = `RQ - ${reportedQuestionId}`
               </div>
             </div>
             <div style={{ marginTop: "10px" }}>
-              <p>
-              {questions[currentQuestionIndex].qdata.correct_solution}
-              </p>
+
+            <MathJaxContext>
+            {/* {questions[currentQuestionIndex].qdata.correct_solution} */}
+{questions[currentQuestionIndex].correct_solution.map((qItem, index) => (
+  // <div key={index}>
+  <React.Fragment key={index}>
+    {qItem.type == "text" ? (
+      questions[currentQuestionIndex].is_latex ? (
+
+        <div
+            style={{
+              maxWidth: "100%",
+              overflow: "hidden",
+              whiteSpace: "normal",
+              wordBreak: "break-word",
+              display: "block",
+              lineHeight: "1.5",
+              padding: "5px",
+              textAlign: "left",
+            }}
+          >
+   {processMathJaxContent(qItem.content).map((formattedLine, index) => (
+    <div key={index} style={{ marginBottom: "5px" }}>
+      <MathJax>{formattedLine}</MathJax>
+    </div>
+  ))}
+        </div>
+      ) : (
+        <p
+          dangerouslySetInnerHTML={{
+            __html: DOMPurify.sanitize(qItem.content),
+          }}
+        ></p>
+      )
+    ) : qItem.type == "image" && qItem.content ? (
+      <Image
+        src={qItem.content}
+        width={200}
+        height={200}
+        alt="Question Image"
+      />
+    ) : null}
+    </React.Fragment>
+  /* </div> */
+))}
+</MathJaxContext>
+              {/* <p> */}
+              {/* {questions[currentQuestionIndex].qdata.correct_solution} */}
+              {/* </p> */}
             </div>
           </div>
         </div>
@@ -727,6 +957,19 @@ let questionValue = `RQ - ${reportedQuestionId}`
       )}
     </div>
   );
+// return(
+
+// <div>
+//   <h1>Quiz</h1>
+//   <QuestionComponent
+//     responses={questions}
+//     currentQuestionIndex={currentQuestionIndex}
+//     setCurrentQuestionIndex={setCurrentQuestionIndex}
+//     handleReportClick={handleReportClick}
+//   />
+// </div>
+
+// );
 };
 
 export default Quiz;
