@@ -22,15 +22,14 @@ import DataAnalytics from '../../../../public/images/teacher/DataAnalyticsHover.
 import { Chart } from "react-google-charts";
 
 import { useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useTeacherClassOverview } from '../../hooks/teacher/useTeacherClassOverview';
 import { useChapterAssignTimeline } from '../../hooks/teacher/useChapterAssignTimeline';
-
-import { useRouter } from "next/navigation";
 import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList';
-import Loader from "../Loader";
+
 import Skeleton from '../../components/Skeleton';
-import { fetchQuickEndChapterData } from '../../api/teacherAPI';
-import { QuickEndChapter } from '../../api/teacherAPI';
+import { fetchQuickEndChapterData, QuickEndChapter } from '../../api/teacherAPI';
+import Loader from "../../components/teacher/Loader";
 const ClassOverview = () => {
 
   const router = useRouter();
@@ -47,15 +46,12 @@ const ClassOverview = () => {
   const [classNamePopup, setClassName] = useState(''); // Example course ID
   const [chapterNamePopup, setChapterName] = useState('');
   const { classesList, loading: classesLoading, error: classesError } = useTeacherClassesList('', '');
-  // const response = await updateEndedChapter(chapterId, courseId, classId, topic_ids, isCLTChecked, isMilestoneVisible);
-  // Generate class options for the dropdown
-
   const ganttChartColors = ['#6166AE', '#FD6845', '#8AB424', '#1C4CC3', '#192545'];
   const [isAssigned, setIsAssigned] = useState(false);
   const [isCheckboxVisible, setIsCheckboxVisible] = useState(false);
   const [isVisible, setIsvisible] = useState(false);
   const [isDisabled, setIsDisabled] = useState(false);
-
+  const [isLoader, setIsLoader] = useState(false);
 
 
   const classOptions = useMemo(() => {
@@ -392,11 +388,9 @@ const ClassOverview = () => {
     router.push(`${link}?class_id=${classId}&course_id=${courseId}`);
   };
   const handleQuickEndDetails = async (chapterId, classId, courseId) => {
-
     setChapterId(chapterId);
+    setIsLoader(true);
     try {
-
-
       const response = await fetchQuickEndChapterData(classId, courseId, chapterId);
       const hasUnassignedTopics = response.data.topics.some(topic => topic.topic_assigned === false);
 
@@ -413,7 +407,7 @@ const ClassOverview = () => {
     } catch (err) {
       // toast.error('Error chapter details. Please try again.');
     } finally {
-      // setIsLoading(false);
+      setIsLoader(false);
       // setIsAssignModalOpen(false);
     }
 
@@ -781,6 +775,7 @@ const ClassOverview = () => {
           </div>
         </div>
       )}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 };

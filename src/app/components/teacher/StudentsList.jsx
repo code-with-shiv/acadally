@@ -61,14 +61,14 @@ const Students = () => {
 
     }, [class_id, course_id, classOptions]);
 
-    useEffect(() => {
-        if (!classesLoading && !studentsLoading) {
-            setIsLoader(false);
-        } else {
-            setIsLoader(true);
-        }
-    }, [classesLoading, studentsLoading]);
-    
+    // useEffect(() => {
+    //     // if (!classesLoading && !studentsLoading) {
+    //     //     setIsLoader(false);
+    //     // } else {
+    //     //     setIsLoader(true);
+    //     // }
+    // }, [classesLoading, studentsLoading]);
+
 
     const handleDropdownChange = (selectedOption) => {
         setSelectedClass(selectedOption);
@@ -179,53 +179,74 @@ const Students = () => {
                     </thead>
                     <tbody>
 
-                        {studentsData.map((student, index) => (
-                            <tr key={index}>
-                                <td className="student-name">
-                                    <div className="student-info">
-                                        <div className="icon-container">
-                                            <Image src={User} alt="Student Icon" width={30} height={30} />
+                        {studentsLoading ? (
+                            // Shimmer effect for loading state
+                            Array(2)
+                                .fill('')
+                                .map((_, index) => (
+                                    <tr key={index} className="shimmer">
+                                        <td className="student-name">
+                                            <div className="student-info">
+                                                <div className="icon-container" />
+                                                <div className="skeleton" />
+                                            </div>
+                                        </td>
+                                        <td className="skeleton" />
+                                        <td className="skeleton" />
+                                        <td className="skeleton" />
+                                        <td className="skeleton" />
+                                    </tr>
+                                ))
+                        ) : (
+
+                            studentsData.map((student, index) => (
+                                <tr key={index}>
+                                    <td className="student-name">
+                                        <div className="student-info">
+                                            <div className="icon-container">
+                                                <Image src={User} alt="Student Icon" width={30} height={30} />
+                                            </div>
+                                            <span className="class-name">{student.name}</span>
                                         </div>
-                                        <span className="class-name">{student.name}</span>
-                                    </div>
-                                </td>
-                                <td >
-                                    <div className='dfjc'>
-                                        <div className="circular-progress-container">
-                                            <CircularProgressbar
-                                                value={student.completion != null ? (student.completion * 100) : 0}
-                                                text={student.completion != null ? `${(student.completion * 100).toFixed(0)}%` : "N/A"}
-                                                styles={buildStyles({
-                                                    textSize: '24px',
-                                                    pathColor: '#6166AE',
-                                                    textColor: '#6166AE',
-                                                    trailColor: '#e0e0e0',
-                                                })}
-                                            />
+                                    </td>
+                                    <td >
+                                        <div className='dfjc'>
+                                            <div className="circular-progress-container">
+                                                <CircularProgressbar
+                                                    value={student.completion != null ? (student.completion * 100) : 0}
+                                                    text={student.completion != null ? `${(student.completion * 100).toFixed(0)}%` : "N/A"}
+                                                    styles={buildStyles({
+                                                        textSize: '24px',
+                                                        pathColor: '#6166AE',
+                                                        textColor: '#6166AE',
+                                                        trailColor: '#e0e0e0',
+                                                    })}
+                                                />
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
-                                <td className="learning-index" style={{ width: '220px' }}>
-                                    <ProgressBar style={{ height: '18px', borderRadius: '2px' }}>
-                                        <ProgressBar now={student.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.master * 100)}%</span>} />
-                                        <ProgressBar now={student.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.proficiency * 100)}%</span>} />
-                                        <ProgressBar now={student.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.developing * 100)}%</span>} />
-                                        <ProgressBar now={student.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.critical * 100)}%</span>} />
-                                    </ProgressBar>
-                                </td>
-                                <td className="class-students">
-                                    {student.activityLog}
-                                </td>
-                                <td className="action">
-                                    <button className="start-task-button">Send Message</button>
-                                </td>
-                            </tr>
-                        ))
-                        }
+                                    </td>
+                                    <td className="learning-index" style={{ width: '220px' }}>
+                                        <ProgressBar style={{ height: '18px', borderRadius: '2px' }}>
+                                            <ProgressBar now={student.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.master * 100)}%</span>} />
+                                            <ProgressBar now={student.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.proficiency * 100)}%</span>} />
+                                            <ProgressBar now={student.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.developing * 100)}%</span>} />
+                                            <ProgressBar now={student.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.critical * 100)}%</span>} />
+                                        </ProgressBar>
+                                    </td>
+                                    <td className="class-students">
+                                        {student.activityLog}
+                                    </td>
+                                    <td className="action">
+                                        <button className="start-task-button">Send Message</button>
+                                    </td>
+                                </tr>
+
+                            ))
+                        )}
                     </tbody>
                 </table>
             </div>
-             {isLoader ? <Loader /> : ""}
+            {isLoader ? <Loader /> : ""}
         </div>
     );
 };

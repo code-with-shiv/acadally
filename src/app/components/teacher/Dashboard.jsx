@@ -5,23 +5,18 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Toolti
 import Image from 'next/image';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
-// import ProgressBar from '@ramonak/react-progress-bar';
-import { fetchQuickEndChapterData } from '../../api/teacherAPI';
 import ReportIcon from '../../../../public/images/teacher/ReportIcon.svg';
 import BookAlt from '../../../../public/images/teacher/book-alt.svg';
 import CLTIcon from '../../../../public/images/teacher/CLTIcon.svg';
-// import { useTeacher } from '../../context/TeacherContext';
 import Skeleton from '../../components/Skeleton';
 import { useRouter } from "next/navigation";
-import { QuickEndChapter } from '../../api/teacherAPI';
-import { TodoListUpdate } from '../../api/teacherAPI';
+import { TodoListUpdate, QuickEndChapter, fetchcriticaltaskslist, fetchQuickEndChapterData} from '../../api/teacherAPI';
+
 import { useTeacherClasses } from '../../hooks/teacher/useTeacherClasses';
 import { useTeacherAssignedChapter } from '../../hooks/teacher/useTeacherAssignedChapter';
 import { useMilestonePopupData } from '../../hooks/teacher/useMilestonePopupData';
-import { fetchcriticaltaskslist } from '../../api/teacherAPI';
 import ProgressBar from 'react-bootstrap/ProgressBar';
 import 'bootstrap/dist/css/bootstrap.min.css';
-// import BaseModal from './modals/BaseModal';
 import EndChapterModal from './modals/EndChapterModal';
 import Loader from "../../components/teacher/Loader";
 
@@ -59,16 +54,11 @@ const MainContent = () => {
   const { classes, loading: classesLoading, error: classesError } = useTeacherClasses();
   const { AssignedChapter, loading: assignedChapterLoading, error: assignedChapterError, refetch } = useTeacherAssignedChapter();
 
-  console.log("AssignedChapter", AssignedChapter);
-
   useEffect(() => {
-    setIsLoader(true);
+    // setIsLoader(true);
     const fetchData = async () => {
       try {
         const response = await fetchcriticaltaskslist();
-
-        console.log('API Response: fetchcriticaltaskslist', response);
-        // Optionally set your state if you want to use the response data:
         setCriticalTasksListData(response);
         setNotificationsCount(response.message.data.notification.length);
         // setIsModalOpen(true);
@@ -77,8 +67,7 @@ const MainContent = () => {
         console.error('Error fetching chapter details:', err);
         // toast.error('Error chapter details. Please try again.');
       } finally {
-        setIsLoader(false);
-        // setIsAssignModalOpen(false);
+        // setIsLoader(false);
       }
     };
 
@@ -90,6 +79,10 @@ const MainContent = () => {
     if (AssignedChapter?.ongoing_chapters?.length > 0) {
       setChapterName(AssignedChapter.ongoing_chapters[0].chapter_name);
       setClassName(AssignedChapter.ongoing_chapters[0].class_name);
+    }
+
+    if (!assignedChapterLoading) {
+      setIsLoader(false); // Set the loader state to false when loading is done
     }
   }, [AssignedChapter]); // Runs only when AssignedChapter changes
 
@@ -144,8 +137,6 @@ const MainContent = () => {
     MilestoneAttempted: item.students_attempted_milestone ? item.students_attempted_milestone.length : 0,
     MilestoneNotAttempted: item.students_not_attempted_milstone ? item.students_not_attempted_milstone.length : 0,
   }));
-  console.log('ongoingData', ongoingData);
-  console.log('endedData', endedData);
   const showReadiness = ongoingAttemptData?.some(item =>
     [item.students_attempted_readiness, item.students_not_attempted_readiness].some(field => field !== null)
   );
@@ -239,16 +230,14 @@ const MainContent = () => {
   };
 
   const handleRedirect = (chapterid, classId, courseId) => {
-    console.log('handleRedirectnew', chapterid, classId, courseId);
     router.push(`/teacher/chapter_details?chapter_id=${chapterid}&class_id=${classId}&course_id=${courseId}`);
   }
 
   const handleQuickEndDetails = async (chapterId, classId, courseId) => {
-    setIsLoader(true);
+    // setIsLoader(true);
     setClassId(classId);
     setCourseId(courseId);
     setChapterId(chapterId);
-    console.log("Navigating to:", chapterId, classId, courseId);
     setChapterId(chapterId);
     try {
 
@@ -262,7 +251,6 @@ const MainContent = () => {
       setIsvisible(response.data.is_visible);
       setIsDisabled(response.data.is_disabled);
       setQuickChapterData(response);
-      console.log('API Response: updateEndedChapter', response);
       setIsModalOpen(true);
 
     } catch (err) {
@@ -278,42 +266,26 @@ const MainContent = () => {
   }
 
   const handleQuickEndChapter = async (chapterId, classId, courseId, isAssigned) => {
-    setIsLoader(true);
-    console.log('handleQuickEndChapter', quickChapterData);
-    console.log('chapterIdchapterId', chapterId + '===' + classId + '===' + courseId, isAssigned);
-    // const topicIds = quickChapterData?.data?.topics?.map(topic => topic.topic_id) || [];
-    const topicIds = quickChapterData?.data?.topics
-      ?.filter(topic => topic.topic_assigned === false) // Filter only unassigned topics
-      .map(topic => topic.topic_id) || [];
-
-    console.log('Topic IDs:', JSON.stringify(topicIds)); // Output in [34,23,76,...] format
+    // setIsLoader(true);
+    const topicIds = quickChapterData?.data?.topics?.filter(topic => topic.topic_assigned === false).map(topic => topic.topic_id) || [];
 
     try {
 
       const response = await QuickEndChapter(classId, chapterId, topicIds, isAssigned);
 
-      // setQuickChapterData(response);
-      console.log('API Response: updateEndedChapter', response);
-      // setIsModalOpen(true);
-
     } catch (err) {
       // toast.error('Error chapter details. Please try again.');
       console.error('Error chapter details', err);
     } finally {
-      setIsLoader(false);
+      // setIsLoader(false);
       refetch();
       setIsModalOpen(false);
     }
     setIsModalOpen(false);
   }
 
-
-
-  console.log('================================', criticalTasksListData);
-  console.log('================================', notificationsCount);
-
   const handleTodoList = async (type, class_id, course_id, chapter_id, school_id, header, case_message) => {
-    setIsLoader(true);
+    // setIsLoader(true);
     if (type == 1) {
       router.push(`/teacher/class_overview/upcoming_chapters?class_id=${class_id}&course_id=${course_id}`);
     } else if (type == 2 || type == 3) {
@@ -326,70 +298,67 @@ const MainContent = () => {
           class_id,
           course_id,
           chapter_id);
-        console.log('API Response: TodoListUpdate', response);
       } catch (err) {
         // toast.error('Error chapter details. Please try again.');
         console.error('Error TodoListUpdate', err);
       } finally {
         setRecallTodo((pre) => (pre === 0 ? 1 : 0));
-        setIsLoader(false);
+        // setIsLoader(false);
         // setIsAssignModalOpen(false);
       }
     }
   }
 
   const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
-    // Redirect to /report/class with the class_id and course_id as query parameters
     router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
   };
 
   return (
     <div className="main-content">
-      {/* My Classes Section */}
       <div className="my-classes-section">
         <h3 className="section-title">My Classes</h3>
-
         <div className="classes-container">
-          {classes?.classes?.map((classItem, index) => (
-            <div
-              key={index}
-              className="class-card"
-              onClick={() => handleClassClick(classItem.section_id, classItem.course_id)}
-              style={{ cursor: "pointer" }}
-            >
-              <div style={{ display: "flex", gap: "5px" }}>
-                {/*
-                  
-                  <div className="icon-container">
-                    <Image
-                      src={`${classItem.icon}`}
-                      alt={`${classItem.class_name} Icon`}
-                      width={30}
-                      height={30}
-                    />
-                  </div> 
-
-                  */}
-
-                <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
-                  <Image
-                    src={`${classItem.icon}`}
-                    alt={`${classItem.class_name} Icon`}
-                    width={50}
-                    height={50}
-                  />
-                </div>
-                <div className="class-cont">
-                  <h4 className="class-name">{classItem.class_name}</h4>
-                  <p className="class-students">Total Students: {classItem.student_count}</p>
-                </div>
-              </div>
-              <p className="class-chapters">
-                <Image src={BookAlt} alt="book" width={15} height={15} />
-                Remaining Chapters: {classItem.upcoming_chapters_count}
-              </p>
+        {classesLoading ? (
+        // Shimmer effect for loading
+        <div className="class-card shimmer" style={{ height: "100px", marginBottom: "15px" }}>
+          <div style={{ display: "flex", gap: "5px", padding: "10px" }}>
+            <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} />
+            <div className="class-cont" style={{ flex: 1 }}>
+              <div style={{ width: '100%', height: '20px', background: '#ddd', marginBottom: '8px' }} />
+              <div style={{ width: '60%', height: '15px', background: '#ddd' }} />
             </div>
-          ))}
+          </div>
+          <p className="class-chapters" style={{ width: '80%', height: '15px', background: '#ddd' }} />
+        </div>
+      ) : (
+        classes?.classes?.map((classItem, index) => (
+          <div
+            key={index}
+            className="class-card"
+            onClick={() => handleClassClick(classItem.section_id, classItem.course_id)}
+            style={{ cursor: "pointer" }}
+          >
+            <div style={{ display: "flex", gap: "5px" }}>
+              <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
+                <Image
+                  src={`${classItem.icon}`}
+                  alt={`${classItem.class_name} Icon`}
+                  width={50}
+                  height={50}
+                />
+              </div>
+              <div className="class-cont">
+                <h4 className="class-name">{classItem.class_name}</h4>
+                <p className="class-students">Total Students: {classItem.student_count}</p>
+              </div>
+            </div>
+            <p className="class-chapters">
+              <Image src={BookAlt} alt="book" width={15} height={15} />
+              Remaining Chapters: {classItem.upcoming_chapters_count}
+            </p>
+          </div>
+        ))
+      )}
         </div>
       </div>
 
@@ -413,8 +382,6 @@ const MainContent = () => {
       <div className="chapter-cards">
         {(activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData).map(
           (chapter, index) => (
-
-            console.log('chapter', chapter),
 
             <div key={index} className="chapter-card">
 
@@ -486,31 +453,6 @@ const MainContent = () => {
                 </div>
               </div>
             </div>
-            // http://127.0.0.1:3000/teacher/chapter_details?chapter_id=158&class_id=128&course_id=38
-
-            // <div key={index} className="chapter-card">
-            //   <div style={{ display: "flex", gap: "10px" }}>
-            //     <div className="icon-container">
-            //       <Image
-            //         src={chapter.icon}
-            //         alt={`${chapter.name} Icon`}
-            //         width={30}
-            //         height={30}
-            //       />
-            //     </div>
-            //     <div>
-            //       <h4 className="chapter-name">{chapter.name}</h4>
-            //       <p className="class-students">{chapter.class}</p>
-            //     </div>
-            //   </div>
-
-            //   <div className="chapter-details">
-            //     <p className="class-chapters">
-            //       <Image src={BookAlt} alt="book" width={15} height={15} /> Assigned Topics:{" "}
-            //       {chapter.assignedTopics}
-            //     </p>
-            //   </div>
-            // </div>
           )
         )}
       </div>
@@ -563,33 +505,8 @@ const MainContent = () => {
               barGap={5}
             >
               <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
-              {/* <XAxis
-                dataKey="name" interval={0}
-                height={40}
-                tick={({ x, y, payload }) => {
-                  const { value } = payload;
-                  return (
-                    <g transform={`translate(${x},${y - 10})`}>
-                      <text
-                        x={0}
-                        y={0}
-                        dy={16}
-                        textAnchor="end"
-                        fill="#666"
-                        transform="rotate(-30)"
-                        style={{ fontSize: '12px', whiteSpace: 'pre-wrap' }}
-                      >
-                        <tspan x="0" dy="30">{value}</tspan>
-                      </text>
-                    </g>
-                  );
-                }}
-              /> */}
-
               <XAxis dataKey="name" interval={0} tick={CustomXAxisTick(activeTab)} />
-
               <YAxis>
-                {/* value={activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData} */}
                 <Label
                   value="No. of Students"
                   angle={-90}
@@ -694,7 +611,7 @@ const MainContent = () => {
                     ) : task.header_condition === 'reports' ? (
                       <>
                         {/* <button className="starting-button">No, End Chapter</button> */}
-                        <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }}  >View Reports</button>
+                        <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleChapterReportClick(task.section_id, task.course_id, task.chapter_id, task.grade)} >View Reports</button>
                       </>
                     ) : null}
                   </div>
@@ -722,7 +639,6 @@ const MainContent = () => {
             <div className="chapter-topics-section chapter-info">
 
               {quickChapterData?.data?.topics?.map((topic, index) => (
-                // console.log('quickChapterDatanew',quickChapterData),
                 <div key={index} className="chapter-topics-line">
                   <p>{topic.topic_name}</p>
 
