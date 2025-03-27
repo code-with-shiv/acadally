@@ -27,7 +27,7 @@ const ChaptersList = () => {
     const [isLoader, setIsLoader] = useState(false);
 
     useEffect(() => {
-        setIsLoader(true);
+        // setIsLoader(true);
         const searchParams = new URLSearchParams(window.location.search);
         const class_id = parseInt(searchParams.get('class_id'), 10);
         const course_id = parseInt(searchParams.get('course_id'), 10);
@@ -36,7 +36,7 @@ const ChaptersList = () => {
             setClassId(class_id);
             setCourseId(course_id);
         }
-        setIsLoader(false);
+        // setIsLoader(false);
     }, []);
 
     const { ChaptersList, loading: chaptersLoading, error: chaptersError } = useChaptersList(classId, courseId);
@@ -92,11 +92,8 @@ const ChaptersList = () => {
 
                 <div className="dropdown-container">
                     <ClassDropdown onClassChange={handleClassSelect} />
-
                 </div>
-
             </div>
-
             {/* Students Table Section */}
             <div className="students-table-container">
                 <table className="students-table">

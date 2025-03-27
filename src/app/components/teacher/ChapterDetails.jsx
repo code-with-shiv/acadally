@@ -1139,6 +1139,7 @@ const Mensuration = () => {
                         }
                         : {}
                     }
+                    onClick={() => handleChapterReportClick(ChapterData.class_id, ChapterData.course_id, ChapterData.chapter_id, ChapterData.grade)}
                   >
                   View Reports
                 </button> : (

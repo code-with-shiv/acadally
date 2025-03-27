@@ -178,6 +178,7 @@ const Reports = () => {
 
     const handleGradeSelection = (grade) => {
         setSelectedGrade(grade);
+        setSelectedClass('All')
     };
 
     const customStyles = {
