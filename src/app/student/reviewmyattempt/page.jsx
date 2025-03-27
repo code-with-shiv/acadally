@@ -18,7 +18,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import axiosInstance from "../../auth";
 import Loader from "../../components/studentcomponent/Loader";
 import reviewmyicon from "../../../../public/images/studentimg/reviewmyicon.svg";
-import QuestionComponent from "../../components/studentcomponent/RenderInline";
 import { MathJax, MathJaxContext } from "better-react-mathjax";
 import DOMPurify from "dompurify";
 // Component for rendering the question and handling quiz logic
