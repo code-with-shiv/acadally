@@ -79,6 +79,47 @@ const ReviewQuestion = () => {
     }
   }, [chapterId, courseId, sectionId, topicId, schoolId, luIds]);
 
+   // Hook for MathJax re-rendering
+    useEffect(() => {
+      if (window.MathJax) {
+        window.MathJax.typesetPromise().catch((err) =>
+          console.error("MathJax typesetting failed:", err)
+        );
+      }
+    }, [currentQuestionIndex]);
+
+
+    // const processMathJaxContent = (inputString) => {
+    //   if (!inputString) return [];
+    //   const cleanedInput = inputString
+    //     .replace("\\begin{aligned}", "")
+    //     .replace("\\end{aligned}", "")
+    //     .replaceAll("&", "")
+    //     .trim();
+    //   return cleanedInput.split("\\\\").map((line) => `\\(${line.trim()}\\)`);
+    // };
+  
+    const processMathJaxContent = (inputString) => {
+      if (!inputString) return [];
+    
+      const cleanedInput = inputString
+        .replace("\\begin{aligned}", "")
+        .replace("\\end{aligned}", "")
+        .replaceAll("&", "")
+        .trim();
+    
+      return [`\\(${cleanedInput}\\)`]; // Returning an array with a single formatted string
+    };
+    
+    const mathJaxConfig = {
+      tex: {
+        inlineMath: [["$", "$"], ["\\(", "\\)"]],
+      },
+      startup: {
+        typeset: true,
+      },
+    };
+
   // Handle next question
   const handleNextQuestion = () => {
     if (currentQuestionIndex < responseData.length - 1) {
@@ -115,20 +156,21 @@ const ReviewQuestion = () => {
   };
 
 
-  const processMathJaxContent = (inputStrings) => {
-    if (!inputStrings) return [];
+  // const processMathJaxContent = (inputStrings) => {
+  //   if (!inputStrings) return [];
   
-    const cleanedInput = inputStrings
-      .replace("\\begin{aligned}", "")
-      .replace("\\end{aligned}", "")
-      .replaceAll("&", "")
-      .trim(); // Remove spaces;
+  //   const cleanedInput = inputStrings
+  //     .replace("\\begin{aligned}", "")
+  //     .replace("\\end{aligned}", "")
+  //     .replaceAll("&", "")
+  //     .trim(); // Remove spaces;
   
-    // Split by line breaks (\\)
-    return cleanedInput.split("\\\\").map((line) => `\\(${line}\\)`);
-  };
+  //   // Split by line breaks (\\)
+  //   return cleanedInput.split("\\\\").map((line) => `\\(${line}\\)`);
+  // };
 
   return (
+    <MathJaxContext config={mathJaxConfig}>
     <div className="quiz-container">
       <div className="progress-head">
         <div className="progress-head-icon">
@@ -202,7 +244,7 @@ const ReviewQuestion = () => {
             {/* <p dangerouslySetInnerHTML={{ __html: option }}>{responseData[currentQuestionIndex]?.qdata?.question}</p> */}
 
 
-<MathJaxContext>
+<>
 {responseData[currentQuestionIndex]?.question?.map((qItem, index) => (
   console.log('latex',responseData[currentQuestionIndex].is_latex),
   // <div key={index}>
@@ -223,7 +265,7 @@ const ReviewQuestion = () => {
             }}
           >
    {processMathJaxContent(qItem.content).map((formattedLine, index) => (
-    <div key={index} style={{ marginBottom: "5px" }}>
+    <div className="questionreview" key={index} style={{ marginBottom: "5px" }}>
       <MathJax>{formattedLine}</MathJax>
     </div>
   ))}
@@ -246,7 +288,7 @@ const ReviewQuestion = () => {
     </React.Fragment>
   /* </div> */
 ))}
-</MathJaxContext>
+</>
             {/* <p dangerouslySetInnerHTML={{ 
               __html: (responseData[currentQuestionIndex]?.qdata?.question || "")
             }}></p> */}
@@ -293,7 +335,7 @@ const ReviewQuestion = () => {
                     </span>
                    
 
-                   <MathJaxContext>
+                   <>
                    
                                        {option.map((optionchild, optIndex) => (
                            <div key={optIndex} className="option-text">
@@ -337,7 +379,7 @@ const ReviewQuestion = () => {
                                    ) : null}
                            </div>
                          ))}
-                   </MathJaxContext>
+                   </>
 
                     {/* <span
                       className="option-text"
@@ -365,6 +407,7 @@ const ReviewQuestion = () => {
         </div>
       </div>
     </div>
+    </MathJaxContext>
   );
 };
 

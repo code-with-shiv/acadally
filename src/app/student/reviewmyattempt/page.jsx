@@ -174,6 +174,14 @@ const Quiz = () => {
     }
   }, [currentQuestionIndex]);
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      document.querySelectorAll("span mjx-container mjx-math").forEach((el) => {
+        el.style.fontWeight = "600";
+      });
+    }
+  }, []);
+  
   // Process data after hooks
   let questions = [];
   if (data) {
@@ -319,15 +327,36 @@ const Quiz = () => {
     }
   };
 
+  // const processMathJaxContent = (inputString) => {
+  //   if (!inputString) return [];
+  //   const cleanedInput = inputString
+  //     .replace("\\begin{aligned}", "")
+  //     .replace("\\end{aligned}", "")
+  //     .replaceAll("&", "")
+  //     .trim();
+  //   return cleanedInput.split("\\\\").map((line) => `\\(${line.trim()}\\)`);
+  // };
   const processMathJaxContent = (inputString) => {
     if (!inputString) return [];
+  
     const cleanedInput = inputString
       .replace("\\begin{aligned}", "")
       .replace("\\end{aligned}", "")
       .replaceAll("&", "")
       .trim();
-    return cleanedInput.split("\\\\").map((line) => `\\(${line.trim()}\\)`);
+  
+    return [`\\(${cleanedInput}\\)`]; // Returning an array with a single formatted string
   };
+  
+// const processMathJaxContent = (inputString) => {
+//   if (!inputString) return "";
+
+//   return inputString
+//     .replace("\\begin{aligned}", "")
+//     .replace("\\end{aligned}", "")
+//     .replaceAll("&", "")
+//     .trim();
+// };
 
   const mathJaxConfig = {
     tex: {
@@ -426,14 +455,14 @@ const Quiz = () => {
                       >
                         {processMathJaxContent(qItem.content).map(
                           (formattedLine, lineIndex) => (
-                            <div key={lineIndex} style={{ marginBottom: "5px" }}>
+                            <div className="questionreview" key={lineIndex} style={{ marginBottom: "5px" }}>
                               <MathJax>{formattedLine}</MathJax>
                             </div>
                           )
                         )}
                       </div>
                     ) : (
-                      <p
+                      <p 
                         dangerouslySetInnerHTML={{
                           __html: DOMPurify.sanitize(qItem.content),
                         }}
@@ -486,7 +515,7 @@ const Quiz = () => {
                             questions[currentQuestionIndex].is_latex ? (
                               processMathJaxContent(optionchild.content).map(
                                 (formattedLine, lineIndex) => (
-                                  <div
+                                  <div className="optiontextreview"
                                     key={lineIndex}
                                     style={{ marginBottom: "5px" }}
                                   >

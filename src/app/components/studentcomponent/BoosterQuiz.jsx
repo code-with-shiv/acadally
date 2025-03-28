@@ -215,19 +215,62 @@ const BoosterQuiz = ({ homeId }) => {
   console.log('home', homeId);
 
 
-  const processMathJaxContent = (inputStrings) => {
-    if (!inputStrings) return [];
+  // Hook for MathJax re-rendering
+      useEffect(() => {
+        if (window.MathJax) {
+          window.MathJax.typesetPromise().catch((err) =>
+            console.error("MathJax typesetting failed:", err)
+          );
+        }
+      }, [currentQuestionIndex]);
   
-    const cleanedInput = inputStrings
-      .replace("\\begin{aligned}", "")
-      .replace("\\end{aligned}", "")
-      .replaceAll("&", "")
-      .trim(); // Remove spaces;
   
-    // Split by line breaks (\\)
-    return cleanedInput.split("\\\\").map((line) => `\\(${line}\\)`);
-  };
+      // const processMathJaxContent = (inputString) => {
+      //   if (!inputString) return [];
+      //   const cleanedInput = inputString
+      //     .replace("\\begin{aligned}", "")
+      //     .replace("\\end{aligned}", "")
+      //     .replaceAll("&", "")
+      //     .trim();
+      //   return cleanedInput.split("\\\\").map((line) => `\\(${line.trim()}\\)`);
+      // };
+    
+      const processMathJaxContent = (inputString) => {
+        if (!inputString) return [];
+      
+        const cleanedInput = inputString
+          .replace("\\begin{aligned}", "")
+          .replace("\\end{aligned}", "")
+          .replaceAll("&", "")
+          .trim();
+      
+        return [`\\(${cleanedInput}\\)`]; // Returning an array with a single formatted string
+      };
+      const mathJaxConfig = {
+        tex: {
+          inlineMath: [["$", "$"], ["\\(", "\\)"]],
+        },
+        startup: {
+          typeset: true,
+        },
+      };
+
+  // const processMathJaxContent = (inputStrings) => {
+  //   if (!inputStrings) return [];
+  
+  //   const cleanedInput = inputStrings
+  //     .replace("\\begin{aligned}", "")
+  //     .replace("\\end{aligned}", "")
+  //     .replaceAll("&", "")
+  //     .trim(); // Remove spaces;
+  
+  //   // Split by line breaks (\\)
+  //   return cleanedInput.split("\\\\").map((line) => `\\(${line}\\)`);
+  // };
+
+
   return (
+    <MathJaxContext config={mathJaxConfig}>
     <div className="booster-container">
 
       <div className="dfjs">
@@ -319,7 +362,7 @@ const BoosterQuiz = ({ homeId }) => {
           <div className="question-box">
 
 
-          <MathJaxContext>
+          <>
 {questions[currentQuestionIndex]?.question.map((qItem, index) => (
   // <div key={index}>
   <React.Fragment key={index}>
@@ -362,7 +405,7 @@ const BoosterQuiz = ({ homeId }) => {
     </React.Fragment>
   /* </div> */
 ))}
-</MathJaxContext>
+</>
 
             {/* <p className="boosterQuestion" dangerouslySetInnerHTML={{ __html: questions[currentQuestionIndex]?.question }}></p> */}
 
@@ -375,7 +418,7 @@ const BoosterQuiz = ({ homeId }) => {
                 >
                   <span className="option-label-box">{String.fromCharCode(65 + index)}</span>
 
-                <MathJaxContext>
+                <>
                               
                               
                                                   {option.map((optionchild, optIndex) => (
@@ -420,7 +463,7 @@ const BoosterQuiz = ({ homeId }) => {
                                               ) : null}
                                       </div>
                                     ))}
-                              </MathJaxContext>
+                              </>
                   {/* <span className="option-text" dangerouslySetInnerHTML={{ __html: option }}></span> */}
 
 
@@ -536,6 +579,7 @@ const BoosterQuiz = ({ homeId }) => {
 
       {isLoader ? <LoaderPaa /> : ""}
     </div>
+    </MathJaxContext>
   );
 };
 
