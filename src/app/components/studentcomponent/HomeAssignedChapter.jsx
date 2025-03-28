@@ -541,7 +541,7 @@ console.log("required_gem", required_gem);
                                 alt="Image"
                               />}
                               </span>
-                              <p>{activity.module_name}</p>
+                              <p>{activity.module_name == 'Quest' ? activity.module_name : null}</p>
                             </div>
                             <Image
                               src={currentSvg}
@@ -559,7 +559,7 @@ console.log("required_gem", required_gem);
               <>
                 <div className="topic-name-container">
                   <div className="topicline"></div>
-                  <div className="topic-name-box">Topic Name</div>
+                  <div className="topic-name-box">Milestone</div>
                   <div className="topicline"></div>
                 </div>
                 <div className="stage">

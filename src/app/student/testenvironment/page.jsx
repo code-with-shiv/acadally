@@ -839,10 +839,50 @@ let quiz_type =
 
 //     fetchFeedback();
 //   }, []);
+// Hook for MathJax re-rendering
+useEffect(() => {
+  if (window.MathJax) {
+    window.MathJax.typesetPromise().catch((err) =>
+      console.error("MathJax typesetting failed:", err)
+    );
+  }
+}, [currentQuestionIndex]);
+
 
   if (questions < 1) {
     return <Loader />;
   }
+
+  // const processMathJaxContent = (inputString) => {
+  //   if (!inputString) return [];
+  //   const cleanedInput = inputString
+  //     .replace("\\begin{aligned}", "")
+  //     .replace("\\end{aligned}", "")
+  //     .replaceAll("&", "")
+  //     .trim();
+  //   return cleanedInput.split("\\\\").map((line) => `\\(${line.trim()}\\)`);
+  // };
+
+  const processMathJaxContent = (inputString) => {
+    if (!inputString) return [];
+  
+    const cleanedInput = inputString
+      .replace("\\begin{aligned}", "")
+      .replace("\\end{aligned}", "")
+      .replaceAll("&", "")
+      .trim();
+  
+    return [`\\(${cleanedInput}\\)`]; // Returning an array with a single formatted string
+  };
+  
+  const mathJaxConfig = {
+    tex: {
+      inlineMath: [["$", "$"], ["\\(", "\\)"]],
+    },
+    startup: {
+      typeset: true,
+    },
+  };
 
   console.log('data',responses);
 
@@ -910,22 +950,24 @@ let quiz_type =
 
  
 
-  const processMathJaxContent = (inputStrings) => {
-    if (!inputStrings) return [];
+  // const processMathJaxContent = (inputStrings) => {
+  //   if (!inputStrings) return [];
   
-    const cleanedInput = inputStrings
-      .replace("\\begin{aligned}", "")
-      .replace("\\end{aligned}", "")
-      .replaceAll("&", "")
-      .trim(); // Remove spaces;
+  //   const cleanedInput = inputStrings
+  //     .replace("\\begin{aligned}", "")
+  //     .replace("\\end{aligned}", "")
+  //     .replaceAll("&", "")
+  //     .trim(); // Remove spaces;
   
-    // Split by line breaks (\\)
-    return cleanedInput.split("\\\\").map((line) => `\\(${line}\\)`);
-  };
+  //   // Split by line breaks (\\)
+  //   return cleanedInput.split("\\\\").map((line) => `\\(${line}\\)`);
+  // };
   
 
+  
   return (
     (
+       <MathJaxContext config={mathJaxConfig}>
       <div className="quiz-container">
         <div className="progress-head">
           <div className="progress-head-icon">
@@ -1012,7 +1054,7 @@ let quiz_type =
             </p> */}
 
 
-<MathJaxContext>
+<>
 {questions[currentQuestionIndex].question.map((qItem, index) => (
   // <div key={index}>
   <React.Fragment key={index}>
@@ -1055,7 +1097,7 @@ let quiz_type =
     </React.Fragment>
   /* </div> */
 ))}
-</MathJaxContext>
+</>
             <div className="options">
               {questions[currentQuestionIndex].options.map((option, index) => (
                 <div
@@ -1120,7 +1162,7 @@ let quiz_type =
               }}>
                 
               </span> */}
-               <MathJaxContext>
+               <>
               
               
                                   {option.map((optionchild, optIndex) => (
@@ -1165,7 +1207,7 @@ let quiz_type =
                               ) : null}
                       </div>
                     ))}
-              </MathJaxContext>
+              </>
                 </div>
               ))}
             </div>
@@ -1716,9 +1758,9 @@ let quiz_type =
 {isLoader ? <Loader /> : ""}
 
       </div>
+      </MathJaxContext>
     )
   );
-// return('test');
-  // )
+
 };
 export default Quiz;

@@ -402,19 +402,62 @@ const BoosterReview = ({ homeId }) => {
     // Report
   };
 
-  const processMathJaxContent = (inputStrings) => {
-    if (!inputStrings) return [];
+  // Hook for MathJax re-rendering
+    useEffect(() => {
+      if (window.MathJax) {
+        window.MathJax.typesetPromise().catch((err) =>
+          console.error("MathJax typesetting failed:", err)
+        );
+      }
+    }, [currentQuestionIndex]);
+
+
+    // const processMathJaxContent = (inputString) => {
+    //   if (!inputString) return [];
+    //   const cleanedInput = inputString
+    //     .replace("\\begin{aligned}", "")
+    //     .replace("\\end{aligned}", "")
+    //     .replaceAll("&", "")
+    //     .trim();
+    //   return cleanedInput.split("\\\\").map((line) => `\\(${line.trim()}\\)`);
+    // };
   
-    const cleanedInput = inputStrings
-      .replace("\\begin{aligned}", "")
-      .replace("\\end{aligned}", "")
-      .replaceAll("&", "")
-      .trim(); // Remove spaces;
+    const processMathJaxContent = (inputString) => {
+      if (!inputString) return [];
+    
+      const cleanedInput = inputString
+        .replace("\\begin{aligned}", "")
+        .replace("\\end{aligned}", "")
+        .replaceAll("&", "")
+        .trim();
+    
+      return [`\\(${cleanedInput}\\)`]; // Returning an array with a single formatted string
+    };
+    
+    const mathJaxConfig = {
+      tex: {
+        inlineMath: [["$", "$"], ["\\(", "\\)"]],
+      },
+      startup: {
+        typeset: true,
+      },
+    };
+
+  // const processMathJaxContent = (inputStrings) => {
+  //   if (!inputStrings) return [];
   
-    // Split by line breaks (\\)
-    return cleanedInput.split("\\\\").map((line) => `\\(${line}\\)`);
-  };
+  //   const cleanedInput = inputStrings
+  //     .replace("\\begin{aligned}", "")
+  //     .replace("\\end{aligned}", "")
+  //     .replaceAll("&", "")
+  //     .trim(); // Remove spaces;
+  
+  //   // Split by line breaks (\\)
+  //   return cleanedInput.split("\\\\").map((line) => `\\(${line}\\)`);
+  // };
+
   return (
+    <MathJaxContext config={mathJaxConfig}>
     <div className="booster-container">
 
       <div className="dfjs">
@@ -532,15 +575,13 @@ const BoosterReview = ({ homeId }) => {
         <div className="question-box">
 
 {questions[currentQuestionIndex]?.question && (
-  console.log('newtes',questions[currentQuestionIndex]?.question),
-  <MathJaxContext>
+  <>
 {questions[currentQuestionIndex]?.question.map((qItem, index) => (
-  // <div key={index}>
-  console.log('newteqItems',qItem),
+
   <React.Fragment key={index}>
     {qItem.type == "text" ? (
       questions[currentQuestionIndex].is_latex ? (
-        console.log('is_latex',questions[currentQuestionIndex].is_latex),
+       
         <div
             style={{
               maxWidth: "100%",
@@ -560,7 +601,7 @@ const BoosterReview = ({ homeId }) => {
   ))}
         </div>
       ) : (
-        console.log('is_latex2',questions[currentQuestionIndex].is_latex),
+       
         <p className="boosterQuestion"
           dangerouslySetInnerHTML={{
             __html: DOMPurify.sanitize(qItem.content),
@@ -576,9 +617,8 @@ const BoosterReview = ({ homeId }) => {
       />
     ) : null}
     </React.Fragment>
-  /* </div> */
 ))}
-</MathJaxContext>
+</>
 )}
 
           {/* <p className="boosterQuestion"
@@ -618,7 +658,7 @@ const BoosterReview = ({ homeId }) => {
                   <span className="option-label-box">{String.fromCharCode(65 + index)}</span>
 
 
-<MathJaxContext>
+<>
                               
                               
                                                   {option.map((optionchild, optIndex) => (
@@ -663,7 +703,7 @@ const BoosterReview = ({ homeId }) => {
                                               ) : null}
                                       </div>
                                     ))}
-                              </MathJaxContext>
+                              </>
 
                   {/* <span className="option-text" dangerouslySetInnerHTML={{ __html: option }} /> */}
 
@@ -692,7 +732,7 @@ const BoosterReview = ({ homeId }) => {
             </div>
             <div style={{ marginTop: "10px" }}>
 
-   <MathJaxContext>
+   <>
 {questions[currentQuestionIndex]?.correct_solution.map((qItem, index) => (
   // <div key={index}>
   <React.Fragment key={index}>
@@ -735,7 +775,7 @@ const BoosterReview = ({ homeId }) => {
     </React.Fragment>
   /* </div> */
 ))}
-</MathJaxContext>
+</>
 
               {/* <p>
                 {questions[currentQuestionIndex]?.correct_solution}
@@ -954,6 +994,7 @@ const BoosterReview = ({ homeId }) => {
       />
       {isLoader ? <LoaderPaa /> : ""}
     </div>
+    </MathJaxContext>
   );
 };
 
