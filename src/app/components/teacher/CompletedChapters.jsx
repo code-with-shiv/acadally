@@ -15,6 +15,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import StartChapterModal from './modals/StartChapterModal';
 import { useChapterData } from '../../hooks/teacher/useChapterData';
 import Loader from "../../components/teacher/Loader";
+import Skeleton from '../../components/Skeleton';
 
 const CompletedChapters = () => {
     const router = useRouter();
@@ -74,7 +75,7 @@ const CompletedChapters = () => {
 
     return (
         <div className="class-overview-container">
-            {chaptersLoading ? <Loader /> : ''}
+            {/* {chaptersLoading ? <Loader /> : ''} */}
             <div className="class-overview-header">
                 <div className="classheading">
                     <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
@@ -99,7 +100,29 @@ const CompletedChapters = () => {
                         </tr>
                     </thead>
                     <tbody>
-                        {CompletedChapters?.chapters?.map((chapter, index) => (
+                    {chaptersLoading ? (
+                            Array.from({ length: 3 }).map((_, index) => (
+                                <tr key={index}>
+                                    <td className="student-name">
+                                        <div className="student-info">
+                                            <div className="icon-container">
+                                                <Skeleton width="30px" height="30px" borderRadius="50%" />
+                                            </div>
+                                            <Skeleton width="100px" height="20px" style={{ marginLeft: '10px' }} />
+                                        </div>
+                                    </td>
+                                    <td className="concept-reach">
+                                        <Skeleton width="50px" height="50px" borderRadius="50%" />
+                                    </td>
+                                    <td className="learning-index">
+                                        <Skeleton width="80px" height="10px" style={{ marginBottom: '5px' }} />
+                                        <Skeleton width="100%" height="10px" />
+                                    </td>
+                                </tr>
+                            ))
+                        ) : (
+
+                         CompletedChapters?.chapters?.map((chapter, index) => (
                             <tr key={index}>
                                 <td className="student-name">
                                     <div className="student-info">
@@ -143,7 +166,8 @@ const CompletedChapters = () => {
                                     </button>
                                 </td>
                             </tr>
-                        ))}
+                            ))
+                        )}
                     </tbody>
                 </table>
             </div>

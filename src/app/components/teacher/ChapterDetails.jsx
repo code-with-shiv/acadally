@@ -27,6 +27,11 @@ import Loader from "../../components/teacher/Loader";
 import Skeleton from "../../components/Skeleton";
 import axiosInstance from '../../auth';
 
+import katex from 'katex';
+import { MathJax, MathJaxContext } from "better-react-mathjax";
+
+import 'katex/dist/katex.min.css';
+
 const Mensuration = () => {
   const router = useRouter();
   const [selectedClass, setSelectedClass] = useState(null);
@@ -52,7 +57,6 @@ const Mensuration = () => {
   const [isCRQChecked, setIsCRQChecked] = useState(false);
   const [isCLTChecked, setIsCLTChecked] = useState(false);
   const [isAllTopicsAssigned, setIsAllTopicsAssigned] = useState(true);
-  console.log("isMilestoneVisible", ChapterData?.end_confirmation_disabled);
 
   useEffect(() => {
     if (ChapterData?.end_confirmation_disabled !== undefined) {
@@ -96,13 +100,9 @@ const Mensuration = () => {
     setIsLoader(true);
     const fetchClasses = async () => {
       try {
-        console.log("ChapterData?.gradenew", ChapterData?.grade);
-        console.log("courseId", courseId);
         const response = await axiosInstance.get(
           `/teacherapis/classes/list/?grade=${ChapterData?.grade}&course_id=${courseId}`
         );
-
-        console.log('API Response:', response);
 
         if (response.status === 200) {
           const classOptions = response?.data?.data?.map((classData) => ({
@@ -112,7 +112,6 @@ const Mensuration = () => {
             courseId: classData.course_id,
           }));
 
-          console.log('Processed Class Options:', classOptions);
           if (classOptions.length > 0) {
             setClassOptionsData(classOptions);
           }
@@ -143,8 +142,6 @@ const Mensuration = () => {
     const newSectionId = selectedOption.sectionId;
     const newCourseId = selectedOption.courseId;
 
-    console.log("Selected Class:newSectionId", newSectionId, newCourseId, chapterId);
-
     setSelectedClass(selectedOption);  // Update selected class
     if (newSectionId && newCourseId && chapterId) {
       setClassId(newSectionId);
@@ -160,14 +157,6 @@ const Mensuration = () => {
 
   const handleStartChapter = async () => {
     setIsLoader(true);
-    console.log(
-      "chapter_id",
-      chapterId,
-      "course_id",
-      courseId,
-      "class_id",
-      classId
-    );
     try {
       const topic_ids = selectedTopicIds;
       if (!topic_ids.length) {
@@ -178,8 +167,6 @@ const Mensuration = () => {
         const date = new Date(dueDate);
         timestamp = Math.floor(date.getTime() / 1000); // Convert to seconds
       }
-      console.log("timestamp", timestamp);
-      console.log("isCRQChecked", dueDate);
       const payload = {
         chapter_id: chapterId,
         course_id: courseId,
@@ -199,7 +186,6 @@ const Mensuration = () => {
       if (classId && courseId && chapterId) {
         fetchData(classId, courseId, chapterId);
       }
-      console.log("API Response:", response);
     } catch (err) {
       toast.error("Error starting chapter. Please try again.");
       console.error("Error starting chapter:", err);
@@ -209,9 +195,7 @@ const Mensuration = () => {
     }
   };
 
-  console.log("selectedTopicIds1", selectedTopicIds);
   const handleAssignTopic = async (endConfirmationValue) => {
-    console.log("dueDate", dueDate);
     const topic_ids = selectedTopicIds.filter(
       (id) =>
         !ChapterData?.topics?.find(
@@ -219,7 +203,6 @@ const Mensuration = () => {
         )
     );
 
-    console.log('endConfirmationValueendConfirmationValue', endConfirmationValue);
     if (endConfirmationValue) {
       console.log('endConfirmationValue', 1);
     } else {
@@ -235,14 +218,7 @@ const Mensuration = () => {
       }
     }
     setIsLoader(true);
-    console.log(
-      "chapter_id",
-      chapterId,
-      "course_id",
-      courseId,
-      "class_id",
-      classId
-    );
+
     try {
 
       let timestamp = null;
@@ -250,7 +226,6 @@ const Mensuration = () => {
         const date = new Date(dueDate);
         timestamp = Math.floor(date.getTime() / 1000); // Convert to seconds
       }
-      console.log("timestamp", timestamp); // Output: 1739337600
 
       const payload = {
         chapter_id: chapterId,
@@ -353,15 +328,6 @@ const Mensuration = () => {
       setCourseId(newCourseId);
       setSelectedClass(selectedOption);
 
-      console.log(
-        "newSectionId",
-        newSectionId,
-        "newCourseId",
-        newCourseId,
-        "chapterId",
-        chapterId
-      );
-
       const data = await fetchData(newSectionId, newCourseId, chapterId);
       if (!data || Object.keys(data).length === 0) {
         console.warn("Fetched data is empty. Resetting ChapterData.");
@@ -371,14 +337,7 @@ const Mensuration = () => {
 
   const openEndChapterModal = async () => {
     setIsLoader(true);
-    console.log(
-      "chapter_id",
-      chapterId,
-      "course_id",
-      courseId,
-      "class_id",
-      classId
-    );
+
     const topic_ids = selectedTopicIds.filter(
       (id) =>
         !ChapterData?.topics?.find(
@@ -389,9 +348,8 @@ const Mensuration = () => {
     let timestamp = null;
     if (dueDate && dueDate !== "") {
       const date = new Date(dueDate);
-      timestamp = Math.floor(date.getTime() / 1000); // Convert to seconds
+      timestamp = Math.floor(date.getTime() / 1000);
     }
-    console.log("timestamp", timestamp);
 
     try {
       const response = await updateEndedChapter(
@@ -454,7 +412,6 @@ const Mensuration = () => {
       (topic) => topic.topic_status === false
     );
     setIsAllTopicsAssigned(hasUnassignedTopics);
-    console.log("hasUnassignedTopics", hasUnassignedTopics);
   }, [ChapterData]);
 
   const handleCheckboxChange = (e) => {
@@ -463,9 +420,6 @@ const Mensuration = () => {
     // Update the local state
     setisModalEndConfirmation(isChecked);
     setIsMilestoneVisible(isChecked);
-
-    // Optionally, send the updated state to the API or handle it elsewhere
-    console.log("Milestone checkbox toggled:", isChecked);
   };
 
   const [view, setView] = useState("teacher");
@@ -488,14 +442,14 @@ const Mensuration = () => {
   const handleNextQuestion = () => {
     if (currentQuestionIndex < dummyQuestions.length - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
-      setShowAnswer(false); // Hide answer when navigating
+      setShowAnswer(false);
     }
   };
 
   const handlePrevQuestion = () => {
     if (currentQuestionIndex > 0) {
       setCurrentQuestionIndex(currentQuestionIndex - 1);
-      setShowAnswer(false); // Hide answer when navigating
+      setShowAnswer(false);
     }
   };
 
@@ -503,63 +457,53 @@ const Mensuration = () => {
     setShowAnswer(!showAnswer);
   };
 
-  const handleQuestionData = async (
-    class_id,
-    chapter_id,
-    course_id,
-    topic_id,
-    type
-  ) => {
+  const handleQuestionData = async (class_id, chapter_id, course_id, topic_id, type) => {
     setIsLoader(true);
+
     const transformApiResponse = (apiResponse) => {
       if (!apiResponse || !apiResponse.data || !apiResponse.data.questions) {
         return [];
       }
+
       return apiResponse.data.questions.map((q) => ({
-        solution: q.correct_solution, // Keep HTML tags
-        question: q.questiontext, // Keep HTML tags
-        options: q.options.map((opt) => opt.optiontext), // Keep HTML tags in options
-        correct:
-          q.options.find((opt) => opt.options === q.correctoption)
-            ?.optiontext || "",
+        solution: q.correct_solution.map((sol) => sol.content).join(' '), // Combine solution content
+        question: q.questiontext.map((text) => text.content).join(' '), // Combine question content
+        options: q.options.map((opt) => ({
+          optiontext: opt.optiontext.map((text) => text.content).join(' '), // Combine option text content
+          option: opt.options,
+        })),
+        correct: q.options.find((opt) => opt.options === q.correctoption)?.optiontext.map((text) => text.content).join(' ') || "",
+        isLatex: q.is_latex, // Include latex flag
       }));
     };
 
     try {
-      const response = await fetchQuestionList(
-        class_id,
-        chapter_id,
-        course_id,
-        topic_id,
-        type
-      );
-
-      console.log("API Response: fetchcriticaltaskslist", response);
+      const response = await fetchQuestionList(class_id, chapter_id, course_id, topic_id, type);
 
       const transformedData = transformApiResponse(response);
 
-      console.log("API Response: transformedData", transformedData);
       setSelectedAssignment(transformedData);
       setDummyQuestions(transformedData);
-      // Optionally set your state if you want to use the response data:
-      // console.log();
-      // setTodoTasksListData(response);
-      // setNotificationsCount(response.message.data.notification.length);
-      // setIsModalOpen(true);
     } catch (err) {
       console.error("Error fetching chapter details:", err);
-      // Optionally show a toast error if needed:
-      // toast.error('Error chapter details. Please try again.');
     } finally {
-      // Optionally handle any cleanup or set loading state here
       setIsLoader(false);
-      // setIsAssignModalOpen(false);
+    }
+  };
+
+  const renderLatex = (latexString) => {
+    if (!latexString) return null;
+    try {
+      return katex.renderToString(latexString, {
+        throwOnError: false,
+      });
+    } catch (error) {
+      console.error("Error rendering LaTeX:", error);
+      return latexString;
     }
   };
 
   const handleCompletetopic = async () => {
-    console.log("Completetopic");
-    console.log("--------------------------------", dueDate);
     try {
       const topic_ids = selectedTopicIds.filter(
         (id) =>
@@ -570,31 +514,23 @@ const Mensuration = () => {
 
       let timestamp = null;
       if (dueDateTopic && dueDateTopic !== "") {
-        console.log("testing due date");
         const date = new Date(dueDateTopic);
         timestamp = Math.floor(date.getTime() / 1000); // Convert to seconds
       }
-      console.log("timestamp", timestamp);
-      console.log("isCRQChecked", dueDateTopic);
       const payload = {
         chapter_id: chapterId,
         course_id: courseId,
         section_id: classId,
         topic_ids,
         ...(isCLTChecked && { is_CLT_available: true }),
-        // ...(dueDate && { chapter_due_date: timestamp }),
       };
-
-      console.log("payload", payload);
 
       const response = await updateEndedChapterTopic(payload);
 
       if (classId && courseId && chapterId) {
         fetchData(classId, courseId, chapterId);
       }
-      console.log("API Response:", response);
     } catch (err) {
-      // toast.error('Error starting chapter. Please try again.');
       console.error("Error starting chapter:", err);
     } finally {
       // setIsLoading(false);
@@ -609,28 +545,23 @@ const Mensuration = () => {
 
     let classOption;
 
-    // If class_id and course_id exist, find the matching option
     if (class_id && course_id) {
       classOption = classOptionsData.find(
         (option) => option.sectionId === class_id && option.courseId === course_id
       );
     }
 
-    // If no match is found, select the first option in the list as fallback
     if (!classOption && classOptionsData.length > 0) {
       classOption = classOptionsData[0];
     }
 
-    // Set the selected class option if found
     if (classOption) {
       setSelectedClass(classOption);
     }
   }, [classOptionsData]);
 
   const stripHTML = (html) => {
-    // Keep <img> tags and replace any HTML entities
     let cleaned = html.replace(/<img[^>]*src="([^"]+)"[^>]*>/g, '<img src="$1" />'); // Preserve <img> tags
-    // Remove all other HTML tags
     cleaned = cleaned.replace(/<[^>]*>/g, "");
     cleaned = cleaned.replace(/&nbsp;/g, " ");
     cleaned = cleaned.replace(/&amp;/g, "&");
@@ -650,7 +581,6 @@ const Mensuration = () => {
     <div className="class-overview-container">
       {loading ? (
         <>
-          {/* Skeleton for the header */}
           <div className="class-overview-header">
             <div className="classheading">
               <Skeleton width={150} height={25} />
@@ -664,12 +594,10 @@ const Mensuration = () => {
             </div>
           </div>
 
-          {/* Skeleton for the CRQ section */}
           <div className="chart-section topic-title mb20">
             <Skeleton width="100%" height={50} />
           </div>
 
-          {/* Skeleton for the Topics section */}
           <div className="topics-section">
             <h3 className="section-title">
               <Skeleton width={150} height={20} />
@@ -693,7 +621,6 @@ const Mensuration = () => {
             </div>
           </div>
 
-          {/* Skeleton for the Action Section */}
           <div className="action-section topic-title mt30">
             <Skeleton width={150} height={40} style={{ marginRight: "10px" }} />
             <Skeleton width={150} height={40} />
@@ -701,14 +628,12 @@ const Mensuration = () => {
         </>
       ) : (
         <>
-          {/* Actual Data Rendering */}
           <div className="class-overview-header">
             <div className="classheading">
               <span onClick={() => router.back()} style={{ cursor: "pointer" }}>
                 <Image src={Left} alt="Back Icon" width={20} height={20} />
               </span>
               <h2>{ChapterData?.chapter_name}</h2>{" "}
-              {/* Display chapter name from API */}
             </div>
 
             <div style={{ display: "flex", gap: "10px" }}>
@@ -942,11 +867,7 @@ const Mensuration = () => {
                                 Multimedia
                               </h4>
                               {topic.multimedias.map((media, idx) => {
-                                console.log("media", media); // Correct way to log inside .map()
-                                console.log(
-                                  "idx",
-                                  topic?.assignments[0]?.question_count
-                                );
+
                                 return (
                                   <div key={idx} className="media-item">
                                     <Image
@@ -1178,17 +1099,38 @@ const Mensuration = () => {
                       ) : null}
 
                     <div className='mt30 dfa' style={{ gap: "10px" }}>
+                      <button
+                        onClick={() =>
+                          ChapterData?.chapter_status === "completed"
+                            ? handleCompletetopic()
+                            : openAssignModal()
+                        }
+                        className={
+                          isMilestoneVisible
+                            ? "modal-yes-button"
+                            : "modal-no-button"
+                        }
+                        style={
+                          !isMilestoneVisible
+                            ? {
+                              marginTop: "25px",
+                              fontSize: "15px",
+                              padding: "10px 40px",
+                            }
+                            : {}
+                        }
+                      >
+                        {ChapterData?.chapter_status === "completed"
+                          ? "Assign Pending"
+                          : isMilestoneVisible
+                            ? "End Chapter"
+                            : ChapterData?.chapter_status === "ongoing"
+                              ? "Assign Topic"
+                              : "Start & Assign"}
+                      </button>
+                      {ChapterData?.chapter_status == "completed" ? (
                         <button
-                          onClick={() =>
-                            ChapterData?.chapter_status === "completed"
-                              ? handleCompletetopic()
-                              : openAssignModal()
-                          }
-                          className={
-                            isMilestoneVisible
-                              ? "modal-yes-button"
-                              : "modal-no-button"
-                          }
+                          className="modal-no-button"
                           style={
                             !isMilestoneVisible
                               ? {
@@ -1199,32 +1141,11 @@ const Mensuration = () => {
                               : {}
                           }
                         >
-                          {ChapterData?.chapter_status === "completed"
-                            ? "Assign Pending"
-                            : isMilestoneVisible
-                              ? "End Chapter"
-                              : ChapterData?.chapter_status === "ongoing"
-                                ? "Assign Topic"
-                                : "Start & Assign"}
+                          View Reports
                         </button>
-                        {ChapterData?.chapter_status == "completed" ? (
-                          <button
-                            className="modal-no-button"
-                            style={
-                              !isMilestoneVisible
-                                ? {
-                                  marginTop: "25px",
-                                  fontSize: "15px",
-                                  padding: "10px 40px",
-                                }
-                                : {}
-                            }
-                          >
-                            View Reports
-                          </button>
-                          
-                          
-                        ) : null}
+
+
+                      ) : null}
                     </div>
                   </>
                 )}
@@ -1307,10 +1228,9 @@ const Mensuration = () => {
                 </div>
 
                 {/* Conditionally render teacher view */}
+
                 {view === "teacher" && (
                   <div className="teacherView">
-
-
                     {selectedAssignment.map((q, index) => (
                       <div
                         className="quiz-container"
@@ -1321,31 +1241,34 @@ const Mensuration = () => {
                           flexDirection: "column",
                         }}
                       >
-
-
                         <div className="question">
-                          {stripHTML(q.question)}
+                          {q.isLatex ? (
+                            <div dangerouslySetInnerHTML={{ __html: renderLatex(q.question) }} />
+                          ) : (
+                            <div>{stripHTML(q.question)}</div>
+                          )}
                         </div>
 
                         <div>
                           {q.options.map((option, idx) => (
                             <div key={idx} className="option">
                               <span
-                                className={`option-label ${option === q.correct ? "highlight-answer" : ""
-                                  }`}
+                                className={`option-label ${option.optiontext === q.correct ? "highlight-answer" : ""}`}
                               >
                                 {String.fromCharCode(65 + idx)}
                               </span>
-                              < div className='questionOption'>{stripHTML(option)}</div>
-
+                              <div
+                                className="questionOption"
+                                dangerouslySetInnerHTML={{
+                                  __html: q.isLatex ? renderLatex(option.optiontext) : stripHTML(option.optiontext),
+                                }}
+                              />
                             </div>
                           ))}
                         </div>
                       </div>
                     ))}
-
                   </div>
-
                 )}
 
                 {view === "student" && (
@@ -1361,23 +1284,31 @@ const Mensuration = () => {
                         }}
                       >
                         <div className="question">
-                          {stripHTML(dummyQuestions[currentQuestionIndex].question)} {/* Cleaned Question */}
+                          {dummyQuestions[currentQuestionIndex].isLatex ? (
+                            <div dangerouslySetInnerHTML={{ __html: renderLatex(dummyQuestions[currentQuestionIndex].question) }} />
+                          ) : (
+                            <div>{stripHTML(dummyQuestions[currentQuestionIndex].question)}</div>
+                          )}
                         </div>
 
                         <div>
-                          {dummyQuestions[currentQuestionIndex].options.map(
-                            (option, idx) => (
-                              <label key={idx} className="option">
-                                <input type="radio" name="answer" />
-                                <span className="option-label" >{String.fromCharCode(65 + idx)}</span>
-                                <div className='questionOption'>{stripHTML(option)}</div> {/* Cleaned Option */}
-                              </label>
-                            )
-                          )}
+                          {dummyQuestions[currentQuestionIndex].options.map((option, idx) => (
+                            <label key={idx} className="option">
+                              <input type="radio" name="answer" />
+                              <span className="option-label">{String.fromCharCode(65 + idx)}</span>
+                              <div
+                                className="questionOption"
+                                dangerouslySetInnerHTML={{
+                                  __html: dummyQuestions[currentQuestionIndex].isLatex
+                                    ? renderLatex(option.optiontext)
+                                    : stripHTML(option.optiontext),
+                                }}
+                              />
+                            </label>
+                          ))}
                         </div>
                       </div>
 
-                      {/* Answer Box (Visible only when 'Show Answer' is clicked) */}
                       {showAnswer && (
                         <div className="answer-box">
                           <p className="correct-answer">
@@ -1385,9 +1316,7 @@ const Mensuration = () => {
                             <span className="answer-circle">
                               {String.fromCharCode(
                                 65 +
-                                dummyQuestions[
-                                  currentQuestionIndex
-                                ].options.indexOf(
+                                dummyQuestions[currentQuestionIndex].options.indexOf(
                                   dummyQuestions[currentQuestionIndex].correct
                                 )
                               )}
@@ -1395,33 +1324,24 @@ const Mensuration = () => {
                           </p>
                           <h4>Solution</h4>
                           <div className="solution-content">
-                            <p>
-                              {dummyQuestions[currentQuestionIndex].solution}
-                            </p>
+                            <div dangerouslySetInnerHTML={{ __html: renderLatex(dummyQuestions[currentQuestionIndex].solution) }} />
                           </div>
                         </div>
                       )}
                     </div>
 
-                    {/* Navigation Buttons */}
                     <div className="popup-footer">
                       <span
                         className="prev-button"
                         onClick={handlePrevQuestion}
                         style={{
-                          cursor:
-                            currentQuestionIndex === 0
-                              ? "not-allowed"
-                              : "pointer",
+                          cursor: currentQuestionIndex === 0 ? "not-allowed" : "pointer",
                           opacity: currentQuestionIndex === 0 ? 0.5 : 1,
                         }}
                       >
                         <FaChevronLeft />
                       </span>
-                      <span
-                        className="show-answer-button"
-                        onClick={toggleShowAnswer}
-                      >
+                      <span className="show-answer-button" onClick={toggleShowAnswer}>
                         {showAnswer ? "Hide Answer" : "Show Answer"}
                       </span>
                       <span
@@ -1432,10 +1352,7 @@ const Mensuration = () => {
                             currentQuestionIndex === dummyQuestions.length - 1
                               ? "not-allowed"
                               : "pointer",
-                          opacity:
-                            currentQuestionIndex === dummyQuestions.length - 1
-                              ? 0.5
-                              : 1,
+                          opacity: currentQuestionIndex === dummyQuestions.length - 1 ? 0.5 : 1,
                         }}
                       >
                         <FaChevronRight />
@@ -1443,6 +1360,7 @@ const Mensuration = () => {
                     </div>
                   </div>
                 )}
+
               </div>
             </div>
           )}
@@ -1549,7 +1467,7 @@ const Mensuration = () => {
         </>
       )
       }
-      {isLoader ? <Loader /> : ""}
+      {/* {isLoader ? <Loader /> : ""} */}
     </div >
   );
 };

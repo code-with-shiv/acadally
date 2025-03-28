@@ -60,17 +60,8 @@ const Todo = () => {
     fetchData();
   }, [recallTodo]);
 
-  const handleTodoList = async (
-    type,
-    class_id,
-    course_id,
-    chapter_id,
-    school_id,
-    header,
-    case_message
+  const handleTodoList = async (type, class_id, course_id, chapter_id, school_id, header, case_message) => {
 
-  ) => {
-    // setIsLoader(true);
     if (type == 1) {
       router.push(
         `/teacher/class_overview/upcoming_chapters?class_id=${class_id}&course_id=${course_id}`
@@ -80,7 +71,6 @@ const Todo = () => {
         `/teacher/chapter_details?chapter_id=${chapter_id}&class_id=${class_id}&course_id=${course_id}`
       );
     } else {
-      // TodoListUpdate
       try {
         const response = await TodoListUpdate(
           school_id,
@@ -106,47 +96,12 @@ const Todo = () => {
       setActiveType(isActive ? null : type); // Toggle active state
     };
 
-    //   const StatCard = ({ type, label }) => {
-    //     const isActive = activeType === type;
-    //     const handleClick = () => {
-    //       setActiveType(isActive ? null : type);
-    //     };
-
-
-    //     return (
-    //       <div
-    //         className={`stat-card ${isActive ? `${type} active` : ""}`}
-    //         onClick={handleClick}
-    //         style={{
-    //           display: "flex",
-    //           gap: "15px",
-    //           padding: "10px",
-    //           cursor: "pointer",
-    //           backgroundColor: isActive ? "#6166AE" : "#f0f0f0",
-    //           color: isActive ? "white" : "black",
-    //         }}
-    //       >
-    //         <HiFlag />
-    //         <div className="class-cont" style={{ textAlign: "left" }}>
-    //           <p style={{ fontSize: "13px" }}>{label}</p>
-    //         </div>
-    //       </div>
-    //     );
-    //   };
-
-    //   const filteredTasks =
-    //     activeType === null
-    //       ? todoTasksListData?.message?.data?.notification || []
-    //       : todoTasksListData?.message?.data?.notification?.filter(
-    //           (task) => task.priority === activeType
-    //         ) || [];
 
 
     return (
       <div
         className={`stat-card ${isActive ? `${type} active` : isGray ? "gray" : type
           }`}
-        // className={`stat-card ${isActive ? `${type} active` : ""}`}
         onClick={handleClick}
         style={{
           display: "flex",
@@ -179,9 +134,24 @@ const Todo = () => {
       ) || [];
 
 
-      const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
-        router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
-      };
+  const handleChapterReportClick = async (type, class_id, course_id, chapter_id, grade, school_id, header, case_message) => {
+    try {
+      const response = await TodoListUpdate(
+        school_id,
+        header,
+        case_message,
+        class_id,
+        course_id,
+        chapter_id
+      );
+    } catch (err) {
+      console.error("Error TodoListUpdate", err);
+    } finally {
+      setRecallTodo((pre) => (pre === 0 ? 1 : 0));
+      router.push(`reports/chapterdetails/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&grade=${grade}`);
+      // setIsLoader(false);
+    }
+  };
   return (
     <div className="main-content">
       <div className="class-overview-header">
@@ -218,19 +188,6 @@ const Todo = () => {
             setActiveType={setActiveType}
           />
         </div>
-
-
-
-
-
-
-
-
-
-
-
-
-        {/* {todoTasksListData?.message?.data?.notification?.map((task, index) => ( */}
         {filteredTasks.map((task, index) => (
 
           task.header_condition == "appreciation_messages" ? (
@@ -301,8 +258,6 @@ const Todo = () => {
               className="chart-section mb20 mt20"
               filter={task.priority}
             >
-              {/* <div className="dfjs todocardtop {task.priority == high ? high-head : task.priority == high ? midum-head : task.priority == high ? low-head : ''}"> */}
-
               <div className={`dfjs todocardtop ${task.priority === "high" ? "high-head" :
                 task.priority === "medium" ? "medium-head" :
                   task.priority === "low" ? "low-head" : ""
@@ -310,7 +265,6 @@ const Todo = () => {
                 <p>{task.header}</p>
                 <span>{task.class_name}</span>
               </div>
-              {/* <div className="dfjs {task.priority == high ? highborder : task.priority == high ? mediumborder : task.priority == high ? lowborder: ''}"> */}
               <div className={`dfjs ${task.priority === "high" ? "highborder" :
                 task.priority === "medium" ? "mediumborder" :
                   task.priority === "low" ? "lowborder" : ""
@@ -466,14 +420,28 @@ const Todo = () => {
                             task.header,
                             task.case
                           )
-                        }
+                        } 
                       >
                         Ok, Thank you
                       </button>
                     </>
                   ) : task.header_condition === "reports" ? (
                     <>
-                      <button className="modal-yes-button" onClick={() => handleChapterReportClick(task.section_id, task.course_id, task.chapter_id, task.grade)}>View Reports</button>
+                      <button className="modal-yes-button"
+                        onClick={() =>
+                          handleChapterReportClick(
+                            0,
+                            task.section_id,
+                            task.course_id,
+                            task.chapter_id,
+                            task.grade,
+                            task.school_id,
+                            task.header,
+                            task.case
+                          )
+                        }
+                      >
+                        View Reports</button>
                     </>
                   ) : null}
                 </div>
@@ -485,438 +453,4 @@ const Todo = () => {
     </div>
   );
 };
-
 export default Todo;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// "use client"
-// import React, { useEffect, useState } from "react";
-// import Image from "next/image";
-// import { HiFlag } from "react-icons/hi";
-// import left from "../../../../public/images/teacher/left.svg";
-// import { fetchtodotaskslist } from "../../api/teacherAPI";
-// import { TodoListUpdate } from "../../api/teacherAPI";
-// import { useRouter } from "next/navigation";
-
-// const Todo = () => {
-//   const router = useRouter();
-//   const [activeType, setActiveType] = useState("high"); // Default active is "high"
-//   const [recallTodo, setRecallTodo] = useState(0);
-//   const [todoTasksListData, setTodoTasksListData] = useState([]);
-
-//   useEffect(() => {
-//     const fetchData = async () => {
-//       try {
-//         const response = await fetchtodotaskslist();
-//         console.log("API Response:", response);
-//         setTodoTasksListData(response);
-//       } catch (err) {
-//         console.error("Error fetching todo tasks:", err);
-//       }
-//     };
-
-//     fetchData();
-//   }, [recallTodo]);
-
-//   const handleTodoList = async (
-//     type,
-//     class_id,
-//     course_id,
-//     chapter_id,
-//     school_id,
-//     header,
-//     case_message
-//   ) => {
-//     if (type == 1) {
-//       router.push(
-//         `/teacher/class_overview/upcoming_chapters?class_id=${class_id}&course_id=${course_id}`
-//       );
-//     } else if (type == 2 || type == 3) {
-//       router.push(
-//         `/teacher/chapter_details?chapter_id=${chapter_id}&class_id=${class_id}&course_id=${course_id}`
-//       );
-//     } else {
-//       try {
-//         await TodoListUpdate(
-//           school_id,
-//           header,
-//           case_message,
-//           class_id,
-//           course_id,
-//           chapter_id
-//         );
-//       } catch (err) {
-//         console.error("Error updating todo list:", err);
-//       } finally {
-//         setRecallTodo((prev) => (prev === 0 ? 1 : 0));
-//       }
-//     }
-//   };
-
-//   const StatCard = ({ type, label }) => {
-//     const isActive = activeType === type;
-//     const handleClick = () => {
-//       setActiveType(isActive ? null : type);
-//     };
-
-//     return (
-//       <div
-//         className={`stat-card ${isActive ? `${type} active` : ""}`}
-//         onClick={handleClick}
-//         style={{
-//           display: "flex",
-//           gap: "15px",
-//           padding: "10px",
-//           cursor: "pointer",
-//           backgroundColor: isActive ? "#6166AE" : "#f0f0f0",
-//           color: isActive ? "white" : "black",
-//         }}
-//       >
-//         <HiFlag />
-//         <div className="class-cont" style={{ textAlign: "left" }}>
-//           <p style={{ fontSize: "13px" }}>{label}</p>
-//         </div>
-//       </div>
-//     );
-//   };
-
-//   const filteredTasks =
-//     activeType === null
-//       ? todoTasksListData?.message?.data?.notification || []
-//       : todoTasksListData?.message?.data?.notification?.filter(
-//           (task) => task.priority === activeType
-//         ) || [];
-
-//   return (
-//     <div className="main-content">
-//       <div className="class-overview-header">
-//         <div className="classheading">
-//           <span>
-//             <Image src={left} alt="Left Icon" width={20} height={20} />
-//           </span>
-//           <h2>My Priority Tasks</h2>
-//         </div>
-//       </div>
-
-//       <div className="my-classes-section">
-//         <p className="mb20 col4">Stay ahead by completing all tasks promptly</p>
-//         <div className="classes-container" style={{ width: "75%" }}>
-//           <StatCard type="high" label="High" />
-//           <StatCard type="medium" label="Medium" />
-//           <StatCard type="low" label="Low" />
-//         </div>
-
-//         {filteredTasks.map((task, index) => (
-//           <div
-//             key={index}
-//             className="chart-section mb20 mt20"
-//             filter={task.priority}
-//           >
-//             <div className="dfjs todocardtop high-head">
-//               <p>{task.header}</p>
-//               <span>{task.class_name}</span>
-//             </div>
-//             <div className="dfjs highborder">
-//               <div className="df ml10">
-//                 <p className="chapter-name" style={{ fontSize: "18px", color: "#6166AE" }}>
-//                   {task.notification_message.title}
-//                 </p>
-//                 <p className="subheading">{task.notification_message.message}</p>
-//               </div>
-//               <div className="df" style={{ gap: "10px", flexDirection: "row" }}>
-//                 {task.header_condition === "start_chapter" ? (
-//                   <>
-//                     <button
-//                       className="modal-no-button"
-//                       onClick={() =>
-//                         handleTodoList(
-//                           0,
-//                           task.section_id,
-//                           task.course_id,
-//                           task.chapter_id,
-//                           task.school_id,
-//                           task.header,
-//                           task.case
-//                         )
-//                       }
-//                     >
-//                       Not Yet, Starting Soon
-//                     </button>
-//                     <button
-//                       className="modal-yes-button"
-//                       onClick={() =>
-//                         handleTodoList(
-//                           1,
-//                           task.section_id,
-//                           task.course_id,
-//                           task.chapter_id,
-//                           task.school_id,
-//                           task.header,
-//                           task.case
-//                         )
-//                       }
-//                     >
-//                       Yes, Start Now
-//                     </button>
-//                   </>
-//                 ) : task.header_condition === "end_chapter" ? (
-//                   <>
-//                     <button
-//                       className="modal-no-button"
-//                       onClick={() =>
-//                         handleTodoList(
-//                           0,
-//                           task.section_id,
-//                           task.course_id,
-//                           task.chapter_id,
-//                           task.school_id,
-//                           task.header,
-//                           task.case
-//                         )
-//                       }
-//                     >
-//                       Not Yet, Ending Soon
-//                     </button>
-//                     <button
-//                       className="modal-yes-button"
-//                       onClick={() =>
-//                         handleTodoList(
-//                           2,
-//                           task.section_id,
-//                           task.course_id,
-//                           task.chapter_id,
-//                           task.school_id,
-//                           task.header,
-//                           task.case
-//                         )
-//                       }
-//                     >
-//                       Yes, End Now
-//                     </button>
-//                   </>
-//                 ) : task.header_condition === "assign_more_topics" ? (
-//                   <>
-//                     <button
-//                       className="modal-no-button"
-//                       onClick={() =>
-//                         handleTodoList(
-//                           0,
-//                           task.section_id,
-//                           task.course_id,
-//                           task.chapter_id,
-//                           task.school_id,
-//                           task.header,
-//                           task.case
-//                         )
-//                       }
-//                     >
-//                       No, End Chapter
-//                     </button>
-//                     <button
-//                       className="modal-yes-button"
-//                       onClick={() =>
-//                         handleTodoList(
-//                           3,
-//                           task.section_id,
-//                           task.course_id,
-//                           task.chapter_id,
-//                           task.school_id,
-//                           task.header,
-//                           task.case
-//                         )
-//                       }
-//                     >
-//                       Yes, Assign Topics
-//                     </button>
-//                   </>
-//                 ) : (
-//                   <button
-//                     className="modal-yes-button"
-//                     onClick={() =>
-//                       handleTodoList(
-//                         0,
-//                         task.section_id,
-//                         task.course_id,
-//                         task.chapter_id,
-//                         task.school_id,
-//                         task.header,
-//                         task.case
-//                       )
-//                     }
-//                   >
-//                     {task.header_condition === "general_reminders" ? "Ok, Got it" : "Ok, Thank you"}
-//                   </button>
-//                 )}
-//               </div>
-//             </div>
-//           </div>
-//         ))}
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Todo;

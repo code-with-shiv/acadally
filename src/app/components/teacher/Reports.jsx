@@ -549,25 +549,6 @@ const Reports = () => {
             </h2>
 
             <div className="chapter-cards">
-                {/* Loading state with Skeletons */}
-                {/* {classesLoading ? (
-                    <div className="classes-container">
-                        {Array.from({ length: 3 }).map((_, index) => (
-                            <div key={index} className="class-card">
-                                <div style={{ display: "flex", gap: "10px" }}>
-                                    <div className="icon-container">
-                                        <Skeleton width="30px" height="30px" borderRadius="50%" />
-                                    </div>
-                                    <div className="class-cont">
-                                        <Skeleton width="100px" height="20px" />
-                                        <Skeleton width="140px" height="15px" style={{ marginTop: "5px" }} />
-                                    </div>
-                                </div>
-                                <Skeleton width="180px" height="15px" style={{ marginTop: "10px" }} />
-                            </div>
-                        ))}
-                    </div>
-                ) : ( */}
                 <div className="classes-container">
                     {classes?.classes?.map((classItem, index) => (
                         <div className="chapter-cards" key={index} onClick={() => handleClassClick(classItem.section_id, classItem.course_id)}
@@ -585,8 +566,6 @@ const Reports = () => {
                         </div>
                     ))}
                 </div>
-
-                {/* )} */}
             </div>
 
 
@@ -604,8 +583,6 @@ const Reports = () => {
                     Recently Ended Chapter ({AssignedChapter?.total_recent_ended_chapters})
                 </button>
             </div>
-
-
             {/* Display Cards Based on Active Tab */}
             <div className="chapter-cards">
                 {data.map((chapter, index) => (
@@ -702,7 +679,7 @@ const Reports = () => {
                     </div>
                 </div>
             </Modal>
-            {isLoader ? <Loader /> : ""}
+            {/* {isLoader ? <Loader /> : ""} */}
         </div>
     );
 };
