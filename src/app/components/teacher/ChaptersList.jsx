@@ -239,7 +239,7 @@ const ChaptersList = () => {
                     ChapterData={ChapterData}
                 />
             )}
-            {chaptersLoading || isLoader ? <Loader /> : ''}
+            {/* {chaptersLoading || isLoader ? <Loader /> : ''} */}
         </div>
     );
 };

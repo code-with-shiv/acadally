@@ -1169,11 +1169,11 @@ const RedinessPerformance = () => {
                                                 label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.student_proficiency_level?.master * 100)}%</span>}
                                             />
                                         )}
-                                        <ProgressBar now={student.student_proficiency_level.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{MATH.floor(student.student_proficiency_level.proficiency * 100)}%</span>} />
+                                        <ProgressBar now={student.student_proficiency_level.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.student_proficiency_level.proficiency * 100)}%</span>} />
 
-                                        <ProgressBar now={student.student_proficiency_level.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{MATH.floor(student.student_proficiency_level.developing * 100)}%</span>} />
+                                        <ProgressBar now={student.student_proficiency_level.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.student_proficiency_level.developing * 100)}%</span>} />
 
-                                        <ProgressBar now={student.student_proficiency_level.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{MATH.floor(student.student_proficiency_level.critical * 100)}%</span>} />
+                                        <ProgressBar now={student.student_proficiency_level.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.student_proficiency_level.critical * 100)}%</span>} />
                                     </ProgressBar>
                                 </div>
                             </div>

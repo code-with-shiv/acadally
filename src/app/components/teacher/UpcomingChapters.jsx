@@ -100,7 +100,29 @@ const UpcomingChapter = () => {
                     </thead>
                     <tbody>
 
-                           {chapterList?.map((chapter, index) => (
+                    {UpcomingChapterLoading ? (
+                            Array.from({ length: 3 }).map((_, index) => (
+                                <tr key={index}>
+                                    <td className="student-name">
+                                        <div className="student-info">
+                                            <div className="icon-container">
+                                                <Skeleton width="30px" height="30px" borderRadius="50%" />
+                                            </div>
+                                            <Skeleton width="100px" height="20px" style={{ marginLeft: '10px' }} />
+                                        </div>
+                                    </td>
+                                    <td className="concept-reach">
+                                        <Skeleton width="50px" height="50px" borderRadius="50%" />
+                                    </td>
+                                    <td className="learning-index">
+                                        <Skeleton width="80px" height="10px" style={{ marginBottom: '5px' }} />
+                                        <Skeleton width="100%" height="10px" />
+                                    </td>
+                                </tr>
+                            ))
+                        ) : (
+
+                            chapterList?.map((chapter, index) => (
                                 <tr key={index}>
                                     <td className="student-name">
                                         <div className="student-info">
@@ -134,10 +156,8 @@ const UpcomingChapter = () => {
                                         }>Quick Assign</button>
                                     </td>
                                 </tr>
-                            ))}
-
-
-                        {/* )} */}
+                            ))
+                        )}
                     </tbody>
                 </table>
             </div>
@@ -149,7 +169,7 @@ const UpcomingChapter = () => {
                     ChapterData={ChapterData}
                 />
             )}
-            {UpcomingChapterLoading || isLoader ? <Loader /> : ''}
+            {/* {UpcomingChapterLoading || isLoader ? <Loader /> : ''} */}
         </div>
     );
 };
