@@ -896,7 +896,7 @@ export default function StudentWeb() {
             className="popup-box bg-gradian"
             style={{
               backgroundColor: "#FFFFFF",
-              backgroundImage: `url('../imgs/studentimg/bg-gradian.png')`,
+              backgroundImage: `url('../images/studentimg/bg-gradian.png')`,
               backgroundSize: "cover",
               backgroundRepeat: "no-repeat",
               backgroundSize: "cover",

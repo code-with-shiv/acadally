@@ -14,6 +14,8 @@ import { useTable } from "react-table";
 import React from "react";
 import axiosInstance from "../auth";
 import { useRouter } from "next/navigation";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 export default function UserCreation({
@@ -305,6 +307,18 @@ export default function UserCreation({
       //   console.error("Error uploading file:", error);
       // }
     }
+    if (file && file.type !== "text/csv") {
+      toast.error("Please upload a valid CSV file.", {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        theme: "colored",
+      });
+    }
+    
   };
   const handleRemoveFile = () => {
     setSelectedFile(null);
@@ -703,6 +717,17 @@ export default function UserCreation({
       } catch (error) {
         setIsLoader(false);
         setIsUploaded(false);
+        toast.error(error?.response?.data?.message || 'invalid error', {
+          position: "bottom-center",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "colored",
+          onClose: () => {},
+        });
         console.error("Error uploading file:", error);
       } finally {
         setIsLoader(false);
@@ -840,11 +865,24 @@ export default function UserCreation({
                     onDrop={(e) => {
                       e.preventDefault();
                       const droppedFile = e.dataTransfer.files[0];
-                      if (droppedFile && droppedFile.type === "text/csv") {
-                        handleFileUpload({ target: { files: [droppedFile] } });
-                      } else {
-                        alert("Please upload a valid CSV file.");
+                      // if (droppedFile && droppedFile.type === "text/csv") {
+                      //   handleFileUpload({ target: { files: [droppedFile] } });
+                      // } else {
+                      //   alert("Please upload a valid CSV file.");
+                      // }
+
+                      if (droppedFile && droppedFile.type !== "text/csv") {
+                        toast.error("Please upload a valid CSV file.", {
+                          position: "bottom-center",
+                          autoClose: 5000,
+                          hideProgressBar: false,
+                          closeOnClick: true,
+                          pauseOnHover: true,
+                          draggable: true,
+                          theme: "colored",
+                        });
                       }
+                      
                     }}
 
                   >
@@ -936,6 +974,18 @@ export default function UserCreation({
             <button onClick={handlePreview} className="nextButton">
               Preview
             </button>
+            <ToastContainer
+              position="bottom-center"
+              autoClose={5000}
+              hideProgressBar={false}
+              newestOnTop={false}
+              closeOnClick
+              rtl={false}
+              pauseOnFocusLoss
+              draggable
+              pauseOnHover
+              theme="colored"
+            />
             {/* )} */}
           </div>
         </div>

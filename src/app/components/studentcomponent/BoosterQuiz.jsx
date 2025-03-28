@@ -326,7 +326,7 @@ const BoosterQuiz = ({ homeId }) => {
     {qItem.type == "text" ? (
       questions[currentQuestionIndex].is_latex ? (
 
-        <div
+        <div 
             style={{
               maxWidth: "100%",
               overflow: "hidden",
@@ -339,13 +339,13 @@ const BoosterQuiz = ({ homeId }) => {
             }}
           >
    {processMathJaxContent(qItem.content).map((formattedLine, index) => (
-    <div key={index} style={{ marginBottom: "5px" }}>
+    <div className="boosterQuestion" key={index} style={{ marginBottom: "5px" }}>
       <MathJax>{formattedLine}</MathJax>
     </div>
   ))}
         </div>
       ) : (
-        <p className="boosterQuestion"
+        <p 
           dangerouslySetInnerHTML={{
             __html: DOMPurify.sanitize(qItem.content),
           }}
@@ -364,7 +364,7 @@ const BoosterQuiz = ({ homeId }) => {
 ))}
 </MathJaxContext>
 
-            <p className="boosterQuestion" dangerouslySetInnerHTML={{ __html: questions[currentQuestionIndex]?.question }}></p>
+            {/* <p className="boosterQuestion" dangerouslySetInnerHTML={{ __html: questions[currentQuestionIndex]?.question }}></p> */}
 
             <div className="options">
               {questions[currentQuestionIndex]?.options?.map((option, index) => (

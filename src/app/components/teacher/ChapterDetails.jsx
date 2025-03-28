@@ -1519,8 +1519,7 @@ const Mensuration = () => {
                   </div>
                   <div className="model-red mt20">
                     <h5>
-                      Would you like to assign these unassigned topics before
-                      marking the chapter as complete?
+                      Would you like to end this chapter without assigning these pending topics?
                     </h5>
                   </div>
                 </div>
@@ -1541,7 +1540,7 @@ const Mensuration = () => {
                     }}
                     className="modal-yes-button"
                   >
-                    yes
+                    Yes
                   </button>
                 </div>
               </div>

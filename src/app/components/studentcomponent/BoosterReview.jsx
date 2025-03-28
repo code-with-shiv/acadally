@@ -554,7 +554,7 @@ const BoosterReview = ({ homeId }) => {
             }}
           >
    {processMathJaxContent(qItem.content).map((formattedLine, index) => (
-    <div key={index} style={{ marginBottom: "5px" }}>
+    <div className="boosterQuestion" key={index} style={{ marginBottom: "5px" }}>
       <MathJax>{formattedLine}</MathJax>
     </div>
   ))}
