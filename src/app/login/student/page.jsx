@@ -21,14 +21,27 @@ import "owl.carousel/dist/assets/owl.theme.default.css";
 
 // Dynamic import of jQuery
 const loadJQueryAndOwlCarousel = async () => {
-  const $ = (await import("jquery")).default;
-  await import("owl.carousel");
-
-  // Make sure jQuery is available globally
-  if (typeof window !== "undefined") {
-    window.$ = window.jQuery = $;
+  try {
+    // First load jQuery
+    const $ = (await import("jquery")).default;
+    
+    // Make jQuery available globally before loading owl.carousel
+    if (typeof window !== "undefined") {
+      window.$ = window.jQuery = $;
+    }
+    
+    // Now load owl.carousel
+    await import("owl.carousel/dist/owl.carousel.min.js");
+    
+    // Initialize your carousel here
+    // $(".owl-carousel").owlCarousel({ ... });
+    
+    return $;
+  } catch (error) {
+    console.error("Error loading carousel libraries:", error);
+    // Provide fallback behavior if needed
+    return null;
   }
-  return $;
 };
 
 function Student() {

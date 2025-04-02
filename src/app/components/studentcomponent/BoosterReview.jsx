@@ -403,69 +403,36 @@ const BoosterReview = ({ homeId }) => {
     // Report
   };
 
-  // Hook for MathJax re-rendering
-  useEffect(() => {
-    // Check if MathJax is available and has the typesetPromise method
-    if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
-      window.MathJax.typesetPromise().catch((err) =>
-        console.error("MathJax typesetting failed:", err)
-      );
-    } else if (window.MathJax && typeof window.MathJax.typeset === 'function') {
-      // Fallback to typeset if typesetPromise is not available
-      try {
-        window.MathJax.typeset();
-      } catch (err) {
-        console.error("MathJax typesetting failed:", err);
-      }
-    } else {
-      console.warn("MathJax not fully initialized yet");
+  // Update the MathJax config to be more flexible
+  const mathJaxConfig = {
+    tex: {
+      inlineMath: [["$", "$"], ["\\(", "\\)"]],
+      displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+      processEscapes: true
+    },
+    options: {
+      enableMenu: false,  // Disable the context menu
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore'
+    },
+    startup: {
+      typeset: false  // Don't typeset on startup - we'll handle it manually
     }
-  }, [currentQuestionIndex]);
+  };
 
-
-  // const processMathJaxContent = (inputString) => {
-  //   if (!inputString) return [];
-  //   const cleanedInput = inputString
-  //     .replace("\\begin{aligned}", "")
-  //     .replace("\\end{aligned}", "")
-  //     .replaceAll("&", "")
-  //     .trim();
-  //   return cleanedInput.split("\\\\").map((line) => `\\(${line.trim()}\\)`);
-  // };
-
+  // Simplify the processMathJaxContent function
   const processMathJaxContent = (inputString) => {
-    if (!inputString) return [];
-  
+    if (!inputString) return [""];
+    
+    // Just clean up the input and return it wrapped in delimiters
     const cleanedInput = inputString
       .replace("\\begin{aligned}", "")
       .replace("\\end{aligned}", "")
       .replaceAll("&", "")
       .trim();
-  
-    return [`\\(${cleanedInput}\\)`]; // Returning an array with a single formatted string
+    
+    return [`${cleanedInput}`]; // Return without LaTeX delimiters - MathJax component will add them
   };
-  
-  const mathJaxConfig = {
-    tex: {
-      inlineMath: [["$", "$"], ["\\(", "\\)"]],
-    },
-    startup: {
-      typeset: true,
-    },
-  };
-
-  // const processMathJaxContent = (inputStrings) => {
-  //   if (!inputStrings) return [];
-  
-  //   const cleanedInput = inputStrings
-  //     .replace("\\begin{aligned}", "")
-  //     .replace("\\end{aligned}", "")
-  //     .replaceAll("&", "")
-  //     .trim(); // Remove spaces;
-  
-  //   // Split by line breaks (\\)
-  //   return cleanedInput.split("\\\\").map((line) => `\\(${line}\\)`);
-  // };
 
   return (
     <MathJaxContext config={mathJaxConfig}>
