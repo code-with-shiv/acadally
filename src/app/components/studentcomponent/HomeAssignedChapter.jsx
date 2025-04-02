@@ -1,6 +1,6 @@
 "use client";
 import "../../../../public/style/student.css";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { RxCross2 } from "react-icons/rx";
@@ -77,6 +77,13 @@ const HomeAssignedChapter = ({
     discoveryGems: false,
     welcomeback: false,
   });
+
+  // Add refs for modal containers
+  const modalRef = useRef(null);
+  const reviewPopupRef = useRef(null);
+  const oopsPopupRef = useRef(null);
+  const boosterPopupRef = useRef(null);
+  const reviewClaimPopupRef = useRef(null);
 
   useEffect(() => {
     const storedReview = localStorage.getItem("review");
@@ -185,7 +192,7 @@ console.log("required_gem", required_gem);
       setSubHeading("Start this quiz to explore your chapter readiness.");
     } else if (popupType == "Quest") {
       setHeading("Discover the Explorer Within You!");
-      setSubHeading("Start your quiz if you’ve studied this topic in class.");
+      setSubHeading("Start your quiz if you've studied this topic in class.");
     } else if (popupType == "Milestone") {
       setHeading("Ready to conquer your learning!");
       setSubHeading("Start this quiz to discover your understanding.");
@@ -350,6 +357,60 @@ console.log("required_gem", required_gem);
   }
   }, [isBoosterPopupOpen]);
 
+  // Handle outside click for all popups
+  useEffect(() => {
+    function handleClickOutside(event) {
+      // For regular popups (Readiness, Quest, Milestone, etc.)
+      if (
+        (showPopup.Readiness || showPopup.Quest || showPopup.Milestone || 
+         showPopup.magicLamp || showPopup.readinessblue || 
+         showPopup.plant || showPopup.tree) && 
+        modalRef.current && 
+        !modalRef.current.contains(event.target)
+      ) {
+        setShowPopup({
+          Readiness: false,
+          Quest: false,
+          Milestone: false,
+          magicLamp: false,
+          readinessblue: false,
+          plant: false,
+          tree: false,
+          welcome: false,
+          discoveryCoins: false,
+          discoveryGems: false,
+          welcomeback: false,
+        });
+      }
+      
+      // For review popup
+      if (reviewPopShow && reviewPopupRef.current && !reviewPopupRef.current.contains(event.target)) {
+        setReviewPopShow(false);
+      }
+      
+      // For oops popup
+      if (oopspopShow && oopsPopupRef.current && !oopsPopupRef.current.contains(event.target)) {
+        setOopspopShow(false);
+      }
+      
+      // For booster popup
+      if (isBoosterPopupOpen && boosterPopupRef.current && !boosterPopupRef.current.contains(event.target)) {
+        setIsBoosterPopupOpen(false);
+      }
+      
+      // For review claim popup
+      if (reviewPopClaimShow && reviewClaimPopupRef.current && !reviewClaimPopupRef.current.contains(event.target)) {
+        handleCloseClaimShow();
+      }
+    }
+
+    // Add event listener
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      // Remove event listener on cleanup
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showPopup, reviewPopShow, oopspopShow, isBoosterPopupOpen, reviewPopClaimShow]);
 
   return (
     <div className="mainContent">
@@ -373,7 +434,7 @@ console.log("required_gem", required_gem);
                 <div className="progress-details">
                   <div className="progress-info">
                     <span>{chapter.chapter_name}</span>
-                    <p>{chapter.due_date}</p>
+                    <p>{chapter.chapter_dec}</p>
                   </div>
                   <div className="chapter-info">
                     {/* <button className="previous-chapter-btn">
@@ -637,39 +698,66 @@ console.log("required_gem", required_gem);
       ) : (
         <Loader />
       )}
-      {/* Popups Section */}
+      {/* Popups Section - Add refs to each popup container */}
       {(showPopup.Readiness || showPopup.Milestone || showPopup.Quest) && (
-        <ReadinessPopupBox
-          handleClosePopup={handleClosePopup}
-          heading={heading}
-          subHeading={subHeading}
-          chapterName={chapterName}
-          popType={popType}
-          requiredgem={requiredgem}
-          rewardawarded={rewardawarded}
-          testUrl={testUrl}
-          startGems={startGems}
-        />
+        <div className="popup-overlay">
+          <div className="popup-box" ref={modalRef}>
+            <ReadinessPopupBox
+              handleClosePopup={handleClosePopup}
+              heading={heading}
+              subHeading={subHeading}
+              chapterName={chapterName}
+              popType={popType}
+              requiredgem={requiredgem}
+              rewardawarded={rewardawarded}
+              testUrl={testUrl}
+              startGems={startGems}
+            />
+          </div>
+        </div>
       )}
       {oopspopShow && (
-        <OopsPopUp
-        handleBuyGem={handleBuyGem}
-           setOopspopShow={setOopspopShow}
-          setCallBuyHome={setCallBuyHome}
-        />
+        <div className="popup-overlay">
+          <div className="popup-box oops-popup" ref={oopsPopupRef}>
+            <OopsPopUp
+              handleBuyGem={handleBuyGem}
+              setOopspopShow={setOopspopShow}
+              setCallBuyHome={setCallBuyHome}
+            />
+          </div>
+        </div>
       )}
-      {/* OopsPopUp */}
       {showPopup.magicLamp && (
-        <MagicLampPopupBox handleClosePopup={handleClosePopup} />
+        <div className="popup-overlay">
+          <div className="popup-box" ref={modalRef} style={{ background: "#FDF4DB" }}>
+            <MagicLampPopupBox handleClosePopup={handleClosePopup} />
+          </div>
+        </div>
       )}
       {showPopup.readinessblue && (
-        <ReadinessBluePopupBox handleClosePopup={handleClosePopup} />
+        <div className="popup-overlay">
+          <div className="popup-box" ref={modalRef}>
+            <ReadinessBluePopupBox handleClosePopup={handleClosePopup} />
+          </div>
+        </div>
       )}
-      {showPopup.plant && <PlantPopupBox handleClosePopup={handleClosePopup} />}
-      {showPopup.tree && <TreePopupBox handleClosePopup={handleClosePopup} />}
+      {showPopup.plant && (
+        <div className="popup-overlay">
+          <div className="popup-box" ref={modalRef}>
+            <PlantPopupBox handleClosePopup={handleClosePopup} />
+          </div>
+        </div>
+      )}
+      {showPopup.tree && (
+        <div className="popup-overlay">
+          <div className="popup-box" ref={modalRef}>
+            <TreePopupBox handleClosePopup={handleClosePopup} />
+          </div>
+        </div>
+      )}
       {reviewPopClaimShow && (
         <div className="modal-overlay">
-          <div className="modal-content">
+          <div className="modal-content" ref={reviewClaimPopupRef}>
             <div className="modal-body">
               <h2>Congratulations!</h2>
               <Image src={popupImg} alt="Badge Popup" className="popup-img" />
@@ -685,7 +773,7 @@ console.log("required_gem", required_gem);
                 </span>
               </h3>
               <p className="modal-badge-description">
-                You’ve earned {localStorage.getItem("review")} discovery coins
+                You've earned {localStorage.getItem("review")} discovery coins
                 for reviewing your attempt.
               </p>
               <button className="claim-btn" onClick={handleCloseClaimShow}>
@@ -697,7 +785,7 @@ console.log("required_gem", required_gem);
       )}
       {reviewPopShow && (
         <div className="popup-overlay">
-          <div className="popup-box">
+          <div className="popup-box" ref={reviewPopupRef}>
             <div className="popup-header" style={{ justifyContent: "space-between" }}>
               <div className="popup-header-left">
                 <h2>{popType}</h2>
@@ -778,20 +866,9 @@ console.log("required_gem", required_gem);
         </div>
       )}
 
-
-
-{isBoosterPopupOpen && (
+      {isBoosterPopupOpen && (
         <div className="popup-overlay">
-          <div className="quiz-popup-box" style={{ width: "450px" }}>
-            {/* <div className="popup-header" style={{ marginTop: '20px', padding: '10px' }}>
-              <button
-                className="close-btn"
-                style={{ padding: '8px' }}
-                onClick={() => setIsPopupOpen(false)}
-              >
-                <RxCross2 />
-              </button>
-            </div> */}
+          <div className="quiz-popup-box" ref={boosterPopupRef} style={{ width: "450px" }}>
             <h3 style={{ marginBottom: '20px' }}>Hey Explorer, we are loading your progress for this topic:</h3>
             <p>{reviewTopicName}</p>
             <div className="quiz-popup-btn" style={{ marginTop: '30px' }}>
@@ -809,8 +886,6 @@ console.log("required_gem", required_gem);
           </div>
         </div>
       )}
-
-
     </div>
   );
 };
@@ -826,264 +901,247 @@ const ReadinessPopupBox = ({
   testUrl,
   startGems
 }) => (
-  <div className="popup-overlay">
-    <div className="popup-box">
-      <div className="popup-header" style={{ justifyContent:  "space-between" }}>
-        <div className="popup-header-left">
-          <h2>{popType}</h2>
-          <span>{chapterName}</span>
-        </div>
-        <button
-          className="close-btn"
-          onClick={() => handleClosePopup("Readiness")}
-          style={{ position:'relative' }}
-        >
+  <>
+    <div className="popup-header" style={{ justifyContent: "space-between" }}>
+      <div className="popup-header-left">
+        <h2>{popType}</h2>
+        <span>{chapterName}</span>
+      </div>
+      <button
+        className="close-btn"
+        onClick={() => handleClosePopup("Readiness")}
+        style={{ position:'relative' }}
+      >
+        {" "}
+        <RxCross2 />{" "}
+      </button>
+    </div>
+    <div className="popup-center">
+      <span>
+        <Image src={Coin} alt="Discovery Coins" width={25} height={25} />+
+        {rewardawarded}
+      </span>
+      <Image
+        src={ReadinessPink}
+        alt="Readiness Pink"
+        className="progress-popup-icon"
+      />
+    </div>
+    <div className="popup-content" style={{ marginTop: "0px" }}>
+      <h3>{heading}</h3>
+      <p>{subHeading}</p>
+    </div>
+    <div className="popup-footer">
+      <Link href={testUrl} className="understood-btn gem-btn">
+        {requiredgem == false ? <>Start (Use {startGems}  <Image src={Gems} alt="Discovery Coins" width={20} height={20} />  )</> : "Resume"}
+      </Link>
+      <div className="three-dots">
+        <span style={{ color: "#FD6845", fontWeight: "700", fontSize: "14" }}>
           {" "}
-          <RxCross2 />{" "}
-        </button>
-      </div>
-      <div className="popup-center">
-        <span>
-          <Image src={Coin} alt="Discovery Coins" width={25} height={25} />+
-          {rewardawarded}
+          P.S. You can submit this quiz only once.
         </span>
-        <Image
-          src={ReadinessPink}
-          alt="Readiness Pink"
-          className="progress-popup-icon"
-        />
-      </div>
-      <div className="popup-content" style={{ marginTop: "0px" }}>
-        <h3>{heading}</h3>
-        <p>{subHeading}</p>
-      </div>
-      <div className="popup-footer">
-        <Link href={testUrl} className="understood-btn gem-btn">
-          {requiredgem == false ? <>Start (Use {startGems}  <Image src={Gems} alt="Discovery Coins" width={20} height={20} />  )</> : "Resume"}
-        </Link>
-        <div className="three-dots">
-          <span style={{ color: "#FD6845", fontWeight: "700", fontSize: "14" }}>
-            {" "}
-            P.S. You can submit this quiz only once.
-          </span>
-        </div>
       </div>
     </div>
-  </div>
+  </>
 );
 
 const OopsPopUp = ({ handleBuyGem, setOopspopShow, setCallBuyHome }) => (
-  <div className="popup-overlay">
-    <div className="popup-box oops-popup">
-      <div className="dfa">
-        <Image
-          src={Oops}
-          alt="Icon"
-          className="background-icon"
-          style={{ marginLeft: "10%" }}
-        />
-      </div>
-      <div className="popup-content">
-        <h3 style={{ color: "#5E5E5E", marginBottom: "12px" }}>
-          You need 1 gems to attempt this quiz. Buy them using discovery coins.
-        </h3>
-      </div>
-      <div className="popup-footer">
-        <button
-          onClick={() => {
-            handleBuyGem();
-            setOopspopShow(false);
-            setCallBuyHome(true);
-          }}
-          className="understood-btn"
-        >
-          Buy Now
-        </button>
-      </div>
+  <>
+    <div className="dfa">
+      <Image
+        src={Oops}
+        alt="Icon"
+        className="background-icon"
+        style={{ marginLeft: "10%" }}
+      />
     </div>
-  </div>
+    <div className="popup-content">
+      <h3 style={{ color: "#5E5E5E", marginBottom: "12px" }}>
+        You need 1 gems to attempt this quiz. Buy them using discovery coins.
+      </h3>
+    </div>
+    <div className="popup-footer">
+      <button
+        onClick={() => {
+          handleBuyGem();
+          setOopspopShow(false);
+          setCallBuyHome(true);
+        }}
+        className="understood-btn"
+      >
+        Buy Now
+      </button>
+    </div>
+  </>
 );
 
 const MagicLampPopupBox = ({ handleClosePopup }) => (
-  <div className="popup-overlay">
-    <div
-      className="popup-box"
-      style={{
-        background: "#FDF4DB",
-      }}
-    >
-      <div className="popup-header">
-        <button
-          className="close-btn"
-          onClick={() => handleClosePopup("magicLamp")}
-          style={{ top: "5px" }}
-        >
-          {" "}
-          <RxCross2 />{" "}
-        </button>
-      </div>
-      <div className="dfa">
-        <Image
-          src={JinnyLamp}
-          alt="BoosterPopup"
-          className="progress-popup-icon"
-        />
-      </div>
-
-      <div className="popup-content">
-        <p>
-          A booster strengthens your understanding of a concept. Watch a short
-          video and take a quiz to quickly bridge any learning gaps.
-        </p>
-      </div>
-      <div className="popup-footer">
-        <button
-          onClick={() => handleClosePopup("magicLamp")}
-          className="understood-btn"
-        >
-          I Understand
-        </button>
-      </div>
+  <>
+    <div className="popup-header">
+      <button
+        className="close-btn"
+        onClick={() => handleClosePopup("magicLamp")}
+        style={{ top: "5px" }}
+      >
+        {" "}
+        <RxCross2 />{" "}
+      </button>
     </div>
-  </div>
+    <div className="dfa">
+      <Image
+        src={JinnyLamp}
+        alt="BoosterPopup"
+        className="progress-popup-icon"
+      />
+    </div>
+
+    <div className="popup-content">
+      <p>
+        A booster strengthens your understanding of a concept. Watch a short
+        video and take a quiz to quickly bridge any learning gaps.
+      </p>
+    </div>
+    <div className="popup-footer">
+      <button
+        onClick={() => handleClosePopup("magicLamp")}
+        className="understood-btn"
+      >
+        I Understand
+      </button>
+    </div>
+  </>
 );
 
 const ReadinessBluePopupBox = ({ handleClosePopup }) => (
-  <div className="popup-overlay">
-    <div className="popup-box">
-      <div className="popup-header" style={{ justifyContent:  "space-between" }}>
-        <div className="popup-header-left">
-          <h2>Readiness</h2>
-          <span>Knowing Our Numbers</span>
-        </div>
-        <button
-          className="close-btn"
-          onClick={() => handleClosePopup("readinessblue")}
-          style={{ position:'relative' }}
-        >
-          {" "}
-          <RxCross2 />{" "}
-        </button>
+  <>
+    <div className="popup-header" style={{ justifyContent: "space-between" }}>
+      <div className="popup-header-left">
+        <h2>Readiness</h2>
+        <span>Knowing Our Numbers</span>
       </div>
-      <div className="popup-center">
-        <span>
-          <Image src={Coin} alt="Discovery Coins" width={25} height={25} />
-          +150
-        </span>
-        <Image
-          src={ReadinessBlue}
-          alt="Readiness Pink"
-          className="progress-popup-icon"
-        />
-      </div>
+      <button
+        className="close-btn"
+        onClick={() => handleClosePopup("readinessblue")}
+        style={{ position:'relative' }}
+      >
+        {" "}
+        <RxCross2 />{" "}
+      </button>
+    </div>
+    <div className="popup-center">
+      <span>
+        <Image src={Coin} alt="Discovery Coins" width={25} height={25} />
+        +150
+      </span>
+      <Image
+        src={ReadinessBlue}
+        alt="Readiness Pink"
+        className="progress-popup-icon"
+      />
+    </div>
 
-      <div className="popup-content" style={{ marginTop: "0px" }}>
-        <h3>Ready to conquer your learning!</h3>
-        <p>Start this quiz to discover your understanding.</p>
-      </div>
-      <div className="popup-footer">
-        <button
-          onClick={() => handleClosePopup("Readiness")}
-          className="understood-btn gem-btn"
-        >
-          Start (Use 2{" "}
-          <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> ){" "}
-        </button>
-        <div className="three-dots">
-          <span style={{ color: "#FD6845", fontWeight: "700", fontSize: "14" }}>
-            {" "}
-            P.S. You cannot attempt quests after attempting this milestone.
-          </span>
-        </div>
+    <div className="popup-content" style={{ marginTop: "0px" }}>
+      <h3>Ready to conquer your learning!</h3>
+      <p>Start this quiz to discover your understanding.</p>
+    </div>
+    <div className="popup-footer">
+      <button
+        onClick={() => handleClosePopup("Readiness")}
+        className="understood-btn gem-btn"
+      >
+        Start (Use 2{" "}
+        <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> ){" "}
+      </button>
+      <div className="three-dots">
+        <span style={{ color: "#FD6845", fontWeight: "700", fontSize: "14" }}>
+          {" "}
+          P.S. You cannot attempt quests after attempting this milestone.
+        </span>
       </div>
     </div>
-  </div>
+  </>
 );
 
 {
   /* Plant Popup */
 }
 const PlantPopupBox = ({ handleClosePopup }) => (
-  <div className="popup-overlay">
-    <div className="popup-box">
-      <div className="popup-header">
-        <h2>Plant</h2>
-        <button className="close-btn" onClick={() => handleClosePopup("plant")}>
-          {" "}
-          <RxCross2 />{" "}
-        </button>
-      </div>
-      <div className="dfa">
-        <Image
-          src={PlantPopup}
-          alt="PlantPopup"
-          className="progress-popup-icon"
-        />
-      </div>
+  <>
+    <div className="popup-header">
+      <h2>Plant</h2>
+      <button className="close-btn" onClick={() => handleClosePopup("plant")}>
+        {" "}
+        <RxCross2 />{" "}
+      </button>
+    </div>
+    <div className="dfa">
+      <Image
+        src={PlantPopup}
+        alt="PlantPopup"
+        className="progress-popup-icon"
+      />
+    </div>
 
-      <div className="popup-content">
-        <h3 style={{ color: "#5E5E5E" }}>You are developing!</h3>
-        <p>
-          You understand the basics and are making progress, but there&apos;s
-          still room to grow.
-        </p>
-      </div>
-      <div className="popup-footer">
-        <button
-          onClick={() => handleClosePopup("plant")}
-          className="understood-btn"
-        >
-          I Understand
-        </button>
-        <div className="three-dots">
-          <div className="dot"></div>
-          <div className="dot middle"></div>
-          <div className="dot"></div>
-        </div>
+    <div className="popup-content">
+      <h3 style={{ color: "#5E5E5E" }}>You are developing!</h3>
+      <p>
+        You understand the basics and are making progress, but there&apos;s
+        still room to grow.
+      </p>
+    </div>
+    <div className="popup-footer">
+      <button
+        onClick={() => handleClosePopup("plant")}
+        className="understood-btn"
+      >
+        I Understand
+      </button>
+      <div className="three-dots">
+        <div className="dot"></div>
+        <div className="dot middle"></div>
+        <div className="dot"></div>
       </div>
     </div>
-  </div>
+  </>
 );
 
 const TreePopupBox = ({ handleClosePopup }) => (
-  <div className="popup-overlay">
-    <div className="popup-box">
-      <div className="popup-header">
-        <h2>Tree</h2>
-        <button className="close-btn" onClick={() => handleClosePopup("tree")}>
-          {" "}
-          <RxCross2 />{" "}
-        </button>
-      </div>
-      <div className="dfa">
+  <>
+    <div className="popup-header">
+      <h2>Tree</h2>
+      <button className="close-btn" onClick={() => handleClosePopup("tree")}>
         {" "}
-        <Image
-          src={TreePopup}
-          alt="TreePopup"
-          className="progress-popup-icon"
-        />
-      </div>
-      <div className="popup-content">
-        <h3 style={{ color: "#5E5E5E" }}>You are Proficient!</h3>
-        <p>
-          A tree indicates you have a strong understanding of the sub-concept.
-          You can easily apply your knowledge and skills effectively.
-        </p>
-      </div>
-      <div className="popup-footer">
-        <button
-          onClick={() => handleClosePopup("tree")}
-          className="understood-btn"
-        >
-          I Understand
-        </button>
-        <div className="three-dots">
-          <div className="dot"></div>
-          <div className="dot middle"></div>
-          <div className="dot"></div>
-        </div>
+        <RxCross2 />{" "}
+      </button>
+    </div>
+    <div className="dfa">
+      {" "}
+      <Image
+        src={TreePopup}
+        alt="TreePopup"
+        className="progress-popup-icon"
+      />
+    </div>
+    <div className="popup-content">
+      <h3 style={{ color: "#5E5E5E" }}>You are Proficient!</h3>
+      <p>
+        A tree indicates you have a strong understanding of the sub-concept.
+        You can easily apply your knowledge and skills effectively.
+      </p>
+    </div>
+    <div className="popup-footer">
+      <button
+        onClick={() => handleClosePopup("tree")}
+        className="understood-btn"
+      >
+        I Understand
+      </button>
+      <div className="three-dots">
+        <div className="dot"></div>
+        <div className="dot middle"></div>
+        <div className="dot"></div>
       </div>
     </div>
-  </div>
+  </>
 );
 export default HomeAssignedChapter;

@@ -402,12 +402,40 @@ export default function StudentWeb() {
   };
 
   const handleOverlayClick = (e) => {
-    if (e.target.classList.contains("popup-overlay")) {
+    if (e.target.classList.contains("popup-overlay") || e.target.classList.contains("modal-overlay")) {
       setIsPopupOpenBuy(false);
       setCallBuyHome(false);
       setGemCount(1);
       setDiscoveryCoinsPopup(false);
       setDiscoveryGemsPopup(false);
+      setInfoCoin(false);
+      setInfoGems(false);
+      setWelcomeBackPopup(false);
+      setWelcomePopup(false);
+      
+      // For badge popups, we need to handle them differently
+      // Instead of closing all badges at once, we'll only close the one that was clicked
+      if (e.target.classList.contains("modal-overlay")) {
+        const badgeIndex = visibleBadges.findIndex((badge, idx) => 
+          e.target.closest(".modal-overlay").contains(
+            document.querySelectorAll(".modal-overlay")[idx]
+          )
+        );
+        
+        if (badgeIndex !== -1) {
+          const badgeToRemove = visibleBadges[badgeIndex];
+          handleClaim(
+            badgeToRemove.medal_name, 
+            badgeToRemove.chapter_id, 
+            badgeToRemove.count, 
+            badgeToRemove.course_id, 
+            badgeToRemove.section_id, 
+            badgeToRemove.month, 
+            badgeToRemove.student_id, 
+            badgeToRemove.year
+          );
+        }
+      }
     }
   };
 
@@ -728,7 +756,7 @@ export default function StudentWeb() {
       )}
 
       {infoCoin && (
-        <div className="popup-overlay">
+        <div className="popup-overlay" onClick={handleOverlayClick}>
           <div
             className="popup-box bg-gradian"
             style={{
@@ -783,7 +811,7 @@ export default function StudentWeb() {
         </div>
       )}
       {infoGems && (
-        <div className="popup-overlay">
+        <div className="popup-overlay" onClick={handleOverlayClick}>
           <div
             className="popup-box bg-gradian"
             style={{
@@ -841,7 +869,7 @@ export default function StudentWeb() {
       )}
 
       {welcomeBackPopup && (
-        <div className="popup-overlay">
+        <div className="popup-overlay" onClick={handleOverlayClick}>
           <div
             className="popup-box bg-gradian"
             style={{
@@ -892,7 +920,7 @@ export default function StudentWeb() {
       )}
 
       {welcomePopup && (
-        <div className="popup-overlay">
+        <div className="popup-overlay" onClick={handleOverlayClick}>
           <div
             className="popup-box bg-gradian"
             style={{
@@ -907,7 +935,7 @@ export default function StudentWeb() {
               <h2>Welcome to AcadAlly!</h2>
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
-              <p>For hopping on, you’ve earned 50 discovery coins and 50 gems.
+              <p>For hopping on, you've earned 50 discovery coins and 50 gems.
               </p>
             </div>
             <div className="rewards-container">
@@ -1063,7 +1091,7 @@ export default function StudentWeb() {
                 Rockstar
               </h3>
               <p className="modal-badge-description">
-                Yay! You’ve completed all the quizzes of “Fractions”.
+                Yay! You've completed all the quizzes of "Fractions".
               </p>
               <button className="claim-btn">
                 Claim
@@ -1084,7 +1112,7 @@ export default function StudentWeb() {
             {badgesData.data.find((badge) => badge.flag)?.medal_name || "Unknown"}
           </h3>
           <p className="modal-badge-description">
-            Yay! You’ve completed all the quizzes of “Fractions”.
+            Yay! You've completed all the quizzes of "Fractions".
           </p>
           <button className="claim-btn" onClick={() => handleClaim(badge.medal_name)}>Claim</button>
         </div>
@@ -1093,7 +1121,7 @@ export default function StudentWeb() {
   )} */}
       {visibleBadges.map((badge, index) => (
         console.log('badgebadgebadgebadge', badge),
-        <div className="modal-overlay" key={index}>
+        <div className="modal-overlay" key={index} onClick={handleOverlayClick}>
           <div className="modal-content">
             <div className="modal-body">
               <h2>Congratulations!</h2>
@@ -1101,7 +1129,17 @@ export default function StudentWeb() {
                 alt="Badge Popup" className="popup-img" />
               <h3 className="modal-badge-title">{badge.medal_name == 'book' ? 'Quizard' : badge.medal_name == 'go' ? 'Go Getter' : badge.medal_name == 'rockstar' ? 'Rockstar' : badge.medal_name == 'marvel' ? 'Master Marvel' : badge.medal_name == 'ninja' ? 'Review Ninja' : ''}</h3>
               <p className="modal-badge-description">
-                {badge.medal_name == 'book' ? 'Great! You’ve completed a total of 50 quizzes.' : badge.medal_name == 'go' ? 'Wonderful! You’ve earned 1500 coins this month.' : badge.medal_name == 'rockstar' ? `Yay! You’ve completed all the quizzes of ${badge.chapter_name}.` : badge.medal_name == 'marvel' ? `Superb! You are proficient in ${badge.chapter_name}` : badge.medal_name == 'ninja' ? `Awesome! You’ve reviewed all your quizzes of ${badge.chapter_name}.` : ''}
+                {badge.medal_name == 'book' 
+                  ? 'Great! You\'ve completed a total of 50 quizzes.' 
+                  : badge.medal_name == 'go' 
+                    ? 'Wonderful! You\'ve earned 1500 coins this month.' 
+                    : badge.medal_name == 'rockstar' 
+                      ? `Yay! You\'ve completed all the quizzes of ${badge.chapter_name}.` 
+                      : badge.medal_name == 'marvel' 
+                        ? `Superb! You are proficient in ${badge.chapter_name}` 
+                        : badge.medal_name == 'ninja' 
+                          ? `Awesome! You\'ve reviewed all your quizzes of ${badge.chapter_name}.` 
+                          : ''}
               </p>
               <button className="claim-btn" onClick={() => handleClaim(badge.medal_name, badge.chapter_id, badge.count, badge.course_id, badge.section_id, badge.month, badge.student_id, badge.year)}>
                 Claim

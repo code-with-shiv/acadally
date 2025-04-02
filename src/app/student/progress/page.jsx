@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import Sidebar from "../../components/studentcomponent/Sidebar";
 import "../../../../public/style/student.css";
 import Progress from "../../components/studentcomponent/Progress";
@@ -13,6 +13,7 @@ import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Gems from "../../../../public/images/studentimg/Gems.svg";
 import Right from "../../../../public/images/studentimg/right.svg";
 import { useSearchParams } from "next/navigation";
+import { RxCross2 } from "react-icons/rx";
 
 export default function StudentWeb() {
   const searchParams = useSearchParams();
@@ -55,12 +56,14 @@ export default function StudentWeb() {
   const [newCourseId, setNewCourseId] = useState(0);
   const [chapterId, setChapterId] = useState(0);
   
+  const buyPopupRef = useRef(null);
+  const infoCoinPopupRef = useRef(null);
+  const infoGemsPopupRef = useRef(null);
+
   const chapterIdparam = searchParams.get("chapterid");
   const courseIdparam = searchParams.get("courseid");
 
   useEffect(() => {
-
-    // Set state based on query parameters
     chapterIdparam ? setChapterId(chapterIdparam) : 0;
     courseIdparam ? setNewCourseId(courseIdparam) : 0;
   }, [chapterIdparam, courseIdparam]);
@@ -68,52 +71,47 @@ export default function StudentWeb() {
   console.log('NewcourseId',newCourseId);
   console.log('chapterId',chapterId);
 
-  // Function to toggle the sidebar
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
 
   useEffect(() => {
-    // Function to fetch balance data
     const fetchBalance = async () => {
-      setBalanceLoading(true); // Start loading
-      setBalanceError(null); // Reset error
+      setBalanceLoading(true);
+      setBalanceError(null);
       try {
         const response = await axiosInstance.get(`studentapis/get_balance`);
-        setBalanceData(response.data); // Update with API data
+        setBalanceData(response.data);
       } catch (error) {
-        setBalanceError(error); // Capture error
+        setBalanceError(error);
       } finally {
-        setBalanceLoading(false); // Stop loading
+        setBalanceLoading(false);
       }
     };
 
-    fetchBalance(); // Call the API when the component mounts
+    fetchBalance();
   }, [shouldFetchBalance]);
 
   useEffect(() => {
-    // Function to fetch balance data
     const fetchSubjectCard = async () => {
-      setCardLoading(true); // Start loading
+      setCardLoading(true);
       try {
         const response = await axiosInstance.get(
           `studentapis/get_subject_card`
         );
-        setSubjectData(response.data); // Update with API data
+        setSubjectData(response.data);
       } catch (error) {
-        // setBalanceError(error); // Capture error
         console.log(error);
       } finally {
-        setCardLoading(false); // Stop loading
+        setCardLoading(false);
       }
     };
 
-    fetchSubjectCard(); // Call the API when the component mounts
+    fetchSubjectCard();
   }, [reCallCard]);
 
   useEffect(() => {
     if (subjectData && subjectData.data && subjectData.data.length > 0) {
-      // Example logic: setting courseId based on the first item in subjectData
       const firstSubject = subjectData.data[0];
       if (firstSubject.course_id && courseId < 1) {
         setCourseId(firstSubject.course_id);
@@ -129,50 +127,68 @@ export default function StudentWeb() {
 }, [newCourseId]);
 
   useEffect(() => {
-
-    // Function to fetch balance data
     setIsLoader(true);
     const fetchProgress = async () => {
-
-      setCardLoading(true); // Start loading
+      setCardLoading(true);
       console.log('CallApi',courseId);
       try {
         const response = await axiosInstance.get(
           `studentapis/get_progress_data?course_id=${courseId}`
         );
-        setProgressData(response.data); // Update with API data
+        setProgressData(response.data);
       } catch (error) {
         console.log(error);
       } finally {
-        setCardLoading(false); // Stop loading
+        setCardLoading(false);
         setIsLoader(false);
       }
     };
 
     if(courseId > 0){
-    fetchProgress(); // Call the API when the component mounts
+    fetchProgress();
     }
 
   }, [courseId]);
 
- 
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (isPopupOpenBuy && buyPopupRef.current && !buyPopupRef.current.contains(event.target)) {
+        setIsPopupOpenBuy(false);
+        setCallBuyHome(false);
+        setGemCount(1);
+      }
+      
+      if (infoCoin && infoCoinPopupRef.current && !infoCoinPopupRef.current.contains(event.target)) {
+        setInfoCoin(false);
+      }
+      
+      if (infoGems && infoGemsPopupRef.current && !infoGemsPopupRef.current.contains(event.target)) {
+        setInfoGems(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isPopupOpenBuy, infoCoin, infoGems]);
 
   const handleBuyGem = async () => {
     const fetchBalance = async () => {
       try {
         const response = await axiosInstance.get(`studentapis/get_balance`);
         if (response.data.status === "Success") {
-          setBalanceDataFetch(response.data.data.cur_coins); // Update with API data
-          return response.data.data.cur_coins; // Return the current coins
+          setBalanceDataFetch(response.data.data.cur_coins);
+          return response.data.data.cur_coins;
         }
-        return 0; // Default to 0 if status is not success
+        return 0;
       } catch (error) {
         console.error("Error fetching balance:", error);
-        return 0; // Return 0 on error
+        return 0;
       }
     };
 
-    const fetchcoins = await fetchBalance(); // Await the balance fetch
+    const fetchcoins = await fetchBalance();
     let show_msg = true;
     if (fetchcoins >= 50) {
       show_msg = true;
@@ -189,9 +205,8 @@ export default function StudentWeb() {
       }
       return moreGems;
     };
-    // Example usage:
-    const gemCost = 50; // Cost of 1 gem in coins
-    const studentBalance = fetchcoins; // Example student balance
+    const gemCost = 50;
+    const studentBalance = fetchcoins;
     const moreGems = calculateMoreGems(gemCost, studentBalance);
     setBuyMoreGems(moreGems);
     setIsPopupOpenBuy(true);
@@ -218,14 +233,12 @@ export default function StudentWeb() {
         }
         return moreGems;
       };
-      // Example usage:
-      const gemCost = 50; // Cost of 1 gem in coins
-      const studentBalance = balanceDataFetch; // Example student balance
+      const gemCost = 50;
+      const studentBalance = balanceDataFetch;
 
       const moreGems = calculateMoreGems(gemCost, studentBalance, totalCount);
       setBuyMoreGems(moreGems);
     }
-    // setGemCount(1);
   };
 
   const handleBuyGemsFromCoins = async () => {
@@ -257,13 +270,7 @@ export default function StudentWeb() {
       setGemCount(1);
     }
   };
-  const handleOverlayClick = (e) => {
-    if (e.target.classList.contains("popup-overlay")) {
-      setIsPopupOpenBuy(false);
-      setCallBuyHome(false);
-      setGemCount(1);
-    }
-  };
+
   return (
     <div className="student_container">
       <Sidebar
@@ -308,7 +315,6 @@ export default function StudentWeb() {
         ) : (
           ""
         )}
-        {/* <Loader /> } */}
         {subjectData.status == "Success" && (
           <RightSection
             activeTab={activeTab}
@@ -343,22 +349,21 @@ export default function StudentWeb() {
         )}
         {isLoader ? <Loader /> : ""}
       </div>
-      {(isPopupOpenBuy || callBuyHome) && (
-        <div className="popup-overlay" onClick={handleOverlayClick}>
-          <div className="popup-box">
-            <div className="popup-header buygem">
-              <h2>Cost of a Gem</h2>
-              <div className="gem-cost-section">
-                <span className="gem-info">
-                  <Image src={Gem} alt="Gem" width={35} height={35} />
-                  <span className="text">1 gem</span>
-                </span>
-                <span className="equals">=</span>
-                <span className="coin-info">
-                  <Image src={CoinFrame} alt="Coins" width={50} height={50} />
-                  <span className="text">50 coins</span>
-                </span>
-              </div>
+      {isPopupOpenBuy && (
+        <div className="popup-overlay">
+          <div className="popup-box" ref={buyPopupRef}>
+            <div className="popup-header">
+              <h2>Buy Gems</h2>
+              <button
+                className="close-btn"
+                onClick={() => {
+                  setIsPopupOpenBuy(false);
+                  setCallBuyHome(false);
+                  setGemCount(1);
+                }}
+              >
+                <RxCross2 />
+              </button>
             </div>
             <div className="popup-body" style={{ margin: "20px 0px" }}>
               <div className="gem-purchase-section">
@@ -460,6 +465,7 @@ export default function StudentWeb() {
         <div className="popup-overlay">
           <div
             className="popup-box bg-gradian"
+            ref={infoCoinPopupRef}
             style={{
               backgroundColor: "#FFFFFF",
               backgroundImage: `url('../images/studentimg/coin-bg.png')`,
@@ -514,6 +520,7 @@ export default function StudentWeb() {
         <div className="popup-overlay">
           <div
             className="popup-box bg-gradian"
+            ref={infoGemsPopupRef}
             style={{
               backgroundColor: "#FFFFFF",
               backgroundImage: `url('../images/studentimg/gems-bg.png')`,

@@ -588,14 +588,14 @@ const handleReview = () => {
  
       <div className="btn-container" style={{ marginTop: "50px" }}>
         <button className="btn-lft" onClick={handleJourney}>Go to Journey</button>
-        <button
-          className="btn-rgt"
-          onClick={handleBoostClick}
-          disabled={(quizlength > 0 && paaData?.data?.booster_enable) ? false : true}
-          style={{ opacity: (quizlength > 0 && paaData?.data?.booster_enable) ? "100%" : "30%",cursor: (quizlength > 0 && paaData?.data?.booster_enable) ? 'pointer' :'not-allowed' }}
-        >
-          Boost
-        </button>
+        {(quizlength > 0 && paaData?.data?.booster_enable) && (
+          <button
+            className="btn-rgt"
+            onClick={handleBoostClick}
+          >
+            Boost
+          </button>
+        )}
       </div>
 
       {isLoader ? <LoaderPaa /> : ""}

@@ -34,6 +34,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const [uploadUrl, setUploadUrl] = useState("");
   const [apiType, setApiType] = useState("");
   const [isOpen, setIsOpen] = useState(false);
+  const defaultProfileImage = "/_next/static/media/userprofiledefault.81cc067a.svg";
 console.log('dob',dob);
   const handleSubmit = async (e) => {
     // toast.success("Profile updated successfully!");
@@ -88,7 +89,7 @@ console.log('dob',dob);
       const email = subjectData?.data?.email || "";
       const profileValue = subjectData?.data?.profile_url || "";
 
-      setProfilePic(profileValue ? profileValue : "/images/studentimg/37.png");
+      setProfilePic(profileValue ? profileValue : defaultProfileImage);
       setFirstName(firstName);
       setLastName(lastName);
       setUserName(username);
@@ -372,10 +373,13 @@ console.log('dob',dob);
               </span>
             </div>
             <Image
-              src={profilePic}
+              src={profilePic || defaultProfileImage}
               alt="Profile Picture"
               width={175}
               height={175}
+              onError={(e) => {
+                e.target.src = defaultProfileImage;
+              }}
             />
             <h3 className="profile-name">
               {firstName} {lastName}
@@ -618,7 +622,7 @@ console.log('dob',dob);
         <div className="modal-overlay">
           <div className="edit-modal" style={{ maxWidth: "850px" }}>
             <div className="popup-header" style={{ gap: "20px" }}>
-              <h2>Choose the MoodMoji that matches how you’re feeling.</h2>
+              <h2>Choose the MoodMoji that matches how you're feeling.</h2>
               <button
                 className="close-btn"
                 onClick={() => setIsOpen(false)}
@@ -632,10 +636,13 @@ console.log('dob',dob);
               <div className="selectedImage">
                 <div style={{ width: "250px" }}>
                   <Image
-                    src={profilePic}
+                    src={profilePic || defaultProfileImage}
                     alt="Selected MoodMoji"
                     width={250}
                     height={250}
+                    onError={(e) => {
+                      e.target.src = defaultProfileImage;
+                    }}
                   />
                 </div>
 

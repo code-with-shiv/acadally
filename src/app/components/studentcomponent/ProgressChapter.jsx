@@ -1,5 +1,5 @@
 `use client`;
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { FiArrowLeft } from "react-icons/fi";
 import Link from "next/link";
@@ -94,6 +94,16 @@ const Progress = ({
   const [validSequenceClt, setValidSequenceClt] = useState([]);
   const [progressClt, setProgressClt] = useState(0);
 
+  // Add refs for modal containers
+  const modalRef = useRef(null);
+  const questPopupRef = useRef(null);
+  const crqPopupRef = useRef(null);
+  const oopsPopupRef = useRef(null);
+  const feedbackPopupRef = useRef(null);
+  const feedbackCltPopupRef = useRef(null);
+  const boosterPopupRef = useRef(null);
+  const reviewClaimPopupRef = useRef(null);
+
   const imageMap = {
     0: ProgressPlant,
     1: ProgressHalfPlant,
@@ -175,7 +185,7 @@ const Progress = ({
     setRewardPoint(rewardAwarded);
     setTopicName(topicName);
     setHeading("Discover the Explorer Within You!");
-    setSubHeading("Start your quiz if you’ve studied this topic in class.");
+    setSubHeading("Start your quiz if you've studied this topic in class.");
     const totalGems = balanceData.data.cur_gems;
 
     setGems(required_gem);
@@ -492,6 +502,58 @@ const Progress = ({
     setReviewPopClaimShow(false);
   };
 
+  // Handle outside click for all popups
+  useEffect(() => {
+    function handleClickOutside(event) {
+      // For regular popup
+      if (isPopupOpen && modalRef.current && !modalRef.current.contains(event.target)) {
+        setIsPopupOpen(false);
+      }
+      
+      // For quest popup
+      if (questPopShow && questPopupRef.current && !questPopupRef.current.contains(event.target)) {
+        setQuestPopShow(false);
+      }
+      
+      // For crq popup
+      if (crqPopShow && crqPopupRef.current && !crqPopupRef.current.contains(event.target)) {
+        setcrqPopShow(false);
+      }
+      
+      // For oops popup
+      if (oopspopShow && oopsPopupRef.current && !oopsPopupRef.current.contains(event.target)) {
+        setOopspopShow(false);
+      }
+      
+      // For feedback popup
+      if (isPopupOpenFeedback && feedbackPopupRef.current && !feedbackPopupRef.current.contains(event.target)) {
+        setIsPopupOpenFeedback(false);
+      }
+      
+      // For feedback CLT popup
+      if (isPopupOpenFeedbackClt && feedbackCltPopupRef.current && !feedbackCltPopupRef.current.contains(event.target)) {
+        setIsPopupOpenFeedbackClt(false);
+      }
+      
+      // For booster popup
+      if (isBoosterPopupOpen && boosterPopupRef.current && !boosterPopupRef.current.contains(event.target)) {
+        setIsBoosterPopupOpen(false);
+      }
+      
+      // For review claim popup
+      if (reviewPopClaimShow && reviewClaimPopupRef.current && !reviewClaimPopupRef.current.contains(event.target)) {
+        handleCloseClaimShow();
+      }
+    }
+
+    // Add event listener
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      // Remove event listener on cleanup
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isPopupOpen, questPopShow, crqPopShow, oopspopShow, isPopupOpenFeedback, isPopupOpenFeedbackClt, isBoosterPopupOpen, reviewPopClaimShow]);
+
   return (
     <div className="progress-chapter-container">
       {/* Header Section */}
@@ -750,11 +812,8 @@ const Progress = ({
           ))}
       </div>
       {isPopupOpen && (
-        <div className="modal-overlay" onClick={() => setIsPopupOpen(false)}>
-          <div
-            className="progress-modal-content"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="modal-overlay">
+          <div className="progress-modal-content" ref={modalRef} onClick={(e) => e.stopPropagation()}>
             <h2>Comparison of Large Numbers</h2>
             <div className="button-icon">
               <Image
@@ -765,7 +824,7 @@ const Progress = ({
               />
             </div>
             <div className="progressPopupContent">
-              <h3>You’re almost ready for the chapter.</h3>
+              <h3>You're almost ready for the chapter.</h3>
               <div className="progressConceptBox">
                 <Image
                   src={ProgressConcept}
@@ -812,7 +871,7 @@ const Progress = ({
 
       {questPopShow && (
         <div className="popup-overlay">
-          <div className="popup-box">
+          <div className="popup-box" ref={questPopupRef}>
             <div
               className="popup-header"
               style={{ justifyContent: "space-between" }}
@@ -888,7 +947,7 @@ const Progress = ({
 
       {crqPopShow && (
         <div className="popup-overlay">
-          <div className="popup-box">
+          <div className="popup-box" ref={crqPopupRef}>
             <div
               className="popup-header"
               style={{ justifyContent: "space-between" }}
@@ -964,7 +1023,7 @@ const Progress = ({
 
       {oopspopShow && (
         <div className="popup-overlay">
-          <div className="popup-box oops-popup">
+          <div className="popup-box oops-popup" ref={oopsPopupRef}>
             <div className="dfa">
               <Image
                 src={Oops}
@@ -996,14 +1055,8 @@ const Progress = ({
       )}
 
       {isPopupOpenFeedback && (
-        <div
-          className="modal-overlay"
-          onClick={() => setIsPopupOpenFeedback(false)}
-        >
-          <div
-            className="progress-modal-content"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="modal-overlay">
+          <div className="progress-modal-content" ref={feedbackPopupRef} onClick={(e) => e.stopPropagation()}>
             {/* FeedbackData */}
             <h2>{popupTitle}</h2>
             <div className="button-icon">
@@ -1087,15 +1140,8 @@ const Progress = ({
       )}
 
       {isPopupOpenFeedbackClt && (
-        <div
-          className="modal-overlay"
-          onClick={() => setIsPopupOpenFeedbackClt(false)}
-        >
-          <div
-            className="progress-modal-content-progressbar"
-            onClick={(e) => e.stopPropagation()}
-            style={{ padding: "0px" }}
-          >
+        <div className="modal-overlay">
+          <div className="progress-modal-content-progressbar" ref={feedbackCltPopupRef} onClick={(e) => e.stopPropagation()} style={{ padding: "0px" }}>
             <div className="progress-modal-progressbar">
               <h2 style={{ padding: "20px", marginBottom: "10px" }}>
                 {popupTitle}
@@ -1212,7 +1258,7 @@ const Progress = ({
       )}
       {isBoosterPopupOpen && (
         <div className="popup-overlay">
-          <div className="quiz-popup-box" style={{ width: "450px" }}>
+          <div className="quiz-popup-box" ref={boosterPopupRef} style={{ width: "450px" }}>
             {/* <div className="popup-header" style={{ marginTop: '20px', padding: '10px' }}>
               <button
                 className="close-btn"
@@ -1244,7 +1290,7 @@ const Progress = ({
 
       {reviewPopClaimShow && (
         <div className="modal-overlay">
-          <div className="modal-content">
+          <div className="modal-content" ref={reviewClaimPopupRef}>
             <div className="modal-body">
               <h2>Congratulations!</h2>
               <Image src={popupImg} alt="Badge Popup" className="popup-img" />
@@ -1260,7 +1306,7 @@ const Progress = ({
                 </span>
               </h3>
               <p className="modal-badge-description">
-                You’ve earned {localStorage.getItem("review")} discovery coins
+                You've earned {localStorage.getItem("review")} discovery coins
                 for reviewing your attempt.
               </p>
               <button className="claim-btn" onClick={handleCloseClaimShow}>

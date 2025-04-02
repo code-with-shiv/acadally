@@ -16,6 +16,8 @@ const ProfilePage = ({ subjectData }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
   const [showSignOutPopup, setshowSignOutPopup] = useState(false);
+  const defaultProfileImage = "/_next/static/media/userprofiledefault.81cc067a.svg";
+
   const handleBadgeClick = (badge) => {
     setIsloader(true);
     router.push(`/student/achievements?type_of_badge=${badge}`);
@@ -154,12 +156,14 @@ const ProfilePage = ({ subjectData }) => {
                   </span>
                 </div>
                 <Image
-                  src={subjectData.data.badge_data.icon}
+                  src={subjectData.data.badge_data.icon || defaultProfileImage}
                   alt="Profile Picture"
                   className="profile-image"
                   width={175}
                   height={175}
-                // style={{marginLeft: '60px'}}
+                  onError={(e) => {
+                    e.target.src = defaultProfileImage;
+                  }}
                 />
                 <h3 className="profile-name">
                   {subjectData.data.badge_data.student_name}

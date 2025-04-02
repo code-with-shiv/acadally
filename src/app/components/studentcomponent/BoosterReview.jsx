@@ -1,4 +1,3 @@
-
 'use client';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -28,6 +27,7 @@ import ProgressFruitTree from "../../../../public/images/studentimg/ProgressFrui
 import ProgressHalfPlant from "../../../../public/images/studentimg/ProgressHalfPlant.svg";
 import { MathJax, MathJaxContext } from "better-react-mathjax";
 import DOMPurify from "dompurify";
+import reviewmyicon from "../../../../public/images/studentimg/reviewmyicon.svg";
 
 // Component for rendering the question and handling quiz logic
 const BoosterReview = ({ homeId }) => {
@@ -118,6 +118,7 @@ const BoosterReview = ({ homeId }) => {
               answer: item.answer, // Selected answer
               correct_answer: item.correct_answer, // Correct answer
               correct_solution: item.correct_solution, // Solution text
+              name:item.name,
               is_latex:item.is_latex,
               url:item.url,
             }));
@@ -403,45 +404,55 @@ const BoosterReview = ({ homeId }) => {
   };
 
   // Hook for MathJax re-rendering
-    useEffect(() => {
-      if (window.MathJax) {
-        window.MathJax.typesetPromise().catch((err) =>
-          console.error("MathJax typesetting failed:", err)
-        );
+  useEffect(() => {
+    // Check if MathJax is available and has the typesetPromise method
+    if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+      window.MathJax.typesetPromise().catch((err) =>
+        console.error("MathJax typesetting failed:", err)
+      );
+    } else if (window.MathJax && typeof window.MathJax.typeset === 'function') {
+      // Fallback to typeset if typesetPromise is not available
+      try {
+        window.MathJax.typeset();
+      } catch (err) {
+        console.error("MathJax typesetting failed:", err);
       }
-    }, [currentQuestionIndex]);
+    } else {
+      console.warn("MathJax not fully initialized yet");
+    }
+  }, [currentQuestionIndex]);
 
 
-    // const processMathJaxContent = (inputString) => {
-    //   if (!inputString) return [];
-    //   const cleanedInput = inputString
-    //     .replace("\\begin{aligned}", "")
-    //     .replace("\\end{aligned}", "")
-    //     .replaceAll("&", "")
-    //     .trim();
-    //   return cleanedInput.split("\\\\").map((line) => `\\(${line.trim()}\\)`);
-    // };
+  // const processMathJaxContent = (inputString) => {
+  //   if (!inputString) return [];
+  //   const cleanedInput = inputString
+  //     .replace("\\begin{aligned}", "")
+  //     .replace("\\end{aligned}", "")
+  //     .replaceAll("&", "")
+  //     .trim();
+  //   return cleanedInput.split("\\\\").map((line) => `\\(${line.trim()}\\)`);
+  // };
+
+  const processMathJaxContent = (inputString) => {
+    if (!inputString) return [];
   
-    const processMathJaxContent = (inputString) => {
-      if (!inputString) return [];
-    
-      const cleanedInput = inputString
-        .replace("\\begin{aligned}", "")
-        .replace("\\end{aligned}", "")
-        .replaceAll("&", "")
-        .trim();
-    
-      return [`\\(${cleanedInput}\\)`]; // Returning an array with a single formatted string
-    };
-    
-    const mathJaxConfig = {
-      tex: {
-        inlineMath: [["$", "$"], ["\\(", "\\)"]],
-      },
-      startup: {
-        typeset: true,
-      },
-    };
+    const cleanedInput = inputString
+      .replace("\\begin{aligned}", "")
+      .replace("\\end{aligned}", "")
+      .replaceAll("&", "")
+      .trim();
+  
+    return [`\\(${cleanedInput}\\)`]; // Returning an array with a single formatted string
+  };
+  
+  const mathJaxConfig = {
+    tex: {
+      inlineMath: [["$", "$"], ["\\(", "\\)"]],
+    },
+    startup: {
+      typeset: true,
+    },
+  };
 
   // const processMathJaxContent = (inputStrings) => {
   //   if (!inputStrings) return [];
@@ -574,52 +585,65 @@ const BoosterReview = ({ homeId }) => {
       <div className="question-section">
         <div className="question-box">
 
-{questions[currentQuestionIndex]?.question && (
-  <>
-{questions[currentQuestionIndex]?.question.map((qItem, index) => (
+        <div className="question">
+              <div className="question-segment">
+                <span className="question-segment-img booster-review-icon">
+                  <Image
+                    src={reviewmyicon}
+                    width={40}
+                    height={40}
+                    alt="Coin Icon"
+                  />
+                </span>
+                <span>{questions[currentQuestionIndex]?.name || "Question"}</span>
+              </div>
+            {questions[currentQuestionIndex]?.question && (
+              <>
+            {questions[currentQuestionIndex]?.question.map((qItem, index) => (
 
-  <React.Fragment key={index}>
-    {qItem.type == "text" ? (
-      questions[currentQuestionIndex].is_latex ? (
-       
-        <div
-            style={{
-              maxWidth: "100%",
-              overflow: "hidden",
-              whiteSpace: "normal",
-              wordBreak: "break-word",
-              display: "block",
-              lineHeight: "1.5",
-              padding: "5px",
-              textAlign: "left",
-            }}
-          >
-   {processMathJaxContent(qItem.content).map((formattedLine, index) => (
-    <div className="boosterQuestion" key={index} style={{ marginBottom: "5px" }}>
-      <MathJax>{formattedLine}</MathJax>
-    </div>
-  ))}
-        </div>
-      ) : (
-       
-        <p className="boosterQuestion"
-          dangerouslySetInnerHTML={{
-            __html: DOMPurify.sanitize(qItem.content),
-          }}
-        ></p>
-      )
-    ) : qItem.type == "image" && qItem.content ? (
-      <Image
-        src={qItem.content}
-        width={200}
-        height={200}
-        alt="Question Image"
-      />
-    ) : null}
-    </React.Fragment>
-))}
-</>
-)}
+              <React.Fragment key={index}>
+                {qItem.type == "text" ? (
+                  questions[currentQuestionIndex].is_latex ? (
+                  
+                    <div
+                        style={{
+                          maxWidth: "100%",
+                          overflow: "hidden",
+                          whiteSpace: "normal",
+                          wordBreak: "break-word",
+                          display: "block",
+                          lineHeight: "1.5",
+                          padding: "5px",
+                          textAlign: "left",
+                        }}
+                      >
+              {processMathJaxContent(qItem.content).map((formattedLine, index) => (
+                <div className="boosterQuestion" style={{border:'0'}}  key={index} style={{ marginBottom: "5px" }}>
+                  <MathJax>{formattedLine}</MathJax>
+                </div>
+              ))}
+                    </div>
+                  ) : (
+                  
+                    <p className="boosterQuestion" style={{border:'0'}} 
+                      dangerouslySetInnerHTML={{
+                        __html: DOMPurify.sanitize(qItem.content),
+                      }}
+                    ></p>
+                  )
+                ) : qItem.type == "image" && qItem.content ? (
+                  <Image
+                    src={qItem.content}
+                    width={200}
+                    height={200}
+                    alt="Question Image"
+                  />
+                ) : null}
+                </React.Fragment>
+            ))}
+            </>
+            )}
+            </div>
 
           {/* <p className="boosterQuestion"
             dangerouslySetInnerHTML={{ __html: questions[currentQuestionIndex]?.question }} /> */}
@@ -971,7 +995,7 @@ const BoosterReview = ({ homeId }) => {
           <div className="quiz-popup-box">
             <h3>Quit Quiz??</h3>
             <p>Are you sure you want to quit?
-              Your quiz progress won’t be saved.</p>
+              Your quiz progress won't be saved.</p>
             <div className="quiz-popup-btn" style={{ gap: '15px' }}>
               <button className="btn-lft" style={{ width: '170px' }} onClick={() => setShowSubmitPopup(false)}
               >Cancel</button>
