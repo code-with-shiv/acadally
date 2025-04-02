@@ -574,10 +574,21 @@ const Mensuration = () => {
   };
 
 
+  const mathJaxConfig = {
+    tex: {
+      inlineMath: [["$", "$"], ["\\(", "\\)"]],
+    },
+    startup: {
+      typeset: true,
+    },
+  };
+  
   const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
     router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
   };
   return (
+    (
+      <MathJaxContext config={mathJaxConfig}>
     <div className="class-overview-container">
       {loading ? (
         <>
@@ -1159,7 +1170,7 @@ const Mensuration = () => {
                         ? "end"
                         : ChapterData?.chapter_status === "ongoing"
                           ? "assign topic in"
-                          : "start & Assign"}{" "}
+                          : "Start & Assign"}{" "}
                       this chapter?
                     </h2>
                     <div className="modal-buttons" style={{ margin: '0px' }}>
@@ -1241,7 +1252,9 @@ const Mensuration = () => {
                           flexDirection: "column",
                         }}
                       >
-                        <div className="question">
+                       
+                       
+                        {/* <div className="question">
                           {q.isLatex ? (
                             <div dangerouslySetInnerHTML={{ __html: renderLatex(q.question) }} />
                           ) : (
@@ -1265,7 +1278,34 @@ const Mensuration = () => {
                               />
                             </div>
                           ))}
-                        </div>
+                        </div> */}
+
+
+                          <div className="question">
+                            {q.isLatex ? (
+                              <div>
+                                <MathJax>{q.question}</MathJax>
+                              </div>
+                            ) : (
+                              <div>{stripHTML(q.question)}</div>
+                            )}
+                          </div>
+
+                          <div>
+                            {q.options.map((option, idx) => (
+                              <div key={idx} className="option">
+                                <span
+                                  className={`option-label ${option.optiontext === q.correct ? "highlight-answer" : ""}`}
+                                >
+                                  {String.fromCharCode(65 + idx)}
+                                </span>
+                                <div className="questionOption">
+                                  <MathJax>{option.optiontext}</MathJax>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+
                       </div>
                     ))}
                   </div>
@@ -1283,14 +1323,14 @@ const Mensuration = () => {
                           width: "100%",
                         }}
                       >
-                        <div className="question">
+                        {/* <div className="question">
                           {dummyQuestions[currentQuestionIndex].isLatex ? (
                             <div dangerouslySetInnerHTML={{ __html: renderLatex(dummyQuestions[currentQuestionIndex].question) }} />
                           ) : (
                             <div>{stripHTML(dummyQuestions[currentQuestionIndex].question)}</div>
                           )}
-                        </div>
-
+                        </div> 
+                        
                         <div>
                           {dummyQuestions[currentQuestionIndex].options.map((option, idx) => (
                             <label key={idx} className="option">
@@ -1304,6 +1344,33 @@ const Mensuration = () => {
                                     : stripHTML(option.optiontext),
                                 }}
                               />
+                            </label>
+                          ))}
+                        </div> */}
+
+
+                        <div className="question">
+                          {dummyQuestions[currentQuestionIndex].isLatex ? (
+                            <MathJax>
+                              {dummyQuestions[currentQuestionIndex].question}
+                            </MathJax>
+                          ) : (
+                            <div>{stripHTML(dummyQuestions[currentQuestionIndex].question)}</div>
+                          )}
+                        </div>
+
+                        <div>
+                          {dummyQuestions[currentQuestionIndex].options.map((option, idx) => (
+                            <label key={idx} className="option">
+                              <input type="radio" name="answer" />
+                              <span className="option-label">{String.fromCharCode(65 + idx)}</span>
+                              <div className="questionOption">
+                                <MathJax>
+                                  {dummyQuestions[currentQuestionIndex].isLatex
+                                    ? option.optiontext
+                                    : stripHTML(option.optiontext)}
+                                </MathJax>
+                              </div>
                             </label>
                           ))}
                         </div>
@@ -1323,8 +1390,15 @@ const Mensuration = () => {
                             </span>
                           </p>
                           <h4>Solution</h4>
-                          <div className="solution-content">
+                          {/* <div className="solution-content">
                             <div dangerouslySetInnerHTML={{ __html: renderLatex(dummyQuestions[currentQuestionIndex].solution) }} />
+                          </div> */}
+                          <div className="solution-content">
+                            <MathJax>
+                              {dummyQuestions[currentQuestionIndex].isLatex
+                                ? dummyQuestions[currentQuestionIndex].solution
+                                : stripHTML(dummyQuestions[currentQuestionIndex].solution)}
+                            </MathJax>
                           </div>
                         </div>
                       )}
@@ -1437,7 +1511,7 @@ const Mensuration = () => {
                   </div>
                   <div className="model-red mt20">
                     <h5>
-                      Would you like to end this chapter without assigning these pending topics?
+                      Would you like to mark the chapter as complete without assigning the topic(s)?
                     </h5>
                   </div>
                 </div>
@@ -1469,6 +1543,8 @@ const Mensuration = () => {
       }
       {/* {isLoader ? <Loader /> : ""} */}
     </div >
+    </MathJaxContext>
+    )
   );
 };
 

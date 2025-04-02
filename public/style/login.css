@@ -350,7 +350,7 @@ div#slide-bg {
   line-height: 20px;
   color: #6166ae !important;
   width: fit-content;
-  margin-left: auto;
+  /* margin-left: auto; */
   display: inline-block;
   text-align: right;
   text-decoration: none;
@@ -412,8 +412,11 @@ div#slide-bg {
 
 .help {
   display: flex;
+  align-items: center;
+  flex-direction: column;
+  /* display: flex;
   align-items: baseline;
-  justify-content: center;
+  justify-content: center; */
 }
 .help p {
   color: #666666 !important;
@@ -453,7 +456,7 @@ div#slide-bg {
   align-items: baseline;
 }
 .otp p {
-  color: #666666 !important;
+  /* color: #666666 !important; */
   font-size: 16px;
   font-weight: 500;
   line-height: 20px;

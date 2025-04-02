@@ -301,7 +301,7 @@ const GradeSection = () => {
                     <span onClick={handleGoBack} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </span>
-                    <h2>{chapters[0]?.class_name}</h2>
+                    <h2>{chapters[0]?.class_name} Reports</h2>
                 </div>
                 <div className='dfa' style={{ gap: '10px' }}>
                     <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -383,7 +383,7 @@ const GradeSection = () => {
                 {activeTab === "chapters" && (
                     <div>
                         {filteredChapters.map((chapter, index) => (
-                            <div key={index} className="chart-section topic-title mb20" onClick={() => setPopupOpen(true)}>
+                            <div key={index} className="chart-section topic-title mb20" onClick={() => handleChapterReportClick(chapter.section_id, chapter.course_id, chapter.chapter_id, chapter.grade)}>
                                 <div className="assignment" style={{ width: '30%' }}>
                                     <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
                                         <Image src={chapter.icon} alt="Assignment Icon" width={50} height={50} />
@@ -507,7 +507,7 @@ const GradeSection = () => {
                 {activeTab === "students" && (
                     <div>
                         {filteredStudents.map((student, index) => (
-                            <div key={index} className="chart-section topic-title mb20">
+                            <div key={index} className="chart-section topic-title mb20"  onClick={() => handleStudentDetailsClick(class_id, course_id, student.student_id)}>
                                 <div className="assignment" style={{ width: '30%' }}>
                                     <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
                                         <Image src={student.icon} alt="Student Icon" width={50} height={50} />

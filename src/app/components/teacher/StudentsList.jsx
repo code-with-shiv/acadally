@@ -174,7 +174,7 @@ const Students = () => {
                             <th>Completion Rate (C.R.)</th>
                             <th>Proficiency</th>
                             <th>Activity Log</th>
-                            <th>Action</th>
+                            {/* <th>Action</th> */}
                         </tr>
                     </thead>
                     <tbody>
@@ -194,7 +194,7 @@ const Students = () => {
                                         <td className="skeleton" />
                                         <td className="skeleton" />
                                         <td className="skeleton" />
-                                        <td className="skeleton" />
+                                        {/* <td className="skeleton" /> */}
                                     </tr>
                                 ))
                         ) : (
@@ -236,9 +236,9 @@ const Students = () => {
                                     <td className="class-students">
                                         {student.activityLog}
                                     </td>
-                                    <td className="action">
+                                    {/* <td className="action">
                                         <button className="start-task-button">Send Message</button>
-                                    </td>
+                                    </td> */}
                                 </tr>
 
                             ))

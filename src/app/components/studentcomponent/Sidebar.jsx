@@ -317,7 +317,9 @@ const Sidebar = ({
             priority
             style={{ objectFit: 'contain' }}
           />
-          <h3>{studentData.username}</h3>
+          {/* <h3>{studentData.username}</h3> */}
+          <h3>{studentData.first_name} {studentData.last_name}</h3>
+          
           <p>{studentData.school_name}</p>
         </div>
 

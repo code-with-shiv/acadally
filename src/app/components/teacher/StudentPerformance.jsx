@@ -266,7 +266,10 @@ const StudentPerformance = () => {
                         <span className="subtopic-line" style={{ height: '50px' }}></span>
                         <p className="df g5">
                             {title}
-                            <span className={`status-badge ${status.toLowerCase()}`}>{status}</span>
+                            {/* <span className={`status-badge ${status.toLowerCase()}`}>{status}</span> */}
+                            <span className={`status-badge ${status.toLowerCase()}`}>
+                                {status.charAt(0).toUpperCase() + status.slice(1)}
+                            </span>
                         </p>
                     </div>
 

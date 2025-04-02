@@ -1890,6 +1890,7 @@ mjx-container{
     transition: opacity 0.3s ease;
     border: 1px solid #CC7700;
     border-bottom: 3px solid #CC7700;
+    width: 170px;
 }
 
 .feedback-btn-rgt {

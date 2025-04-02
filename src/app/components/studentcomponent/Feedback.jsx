@@ -75,16 +75,16 @@ const quizTypeOptions = [
 
 
 const faqList = [
-    {
-        question: "How do I log in to the web application?",
-        answer: `
-        Open the student web using this link.
-        <ul>
-          <li><strong>Method 1:</strong> Enter your provided username and click 'Sign in,' then enter your password.</li>
-          <li><strong>Method 2:</strong> Enter your registered mobile number, click 'Sign in,' and enter the OTP received.</li>
-        </ul>
-      `,
-    },
+    // {
+    //     question: "How do I log in to the web application?",
+    //     answer: `
+    //     Open the student web using this link.
+    //     <ul>
+    //       <li><strong>Method 1:</strong> Enter your provided username and click 'Sign in,' then enter your password.</li>
+    //       <li><strong>Method 2:</strong> Enter your registered mobile number, click 'Sign in,' and enter the OTP received.</li>
+    //     </ul>
+    //   `,
+    // },
     {
         question: "What types of quizzes are available?",
         answer: `

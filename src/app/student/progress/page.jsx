@@ -486,8 +486,7 @@ export default function StudentWeb() {
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
               <p style={{ fontSize: "12px", fontWeight: "700" }}>
-                You can earn these by exploring fun activities like quizzes,
-                watching videos, or reviewing your attempts.
+              You can earn these by completing quizzes, levelling up your concepts, and reviewing your attempts.
               </p>
               <p
                 style={{
@@ -497,7 +496,7 @@ export default function StudentWeb() {
                   margin: "20px 0",
                 }}
               >
-                The more you explore, the more coins you collect!
+                You can buy more gems using discovery coins.
               </p>
             </div>
             <div className="popup-footer">
@@ -523,7 +522,7 @@ export default function StudentWeb() {
             }}
           >
             <div className="popup-header">
-              <h2 style={{ color: "#00A763" }}> Discovery Gems</h2>
+              <h2 style={{ color: "#00A763" }}>Gems</h2>
             </div>
             <div
               className="rewards-container"

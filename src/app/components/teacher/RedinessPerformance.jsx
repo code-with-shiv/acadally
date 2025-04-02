@@ -840,7 +840,12 @@ const RedinessPerformance = () => {
                             <Image src={Issue} alt="Issue" width={20} height={20} />
                             <div className="tch_repo_tooltip">
                                 <div className="chart-Legend" style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', flexDirection: 'column' }}>
-                                    <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                                {selectedChapter === "performance" && (
+                                <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>   
+                                )}
+                                    
+                                    
+                                    
                                     <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
                                     <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                                     <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
@@ -870,7 +875,7 @@ const RedinessPerformance = () => {
 
                     <div className="class-card reportpercentbg1">
                         <div className='dfa mb20' style={{ gap: '5px' }} >
-                            <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Completion</span>
+                            <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Completion</span>
                             <div className="tch_repo_tooltip-container">
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
                                 <div className="tch_repo_tooltip">
@@ -881,7 +886,7 @@ const RedinessPerformance = () => {
                         </div>
                         <div className='dfjs reportmainpercent'>
                             <p style={{ color: '#3EA8FF' }}>{(completion * 100).toFixed(0)}%</p>
-                            <div style={{ width: 45, height: 45 }}>
+                            <div style={{ width: 50}}>
 
                                 <CircularProgressbar value={completion * 100} strokeWidth={25} styles={buildStyles({
                                     textSize: '24px',
@@ -895,7 +900,7 @@ const RedinessPerformance = () => {
 
                     <div className="class-card reportpercentbg2 cp" onClick={() => setAccuracyPopup(true)}>
                         <div className='dfa mb20 cp' style={{ gap: '5px', cursor: "pointer" }} >
-                            <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
+                            <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Accuracy</span>
                             <div className="tch_repo_tooltip-container">
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
                                 <div className="tch_repo_tooltip">

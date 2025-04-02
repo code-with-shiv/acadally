@@ -376,9 +376,15 @@ console.log("required_gem", required_gem);
                     <p>{chapter.due_date}</p>
                   </div>
                   <div className="chapter-info">
-                    <button className="previous-chapter-btn">
+                    {/* <button className="previous-chapter-btn">
                       {chapter.status}
+                    </button> */}
+                    <button className="previous-chapter-btn">
+                      {chapter.status.charAt(0).toUpperCase() + chapter.status.slice(1) === 'Completed' ? 'Previous' :
+                      chapter.status.charAt(0).toUpperCase() + chapter.status.slice(1) === 'Upcoming' ? 'Upcoming' : 'Ongoing'}
                     </button>
+
+
                     <div
                       style={{
                         display: "flex",
@@ -410,12 +416,12 @@ console.log("required_gem", required_gem);
                     </div>
                   </div>
                 </div>
-                <Image
+                {/* <Image
                   src={GoldBox}
                   alt="GoldBox"
                   className="progress-show"
                   style={{ marginLeft: "16px" , width:'50px' , height:'50px'}}
-                />
+                /> */}
               </div>
             </div>
 

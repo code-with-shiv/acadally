@@ -93,7 +93,7 @@ const MainContent = () => {
             <Image src={Quiz} alt="Readiness" className="progress-show" />
           </div>
           <div>
-            <span>Know your Progress</span>
+            <span>Know your Progress.</span>
             <p>
               Click on each icon to understand what they represent and how they
               help your learning journey
@@ -136,10 +136,16 @@ const MainContent = () => {
             alt="Bottom Svg"
             className="progress-show responsive-svg"
           />
+          <Image
+            src={MagicLamp}
+            alt="Magic Lamp"
+            style={{ position: "relative", left: "-35%", top: "-15px", }}
+            onClick={() => handleIconClick("magicLamp")}
+          />
         </div>
         <div className="topic-name-container">
           <div className="topicline"></div>
-          <div className="topic-name-box">Topic Name</div>
+          <div className="topic-name-box">Milestone</div>
           <div className="topicline"></div>
         </div>
         <div className="stage">
@@ -158,12 +164,6 @@ const MainContent = () => {
             alt="Top svg"
             className="progress-show responsive-svg"
           />
-          <Image
-            src={MagicLamp}
-            alt="Magic Lamp"
-            style={{ position: "relative", left: "36%" }}
-            onClick={() => handleIconClick("magicLamp")}
-          />
         </div>
       </div>
       <div className="sticky">
@@ -172,7 +172,7 @@ const MainContent = () => {
             <Image src={TreeIcon} alt="Readiness" className="progress-show" />
           </div>
           <div>
-            <span>Know your Quizzes</span>
+            <span>Know your Quizzes.</span>
             <p>
               Click on each icon to understand these growth stages and what they
               represent in your learning journey
@@ -266,10 +266,9 @@ const ReadinessPopupBox = ({ handleClosePopup }) => (
       </div>
       <div className="popup-content">
         <p>
-          A readiness quiz assesses your knowledge before starting a new
-          chapter.
+          A Readiness Quiz assesses what you already know before diving into a new chapter.
         </p>
-        <p>This quiz is assigned at the beginning of each new chapter.</p>
+        <p>Take this quiz before starting a chapter.</p>
       </div>
       <div className="popup-footer">
         <button
@@ -354,10 +353,9 @@ const MilestonePopupBox = ({ handleClosePopup }) => (
       </div>
 
       <div className="popup-content">
-        <p>A milestone assesses your knowledge of a chapter.</p>
+        <p>A milestone assesses your knowledge of a chapter. </p>
         <p>
-          After finishing all the quests, take this quiz to see how much
-          you&apos;ve learned.
+            Take this quiz after finishing all the quests to see how much you’ve learned.
         </p>
       </div>
       <div className="popup-footer">
@@ -409,10 +407,8 @@ const MagicLampPopupBox = ({ handleClosePopup }) => (
       </div>
 
       <div className="popup-content">
-        <p>
-          A booster strengthens your understanding of a concept. Watch a short
-          video and take a quiz to quickly bridge any learning gaps.
-        </p>
+        <p> A Booster helps you grow in your understanding of a concept.</p>
+        <p>Take this quiz to strengthen your learning.</p>
       </div>
       <div className="popup-footer">
         <button
@@ -467,8 +463,7 @@ const SaplingPopupBox = ({ handleClosePopup }) => (
         </h3>
         <p>
           {" "}
-          You are starting to understand the concept. Keep learning and
-          practicing, and you can become proficient in this concept.
+          You are starting to understand the concept. Keep learning and practicing, and you can become master in this concept.
         </p>
       </div>
       <div className="popup-footer">
@@ -514,8 +509,7 @@ const PlantPopupBox = ({ handleClosePopup }) => (
           You are developing!
         </h3>
         <p>
-          You understand the basics and are making progress, but there&apos;s
-          still room to grow.
+        You have a strong understanding of the concept. You can easily apply your knowledge and skills effectively. 
         </p>
       </div>
       <div className="popup-footer">
@@ -561,8 +555,7 @@ const TreePopupBox = ({ handleClosePopup }) => (
           You are Proficient!
         </h3>
         <p>
-          A tree indicates you have a strong understanding of the sub-concept.
-          You can easily apply your knowledge and skills effectively.
+        You’ve mastered the concept and conquered both the basic and advanced level challenges.
         </p>
       </div>
       <div className="popup-footer">

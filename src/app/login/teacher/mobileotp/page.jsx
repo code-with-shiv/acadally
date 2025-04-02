@@ -417,7 +417,7 @@ function MobileOtp() {
                     <h2>Enter Verification Code</h2>
                     <p>
                       Please enter the 6-digit code sent to your registered
-                      mobile number and email id
+                      mobile number.
                     </p>
                   </div>
                   <div className="detail">
@@ -471,7 +471,7 @@ function MobileOtp() {
                   </div>
                   <div
                     className="otp"
-                    style={{ display: action == "login" ? "block" : "none" }}
+                    // style={{ display: action == "login" ? "block" : "none" }}
                   >
                     <p
                       onClick={() => {
@@ -479,28 +479,38 @@ function MobileOtp() {
                           handleResendOtp();
                         }
                       }}
+                      // style={{
+                      //   marginTop:'20px',
+                      //   textDecoration:'underline',
+                      //   color: resendDisabled ? "gray" : "blue",
+                      //   cursor: resendDisabled ? "not-allowed" : "pointer",
+                      //   pointerEvents: resendDisabled ? "none" : "auto",
+                      // }}
                       style={{
-                        color: resendDisabled ? "gray" : "blue",
-                        cursor: resendDisabled ? "not-allowed" : "pointer",
-                        pointerEvents: resendDisabled ? "none" : "auto",
+                        marginTop:'20px',
+                        textDecoration:'underline',
+                        color: "#6166AE",
+                        cursor: "pointer",
+                        pointerEvents: "auto",
                       }}
                     >
-                      Resend - {minutes < 10 ? `0${minutes}` : minutes}:
+                      Resend OTP - {minutes < 10 ? `0${minutes}` : minutes}:
                       {seconds < 10 ? `0${seconds}` : seconds}
                     </p>
                   </div>
-                  <div
+                  {/* <div
                     className="help"
                     style={{
+                      paddingTop:'10px',
                       display:
                         action == "forgot" || action == "forgotpassword"
                           ? "block"
                           : "none",
                     }}
                   >
-                    <p>Need Help Logging In?</p>
-                    <Link href="mailto:support@acadally.com"> Click Here</Link>
-                  </div>
+                      <p>Need Help Logging In? Contact &nbsp; </p>
+                     <Link href="mailto:support@acadally.com"> support@acadally.com</Link>
+                  </div> */}
                 </form>
               </div>
               <div className="download-app">

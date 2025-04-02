@@ -703,7 +703,7 @@ const ClassOverview = () => {
             <div className="tch-modal-content-header">
               <h2>
                 {checkAssigned
-                  ? "Unassigned topic won’t be in the milestone quiz. Do you want to end this chapter without assigning the milestone?"
+                  ? "Unassigned topics won't be in the Milestone quiz. Do you want to end this chapter without assigning the topic(s)?"
                   : "Do you want to end this chapter and assign the milestone?"}
               </h2>
 

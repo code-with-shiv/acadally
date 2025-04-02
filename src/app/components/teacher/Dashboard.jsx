@@ -467,7 +467,7 @@ const MainContent = () => {
               {assignedChapterLoading ? (
                 <Skeleton width="200px" height="20px" />
               ) : (
-                `Student Not Attempted (${activeTab === "ongoing" ? "Ongoing Chapter" : "Last Ended Chapter"})`
+                `Student Attempts  (${activeTab === "ongoing" ? "Ongoing Chapter" : "Last Ended Chapter"})`
               )}
             </h3>
 
@@ -486,7 +486,7 @@ const MainContent = () => {
                 <>
                   <p style={{fontSize:'9px'}}><span>1</span> Readiness</p>
                   <p style={{fontSize:'9px'}}><span>2</span> Quest</p>
-                  <p style={{fontSize:'9px'}}><span>3</span> Milestone</p>
+                  {/* <p style={{fontSize:'9px'}}><span>3</span> Milestone</p> */}
                   <p style={{fontSize:'9px'}}><span style={{ backgroundColor: '#6166AE' }}></span> Attempted</p>
                   <p style={{fontSize:'9px'}}><span style={{ backgroundColor: '#FF8A00' }}></span> Not Attempted</p>
                 </>
@@ -531,12 +531,12 @@ const MainContent = () => {
                       <p style={{ margin: '2px 0', fontSize: '12px', color: '#FF8A00' }}><samp>Readiness Not Attempted : </samp> {data.ReadinessNotAttempted}</p>
                       <p style={{ margin: '2px 0', fontSize: '12px', color: '#6166AE' }}><samp>Quest Attempted : </samp> {data.QuestAttempted}</p>
                       <p style={{ margin: '2px 0', fontSize: '12px', color: '#FF8A00' }}><samp> Quest Not Attempted :</samp> {data.QuestNotAttempted}</p>
-                      {activeTab === "ended" && (
+                      {/* {activeTab === "ended" && (
                           <>
                             <p style={{ margin: '2px 0',fontSize: '12px', color: '#6166AE'  }}><samp>Milestone Attempted : </samp> {data.MilestoneAttempted}</p>
                             <p style={{ margin: '2px 0', fontSize: '12px', color: '#FF8A00' }}><samp>Milestone Not Attempted :</samp> {data.MilestoneNotAttempted}</p>
                           </>
-                        )}
+                        )} */}
                         
 
                     </div>
@@ -548,12 +548,12 @@ const MainContent = () => {
               <Bar dataKey="ReadinessNotAttempted" stackId="readiness" fill="#FF8A00" />
               <Bar dataKey="QuestAttempted" stackId="quest" fill="#6166AE" />
               <Bar dataKey="QuestNotAttempted" stackId="quest" fill="#FF8A00" />
-              {activeTab === "ended" && (
+              {/* {activeTab === "ended" && (
                 <>
                   <Bar dataKey="MilestoneAttempted" stackId="milestone" fill="#6166AE" />
                   <Bar dataKey="MilestoneNotAttempted" stackId="milestone" fill="#FF8A00" />
                 </>
-              )} 
+              )}  */}
 
             </BarChart>
           </ResponsiveContainer>
