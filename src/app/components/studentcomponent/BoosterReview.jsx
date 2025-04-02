@@ -722,13 +722,13 @@ const BoosterReview = ({ homeId }) => {
                 </span>
                 <span style={{ color: "#5E5E5E" }}>Solution</span>
               </div>
-              <div
+              {/* <div
                 className="boosterQuestionvideo"
                 onClick={handleShowVideoClick}
               >
                 <Image src={VideoCamera} alt="Coin Icon" />
                 <span>Watch Video</span>
-              </div>
+              </div> */}
             </div>
             <div style={{ marginTop: "10px" }}>
 

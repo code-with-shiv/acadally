@@ -3884,3 +3884,45 @@ p {
   margin-top: 5px;
 }
 
+
+
+
+
+mjx-math {
+  white-space: normal !important;
+}
+mjx-c {
+  margin: 0px 0.5px !important;
+}
+mjx-mtext {
+  display: inline !important;
+}
+mjx-c {
+  letter-spacing: 0.1em !important;
+  display: inline-block !important;
+  /* font-family: 'Poppins', sans-serif !important; */
+} 
+
+mjx-container{
+  font-size: 1em !important;
+  line-height: 1.5 !important;
+  text-align: left !important;
+  margin: 5px 0px !important;
+}
+.question mjx-container{
+  font-size: 16px !important;
+   margin: 0px !important;
+}
+mjx-mtable {
+  display: inline !important;
+}
+.MJX-TEX {
+  font-family: 'Poppins', sans-serif !important;
+}
+.question mjx-mtd {
+font-weight: 700 !important;
+}
+
+mjx-mtd {
+  display: inline !important;
+}
