@@ -618,7 +618,14 @@ const BoosterReview = ({ homeId }) => {
                         }}
                       >
               {processMathJaxContent(qItem.content).map((formattedLine, index) => (
-                <div className="boosterQuestion" style={{border:'0'}}  key={index} style={{ marginBottom: "5px" }}>
+                <div 
+                  className="boosterQuestion" 
+                  key={`math-content-${currentQuestionIndex}-${index}`} 
+                  style={{ 
+                    border: '0',
+                    marginBottom: "5px" 
+                  }}
+                >
                   <MathJax>{formattedLine}</MathJax>
                 </div>
               ))}
