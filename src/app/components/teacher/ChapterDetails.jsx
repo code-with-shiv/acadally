@@ -1336,7 +1336,7 @@ const Mensuration = () => {
                                 <MathJax dangerouslySetInnerHTML={{ __html: q.question }}></MathJax>
                               </div>
                             ) : (
-                              <div>{stripHTML(q.question)}</div>
+                              <div dangerouslySetInnerHTML={{__html:stripHTML(q.question)}}></div>
                             )}
                           </div>
 
@@ -1349,7 +1349,13 @@ const Mensuration = () => {
                                   {String.fromCharCode(65 + idx)}
                                 </span>
                                 <div className="questionOption">
-                                  <MathJax  dangerouslySetInnerHTML={{ __html: option.optiontext }}></MathJax>
+                                {q.isLatex ? (
+                              <div>
+                                <MathJax>{option.optiontext}</MathJax>
+                              </div>
+                            ) : (
+                                  <div dangerouslySetInnerHTML={{ __html: stripHTML(option.optiontext) }}></div>
+                                )}
                                 </div>
                               </div>
                             ))}

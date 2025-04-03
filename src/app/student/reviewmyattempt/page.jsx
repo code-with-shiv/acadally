@@ -167,12 +167,17 @@ const Quiz = () => {
 
   // Hook for MathJax re-rendering
   useEffect(() => {
-    if (window.MathJax) {
-      window.MathJax.typesetPromise().catch((err) =>
-        console.error("MathJax typesetting failed:", err)
-      );
-    }
-  }, [currentQuestionIndex]);
+    // When using better-react-mathjax, typesetting is handled by the MathJaxContext
+    // We only need to manually trigger typesetting in special cases
+    const timer = setTimeout(() => {
+      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        window.MathJax.typesetPromise()
+          .catch((err) => console.error("MathJax typesetting failed:", err));
+      }
+    }, 100); // Small delay to ensure content is rendered
+    
+    return () => clearTimeout(timer);
+  }, [currentQuestionIndex, questions]);
 
   // useEffect(() => {
   //   if (typeof window !== "undefined") {

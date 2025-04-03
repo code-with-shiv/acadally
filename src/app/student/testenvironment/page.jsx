@@ -104,6 +104,8 @@ const Quiz = () => {
 
   const [validSequenceClt, setValidSequenceClt] = useState([]);
   const [progressClt, setProgressClt] = useState(0);
+ 
+
 
   const imageMap = {
     0: ProgressPlant,
@@ -549,14 +551,18 @@ const Quiz = () => {
       fetchData();
     }
   }, [isFirstRender, schoolId, chapterId, sectionId, courseId, topicId, popupType, quizKey]);
-
- useEffect(() => {
-    if (window.MathJax) {
-      window.MathJax.typesetPromise().catch((err) =>
-        console.error("MathJax typesetting failed:", err)
-      );
-    }
-  }, [currentQuestionIndex]);
+  useEffect(() => {
+    // When using better-react-mathjax, typesetting is handled by the MathJaxContext
+    // We only need to manually trigger typesetting in special cases
+    const timer = setTimeout(() => {
+      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        window.MathJax.typesetPromise()
+          .catch((err) => console.error("MathJax typesetting failed:", err));
+      }
+    }, 100); // Small delay to ensure content is rendered
+    
+    return () => clearTimeout(timer);
+  }, [currentQuestionIndex, questions]);
   // Handle next question
   const handleNextQuestion = () => {
     if (currentQuestionIndex < questions.length - 1) {
@@ -1049,14 +1055,11 @@ if ( questions.length < 1) {
       displayMath: [["$$", "$$"], ["\\[", "\\]"]],
       processEscapes: true
     },
+    svg: {
+      fontCache: 'global'
+    },
     startup: {
       typeset: true
-    },
-    options: {
-      enableMenu: false,  // Disable the right-click menu
-      renderActions: {
-        addMenu: [], // Disable the menu
-      }
     }
   };
 
