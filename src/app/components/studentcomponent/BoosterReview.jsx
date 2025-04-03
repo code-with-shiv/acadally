@@ -266,7 +266,13 @@ const BoosterReview = ({ homeId }) => {
     // }
     // setIsloader(false);
   }
-
+  useEffect(() => {
+    if (window.MathJax) {
+      window.MathJax.typesetPromise().catch((err) =>
+        console.error("MathJax typesetting failed:", err)
+      );
+    }
+  }, [currentQuestionIndex]);
 
   useEffect(() => {
     const fetchStudentInfo = async () => {
@@ -412,13 +418,7 @@ const BoosterReview = ({ homeId }) => {
     // Report
   };
 
-   useEffect(() => {
-      if (window.MathJax) {
-        window.MathJax.typesetPromise().catch((err) =>
-          console.error("MathJax typesetting failed:", err)
-        );
-      }
-    }, [currentQuestionIndex]);
+   
     
   // Update the MathJax config to be more flexible
   // const mathJaxConfig = {

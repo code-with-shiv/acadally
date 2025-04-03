@@ -173,6 +173,14 @@ const BoosterQuiz = ({ homeId }) => {
     // alert('Quiz submitted! Check console for responses.');
   };
 
+  useEffect(() => {
+    if (window.MathJax) {
+      window.MathJax.typesetPromise().catch((err) =>
+        console.error("MathJax typesetting failed:", err)
+      );
+    }
+  }, [currentQuestionIndex]);
+  
   const handleContinue = () => {
     setIsPopupOpenFeedback(false);
     if (showNextQuestion == true) {
@@ -214,13 +222,7 @@ const BoosterQuiz = ({ homeId }) => {
   }
   console.log('home', homeId);
 
- useEffect(() => {
-    if (window.MathJax) {
-      window.MathJax.typesetPromise().catch((err) =>
-        console.error("MathJax typesetting failed:", err)
-      );
-    }
-  }, [currentQuestionIndex]);
+ 
   
   // Hook for MathJax re-rendering
       // useEffect(() => {
