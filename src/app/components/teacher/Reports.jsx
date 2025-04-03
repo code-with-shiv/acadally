@@ -545,7 +545,7 @@ const Reports = () => {
 
 
             <h2 className='gradeclassbox'>
-                My Classes (06)
+                My Classes (0{classes?.classes?.length})
             </h2>
 
             <div className="chapter-cards">

@@ -148,7 +148,17 @@ const Todo = () => {
       console.error("Error TodoListUpdate", err);
     } finally {
       setRecallTodo((pre) => (pre === 0 ? 1 : 0));
-      router.push(`reports/chapterdetails/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&grade=${grade}`);
+      const baseUrl = `reports/chapterdetails/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&grade=${grade}`;
+
+      let url = baseUrl;
+      
+      if (case_message === "REPORTS_7") {
+          url += "&tab=performance&childtab=student";
+      } else if (case_message === "REPORTS_2") {
+          url += "&childtab=student";
+      }
+      
+      router.push(url);
       // setIsLoader(false);
     }
   };

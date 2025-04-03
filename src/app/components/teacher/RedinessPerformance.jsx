@@ -107,6 +107,14 @@ const RedinessPerformance = () => {
         const course_id2 = parseInt(searchParams.get('course_id'), 10);
         const chapter_id2 = parseInt(searchParams.get('chapter_id'), 10);
         const grade2 = parseInt(searchParams.get('grade'), 10);
+        const tab = searchParams.get('tab');
+        const childtab = searchParams.get('childtab');
+        if(tab){
+            setSelectedChapter(tab)
+        }
+        if(childtab){
+            setActiveTab(childtab)
+        }
 
         if (class_id2 && course_id2 && chapter_id2) {
             setClassId(class_id2);
@@ -1096,7 +1104,7 @@ const RedinessPerformance = () => {
                         );
                     })
                 ) : (
-                    filteredStudents.map((student, index) => (
+                    filteredStudents?.map((student, index) => (
                         <div
                             key={index}
                             className="chart-section topic-title mb20"
@@ -1306,7 +1314,7 @@ const RedinessPerformance = () => {
 
                             <div className="class-card" style={{ width: "50%" }}>
                                 <div className='dfa mb20' style={{ gap: '5px' }}>
-                                    <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Overall Proficiency Level</span>
+                                    <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Topic Proficiency Level</span>
                                 </div>
                                 <div style={{ width: '100%' }}>
                                     <ProgressBar style={{ height: "40px", borderRadius: "10px" }}>
