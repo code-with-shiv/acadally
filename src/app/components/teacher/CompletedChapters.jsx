@@ -70,7 +70,7 @@ const CompletedChapters = () => {
     };
 
     const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
-        router.push(`/teacher/reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
+        router.push(`/teacher/reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
     };
 
     return (

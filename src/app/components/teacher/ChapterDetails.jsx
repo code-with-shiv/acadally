@@ -393,6 +393,13 @@ const Mensuration = () => {
         .split("T")[0];
       setDueDate(formattedDate);
       setDueDateTopic(formattedDate);
+    }else{
+      const futureDate = new Date();
+      futureDate.setDate(futureDate.getDate() + 18); // Add 18 days
+      const formattedFutureDate = futureDate.toISOString().split("T")[0];
+  
+      setDueDate(formattedFutureDate);
+      setDueDateTopic(formattedFutureDate);
     }
     if (ChapterData?.start_date) {
       const formattedDate = new Date(ChapterData.start_date * 1000)
@@ -1151,6 +1158,7 @@ const Mensuration = () => {
                               }
                               : {}
                           }
+                          onClick={() => handleChapterReportClick(ChapterData.class_id, ChapterData.course_id, ChapterData.chapter_id, ChapterData.grade)}
                         >
                           View Reports
                         </button>

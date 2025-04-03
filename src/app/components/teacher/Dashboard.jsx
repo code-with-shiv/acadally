@@ -460,7 +460,6 @@ const MainContent = () => {
       {/* Chart Section and Critical Task Box */}
       <div style={{ display: "flex", gap: "20px" }}>
         <div className="chart-section" style={{ flex: 3 }}>
-
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
 
             <h3 className="chart-title">
@@ -562,6 +561,7 @@ const MainContent = () => {
         {/* Critical Task Box */}
         <div className="critical-task-box" style={{ flex: 1 }}>
 
+        <h3 style={{color:"red",fontSize:"20px",fontWeight:"600"}}>Critical task</h3>
           <div className="critical-task-card">
             {criticalTasksListData?.message?.data?.notification
               ?.map((task, index) => (

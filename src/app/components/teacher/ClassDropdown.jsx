@@ -24,7 +24,7 @@ const ClassDropdown = ({ onClassChange, grade, subject }) => {
     // Generate class options for the dropdown
     const classOptions = useMemo(() => {
         const options = [
-            { value: '', label: 'Select Class', sectionId: null, courseId: null } // Default "Select Class" option
+            { value: '', label: 'Select Class', sectionId: null, courseId: null, isDisabled: true } 
         ];
 
         // Add actual class options if classesList is available
@@ -152,6 +152,7 @@ const ClassDropdown = ({ onClassChange, grade, subject }) => {
                 styles={customStyles}
                 isSearchable={false}
                 components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                getOptionDisabled={(e) => e.isDisabled}
             />
         </div>
     );
