@@ -1396,6 +1396,10 @@ input:checked+.slider:before {
   color: #535353;
   font-weight: 500;
 }
+.questionOption span{
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 14px;
+}
 
 .popup-footer {
   display: flex;

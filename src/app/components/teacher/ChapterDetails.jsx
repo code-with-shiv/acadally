@@ -57,6 +57,8 @@ const Mensuration = () => {
   const [isCRQChecked, setIsCRQChecked] = useState(false);
   const [isCLTChecked, setIsCLTChecked] = useState(false);
   const [isAllTopicsAssigned, setIsAllTopicsAssigned] = useState(true);
+  const [selectAllChecked, setSelectAllChecked] = useState(false);
+
 
   useEffect(() => {
     if (ChapterData?.end_confirmation_disabled !== undefined) {
@@ -263,6 +265,27 @@ const Mensuration = () => {
       );
     }
   };
+
+  const handleSelectAllChange = (e) => {
+    const isChecked = e.target.checked;
+    setSelectAllChecked(isChecked);
+  
+    // Select or deselect all topics
+    if (isChecked) {
+      setSelectedTopicIds(ChapterData?.topics?.map((topic) => topic.topic_id));
+    } else {
+      setSelectedTopicIds([]);
+    }
+  };
+  useEffect(() => {
+    if (ChapterData?.topics?.length === selectedTopicIds.length) {
+      setSelectAllChecked(true);
+    } else {
+      setSelectAllChecked(false);
+    }
+  }, [selectedTopicIds, ChapterData?.topics?.length]);
+  
+  
 
   const customStyles = {
     control: (base) => ({
@@ -749,8 +772,10 @@ const Mensuration = () => {
                   <div className='dfa g10'>
                     <h4 className="section-title" style={{margin:'0px', fontSize:'16px'}}> Select All </h4>
                     <input
-                    type="checkbox"
-                    className="select-topic-checkbox"
+                      type="checkbox"
+                      className="select-topic-checkbox"
+                      checked={selectAllChecked}
+                      onChange={handleSelectAllChange}
                     />
                   </div>
 
@@ -1308,7 +1333,7 @@ const Mensuration = () => {
                           <div className="question">
                             {q.isLatex ? (
                               <div>
-                                <MathJax>{q.question}</MathJax>
+                                <MathJax dangerouslySetInnerHTML={{ __html: q.question }}></MathJax>
                               </div>
                             ) : (
                               <div>{stripHTML(q.question)}</div>
@@ -1324,7 +1349,7 @@ const Mensuration = () => {
                                   {String.fromCharCode(65 + idx)}
                                 </span>
                                 <div className="questionOption">
-                                  <MathJax>{option.optiontext}</MathJax>
+                                  <MathJax  dangerouslySetInnerHTML={{ __html: option.optiontext }}></MathJax>
                                 </div>
                               </div>
                             ))}
