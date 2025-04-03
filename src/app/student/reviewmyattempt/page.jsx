@@ -202,16 +202,29 @@ const Quiz = () => {
       setIsLoader(true);
       setShowSubmitPopup(false);
       setShowResultPopup(false);
+
+      let redirectValue;
+      if(popupType == "CRQ"){
+        redirectValue = `${chapterId}1`;
+      }else if(popupType == "CLT"){
+        redirectValue = `${chapterId}0`;
+      }else{
+        redirectValue = `${topicId}1`;
+      }
+
       if (homeId == 1) {
         router.push(
-          `/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`
+          `/student?courseId=${courseId}&chapterId=${redirectValue}&status=${status}`
         );
       } else if (homeId == 2) {
         router.push(
           `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&status=${status}`
         );
       } else {
-        router.back();
+        // router.back();
+        router.push(
+          `/student?courseId=${courseId}&chapterId=${redirectValue}&status=${status}`
+        );
       }
     }
   };
@@ -240,9 +253,20 @@ const Quiz = () => {
     setIsLoader(true);
     setShowSubmitPopup(false);
     setShowResultPopup(false);
+
+    // `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
+    let redirectValue;
+            if(popupType == "CRQ"){
+              redirectValue = `${chapterId}1`;
+            }else if(popupType == "CLT"){
+              redirectValue = `${chapterId}0`;
+            }else{
+              redirectValue = `${topicId}1`;
+            }
+
     if (homeId == 1) {
       router.push(
-        `/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`
+        `/student?courseId=${courseId}&chapterId=${redirectValue}&status=${status}`
       );
     } else if (homeId == 2) {
       router.push(

@@ -10,13 +10,15 @@ import rightArrowImg from "../../../../public/images/studentimg/right.svg";
 import { useRouter } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
 
+import defaultProfileImage from "../../../../public/images/studentimg/userprofiledefault.svg";
 
+// const defaultProfileImage = "/_next/static/media/userprofiledefault.svg";
 
 const ProfilePage = ({ subjectData }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
   const [showSignOutPopup, setshowSignOutPopup] = useState(false);
-  const defaultProfileImage = "/_next/static/media/userprofiledefault.81cc067a.svg";
+  // const defaultProfileImage = "/_next/static/media/userprofiledefault.svg";
 
   const handleBadgeClick = (badge) => {
     setIsloader(true);

@@ -204,7 +204,7 @@ const BoosterQuiz = ({ homeId }) => {
     setIsloader(true);
     // console.log('params',params);
     if (homeId == 1) {
-      router.push(`/student?chapterId=${paaData?.data?.chapter_id}&courseId=${paaData?.data?.course_id}&home=${homeId}`);
+      router.push(`/student?chapterId=${paaData?.data?.topic_id}0&courseId=${paaData?.data?.course_id}&home=${homeId}`);
     } else if (homeId == 2) {
       router.push(`/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}&home=${homeId}`);
     } else {
@@ -388,7 +388,7 @@ const BoosterQuiz = ({ homeId }) => {
   ))}
         </div>
       ) : (
-        <p 
+        <p className="boosterQuestion"
           dangerouslySetInnerHTML={{
             __html: DOMPurify.sanitize(qItem.content),
           }}

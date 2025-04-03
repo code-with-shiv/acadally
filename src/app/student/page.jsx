@@ -534,7 +534,7 @@ export default function StudentWeb() {
     }
   };
 
-  console.log('reCallCardreCallCard',reCallCard);
+  console.log('newCourseIdnewCourseId',courseId);
   return (
     <div className="student_container">
       <Sidebar
@@ -565,6 +565,7 @@ export default function StudentWeb() {
         setChapterStatus={setChapterStatus}
         recallUserApi={recallUserApi}
         setStudentid={setStudentid}
+        // courseIdActive={courseId}
       />
 
       <div

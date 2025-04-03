@@ -824,7 +824,7 @@ const Progress = ({
               />
             </div>
             <div className="progressPopupContent">
-              <h3>You're almost ready for the chapter.</h3>
+              <h3>You&apos;re almost ready for the chapter.</h3>
               <div className="progressConceptBox">
                 <Image
                   src={ProgressConcept}
@@ -1306,7 +1306,7 @@ const Progress = ({
                 </span>
               </h3>
               <p className="modal-badge-description">
-                You've earned {localStorage.getItem("review")} discovery coins
+                You&apos;ve earned {localStorage.getItem("review")} discovery coins
                 for reviewing your attempt.
               </p>
               <button className="claim-btn" onClick={handleCloseClaimShow}>

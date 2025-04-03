@@ -489,7 +489,7 @@ console.log("required_gem", required_gem);
             {chapter.crq && chapter.crq.length > 0 && (
               <div className="stage">
                 <div className={isTopSvg ? "stage-icon1" : "stage-icon2"}>
-                  <span
+                  <span 
                     onClick={() =>
                       handleIconClick(
                         "Readiness",
@@ -516,6 +516,7 @@ console.log("required_gem", required_gem);
                         // chapter.crq[0].topics,
                       )
                     }
+                    id={`${chapter.chapter_id}1`}
                   >
                     <Image
                       src={chapter.crq[0].icon}
@@ -591,6 +592,8 @@ console.log("required_gem", required_gem);
                                     activity?.lu_ids ? activity?.lu_ids : []
                                   )
                                 }
+                                
+                    id = {activity.module_name == 'Quest' ? `${topic.id}1` : `${topic.id}0` }
                               >
                                 {activity.module_name == 'Quest' ? 
                                 <Image
@@ -626,10 +629,10 @@ console.log("required_gem", required_gem);
               <>
                 <div className="topic-name-container">
                   <div className="topicline"></div>
-                  <div className="topic-name-box">Milestone</div>
+                  <div className="topic-name-box" >Milestone</div>
                   <div className="topicline"></div>
                 </div>
-                <div className="stage">
+                <div className="stage" >
                   <div className={isTopSvg ? "stage-icon1" : "stage-icon2"}>
                     <span
                       onClick={() =>
@@ -658,8 +661,10 @@ console.log("required_gem", required_gem);
                           []
                         )
                       }
+                      id={`${chapter.chapter_id}0`}
                     >
                       <Image
+                       
                         src={chapter.clt[0].icon}
                         width={70}
                         height={70}
@@ -667,7 +672,7 @@ console.log("required_gem", required_gem);
                         className="progress-icon"
                       />
                     </span>
-                    <p>Milestone</p>
+                    <p >Milestone</p>
                   </div>
                   <Image
                     src={isTopSvg ? TopSvg : BtmSvg}
@@ -773,7 +778,7 @@ console.log("required_gem", required_gem);
                 </span>
               </h3>
               <p className="modal-badge-description">
-                You've earned {localStorage.getItem("review")} discovery coins
+                You&apos;ve earned {localStorage.getItem("review")} discovery coins
                 for reviewing your attempt.
               </p>
               <button className="claim-btn" onClick={handleCloseClaimShow}>

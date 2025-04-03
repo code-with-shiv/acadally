@@ -969,7 +969,7 @@ const BoosterReview = ({ homeId }) => {
           <div className="quiz-popup-box">
             <h3>Quit Quiz??</h3>
             <p>Are you sure you want to quit?
-              Your quiz progress won't be saved.</p>
+              Your quiz progress won&apos;t be saved.</p>
             <div className="quiz-popup-btn" style={{ gap: '15px' }}>
               <button className="btn-lft" style={{ width: '170px' }} onClick={() => setShowSubmitPopup(false)}
               >Cancel</button>
