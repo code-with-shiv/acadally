@@ -41,7 +41,10 @@ console.log('homeId',homeId);
     setIsloader(true);
     router.push(`/student/boosterquiz?home=${homeId}`); // Update with your desired route
   };
-
+  const handleBoostClickpopup = () => {
+   alert('test');
+    // Update with your desired route
+  };
   
   useEffect(() => {
     const storedPaa = localStorage.getItem("paa");
@@ -589,15 +592,43 @@ const handleReview = () => {
       </div>
  
       <div className="btn-container" style={{ marginTop: "50px" }}>
+      {(paaData?.data?.topic_bar?.label < 3) && (
         <button className="btn-lft" onClick={handleJourney}>Go to Journey</button>
-        {(quizlength > 0 && paaData?.data?.booster_enable) && (
+      )}
+        {/* {(quizlength > 0 && paaData?.data?.booster_enable) && (
+          
           <button
             className="btn-rgt"
             onClick={handleBoostClick}
           >
             Boost
           </button>
-        )}
+
+        )} */}
+
+{/* {(paaData?.data?.topic_bar?.label == 3) && (
+  <>
+  <div></div>
+  <button className="btn-lft" onClick={handleJourney}>Go to Journey</button>
+  </>
+)} */}
+
+{paaData?.data?.topic_bar?.label == 3 ? (
+  <>
+    <div></div>
+    <button className="btn-lft" onClick={handleJourney}>
+      Go to Journey
+    </button>
+  </>
+) : ((quizlength > 0 && paaData?.data?.booster_enable) ? (
+    <button className="btn-rgt" onClick={handleBoostClick}>
+      Boost
+    </button>
+  ) : <button className="btn-rgt" onClick={handleBoostClickpopup}>
+        Boost
+      </button>
+)}
+
       </div>
 
       {isLoader ? <LoaderPaa /> : ""}

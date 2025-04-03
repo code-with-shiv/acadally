@@ -51,7 +51,7 @@ const Sidebar = ({
   setChapterStatus,
   recallUserApi,
   setStudentid,
-  // courseIdActive
+  courseIdActive
 }) => {
   const [curGems, setCurGems] = useState(null);
   const [curCoins, setCurCoins] = useState(null); // Initially set to null
@@ -67,9 +67,10 @@ const Sidebar = ({
   const [remainingCoinsStatus, setRemainingCoinsStatus] = useState(0);
   const [balanceDataFetch, setBalanceDataFetch] = useState(0);
   const [studentData, setStudentData] = useState([]);
+  const [newCourseid,setNewCourseid] = useState(0);
   const router = useRouter();
 
-
+console.log('sidecourseIdActive',courseIdActive);
 //   const { studentDataInfo, isLoading, refetch } = useStudent();
 // console.log('studentDataInfo',studentDataInfo);
 
@@ -83,11 +84,11 @@ const Sidebar = ({
 //   }
  
 // }, [studentDataInfo,recallUserApi]);
-// useEffect(() => {
-//   if (recallUserApi) {
-//     refetch();
-//   }
-// }, [recallUserApi]);
+useEffect(() => {
+  if (courseIdActive > 0) {
+    setNewCourseid(courseIdActive);
+  }
+}, [courseIdActive]);
 
   useEffect(() => {
     const fetchStudentInfo = async () => {
@@ -319,7 +320,12 @@ const Sidebar = ({
             style={{ objectFit: 'contain' }}
           />
           {/* <h3>{studentData.username}</h3> */}
-          <h3>{studentData.first_name} {studentData.last_name}</h3>
+          <h3>{studentData.first_name
+    ? studentData.first_name.charAt(0).toUpperCase() + studentData.first_name.slice(1)
+    : ""}
+  {" "}
+
+             {studentData.last_name}</h3>
           
           <p>{studentData.school_name}</p>
         </div>
@@ -343,9 +349,18 @@ const Sidebar = ({
       <nav className="navMenu">
         <button
           className={`navLink ${activeTab == "home" ? "active" : ""}`}
+          // onClick={() => {
+          //   handleRedirect("student");
+          // }}
+
           onClick={() => {
-            handleRedirect("student");
-          }}
+            console.log("newCourseid:", newCourseid);
+            const url = newCourseid > 0 
+              ? `student?courseId=${newCourseid}` 
+              : `student`;
+            
+            handleRedirect(url);
+          }}  
         >
           {" "}
           <Image src={Home} alt="Home" className="hover-image1" />
@@ -354,8 +369,13 @@ const Sidebar = ({
         <button
           className={`navLink ${activeTab == "progress" ? "active" : ""}`}
           onClick={() => {
-            handleRedirect("student/progress");
-          }}
+            console.log("newCourseid:", newCourseid);
+            const url = newCourseid > 0 
+              ? `student/progress?courseid=${newCourseid}` 
+              : `student/progress`;
+            
+            handleRedirect(url);
+          }}          
         >
           <Image src={BarChart} alt="Bar Chart" className="hover-image2" />
           <span> Progress</span>{" "}

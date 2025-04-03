@@ -216,13 +216,13 @@ const BoosterQuiz = ({ homeId }) => {
 
 
   // Hook for MathJax re-rendering
-      useEffect(() => {
-        if (window.MathJax) {
-          window.MathJax.typesetPromise().catch((err) =>
-            console.error("MathJax typesetting failed:", err)
-          );
-        }
-      }, [currentQuestionIndex]);
+      // useEffect(() => {
+      //   if (window.MathJax) {
+      //     window.MathJax.typesetPromise().catch((err) =>
+      //       console.error("MathJax typesetting failed:", err)
+      //     );
+      //   }
+      // }, [currentQuestionIndex]);
   
   
       // const processMathJaxContent = (inputString) => {
@@ -235,24 +235,41 @@ const BoosterQuiz = ({ homeId }) => {
       //   return cleanedInput.split("\\\\").map((line) => `\\(${line.trim()}\\)`);
       // };
     
-      const processMathJaxContent = (inputString) => {
-        if (!inputString) return [];
+      // const processMathJaxContent = (inputString) => {
+      //   if (!inputString) return [];
       
-        const cleanedInput = inputString
-          .replace("\\begin{aligned}", "")
-          .replace("\\end{aligned}", "")
-          .replaceAll("&", "")
-          .trim();
+      //   const cleanedInput = inputString
+      //     .replace("\\begin{aligned}", "")
+      //     .replace("\\end{aligned}", "")
+      //     .replaceAll("&", "")
+      //     .trim();
       
-        return [`\\(${cleanedInput}\\)`]; // Returning an array with a single formatted string
-      };
+      //   return [`\\(${cleanedInput}\\)`]; // Returning an array with a single formatted string
+      // };
+      // const mathJaxConfig = {
+      //   tex: {
+      //     inlineMath: [["$", "$"], ["\\(", "\\)"]],
+      //   },
+      //   startup: {
+      //     typeset: true,
+      //   },
+      // };
+
       const mathJaxConfig = {
         tex: {
           inlineMath: [["$", "$"], ["\\(", "\\)"]],
+          displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+          processEscapes: true
         },
         startup: {
-          typeset: true,
+          typeset: true
         },
+        options: {
+          enableMenu: false,  // Disable the right-click menu
+          renderActions: {
+            addMenu: [], // Disable the menu
+          }
+        }
       };
 
   // const processMathJaxContent = (inputStrings) => {
@@ -381,11 +398,11 @@ const BoosterQuiz = ({ homeId }) => {
               textAlign: "left",
             }}
           >
-   {processMathJaxContent(qItem.content).map((formattedLine, index) => (
+   {/* {processMathJaxContent(qItem.content).map((formattedLine, index) => ( */}
     <div className="boosterQuestion" key={index} style={{ marginBottom: "5px" }}>
-      <MathJax>{formattedLine}</MathJax>
+      <MathJax dangerouslySetInnerHTML={{ __html: qItem.content }}></MathJax>
     </div>
-  ))}
+  {/* ))} */}
         </div>
       ) : (
         <p className="boosterQuestion"
@@ -439,13 +456,14 @@ const BoosterQuiz = ({ homeId }) => {
                                         ) : null} */}
                                         {optionchild.type === "text" ? (
                                                 questions[currentQuestionIndex].is_latex ? (
-                                                  processMathJaxContent(optionchild.content).map(
-                                                    (formattedLine, lineIndex) => (
-                                                      <div key={lineIndex} style={{ marginBottom: "5px" }}>
-                                                        <MathJax>{formattedLine}</MathJax>
+                                                  // processMathJaxContent(optionchild.content).map(
+                                                  //   (formattedLine, lineIndex) => (
+                                                      <div key={optIndex} style={{ marginBottom: "5px" }}>
+                                                        {/* <MathJax>{formattedLine}</MathJax> */}
+                                                        <MathJax dangerouslySetInnerHTML={{ __html: optionchild.content }}></MathJax>
                                                       </div>
-                                                    )
-                                                  )
+                                                  //   )
+                                                  // )
                                                 ) : (
                                                   <span className="option-text"
                                                     dangerouslySetInnerHTML={{

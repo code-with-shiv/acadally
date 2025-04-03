@@ -93,7 +93,7 @@ const MainContent = () => {
             <Image src={Quiz} alt="Readiness" className="progress-show" />
           </div>
           <div>
-            <span>Know your Progress.</span>
+            <span>Know your Quizzes.</span>
             <p>
               Click on each icon to understand what they represent and how they
               help your learning journey
@@ -172,7 +172,7 @@ const MainContent = () => {
             <Image src={TreeIcon} alt="Readiness" className="progress-show" />
           </div>
           <div>
-            <span>Know your Quizzes.</span>
+            <span>Know your Progress.</span>
             <p>
               Click on each icon to understand these growth stages and what they
               represent in your learning journey

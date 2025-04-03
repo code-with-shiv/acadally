@@ -80,13 +80,13 @@ const ReviewQuestion = () => {
   }, [chapterId, courseId, sectionId, topicId, schoolId, luIds]);
 
    // Hook for MathJax re-rendering
-    useEffect(() => {
-      if (window.MathJax) {
-        window.MathJax.typesetPromise().catch((err) =>
-          console.error("MathJax typesetting failed:", err)
-        );
-      }
-    }, [currentQuestionIndex]);
+    // useEffect(() => {
+    //   if (window.MathJax) {
+    //     window.MathJax.typesetPromise().catch((err) =>
+    //       console.error("MathJax typesetting failed:", err)
+    //     );
+    //   }
+    // }, [currentQuestionIndex]);
 
 
     // const processMathJaxContent = (inputString) => {
@@ -99,25 +99,42 @@ const ReviewQuestion = () => {
     //   return cleanedInput.split("\\\\").map((line) => `\\(${line.trim()}\\)`);
     // };
   
-    const processMathJaxContent = (inputString) => {
-      if (!inputString) return [];
+    // const processMathJaxContent = (inputString) => {
+    //   if (!inputString) return [];
     
-      const cleanedInput = inputString
-        .replace("\\begin{aligned}", "")
-        .replace("\\end{aligned}", "")
-        .replaceAll("&", "")
-        .trim();
+    //   const cleanedInput = inputString
+    //     .replace("\\begin{aligned}", "")
+    //     .replace("\\end{aligned}", "")
+    //     .replaceAll("&", "")
+    //     .trim();
     
-      return [`\\(${cleanedInput}\\)`]; // Returning an array with a single formatted string
-    };
+    //   return [`\\(${cleanedInput}\\)`]; // Returning an array with a single formatted string
+    // };
     
+    // const mathJaxConfig = {
+    //   tex: {
+    //     inlineMath: [["$", "$"], ["\\(", "\\)"]],
+    //   },
+    //   startup: {
+    //     typeset: true,
+    //   },
+    // };
+
     const mathJaxConfig = {
       tex: {
         inlineMath: [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true
       },
       startup: {
-        typeset: true,
+        typeset: true
       },
+      options: {
+        enableMenu: false,  // Disable the right-click menu
+        renderActions: {
+          addMenu: [], // Disable the menu
+        }
+      }
     };
 
   // Handle next question
@@ -264,11 +281,12 @@ const ReviewQuestion = () => {
               textAlign: "left",
             }}
           >
-   {processMathJaxContent(qItem.content).map((formattedLine, index) => (
+   {/* {processMathJaxContent(qItem.content).map((formattedLine, index) => ( */}
     <div className="questionreview" key={index} style={{ marginBottom: "5px" }}>
-      <MathJax>{formattedLine}</MathJax>
+      {/* <MathJax>{formattedLine}</MathJax> */}
+      <MathJax dangerouslySetInnerHTML={{ __html: qItem.content }}></MathJax>
     </div>
-  ))}
+  {/* ))} */}
         </div>
       ) : (
         <p
@@ -333,11 +351,8 @@ const ReviewQuestion = () => {
                     <span className="option-label-box">
                       {String.fromCharCode(65 + index)}
                     </span>
-                   
-
                    <>
-                   
-                                       {option.map((optionchild, optIndex) => (
+                             {option.map((optionchild, optIndex) => (
                            <div key={optIndex} className="option-text">
                              {/* {optionchild.type === "text" ? (
                                processMathJaxContent(optionchild.content).map((formattedLine, lineIndex) => (
@@ -355,13 +370,14 @@ const ReviewQuestion = () => {
                              ) : null} */}
                              {optionchild.type === "text" ? (
                                      responseData[currentQuestionIndex].is_latex ? (
-                                       processMathJaxContent(optionchild.content).map(
-                                         (formattedLine, lineIndex) => (
-                                           <div key={lineIndex} style={{ marginBottom: "5px" }}>
-                                             <MathJax>{formattedLine}</MathJax>
+                                      //  processMathJaxContent(optionchild.content).map(
+                                      //    (formattedLine, lineIndex) => (
+                                           <div key={optIndex} style={{ marginBottom: "5px" }}>
+                                             {/* <MathJax>{formattedLine}</MathJax> */}
+                                             <MathJax dangerouslySetInnerHTML={{ __html: optionchild.content }}></MathJax>
                                            </div>
-                                         )
-                                       )
+                                      //    )
+                                      //  )
                                      ) : (
                                        <span className="option-text"
                                          dangerouslySetInnerHTML={{

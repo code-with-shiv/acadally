@@ -275,7 +275,7 @@ console.log("required_gem", required_gem);
       }
       const targetElement = document.getElementById(String(newChapterId));
       if (targetElement) {
-        targetElement.scrollIntoView({ behavior: "smooth" });
+        targetElement.scrollIntoView({ behavior: "smooth",block: "center" });
       } else {
         setTimeout(() => scrollToElement(newChapterId), 100); // Retry after 100ms
       }
@@ -285,6 +285,30 @@ console.log("required_gem", required_gem);
     }
     console.log('newChapterIdval',newChapterId);
   }, [newChapterId]);
+
+//   useEffect(() => {
+//   const scrollToElement = (newChapterId) => {
+//     if (!newChapterId) return;
+
+//     const targetElement = document.getElementById(String(newChapterId));
+//     if (targetElement) {
+//       targetElement.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+//       // Add slight delay to ensure smooth scrolling before adjusting position
+//       setTimeout(() => {
+//         const offset = window.innerHeight * 0.2; // 20% of viewport height
+//         window.scrollBy({ top: -offset, behavior: "smooth" });
+//       }, 300); // Delay ensures scrollIntoView happens first
+//     } else {
+//       setTimeout(() => scrollToElement(newChapterId), 100); // Retry if element not found
+//     }
+//   };
+
+//   if (newChapterId && newChapterId > 0) {
+//     scrollToElement(newChapterId);
+//   }
+//   console.log("newChapterIdval", newChapterId);
+// }, [newChapterId]);
 
   useEffect(() => {
     const mainContent = document.querySelector(".mainContent");
@@ -453,6 +477,7 @@ console.log("required_gem", required_gem);
                         gap: "10px",
                       }}
                     >
+                      {chapter.chapter_id > 0 &&(
                       <div>
                         <p>
                           <span style={{ color: "#FF8A00", fontSize: "12px" }}>
@@ -462,6 +487,9 @@ console.log("required_gem", required_gem);
                           Quizzes
                         </p>
                       </div>
+                      )}
+
+{chapter.chapter_id > 0 &&(
                       <div className="progress-bar-background">
                         <div
                           className="progress-bar-fill"
@@ -474,6 +502,7 @@ console.log("required_gem", required_gem);
                           }}
                         ></div>
                       </div>
+)}
                     </div>
                   </div>
                 </div>

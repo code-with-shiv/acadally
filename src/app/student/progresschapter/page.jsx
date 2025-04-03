@@ -416,6 +416,7 @@ export default function ProgressChpt() {
         setChapterStatus={setChapterStatus}
         recallUserApi={recallUserApi}
         setStudentid={setStudentid}
+        courseIdActive={courseId}
       />
 
       <div
