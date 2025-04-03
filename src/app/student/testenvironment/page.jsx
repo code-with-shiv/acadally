@@ -70,6 +70,7 @@ const Quiz = () => {
   const [popupTitle, setTitle] = useState("");
   const [quizTitle, setQuizTitle] = useState("");
   const [startGems, setStartGems] = useState(0);
+  const [mathJaxLoaded, setMathJaxLoaded] = useState(false);
   const [isPopupOpenFeedback, setIsPopupOpenFeedback] = useState(false);
   const [isPopupOpenFeedbackClt, setIsPopupOpenFeedbackClt] = useState(false);
   const chapterIdparam = searchParams.get("chapterId");
@@ -349,9 +350,9 @@ const Quiz = () => {
     console.log('point', point);
   }
 
-  localStorage.removeItem(
-    `quizResponses_${quizKey}`
-  );
+  // localStorage.removeItem(
+  //   `quizResponses_${quizKey}`
+  // );
   // useEffect(() => {
   //   if (isFirstRender.current) {
   //     isFirstRender.current = false;
@@ -549,7 +550,13 @@ const Quiz = () => {
     }
   }, [isFirstRender, schoolId, chapterId, sectionId, courseId, topicId, popupType, quizKey]);
 
-
+ useEffect(() => {
+    if (window.MathJax) {
+      window.MathJax.typesetPromise().catch((err) =>
+        console.error("MathJax typesetting failed:", err)
+      );
+    }
+  }, [currentQuestionIndex]);
   // Handle next question
   const handleNextQuestion = () => {
     if (currentQuestionIndex < questions.length - 1) {
@@ -781,6 +788,7 @@ const Quiz = () => {
     }
   }, [quizKey, questions]);
 
+  
   const handleCheckBox = (index, clickRes = "") => {
     const endTime = Date.now(); // Record the time when leaving the current question
     const timeTaken = Math.max(
@@ -872,17 +880,8 @@ const Quiz = () => {
   //   // If you need to force typesetting, you can use the MathJaxContext's API
   //   // but this is generally not necessary
   // }, [currentQuestionIndex]);
-  useEffect(() => {
-    if (window.MathJax) {
-      window.MathJax.typesetPromise().catch((err) =>
-        console.error("MathJax typesetting failed:", err)
-      );
-    }
-  }, [currentQuestionIndex]);
 
-  if (questions < 1) {
-    return <Loader />;
-  }
+
 
   // const processMathJaxContent = (inputString) => {
   //   if (!inputString) return [];
@@ -894,34 +893,19 @@ const Quiz = () => {
   //   return cleanedInput.split("\\\\").map((line) => `\\(${line.trim()}\\)`);
   // };
 
-  const processMathJaxContent = (inputString) => {
-    if (!inputString) return [];
+  // const processMathJaxContent = (inputString) => {
+  //   if (!inputString) return [];
 
-    const cleanedInput = inputString
-      .replace("\\begin{aligned}", "")
-      .replace("\\end{aligned}", "")
-      .replaceAll("&", "")
-      .trim();
+  //   const cleanedInput = inputString
+  //     .replace("\\begin{aligned}", "")
+  //     .replace("\\end{aligned}", "")
+  //     .replaceAll("&", "")
+  //     .trim();
 
-    return [`\\(${cleanedInput}\\)`]; // Returning an array with a single formatted string
-  };
+  //   return [`\\(${cleanedInput}\\)`]; // Returning an array with a single formatted string
+  // };
 
-  const mathJaxConfig = {
-    tex: {
-      inlineMath: [["$", "$"], ["\\(", "\\)"]],
-      displayMath: [["$$", "$$"], ["\\[", "\\]"]],
-      processEscapes: true
-    },
-    startup: {
-      typeset: true
-    },
-    options: {
-      enableMenu: false,  // Disable the right-click menu
-      renderActions: {
-        addMenu: [], // Disable the menu
-      }
-    }
-  };
+ 
 
   console.log('data', responses);
 
@@ -1018,7 +1002,63 @@ let quiz_type =
   //   return cleanedInput.split("\\\\").map((line) => `\\(${line}\\)`);
   // };
 
+//   useEffect(() => {
+//     if (window.MathJax) {
+//       window.MathJax.typesetPromise().catch((err) =>
+//         console.error("MathJax typesetting failed:", err)
+//       );
+//     }
+//   }, [currentQuestionIndex]);
+// console.log('currentQuestionIndex',currentQuestionIndex);
 
+//   if (questions < 1) {
+//     return <Loader />;
+//   }
+
+// useEffect(() => {
+//   const loadMathJax = () => {
+//     if (window.MathJax) {
+//       console.log("MathJax Found!");
+//       if (typeof window.MathJax.typesetPromise === "function") {
+//         console.log("MathJax is Ready!");
+//         window.MathJax.typesetPromise()
+//           .then(() => setMathJaxLoaded(true)) // Mark MathJax as loaded
+//           .catch((err) => console.error("MathJax typesetting failed:", err));
+//       } else {
+//         console.warn("MathJax is not fully ready. Retrying...");
+//         setTimeout(loadMathJax, 500); // Retry after 500ms
+//       }
+//     } else {
+//       console.warn("MathJax is not loaded yet. Waiting...");
+//       setTimeout(loadMathJax, 500); // Retry after 500ms
+//     }
+//   };
+
+//   loadMathJax();
+// }, [currentQuestionIndex]);
+
+
+// Show loader if MathJax is still loading or no questions available
+if ( questions.length < 1) {
+  return <Loader />;
+}
+
+  const mathJaxConfig = {
+    tex: {
+      inlineMath: [["$", "$"], ["\\(", "\\)"]],
+      displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+      processEscapes: true
+    },
+    startup: {
+      typeset: true
+    },
+    options: {
+      enableMenu: false,  // Disable the right-click menu
+      renderActions: {
+        addMenu: [], // Disable the menu
+      }
+    }
+  };
 
   return (
     <MathJaxContext config={mathJaxConfig}>
