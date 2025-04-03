@@ -688,12 +688,29 @@ const Progress = ({
               key={index}
               className="progress-chapter-content"
               filter={item.topic_state}
+              // onClick={() => alert('data')} 
             >
               <div
-                style={{
-                  background: "linear-gradient(to right, #90CEFF, #FFFFFF)",
-                }}
-              >
+  style={{
+    background: "linear-gradient(to right, #90CEFF, #FFFFFF)",
+    cursor: item.topic_state == "master" ? "pointer" : "default",
+  }}
+
+  onClick={
+    item.topic_state == "master"
+      ? () =>
+          handleBoost(
+            item.topic_id,
+            progressChapterDataTab.data.section_id,
+            item.lu_ids_on_that_topic,
+            progressChapterDataTab?.data?.chapter_name,
+            progressChapterDataTab?.data?.subject_name,
+            item.topic_name
+          )
+      : undefined // If topic_state is not 'master', no click event
+  }
+>
+
                 {/* {item.topic_state !== "no_attempt" && ( */}
                 <Image
                   src={

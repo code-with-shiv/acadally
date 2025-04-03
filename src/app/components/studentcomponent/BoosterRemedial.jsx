@@ -23,6 +23,9 @@ import opacitytree1 from "../../../../public/images/studentimg/opacitytree1.svg"
 import opacitytree2 from "../../../../public/images/studentimg/opacitytree2.svg";
 import opacitytree3 from "../../../../public/images/studentimg/opacitytree3.svg";
 import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
+import { RxCross2 } from "react-icons/rx";
+import GiniPopupBG from "../../../../public/images/studentimg/GiniPopupBG.png";
+
 // Component for rendering the question and handling quiz logic
 const BoosterRemedial = ({homeId}) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -34,15 +37,18 @@ const BoosterRemedial = ({homeId}) => {
   const [paaData, setPaaData] = useState([]);
   const [progressPercentage, setProgressPercentage] = useState(0);
   const [progressLevel, setProgressLevel] = useState(0);
+  const [infoCoin,setInfoCoin] = useState(false);
 console.log('homeId',homeId);
   const router = useRouter();
 
+  console.log('GiniPopupBG',GiniPopupBG);
   const handleBoostClick = () => {
     setIsloader(true);
     router.push(`/student/boosterquiz?home=${homeId}`); // Update with your desired route
   };
   const handleBoostClickpopup = () => {
-   alert('test');
+  //  alert('test');
+  setInfoCoin(true);
     // Update with your desired route
   };
   
@@ -630,6 +636,37 @@ const handleReview = () => {
 )}
 
       </div>
+
+
+      {infoCoin && (
+<div className="popup-overlay" onClick={() => setInfoCoin(false)}>
+          <div
+            className="popup-box bg-gradian"
+            style={{
+              backgroundColor: "#FFFFFF",
+              backgroundImage: `url('../images/studentimg/GiniPopupBG.png')`,
+              // backgroundImage: `url(${GiniPopupBG})`,
+              backgroundRepeat: "no-repeat",
+              backgroundPosition: "center",
+              backgroundSize: "cover",
+              minHeight:'500px',
+              minWidth:'500px'
+            }}
+          >
+            <div className="popup-header" style={{ justifyContent:  "space-between" }}>
+              <div className="popup-header-left">
+              </div>
+              <button
+                className="close-btn"
+                style={{ position:'relative' }}
+                onClick={() => setInfoCoin(false)}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {isLoader ? <LoaderPaa /> : ""}
     </div>

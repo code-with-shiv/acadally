@@ -214,7 +214,14 @@ const BoosterQuiz = ({ homeId }) => {
   }
   console.log('home', homeId);
 
-
+ useEffect(() => {
+    if (window.MathJax) {
+      window.MathJax.typesetPromise().catch((err) =>
+        console.error("MathJax typesetting failed:", err)
+      );
+    }
+  }, [currentQuestionIndex]);
+  
   // Hook for MathJax re-rendering
       // useEffect(() => {
       //   if (window.MathJax) {

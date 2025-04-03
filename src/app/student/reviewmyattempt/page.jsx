@@ -166,13 +166,13 @@ const Quiz = () => {
   }, []);
 
   // Hook for MathJax re-rendering
-  // useEffect(() => {
-  //   if (window.MathJax) {
-  //     window.MathJax.typesetPromise().catch((err) =>
-  //       console.error("MathJax typesetting failed:", err)
-  //     );
-  //   }
-  // }, [currentQuestionIndex]);
+  useEffect(() => {
+    if (window.MathJax) {
+      window.MathJax.typesetPromise().catch((err) =>
+        console.error("MathJax typesetting failed:", err)
+      );
+    }
+  }, [currentQuestionIndex]);
 
   // useEffect(() => {
   //   if (typeof window !== "undefined") {
