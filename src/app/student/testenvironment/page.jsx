@@ -303,7 +303,6 @@ const Quiz = () => {
   };
   // localStorage.removeItem(`quizResponses_${quizKey}`);
   useEffect(() => {
-
     // Set state based on query parameters
     schoolIdparam ? setSchoolId(schoolIdparam) : 0;
     chapterIdparam ? setChapterId(chapterIdparam) : 0;
@@ -329,8 +328,9 @@ const Quiz = () => {
     startGemsparam,
     chapterNameParam,
     Topicparam,
-    Subjectparam
-  ]); // Depend on these parameters
+    Subjectparam,
+    popupType
+  ]);
 
   useEffect(() => {
     let userid = localStorage.getItem("user_id");
@@ -807,7 +807,7 @@ const Quiz = () => {
       }, 50); // Adjust speed by changing the interval duration
     }
     return () => clearInterval(interval); // Clean up the interval
-  }, [coinValue, targetCoins]); // Dependency ensures it reacts to changes in `coinValue` or `targetCoins`
+  }, [coinValue, targetCoins, homeId, router, startGems]);
 
 
   //   useEffect(() => {
@@ -1328,7 +1328,7 @@ const Quiz = () => {
                 />
 
                 <div className="popup-middle">
-                  <p style={{ fontSize: '18px' }} >You've earned</p>
+                  <p style={{ fontSize: '18px' }} >You&apos;ve earned</p>
                   <p style={{ color: "#FF8A00", fontSize: '16px' }}>
                     <span>
                       <Image
@@ -1683,7 +1683,7 @@ const Quiz = () => {
                       checked={checkboxValues.noImage}
                       onChange={() => handleCheckboxChange("image_not_visible")}
                     />{" "}
-                    I can not see the image
+                    I can&apos;t see the image
                   </label>
                   <label>
                     <input
