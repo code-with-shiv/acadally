@@ -69,7 +69,9 @@ console.log('homeId',homeId);
   const handleJourney = () => {
     setIsloader(true);
     if(homeId == 1){
-    router.push(`/student?chapterId=${paaData?.data?.chapter_id}&courseId=${paaData?.data?.course_id}`);
+      // topic_id
+      // router.push(`/student?chapterId=${paaData?.data?.chapter_id}&courseId=${paaData?.data?.course_id}`);
+    router.push(`/student?chapterId=${paaData?.data?.topic_id}0&courseId=${paaData?.data?.course_id}`);
     }else if(homeId == 2){
       router.push(`/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}`);
     }else{
@@ -540,7 +542,7 @@ const handleReview = () => {
                                               className="flexarrow"
                                               style={{
                                                 top: "-170px",
-                                                left: "110px",
+                                                left: "30px",
                                               }}
                                             >
                                               <Image
@@ -549,7 +551,7 @@ const handleReview = () => {
                                               />
                                             </div>
 
-                                            <div className="booster-feedback-topcard3">
+                                            <div className="booster-feedback-topcard5">
                                               <div className="dfac1">
                                               {sub?.tag ? (
                                               <button

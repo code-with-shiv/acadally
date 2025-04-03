@@ -55,7 +55,7 @@ useEffect(() => {
   const handleJourney = () => {
     setIsloader(true);
     if(homeId == 1){
-    router.push(`/student?chapterId=${paaData?.data?.chapter_id}&courseId=${paaData?.data?.course_id}`);
+    router.push(`/student?chapterId=${paaData?.data?.topic_id}0&courseId=${paaData?.data?.course_id}`);
     }else if(homeId == 2){
       router.push(`/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}`);
     }else{

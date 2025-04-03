@@ -106,7 +106,7 @@ const AchievementsPage = ({ subjectData,typeBadge }) => {
                 </div>
 
                 <div>
-                  <Image src={GreenCheck} />
+                  <Image src={GreenCheck} alt="green check" />
                 </div>
 
               </div>

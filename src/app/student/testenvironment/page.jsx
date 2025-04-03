@@ -469,8 +469,16 @@ const Quiz = () => {
         );
         console.log("quiz response", response);
         if (response?.data?.data?.submit_flag == true) {
+          let redirectValue;
+          if(popupType == "CRQ"){
+            redirectValue = `${chapterId}1`;
+          }else if(popupType == "CLT"){
+            redirectValue = `${chapterId}0`;
+          }else{
+            redirectValue = `${topicId}1`;
+          }
           if (homeId == 1) {
-            router.push(`/student?courseId=${courseId}&chapterId=${chapterId}`);
+            router.push(`/student?courseId=${courseId}&chapterId=${redirectValue}`);
           } else if (homeId == 2) {
             router.push(`/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`);
           } else {
@@ -706,8 +714,19 @@ const Quiz = () => {
         setShowResultPopup(false);
         setIsLoader(true);
 
+        // const redirectValue = quiz_type == "CRQ" ? 1 : 0 ;
+
+        let redirectValue;
+        if(quiz_type == "CRQ"){
+          redirectValue = `${chapter_id}1`;
+        }else if(quiz_type == "CLT"){
+          redirectValue = `${chapter_id}0`;
+        }else{
+          redirectValue = `${topic_id}1`;
+        }
+
         if (homeId == 1) {
-          router.push(`/student?courseId=${course_id}&chapterId=${chapter_id}&status=${status}`);
+          router.push(`/student?courseId=${course_id}&chapterId=${redirectValue}&status=${status}`);
         } else if (homeId == 2) {
           router.push(`/student/progresschapter?courseid=${course_id}&chapterid=${chapter_id}`);
         } else {
@@ -915,9 +934,25 @@ const Quiz = () => {
 
   const handleGoHome = () => {
     setIsLoader(true);
+let quiz_type =
+      popupType == "Quest"
+        ? "PE"
+        : popupType == "Milestone"
+          ? "CLT"
+          : popupType == "Readiness"
+            ? "CRQ"
+            : "";
 
+            let redirectValue;
+            if(quiz_type == "CRQ"){
+              redirectValue = `${chapterId}1`;
+            }else if(quiz_type == "CLT"){
+              redirectValue = `${chapterId}0`;
+            }else{
+              redirectValue = `${topicId}1`;
+            }
     if (homeId == 1) {
-      router.push(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
+      router.push(`/student?courseId=${courseId}&chapterId=${redirectValue}&status=${status}`);
     } else if (homeId == 2) {
       router.push(`/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`);
     } else {
@@ -1381,7 +1416,7 @@ const Quiz = () => {
 
         {
           isPopupOpenFeedback && (
-            <div className="modal-overlay" onClick={() => setIsPopupOpenFeedback(false)}>
+            <div className="modal-overlay">
               <div
                 className="progress-modal-content"
                 onClick={(e) => e.stopPropagation()}
@@ -1529,7 +1564,6 @@ const Quiz = () => {
 
             <div
               className="modal-overlay"
-              onClick={() => setIsPopupOpenFeedbackClt(false)}
             >
               <div
                 className="progress-modal-content-progressbar"

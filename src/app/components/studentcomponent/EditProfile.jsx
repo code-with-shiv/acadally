@@ -622,7 +622,7 @@ console.log('dob',dob);
         <div className="modal-overlay">
           <div className="edit-modal" style={{ maxWidth: "850px" }}>
             <div className="popup-header" style={{ gap: "20px" }}>
-              <h2>Choose the MoodMoji that matches how you're feeling.</h2>
+              <h2>Choose the MoodMoji that matches how you&apos;re feeling.</h2>
               <button
                 className="close-btn"
                 onClick={() => setIsOpen(false)}

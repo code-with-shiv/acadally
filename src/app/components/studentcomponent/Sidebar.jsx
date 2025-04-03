@@ -50,7 +50,8 @@ const Sidebar = ({
   setUserName,
   setChapterStatus,
   recallUserApi,
-  setStudentid
+  setStudentid,
+  // courseIdActive
 }) => {
   const [curGems, setCurGems] = useState(null);
   const [curCoins, setCurCoins] = useState(null); // Initially set to null
