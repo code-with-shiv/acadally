@@ -301,6 +301,7 @@ export default function StudentWeb() {
         setChapterStatus={setChapterStatus}
         recallUserApi={recallUserApi}
         setStudentid={setStudentid}
+        courseIdActive={courseId}
       />
 
       <div

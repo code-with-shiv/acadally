@@ -1617,25 +1617,30 @@ button.navLink {
 } */
 mjx-math {
     white-space: normal !important;
+    text-align: left !important;
 }
 /* body, .__className_d65c78 {
     font-family: 'Poppins', sans-serif !important;
 } */
 mjx-c {
     margin: 0px 0.5px !important;
+    text-align: left !important;
 }
 mjx-mtext {
     display: inline !important;
+    text-align: left !important;
 }
 mjx-c {
     letter-spacing: 0.1em !important;
     display: inline-block !important;
+    text-align: left !important;
     /* font-family: 'Poppins', sans-serif !important; */
 } 
 
 mjx-container{
     font-size: 1em !important;
     line-height: 1.5 !important;
+    text-align: left !important;
 }
   
 /* mjx-math {

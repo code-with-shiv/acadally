@@ -166,21 +166,21 @@ const Quiz = () => {
   }, []);
 
   // Hook for MathJax re-rendering
-  useEffect(() => {
-    if (window.MathJax) {
-      window.MathJax.typesetPromise().catch((err) =>
-        console.error("MathJax typesetting failed:", err)
-      );
-    }
-  }, [currentQuestionIndex]);
+  // useEffect(() => {
+  //   if (window.MathJax) {
+  //     window.MathJax.typesetPromise().catch((err) =>
+  //       console.error("MathJax typesetting failed:", err)
+  //     );
+  //   }
+  // }, [currentQuestionIndex]);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      document.querySelectorAll("span mjx-container mjx-math").forEach((el) => {
-        el.style.fontWeight = "600";
-      });
-    }
-  }, []);
+  // useEffect(() => {
+  //   if (typeof window !== "undefined") {
+  //     document.querySelectorAll("span mjx-container mjx-math").forEach((el) => {
+  //       el.style.fontWeight = "600";
+  //     });
+  //   }
+  // }, []);
   
   // Process data after hooks
   let questions = [];
@@ -360,17 +360,17 @@ const Quiz = () => {
   //     .trim();
   //   return cleanedInput.split("\\\\").map((line) => `\\(${line.trim()}\\)`);
   // };
-  const processMathJaxContent = (inputString) => {
-    if (!inputString) return [];
+  // const processMathJaxContent = (inputString) => {
+  //   if (!inputString) return [];
   
-    const cleanedInput = inputString
-      .replace("\\begin{aligned}", "")
-      .replace("\\end{aligned}", "")
-      .replaceAll("&", "")
-      .trim();
+  //   const cleanedInput = inputString
+  //     .replace("\\begin{aligned}", "")
+  //     .replace("\\end{aligned}", "")
+  //     .replaceAll("&", "")
+  //     .trim();
   
-    return [`\\(${cleanedInput}\\)`]; // Returning an array with a single formatted string
-  };
+  //   return [`\\(${cleanedInput}\\)`]; // Returning an array with a single formatted string
+  // };
   
 // const processMathJaxContent = (inputString) => {
 //   if (!inputString) return "";
@@ -382,14 +382,22 @@ const Quiz = () => {
 //     .trim();
 // };
 
-  const mathJaxConfig = {
-    tex: {
-      inlineMath: [["$", "$"], ["\\(", "\\)"]],
-    },
-    startup: {
-      typeset: true,
-    },
-  };
+const mathJaxConfig = {
+  tex: {
+    inlineMath: [["$", "$"], ["\\(", "\\)"]],
+    displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+    processEscapes: true
+  },
+  startup: {
+    typeset: true
+  },
+  options: {
+    enableMenu: false,  // Disable the right-click menu
+    renderActions: {
+      addMenu: [], // Disable the menu
+    }
+  }
+};
 
   return (
     <MathJaxContext config={mathJaxConfig}>
@@ -477,13 +485,13 @@ const Quiz = () => {
                           textAlign: "left",
                         }}
                       >
-                        {processMathJaxContent(qItem.content).map(
-                          (formattedLine, lineIndex) => (
-                            <div className="questionreview" key={lineIndex} style={{ marginBottom: "5px" }}>
-                              <MathJax>{formattedLine}</MathJax>
+                        {/* {processMathJaxContent(qItem.content).map(
+                          (formattedLine, lineIndex) => ( */}
+                            <div className="questionreview" key={index} style={{ marginBottom: "5px" }}>
+                             <MathJax dangerouslySetInnerHTML={{ __html: qItem.content }}></MathJax>
                             </div>
-                          )
-                        )}
+                          {/* )
+                        )} */}
                       </div>
                     ) : (
                       <p 
@@ -537,16 +545,16 @@ const Quiz = () => {
                         <div key={optIndex} className="option-text">
                           {optionchild.type === "text" ? (
                             questions[currentQuestionIndex].is_latex ? (
-                              processMathJaxContent(optionchild.content).map(
-                                (formattedLine, lineIndex) => (
+                              // processMathJaxContent(optionchild.content).map(
+                              //   (formattedLine, lineIndex) => (
                                   <div className="optiontextreview"
-                                    key={lineIndex}
+                                    key={optIndex}
                                     style={{ marginBottom: "5px" }}
                                   >
-                                    <MathJax>{formattedLine}</MathJax>
+                                    <MathJax dangerouslySetInnerHTML={{ __html: optionchild.content }}></MathJax>
+
                                   </div>
-                                )
-                              )
+                                // ))
                             ) : (
                               <span
                                 className="option-text"
@@ -605,16 +613,18 @@ const Quiz = () => {
                               textAlign: "left",
                             }}
                           >
-                            {processMathJaxContent(qItem.content).map(
-                              (formattedLine, lineIndex) => (
+                            {/* {processMathJaxContent(qItem.content).map(
+                              (formattedLine, lineIndex) => ( */}
                                 <div
-                                  key={lineIndex}
+                                  key={index}
                                   style={{ marginBottom: "5px" }}
                                 >
-                                  <MathJax>{formattedLine}</MathJax>
+                                  {/* <MathJax>{formattedLine}</MathJax> */}
+                                  <MathJax dangerouslySetInnerHTML={{ __html: qItem.content }}></MathJax>
+                                  
                                 </div>
-                              )
-                            )}
+                              {/* ) */}
+                            {/* )} */}
                           </div>
                         ) : (
                           <p

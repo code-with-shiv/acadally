@@ -206,6 +206,15 @@ const BoosterReview = ({ homeId }) => {
       setIsOptionSelected(false);
     }
   };
+  const handlePreviousQuestion = () => {
+    if (currentQuestionIndex > 0) {
+      setCurrentQuestionIndex(currentQuestionIndex - 1);
+      setSelectedOptionIndex(null);
+      setIsOptionSelected(false);
+    }
+  };
+  
+
   console.log('params', params.chapter_id);
   console.log('params', params.course_id);
 
@@ -404,34 +413,52 @@ const BoosterReview = ({ homeId }) => {
   };
 
   // Update the MathJax config to be more flexible
+  // const mathJaxConfig = {
+  //   tex: {
+  //     inlineMath: [["$", "$"], ["\\(", "\\)"]],
+  //     displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+  //     processEscapes: true
+  //   },
+  //   options: {
+  //     enableMenu: false,  // Disable the context menu
+  //     skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+  //     ignoreHtmlClass: 'tex2jax_ignore'
+  //   },
+  //   startup: {
+  //     typeset: false  // Don't typeset on startup - we'll handle it manually
+  //   }
+  // };
+
+  // Simplify the processMathJaxContent function
+  // const processMathJaxContent = (inputString) => {
+  //   if (!inputString) return [""];
+    
+  //   // Just clean up the input and return it wrapped in delimiters
+  //   const cleanedInput = inputString
+  //     .replace("\\begin{aligned}", "")
+  //     .replace("\\end{aligned}", "")
+  //     .replaceAll("&", "")
+  //     .trim();
+    
+  //   return [`${cleanedInput}`]; // Return without LaTeX delimiters - MathJax component will add them
+  // };
+
+
   const mathJaxConfig = {
     tex: {
       inlineMath: [["$", "$"], ["\\(", "\\)"]],
       displayMath: [["$$", "$$"], ["\\[", "\\]"]],
       processEscapes: true
     },
-    options: {
-      enableMenu: false,  // Disable the context menu
-      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
-      ignoreHtmlClass: 'tex2jax_ignore'
-    },
     startup: {
-      typeset: false  // Don't typeset on startup - we'll handle it manually
+      typeset: true
+    },
+    options: {
+      enableMenu: false,  // Disable the right-click menu
+      renderActions: {
+        addMenu: [], // Disable the menu
+      }
     }
-  };
-
-  // Simplify the processMathJaxContent function
-  const processMathJaxContent = (inputString) => {
-    if (!inputString) return [""];
-    
-    // Just clean up the input and return it wrapped in delimiters
-    const cleanedInput = inputString
-      .replace("\\begin{aligned}", "")
-      .replace("\\end{aligned}", "")
-      .replaceAll("&", "")
-      .trim();
-    
-    return [`${cleanedInput}`]; // Return without LaTeX delimiters - MathJax component will add them
   };
 
   return (
@@ -584,7 +611,7 @@ const BoosterReview = ({ homeId }) => {
                           textAlign: "left",
                         }}
                       >
-              {processMathJaxContent(qItem.content).map((formattedLine, index) => (
+              {/* {processMathJaxContent(qItem.content).map((formattedLine, index) => ( */}
                 <div 
                   className="boosterQuestion" 
                   key={`math-content-${currentQuestionIndex}-${index}`} 
@@ -593,9 +620,10 @@ const BoosterReview = ({ homeId }) => {
                     marginBottom: "5px" 
                   }}
                 >
-                  <MathJax>{formattedLine}</MathJax>
+                  {/* <MathJax>{formattedLine}</MathJax> */}
+                  <MathJax dangerouslySetInnerHTML={{ __html: qItem.content }}></MathJax>
                 </div>
-              ))}
+              {/* ))} */}
                     </div>
                   ) : (
                   
@@ -677,13 +705,14 @@ const BoosterReview = ({ homeId }) => {
                                         ) : null} */}
                                         {optionchild.type === "text" ? (
                                                 questions[currentQuestionIndex].is_latex ? (
-                                                  processMathJaxContent(optionchild.content).map(
-                                                    (formattedLine, lineIndex) => (
-                                                      <div key={lineIndex} style={{ marginBottom: "5px" }}>
-                                                        <MathJax>{formattedLine}</MathJax>
+                                                  // processMathJaxContent(optionchild.content).map(
+                                                  //   (formattedLine, lineIndex) => (
+                                                      <div key={optIndex} style={{ marginBottom: "5px" }}>
+                                                        {/* <MathJax>{formattedLine}</MathJax> */}
+                                                        <MathJax dangerouslySetInnerHTML={{ __html: optionchild.content }}></MathJax>
                                                       </div>
-                                                    )
-                                                  )
+                                                  //   )
+                                                  // )
                                                 ) : (
                                                   <span className="option-text"
                                                     dangerouslySetInnerHTML={{
@@ -749,11 +778,12 @@ const BoosterReview = ({ homeId }) => {
               textAlign: "left",
             }}
           >
-   {processMathJaxContent(qItem.content).map((formattedLine, index) => (
+   {/* {processMathJaxContent(qItem.content).map((formattedLine, index) => ( */}
     <div key={index} style={{ marginBottom: "5px" }}>
-      <MathJax>{formattedLine}</MathJax>
+      {/* <MathJax>{formattedLine}</MathJax> */}
+      <MathJax dangerouslySetInnerHTML={{ __html: qItem.content }}></MathJax>
     </div>
-  ))}
+  {/* ))} */}
         </div>
       ) : (
         <p
@@ -783,7 +813,7 @@ const BoosterReview = ({ homeId }) => {
         </div>
 
         <div className="button-section" style={{ marginTop: "40px" }}>
-          <div></div>
+          
           {/* <button className="btn-rgt" style={{ width: '180px', height: '50PX' }} onClick={() => setShowSubmitPopup(true)}>
                         Next
                     </button> */}
@@ -806,6 +836,17 @@ const BoosterReview = ({ homeId }) => {
             Submit
         </button>
     ) : ( */}
+
+            <button 
+            className="btn-lft"
+              onClick={handlePreviousQuestion} 
+              disabled={currentQuestionIndex === 0}
+              style={{ width: '180px', height: '50px', opacity: currentQuestionIndex === 0 ? 0.4 : 1, cursor: currentQuestionIndex === 0 ? "not-allowed" : "pointer" }}
+            >
+              Previous
+            </button>
+
+
           <button
             className="btn-rgt"
             style={{ width: '180px', height: '50px' }}
