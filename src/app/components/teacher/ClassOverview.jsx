@@ -178,11 +178,11 @@ const ClassOverview = () => {
       Attempted: classOverview?.recent_ended_chapter?.students_attempted_quest?.length || 0,
       NotAttempted: classOverview?.recent_ended_chapter?.students_not_attempted_quest?.length || 0
     },
-    {
-      name: 'Milestone',
-      Attempted: classOverview?.recent_ended_chapter?.students_attempted_milestone?.length || 0,
-      NotAttempted: classOverview?.recent_ended_chapter?.students_not_attempted_milstone?.length || 0
-    }
+    // {
+    //   name: 'Milestone',
+    //   Attempted: classOverview?.recent_ended_chapter?.students_attempted_milestone?.length || 0,
+    //   NotAttempted: classOverview?.recent_ended_chapter?.students_not_attempted_milstone?.length || 0
+    // }
   ];
 
   const CustomTooltip = ({ active, payload, label }) => {
@@ -359,6 +359,7 @@ const ClassOverview = () => {
     hAxis: {
       // format: "MMM dd",
       format: "dd",
+      // ticks: [timelineData[1][2], timelineData[timelineData.length - 1][3]],
     },
     backgroundColor: "transparent",
     colors: ganttChartColors,
@@ -559,7 +560,12 @@ const ClassOverview = () => {
           ))
         ) : chapterData.length === 0 ? (
           <div className="chapter-card" style={{ width: '25%' }}>
-            <p>No chapter assigned yet</p>
+              {activeTab === "ongoing" && (
+                <><p>No chapter assigned yet</p></>
+              )}
+              {activeTab === "ended" && (
+                <><p>No chapter ended yet</p></>
+              )}
           </div>
         ) : (
           chapterData.map((chapter, index) => (
@@ -632,7 +638,7 @@ const ClassOverview = () => {
               <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
 
                 <h3 className="chart-title">
-                  Student Not Attempted ({activeTab === 'ongoing' ? 'Ongoing Chapter' : 'Last Ended Chapter'})
+                  Student Attempts  ({activeTab === 'ongoing' ? 'Ongoing Chapter' : 'Last Ended Chapter'})
                 </h3>
                 <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                   <p><span style={{ backgroundColor: '#9DCA45' }}></span> Attempted</p>

@@ -912,8 +912,14 @@ const RedinessPerformance = () => {
                             <div className="tch_repo_tooltip-container">
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
                                 <div className="tch_repo_tooltip">
-                                    <h3>Accuracy</h3>
-                                    <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
+                                    <h3>Accuracy</h3> {selectedChapter === "readiness" && (
+                                     <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
+                                     )}
+
+                                    
+                                    {selectedChapter === "performance" && (
+                                     <p>% of correct topic attempts out of total attempts</p>
+                                     )}
                                 </div>
                             </div>
                         </div>
@@ -1370,7 +1376,7 @@ const RedinessPerformance = () => {
 
                         {/* Subtopics */}
                         <div className="triangle-popup-subtopics mt20 mb20">
-                            <h3 className="triangle-popup-heading" style={{ marginBottom: '20px' }}>Subtopics ({topicPerformance?.subtopics.length || 0})</h3>
+                            <h3 className="triangle-popup-heading" style={{ fontSize:'20px',marginBottom: '10px' }}>Subtopics ({topicPerformance?.subtopics.length || 0})</h3>
                             <div className="subtopic-container">
                                 {topicPerformance?.subtopics.map((subtopic, index) => (
                                     <div key={index} className={`subtopic-box ${subtopic.completion === 1 ? "completed" : subtopic.completion === 0 ? "pending" : "default"}`} onClick={() => handleSubtopicClick(class_id, course_id, chapter_id, topicPerformance.topic_id, subtopic.subtopic_id)} style={{ cursor: "pointer" }}>
@@ -1406,7 +1412,7 @@ const RedinessPerformance = () => {
 
                         {/* Students Needing Attention */}
                         <div className="triangle-student-category">
-                            <h3 className="triangle-popup-heading" style={{ marginBottom: "20px" }}>Students Needing Attention</h3>
+                            <h3 className="triangle-popup-heading" style={{ fontSize:'20px',marginBottom: '10px' }}>Students Needing Attention</h3>
                             <div className="triangle-student-group">
                                 {Object.keys(studentsNeedingAttention).map((key, index) => (
                                     <div key={index} className={`triangle-group`}>
@@ -1431,7 +1437,7 @@ const RedinessPerformance = () => {
 
                         {/* Students Doing Well */}
                         <div className="triangle-student-category">
-                            <h3 className="triangle-popup-heading" style={{ marginBottom: "20px" }}>Students Doing Well</h3>
+                            <h3 className="triangle-popup-heading" style={{ fontSize:'20px',marginBottom: '10px' }}>Students Doing Well</h3>
                             <div className="triangle-student-group">
                                 {Object.keys(studentsDoingWell).map((key, index) => (
                                     <div key={index} className={`triangle-group ${key}`}>

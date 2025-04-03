@@ -740,9 +740,25 @@ const Mensuration = () => {
 
               {/* Topics Section */}
               <div className="topics-section">
-                <h3 className="section-title">
-                  Topics ({ChapterData?.topics.length})
-                </h3>
+
+                <div className='dfjs'>
+                  <h3 className="section-title">
+                    Topics ({ChapterData?.topics.length})
+                  </h3>
+
+                  <div className='dfa g10'>
+                    <h4 className="section-title" style={{margin:'0px', fontSize:'16px'}}> Select All </h4>
+                    <input
+                    type="checkbox"
+                    className="select-topic-checkbox"
+                    />
+                  </div>
+
+                </div>
+          
+              
+
+
                 <div className="topics-container">
                   {ChapterData?.topics?.map((topic, index) => (
                     <div key={index} className="topic-item chart-section">

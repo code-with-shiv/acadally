@@ -325,7 +325,7 @@ const Reports = () => {
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
                                 <div className="tch_repo_tooltip">
                                     <h3>Completion</h3>
-                                    <p>% of students who attempted the quiz out of total assigned students</p>
+                                    <p>% of topics attempted by students out of total assigned topics across all sections</p>
                                 </div>
                             </div>
 
@@ -354,7 +354,7 @@ const Reports = () => {
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
                                 <div className="tch_repo_tooltip">
                                     <h3>Accuracy</h3>
-                                    <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
+                                    <p>% of correct attempts in topic quizzes across all sections</p>
                                 </div>
                             </div>
                         </div>

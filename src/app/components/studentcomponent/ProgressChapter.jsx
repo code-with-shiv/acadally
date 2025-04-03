@@ -36,6 +36,9 @@ import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import ProgressFlower from "../../../../public/images/studentimg/ProgressFlower.svg";
 import axiosInstance from "../../auth";
 
+import InfoTooltip from "../../../../public/images/studentimg/InfoTooltip.svg";
+import NoIcon from "../../../../public/images/studentimg/NoIcon.svg";
+
 const Progress = ({
   progressChapterData,
   progressChapterDataTab,
@@ -565,6 +568,94 @@ const Progress = ({
           {progressChapterDataTab?.data
             ? progressChapterDataTab?.data?.chapter_name
             : ""}
+
+                <div className="std_repo_tooltip-container">
+                       <Image src={InfoTooltip} alt="Issue" width={20} height={20} />
+                       
+                       <div className="std_repo_tooltip">
+                         <div className='tooltiphead'>
+                           <h3>The chapter progress bar shows your performance across topics and how far you’ve progressed in each topic.</h3>
+                         </div>
+                           
+         
+                           <div className="chart-Legend" style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', flexDirection: 'column' }}>
+         
+                         
+                             <div className="dfa" style={{ gap: "10px" , borderBottom:'1px solid #D1D1D1' , width:'100%' , justifyContent:'flex-start' , padding:'5px 0px'}}>
+                                 <div className="progress-icon">
+                                     <Image
+                                       src={NoIcon}
+                                       alt="No Icon"
+                                     />
+                                 </div>
+                                 <div className='df tootltipContentText' >
+                                   <h5>Unattempted</h5>
+                                   <p>This topic hasn’t been attempted yet.</p> 
+                                 </div>
+                             </div>
+         
+                             {/* ------------------------------------ */}
+         
+                             <div className="dfa" style={{ gap: "10px" , borderBottom:'1px solid #D1D1D1' , width:'100%' , justifyContent:'flex-start' , padding:'5px 0px'}}>
+                                 <div className="progress-icon">
+                                     <Image
+                                       src={BeginnerIcon}
+                                       alt="Beginner Icon"
+                                     />
+                                 </div>
+                                 <div className='df tootltipContentText'>
+                                   <h5>Sapling - Beginner</h5>
+                                   <p>You need more practice to understand the basics of this topic.</p> 
+                                 </div>
+                             </div>
+         
+                             {/* ------------------------------ */}
+         
+                             <div className="dfa" style={{ gap: "10px" , borderBottom:'1px solid #D1D1D1' , width:'100%' , justifyContent:'flex-start' , padding:'5px 0px'}}>
+                                 <div className="progress-icon">
+                                     <Image
+                                       src={DevelopingIcon}
+                                       alt="Developing Icon"
+                                     />
+                                 </div>
+                                 <div className='df tootltipContentText'>
+                                   <h5>Plant - Developing</h5>
+                                   <p>You understand the basics and are making progress.</p> 
+                                 </div>
+                             </div>
+         
+                           {/* ------------------------------- */}
+         
+                           <div className="dfa" style={{ gap: "10px" , borderBottom:'1px solid #D1D1D1' , width:'100%' , justifyContent:'flex-start' , padding:'5px 0px'}}>
+                                 <div className="progress-icon">
+                                     <Image
+                                       src={ProficientIcon}
+                                       alt="Progress Icon"
+                                     />
+                                 </div>
+                                 <div className='df tootltipContentText'>
+                                   <h5>Tree - Proficient</h5>
+                                   <p>You have a solid grasp and understanding of this topic.</p> 
+                                 </div>
+                             </div>
+         
+         
+                             <div className="dfa" style={{ gap: "10px" , width:'100%' , justifyContent:'flex-start' , padding:'5px 0px 15px'}}>
+                                 <div className="progress-icon">
+                                     <Image
+                                       src={MasterIcon}
+                                       alt="Progress Icon"
+                                     />
+                                 </div>
+                                 <div className='df tootltipContentText'>
+                                   <h5>Tree with fruits - Master</h5>
+                                   <p>You’ve mastered this topic and can tackle advanced questions.</p> 
+                                 </div>
+                             </div>
+                           
+                           </div>
+                       </div>
+                   </div>
         </h2>
       </div>
       <div className="progressCard" style={{ marginBottom: "40px" }}>
