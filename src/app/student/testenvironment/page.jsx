@@ -349,6 +349,9 @@ const Quiz = () => {
     console.log('point', point);
   }
 
+  localStorage.removeItem(
+    `quizResponses_${quizKey}`
+  );
   // useEffect(() => {
   //   if (isFirstRender.current) {
   //     isFirstRender.current = false;
@@ -575,6 +578,8 @@ const Quiz = () => {
       setSelectedOptionIndex(null);
     }
   };
+
+  
 
   // Handle submit confirmation
   const handleContinue = () => {
@@ -859,15 +864,21 @@ const Quiz = () => {
   //     fetchFeedback();
   //   }, []);
   // Hook for MathJax re-rendering
+  // useEffect(() => {
+  //   // With better-react-mathjax, typesetting is handled automatically
+  //   // when MathJax components are rendered or updated
+  //   // No need to manually call typesetPromise
+
+  //   // If you need to force typesetting, you can use the MathJaxContext's API
+  //   // but this is generally not necessary
+  // }, [currentQuestionIndex]);
   useEffect(() => {
-    // With better-react-mathjax, typesetting is handled automatically
-    // when MathJax components are rendered or updated
-    // No need to manually call typesetPromise
-
-    // If you need to force typesetting, you can use the MathJaxContext's API
-    // but this is generally not necessary
+    if (window.MathJax) {
+      window.MathJax.typesetPromise().catch((err) =>
+        console.error("MathJax typesetting failed:", err)
+      );
+    }
   }, [currentQuestionIndex]);
-
 
   if (questions < 1) {
     return <Loader />;

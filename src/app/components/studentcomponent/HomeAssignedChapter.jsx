@@ -456,17 +456,19 @@ console.log("required_gem", required_gem);
                   />
                 </div>
                 <div className="progress-details">
+                  
                   <div className="progress-info">
                     <span>{chapter.chapter_name}</span>
-                    <p>{chapter.chapter_dec}</p>
+                    <p>{chapter.chapter_id > 0 ?chapter.due_date : chapter.chapter_dec}</p>
+                    {/* <p>{chapter.due_date}</p> */}
                   </div>
                   <div className="chapter-info">
                     {/* <button className="previous-chapter-btn">
                       {chapter.status}
                     </button> */}
                     <button className="previous-chapter-btn">
-                      {chapter.status.charAt(0).toUpperCase() + chapter.status.slice(1) === 'Completed' ? 'Previous' :
-                      chapter.status.charAt(0).toUpperCase() + chapter.status.slice(1) === 'Upcoming' ? 'Upcoming' : 'Ongoing'}
+                      {chapter.status.charAt(0).toUpperCase() + chapter.status.slice(1) == 'Completed' ? 'Previous' :
+                      chapter.status.charAt(0).toUpperCase() + chapter.status.slice(1) == 'Upcoming' ? 'Upcoming' : 'Ongoing'}
                     </button>
 
 

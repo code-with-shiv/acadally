@@ -79,6 +79,15 @@ const ReviewQuestion = () => {
     }
   }, [chapterId, courseId, sectionId, topicId, schoolId, luIds]);
 
+
+   useEffect(() => {
+      if (window.MathJax) {
+        window.MathJax.typesetPromise().catch((err) =>
+          console.error("MathJax typesetting failed:", err)
+        );
+      }
+    }, [currentQuestionIndex]);
+    
    // Hook for MathJax re-rendering
     // useEffect(() => {
     //   if (window.MathJax) {

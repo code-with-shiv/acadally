@@ -98,7 +98,8 @@ useEffect(() => {
         );
         if (response.data.status == "Success") {
           setStudentData(response.data.data);
-          setUserName(response.data.data.username);
+          // setUserName(response.data.data.username);
+          setUserName(response.data.data.first_name.charAt(0).toUpperCase() + response.data.data.first_name.slice(1) +" "+response.data.data.last_name);
           setStudentid(response.data.data);
           console.log('response.data.data.studnet_id',response.data.data.student_id)
         }
