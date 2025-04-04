@@ -12,6 +12,8 @@ import Image from "next/image";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Gems from "../../../../public/images/studentimg/Gems.svg";
 import Right from "../../../../public/images/studentimg/right.svg";
+
+import RightArrow from "../../../../public/images/studentimg/RightArrow.svg";
 import { useSearchParams } from "next/navigation";
 import { RxCross2 } from "react-icons/rx";
 
@@ -511,7 +513,7 @@ export default function StudentWeb() {
                 className="circular-button-coin"
                 onClick={() => setInfoCoin(false)}
               >
-                <Image src={Right} alt="Coins Icon" width={40} height={40} />
+                <Image src={RightArrow} alt="Coins Icon" width={40} height={40} />
               </button>
             </div>
           </div>
@@ -568,7 +570,7 @@ export default function StudentWeb() {
                   setInfoGems(false);
                 }}
               >
-                <Image src={Right} alt="Coins Icon" width={40} height={40} />{" "}
+                <Image src={RightArrow} alt="Coins Icon" width={40} height={40} />{" "}
               </button>
             </div>
           </div>

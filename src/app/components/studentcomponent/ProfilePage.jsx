@@ -118,7 +118,7 @@ const ProfilePage = ({ subjectData }) => {
   console.log('subjectData',subjectData);
   return (
     <div className="profile-container">
-      {subjectData && subjectData.data && (
+      { (subjectData && subjectData.data) ? (
         <div>
           <div className="dfjs">
             <div className="profile-back-arrow">
@@ -300,7 +300,8 @@ const ProfilePage = ({ subjectData }) => {
             </div>
           </div>
         </div>
-      )}
+        
+      ): <Loader /> }
 
 
       

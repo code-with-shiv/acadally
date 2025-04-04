@@ -1354,8 +1354,8 @@ button.navLink {
 }
 
 .progress-icon img {
-    width: 40px;
-    height: 40px;
+    width: 40px !important;
+    height: 40px !important;
     padding: 5px;
     /* width: 35px;
     height: 35px; 
@@ -1661,11 +1661,14 @@ mjx-container{
     border-radius: 3px;
     font-weight: 700;
     color: #5E5E5E;
-    font-family: var(--font-poppins) !important;
+    /* font-family: var(--font-poppins) !important; */
+    font-family: "Times New Roman", Times, serif !important;
 }
 
 .boosterQuestion {
     border: 1px solid #3EA8FF;
+    /* margin: 0px; */
+    /* padding: 5px 0px; */
 }
 
 
@@ -1869,11 +1872,20 @@ mjx-container{
 .option-text {
     font-size: 16px;
     color: #535353;
-    font-family: var(--font-poppins) !important;
+    font-family: "Times New Roman", Times, serif !important;
 }
 .option-text span {
-    font-family: var(--font-poppins) !important;
+    font-family: "Times New Roman", Times, serif !important;
 }
+.option-text p{
+    margin: 0px;
+    font-size: 16px;
+    color: #535353;
+}
+.option-card br {
+    display: none;
+}
+  
 
 .button-section {
     display: flex;
@@ -3073,7 +3085,6 @@ input[type=file] {
     border-radius: 10px;
     padding: 10px 15px;
     margin-top: 20px;
-    font-family: Arial, sans-serif;
     box-shadow: 0 2px 5px rgba(0, 0, 0, .1);
     width: 100%;
 }
