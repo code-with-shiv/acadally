@@ -256,6 +256,21 @@ console.log("required_gem", required_gem);
 
   };
 
+  const handleQuestionRedirect = () => {
+    // let quiz_type =
+    //   popType == "Quest"
+    //     ? "PE"
+    //     : popType == "Milestone"
+    //     ? "CLT"
+    //     : popType == "Readiness"
+    //     ? "CRQ"
+    //     : "";
+
+    router.push(`${testUrl}`);
+
+  };
+  // handleQuestionRedirect(testUrl)
+
   const handleCloseClaimShow = () => {
     const storedReviewClaim = localStorage.getItem("review");
 
@@ -748,6 +763,7 @@ console.log("required_gem", required_gem);
               rewardawarded={rewardawarded}
               testUrl={testUrl}
               startGems={startGems}
+              handleQuestionRedirect={handleQuestionRedirect}
             />
           </div>
         </div>
@@ -935,7 +951,8 @@ const ReadinessPopupBox = ({
   requiredgem,
   rewardawarded,
   testUrl,
-  startGems
+  startGems,
+  handleQuestionRedirect
 }) => (
   <>
     <div className="popup-header" style={{ justifyContent: "space-between" }}>
@@ -968,9 +985,12 @@ const ReadinessPopupBox = ({
       <p>{subHeading}</p>
     </div>
     <div className="popup-footer">
-      <Link href={testUrl} className="understood-btn gem-btn">
+    {/* href={testUrl} */}
+      <button  onClick={() => {
+                  handleQuestionRedirect();
+                }} className="understood-btn gem-btn">
         {requiredgem == false ? <>Start (Use {startGems}  <Image src={Gems} alt="Discovery Coins" width={20} height={20} />  )</> : "Resume"}
-      </Link>
+      </button>
       <div className="three-dots">
         <span style={{ color: "#FD6845", fontWeight: "700", fontSize: "14" }}>
           {" "}
