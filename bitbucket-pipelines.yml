@@ -1,29 +1,29 @@
 image: mcr.microsoft.com/azure-cli
 
 pipelines:
-  branches:
-    aks-uat:
-      - step:
-          name: Build and Push to ACR
-          runs-on:
-            - self.hosted
-            - linux
-          script:
-            - az login --service-principal -u $AZURE_CLIENT_ID -p $AZURE_CLIENT_SECRET --tenant $AZURE_TENANT_ID
-            - az acr build --registry $ACR_NAME --image web-frontend:$BITBUCKET_COMMIT .
-      - step:
-          name: Deploy to AKS
-          runs-on:
-            - self.hosted
-            - linux
-          script:
-            - apt-get update && apt-get install -y curl
-            - curl -LO "https://dl.k8s.io/release/v1.27.3/bin/linux/amd64/kubectl"
-            - chmod +x kubectl && mv kubectl /usr/local/bin/
-            - az login --service-principal -u $AZURE_CLIENT_ID -p $AZURE_CLIENT_SECRET --tenant $AZURE_TENANT_ID
-            - az aks get-credentials --resource-group $AKS_RESOURCE_GROUP --name $AKS_CLUSTER_NAME
-            - kubectl set image deployment/web-frontend web-frontend=$ACR_NAME.azurecr.io/web-frontend:$BITBUCKET_COMMIT -n $NAMESPACE
-            - kubectl rollout status deployment/web-frontend -n $NAMESPACE
+  # branches:
+  #   aks-uat:
+  #     - step:
+  #         name: Build and Push to ACR
+  #         runs-on:
+  #           - self.hosted
+  #           - linux
+  #         script:
+  #           - az login --service-principal -u $AZURE_CLIENT_ID -p $AZURE_CLIENT_SECRET --tenant $AZURE_TENANT_ID
+  #           - az acr build --registry $ACR_NAME --image web-frontend:$BITBUCKET_COMMIT .
+  #     - step:
+  #         name: Deploy to AKS
+  #         runs-on:
+  #           - self.hosted
+  #           - linux
+  #         script:
+  #           - apt-get update && apt-get install -y curl
+  #           - curl -LO "https://dl.k8s.io/release/v1.27.3/bin/linux/amd64/kubectl"
+  #           - chmod +x kubectl && mv kubectl /usr/local/bin/
+  #           - az login --service-principal -u $AZURE_CLIENT_ID -p $AZURE_CLIENT_SECRET --tenant $AZURE_TENANT_ID
+  #           - az aks get-credentials --resource-group $AKS_RESOURCE_GROUP --name $AKS_CLUSTER_NAME
+  #           - kubectl set image deployment/web-frontend web-frontend=$ACR_NAME.azurecr.io/web-frontend:$BITBUCKET_COMMIT -n $NAMESPACE
+  #           - kubectl rollout status deployment/web-frontend -n $NAMESPACE
   custom:
     Rollback:
       - step:
