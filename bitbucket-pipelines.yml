@@ -24,7 +24,8 @@ pipelines:
             - az aks get-credentials --resource-group $AKS_RESOURCE_GROUP --name $AKS_CLUSTER_NAME
             - kubectl set image deployment/web-frontend web-frontend=$ACR_NAME.azurecr.io/web-frontend:$BITBUCKET_COMMIT -n $NAMESPACE
             - kubectl rollout status deployment/web-frontend -n $NAMESPACE
-    custom:
+  custom:
+    Rollback:
       - step:
           name: Rollback
           image: "mcr.microsoft.com/azure-cli"
