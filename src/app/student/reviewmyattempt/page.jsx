@@ -177,7 +177,7 @@ const Quiz = () => {
     }, 100); // Small delay to ensure content is rendered
     
     return () => clearTimeout(timer);
-  }, [currentQuestionIndex, questions]);
+  }, [currentQuestionIndex]);
 
   // useEffect(() => {
   //   if (typeof window !== "undefined") {
