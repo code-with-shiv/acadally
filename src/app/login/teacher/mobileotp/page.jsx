@@ -48,6 +48,8 @@ function MobileOtp() {
   const searchParams = useSearchParams();
   const mobile = searchParams.get("data");
   const action = searchParams.get("action");
+  const email = searchParams.get("email");
+
 
   const handleGoBack = () => {
     router.back();
@@ -56,15 +58,16 @@ function MobileOtp() {
   useEffect(() => {
     if (mobile) {
       const isNumeric = (str) => /^\d+$/.test(str);
-
-      if (isNumeric(mobile)) {
+      
         setUserNumber(mobile);
-      } else {
-        setUserEmail(mobile);
-      }
     }
-  }, [mobile]);
-
+    console.log("mobile", mobile);
+    if(email) {
+      setUserEmail(email);
+    }
+  }, [mobile,email]);
+  
+  console.log(userNumber , userEmail);
   useEffect(() => {
     if (action) {
       setUserAction(action);
@@ -420,11 +423,8 @@ function MobileOtp() {
                       mobile number.
                     </p>
                   </div>
-                  <div className="detail">
-                    {/* <p>{userEmail} | {userNumber}</p> */}
-
-                    {userEmail && <p>{userEmail}</p>}
-                    {userNumber && <p>{userNumber}</p>}
+                  <div className="detail" style={{display: "flex"}}>
+                    {userEmail && <p> {userEmail} </p>} &nbsp;|&nbsp; {userNumber && <p> {userNumber} </p>}
                   </div>
                   <div
                     className={`row gx-2 pb-2 w-75 ${

@@ -312,7 +312,7 @@ const MainContent = () => {
   }
 
   const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
-    router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
+    router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
   };
 
   const chapters = activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData;
@@ -595,7 +595,7 @@ const MainContent = () => {
         {/* Critical Task Box */}
         <div className="critical-task-box" style={{ flex: 1 }}>
 
-        <h3 style={{color:"red",fontSize:"20px",fontWeight:"600"}}>Critical task</h3>
+        <h3 style={{color:"red",fontSize:"20px",fontWeight:"600"}}>Critical task ({criticalTasksListData?.message?.data?.notification?.length})</h3>
           <div className="critical-task-card">
             {criticalTasksListData?.message?.data?.notification
               ?.map((task, index) => (
