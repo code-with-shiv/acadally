@@ -153,9 +153,13 @@ const Todo = () => {
       let url = baseUrl;
       
       if (case_message === "REPORTS_7") {
-          url += "&tab=performance&childtab=student";
+        url += "&tab=performance&childtab=student";
       } else if (case_message === "REPORTS_2") {
           url += "&childtab=student";
+      }else if (case_message === "REPORTS_4") {
+          url += "&tab=performance";
+      }else{
+        url += "&tab=performance";
       }
       
       router.push(url);
