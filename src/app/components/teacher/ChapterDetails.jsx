@@ -189,7 +189,7 @@ const Mensuration = () => {
         fetchData(classId, courseId, chapterId);
       }
     } catch (err) {
-      toast.error("Error starting chapter. Please try again.");
+      // toast.error("Error starting chapter. Please try again.");
       console.error("Error starting chapter:", err);
     } finally {
       setIsLoader(false);

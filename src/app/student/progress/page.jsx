@@ -521,7 +521,7 @@ export default function StudentWeb() {
                   margin: "20px 0",
                 }}
               >
-                You can buy more gems using discovery coins.
+                The more you explore, the more coins you collect!
               </p>
             </div>
             <div className="popup-footer">
@@ -576,7 +576,7 @@ export default function StudentWeb() {
                   margin: "20px 0",
                 }}
               >
-                The more you explore, the more coins you collect!
+                You can buy more gems using discovery coins.
               </p>
             </div>
             <div className="popup-footer">
