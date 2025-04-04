@@ -3,7 +3,8 @@ import { toast } from 'react-toastify'; // Importing toast
 import { startChapter } from '../../../api/teacherAPI'; // Importing the startChapter function
 
 const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => {
-    
+    const [dueDate, setDueDate] = useState(formattedFutureDate);
+
     const [isLoading, setIsLoading] = useState(false);
     if (!isOpen) return null; // Don't render modal if it's not open
     
@@ -11,8 +12,6 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
     futureDate.setDate(futureDate.getDate() + 18); // Add 18 days
     const formattedFutureDate = futureDate.toISOString().split("T")[0];
     
-    const [dueDate, setDueDate] = useState(formattedFutureDate);
-
     const handleStartChapter = async (class_id, course_id, chapter_id) => {
         setIsLoading(true);
 

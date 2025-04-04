@@ -270,6 +270,24 @@ button.navLink {
     cursor: pointer;
 }
 
+.notification-badge {
+    position: absolute;
+    top: 10px;
+    left: 35px;
+    background-color: red;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    /* width: 18px;
+    height: 18px; */
+    padding: 1px 6px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1.5px solid #fff;
+  }
+
 
 
 /* ========================================== */
@@ -349,13 +367,16 @@ button.navLink {
     flex-direction: row;
 }
 
-
+.gray_cardimg,
 .cardimg {
     display: flex;
     align-items: center;
     padding: 7px;
     background-color: rgba(255, 138, 0, 0.14);
     border-radius: 5px;
+}
+.gray_cardimg{
+    background-color: rgba(102, 102, 102, 0.2);
 }
 
 .mlt {

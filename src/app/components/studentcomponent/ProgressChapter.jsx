@@ -441,7 +441,7 @@ const Progress = ({
     if(redirectValue == 1){
       router.push(`/student/achievements?type_of_badge=${typeBadgeValue}`);
     }else{
-    router.push("/student/progress");
+    router.push(`/student/progress?courseid=${courseId}`);
     }
   };
 
@@ -665,7 +665,7 @@ const Progress = ({
                    </div>
         </h2>
       </div>
-      <div className="progressCard" style={{ marginBottom: "40px" }}>
+      <div className="progressCard" style={{ marginBottom: "20px" }}>
         <div style={{ position: "relative", top: "40px" }}>
           {validSequence.length > 0 ? (
             <div
@@ -723,6 +723,7 @@ const Progress = ({
         </div>
       </div>
       <div className="tabs">
+      {(progressChapterDataTab?.data?.crq_test_id == 0 || progressChapterDataTab?.data?.clt_test_id == 0 ) && (
         <div className="swift-tab">
           {progressChapterDataTab?.data?.crq_test_id == 0 && (
             <button
@@ -772,6 +773,7 @@ const Progress = ({
             </button>
           )}
         </div>
+)}
       </div>
       {/* Content Section */}
       <div className="content">
@@ -790,8 +792,10 @@ const Progress = ({
             >
               <div
   style={{
-    background: "linear-gradient(to right, #90CEFF, #FFFFFF)",
-    cursor: item.topic_state == "master" ? "pointer" : "default",
+    background: item.topic_state === "no_attempt"
+      ? "transparent"
+      : "linear-gradient(to right, #90CEFF, #FFFFFF)",
+    cursor: item.topic_state === "master" ? "pointer" : "default",
   }}
 
   onClick={

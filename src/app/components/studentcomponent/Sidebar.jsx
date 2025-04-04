@@ -397,6 +397,7 @@ useEffect(() => {
         <button className="bottom-cards" onClick={handleNotification}>
           {" "}
           <Image src={Bell} alt="Help Icon" width={25} />
+          {/* <span class="notification-badge">2</span> */}
         </button>
 
 
