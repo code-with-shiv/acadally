@@ -275,7 +275,7 @@ const ReviewQuestion = () => {
                 {/* {responseData?.data?.lu_name
                   ? responseData?.data?.lu_name
                   : ""} */}
-                  {responseData[currentQuestionIndex]?.lu_name}
+                  {responseData[currentQuestionIndex]?.name}
               </span>
              
             </div>

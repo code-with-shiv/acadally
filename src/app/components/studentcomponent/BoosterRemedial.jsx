@@ -27,7 +27,7 @@ import { RxCross2 } from "react-icons/rx";
 import GiniPopupBG from "../../../../public/images/studentimg/GiniPopupBG.png";
 
 // Component for rendering the question and handling quiz logic
-const BoosterRemedial = ({homeId}) => {
+const BoosterRemedial = ({ homeId }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -37,21 +37,21 @@ const BoosterRemedial = ({homeId}) => {
   const [paaData, setPaaData] = useState([]);
   const [progressPercentage, setProgressPercentage] = useState(0);
   const [progressLevel, setProgressLevel] = useState(0);
-  const [infoCoin,setInfoCoin] = useState(false);
-console.log('homeId',homeId);
+  const [infoCoin, setInfoCoin] = useState(false);
+  console.log("homeId", homeId);
   const router = useRouter();
 
-  console.log('GiniPopupBG',GiniPopupBG);
+  console.log("GiniPopupBG", GiniPopupBG);
   const handleBoostClick = () => {
     setIsloader(true);
     router.push(`/student/boosterquiz?home=${homeId}`); // Update with your desired route
   };
   const handleBoostClickpopup = () => {
-  //  alert('test');
-  setInfoCoin(true);
+    //  alert('test');
+    setInfoCoin(true);
     // Update with your desired route
   };
-  
+
   useEffect(() => {
     const storedPaa = localStorage.getItem("paa");
     if (storedPaa) {
@@ -70,113 +70,118 @@ console.log('homeId',homeId);
         }
       } catch (error) {
         console.error("Error parsing paa:", error);
-      }finally{
+      } finally {
         setIsloader(false);
       }
     }
   }, []); // ✅ Empty dependency array prevents continuous re-renders
   const handleJourney = () => {
     setIsloader(true);
-    if(homeId == 1){
+    if (homeId == 1) {
       // topic_id
       // router.push(`/student?chapterId=${paaData?.data?.chapter_id}&courseId=${paaData?.data?.course_id}`);
-    router.push(`/student?chapterId=${paaData?.data?.topic_id}0&courseId=${paaData?.data?.course_id}`);
-    }else if(homeId == 2){
-      router.push(`/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}`);
-    }else{
+      router.push(
+        `/student?chapterId=${paaData?.data?.topic_id}0&courseId=${paaData?.data?.course_id}`
+      );
+    } else if (homeId == 2) {
+      router.push(
+        `/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}`
+      );
+    } else {
       router.push(`/student/`);
     }
-}
+  };
 
-const handleReview = () => {
-  setIsloader(true);
-    router.push(`/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}`
+  const handleReview = () => {
+    setIsloader(true);
+    router.push(
+      `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}`
     );
-}
+  };
   console.log("paaData", paaData);
 
-    // const feedback = [
-    //   {
-    //     lu_id: "LU000971",
-    //     lu_name: "Measurement of length of line segments using ruler and divider",
-    //     tag: null,
-    //     child: [
+  // const feedback = [
+  //   {
+  //     lu_id: "LU000971",
+  //     lu_name: "Measurement of length of line segments using ruler and divider",
+  //     tag: null,
+  //     child: [
 
-    //       {
-    //           lu_id: "CH0015",
-    //           lu_name: " CH0015 Using a ruler for measurement",
-    //           tag: null,
-    //           level: 1,
-    //           child: [ ]
-    //         },
-    //       {
-    //         lu_id: "CH001",
-    //         lu_name: "Using a ruler for measurement",
-    //         tag: null,
-    //         child: [{
-    //           lu_id: "CH0015",
-    //           lu_name: " CH0023  measurement Using a ruler for measurement",
-    //           tag: null,
-    //           level: 1,
-    //         },
-    //           {
-    //             lu_id: "CH0015",
-    //             lu_name: " CH0015 Using a ruler for measurement",
-    //             tag: null,
-    //             level: 1,
-    //             child: [
-    //               {
-    //                 lu_id: "CH0015",
-    //                 lu_name: " CH0023  measurement Using a ruler for measurement",
-    //                 tag: null,
-    //                 level: 1,
-    //               },
-    //           ]
-    //           },
+  //       {
+  //           lu_id: "CH0015",
+  //           lu_name: " CH0015 Using a ruler for measurement",
+  //           tag: null,
+  //           level: 1,
+  //           child: [ ]
+  //         },
+  //       {
+  //         lu_id: "CH001",
+  //         lu_name: "Using a ruler for measurement",
+  //         tag: null,
+  //         child: [{
+  //           lu_id: "CH0015",
+  //           lu_name: " CH0023  measurement Using a ruler for measurement",
+  //           tag: null,
+  //           level: 1,
+  //         },
+  //           {
+  //             lu_id: "CH0015",
+  //             lu_name: " CH0015 Using a ruler for measurement",
+  //             tag: null,
+  //             level: 1,
+  //             child: [
+  //               {
+  //                 lu_id: "CH0015",
+  //                 lu_name: " CH0023  measurement Using a ruler for measurement",
+  //                 tag: null,
+  //                 level: 1,
+  //               },
+  //           ]
+  //           },
 
-    //         ],
-    //       }
-    //     ],
-    //   },
-    //   {
-    //     lu_id: "LU000972",
-    //     lu_name: "Comparison of line segments by observation method",
-    //     tag: null,
-    //     child: [
-    //       {
-    //         lu_id: "CH003",
-    //         lu_name: "Visual comparison of lines",
-    //         tag: null,
-    //         child: [
-    //           {
-    //             lu_id: "CH001",
-    //             lu_name: "Using a ruler for measurement",
-    //             tag: null,
-    //             level: 1,
-    //           },
-    //           {
-    //             lu_id: "CH002",
-    //             lu_name: "Using a divider",
-    //             tag: null,
-    //             child: [
-    //               {
-    //                 lu_id: "CH0015",
-    //                 lu_name: " CH0015 Using a ruler for measurement",
-    //                 tag: null,
-    //                 level: 1,
-    //               },
+  //         ],
+  //       }
+  //     ],
+  //   },
+  //   {
+  //     lu_id: "LU000972",
+  //     lu_name: "Comparison of line segments by observation method",
+  //     tag: null,
+  //     child: [
+  //       {
+  //         lu_id: "CH003",
+  //         lu_name: "Visual comparison of lines",
+  //         tag: null,
+  //         child: [
+  //           {
+  //             lu_id: "CH001",
+  //             lu_name: "Using a ruler for measurement",
+  //             tag: null,
+  //             level: 1,
+  //           },
+  //           {
+  //             lu_id: "CH002",
+  //             lu_name: "Using a divider",
+  //             tag: null,
+  //             child: [
+  //               {
+  //                 lu_id: "CH0015",
+  //                 lu_name: " CH0015 Using a ruler for measurement",
+  //                 tag: null,
+  //                 level: 1,
+  //               },
 
-    //             ],
+  //             ],
 
-    //           },
-    //         ],
-    //       },
-    //     ],
-    //   },
-    // ];
+  //           },
+  //         ],
+  //       },
+  //     ],
+  //   },
+  // ];
 
   console.log("paaData", paaData);
-  
+
   //   console.log("feedback", feedback);
   const quizlength = paaData?.data?.booster_module?.length || 0;
   console.log("quizlength", quizlength);
@@ -210,23 +215,22 @@ const handleReview = () => {
                   height={25}
                 />
               </span> */}
-                    {paaData?.data?.review &&(
-                        <span 
-                            onClick={paaData?.data?.review ? handleReview : null} 
-                            style={{
-                                cursor: paaData?.data?.review ? 'pointer' : 'not-allowed', 
-                                opacity: paaData?.data?.review ? 1 : 0.5
-                            }}
-                        >
-                            <Image
-                                src={BoosterRaiseTicketIcon}
-                                alt="plant"
-                                width={25}
-                                height={25}
-                            />
-                        </span>
-                      )}
-
+              {paaData?.data?.review && (
+                <span
+                  onClick={paaData?.data?.review ? handleReview : null}
+                  style={{
+                    cursor: paaData?.data?.review ? "pointer" : "not-allowed",
+                    opacity: paaData?.data?.review ? 1 : 0.5,
+                  }}
+                >
+                  <Image
+                    src={BoosterRaiseTicketIcon}
+                    alt="plant"
+                    width={25}
+                    height={25}
+                  />
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -299,7 +303,7 @@ const handleReview = () => {
                     style={index === 1 || index === 2 ? { top: "-330px" } : {}}
                   ></div>
 
-                  <div className="booster-feedback-topcard2">
+                  <div className= {`booster-feedback-topcard2 ${group?.enable ? '' : 'bggrey'}`} >
                     <div className="dfac1">
                       {group?.tag ? (
                         <button
@@ -339,7 +343,7 @@ const handleReview = () => {
                               <Image src={BoosterUpArrow} alt="Coin Icon" />
                             </div>
 
-                            <div
+                            {/* <div
                               className={
                                 {
                                   0: "booster-feedback-topcard3",
@@ -347,21 +351,29 @@ const handleReview = () => {
                                   2: "booster-feedback-topcard5",
                                 }[itemIndex] || ""
                               }
-                            >
-                              <div className="dfac1">
-                              {item?.tag ? (
-                              <button
-                          className={
-                            item?.tag == "Proficient"
-                              ? "proficient"
-                              : item?.tag == "Need Practice"
-                              ? "needspractice"
-                              : ""
-                          }
+                            > */}
+                            <div
+                          className={`${{
+                            0: "booster-feedback-topcard3",
+                            1: "booster-feedback-topcard4",
+                            2: "booster-feedback-topcard5",
+                          }[itemIndex] || ""} ${item?.enable ? "" : "bggrey"}`}
                         >
-                          {item?.tag}
-                        </button>
-                              ):null}
+
+                              <div className="dfac1">
+                                {item?.tag ? (
+                                  <button
+                                    className={
+                                      item?.tag == "Proficient"
+                                        ? "proficient"
+                                        : item?.tag == "Need Practice"
+                                        ? "needspractice"
+                                        : ""
+                                    }
+                                  >
+                                    {item?.tag}
+                                  </button>
+                                ) : null}
 
                                 <p className="topcard-txt">{item.lu_name}</p>
                               </div>
@@ -381,21 +393,23 @@ const handleReview = () => {
                               <Image src={BoosterUpBigArrow} alt="Coin Icon" />
                             </div>
 
-                            <div className="booster-feedback-topcard3">
+                            {/* <div className="booster-feedback-topcard3" */}
+                            <div className= {`booster-feedback-topcard3 ${item?.enable ? '' : 'bggrey'}`}
+                            >
                               <div className="dfac1">
-{item?.tag ? (
-                              <button
-                          className={
-                            item?.tag == "Proficient"
-                              ? "proficient"
-                              : item?.tag == "Need Practice"
-                              ? "needspractice"
-                              : ""
-                          }
-                        >
-                          {item?.tag}
-                        </button>
-):null }
+                                {item?.tag ? (
+                                  <button
+                                    className={
+                                      item?.tag == "Proficient"
+                                        ? "proficient"
+                                        : item?.tag == "Need Practice"
+                                        ? "needspractice"
+                                        : ""
+                                    }
+                                  >
+                                    {item?.tag}
+                                  </button>
+                                ) : null}
                                 <p className="topcard-txt">{item.lu_name}</p>
                               </div>
                             </div>
@@ -423,28 +437,35 @@ const handleReview = () => {
                                     </div>
 
                                     <div
-                                      className={
-                                        {
-                                          0: "booster-feedback-topcard4",
-                                          1: "booster-feedback-topcard5",
-                                          2: "booster-feedback-topcard6",
-                                        }[itemIndexchild] || ""
-                                      }
+                                className={`${{
+                                  0: "booster-feedback-topcard4",
+                                  1: "booster-feedback-topcard5",
+                                  2: "booster-feedback-topcard6",
+                                }[itemIndexchild] || ""} ${itemchild?.enable ? "" : "bggrey"}`}
+
+                                      // className={
+                                      //   {
+                                      //     0: "booster-feedback-topcard4",
+                                      //     1: "booster-feedback-topcard5",
+                                      //     2: "booster-feedback-topcard6",
+                                      //   }[itemIndexchild] || ""
+                                      // }
                                     >
                                       <div className="dfac1">
-                                      {itemchild?.tag ? (
-                                      <button
-                          className={
-                            itemchild?.tag == "Proficient"
-                              ? "proficient"
-                              : itemchild?.tag == "Need Practice"
-                              ? "needspractice"
-                              : ""
-                          }
-                        >
-                          {itemchild?.tag}
-                        </button>
-                                      ):null}
+                                        {itemchild?.tag ? (
+                                          <button
+                                            className={
+                                              itemchild?.tag == "Proficient"
+                                                ? "proficient"
+                                                : itemchild?.tag ==
+                                                  "Need Practice"
+                                                ? "needspractice"
+                                                : ""
+                                            }
+                                          >
+                                            {itemchild?.tag}
+                                          </button>
+                                        ) : null}
                                         <p className="topcard-txt">
                                           {itemchild.lu_name}
                                         </p>
@@ -468,21 +489,24 @@ const handleReview = () => {
                                       />
                                     </div>
 
-                                    <div className="booster-feedback-topcard4">
+                                    {/* <div className="booster-feedback-topcard4" */}
+                                    <div className= {`booster-feedback-topcard4 ${itemchild?.enable ? '' : 'bggrey'}`}
+                                    >
                                       <div className="dfac1">
-                                      {itemchild?.tag ? (
-                                      <button
-                          className={
-                            itemchild?.tag == "Proficient"
-                              ? "proficient"
-                              : itemchild?.tag == "Need Practice"
-                              ? "needspractice"
-                              : ""
-                          }
-                        >
-                          {itemchild?.tag}
-                        </button>
-                                      ):null}
+                                        {itemchild?.tag ? (
+                                          <button
+                                            className={
+                                              itemchild?.tag == "Proficient"
+                                                ? "proficient"
+                                                : itemchild?.tag ==
+                                                  "Need Practice"
+                                                ? "needspractice"
+                                                : ""
+                                            }
+                                          >
+                                            {itemchild?.tag}
+                                          </button>
+                                        ) : null}
                                         <p className="topcard-txt">
                                           {itemchild.lu_name}
                                         </p>
@@ -515,28 +539,34 @@ const handleReview = () => {
                                             </div>
 
                                             <div
-                                              className={
-                                                {
-                                                  0: "booster-feedback-topcard5",
-                                                  1: "booster-feedback-topcard6",
-                                                  2: "booster-feedback-topcard7",
-                                                }[itemsub] || ""
-                                              }
+                                            className={`${{
+                                              0: "booster-feedback-topcard5",
+                                              1: "booster-feedback-topcard6",
+                                              2: "booster-feedback-topcard7",
+                                            }[itemsub] || ""} ${sub?.enable ? "" : "bggrey"}`}
+                                              // className={
+                                              //   {
+                                              //     0: "booster-feedback-topcard5",
+                                              //     1: "booster-feedback-topcard6",
+                                              //     2: "booster-feedback-topcard7",
+                                              //   }[itemsub] || ""
+                                              // }
                                             >
                                               <div className="dfac1">
-                                              {sub?.tag ? (
-                                              <button
-                          className={
-                            sub?.tag == "Proficient"
-                              ? "proficient"
-                              : sub?.tag == "Need Practice"
-                              ? "needspractice"
-                              : ""
-                          }
-                        >
-                          {sub?.tag}
-                        </button>
-                                              ):null}
+                                                {sub?.tag ? (
+                                                  <button
+                                                    className={
+                                                      sub?.tag == "Proficient"
+                                                        ? "proficient"
+                                                        : sub?.tag ==
+                                                          "Need Practice"
+                                                        ? "needspractice"
+                                                        : ""
+                                                    }
+                                                  >
+                                                    {sub?.tag}
+                                                  </button>
+                                                ) : null}
                                                 <p className="topcard-txt">
                                                   {sub.lu_name}
                                                 </p>
@@ -560,21 +590,24 @@ const handleReview = () => {
                                               />
                                             </div>
 
-                                            <div className="booster-feedback-topcard5">
+                                            {/* <div className="booster-feedback-topcard5" */}
+                                            <div className= {`booster-feedback-topcard5 ${sub?.enable ? '' : 'bggrey'}`}
+                                            >
                                               <div className="dfac1">
-                                              {sub?.tag ? (
-                                              <button
-                          className={
-                            sub?.tag == "Proficient"
-                              ? "proficient"
-                              : sub?.tag == "Need Practice"
-                              ? "needspractice"
-                              : ""
-                          }
-                        >
-                          {sub?.tag}
-                        </button>
-                                              ):null}
+                                                {sub?.tag ? (
+                                                  <button
+                                                    className={
+                                                      sub?.tag == "Proficient"
+                                                        ? "proficient"
+                                                        : sub?.tag ==
+                                                          "Need Practice"
+                                                        ? "needspractice"
+                                                        : ""
+                                                    }
+                                                  >
+                                                    {sub?.tag}
+                                                  </button>
+                                                ) : null}
                                                 <p className="topcard-txt">
                                                   {sub.lu_name}
                                                 </p>
@@ -596,11 +629,13 @@ const handleReview = () => {
           })}
         </div>
       </div>
- 
+
       <div className="btn-container" style={{ marginTop: "50px" }}>
-      {(paaData?.data?.topic_bar?.label < 3) && (
-        <button className="btn-lft" onClick={handleJourney}>Go to Journey</button>
-      )}
+        {paaData?.data?.topic_bar?.label < 3 && (
+          <button className="btn-lft" onClick={handleJourney}>
+            Go to Journey
+          </button>
+        )}
         {/* {(quizlength > 0 && paaData?.data?.booster_enable) && (
           
           <button
@@ -612,34 +647,33 @@ const handleReview = () => {
 
         )} */}
 
-{/* {(paaData?.data?.topic_bar?.label == 3) && (
+        {/* {(paaData?.data?.topic_bar?.label == 3) && (
   <>
   <div></div>
   <button className="btn-lft" onClick={handleJourney}>Go to Journey</button>
   </>
 )} */}
 
-{paaData?.data?.topic_bar?.label == 3 ? (
-  <>
-    <div></div>
-    <button className="btn-lft" onClick={handleJourney}>
-      Go to Journey
-    </button>
-  </>
-) : ((quizlength > 0 && paaData?.data?.booster_enable) ? (
-    <button className="btn-rgt" onClick={handleBoostClick}>
-      Boost
-    </button>
-  ) : <button className="btn-rgt" onClick={handleBoostClickpopup}>
-        Boost
-      </button>
-)}
-
+        {paaData?.data?.topic_bar?.label == 3 ? (
+          <>
+            <div></div>
+            <button className="btn-lft" onClick={handleJourney}>
+              Go to Journey
+            </button>
+          </>
+        ) : quizlength > 0 && paaData?.data?.booster_enable ? (
+          <button className="btn-rgt" onClick={handleBoostClick}>
+            Boost
+          </button>
+        ) : (
+          <button className="btn-rgt" onClick={handleBoostClickpopup}>
+            Boost
+          </button>
+        )}
       </div>
 
-
       {infoCoin && (
-<div className="popup-overlay" onClick={() => setInfoCoin(false)}>
+        <div className="popup-overlay" onClick={() => setInfoCoin(false)}>
           <div
             className="popup-box bg-gradian"
             style={{
@@ -649,16 +683,18 @@ const handleReview = () => {
               backgroundRepeat: "no-repeat",
               backgroundPosition: "center",
               backgroundSize: "cover",
-              minHeight:'500px',
-              minWidth:'500px'
+              minHeight: "500px",
+              minWidth: "500px",
             }}
           >
-            <div className="popup-header" style={{ justifyContent:  "space-between" }}>
-              <div className="popup-header-left">
-              </div>
+            <div
+              className="popup-header"
+              style={{ justifyContent: "space-between" }}
+            >
+              <div className="popup-header-left"></div>
               <button
                 className="close-btn"
-                style={{ position:'relative' }}
+                style={{ position: "relative" }}
                 onClick={() => setInfoCoin(false)}
               >
                 <RxCross2 />
