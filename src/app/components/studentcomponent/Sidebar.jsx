@@ -68,6 +68,7 @@ const Sidebar = ({
   const [balanceDataFetch, setBalanceDataFetch] = useState(0);
   const [studentData, setStudentData] = useState([]);
   const [newCourseid,setNewCourseid] = useState(0);
+  const[notificationCount,setNotificationCount] = useState(0);
   const router = useRouter();
 
 console.log('sidecourseIdActive',courseIdActive);
@@ -283,6 +284,32 @@ useEffect(() => {
     handleBuyGem(); // Execute the logic passed as a parameter
   };
 
+  useEffect(() => {
+    // setIsloader(true);
+    
+    const fetchNotifications = async () => {
+      try {
+        const response = await axiosInstance.get("/studentapis/read_notification");
+
+        if(response.data.status == 'SUCCESS'){
+       
+        console.log('read_notification',response.data);
+        const enabledCount = response.data.data.filter(item => item.enable == 1).length;
+        console.log("Total enabled items:", enabledCount);
+        setNotificationCount(enabledCount);
+
+        }
+
+      } catch (error) {
+        console.error("Error fetching notifications:", error);
+      } finally {
+        // setIsloader(false);
+      }
+    };
+
+    fetchNotifications();
+  }, []);
+
   return (
     <div className={`sidebar ${isCollapsed ? "collapsed" : ""}`}>
       <div className="sidebar-toggle" onClick={toggleSidebar}>
@@ -397,7 +424,7 @@ useEffect(() => {
         <button className="bottom-cards" onClick={handleNotification}>
           {" "}
           <Image src={Bell} alt="Help Icon" width={25} />
-          {/* <span class="notification-badge">2</span> */}
+          <span class="notification-badge">{notificationCount}</span>
         </button>
 
 
