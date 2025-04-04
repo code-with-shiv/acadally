@@ -5,8 +5,13 @@ import { startChapter } from '../../../api/teacherAPI'; // Importing the startCh
 const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => {
     
     const [isLoading, setIsLoading] = useState(false);
-    const [dueDate, setDueDate] = useState(''); // State for the due date
     if (!isOpen) return null; // Don't render modal if it's not open
+    
+    const futureDate = new Date();
+    futureDate.setDate(futureDate.getDate() + 18); // Add 18 days
+    const formattedFutureDate = futureDate.toISOString().split("T")[0];
+    
+    const [dueDate, setDueDate] = useState(formattedFutureDate);
 
     const handleStartChapter = async (class_id, course_id, chapter_id) => {
         setIsLoading(true);
@@ -59,7 +64,6 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
             setIsLoading(false); // Ensure loading state is reset after request is finished
         }
     };
-console.log('================================',ChapterData);
     return (
         <div className="tch-modal-overlay">
             <div className="tch-modal-content" style={{padding:'0px'}}>
