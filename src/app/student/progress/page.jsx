@@ -355,7 +355,7 @@ export default function StudentWeb() {
       {isPopupOpenBuy && (
         <div className="popup-overlay">
           <div className="popup-box" ref={buyPopupRef}>
-            <div className="popup-header">
+            {/* <div className="popup-header">
               <h2>Buy Gems</h2>
               <button
                 className="close-btn"
@@ -367,7 +367,23 @@ export default function StudentWeb() {
               >
                 <RxCross2 />
               </button>
-            </div>
+            </div> */}
+                      <div className="popup-header buygem">
+                          <h2>Cost of a Gem</h2>
+                          <div className="gem-cost-section">
+                            {/* <div className="gem-info" style={{ display:'flex', flexDirection:'row', alignItems:'center'}}> */}
+                            <div className="gem-info">
+                              <Image src={Gem} alt="Gem" width={35} height={35} />
+                              <span className="text">1 gem</span>
+                            </div>
+                            <div className="equals">=</div>
+                            {/* <div className="coin-info" style={{ display:'flex', flexDirection:'column', alignItems:'center'}}> */}
+                            <div className="coin-info">
+                              <Image src={CoinFrame} alt="Coins" width={50} height={50} />
+                              <span className="text">50 coins</span>
+                            </div>
+                          </div>
+                        </div>
             <div className="popup-body" style={{ margin: "20px 0px" }}>
               <div className="gem-purchase-section">
                 <div
