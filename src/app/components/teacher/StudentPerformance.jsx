@@ -827,29 +827,30 @@ const StudentPerformance = () => {
                                 <h3 className="dfa triangle-popup-heading">
                                     {studentData.chapter_name}
 
-                                    <div className="tch_repo_tooltip-container" style={{ marginLeft: '10px' }}>
-                                        <Image src={Issue} alt="Issue" width={20} height={20} />
-                                        <div className="tch_repo_tooltip" style={{ left: '-120px', width: '350px' }}>
-                                            <div className="chart-Legend" style={{ display: 'flex', alignItems: 'flex-start', gap: '5px' }}>
-                                                <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
-                                                <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
-                                                <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
-                                                <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
-                                            </div>
-                                            <div style={{ margin: '5px 0px' }}>
-                                                <h3 style={{ margin: '0px' }}>Completion</h3>
-                                                <p>% of students who attempted the quiz out of total assigned students</p>
-                                            </div>
-                                            <div style={{ margin: '5px 0px' }}>
-                                                <h3 style={{ margin: '0px' }}>Accuracy</h3>
-                                                <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
-                                            </div>
-                                            <div style={{ margin: '5px 0px' }}>
-                                                <h3 style={{ margin: '0px' }}>Growth</h3>
-                                                <p>Number of level ups achieved in Proficiency.</p>
-                                            </div>
-                                        </div>
-                                    </div>
+                                   <div className="tch_repo_tooltip-container" style={{ marginLeft: '10px' }}>
+                                                                       <Image src={Issue} alt="Issue" width={20} height={20} />
+                                                                       <div className="tch_repo_tooltip" style={{ left: '100px', width: '250px' }}>
+                                                                           <div className="chart-Legend">
+                                                                               <div className='dfjs'>
+                                                                                   <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                                                                                   <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                                                                               </div>
+                                                                               <div className='dfjs'>
+                                                                                   <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
+                                                                                   <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
+                                                                               </div>
+                                                                            </div>
+                                                                           <div style={{ margin: '5px 0px' }}>
+                                                                               <h3 style={{ margin: '0px' }}>Completion</h3>
+                                                                               <p>% of students who attempted the quiz out of total assigned students</p>
+                                                                           </div>
+                                                                           <div style={{ margin: '5px 0px' }}>
+                                                                               <h3 style={{ margin: '0px' }}>Accuracy</h3>
+                                                                               <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
+                                                                           </div>
+                                                                           
+                                                                       </div>
+                                                                   </div>
                                 </h3>
                                 <button
                                     className="close-button"
