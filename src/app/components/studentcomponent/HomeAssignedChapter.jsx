@@ -650,9 +650,9 @@ console.log("required_gem", required_gem);
                                   alt="Image"
                                 />
                                 : <Image
-                                src={activity.icon}
-                                width={115}
-                                height={50}
+                                src={activity.icon }
+                                width={200}
+                                height={70}
                                 className="progress-icon"
                                 alt="Image"
                               />}

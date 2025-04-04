@@ -6,6 +6,7 @@ import { HiOutlineVideoCamera } from "react-icons/hi2";
 import { IoAddCircle } from "react-icons/io5";
 import Link from "next/link";
 import Image from "next/image";
+import Ellipse from '../../../../public/images/studentimg/Ellipse.svg';
 import User_img from "../../../../public/images/studentimg/sidebar_logo.svg";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Diamond from "../../../../public/images/studentimg/Gems.svg";
@@ -312,25 +313,7 @@ useEffect(() => {
 
   return (
     <div className={`sidebar ${isCollapsed ? "collapsed" : ""}`}>
-      <div className="sidebar-toggle" onClick={toggleSidebar}>
-        {isCollapsed ? (
-          <Image
-            src={sidebarRight}
-            alt="Expand Sidebar"
-            className="toggle-icon"
-            width={40}
-            height={40}
-          />
-        ) : (
-          <Image
-            src={sidebarLeft}
-            alt="Collapse Sidebar"
-            className="toggle-icon"
-            width={40}
-            height={40}
-          />
-        )}
-      </div>
+
       <div className="side-top">
         <div
           className="userInfo"
@@ -434,6 +417,11 @@ useEffect(() => {
         </button>
 
       </div>
+
+                  <button className="std-toggle-sidebar" onClick={toggleSidebar}>
+                      <Image src={Ellipse} alt="Expand Sidebar" className="toggle-icon" width={40} height={40} />
+                  </button>
+      
     </div>
   );
 };

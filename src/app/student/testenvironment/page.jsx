@@ -1534,7 +1534,7 @@ if ( questions.length < 1) {
                 </button>
               </div>
 )} */}
-                  {feedbackData?.quiz_type == "PE" && feedbackData?.lu_list?.length > 0 && (
+                  {feedbackData?.quiz_type == "PE" && feedbackData?.topic_lu?.length > 0 && (
                     <div style={{ display: "flex", justifyContent: "flex-end" }}>
                       <button className="progressBooster" onClick={startPaaTest}>
                         Boost

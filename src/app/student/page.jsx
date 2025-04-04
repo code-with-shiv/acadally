@@ -797,7 +797,7 @@ export default function StudentWeb() {
                   margin: "20px 0",
                 }}
               >
-                You can buy more gems using discovery coins.
+                 The more you explore, the more coins you collect!
               </p>
             </div>
             <div className="popup-footer">
@@ -852,7 +852,7 @@ export default function StudentWeb() {
                   margin: "20px 0",
                 }}
               >
-                 The more you explore, the more coins you collect!
+                 You can buy more gems using discovery coins.
               </p>
             </div>
             <div className="popup-footer">
@@ -1037,7 +1037,7 @@ export default function StudentWeb() {
             }}
           >
             <div className="popup-header">
-              <h2 style={{ color: "#00A763" }}> Discovery Gems</h2>
+              <h2 style={{ color: "#00A763" }}> Gems</h2>
             </div>
             <div
               className="rewards-container"
@@ -1065,7 +1065,7 @@ export default function StudentWeb() {
                   margin: "20px 0",
                 }}
               >
-                The more you explore, the more coins you collect!
+                You can buy more gems using discovery coins.
               </p>
             </div>
             <div className="popup-footer">

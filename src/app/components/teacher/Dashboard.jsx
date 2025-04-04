@@ -17,6 +17,7 @@ import { useTeacherAssignedChapter } from '../../hooks/teacher/useTeacherAssigne
 import { useMilestonePopupData } from '../../hooks/teacher/useMilestonePopupData';
 import ProgressBar from 'react-bootstrap/ProgressBar';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import UnlockIcon from '../../../../public/images/teacher/UnlockIcon.svg';
 import EndChapterModal from './modals/EndChapterModal';
 import Loader from "../../components/teacher/Loader";
 
@@ -85,6 +86,7 @@ const MainContent = () => {
       setIsLoader(false); // Set the loader state to false when loading is done
     }
   }, [AssignedChapter]); // Runs only when AssignedChapter changes
+
 
   const ongoingChaptersData = AssignedChapter?.ongoing_chapters?.map((chapter) => ({
     id: chapter.chapter_id,
@@ -313,6 +315,9 @@ const MainContent = () => {
     router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
   };
 
+  const chapters = activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData;
+  
+
   return (
     <div className="main-content">
       <div className="my-classes-section">
@@ -380,9 +385,37 @@ const MainContent = () => {
 
 
       <div className="chapter-cards">
-        {(activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData).map(
-          (chapter, index) => (
+        {/* {(activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData).map( */}
+        {/* // (chapter, index) => ( */}
 
+        {chapters.length === 0 ? (
+                <div className="unlock-box">
+                              {activeTab === "ongoing" && (
+                                 <div className="unlock-content">
+                                 <div className="unlock-icon">
+                                 <Image src={UnlockIcon} alt='unlock icon' width={40} height={40} />
+                                 </div>
+                                 <div className="unlock-text">
+                                   <h3>Unlock the Chapter</h3>
+                                   <p>You currently have no ongoing chapters. Start a new chapter to get going!</p>
+                                 </div>
+                               </div>
+                              )}
+                              {activeTab === "ended" && (
+                                 <div className="unlock-content">
+                                 <div className="unlock-icon">
+                                 <Image src={UnlockIcon} alt='unlock icon' width={40} height={40} />
+                                 </div>
+                                 <div className="unlock-text">
+                                   <p>You have not ended any chapter yet!</p>
+                                 </div>
+                               </div>
+                              )}
+                          </div>
+            ) : (
+                chapters.map((chapter, index) => (
+
+         
             <div key={index} className="chapter-card">
 
               <div className='dfjs' style={{ width: '100%', alignItems: 'flex-start' }}>
@@ -453,7 +486,8 @@ const MainContent = () => {
                 </div>
               </div>
             </div>
-          )
+
+          ))
         )}
       </div>
 

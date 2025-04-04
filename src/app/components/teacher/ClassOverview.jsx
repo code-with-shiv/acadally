@@ -19,6 +19,7 @@ import MathsIcon from '../../../../public/images/teacher/Maths.svg';
 import BookAlt from '../../../../public/images/teacher/book-alt.svg';
 import CLTIcon from '../../../../public/images/teacher/CLTIcon.svg';
 import DataAnalytics from '../../../../public/images/teacher/DataAnalyticsHover.svg';
+import UnlockIcon from '../../../../public/images/teacher/UnlockIcon.svg';
 import { Chart } from "react-google-charts";
 
 import { useSearchParams } from "next/navigation";
@@ -445,6 +446,7 @@ const ClassOverview = () => {
   const handleClassClick = (class_id, course_id) => {
     router.push(`reports/classdetails/?class_id=${class_id}&course_id=${course_id}`);
   };
+  console.log('ssssssssss' , timelineData )
 
   return (
     <div className="class-overview-container">
@@ -559,12 +561,27 @@ const ClassOverview = () => {
             </div>
           ))
         ) : chapterData.length === 0 ? (
-          <div className="chapter-card" style={{ width: '25%' }}>
+          <div className="unlock-box">
               {activeTab === "ongoing" && (
-                <><p>No chapter assigned yet</p></>
+                 <div className="unlock-content">
+                 <div className="unlock-icon">
+                 <Image src={UnlockIcon} alt='unlock icon' width={40} height={40} />
+                 </div>
+                 <div className="unlock-text">
+                   <h3>Unlock the Chapter</h3>
+                   <p>You currently have no ongoing chapters. Start a new chapter to get going!</p>
+                 </div>
+               </div>
               )}
               {activeTab === "ended" && (
-                <><p>No chapter ended yet</p></>
+                 <div className="unlock-content">
+                 <div className="unlock-icon">
+                 <Image src={UnlockIcon} alt='unlock icon' width={40} height={40} />
+                 </div>
+                 <div className="unlock-text">
+                   <p>You have not ended any chapter yet!</p>
+                 </div>
+               </div>
               )}
           </div>
         ) : (
@@ -626,10 +643,14 @@ const ClassOverview = () => {
                 {activeTab === 'ongoing' && <button className="end-chapter-button" onClick={() => handleQuickEndDetails(chapter.chapterId, classId, courseId)} >End Chapter</button>}
               </div>
             </div>
+
           ))
         )}
 
         {/* Bar Chart Section */}
+
+       {chapterData.length > 0 && (
+
         <div className="chart-container chapter-card" style={{ width: '75%' }}>
           {classOverviewLoading ? (
             <Skeleton height="170px" />
@@ -667,17 +688,10 @@ const ClassOverview = () => {
 
                   <Bar dataKey="Attempted" stackId="combined" fill="#9DCA45"
                     label={<CustomBarLabel dataKey="Attempted" />}
-
-
-
-                  // label={{ position: 'inside', fill: '#fff', style: { fontSize: 10 } }}
                   />
 
                   <Bar dataKey="NotAttempted" stackId="combined" fill="#FD6845"
                     label={<CustomBarLabel dataKey="NotAttempted" />}
-
-
-                  // label={{ position: 'inside', fill: '#fff', style: { fontSize: 10 } }}
                   />
 
                 </BarChart>
@@ -685,9 +699,16 @@ const ClassOverview = () => {
             </>
           )}
         </div>
+
+)}
+      
+
       </div>
 
       {/* Gantt Chart Replacement Section */}
+
+
+      {timelineData.length > 1 && (
       <div className="gantt-chart-container chapter-card" style={{ width: '100%', marginTop: '20px' }}>
         <h3 style={{ marginBottom: '20px' }}>Chapter Assigning Timeline</h3>
         {chapterTimelineLoading ? (
@@ -703,6 +724,7 @@ const ClassOverview = () => {
         )}
       </div>
 
+)}
       {isModalOpen && (
         <div className="tch-modal-overlay">
           <div className="tch-modal-content" style={{ padding: '0px' }}>

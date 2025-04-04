@@ -290,6 +290,17 @@ button.navLink {
 
 
 
+  .std-toggle-sidebar {
+    background: none;
+    border: none;
+    color: white;
+    padding: 10px;
+    position: absolute;
+    right: -30px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+  }
 /* ========================================== */
 
 
@@ -3260,7 +3271,8 @@ input[type=file] {
 .stage-icon2 {
     position: relative;
     top: 45px;
-    left: 12%;
+    /* left: 12%; */
+    left: 10%;
     display: flex;
     width: 175px;
     cursor: pointer;
