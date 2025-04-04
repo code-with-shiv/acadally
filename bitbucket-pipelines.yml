@@ -31,11 +31,11 @@ pipelines:
             trigger: manual # This step is manual
             script:
               - kubectl get deployment web-frontend -n $NAMESPACE -o=jsonpath="{.spec.template.spec.containers[*].image}"
-  
-  custom:
-    rollback-studentapi:
+
       - step:
           name: Rollback
+          image: "mcr.microsoft.com/azure-cli"
+          trigger: manual # This step is manual
           script:
             - apt-get update && apt-get install -y curl
             - curl -LO "https://dl.k8s.io/release/v1.27.3/bin/linux/amd64/kubectl"
