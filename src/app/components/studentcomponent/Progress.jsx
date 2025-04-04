@@ -189,7 +189,7 @@ const Progress = ({
                         )}
                       </div>
                     </div>
-                    {chapter.status !== 'Pending' && (
+                    {chapter.status !== 'upcoming' && (
                       <>
                         <p className="quizInfo" style={{textAlign:'left', margin:'0px'}}>{chapter.total_activity_completion} / {chapter.total_activity}  Topics Attempted </p>
                       </>
