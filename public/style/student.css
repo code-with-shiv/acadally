@@ -272,11 +272,11 @@ button.navLink {
 
 .notification-badge {
     position: absolute;
-    top: 10px;
+    top: 12px;
     left: 45px;
     background-color: red;
     color: white;
-    font-size: 12px;
+    font-size: 8px;
     font-weight: bold;
     /* width: 18px;
     height: 18px; */
@@ -1701,6 +1701,7 @@ mjx-container{
 
 .boosterQuestion {
     border: 1px solid #3EA8FF;
+    
     /* margin: 0px; */
     /* padding: 5px 0px; */
 }

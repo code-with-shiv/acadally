@@ -3150,6 +3150,9 @@ span.unassigned.fw {
   border-radius: 8px;
   box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
   overflow-y: auto;
+
+  /* overflow: visible; */
+  /* position: relative; */
 }
 
 .triangle-popup-heading {
@@ -3736,6 +3739,8 @@ span.unassigned.fw {
 .tch_repo_tooltip-container {
   position: relative;
   display: inline-block;
+  /* z-index: 1000000;  */
+  z-index: 1000;
 }
 
 .tch_repo_tooltip {
@@ -3753,6 +3758,7 @@ span.unassigned.fw {
   width: 200px;
   z-index: 100000 !important;
   transition: opacity 0.3s;
+  overflow-y: auto;
 }
 
 .tch_repo_tooltip::after {

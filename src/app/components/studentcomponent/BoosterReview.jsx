@@ -27,7 +27,7 @@ import ProgressFruitTree from "../../../../public/images/studentimg/ProgressFrui
 import ProgressHalfPlant from "../../../../public/images/studentimg/ProgressHalfPlant.svg";
 import { MathJax, MathJaxContext } from "better-react-mathjax";
 import DOMPurify from "dompurify";
-import reviewmyicon from "../../../../public/images/studentimg/reviewmyicon.svg";
+import boosterLUicon from "../../../../public/images/studentimg/boosterLUicon.svg";
 
 // Component for rendering the question and handling quiz logic
 const BoosterReview = ({ homeId }) => {
@@ -599,17 +599,17 @@ const BoosterReview = ({ homeId }) => {
       <div className="question-section">
         <div className="question-box">
 
-        <div className="question">
+        <div className="boosterQuestion">
               <div className="question-segment">
                 <span className="question-segment-img booster-review-icon">
                   <Image
-                    src={reviewmyicon}
+                    src={boosterLUicon}
                     width={40}
                     height={40}
                     alt="Coin Icon"
                   />
                 </span>
-                <span>{questions[currentQuestionIndex]?.name || "Question"}</span>
+                <span style={{color:'#3EA8FF'}}>{questions[currentQuestionIndex]?.name || "Question"}</span>
               </div>
             {questions[currentQuestionIndex]?.question && (
               <>

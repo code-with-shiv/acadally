@@ -229,7 +229,7 @@ const ReviewQuestion = () => {
 
       <div className="question-section">
         <div className="question-section-header">
-          <div className="question-navigation">
+          <div>
             {responseData.map(
               (response, index) => (
                 (
