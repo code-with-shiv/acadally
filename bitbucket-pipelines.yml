@@ -31,3 +31,17 @@ pipelines:
             trigger: manual # This step is manual
             script:
               - kubectl get deployment web-frontend -n $NAMESPACE -o=jsonpath="{.spec.template.spec.containers[*].image}"
+  
+  custom:
+    rollback-studentapi:
+      - step:
+          name: Rollback
+          script:
+            - apt-get update && apt-get install -y curl
+            - curl -LO "https://dl.k8s.io/release/v1.27.3/bin/linux/amd64/kubectl"
+            - chmod +x kubectl && mv kubectl /usr/local/bin/
+            - az login --service-principal -u $AZURE_CLIENT_ID -p $AZURE_CLIENT_SECRET --tenant $AZURE_TENANT_ID
+            - az aks get-credentials --resource-group $AKS_RESOURCE_GROUP --name $AKS_CLUSTER_NAME
+            - echo "Rolling back web-frontend deployment..."
+            - kubectl rollout undo deployment/web-frontend -n $NAMESPACE
+            - kubectl rollout status deployment/web-frontend -n $NAMESPACE
