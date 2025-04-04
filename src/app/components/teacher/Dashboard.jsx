@@ -387,8 +387,11 @@ const MainContent = () => {
       <div className="chapter-cards">
         {/* {(activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData).map( */}
         {/* // (chapter, index) => ( */}
+        {assignedChapterLoading ? (
+            <Skeleton height="170px" />
+          ) : (
 
-        {chapters.length === 0 ? (
+        chapters.length === 0 ? (
                 <div className="unlock-box">
                               {activeTab === "ongoing" && (
                                  <div className="unlock-content">
@@ -487,8 +490,9 @@ const MainContent = () => {
               </div>
             </div>
 
-          ))
-        )}
+))
+)
+)}
       </div>
 
       {/* Chart Section and Critical Task Box */}

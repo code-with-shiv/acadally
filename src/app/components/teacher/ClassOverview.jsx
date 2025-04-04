@@ -752,8 +752,8 @@ const ClassOverview = () => {
                       <div style={{ width: 40, height: 40 }}>
 
                         <CircularProgressbar
-                          value={topic.topic_completion_reach == null ? 0 : topic.topic_completion_reach}
-                          text={topic.topic_completion_reach == null ? 'N/A' : `${topic.topic_completion_reach}%`}
+                          value={topic.topic_completion_reach == null ? 0 : topic.topic_completion_reach*100}
+                          text={topic.topic_completion_reach == null ? 'N/A' : `${topic.topic_completion_reach*100}%`}
                           styles={buildStyles({
                             textSize: '24px',
                             pathColor: `#6166AE`,
