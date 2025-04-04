@@ -62,6 +62,8 @@ const Progress = ({
   setCallBuyHome,
   handleBuyGem,
   setReCall,
+  redirectValue,
+  typeBadgeValue
 }) => {
   console.log("showKey", showKey);
   // State to manage the active tab (readiness or performance)
@@ -435,7 +437,12 @@ const Progress = ({
 
   const handleGoBack = () => {
     setIsloader(true);
+    // typeBadgeValue
+    if(redirectValue == 1){
+      router.push(`/student/achievements?type_of_badge=${typeBadgeValue}`);
+    }else{
     router.push("/student/progress");
+    }
   };
 
   const handleGoHomeCLT = () => {

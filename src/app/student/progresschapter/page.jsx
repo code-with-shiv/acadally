@@ -64,6 +64,8 @@ export default function ProgressChpt() {
   const [visibleBadges, setVisibleBadges] = useState([]);
   const [userName, setUserName] = useState("");
   const [tabValue, setTabValue] = useState("readiness");
+  const [redirectValue, setRedirectValue] = useState(0);
+  const [typeBadgeValue, setTypeBadgeValue] = useState('');
   const [badges, setBadges] = useState(false);
   const [badgesData, setBadgesData] = useState([]);
   const [chapterStatus, setChapterStatus] = useState(0);
@@ -71,14 +73,17 @@ export default function ProgressChpt() {
   const courseIdparam = searchParams.get("courseid");
   const testTypeparam = searchParams.get("test_type");
   const tabTypeparam = searchParams.get("tab");
-
+  const redirectstatusparam = searchParams.get("redirectstatus");
+  const typeBadgeparam = searchParams.get("typeBadge");
   useEffect(() => {
     // Set state based on query parameters
     chapterIdparam ? setChapterId(chapterIdparam) : 0;
     courseIdparam ? setCourseId(courseIdparam) : 0;
     testTypeparam ? setTestType(testTypeparam) : "";
     tabTypeparam ? setTabValue(tabTypeparam) : "readiness";
-  }, [chapterIdparam, courseIdparam, testTypeparam,tabTypeparam]);
+    redirectstatusparam ? setRedirectValue(redirectstatusparam) : 0;
+    typeBadgeparam ? setTypeBadgeValue(typeBadgeparam) : '';
+  }, [chapterIdparam, courseIdparam, testTypeparam,tabTypeparam,redirectstatusparam,typeBadgeparam]);
 
 
 
@@ -450,6 +455,8 @@ export default function ProgressChpt() {
             setCallBuyHome={setCallBuyHome}
             handleBuyGem={handleBuyGem}
             setReCall={setReCall}
+            redirectValue={redirectValue}
+            typeBadgeValue={typeBadgeValue}
           />
         ) : (
           <Loader />

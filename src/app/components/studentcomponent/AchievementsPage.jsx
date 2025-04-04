@@ -36,7 +36,7 @@ const AchievementsPage = ({ subjectData,typeBadge }) => {
     setIsloader(true);
     console.log(`Navigating to course: ${course_id}, chapter: ${chapter_id}`);
 
-    router.push(`/student/progresschapter?chapterid=${chapter_id}&courseid=${course_id}`);
+    router.push(`/student/progresschapter?chapterid=${chapter_id}&courseid=${course_id}&typeBadge=${typeBadge}&redirectstatus=1`);
   };
   
   return (
