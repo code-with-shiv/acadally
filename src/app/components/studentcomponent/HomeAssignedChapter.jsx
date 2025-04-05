@@ -38,6 +38,7 @@ const HomeAssignedChapter = ({
   reCallCard
 }) => {
   const router = useRouter();
+  const [isLoader,setIsLoader] = useState(false);
   const [chapterName, setChapterName] = useState("");
   const [heading, setHeading] = useState("");
   const [subHeading, setSubHeading] = useState("");
@@ -237,6 +238,7 @@ console.log("required_gem", required_gem);
         : popType == "Readiness"
         ? "CRQ"
         : "";
+        setIsLoader(true);
     router.push(
       `student/progresschapter?chapterid=${chapterId}&courseid=${courseId}&test_type=${quiz_type}`
     );
@@ -250,7 +252,7 @@ console.log("required_gem", required_gem);
         : popType == "Readiness"
         ? "CRQ"
         : "";
-
+        setIsLoader(true);
     router.push(`/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&topic_id=${topicId}&home=1&status=${chapterStatus}&chapterName=${reviewChapterName}&topic=${reviewTopicName}&subject=${reviewSubjectName}`
     );
 
@@ -265,7 +267,7 @@ console.log("required_gem", required_gem);
     //     : popType == "Readiness"
     //     ? "CRQ"
     //     : "";
-
+    setIsLoader(true);
     router.push(`${testUrl}`);
 
   };
@@ -906,6 +908,8 @@ console.log("required_gem", required_gem);
                   fontSize: "14",
                   backgroundColor: "transparent",
                   border: "none",
+                  cursor: "pointer",
+                  marginTop: '10px',
                 }}
                 onClick={() => {
                   handleProgressRedirect();
@@ -938,6 +942,7 @@ console.log("required_gem", required_gem);
           </div>
         </div>
       )}
+       {isLoader ? <Loader /> : ""}
     </div>
   );
 };
@@ -1198,6 +1203,7 @@ const TreePopupBox = ({ handleClosePopup }) => (
         <div className="dot"></div>
       </div>
     </div>
+   
   </>
 );
 export default HomeAssignedChapter;
