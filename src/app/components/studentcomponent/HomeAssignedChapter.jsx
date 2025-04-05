@@ -589,7 +589,7 @@ console.log("required_gem", required_gem);
             )}
             {chapter?.topics?.map((topic,index) => {
               return (
-                <div key={index} className="std-progress">
+                <div key={index} className="std-progress" style={{position:'relative' , top: index === 0 ? '0px' : '-20px' }}>
                   <div className="topic-name-container">
                     <div className="topicline"></div>
                     <div className="topic-name-box">{topic.name}</div>
@@ -610,7 +610,8 @@ console.log("required_gem", required_gem);
                         console.log('activity',activity);
                         console.log('activity.module_name',activity.module_name);
                         return (
-                          <div key={index} className="stage">
+                          // <div key={index} className="stage" style={{top:'-20px'}}>
+                          <div key={index} className="stage" style={{ top: index === 0 ? '0px' : '-40px' }}>
                             <div className={currentPath}>
                               <span
                                 onClick={() =>
@@ -657,6 +658,7 @@ console.log("required_gem", required_gem);
                                 height={70}
                                 className="progress-icon"
                                 alt="Image"
+                                style={{ left:'-40px', position:'relative' }}
                               />}
                               </span>
                               <p>{activity.module_name == 'Quest' ? activity.module_name : null}</p>

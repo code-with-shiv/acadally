@@ -83,9 +83,9 @@ const Header = ({ toggleSidebar }) => {
           <Image src={Help} alt="Help" />
         </Link>
 
-        <Link href="#" className="notification-icon">
+        {/* <Link href="#" className="notification-icon">
           <Image src={NotificationIcon} alt="Notifications" />
-        </Link>
+        </Link> */}
 
         <div className="user-profile">
           {teacherData ? (

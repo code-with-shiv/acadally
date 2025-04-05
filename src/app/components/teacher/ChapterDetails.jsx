@@ -504,6 +504,7 @@ const Mensuration = () => {
         })),
         correct: q.options.find((opt) => opt.options === q.correctoption)?.optiontext.map((text) => text.content).join(' ') || "",
         isLatex: q.is_latex, // Include latex flag
+        correct_option : q.correctoption
       }));
     };
 
@@ -1436,12 +1437,13 @@ const Mensuration = () => {
                           <p className="correct-answer">
                             Correct answer is
                             <span className="answer-circle">
-                              {String.fromCharCode(
+                              {/* {String.fromCharCode(
                                 65 +
                                 dummyQuestions[currentQuestionIndex].options.indexOf(
                                   dummyQuestions[currentQuestionIndex].correct
                                 )
-                              )}
+                              )} */}
+                              {dummyQuestions[currentQuestionIndex].correct_option}
                             </span>
                           </p>
                           <h4>Solution</h4>

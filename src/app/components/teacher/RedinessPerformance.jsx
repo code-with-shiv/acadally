@@ -1300,7 +1300,8 @@ const RedinessPerformance = () => {
                                         </div>
                                         <div style={{ margin: '5px 0px' }}>
                                             <h3 style={{ margin: '0px' }}>Accuracy</h3>
-                                            <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
+                                            <p>% of correct topic attempts out of total attempts in it
+                                            </p>
                                         </div>
                                         {/* <div style={{ margin: '5px 0px' }}>
                                             <h3 style={{ margin: '0px' }}>Growth</h3>
@@ -1492,7 +1493,7 @@ const RedinessPerformance = () => {
                                         </div>
                                         <div style={{ margin: '5px 0px' }}>
                                             <h3 style={{ margin: '0px' }}>Accuracy</h3>
-                                            <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
+                                            <p>% of correct topic attempts out of total attempts in it</p>
                                         </div>
                                     </div>
                                 </div>
@@ -1640,14 +1641,14 @@ const RedinessPerformance = () => {
                                 <Image src={ReportBlurMan} alt='book' width={50} height={50} />
                                 <span className="accuracy-text-span">{Math.floor(accuracy?.level_1_accuracy * 100)}%</span>
                             </div>
-                            <p className="accuracy-text-p">Remember & Understand (basic)</p>
+                            <p className="accuracy-text-p">Remember & Understand (Basic)</p>
                         </div>
                         <div className="accuracy-box orange">
                             <div className="accuracy-text">
                                 <Image src={ReportRedMan} alt='book' width={50} height={50} />
                                 <span className="accuracy-text-span">{Math.floor(accuracy?.level_2_accuracy * 100)}%</span>
                             </div>
-                            <p className="accuracy-text-p">Apply & Analyze (advanced)</p>
+                            <p className="accuracy-text-p">Apply & Analyze (Advanced)</p>
                         </div>
                     </div>
                 </div>
@@ -1678,14 +1679,14 @@ const RedinessPerformance = () => {
                                 <Image src={ReportBlurMan} alt='book' width={50} height={50} />
                                 <span className="accuracy-text-span">{Math.floor(TopicAccuracy?.level_1_accuracy * 100)}%</span>
                             </div>
-                            <p className="accuracy-text-p">Remember & Understand (basic)</p>
+                            <p className="accuracy-text-p">Remember & Understand (Basic)</p>
                         </div>
                         <div className="accuracy-box orange">
                             <div className="accuracy-text">
                                 <Image src={ReportRedMan} alt='book' width={50} height={50} />
                                 <span className="accuracy-text-span">{Math.floor(TopicAccuracy?.level_2_accuracy * 100)}%</span>
                             </div>
-                            <p className="accuracy-text-p">Apply & Analyze (advanced)</p>
+                            <p className="accuracy-text-p">Apply & Analyze (Advanced)</p>
                         </div>
                     </div>
                 </div>
