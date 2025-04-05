@@ -98,7 +98,8 @@ const Header = ({ toggleSidebar }) => {
                 height={40}
               />
               <div className="user-info">
-                <p className="user-name">{teacherData.teacher_name}</p>
+                {/* <p className="user-name">{teacherData.teacher_name}</p> */}
+                <p className="user-name">{teacherData.teacher_name.charAt(0).toUpperCase() + teacherData.teacher_name.slice(1)}</p>
                 <p className="user-email">{teacherData.teacher_email}</p>
               </div>
               <div>
