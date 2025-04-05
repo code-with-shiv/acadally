@@ -143,7 +143,7 @@ const Feedback = () => {
   const fetchTickets = async (userid) => {
     setIsLoader(true);
     try {
-      const response = await getTicketsList(userid);
+      const response = await getTicketsList(userid,0,100);
       console.log("TicketsList API Response:", response);
 
       if (response.data?.status === "success") {
