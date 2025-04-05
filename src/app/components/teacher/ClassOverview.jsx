@@ -439,18 +439,17 @@ const ClassOverview = () => {
   }
 
   const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
-    // Redirect to /report/class with the class_id and course_id as query parameters
+    setIsLoader(true);
     router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
   };
 
   const handleClassClick = (class_id, course_id) => {
     router.push(`reports/classdetails/?class_id=${class_id}&course_id=${course_id}`);
   };
-  console.log('ssssssssss' , timelineData )
 
   return (
     <div className="class-overview-container">
-      {classesLoading || classOverviewLoading || chapterTimelineLoading ? <Skeleton height="50px" /> : ''}
+      {/* {classesLoading || classOverviewLoading || chapterTimelineLoading ? <Skeleton height="50px" /> : ''} */}
 
       {/* Header Section */}
       <div className="class-overview-header">

@@ -10,7 +10,7 @@ import BookAlt from '../../../../public/images/teacher/book-alt.svg';
 import CLTIcon from '../../../../public/images/teacher/CLTIcon.svg';
 import Skeleton from '../../components/Skeleton';
 import { useRouter } from "next/navigation";
-import { TodoListUpdate, QuickEndChapter, fetchcriticaltaskslist, fetchQuickEndChapterData} from '../../api/teacherAPI';
+import { TodoListUpdate, QuickEndChapter, fetchcriticaltaskslist, fetchQuickEndChapterData } from '../../api/teacherAPI';
 
 import { useTeacherClasses } from '../../hooks/teacher/useTeacherClasses';
 import { useTeacherAssignedChapter } from '../../hooks/teacher/useTeacherAssignedChapter';
@@ -99,7 +99,7 @@ const MainContent = () => {
     completion: chapter.completion,
     icon: chapter.icon,
     proficiency_level: chapter.proficiency_level,
-    grade : chapter.grade
+    grade: chapter.grade
   })) || [];
 
 
@@ -114,7 +114,7 @@ const MainContent = () => {
     completion: chapter.completion,
     icon: chapter.icon,
     proficiency_level: chapter.proficiency_level,
-    grade : chapter.grade
+    grade: chapter.grade
   })) || [];
 
 
@@ -172,7 +172,7 @@ const MainContent = () => {
       const barWidth = 12;
       const spacing = barWidth * 2;
       const startX = -((barCount - 1) * spacing) / 2;
-  
+
       return (
         <g transform={`translate(${x},${y})`}>
           {Array.from({ length: barCount }, (_, i) => (
@@ -202,12 +202,12 @@ const MainContent = () => {
         </g>
       );
     };
-  
+
     TickComponent.displayName = 'CustomXAxisTick'; // ✅ This line fixes the lint error
-  
+
     return TickComponent;
   };
-  
+
 
   if (!isClient) {
     return null;
@@ -286,13 +286,43 @@ const MainContent = () => {
     setIsModalOpen(false);
   }
 
-  const handleTodoList = async (type, class_id, course_id, chapter_id, school_id, header, case_message) => {
+  const handleTodoList = async (type, class_id, course_id, chapter_id, school_id, header, case_message, grade = 0) => {
     // setIsLoader(true);
     if (type == 1) {
       router.push(`/teacher/class_overview/upcoming_chapters?class_id=${class_id}&course_id=${course_id}`);
     } else if (type == 2 || type == 3) {
       router.push(`/teacher/chapter_details?chapter_id=${chapter_id}&class_id=${class_id}&course_id=${course_id}`);
+    } else if (type == 4) {
+      try {
+        const response = await TodoListUpdate(
+          school_id,
+          header,
+          case_message,
+          class_id,
+          course_id,
+          chapter_id
+        );
+      } catch (err) {
+        console.error("Error TodoListUpdate", err);
+      } finally {
+        setRecallTodo((pre) => (pre === 0 ? 1 : 0));
+        const baseUrl = `reports/chapterdetails/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&grade=${grade}`;
+
+        let url = baseUrl;
+
+        if (case_message === "REPORTS_7") {
+          url += "&tab=performance&childtab=student";
+        } else if (case_message === "REPORTS_2") {
+          url += "&childtab=student";
+        } else if (case_message === "REPORTS_4") {
+          url += "&tab=performance";
+        } else {
+          url += "&tab=performance";
+        }
+        router.push(url);
+      }
     } else {
+
       try {
         const response = await TodoListUpdate(school_id,
           header,
@@ -308,6 +338,7 @@ const MainContent = () => {
         // setIsLoader(false);
         // setIsAssignModalOpen(false);
       }
+
     }
   }
 
@@ -316,54 +347,54 @@ const MainContent = () => {
   };
 
   const chapters = activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData;
-  
+
 
   return (
     <div className="main-content">
       <div className="my-classes-section">
         <h3 className="section-title">My Classes</h3>
         <div className="classes-container">
-        {classesLoading ? (
-        // Shimmer effect for loading
-        <div className="class-card shimmer" style={{ height: "100px", marginBottom: "15px" }}>
-          <div style={{ display: "flex", gap: "5px", padding: "10px" }}>
-            <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} />
-            <div className="class-cont" style={{ flex: 1 }}>
-              <div style={{ width: '100%', height: '20px', background: '#ddd', marginBottom: '8px' }} />
-              <div style={{ width: '60%', height: '15px', background: '#ddd' }} />
-            </div>
-          </div>
-          <p className="class-chapters" style={{ width: '80%', height: '15px', background: '#ddd' }} />
-        </div>
-      ) : (
-        classes?.classes?.map((classItem, index) => (
-          <div
-            key={index}
-            className="class-card"
-            onClick={() => handleClassClick(classItem.section_id, classItem.course_id)}
-            style={{ cursor: "pointer" }}
-          >
-            <div style={{ display: "flex", gap: "5px" }}>
-              <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
-                <Image
-                  src={`${classItem.icon}`}
-                  alt={`${classItem.class_name} Icon`}
-                  width={50}
-                  height={50}
-                />
+          {classesLoading ? (
+            // Shimmer effect for loading
+            <div className="class-card shimmer" style={{ height: "100px", marginBottom: "15px" }}>
+              <div style={{ display: "flex", gap: "5px", padding: "10px" }}>
+                <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} />
+                <div className="class-cont" style={{ flex: 1 }}>
+                  <div style={{ width: '100%', height: '20px', background: '#ddd', marginBottom: '8px' }} />
+                  <div style={{ width: '60%', height: '15px', background: '#ddd' }} />
+                </div>
               </div>
-              <div className="class-cont">
-                <h4 className="class-name">{classItem.class_name}</h4>
-                <p className="class-students">Total Students: {classItem.student_count}</p>
-              </div>
+              <p className="class-chapters" style={{ width: '80%', height: '15px', background: '#ddd' }} />
             </div>
-            <p className="class-chapters">
-              <Image src={BookAlt} alt="book" width={15} height={15} />
-              Remaining Chapters: {classItem.upcoming_chapters_count}
-            </p>
-          </div>
-        ))
-      )}
+          ) : (
+            classes?.classes?.map((classItem, index) => (
+              <div
+                key={index}
+                className="class-card"
+                onClick={() => handleClassClick(classItem.section_id, classItem.course_id)}
+                style={{ cursor: "pointer" }}
+              >
+                <div style={{ display: "flex", gap: "5px" }}>
+                  <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
+                    <Image
+                      src={`${classItem.icon}`}
+                      alt={`${classItem.class_name} Icon`}
+                      width={50}
+                      height={50}
+                    />
+                  </div>
+                  <div className="class-cont">
+                    <h4 className="class-name">{classItem.class_name}</h4>
+                    <p className="class-students">Total Students: {classItem.student_count}</p>
+                  </div>
+                </div>
+                <p className="class-chapters">
+                  <Image src={BookAlt} alt="book" width={15} height={15} />
+                  Remaining Chapters: {classItem.upcoming_chapters_count}
+                </p>
+              </div>
+            ))
+          )}
         </div>
       </div>
 
@@ -388,111 +419,119 @@ const MainContent = () => {
         {/* {(activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData).map( */}
         {/* // (chapter, index) => ( */}
         {assignedChapterLoading ? (
-            <Skeleton height="170px" />
-          ) : (
-
-        chapters.length === 0 ? (
-                <div className="unlock-box">
-                              {activeTab === "ongoing" && (
-                                 <div className="unlock-content">
-                                 <div className="unlock-icon">
-                                 <Image src={UnlockIcon} alt='unlock icon' width={40} height={40} />
-                                 </div>
-                                 <div className="unlock-text">
-                                   <h3>Unlock the Chapter</h3>
-                                   <p>You currently have no ongoing chapters. Start a new chapter to get going!</p>
-                                 </div>
-                               </div>
-                              )}
-                              {activeTab === "ended" && (
-                                 <div className="unlock-content">
-                                 <div className="unlock-icon">
-                                 <Image src={UnlockIcon} alt='unlock icon' width={40} height={40} />
-                                 </div>
-                                 <div className="unlock-text">
-                                   <p>You have not ended any chapter yet!</p>
-                                 </div>
-                               </div>
-                              )}
-                          </div>
-            ) : (
-                chapters.map((chapter, index) => (
-
-         
-            <div key={index} className="chapter-card">
-
-              <div className='dfjs' style={{ width: '100%', alignItems: 'flex-start' }}>
-                <div style={{ display: 'flex', gap: '2px' }}>
-                  <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
-                    <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={50} height={50} />
-                  </div>
-                  <div>
-                    <h4 className="chapter-name" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '130px', display: 'inline-block' }}>{chapter.name}</h4>
-                    <p className="class-students">{chapter.class}</p>
-                  </div>
-                </div>
-                <div className='cp' style={{ position: 'relative', right: '0px' }} >
-                  <Image src={ReportIcon} alt="Assignment Icon" width={30} height={30} onClick={() => handleChapterReportClick(chapter.classId, chapter.courseId, chapter.id, chapter.grade)} />
-                </div>
-              </div>
-              <div className="chapter-details">
-                <p className="class-chapters">
-                  <Image src={BookAlt} alt='book' width={15} height={15} /> Assigned Topics: {chapter.assignedTopics}
-                </p>
-                {/* Progress Bars */}
-                <div className="teacher-progress" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px' }}>
-
-                  <div style={{ flex: 1 }}>
-
-                    <div className='df'>
-                      <p className="learning-index-label" style={{ fontSize: "12px" }}>Proficiency</p>
-                      <div style={{ width: '100%' }}>
-                        <ProgressBar style={{ height: '15px', borderRadius: '5px' }}>
-                          <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
-                          <ProgressBar now={chapter.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.proficiency * 100)}%</span>} />
-                          <ProgressBar now={chapter.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.developing * 100)}%</span>} />
-                          <ProgressBar now={chapter.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.critical * 100)}%</span>} />
-                        </ProgressBar>
-                      </div>
-                    </div>
-
-                  </div>
-                  {/* Circular Progress Bar for Completion */}
-                  <div style={{ width: '40px' }}>
-                    <CircularProgressbar
-                      value={chapter.completion != null ? (chapter.completion * 100) : 0}
-                      text={chapter.completion != null ? `${(chapter.completion * 100).toFixed(0)}%` : "N/A"}
-                      styles={buildStyles({
-                        textSize: '24px',
-                        pathColor: `#6166AE`,
-                        textColor: '#6166AE',
-                        trailColor: '#E0E0E0',
-                      })}
-                    />
-                  </div>
-                </div>
-                <div className="chapter-card-buttons">
-                  {activeTab === "ongoing" ? (
-                    <button
-                      className="view-details-button"
-                      onClick={() => handleRedirect(chapter.id, chapter.classId, chapter.courseId)}
-                    >
-                      View Details
-                    </button>
-
-                  ) : (
-                    <button className="view-report-button" onClick={() => handleChapterReportClick(chapter.classId, chapter.courseId, chapter.id, chapter.grade)}>View Report</button>
-                  )}
-                  {activeTab === "ongoing" && (
-                    <button className="end-chapter-button" onClick={() => handleQuickEndDetails(chapter.id, chapter.classId, chapter.courseId)}>End Chapter</button>
-                  )}
-                </div>
-              </div>
+          Array.from({ length: 3 }).map((_, index) => (
+            <div key={index} className="chapter-card" style={{ width: '25%' }}>
+              <Skeleton width="30px" height="30px" />
+              <Skeleton width="120px" height="20px" />
+              <Skeleton width="80%" height="15px" style={{ marginTop: '10px' }} />
+              <Skeleton width="90%" height="15px" style={{ marginTop: '10px' }} />
+              <Skeleton circle width="50px" height="50px" style={{ marginTop: '15px' }} />
             </div>
+          ))
+        ) : (
 
-))
-)
-)}
+          chapters.length === 0 ? (
+            <div className="unlock-box">
+              {activeTab === "ongoing" && (
+                <div className="unlock-content">
+                  <div className="unlock-icon">
+                    <Image src={UnlockIcon} alt='unlock icon' width={40} height={40} />
+                  </div>
+                  <div className="unlock-text">
+                    <h3>Unlock the Chapter</h3>
+                    <p>You currently have no ongoing chapters. Start a new chapter to get going!</p>
+                  </div>
+                </div>
+              )}
+              {activeTab === "ended" && (
+                <div className="unlock-content">
+                  <div className="unlock-icon">
+                    <Image src={UnlockIcon} alt='unlock icon' width={40} height={40} />
+                  </div>
+                  <div className="unlock-text">
+                    <p>You have not ended any chapter yet!</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            chapters.map((chapter, index) => (
+
+
+              <div key={index} className="chapter-card">
+
+                <div className='dfjs' style={{ width: '100%', alignItems: 'flex-start' }}>
+                  <div style={{ display: 'flex', gap: '2px' }}>
+                    <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
+                      <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={50} height={50} />
+                    </div>
+                    <div>
+                      <h4 className="chapter-name" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '130px', display: 'inline-block' }}>{chapter.name}</h4>
+                      <p className="class-students">{chapter.class}</p>
+                    </div>
+                  </div>
+                  <div className='cp' style={{ position: 'relative', right: '0px' }} >
+                    <Image src={ReportIcon} alt="Assignment Icon" width={30} height={30} onClick={() => handleChapterReportClick(chapter.classId, chapter.courseId, chapter.id, chapter.grade)} />
+                  </div>
+                </div>
+                <div className="chapter-details">
+                  <p className="class-chapters">
+                    <Image src={BookAlt} alt='book' width={15} height={15} /> Assigned Topics: {chapter.assignedTopics}
+                  </p>
+                  {/* Progress Bars */}
+                  <div className="teacher-progress" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px' }}>
+
+                    <div style={{ flex: 1 }}>
+
+                      <div className='df'>
+                        <p className="learning-index-label" style={{ fontSize: "12px" }}>Proficiency</p>
+                        <div style={{ width: '100%' }}>
+                          <ProgressBar style={{ height: '15px', borderRadius: '5px' }}>
+                            <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
+                            <ProgressBar now={chapter.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.proficiency * 100)}%</span>} />
+                            <ProgressBar now={chapter.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.developing * 100)}%</span>} />
+                            <ProgressBar now={chapter.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.critical * 100)}%</span>} />
+                          </ProgressBar>
+                        </div>
+                      </div>
+
+                    </div>
+                    {/* Circular Progress Bar for Completion */}
+                    <div style={{ width: '40px' }}>
+                      <CircularProgressbar
+                        value={chapter.completion != null ? (chapter.completion * 100) : 0}
+                        text={chapter.completion != null ? `${(chapter.completion * 100).toFixed(0)}%` : "N/A"}
+                        styles={buildStyles({
+                          textSize: '24px',
+                          pathColor: `#6166AE`,
+                          textColor: '#6166AE',
+                          trailColor: '#E0E0E0',
+                        })}
+                      />
+                    </div>
+                  </div>
+                  <div className="chapter-card-buttons">
+                    {activeTab === "ongoing" ? (
+                      <button
+                        className="view-details-button"
+                        onClick={() => handleRedirect(chapter.id, chapter.classId, chapter.courseId)}
+                      >
+                        View Details
+                      </button>
+
+                    ) : (
+                      <button className="view-report-button" onClick={() => handleChapterReportClick(chapter.classId, chapter.courseId, chapter.id, chapter.grade)}>View Report</button>
+                    )}
+                    {activeTab === "ongoing" && (
+                      <button className="end-chapter-button" onClick={() => handleQuickEndDetails(chapter.id, chapter.classId, chapter.courseId)}>End Chapter</button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+            ))
+          )
+        )}
       </div>
 
       {/* Chart Section and Critical Task Box */}
@@ -513,19 +552,19 @@ const MainContent = () => {
             <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               {activeTab === "ongoing" && (
                 <>
-                  <p style={{fontSize:'9px'}}> <span>1</span> Readiness</p>
-                  <p style={{fontSize:'9px'}}> <span>2</span> Quest</p>
-                  <p style={{fontSize:'9px'}}><span style={{ backgroundColor: '#6166AE' }}></span> Attempted</p>
-                  <p style={{fontSize:'9px'}}><span style={{ backgroundColor: '#FF8A00' }}></span> Not Attempted</p>
+                  <p style={{ fontSize: '9px' }}> <span>1</span> Readiness</p>
+                  <p style={{ fontSize: '9px' }}> <span>2</span> Quest</p>
+                  <p style={{ fontSize: '9px' }}><span style={{ backgroundColor: '#6166AE' }}></span> Attempted</p>
+                  <p style={{ fontSize: '9px' }}><span style={{ backgroundColor: '#FF8A00' }}></span> Not Attempted</p>
                 </>
               )}
               {activeTab === "ended" && (
                 <>
-                  <p style={{fontSize:'9px'}}><span>1</span> Readiness</p>
-                  <p style={{fontSize:'9px'}}><span>2</span> Quest</p>
+                  <p style={{ fontSize: '9px' }}><span>1</span> Readiness</p>
+                  <p style={{ fontSize: '9px' }}><span>2</span> Quest</p>
                   {/* <p style={{fontSize:'9px'}}><span>3</span> Milestone</p> */}
-                  <p style={{fontSize:'9px'}}><span style={{ backgroundColor: '#6166AE' }}></span> Attempted</p>
-                  <p style={{fontSize:'9px'}}><span style={{ backgroundColor: '#FF8A00' }}></span> Not Attempted</p>
+                  <p style={{ fontSize: '9px' }}><span style={{ backgroundColor: '#6166AE' }}></span> Attempted</p>
+                  <p style={{ fontSize: '9px' }}><span style={{ backgroundColor: '#FF8A00' }}></span> Not Attempted</p>
                 </>
               )}
             </div>
@@ -574,7 +613,7 @@ const MainContent = () => {
                             <p style={{ margin: '2px 0', fontSize: '12px', color: '#FF8A00' }}><samp>Milestone Not Attempted :</samp> {data.MilestoneNotAttempted}</p>
                           </>
                         )} */}
-                        
+
 
                     </div>
                   );
@@ -599,7 +638,7 @@ const MainContent = () => {
         {/* Critical Task Box */}
         <div className="critical-task-box" style={{ flex: 1 }}>
 
-        <h3 style={{color:"red",fontSize:"20px",fontWeight:"600"}}>Critical task ({criticalTasksListData?.message?.data?.notification?.length})</h3>
+          <h3 style={{ color: "red", fontSize: "20px", fontWeight: "600" }}>Critical task ({criticalTasksListData?.message?.data?.notification?.length})</h3>
           <div className="critical-task-card">
             {criticalTasksListData?.message?.data?.notification
               ?.map((task, index) => (
@@ -649,7 +688,8 @@ const MainContent = () => {
                     ) : task.header_condition === 'reports' ? (
                       <>
                         {/* <button className="starting-button">No, End Chapter</button> */}
-                        <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleChapterReportClick(task.section_id, task.course_id, task.chapter_id, task.grade)} >View Reports</button>
+                        {/* <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleChapterReportClick(task.section_id, task.course_id, task.chapter_id, task.grade)} >View Reports</button> */}
+                        <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(4, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case, task.grade)}>View Reports</button>
                       </>
                     ) : null}
                   </div>
@@ -686,8 +726,8 @@ const MainContent = () => {
                       <div style={{ width: 40, height: 40 }}>
 
                         <CircularProgressbar
-                          value={topic.topic_completion_reach == null ? 0 : topic.topic_completion_reach}
-                          text={topic.topic_completion_reach == null ? 'N/A' : `${topic.topic_completion_reach}%`}
+                          value={topic.topic_completion_reach == null ? 0 : topic.topic_completion_reach * 100}
+                          text={topic.topic_completion_reach == null ? 'N/A' : `${topic.topic_completion_reach * 100}%`}
                           styles={buildStyles({
                             textSize: '24px',
                             pathColor: `#6166AE`,

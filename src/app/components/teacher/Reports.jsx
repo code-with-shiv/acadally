@@ -51,6 +51,7 @@ const Reports = () => {
     useEffect(() => {
         if (selectedSubject?.label) {
             setIsLoader(true);  // Start the loader when the API calls are made
+            setClassesLoading(true);  // Start loading
 
             const fetchClassesAndAssignedChapters = async () => {
                 try {
@@ -67,6 +68,7 @@ const Reports = () => {
                 } finally {
                     // Only stop the loader if both fetches are done
                     setIsLoader(false);
+                    setClassesLoading(false);  // Start loading
                 }
             };
 
@@ -550,7 +552,19 @@ const Reports = () => {
 
             <div className="chapter-cards">
                 <div className="classes-container">
-                    {classes?.classes?.map((classItem, index) => (
+
+                {classesLoading ? (
+                        // Shimmer effect for loading
+                        Array.from({ length: 3 }).map((_, index) => (
+                            <div key={index} className="chapter-card" style={{ width: '30%' }}>
+                              <Skeleton width="30px" height="30px" />
+                              <Skeleton width="120px" height="20px" />
+                            </div>
+                          ))
+                    ) : (
+                        classes?.classes?.map((classItem, index) => (
+
+                    // {classes?.classes?.map((classItem, index) => (
                         <div className="chapter-cards" key={index} onClick={() => handleClassClick(classItem.section_id, classItem.course_id)}
                             style={{ cursor: "pointer" }}>
                             <div className="custom-class-card">
@@ -564,7 +578,8 @@ const Reports = () => {
                                 </div>
                             </div>
                         </div>
-                    ))}
+                    ))
+                )}
                 </div>
             </div>
 
@@ -585,7 +600,19 @@ const Reports = () => {
             </div>
             {/* Display Cards Based on Active Tab */}
             <div className="chapter-cards">
-                {data.map((chapter, index) => (
+
+            {classesLoading ? (
+                        // Shimmer effect for loading
+                        Array.from({ length: 3 }).map((_, index) => (
+                            <div key={index} className="chapter-card" style={{ width: '30%' }}>
+                              <Skeleton width="30px" height="30px" />
+                              <Skeleton width="120px" height="20px" />
+                            </div>
+                          ))
+                    ) : (
+                        data.map((chapter, index) => (
+
+                // {data.map((chapter, index) => (
                     <div key={index} className="chapter-card">
                         <div className='dfjs' style={{ width: '100%', alignItems: 'flex-start' }}>
                             <div style={{ display: 'flex', gap: '2px' }}>
@@ -638,7 +665,8 @@ const Reports = () => {
                             </div>
                         </div>
                     </div>
-                ))}
+                ))
+            )}
             </div>
 
             {/* Modal Popup */}

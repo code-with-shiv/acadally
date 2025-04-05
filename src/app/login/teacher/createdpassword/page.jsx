@@ -175,11 +175,11 @@ function Createdpassword() {
           <div className="col-5">
             <div className="right-side">
               <div className="login-box createduser-box">
-                <div className="logodone">
+                <div className="logodone" >
                   <Image
                     src={greentick}
                     alt=""
-                    style={{ width: "100%", height: "auto" }}
+                    style={{ height: "auto" }}
                   />
                 </div>
                 <div className="form-title">
