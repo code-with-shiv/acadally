@@ -168,7 +168,8 @@ const MainContent = () => {
     const TickComponent = ({ x, y, payload }) => {
       const { value } = payload;
       const isEnded = activeTab === "ended";
-      const barCount = isEnded ? 3 : 2;
+      // const barCount = isEnded ? 3 : 2;
+      const barCount = 2;
       const barWidth = 12;
       const spacing = barWidth * 2;
       const startX = -((barCount - 1) * spacing) / 2;

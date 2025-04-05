@@ -121,6 +121,9 @@
   margin-bottom: 10px;
   background-color: white;
   border-radius: 5px;
+  display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .school-name {
@@ -3739,8 +3742,6 @@ span.unassigned.fw {
 .tch_repo_tooltip-container {
   position: relative;
   display: inline-block;
-  /* z-index: 1000000;  */
-  z-index: 1000;
 }
 
 .tch_repo_tooltip {

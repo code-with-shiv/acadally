@@ -862,14 +862,14 @@ const StudentPerformance = () => {
                                 <Image src={ReportBlurMan} alt='book' width={50} height={50} />
                                 <span className="accuracy-text-span">{Math.floor(studentPerformance?.accuracy.level_1_accuracy * 100)}%</span>
                             </div>
-                            <p className="accuracy-text-p">Remember & Understand (basic)</p>
+                            <p className="accuracy-text-p">Remember & Understand (Basic)</p>
                         </div>
                         <div className="accuracy-box orange">
                             <div className="accuracy-text">
                                 <Image src={ReportRedMan} alt='book' width={50} height={50} />
                                 <span className="accuracy-text-span">{Math.floor(studentPerformance?.accuracy.level_2_accuracy * 100)}%</span>
                             </div>
-                            <p className="accuracy-text-p">Apply & Analyze (advanced)</p>
+                            <p className="accuracy-text-p">Apply & Analyze (Advanced)</p>
                         </div>
                     </div>
                 </div>
@@ -1056,14 +1056,14 @@ const StudentPerformance = () => {
                                 <Image src={ReportBlurMan} alt='book' width={50} height={50} />
                                 <span className="accuracy-text-span">{Math.floor(TopicAccuracy?.level_1_accuracy * 100)}%</span>
                             </div>
-                            <p className="accuracy-text-p">Remember & Understand (basic)</p>
+                            <p className="accuracy-text-p">Remember & Understand (Basic)</p>
                         </div>
                         <div className="accuracy-box orange">
                             <div className="accuracy-text">
                                 <Image src={ReportRedMan} alt='book' width={50} height={50} />
                                 <span className="accuracy-text-span">{Math.floor(TopicAccuracy?.level_2_accuracy * 100)}%</span>
                             </div>
-                            <p className="accuracy-text-p">Apply & Analyze (advanced)</p>
+                            <p className="accuracy-text-p">Apply & Analyze (Advanced)</p>
                         </div>
                     </div>
                 </div>

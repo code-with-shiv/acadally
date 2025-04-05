@@ -180,7 +180,7 @@ const Feedback = ({ studentId }) => {
         const fetchTickets = async () => {
             setIsLoader(true);
             try {
-                const response = await axiosInstance.get(`/onboarding/get_user_tickets/?userid=${studentId.student_id}`);
+                const response = await axiosInstance.get(`/onboarding/get_user_tickets/?userid=${studentId.student_id}&start=0&page_length=100`);
                 console.log('get_user_tickets', response);
                 if (response.status == 200) {
                     const tickets = response.data.data.message.values?.map((ticket) => ({
@@ -667,7 +667,7 @@ const Feedback = ({ studentId }) => {
                                     <div className="dfa" style={{ gap: '20px', justifyContent: 'flex-start' }}>
                                         <div className="class-chapters">
                                             <Image src={feedbackBook} alt='Book' width={20} height={20} />
-                                            <p> Issue Type : <span style={{ color: '#FF8A00' }}> {ticket.issueType}</span></p>
+                                            <p style={{margin:'0px'}}> Issue Type : <span style={{ color: '#FF8A00' }}> {ticket.issueType}</span></p>
                                         </div>
                                         <div className="class-chapters">
                                             <Image src={feedbackCalendar} alt='Calender' width={20} height={20} />
