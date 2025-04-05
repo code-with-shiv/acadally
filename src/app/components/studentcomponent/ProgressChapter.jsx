@@ -512,6 +512,21 @@ const Progress = ({
     setReviewPopClaimShow(false);
   };
 
+  const handleQuestionRedirect = () => {
+    // let quiz_type =
+    //   popType == "Quest"
+    //     ? "PE"
+    //     : popType == "Milestone"
+    //     ? "CLT"
+    //     : popType == "Readiness"
+    //     ? "CRQ"
+    //     : "";
+    // setIsLoader(true);
+    setIsloader(true);
+    router.push(`${testUrl}`);
+
+  };
+
   // Handle outside click for all popups
   useEffect(() => {
     function handleClickOutside(event) {
@@ -1030,7 +1045,10 @@ const Progress = ({
               <p>{subHeading}</p>
             </div>
             <div className="popup-footer">
-              <Link href={testUrl} className="understood-btn gem-btn">
+            {/* href={testUrl} */}
+              <button  onClick={() => {
+                  handleQuestionRedirect();
+                }} className="understood-btn gem-btn">
                 {/* {isSave == true ? "Resume" : "Start" } */}
                 {isSave ? (
                   "Resume"
@@ -1046,7 +1064,7 @@ const Progress = ({
                     )
                   </>
                 )}
-              </Link>
+              </button>
               <div className="three-dots">
                 <span
                   style={{
@@ -1106,7 +1124,10 @@ const Progress = ({
               <p>{subHeading}</p>
             </div>
             <div className="popup-footer">
-              <Link href={testUrl} className="understood-btn gem-btn">
+            {/* href={testUrl} */}
+              <button onClick={() => {
+                  handleQuestionRedirect();
+                }} className="understood-btn gem-btn">
                 {/* {isSave == true ? "Resume" : "Start" } */}
                 {isSave ? (
                   "Resume"
@@ -1122,7 +1143,7 @@ const Progress = ({
                     )
                   </>
                 )}
-              </Link>
+              </button>
               <div className="three-dots">
                 <span
                   style={{
