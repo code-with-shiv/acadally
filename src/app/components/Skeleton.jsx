@@ -10,6 +10,7 @@ const Skeleton = ({ width, height, borderRadius = '4px' }) => {
       style={{
         width: width || '100%',
         height: height || '16px',
+        margin: '2px',
         borderRadius,
       }}
     />

@@ -158,6 +158,8 @@ const Todo = () => {
           url += "&childtab=student";
       }else if (case_message === "REPORTS_4") {
           url += "&tab=performance";
+      }else if (case_message === "REPORTS_1") {
+        url += "&tab=readiness";
       }else{
         url += "&tab=performance";
       }

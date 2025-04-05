@@ -160,7 +160,7 @@ function Forgotpassword() {
               );
               if (requestresponse.status === 200) {
                 router.push(
-                  `/login/teacher/mobileotp?data=${requestresponse.data.data.phone_number}&action=forgotpassword&email=${requestresponse.data.data.email}`
+                  `/login/teacher/mobileotp?data=${username}&action=forgotpassword&mobile=${requestresponse.data.data.phone_number}&email=${requestresponse.data.data.email}`
                 );
               } else {
                 console.error(

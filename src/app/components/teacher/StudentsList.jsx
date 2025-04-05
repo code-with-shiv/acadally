@@ -234,8 +234,9 @@ const Students = () => {
                                         </ProgressBar>
                                     </td>
                                     <td className="class-students">
-                                        {student.activityLog}
+                                        {student.activityLog.charAt(0).toUpperCase() + student.activityLog.slice(1)}
                                     </td>
+
                                     {/* <td className="action">
                                         <button className="start-task-button">Send Message</button>
                                     </td> */}
