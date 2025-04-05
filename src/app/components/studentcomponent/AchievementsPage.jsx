@@ -19,7 +19,8 @@ const AchievementsPage = ({ subjectData,typeBadge }) => {
     setShowModal(false);
   };
   const handleback = () => {
-    router.back();
+    // router.back();
+    router.push(`/student/profile`);
   };
   // const completed = 7;
   // const total = 9;

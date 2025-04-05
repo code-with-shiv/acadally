@@ -236,7 +236,7 @@ const RightSection = ({
           <Image src={Coin} alt="Discovery Coins" width={30} height={30} />
         </div>
         <div className="card-content">
-          <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "5px" , fontWeight:'700' }}>
             <span>Discovery Coins</span>
             <Image
               src={info}
@@ -262,7 +262,7 @@ const RightSection = ({
           <Image src={Gems} alt="Gems" width={30} height={30} />
         </div>
         <div className="card-content">
-          <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "5px" , fontWeight:'700' }}>
             <span>Gems</span>
             <Image
               src={info}

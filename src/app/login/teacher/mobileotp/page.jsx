@@ -36,6 +36,7 @@ function MobileOtp() {
   const [submit, setSubmit] = useState(false);
   const [userNumber, setUserNumber] = useState("");
   const [userEmail, setUserEmail] = useState("");
+  const [userMobileNumber, setUserMobileNumber] = useState("");
   const [userAction, setUserAction] = useState("");
   const [userOtp, setUserOtp] = useState(new Array(6).fill(""));
   const [otpError, setOtpError] = useState(false);
@@ -48,7 +49,9 @@ function MobileOtp() {
   const searchParams = useSearchParams();
   const mobile = searchParams.get("data");
   const action = searchParams.get("action");
+  const mobilenumber = searchParams.get("mobile");
   const email = searchParams.get("email");
+
 
 
   const handleGoBack = () => {
@@ -65,7 +68,11 @@ function MobileOtp() {
     if(email) {
       setUserEmail(email);
     }
-  }, [mobile,email]);
+
+    if(mobilenumber) {
+      setUserMobileNumber(mobilenumber);
+    }
+  }, [mobile,mobilenumber,email]);
   
   console.log(userNumber , userEmail);
   useEffect(() => {
@@ -232,7 +239,7 @@ function MobileOtp() {
         apiUrl = `${leapApiUrl}onboarding/verify-otp/`;
       } else if (action == "forgotpassword") {
         userdata = {
-          username: userEmail,
+          username: userNumber,
           otp: userOtp.join(""),
           request_type: "password",
         };
@@ -248,17 +255,10 @@ function MobileOtp() {
           if (response.status === 200) {
             setOtpError(false);
             if (action == "forgot") {
-              if (userNumber !== "") {
-                router.push(
-                  `/login/teacher/createnewusername?data=${userNumber}`
-                );
-              } else if (userEmail !== "") {
-                router.push(
-                  `/login/teacher/createnewusername?data=${userEmail}`
-                );
-              }
+              router.push(`/login/teacher/createnewusername?data=${userNumber}`);
+              
             } else if (action == "forgotpassword") {
-              router.push(`/login/teacher/createnewpassword?data=${userEmail}`);
+              router.push(`/login/teacher/createnewpassword?data=${userNumber}`);
             } else if (action == "login") {
               localStorage.setItem("accessToken", response.data.access);
               localStorage.setItem("role", "teacher");
@@ -423,9 +423,12 @@ function MobileOtp() {
                       mobile number.
                     </p>
                   </div>
-                  <div className="detail" style={{display: "flex"}}>
-                    {userEmail && <p> {userEmail} </p>} &nbsp;|&nbsp; {userNumber && <p> {userNumber} </p>}
+                  <div className="detail" style={{ display: "flex", alignItems: "center" }}>
+                    {userEmail && <p>{userEmail}</p>}
+                    {userEmail && userMobileNumber && <p>&nbsp; | &nbsp;</p>}
+                    {userMobileNumber && <p>{userMobileNumber}</p>}
                   </div>
+
                   <div
                     className={`row gx-2 pb-2 w-75 ${
                       otpError ? "error-input" : ""

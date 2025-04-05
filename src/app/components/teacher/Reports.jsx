@@ -51,6 +51,7 @@ const Reports = () => {
     useEffect(() => {
         if (selectedSubject?.label) {
             setIsLoader(true);  // Start the loader when the API calls are made
+            setClassesLoading(true);  // Start loading
 
             const fetchClassesAndAssignedChapters = async () => {
                 try {
@@ -67,6 +68,7 @@ const Reports = () => {
                 } finally {
                     // Only stop the loader if both fetches are done
                     setIsLoader(false);
+                    setClassesLoading(false);  // Start loading
                 }
             };
 
@@ -276,7 +278,7 @@ const Reports = () => {
 
                 <div className="class-card" style={{ width: '50%' }}>
                     <div className='dfa mb20' style={{ gap: '5px' }}>
-                        <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Overall Proficiency Level</span>
+                        <span className='chapter-name' style={{ fontSize: '18px', color: '#535353' }}>Overall Proficiency Level</span>
                         <div className="tch_repo_tooltip-container">
                             <Image src={Issue} alt="Issue" width={20} height={20} />
                             <div className="tch_repo_tooltip">
@@ -319,7 +321,7 @@ const Reports = () => {
 
                     <div className="class-card reportpercentbg1" >
                         <div className='dfa mb20' style={{ gap: '5px' }} >
-                            <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Completion</span>
+                            <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Completion</span>
 
                             <div className="tch_repo_tooltip-container">
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
@@ -348,7 +350,7 @@ const Reports = () => {
 
                     <div className="class-card reportpercentbg2" onClick={() => setShowPopup(true)}>
                         <div className='dfa mb20' style={{ gap: '5px', cursor: 'pointer' }}>
-                            <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
+                            <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Accuracy</span>
 
                             <div className="tch_repo_tooltip-container">
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
@@ -550,7 +552,19 @@ const Reports = () => {
 
             <div className="chapter-cards">
                 <div className="classes-container">
-                    {classes?.classes?.map((classItem, index) => (
+
+                {classesLoading ? (
+                        // Shimmer effect for loading
+                        Array.from({ length: 3 }).map((_, index) => (
+                            <div key={index} className="chapter-card" style={{ width: '30%' }}>
+                              <Skeleton width="30px" height="30px" />
+                              <Skeleton width="120px" height="20px" />
+                            </div>
+                          ))
+                    ) : (
+                        classes?.classes?.map((classItem, index) => (
+
+                    // {classes?.classes?.map((classItem, index) => (
                         <div className="chapter-cards" key={index} onClick={() => handleClassClick(classItem.section_id, classItem.course_id)}
                             style={{ cursor: "pointer" }}>
                             <div className="custom-class-card">
@@ -564,7 +578,8 @@ const Reports = () => {
                                 </div>
                             </div>
                         </div>
-                    ))}
+                    ))
+                )}
                 </div>
             </div>
 
@@ -585,7 +600,19 @@ const Reports = () => {
             </div>
             {/* Display Cards Based on Active Tab */}
             <div className="chapter-cards">
-                {data.map((chapter, index) => (
+
+            {classesLoading ? (
+                        // Shimmer effect for loading
+                        Array.from({ length: 3 }).map((_, index) => (
+                            <div key={index} className="chapter-card" style={{ width: '30%' }}>
+                              <Skeleton width="30px" height="30px" />
+                              <Skeleton width="120px" height="20px" />
+                            </div>
+                          ))
+                    ) : (
+                        data.map((chapter, index) => (
+
+                // {data.map((chapter, index) => (
                     <div key={index} className="chapter-card">
                         <div className='dfjs' style={{ width: '100%', alignItems: 'flex-start' }}>
                             <div style={{ display: 'flex', gap: '2px' }}>
@@ -638,7 +665,8 @@ const Reports = () => {
                             </div>
                         </div>
                     </div>
-                ))}
+                ))
+            )}
             </div>
 
             {/* Modal Popup */}
@@ -667,14 +695,14 @@ const Reports = () => {
                                 <Image src={ReportBlurMan} alt='book' width={50} height={50} />
                                 <span className="accuracy-text-span">{Math.floor(accuracy?.level_1_accuracy * 100)}%</span>
                             </div>
-                            <p className="accuracy-text-p">Remember & Understand (basic)</p>
+                            <p className="accuracy-text-p">Remember & Understand (Basic)</p>
                         </div>
                         <div className="accuracy-box orange">
                             <div className="accuracy-text">
                                 <Image src={ReportRedMan} alt='book' width={50} height={50} />
                                 <span className="accuracy-text-span">{Math.floor(accuracy?.level_2_accuracy * 100)}%</span>
                             </div>
-                            <p className="accuracy-text-p">Apply & Analyze (advanced)</p>
+                            <p className="accuracy-text-p">Apply & Analyze (Advanced)</p>
                         </div>
                     </div>
                 </div>

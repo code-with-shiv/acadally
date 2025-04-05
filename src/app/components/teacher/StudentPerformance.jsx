@@ -54,12 +54,13 @@ const StudentPerformance = () => {
 
     // Options to display in the tooltip
     const options = [
-        'Badged first',
-        'Flagged first',
-        'Proficiency - High to Low',
-        'Proficiency - Low to High',
-        'Completion - High to Low',
-        'Completion - Low to high',
+        
+        { id: 'badged-first', label: 'Badged first' },
+        { id: 'flagged-first', label: 'Flagged first' },
+        { id: 'proficiency-high-to-low', label: 'Proficiency - High to Low' },
+        { id: 'proficiency-low-to-high', label: 'Proficiency - Low to High' },
+        { id: 'completion-high-to-low', label: 'Completion - High to Low' },
+        { id: 'completion-low-to-high', label: 'Completion - Low to High' },
     ];
 
     const handleTooltipToggle = () => {
@@ -69,7 +70,53 @@ const StudentPerformance = () => {
     const handleSelectOption = (option) => {
         setSelectedOption(option);
         setIsTooltipVisible(false); // Close the tooltip after selecting
+        sortData(option);
     };
+
+    const sortData = (option) => {
+        let sortedChapters = [...filteredChapters];
+    
+        switch (option) {
+            case 'badged-first':
+                sortedChapters.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
+                break;
+    
+            case 'flagged-first':
+                sortedChapters.sort((a, b) => (b.flag ? 1 : 0) - (a.flag ? 1 : 0));
+                break;
+    
+            case 'proficiency-high-to-low':
+                sortedChapters.sort((a, b) => {
+                    const levelA = a.chapter_proficiency_level?.proficiency || 0;
+                    const levelB = b.chapter_proficiency_level?.proficiency || 0;
+                    return levelB - levelA;
+                });
+                break;
+    
+            case 'proficiency-low-to-high':
+                sortedChapters.sort((a, b) => {
+                    const levelA = a.chapter_proficiency_level?.proficiency || 0;
+                    const levelB = b.chapter_proficiency_level?.proficiency || 0;
+                    return levelA - levelB;
+                });
+                break;
+    
+            case 'completion-high-to-low':
+                sortedChapters.sort((a, b) => (b.completion || 0) - (a.completion || 0));
+                break;
+    
+            case 'completion-low-to-high':
+                sortedChapters.sort((a, b) => (a.completion || 0) - (b.completion || 0));
+                break;
+    
+            default:
+                break;
+        }
+    
+        // Update the sorted chapters
+        setFilteredChapters(sortedChapters);
+    };
+    
     // Close the tooltip if clicked outside
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -541,6 +588,21 @@ const StudentPerformance = () => {
     //         student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
     //     );
 
+    const [searchQuery, setSearchQuery] = useState('');
+    const [filteredChapters, setFilteredChapters] = useState(studentPerformance?.chapters || []);
+    
+    useEffect(() => {
+        if (searchQuery.trim() === '') {
+            setFilteredChapters(studentPerformance?.chapters || []);
+        } else {
+            const filtered = studentPerformance?.chapters.filter((chapter) =>
+                chapter.chapter_name.toLowerCase().includes(searchQuery.toLowerCase())
+            );
+            setFilteredChapters(filtered);
+        }
+    }, [searchQuery, studentPerformance?.chapters]);
+    
+
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
@@ -650,12 +712,11 @@ const StudentPerformance = () => {
 
                 <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
 
-                    <div class="report-search-container">
-                        <div class="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
-                        <input type="text" class="report-search-input" placeholder="Search"
-                        //  value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
-                        />
+                    <div className="report-search-container">
+                    <div className="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
+                    <input type="text" className="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                     </div>
+                    
                     <div style={{ fontSize: '12px' }}>
                         <div className="tch_repo_tooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
                             <Image src={ReportShot}
@@ -678,11 +739,12 @@ const StudentPerformance = () => {
                                         {options.map((option, index) => (
                                             <p
                                                 key={index}
-                                                className={selectedOption === option ? 'active' : ''}
+                                                id={option.id}
+                                                className={selectedOption === option.id ? 'active' : ''}
                                                 style={{ fontSize: '13px', cursor: 'pointer', padding: '8px', width: '100%', margin: '0px' }}
-                                                onClick={() => handleSelectOption(option)}
+                                                onClick={() => handleSelectOption(option.id)}
                                             >
-                                                {option}
+                                                {option.label}
                                             </p>
                                         ))}
                                     </div>
@@ -697,7 +759,9 @@ const StudentPerformance = () => {
 
             {/* Chapters List */}
             <div>
-                {studentPerformance?.chapters.map((chapter, index) => (
+            {filteredChapters.length > 0 ? (
+        filteredChapters.map((chapter, index) => (
+                // {studentPerformance?.chapters.map((chapter, index) => (
                     <div key={index} className="chart-section topic-title mb20">
                         <div className="assignment" style={{ width: '30%' }}>
                             <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
@@ -708,15 +772,6 @@ const StudentPerformance = () => {
 
                         {/* Completion */}
                         <div className='dfa' style={{ gap: '10px', width: '15%' }}>
-                            {/* {(chapter.flag || chapter.badge) ? (
-                                <>
-                                    {chapter.flag && <Image src={ReportFlag} alt="Flag" width={20} height={20} />}
-                                    {chapter.badge && <Image src={ReportBadge} alt="Badge" width={20} height={20} />}
-                                </>
-                            ) : (
-                                <div style={{ width: '20px', height: '20px' }} />
-                            )} */}
-
                             {(chapter.flag || chapter.badge) ? (
                                 <>
                                     {chapter.flag && (
@@ -775,7 +830,10 @@ const StudentPerformance = () => {
                             </button>
                         </div>
                     </div>
-                ))}
+                 ))
+                ) : (
+                    <p style={{ textAlign: 'center', marginTop: '20px' }}>No chapters found.</p>
+                )}
             </div>
 
             {/* Modal Popup */}
@@ -802,16 +860,16 @@ const StudentPerformance = () => {
                         <div className="accuracy-box blue">
                             <div className="accuracy-text">
                                 <Image src={ReportBlurMan} alt='book' width={50} height={50} />
-                                <span className="accuracy-text-span">{Math.floor(studentPerformance?.level_1_accuracy * 100)}%</span>
+                                <span className="accuracy-text-span">{Math.floor(studentPerformance?.accuracy.level_1_accuracy * 100)}%</span>
                             </div>
-                            <p className="accuracy-text-p">Remember & Understand (basic)</p>
+                            <p className="accuracy-text-p">Remember & Understand (Basic)</p>
                         </div>
                         <div className="accuracy-box orange">
                             <div className="accuracy-text">
                                 <Image src={ReportRedMan} alt='book' width={50} height={50} />
-                                <span className="accuracy-text-span">{Math.floor(studentPerformance?.level_2_accuracy * 100)}%</span>
+                                <span className="accuracy-text-span">{Math.floor(studentPerformance?.accuracy.level_2_accuracy * 100)}%</span>
                             </div>
-                            <p className="accuracy-text-p">Apply & Analyze (advanced)</p>
+                            <p className="accuracy-text-p">Apply & Analyze (Advanced)</p>
                         </div>
                     </div>
                 </div>
@@ -998,14 +1056,14 @@ const StudentPerformance = () => {
                                 <Image src={ReportBlurMan} alt='book' width={50} height={50} />
                                 <span className="accuracy-text-span">{Math.floor(TopicAccuracy?.level_1_accuracy * 100)}%</span>
                             </div>
-                            <p className="accuracy-text-p">Remember & Understand (basic)</p>
+                            <p className="accuracy-text-p">Remember & Understand (Basic)</p>
                         </div>
                         <div className="accuracy-box orange">
                             <div className="accuracy-text">
                                 <Image src={ReportRedMan} alt='book' width={50} height={50} />
                                 <span className="accuracy-text-span">{Math.floor(TopicAccuracy?.level_2_accuracy * 100)}%</span>
                             </div>
-                            <p className="accuracy-text-p">Apply & Analyze (advanced)</p>
+                            <p className="accuracy-text-p">Apply & Analyze (Advanced)</p>
                         </div>
                     </div>
                 </div>

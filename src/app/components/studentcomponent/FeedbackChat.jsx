@@ -227,13 +227,12 @@ const FeedbackChat = () => {
                     )}
                     <div className="class-chapters" style={{ marginTop: '15px' }}>
                         <Image src={feedbackCalendar} alt='Calander' width={20} height={20} />
-                        <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}> Created on  : <span style={{ color: '#FF8A00' }}>{ticketDetails?.date_of_issue} </span></p>
+                        <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}> Created on  : <span style={{ color: '#FF8A00' }}>{new Date(ticketDetails?.date_of_issue).toLocaleDateString('en-GB')} </span></p>
                     </div>
                 </div>
 
-
+{/* 
                 <div className="chat-container">
-                    {/* Chat Header */}
                     <div className="chat-header">
                         <span> 10:49 AM</span>
                     </div>
@@ -273,7 +272,7 @@ const FeedbackChat = () => {
                     </div>
 )}
 
-                    {/* <div className="chat-input-container">
+                     <div className="chat-input-container">
                         <div className="input-wrapper">
                             <input
                                 type="text"
@@ -291,10 +290,11 @@ const FeedbackChat = () => {
                         <button className="send-button" onClick={sendMessage}>
                             <Send size={20} />
                         </button>
-                    </div> */}
+                    </div> 
 
 
                 </div>
+ */}
             </div>
               
         </div>

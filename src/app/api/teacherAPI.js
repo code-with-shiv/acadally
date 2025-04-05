@@ -415,9 +415,9 @@ export const addTicket = async (payload) => {
 };
 
 // get tickets list api {{url}}/onboarding/get_user_tickets/?userid=2
-export const getTicketsList = async (userid ) => {
+export const getTicketsList = async (userid,start,limit ) => {
   try {
-    const response = await axiosInstance.get('/onboarding/get_user_tickets/?userid=' + userid);
+    const response = await axiosInstance.get('/onboarding/get_user_tickets/?userid=' + userid + '&start=' + start + '&page_length=' + limit);
     return response;
   } catch (error) {
     console.error('Error fetching chapter list:', error);

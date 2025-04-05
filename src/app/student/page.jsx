@@ -786,12 +786,12 @@ export default function StudentWeb() {
               </div>
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
-              <p style={{ fontSize: "12px", fontWeight: "700" }}>
+              <p style={{ fontSize: "14px", fontWeight: "700" }}>
               You can earn these by completing quizzes, levelling up your concepts, and reviewing your attempts.
               </p>
               <p
                 style={{
-                  fontSize: "12px",
+                  fontSize: "14px",
                   fontWeight: "700",
                   color: "#CE9000",
                   margin: "20px 0",
@@ -841,12 +841,12 @@ export default function StudentWeb() {
               </div>
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
-              <p style={{ fontSize: "12px", fontWeight: "700" }}>
+              <p style={{ fontSize: "14px", fontWeight: "700" }}>
               You spend these to take on chapter quizzes like Readiness, Quests, and Milestones.
               </p>
               <p
                 style={{
-                  fontSize: "12px",
+                  fontSize: "14px",
                   fontWeight: "700",
                   color: "#00A763",
                   margin: "20px 0",
@@ -900,7 +900,7 @@ export default function StudentWeb() {
               </div>
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
-              <p style={{ fontSize: "12px", fontWeight: "700" }}>
+              <p style={{ fontSize: "14px", fontWeight: "700" }}>
                 You can earn these by exploring fun activities like quizzes,
                 watching videos, or reviewing your attempts.
               </p>
@@ -994,13 +994,12 @@ export default function StudentWeb() {
               </div>
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
-              <p style={{ fontSize: "12px", fontWeight: "700" }}>
-                You can earn these by exploring fun activities like quizzes,
-                watching videos, or reviewing your attempts.
+              <p style={{ fontSize: "14px", fontWeight: "700" }}>
+              You can earn these by completing quizzes, levelling up your concepts, and reviewing your attempts.
               </p>
               <p
                 style={{
-                  fontSize: "12px",
+                  fontSize: "14px",
                   fontWeight: "700",
                   color: "#CE9000",
                   margin: "20px 0",
@@ -1054,12 +1053,12 @@ export default function StudentWeb() {
               </div>
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
-              <p style={{ fontSize: "12px", fontWeight: "700" }}>
+              <p style={{ fontSize: "14px", fontWeight: "700" }}>
                 You spend these to take on chapter quizzes like Readiness, Quests, and Milestones.
               </p>
               <p
                 style={{
-                  fontSize: "12px",
+                  fontSize: "14px",
                   fontWeight: "700",
                   color: "#00A763",
                   margin: "20px 0",
