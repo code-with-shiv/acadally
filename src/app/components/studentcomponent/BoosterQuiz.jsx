@@ -186,18 +186,7 @@ const BoosterQuiz = ({ homeId }) => {
 
   const handleQuitReview = () => {
     setIsloader(true);
-    if (homeId == 1) {
-      router.push(
-        `/student?chapterId=${paaData?.data?.topic_id}0&courseId=${paaData?.data?.course_id}&home=${homeId}`
-      );
-    } else if (homeId == 2) {
-      router.push(
-        `/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}&home=${homeId}`
-      );
-    } else {
-      router.push(`/student?home=${homeId}`);
-    }
-    setIsloader(false);
+    router.push(`/student/booster?&home=${homeId}`);
   };
   const mathJaxConfig = {
     tex: {
