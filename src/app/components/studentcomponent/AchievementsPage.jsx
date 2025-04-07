@@ -56,14 +56,14 @@ const AchievementsPage = ({ subjectData, typeBadge }) => {
                   justifyContent: "space-between",
                   cursor:
                     typeBadge == "rockstar" ||
-                    typeBadge == "ninja" ||
+                    // typeBadge == "ninja" ||
                     typeBadge == "marvel"
                       ? "pointer"
                       : "default",
                 }}
                 onClick={
                   typeBadge == "rockstar" ||
-                  typeBadge == "ninja" ||
+                  // typeBadge == "ninja" ||
                   typeBadge == "marvel"
                     ? () => handleChapter(badge.course_id, badge.chapter_id)
                     : undefined
@@ -107,14 +107,14 @@ const AchievementsPage = ({ subjectData, typeBadge }) => {
                   justifyContent: "space-between",
                   cursor:
                     typeBadge == "rockstar" ||
-                    typeBadge == "ninja" ||
+                    // typeBadge == "ninja" ||
                     typeBadge == "marvel"
                       ? "pointer"
                       : "default",
                 }}
                 onClick={
                   typeBadge == "rockstar" ||
-                  typeBadge == "ninja" ||
+                  // typeBadge == "ninja" ||
                   typeBadge == "marvel"
                     ? () => handleChapter(badge.course_id, badge.chapter_id)
                     : undefined
