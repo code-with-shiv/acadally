@@ -1,13 +1,10 @@
 "use client";
 import "../../../../public/style/student.css";
 import React, { useEffect, useState, useRef } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { RxCross2 } from "react-icons/rx";
 import TopSvg from "../../../../public/images/studentimg/top-svg.svg";
 import BtmSvg from "../../../../public/images/studentimg/btm-svg.svg";
-import GoldBox from "../../../../public/images/studentimg/GoldBox.svg";
-import OngoingMaths from "../../../../public/images/studentimg/OngoingMaths.svg";
 import MagicLamp from "../../../../public/images/studentimg/MagicLamp.svg";
 import ReadinessPink from "../../../../public/images/studentimg/ReadinessPink.svg";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
@@ -35,10 +32,10 @@ const HomeAssignedChapter = ({
   userName,
   chapterStatus,
   handleBuyGem,
-  reCallCard
+  reCallCard,
 }) => {
   const router = useRouter();
-  const [isLoader,setIsLoader] = useState(false);
+  const [isLoader, setIsLoader] = useState(false);
   const [chapterName, setChapterName] = useState("");
   const [heading, setHeading] = useState("");
   const [subHeading, setSubHeading] = useState("");
@@ -61,7 +58,7 @@ const HomeAssignedChapter = ({
   const [reviewChapterName, setReviewChapterName] = useState("");
   const [reviewTopicName, setReviewTopicName] = useState("");
   const [reviewSubjectName, setReviewSubjectName] = useState("");
-  const[isBoosterPopupOpen,setIsBoosterPopupOpen] = useState(false);
+  const [isBoosterPopupOpen, setIsBoosterPopupOpen] = useState(false);
   const [progress, setProgress] = useState(0);
 
   const [showPopup, setShowPopup] = useState({
@@ -113,49 +110,35 @@ const HomeAssignedChapter = ({
     subjectName,
     lu_ids
   ) => {
-    console.log('popupType',popupType);
-    console.log('lu_ids',lu_ids)
-    setReviewTopicName(heading)
-    if(popupType == 'Booster'){
-      // alert();
+    setReviewTopicName(heading);
+    if (popupType == "Booster") {
       setIsBoosterPopupOpen(true);
-
-      
-
       const startPaaTest = async () => {
         try {
-          const response = await axiosInstance.post('/test_generator/start_paa', {
-            section_id: sectionId,
-            course_id: courseId,
-            chapter_id: chapterId,
-            topic_id: topicId,
-            lu_ids: lu_ids,
-            subject_name:subjectName,
-            chapter_name:chapterName,
-            topic_name:heading,
-          });
-          // setIsBoosterPopupOpen(false);
-          // console.log('responseresponse',response);
-
-          if(response.data.status == 'Success'){
-            console.log('responseresponse11',response);
-            localStorage.setItem('paa',JSON.stringify(response.data));
+          const response = await axiosInstance.post(
+            "/test_generator/start_paa",
+            {
+              section_id: sectionId,
+              course_id: courseId,
+              chapter_id: chapterId,
+              topic_id: topicId,
+              lu_ids: lu_ids,
+              subject_name: subjectName,
+              chapter_name: chapterName,
+              topic_name: heading,
+            }
+          );
+          if (response.data.status == "Success") {
+            localStorage.setItem("paa", JSON.stringify(response.data));
             setIsBoosterPopupOpen(false);
-            router.push(
-              `/student/booster?home=1`
-            );
-            // setIsBoosterPopupOpen(false);
+            router.push(`/student/booster?home=1`);
           }
-
-          console.log('PAA Test Started:', response.data);
         } catch (error) {
           setIsBoosterPopupOpen(false);
-          console.error('Error starting PAA test:', error);
+          console.error("Error starting PAA test:", error);
         }
       };
-  
       startPaaTest();
-
       return;
     }
 
@@ -170,8 +153,6 @@ const HomeAssignedChapter = ({
     setPercentage(accuracy_nums);
     localStorage.removeItem("reward_awarded");
     localStorage.setItem("reward_awarded", reward_awarded);
-console.log("reward_awarded", reward_awarded);
-console.log("required_gem", required_gem);
     setschoolId(schoolId);
     setChapterId(chapterId);
     setCourseId(courseId);
@@ -181,10 +162,8 @@ console.log("required_gem", required_gem);
     setPopType(popupType);
     setRequiredgem(required_gem);
     setRewardawarded(reward_awarded);
-
     setReviewChapterName(chapterName);
-    
-    setReviewSubjectName(subjectName)
+    setReviewSubjectName(subjectName);
     let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&topicId=${topicId}&startGems=${start_gems}&popupType=${popupType}&home=1&status=${chapterStatus}&chapterName=${chapterName}&topic=${heading}&subject=${subjectName}`;
     setTestUrl(redirectUrl);
 
@@ -200,15 +179,9 @@ console.log("required_gem", required_gem);
     }
 
     let totalGems = balanceData?.data?.cur_gems || 0;
-    console.log('totalGems',totalGems);
-    console.log('is_submit',is_submit);
-    console.log('required_gemrequired_gem',start_gems);
-    if(is_submit == false &&  totalGems < start_gems ){
-      console.log("totalGemstotalGems",totalGems);
-      // showPopup.OopsPopUp
-      // setShowPopup({ 'OopsPopUp', [popupType]: true });
+    if (is_submit == false && totalGems < start_gems) {
       setOopspopShow(true);
-    }else if (is_submit == false) {
+    } else if (is_submit == false) {
       setShowPopup({ ...showPopup, [popupType]: true });
     } else {
       setReviewPopShow(true);
@@ -238,11 +211,12 @@ console.log("required_gem", required_gem);
         : popType == "Readiness"
         ? "CRQ"
         : "";
-        setIsLoader(true);
+    setIsLoader(true);
     router.push(
       `student/progresschapter?chapterid=${chapterId}&courseid=${courseId}&test_type=${quiz_type}`
     );
   };
+
   const handleReviewRedirect = () => {
     let quiz_type =
       popType == "Quest"
@@ -252,26 +226,16 @@ console.log("required_gem", required_gem);
         : popType == "Readiness"
         ? "CRQ"
         : "";
-        setIsLoader(true);
-    router.push(`/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&topic_id=${topicId}&home=1&status=${chapterStatus}&chapterName=${reviewChapterName}&topic=${reviewTopicName}&subject=${reviewSubjectName}`
+    setIsLoader(true);
+    router.push(
+      `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&topic_id=${topicId}&home=1&status=${chapterStatus}&chapterName=${reviewChapterName}&topic=${reviewTopicName}&subject=${reviewSubjectName}`
     );
-
   };
 
   const handleQuestionRedirect = () => {
-    // let quiz_type =
-    //   popType == "Quest"
-    //     ? "PE"
-    //     : popType == "Milestone"
-    //     ? "CLT"
-    //     : popType == "Readiness"
-    //     ? "CRQ"
-    //     : "";
     setIsLoader(true);
     router.push(`${testUrl}`);
-
   };
-  // handleQuestionRedirect(testUrl)
 
   const handleCloseClaimShow = () => {
     const storedReviewClaim = localStorage.getItem("review");
@@ -292,7 +256,7 @@ console.log("required_gem", required_gem);
       }
       const targetElement = document.getElementById(String(newChapterId));
       if (targetElement) {
-        targetElement.scrollIntoView({ behavior: "smooth",block: "center" });
+        targetElement.scrollIntoView({ behavior: "smooth", block: "center" });
       } else {
         setTimeout(() => scrollToElement(newChapterId), 100); // Retry after 100ms
       }
@@ -300,32 +264,7 @@ console.log("required_gem", required_gem);
     if (newChapterId && newChapterId > 0) {
       scrollToElement(newChapterId);
     }
-    console.log('newChapterIdval',newChapterId);
   }, [newChapterId]);
-
-//   useEffect(() => {
-//   const scrollToElement = (newChapterId) => {
-//     if (!newChapterId) return;
-
-//     const targetElement = document.getElementById(String(newChapterId));
-//     if (targetElement) {
-//       targetElement.scrollIntoView({ behavior: "smooth", block: "nearest" });
-
-//       // Add slight delay to ensure smooth scrolling before adjusting position
-//       setTimeout(() => {
-//         const offset = window.innerHeight * 0.2; // 20% of viewport height
-//         window.scrollBy({ top: -offset, behavior: "smooth" });
-//       }, 300); // Delay ensures scrollIntoView happens first
-//     } else {
-//       setTimeout(() => scrollToElement(newChapterId), 100); // Retry if element not found
-//     }
-//   };
-
-//   if (newChapterId && newChapterId > 0) {
-//     scrollToElement(newChapterId);
-//   }
-//   console.log("newChapterIdval", newChapterId);
-// }, [newChapterId]);
 
   useEffect(() => {
     const mainContent = document.querySelector(".mainContent");
@@ -335,67 +274,20 @@ console.log("required_gem", required_gem);
       window.scrollTo({ top: 0, behavior: "smooth" }); // Fallback
     }
   }, [reCallCard]);
-  
-
-  // window.scrollTo({ top: 0, behavior: "smooth" });
-  console.log('reCallCard11',reCallCard);
-  // useEffect(() => {
-  //   const startPaaTest = async () => {
-  //     try {
-  //       const response = await axiosInstance.post('/test_generator/start_paa', {
-  //         section_id: 2,
-  //         course_id: 1,
-  //         chapter_id: 139,
-  //         topic_id: 1,
-  //         lu_ids: ['LU000265', 'LU000598', 'LU000017'],
-  //       }, {
-  //         headers: {
-  //           Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzQxNjc4MzE0LCJpYXQiOjE3NDE2NzY1MTQsImp0aSI6ImMzMTg5NGE4OTZlYTRjNjQ4NjdkOGI3ODk4ZWNiZDM0IiwidXNlcl9pZCI6IjE3Iiwicm9sZXMiOiJzdHVkZW50In0.UOJkmw4Kc20HQdVnOAGLMJux2LAfcZ3G9stOn_Nhn1Y`
-  //         }
-  //       });
-
-  //       console.log('PAA Test Started:', response.data);
-  //     } catch (error) {
-  //       console.error('Error starting PAA test:', error);
-  //     }
-  //   };
-
-  //   startPaaTest();
-  // }, []); // Runs only once when the component mounts
-
- // Empty dependency array ensures it runs only once on mount
-
-  // setIsBoosterPopupOpen(false); // Close the popup when loading is complete
-  // useEffect(() => {
-  //   // Simulate data loading
-  //   const interval = setInterval(() => {
-  //     setProgress((oldProgress) => {
-  //       if (oldProgress >= 100) {
-  //         clearInterval(interval); // Stop loading when progress reaches 100%
-  // setIsBoosterPopupOpen(false); // Close the popup when loading is complete
-  //         // return 100;
-  //       }
-  //       // Simulate increasing progress based on incoming data (for example 2% per tick)
-  //       return Math.min(oldProgress + 2, 100);
-  //     });
-  //   }, 100); // Adjust the interval to change the speed of the loader
-  //   return () => clearInterval(interval); // Cleanup the interval on component unmount
-  // }, []);
-
 
   useEffect(() => {
-    if(isBoosterPopupOpen){
-    const interval = setInterval(() => {
-      setProgress((oldProgress) => {
-        if (oldProgress >= 100) {
-          return 0; // Restart progress from 0 when it reaches 100
-        }
-        return Math.min(oldProgress + 2, 100);
-      });
-    }, 100); // Adjust speed of progress
+    if (isBoosterPopupOpen) {
+      const interval = setInterval(() => {
+        setProgress((oldProgress) => {
+          if (oldProgress >= 100) {
+            return 0; // Restart progress from 0 when it reaches 100
+          }
+          return Math.min(oldProgress + 2, 100);
+        });
+      }, 100); // Adjust speed of progress
 
-    return () => clearInterval(interval); // Cleanup interval on unmount
-  }
+      return () => clearInterval(interval); // Cleanup interval on unmount
+    }
   }, [isBoosterPopupOpen]);
 
   // Handle outside click for all popups
@@ -403,10 +295,14 @@ console.log("required_gem", required_gem);
     function handleClickOutside(event) {
       // For regular popups (Readiness, Quest, Milestone, etc.)
       if (
-        (showPopup.Readiness || showPopup.Quest || showPopup.Milestone || 
-         showPopup.magicLamp || showPopup.readinessblue || 
-         showPopup.plant || showPopup.tree) && 
-        modalRef.current && 
+        (showPopup.Readiness ||
+          showPopup.Quest ||
+          showPopup.Milestone ||
+          showPopup.magicLamp ||
+          showPopup.readinessblue ||
+          showPopup.plant ||
+          showPopup.tree) &&
+        modalRef.current &&
         !modalRef.current.contains(event.target)
       ) {
         setShowPopup({
@@ -423,24 +319,39 @@ console.log("required_gem", required_gem);
           welcomeback: false,
         });
       }
-      
       // For review popup
-      if (reviewPopShow && reviewPopupRef.current && !reviewPopupRef.current.contains(event.target)) {
+      if (
+        reviewPopShow &&
+        reviewPopupRef.current &&
+        !reviewPopupRef.current.contains(event.target)
+      ) {
         setReviewPopShow(false);
       }
-      
+
       // For oops popup
-      if (oopspopShow && oopsPopupRef.current && !oopsPopupRef.current.contains(event.target)) {
+      if (
+        oopspopShow &&
+        oopsPopupRef.current &&
+        !oopsPopupRef.current.contains(event.target)
+      ) {
         setOopspopShow(false);
       }
-      
+
       // For booster popup
-      if (isBoosterPopupOpen && boosterPopupRef.current && !boosterPopupRef.current.contains(event.target)) {
+      if (
+        isBoosterPopupOpen &&
+        boosterPopupRef.current &&
+        !boosterPopupRef.current.contains(event.target)
+      ) {
         setIsBoosterPopupOpen(false);
       }
-      
+
       // For review claim popup
-      if (reviewPopClaimShow && reviewClaimPopupRef.current && !reviewClaimPopupRef.current.contains(event.target)) {
+      if (
+        reviewPopClaimShow &&
+        reviewClaimPopupRef.current &&
+        !reviewClaimPopupRef.current.contains(event.target)
+      ) {
         handleCloseClaimShow();
       }
     }
@@ -451,7 +362,13 @@ console.log("required_gem", required_gem);
       // Remove event listener on cleanup
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [showPopup, reviewPopShow, oopspopShow, isBoosterPopupOpen, reviewPopClaimShow]);
+  }, [
+    showPopup,
+    reviewPopShow,
+    oopspopShow,
+    isBoosterPopupOpen,
+    reviewPopClaimShow,
+  ]);
 
   return (
     <div className="mainContent">
@@ -473,22 +390,26 @@ console.log("required_gem", required_gem);
                   />
                 </div>
                 <div className="progress-details">
-                  
                   <div className="progress-info">
                     <span>{chapter.chapter_name}</span>
-                    <p>{chapter.chapter_id > 0 ?chapter.due_date : chapter.chapter_dec}</p>
-                    {/* <p>{chapter.due_date}</p> */}
+                    <p>
+                      {chapter.chapter_id > 0
+                        ? chapter.due_date
+                        : chapter.chapter_dec}
+                    </p>
                   </div>
                   <div className="chapter-info">
-                    {/* <button className="previous-chapter-btn">
-                      {chapter.status}
-                    </button> */}
                     <button className="previous-chapter-btn">
-                      {chapter.status.charAt(0).toUpperCase() + chapter.status.slice(1) == 'Completed' ? 'Previous' :
-                      chapter.status.charAt(0).toUpperCase() + chapter.status.slice(1) == 'Upcoming' ? 'Upcoming' : 'Ongoing'}
+                      {chapter.status.charAt(0).toUpperCase() +
+                        chapter.status.slice(1) ==
+                      "Completed"
+                        ? "Previous"
+                        : chapter.status.charAt(0).toUpperCase() +
+                            chapter.status.slice(1) ==
+                          "Upcoming"
+                        ? "Upcoming"
+                        : "Ongoing"}
                     </button>
-
-
                     <div
                       style={{
                         display: "flex",
@@ -496,48 +417,44 @@ console.log("required_gem", required_gem);
                         gap: "10px",
                       }}
                     >
-                      {chapter.chapter_id > 0 &&(
-                      <div>
-                        <p>
-                          <span style={{ color: "#FF8A00", fontSize: "12px" }}>
-                            {chapter.total_activity_completion}/
-                            {chapter.total_activity}
-                          </span>{" "}
-                          Quizzes
-                        </p>
-                      </div>
+                      {chapter.chapter_id > 0 && (
+                        <div>
+                          <p>
+                            <span
+                              style={{ color: "#FF8A00", fontSize: "12px" }}
+                            >
+                              {chapter.total_activity_completion}/
+                              {chapter.total_activity}
+                            </span>{" "}
+                            Quizzes
+                          </p>
+                        </div>
                       )}
 
-{chapter.chapter_id > 0 &&(
-                      <div className="progress-bar-background">
-                        <div
-                          className="progress-bar-fill"
-                          style={{
-                            width: `${
-                              (chapter.total_activity_completion /
-                                chapter.total_activity) *
-                              100
-                            }%`,
-                          }}
-                        ></div>
-                      </div>
-)}
+                      {chapter.chapter_id > 0 && (
+                        <div className="progress-bar-background">
+                          <div
+                            className="progress-bar-fill"
+                            style={{
+                              width: `${
+                                (chapter.total_activity_completion /
+                                  chapter.total_activity) *
+                                100
+                              }%`,
+                            }}
+                          ></div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
-                {/* <Image
-                  src={GoldBox}
-                  alt="GoldBox"
-                  className="progress-show"
-                  style={{ marginLeft: "16px" , width:'50px' , height:'50px'}}
-                /> */}
               </div>
             </div>
 
             {chapter.crq && chapter.crq.length > 0 && (
               <div className="stage">
                 <div className={isTopSvg ? "stage-icon1" : "stage-icon2"}>
-                  <span 
+                  <span
                     onClick={() =>
                       handleIconClick(
                         "Readiness",
@@ -546,7 +463,6 @@ console.log("required_gem", required_gem);
                         chapter.chapter_id == -1
                           ? -1
                           : chapter.crq[0].reward_awarded,
-                        // chapter.crq[0].reward_awarded,
                         chapter.crq[0].is_submit,
                         chapter.school_id,
                         chapter.chapter_id,
@@ -561,7 +477,6 @@ console.log("required_gem", required_gem);
                         chapter.chapter_name,
                         chapter.subject_name,
                         []
-                        // chapter.crq[0].topics,
                       )
                     }
                     id={`${chapter.chapter_id}1`}
@@ -570,26 +485,31 @@ console.log("required_gem", required_gem);
                       src={chapter.crq[0].icon}
                       width={70}
                       height={70}
-                        alt="Image"
+                      alt="Image"
                       className="progress-icon"
                     />
                   </span>
                   <p>{chapter.crq[0].module_name}</p>{" "}
-                  {/* Display chapter.crq */}
                 </div>
                 <Image
                   src={isTopSvg ? TopSvg : BtmSvg}
-                    alt="Top svg"
+                  alt="Top svg"
                   className="progress-show responsive-svg"
                   priority
                 />
                 {(isTopSvg = !isTopSvg)}{" "}
-                {/* Toggle the image for the next chapter */}
               </div>
             )}
-            {chapter?.topics?.map((topic,index) => {
+            {chapter?.topics?.map((topic, index) => {
               return (
-                <div key={index} className="std-progress" style={{position:'relative' , top: index === 0 ? '0px' : '-20px' }}>
+                <div
+                  key={index}
+                  className="std-progress"
+                  style={{
+                    position: "relative",
+                    top: index === 0 ? "0px" : "-20px",
+                  }}
+                >
                   <div className="topic-name-container">
                     <div className="topicline"></div>
                     <div className="topic-name-box">{topic.name}</div>
@@ -607,11 +527,12 @@ console.log("required_gem", required_gem);
                           ? "stage-icon1"
                           : "stage-icon2"; // Toggle icon path based on topic index
                         isTopSvg = !isTopSvg; // Toggle image for the next activity
-                        console.log('activity',activity);
-                        console.log('activity.module_name',activity.module_name);
                         return (
-                          // <div key={index} className="stage" style={{top:'-20px'}}>
-                          <div key={index} className="stage" style={{ top: index === 0 ? '0px' : '-40px' }}>
+                          <div
+                            key={index}
+                            className="stage"
+                            style={{ top: index === 0 ? "0px" : "-40px" }}
+                          >
                             <div className={currentPath}>
                               <span
                                 onClick={() =>
@@ -641,27 +562,39 @@ console.log("required_gem", required_gem);
                                     activity?.lu_ids ? activity?.lu_ids : []
                                   )
                                 }
-                                
-                    id = {activity.module_name == 'Quest' ? `${topic.id}1` : `${topic.id}0` }
+                                id={
+                                  activity.module_name == "Quest"
+                                    ? `${topic.id}1`
+                                    : `${topic.id}0`
+                                }
                               >
-                                {activity.module_name == 'Quest' ? 
-                                <Image
-                                  src={activity.icon}
-                                  width={70}
-                                  height={70}
-                                  className="progress-icon"
-                                  alt="Image"
-                                />
-                                : <Image
-                                src={activity.icon }
-                                width={200}
-                                height={70}
-                                className="progress-icon"
-                                alt="Image"
-                                style={{ left:'-40px', position:'relative' }}
-                              />}
+                                {activity.module_name == "Quest" ? (
+                                  <Image
+                                    src={activity.icon}
+                                    width={70}
+                                    height={70}
+                                    className="progress-icon"
+                                    alt="Image"
+                                  />
+                                ) : (
+                                  <Image
+                                    src={activity.icon}
+                                    width={200}
+                                    height={70}
+                                    className="progress-icon"
+                                    alt="Image"
+                                    style={{
+                                      left: "-40px",
+                                      position: "relative",
+                                    }}
+                                  />
+                                )}
                               </span>
-                              <p>{activity.module_name == 'Quest' ? activity.module_name : null}</p>
+                              <p>
+                                {activity.module_name == "Quest"
+                                  ? activity.module_name
+                                  : null}
+                              </p>
                             </div>
                             <Image
                               src={currentSvg}
@@ -679,10 +612,10 @@ console.log("required_gem", required_gem);
               <>
                 <div className="topic-name-container">
                   <div className="topicline"></div>
-                  <div className="topic-name-box" >Milestone</div>
+                  <div className="topic-name-box">Milestone</div>
                   <div className="topicline"></div>
                 </div>
-                <div className="stage" >
+                <div className="stage">
                   <div className={isTopSvg ? "stage-icon1" : "stage-icon2"}>
                     <span
                       onClick={() =>
@@ -714,7 +647,6 @@ console.log("required_gem", required_gem);
                       id={`${chapter.chapter_id}0`}
                     >
                       <Image
-                       
                         src={chapter.clt[0].icon}
                         width={70}
                         height={70}
@@ -722,7 +654,7 @@ console.log("required_gem", required_gem);
                         className="progress-icon"
                       />
                     </span>
-                    <p >Milestone</p>
+                    <p>Milestone</p>
                   </div>
                   <Image
                     src={isTopSvg ? TopSvg : BtmSvg}
@@ -734,7 +666,7 @@ console.log("required_gem", required_gem);
                     <Image
                       className={isTopSvg ? "magicright" : "magicleft"}
                       src={MagicLamp}
-                        alt="Magic Lamp"
+                      alt="Magic Lamp"
                       style={{
                         position: "relative",
                         left: "-35%",
@@ -785,7 +717,11 @@ console.log("required_gem", required_gem);
       )}
       {showPopup.magicLamp && (
         <div className="popup-overlay">
-          <div className="popup-box" ref={modalRef} style={{ background: "#FDF4DB" }}>
+          <div
+            className="popup-box"
+            ref={modalRef}
+            style={{ background: "#FDF4DB" }}
+          >
             <MagicLampPopupBox handleClosePopup={handleClosePopup} />
           </div>
         </div>
@@ -829,7 +765,7 @@ console.log("required_gem", required_gem);
                 </span>
               </h3>
               <p className="modal-badge-description">
-                You&apos;ve earned {localStorage.getItem("review")} discovery coins
+                You have earned {localStorage.getItem("review")} discovery coins
                 for reviewing your attempt.
               </p>
               <button className="claim-btn" onClick={handleCloseClaimShow}>
@@ -842,7 +778,10 @@ console.log("required_gem", required_gem);
       {reviewPopShow && (
         <div className="popup-overlay">
           <div className="popup-box" ref={reviewPopupRef}>
-            <div className="popup-header" style={{ justifyContent: "space-between" }}>
+            <div
+              className="popup-header"
+              style={{ justifyContent: "space-between" }}
+            >
               <div className="popup-header-left">
                 <h2>{popType}</h2>
                 <span>{chapterName}</span>
@@ -851,7 +790,7 @@ console.log("required_gem", required_gem);
               <button
                 className="close-btn"
                 onClick={() => setReviewPopShow(false)}
-                style={{ position:'relative' }}
+                style={{ position: "relative" }}
               >
                 {" "}
                 <RxCross2 />{" "}
@@ -911,7 +850,7 @@ console.log("required_gem", required_gem);
                   backgroundColor: "transparent",
                   border: "none",
                   cursor: "pointer",
-                  marginTop: '10px',
+                  marginTop: "10px",
                 }}
                 onClick={() => {
                   handleProgressRedirect();
@@ -926,13 +865,19 @@ console.log("required_gem", required_gem);
 
       {isBoosterPopupOpen && (
         <div className="popup-overlay">
-          <div className="quiz-popup-box" ref={boosterPopupRef} style={{ width: "450px" }}>
-            <h3 style={{ marginBottom: '20px' }}>Hey Explorer, we are loading your progress for this topic:</h3>
+          <div
+            className="quiz-popup-box"
+            ref={boosterPopupRef}
+            style={{ width: "450px" }}
+          >
+            <h3 style={{ marginBottom: "20px" }}>
+              Hey Explorer, we are loading your progress for this topic:
+            </h3>
             <p>{reviewTopicName}</p>
-            <div className="quiz-popup-btn" style={{ marginTop: '30px' }}>
-              <div className= " customProgressWrapper">
+            <div className="quiz-popup-btn" style={{ marginTop: "30px" }}>
+              <div className=" customProgressWrapper">
                 <div
-                  className= 'customProgressBar'
+                  className="customProgressBar"
                   style={{
                     width: `${progress}%`,
                   }}
@@ -944,7 +889,7 @@ console.log("required_gem", required_gem);
           </div>
         </div>
       )}
-       {isLoader ? <Loader /> : ""}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 };
@@ -959,7 +904,7 @@ const ReadinessPopupBox = ({
   rewardawarded,
   testUrl,
   startGems,
-  handleQuestionRedirect
+  handleQuestionRedirect,
 }) => (
   <>
     <div className="popup-header" style={{ justifyContent: "space-between" }}>
@@ -970,7 +915,7 @@ const ReadinessPopupBox = ({
       <button
         className="close-btn"
         onClick={() => handleClosePopup("Readiness")}
-        style={{ position:'relative' }}
+        style={{ position: "relative" }}
       >
         {" "}
         <RxCross2 />{" "}
@@ -992,11 +937,21 @@ const ReadinessPopupBox = ({
       <p>{subHeading}</p>
     </div>
     <div className="popup-footer">
-    {/* href={testUrl} */}
-      <button  onClick={() => {
-                  handleQuestionRedirect();
-                }} className="understood-btn gem-btn">
-        {requiredgem == false ? <>Start (Use {startGems}  <Image src={Gems} alt="Discovery Coins" width={20} height={20} />  )</> : "Resume"}
+      {/* href={testUrl} */}
+      <button
+        onClick={() => {
+          handleQuestionRedirect();
+        }}
+        className="understood-btn gem-btn"
+      >
+        {requiredgem == false ? (
+          <>
+            Start (Use {startGems}{" "}
+            <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> )
+          </>
+        ) : (
+          "Resume"
+        )}
       </button>
       <div className="three-dots">
         <span style={{ color: "#FD6845", fontWeight: "700", fontSize: "14" }}>
@@ -1085,7 +1040,7 @@ const ReadinessBluePopupBox = ({ handleClosePopup }) => (
       <button
         className="close-btn"
         onClick={() => handleClosePopup("readinessblue")}
-        style={{ position:'relative' }}
+        style={{ position: "relative" }}
       >
         {" "}
         <RxCross2 />{" "}
@@ -1148,8 +1103,8 @@ const PlantPopupBox = ({ handleClosePopup }) => (
     <div className="popup-content">
       <h3 style={{ color: "#5E5E5E" }}>You are developing!</h3>
       <p>
-        You understand the basics and are making progress, but there&apos;s
-        still room to grow.
+        You understand the basics and are making progress, but there is still
+        room to grow.
       </p>
     </div>
     <div className="popup-footer">
@@ -1179,17 +1134,13 @@ const TreePopupBox = ({ handleClosePopup }) => (
     </div>
     <div className="dfa">
       {" "}
-      <Image
-        src={TreePopup}
-        alt="TreePopup"
-        className="progress-popup-icon"
-      />
+      <Image src={TreePopup} alt="TreePopup" className="progress-popup-icon" />
     </div>
     <div className="popup-content">
       <h3 style={{ color: "#5E5E5E" }}>You are Proficient!</h3>
       <p>
-        A tree indicates you have a strong understanding of the sub-concept.
-        You can easily apply your knowledge and skills effectively.
+        A tree indicates you have a strong understanding of the sub-concept. You
+        can easily apply your knowledge and skills effectively.
       </p>
     </div>
     <div className="popup-footer">
@@ -1205,7 +1156,6 @@ const TreePopupBox = ({ handleClosePopup }) => (
         <div className="dot"></div>
       </div>
     </div>
-   
   </>
 );
 export default HomeAssignedChapter;

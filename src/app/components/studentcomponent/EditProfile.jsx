@@ -10,6 +10,8 @@ import GreenTick from "../../../../public/images/studentimg/GreenCheck.svg";
 import axiosInstance from "../../auth";
 import Loader from "../../components/studentcomponent/Loader";
 import { toast, ToastContainer } from "react-toastify";
+// import defaultProfileImage from "../../../../public/images/studentimg/userprofiledefault.svg";
+
 const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const router = useRouter();
   const [firstName, setFirstName] = useState("");
@@ -34,8 +36,9 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const [uploadUrl, setUploadUrl] = useState("");
   const [apiType, setApiType] = useState("");
   const [isOpen, setIsOpen] = useState(false);
+
   const defaultProfileImage = "/_next/static/media/userprofiledefault.81cc067a.svg";
-console.log('dob',dob);
+
   const handleSubmit = async (e) => {
     // toast.success("Profile updated successfully!");
 
@@ -622,7 +625,7 @@ console.log('dob',dob);
         <div className="modal-overlay">
           <div className="edit-modal" style={{ maxWidth: "850px" }}>
             <div className="popup-header" style={{ gap: "20px" }}>
-              <h2>Choose the MoodMoji that matches how you&apos;re feeling.</h2>
+              <h2>Choose the MoodMoji that matches how you are feeling.</h2>
               <button
                 className="close-btn"
                 onClick={() => setIsOpen(false)}

@@ -170,23 +170,19 @@ const Quiz = () => {
     // When using better-react-mathjax, typesetting is handled by the MathJaxContext
     // We only need to manually trigger typesetting in special cases
     const timer = setTimeout(() => {
-      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
-        window.MathJax.typesetPromise()
-          .catch((err) => console.error("MathJax typesetting failed:", err));
+      if (
+        window.MathJax &&
+        typeof window.MathJax.typesetPromise === "function"
+      ) {
+        window.MathJax.typesetPromise().catch((err) =>
+          console.error("MathJax typesetting failed:", err)
+        );
       }
     }, 100); // Small delay to ensure content is rendered
-    
+
     return () => clearTimeout(timer);
   }, [currentQuestionIndex]);
 
-  // useEffect(() => {
-  //   if (typeof window !== "undefined") {
-  //     document.querySelectorAll("span mjx-container mjx-math").forEach((el) => {
-  //       el.style.fontWeight = "600";
-  //     });
-  //   }
-  // }, []);
-  
   // Process data after hooks
   let questions = [];
   if (data) {
@@ -209,11 +205,11 @@ const Quiz = () => {
       setShowResultPopup(false);
 
       let redirectValue;
-      if(popupType == "CRQ"){
+      if (popupType == "CRQ") {
         redirectValue = `${chapterId}1`;
-      }else if(popupType == "CLT"){
+      } else if (popupType == "CLT") {
         redirectValue = `${chapterId}0`;
-      }else{
+      } else {
         redirectValue = `${topicId}1`;
       }
 
@@ -226,7 +222,6 @@ const Quiz = () => {
           `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&status=${status}`
         );
       } else {
-        // router.back();
         router.push(
           `/student?courseId=${courseId}&chapterId=${redirectValue}&status=${status}`
         );
@@ -258,17 +253,14 @@ const Quiz = () => {
     setIsLoader(true);
     setShowSubmitPopup(false);
     setShowResultPopup(false);
-
-    // `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
     let redirectValue;
-            if(popupType == "CRQ"){
-              redirectValue = `${chapterId}1`;
-            }else if(popupType == "CLT"){
-              redirectValue = `${chapterId}0`;
-            }else{
-              redirectValue = `${topicId}1`;
-            }
-
+    if (popupType == "CRQ") {
+      redirectValue = `${chapterId}1`;
+    } else if (popupType == "CLT") {
+      redirectValue = `${chapterId}0`;
+    } else {
+      redirectValue = `${topicId}1`;
+    }
     if (homeId == 1) {
       router.push(
         `/student?courseId=${courseId}&chapterId=${redirectValue}&status=${status}`
@@ -356,53 +348,28 @@ const Quiz = () => {
     }
   };
 
-  // const processMathJaxContent = (inputString) => {
-  //   if (!inputString) return [];
-  //   const cleanedInput = inputString
-  //     .replace("\\begin{aligned}", "")
-  //     .replace("\\end{aligned}", "")
-  //     .replaceAll("&", "")
-  //     .trim();
-  //   return cleanedInput.split("\\\\").map((line) => `\\(${line.trim()}\\)`);
-  // };
-  // const processMathJaxContent = (inputString) => {
-  //   if (!inputString) return [];
-  
-  //   const cleanedInput = inputString
-  //     .replace("\\begin{aligned}", "")
-  //     .replace("\\end{aligned}", "")
-  //     .replaceAll("&", "")
-  //     .trim();
-  
-  //   return [`\\(${cleanedInput}\\)`]; // Returning an array with a single formatted string
-  // };
-  
-// const processMathJaxContent = (inputString) => {
-//   if (!inputString) return "";
-
-//   return inputString
-//     .replace("\\begin{aligned}", "")
-//     .replace("\\end{aligned}", "")
-//     .replaceAll("&", "")
-//     .trim();
-// };
-
-const mathJaxConfig = {
-  tex: {
-    inlineMath: [["$", "$"], ["\\(", "\\)"]],
-    displayMath: [["$$", "$$"], ["\\[", "\\]"]],
-    processEscapes: true
-  },
-  startup: {
-    typeset: true
-  },
-  options: {
-    enableMenu: false,  // Disable the right-click menu
-    renderActions: {
-      addMenu: [], // Disable the menu
-    }
-  }
-};
+  const mathJaxConfig = {
+    tex: {
+      inlineMath: [
+        ["$", "$"],
+        ["\\(", "\\)"],
+      ],
+      displayMath: [
+        ["$$", "$$"],
+        ["\\[", "\\]"],
+      ],
+      processEscapes: true,
+    },
+    startup: {
+      typeset: true,
+    },
+    options: {
+      enableMenu: false, // Disable the right-click menu
+      renderActions: {
+        addMenu: [], // Disable the menu
+      },
+    },
+  };
 
   return (
     <MathJaxContext config={mathJaxConfig}>
@@ -441,7 +408,15 @@ const mathJaxConfig = {
               {questions.map((question, index) => (
                 <button
                   key={index}
-                  className={`${question.answer === "wrong" ? "red" : question.answer === "correct" ? "green" : question.answer === "skip" ? "gray" : ""} ${index === currentQuestionIndex ? "active" : ""}`}
+                  className={`${
+                    question.answer === "wrong"
+                      ? "red"
+                      : question.answer === "correct"
+                      ? "green"
+                      : question.answer === "skip"
+                      ? "gray"
+                      : ""
+                  } ${index === currentQuestionIndex ? "active" : ""}`}
                   onClick={() => setCurrentQuestionIndex(index)}
                 >
                   {index + 1}
@@ -490,16 +465,18 @@ const mathJaxConfig = {
                           textAlign: "left",
                         }}
                       >
-                        {/* {processMathJaxContent(qItem.content).map(
-                          (formattedLine, lineIndex) => ( */}
-                            <div className="questionreview" key={index} style={{ marginBottom: "5px" }}>
-                             <MathJax dangerouslySetInnerHTML={{ __html: qItem.content }}></MathJax>
-                            </div>
-                          {/* )
-                        )} */}
+                        <div
+                          className="questionreview"
+                          key={index}
+                          style={{ marginBottom: "5px" }}
+                        >
+                          <MathJax
+                            dangerouslySetInnerHTML={{ __html: qItem.content }}
+                          ></MathJax>
+                        </div>
                       </div>
                     ) : (
-                      <p 
+                      <p
                         dangerouslySetInnerHTML={{
                           __html: DOMPurify.sanitize(qItem.content),
                         }}
@@ -550,21 +527,24 @@ const mathJaxConfig = {
                         <div key={optIndex} className="option-text">
                           {optionchild.type === "text" ? (
                             questions[currentQuestionIndex].is_latex ? (
-                              // processMathJaxContent(optionchild.content).map(
-                              //   (formattedLine, lineIndex) => (
-                                  <div className="optiontextreview"
-                                    key={optIndex}
-                                    style={{ marginBottom: "5px" }}
-                                  >
-                                    <MathJax dangerouslySetInnerHTML={{ __html: optionchild.content }}></MathJax>
-
-                                  </div>
-                                // ))
+                              <div
+                                className="optiontextreview"
+                                key={optIndex}
+                                style={{ marginBottom: "5px" }}
+                              >
+                                <MathJax
+                                  dangerouslySetInnerHTML={{
+                                    __html: optionchild.content,
+                                  }}
+                                ></MathJax>
+                              </div>
                             ) : (
                               <span
                                 className="option-text"
                                 dangerouslySetInnerHTML={{
-                                  __html: DOMPurify.sanitize(optionchild.content),
+                                  __html: DOMPurify.sanitize(
+                                    optionchild.content
+                                  ),
                                 }}
                               />
                             )
@@ -592,13 +572,6 @@ const mathJaxConfig = {
                   </span>
                   <span style={{ color: "#5E5E5E" }}>Solution</span>
                 </div>
-                {/* <div
-                  className="question-video-btn"
-                  onClick={handleShowVideoClick}
-                >
-                  <Image src={VideoCamera} alt="Coin Icon" />
-                  <span>Watch Video</span>
-                </div> */}
               </div>
               <div style={{ marginTop: "10px" }}>
                 {questions[currentQuestionIndex].correct_solution.map(
@@ -618,18 +591,13 @@ const mathJaxConfig = {
                               textAlign: "left",
                             }}
                           >
-                            {/* {processMathJaxContent(qItem.content).map(
-                              (formattedLine, lineIndex) => ( */}
-                                <div
-                                  key={index}
-                                  style={{ marginBottom: "5px" }}
-                                >
-                                  {/* <MathJax>{formattedLine}</MathJax> */}
-                                  <MathJax dangerouslySetInnerHTML={{ __html: qItem.content }}></MathJax>
-                                  
-                                </div>
-                              {/* ) */}
-                            {/* )} */}
+                            <div key={index} style={{ marginBottom: "5px" }}>
+                              <MathJax
+                                dangerouslySetInnerHTML={{
+                                  __html: qItem.content,
+                                }}
+                              ></MathJax>
+                            </div>
                           </div>
                         ) : (
                           <p

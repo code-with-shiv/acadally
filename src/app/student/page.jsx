@@ -13,15 +13,11 @@ import CoinFrame from "../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
 import Coin from "../../../public/images/studentimg/Coin.svg";
 import Gems from "../../../public/images/studentimg/Gems.svg";
-// import Right from "../../../public/images/studentimg/right.svg";
 import quizard_full from "../../../public/images/studentimg/quizard_full.svg";
-
 import gogetter_full from "../../../public/images/studentimg/gogetter_full.svg";
 import mastermarvel_full from "../../../public/images/studentimg/mastermarvel_full.svg";
 import ninja_full from "../../../public/images/studentimg/ninja_full.svg";
 import rockstar_full from "../../../public/images/studentimg/rockstar_full.svg";
-import consistentchamp_full from "../../../public/images/studentimg/consistentchamp_full.svg";
-
 import Right from "../../../public/images/studentimg/RightArrow.svg";
 export default function StudentWeb() {
   const searchParams = useSearchParams();
@@ -37,9 +33,6 @@ export default function StudentWeb() {
   const [increaseGems, setIncreaseGems] = useState(false);
   const [decreaseGems, setDecreaseGems] = useState(false);
   const [activeTab, setActiveTab] = useState("home");
-  const [progressChapterData, setProgressChapterData] = useState([]);
-  const [progressChapterDataTab, setProgressChapterDataTab] = useState([]);
-  const [progressChapterRight, setProgressChapterRight] = useState(true);
   const [isLoader, setIsLoader] = useState(false);
   const [UserLoginvalue, setUserLoginvalue] = useState([]);
   const [balanceData, setBalanceData] = useState(null);
@@ -71,38 +64,33 @@ export default function StudentWeb() {
   const [discoveryGemsPopup, setDiscoveryGemsPopup] = useState(false);
   const [visibleBadges, setVisibleBadges] = useState([]);
   const [studentId, setStudentid] = useState(0);
-  const [badges, setBadges] = useState(false);
   const [badgesData, setBadgesData] = useState([]);
   const chapterIdparam = searchParams.get("chapterId");
   const courseIdparam = searchParams.get("courseId");
   const statusparam = searchParams.get("status");
   const [key, setKey] = useState(0);
 
-  console.log('key', key);
   useEffect(() => {
     chapterIdparam ? setNewChapterId(chapterIdparam) : 0;
     courseIdparam ? setNewCourseId(courseIdparam) : 0;
     statusparam ? setChapterStatus(statusparam) : 0;
-
   }, [chapterIdparam, courseIdparam, statusparam]);
 
-  useEffect(() => {
-    // console.log('chapterStatuschapterStatus',chapterStatus);
-    if (chapterStatus == 1) {
-      setActiveTab('progress');
-    } else {
-      setActiveTab('home');
-      setCourseId(0);
-    }
+  // useEffect(() => {
+  //   // console.log('chapterStatuschapterStatus',chapterStatus);
+  //   if (chapterStatus == 1) {
+  //     setActiveTab('progress');
+  //   } else {
+  //     setActiveTab('home');
+  //     setCourseId(0);
+  //   }
 
-  }, [chapterStatus]);
+  // }, [chapterStatus]);
 
   // Function to toggle the sidebar
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
-
-
 
   useEffect(() => {
     // Function to fetch balance data
@@ -152,7 +140,6 @@ export default function StudentWeb() {
       //   console.log('B');
       //   setCourseId(newCourseId);
       // }
-
     }
   }, [subjectData, key]);
 
@@ -170,7 +157,8 @@ export default function StudentWeb() {
         let apiurl;
         if (chapterStatus == 1) {
           setCourseId(newCourseId);
-          apiurl = `studentapis/get_home_data?course_id=${newCourseId}&chapter_id=${newChapterId}`;
+          // apiurl = `studentapis/get_home_data?course_id=${newCourseId}&chapter_id=${newChapterId}`;
+          apiurl = `studentapis/get_home_data?course_id=${newCourseId}`;
         } else {
           apiurl = `studentapis/get_home_data?course_id=${courseId}`;
         }
@@ -186,7 +174,6 @@ export default function StudentWeb() {
     if (courseId > 0) {
       fetchHomeData();
     } // Call the API when the component mounts
-
   }, [courseId, newChapterId, chapterStatus, newCourseId, key]);
 
   // API call to get balance
@@ -202,7 +189,6 @@ export default function StudentWeb() {
         );
 
         if (response.status == 201) {
-          // console.log('gamification_login',response);
           setUserLoginvalue(response.data);
         }
         if (
@@ -222,7 +208,6 @@ export default function StudentWeb() {
         setLoginCall((prevState) => (prevState === 0 ? 1 : 0));
       }
     };
-
     fetchData(); // Invoke the function to fetch data
   }, []);
 
@@ -239,10 +224,9 @@ export default function StudentWeb() {
         setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
         if (storedFirstTime) {
           setIncrease(50);
-        }else if(storedTodayLogin){
+        } else if (storedTodayLogin) {
           setIncrease(10);
         }
-
         if (storedReview) {
           setIncrease(storedReview);
         }
@@ -267,7 +251,6 @@ export default function StudentWeb() {
     }
   }, [reCall]); // This effect should run only once on mount (when the component is loaded)
 
-  // console.log('UserLoginvalue',UserLoginvalue);
   if (UserLoginvalue.status == "Success") {
     localStorage.setItem("user_id", UserLoginvalue.data.student_id);
   }
@@ -322,27 +305,8 @@ export default function StudentWeb() {
       let totalCount = gemCount + increment;
       setGemCount(gemCount + increment);
 
-      // const fetchBalance = async () => {
-      //   try {
-      //     const response = await axiosInstance.get(`studentapis/get_balance`);
-      //     if (response.data.status === "Success") {
-      //       setBalanceDataFetch(response.data.data.cur_coins); // Update with API data
-      //       return response.data.data.cur_coins; // Return the current coins
-      //     }
-      //     return 0; // Default to 0 if status is not success
-      //   } catch (error) {
-      //     console.error("Error fetching balance:", error);
-      //     return 0; // Return 0 on error
-      //   }
-      // };
-
-      // const fetchcoins = await fetchBalance();
-
       let show_msg = true;
       let count_val = (gemCount + increment) * 50;
-      console.log('count_val', count_val);
-      console.log('balanceDataFetch', balanceDataFetch);
-
       if (balanceDataFetch >= count_val) {
         show_msg = true;
       } else {
@@ -364,11 +328,9 @@ export default function StudentWeb() {
 
       const gemCost = 50; // Cost of 1 gem in coins
       const studentBalance = balanceDataFetch; // Example student balance
-
       const moreGems = calculateMoreGems(gemCost, studentBalance, totalCount);
       setBuyMoreGems(moreGems);
     }
-    // setGemCount(1);
   };
 
   const handleBuyGemsFromCoins = async () => {
@@ -402,7 +364,10 @@ export default function StudentWeb() {
   };
 
   const handleOverlayClick = (e) => {
-    if (e.target.classList.contains("popup-overlay") || e.target.classList.contains("modal-overlay")) {
+    if (
+      e.target.classList.contains("popup-overlay") ||
+      e.target.classList.contains("modal-overlay")
+    ) {
       setIsPopupOpenBuy(false);
       setCallBuyHome(false);
       setGemCount(1);
@@ -412,26 +377,26 @@ export default function StudentWeb() {
       setInfoGems(false);
       setWelcomeBackPopup(false);
       setWelcomePopup(false);
-      
+
       // For badge popups, we need to handle them differently
       // Instead of closing all badges at once, we'll only close the one that was clicked
       if (e.target.classList.contains("modal-overlay")) {
-        const badgeIndex = visibleBadges.findIndex((badge, idx) => 
-          e.target.closest(".modal-overlay").contains(
-            document.querySelectorAll(".modal-overlay")[idx]
-          )
+        const badgeIndex = visibleBadges.findIndex((badge, idx) =>
+          e.target
+            .closest(".modal-overlay")
+            .contains(document.querySelectorAll(".modal-overlay")[idx])
         );
-        
+
         if (badgeIndex !== -1) {
           const badgeToRemove = visibleBadges[badgeIndex];
           handleClaim(
-            badgeToRemove.medal_name, 
-            badgeToRemove.chapter_id, 
-            badgeToRemove.count, 
-            badgeToRemove.course_id, 
-            badgeToRemove.section_id, 
-            badgeToRemove.month, 
-            badgeToRemove.student_id, 
+            badgeToRemove.medal_name,
+            badgeToRemove.chapter_id,
+            badgeToRemove.count,
+            badgeToRemove.course_id,
+            badgeToRemove.section_id,
+            badgeToRemove.month,
+            badgeToRemove.student_id,
             badgeToRemove.year
           );
         }
@@ -473,15 +438,11 @@ export default function StudentWeb() {
     const fetchBadge = async () => {
       setLoading(true); // Set loading state
       try {
-        const response = await axiosInstance.get(
-          `studentapis/badge_flag`
-        );
+        const response = await axiosInstance.get(`studentapis/badge_flag`);
 
-        // console.log('response',response);
         if (response.status == 200) {
           setBadgesData(response.data);
         }
-
       } catch (err) {
         console.error("API call failed:", err); // Log the error
       } finally {
@@ -492,7 +453,6 @@ export default function StudentWeb() {
     fetchBadge(); // Invoke the function to fetch data
   }, []);
 
-
   useEffect(() => {
     if (badgesData?.status == "Success") {
       // Get all badges with flag: true
@@ -501,31 +461,36 @@ export default function StudentWeb() {
   }, [badgesData]);
 
   // Handle Claim button click (hide the popup)
-  const handleClaim = async (medalName, chapterId, count, courseId, sectionId, month, studentid, year) => {
-    console.log('medalName===' + medalName, 'chapterId===' + chapterId, 'count===' + count, 'courseId===' + courseId, 'sectionId===' + sectionId, 'month===' + month);
-
+  const handleClaim = async (
+    medalName,
+    chapterId,
+    count,
+    courseId,
+    sectionId,
+    month,
+    studentid,
+    year
+  ) => {
     setIsLoader(true);
     try {
-      const response = await axiosInstance.post(`/studentapis/badge_flag_seen`, {
-        medal_name: medalName,
-        student_id: studentid,
-        section_id: sectionId,
-        course_id: courseId,
-        chapter_id: chapterId,
-        count: count,
-        month: month,
-        year: year,
-      },
-
+      const response = await axiosInstance.post(
+        `/studentapis/badge_flag_seen`,
+        {
+          medal_name: medalName,
+          student_id: studentid,
+          section_id: sectionId,
+          course_id: courseId,
+          chapter_id: chapterId,
+          count: count,
+          month: month,
+          year: year,
+        }
       );
-
     } catch (error) {
-
       console.error(
         "Error",
         error.response ? error.response.data : error.message
       );
-
     } finally {
       setVisibleBadges((prevBadges) =>
         prevBadges.filter((badge) => badge.medal_name !== medalName)
@@ -534,7 +499,6 @@ export default function StudentWeb() {
     }
   };
 
-  console.log('newCourseIdnewCourseId',courseId);
   return (
     <div className="student_container">
       <Sidebar
@@ -569,32 +533,32 @@ export default function StudentWeb() {
       />
 
       <div
-        className={`main-right-container ${isSidebarCollapsed ? "collapsed" : ""
-          }`}
+        className={`main-right-container ${
+          isSidebarCollapsed ? "collapsed" : ""
+        }`}
       >
         <>
           {/* activeTab == "home" && */}
-          {
-            (data && data.status == "Success" && data.data.default == true ? (
-              <MainContent />
-            ) : (
-              <HomeAssignedChapter
-                chapterData={data}
-                balanceData={balanceData}
-                userLoginData={UserLoginvalue}
-                setReCall={setReCall}
-                LoginCall={setLoginCall}
-                loginCall={loginCall}
-                setIsLoader={setIsLoader}
-                isLoader={isLoader}
-                setCallBuyHome={setCallBuyHome}
-                newChapterId={newChapterId}
-                userName={userName}
-                chapterStatus={chapterStatus}
-                handleBuyGem={handleBuyGem}
-                reCallCard={reCallCard}
-              />
-            ))}
+          {data && data.status == "Success" && data.data.default == true ? (
+            <MainContent />
+          ) : (
+            <HomeAssignedChapter
+              chapterData={data}
+              balanceData={balanceData}
+              userLoginData={UserLoginvalue}
+              setReCall={setReCall}
+              LoginCall={setLoginCall}
+              loginCall={loginCall}
+              setIsLoader={setIsLoader}
+              isLoader={isLoader}
+              setCallBuyHome={setCallBuyHome}
+              newChapterId={newChapterId}
+              userName={userName}
+              chapterStatus={chapterStatus}
+              handleBuyGem={handleBuyGem}
+              reCallCard={reCallCard}
+            />
+          )}
 
           {subjectData.status == "Success" && (
             <RightSection
@@ -634,7 +598,7 @@ export default function StudentWeb() {
       </div>
 
       {isLoader ? <Loader /> : ""}
-      
+
       {cardLoading ? <Loader /> : ""}
       {(isPopupOpenBuy || callBuyHome) && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
@@ -642,13 +606,11 @@ export default function StudentWeb() {
             <div className="popup-header buygem">
               <h2>Cost of a Gem</h2>
               <div className="gem-cost-section">
-                {/* <div className="gem-info" style={{ display:'flex', flexDirection:'row', alignItems:'center'}}> */}
                 <div className="gem-info">
                   <Image src={Gem} alt="Gem" width={35} height={35} />
                   <span className="text">1 gem</span>
                 </div>
                 <div className="equals">=</div>
-                {/* <div className="coin-info" style={{ display:'flex', flexDirection:'column', alignItems:'center'}}> */}
                 <div className="coin-info">
                   <Image src={CoinFrame} alt="Coins" width={50} height={50} />
                   <span className="text">50 coins</span>
@@ -717,12 +679,8 @@ export default function StudentWeb() {
                       Not enough discovery coins available.
                     </p>
                     <p style={{ color: "#FD6845", fontSize: "14px" }}>
-                      {/* You need more discovery coins to buy  gem. */}
                       You need {remainingCoinsStatus} more discovery coins to
                       buy {gemCount} gem.
-                      {/* You need {remainingCoinsStatus} more discovery coins to
-                      buy {buyMoreGems} gem. */}
-                      {/* ${result.remaining_coins} */}
                     </p>
                   </>
                 )}
@@ -734,7 +692,6 @@ export default function StudentWeb() {
                     onClick={() => {
                       setGemCount(amount);
                       handleGemChange(amount);
-
                     }}
                   >
                     <Image src={Gem} alt="Gems" width={20} height={20} />+
@@ -787,7 +744,8 @@ export default function StudentWeb() {
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
               <p style={{ fontSize: "14px", fontWeight: "700" }}>
-              You can earn these by completing quizzes, levelling up your concepts, and reviewing your attempts.
+                You can earn these by completing quizzes, levelling up your
+                concepts, and reviewing your attempts.
               </p>
               <p
                 style={{
@@ -797,7 +755,7 @@ export default function StudentWeb() {
                   margin: "20px 0",
                 }}
               >
-                 The more you explore, the more coins you collect!
+                The more you explore, the more coins you collect!
               </p>
             </div>
             <div className="popup-footer">
@@ -842,7 +800,8 @@ export default function StudentWeb() {
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
               <p style={{ fontSize: "14px", fontWeight: "700" }}>
-              You spend these to take on chapter quizzes like Readiness, Quests, and Milestones.
+                You spend these to take on chapter quizzes like Readiness,
+                Quests, and Milestones.
               </p>
               <p
                 style={{
@@ -852,7 +811,7 @@ export default function StudentWeb() {
                   margin: "20px 0",
                 }}
               >
-                 You can buy more gems using discovery coins.
+                You can buy more gems using discovery coins.
               </p>
             </div>
             <div className="popup-footer">
@@ -936,7 +895,9 @@ export default function StudentWeb() {
               <h2>Welcome to AcadAlly!</h2>
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
-              <p>For hopping on, you&apos;ve earned 50 discovery coins and 50 gems.
+              <p>
+                For hopping on, you have earned 50 discovery coins and 50
+                gems.
               </p>
             </div>
             <div className="rewards-container">
@@ -995,7 +956,8 @@ export default function StudentWeb() {
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
               <p style={{ fontSize: "14px", fontWeight: "700" }}>
-              You can earn these by completing quizzes, levelling up your concepts, and reviewing your attempts.
+                You can earn these by completing quizzes, levelling up your
+                concepts, and reviewing your attempts.
               </p>
               <p
                 style={{
@@ -1054,7 +1016,8 @@ export default function StudentWeb() {
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
               <p style={{ fontSize: "14px", fontWeight: "700" }}>
-                You spend these to take on chapter quizzes like Readiness, Quests, and Milestones.
+                You spend these to take on chapter quizzes like Readiness,
+                Quests, and Milestones.
               </p>
               <p
                 style={{
@@ -1082,80 +1045,75 @@ export default function StudentWeb() {
         </div>
       )}
 
-      {/* {badgesData.status == 'Success' &&(
-<div className="modal-overlay">
-          <div className="modal-content">
-            <div className="modal-body">
-              <h2>Congratulations!</h2>
-              <Image src={quizard_full} alt="Badge Popup" className="popup-img" />
-              <h3 className="modal-badge-title">
-                Rockstar
-              </h3>
-              <p className="modal-badge-description">
-                Yay! You've completed all the quizzes of "Fractions".
-              </p>
-              <button className="claim-btn">
-                Claim
-              </button>
-            </div>
-          </div>
-        </div>
-)} */}
-
-      {/* {badgesData.status === "Success" &&
-  badgesData.data.some((badge) => badge.flag) && (
-    <div className="modal-overlay">
-      <div className="modal-content">
-        <div className="modal-body">
-          <h2>Congratulations!</h2>
-          <Image src={quizard_full} alt="Badge Popup" className="popup-img" />
-          <h3 className="modal-badge-title">
-            {badgesData.data.find((badge) => badge.flag)?.medal_name || "Unknown"}
-          </h3>
-          <p className="modal-badge-description">
-            Yay! You've completed all the quizzes of "Fractions".
-          </p>
-          <button className="claim-btn" onClick={() => handleClaim(badge.medal_name)}>Claim</button>
-        </div>
-      </div>
-    </div>
-  )} */}
       {visibleBadges.map((badge, index) => (
-        console.log('badgebadgebadgebadge', badge),
         <div className="modal-overlay" key={index} onClick={handleOverlayClick}>
           <div className="modal-content">
             <div className="modal-body">
               <h2>Congratulations!</h2>
-              <Image src={badge.medal_name == 'book' ? quizard_full : badge.medal_name == 'go' ? gogetter_full : badge.medal_name == 'rockstar' ? rockstar_full : badge.medal_name == 'marvel' ? mastermarvel_full : badge.medal_name == 'ninja' ? ninja_full : ''}
-                alt="Badge Popup" className="popup-img" />
-              <h3 className="modal-badge-title">{badge.medal_name == 'book' ? 'Quizard' : badge.medal_name == 'go' ? 'Go Getter' : badge.medal_name == 'rockstar' ? 'Rockstar' : badge.medal_name == 'marvel' ? 'Master Marvel' : badge.medal_name == 'ninja' ? 'Review Ninja' : ''}</h3>
+              <Image
+                src={
+                  badge.medal_name == "book"
+                    ? quizard_full
+                    : badge.medal_name == "go"
+                    ? gogetter_full
+                    : badge.medal_name == "rockstar"
+                    ? rockstar_full
+                    : badge.medal_name == "marvel"
+                    ? mastermarvel_full
+                    : badge.medal_name == "ninja"
+                    ? ninja_full
+                    : ""
+                }
+                alt="Badge Popup"
+                className="popup-img"
+              />
+              <h3 className="modal-badge-title">
+                {badge.medal_name == "book"
+                  ? "Quizard"
+                  : badge.medal_name == "go"
+                  ? "Go Getter"
+                  : badge.medal_name == "rockstar"
+                  ? "Rockstar"
+                  : badge.medal_name == "marvel"
+                  ? "Master Marvel"
+                  : badge.medal_name == "ninja"
+                  ? "Review Ninja"
+                  : ""}
+              </h3>
               <p className="modal-badge-description">
-                {badge.medal_name == 'book' 
-                  ? 'Great! You&apos;ve completed a total of 50 quizzes.' 
-                  : badge.medal_name == 'go' 
-                    ? 'Wonderful! You&apos;ve earned 1500 coins this month.' 
-                    : badge.medal_name == 'rockstar' 
-                      ? `Yay! You&apos;ve completed all the quizzes of ${badge.chapter_name}.` 
-                      : badge.medal_name == 'marvel' 
-                        ? `Superb! You are proficient in ${badge.chapter_name}` 
-                        : badge.medal_name == 'ninja' 
-                          ? `Awesome! You&apos;ve reviewed all your quizzes of ${badge.chapter_name}.` 
-                          : ''}
+                {badge.medal_name == "book"
+                  ? "Great! You have completed a total of 50 quizzes."
+                  : badge.medal_name == "go"
+                  ? "Wonderful! You have earned 1500 coins this month."
+                  : badge.medal_name == "rockstar"
+                  ? `Yay! You have completed all the quizzes of ${badge.chapter_name}.`
+                  : badge.medal_name == "marvel"
+                  ? `Superb! You are proficient in ${badge.chapter_name}`
+                  : badge.medal_name == "ninja"
+                  ? `Awesome! You have reviewed all your quizzes of ${badge.chapter_name}.`
+                  : ""}
               </p>
-              <button className="claim-btn" onClick={() => handleClaim(badge.medal_name, badge.chapter_id, badge.count, badge.course_id, badge.section_id, badge.month, badge.student_id, badge.year)}>
+              <button
+                className="claim-btn"
+                onClick={() =>
+                  handleClaim(
+                    badge.medal_name,
+                    badge.chapter_id,
+                    badge.count,
+                    badge.course_id,
+                    badge.section_id,
+                    badge.month,
+                    badge.student_id,
+                    badge.year
+                  )
+                }
+              >
                 Claim
               </button>
             </div>
           </div>
         </div>
       ))}
-      {/* medal_name: "rockstar",
-          student_id: 135,
-          section_id: 140,
-          course_id: 59,
-          chapter_id: 319,
-          count: 0,
-          month: 0, */}
     </div>
   );
 }

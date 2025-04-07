@@ -40,10 +40,6 @@ const MainContent = () => {
     setShowPopup({ ...showPopup, [popupType]: true });
   };
 
-  // const handleClosePopup = (popupType) => {
-  //   setShowPopup({ ...showPopup, [popupType]: false });
-  // };
-
   const handleClosePopup = (popupType, isCloseButton = false) => {
     let nextPopupType = null;
 
@@ -74,7 +70,7 @@ const MainContent = () => {
       nextPopupType = "tree";
     } else if (popupType === "tree") {
       nextPopupType = "master";
-    }else if (popupType === "master") {
+    } else if (popupType === "master") {
       nextPopupType = null; // Close all popups
     }
 
@@ -145,7 +141,7 @@ const MainContent = () => {
           <Image
             src={MagicLamp}
             alt="Magic Lamp"
-            style={{ position: "relative", left: "-35%", top: "-15px", }}
+            style={{ position: "relative", left: "-35%", top: "-15px" }}
             onClick={() => handleIconClick("magicLamp")}
           />
         </div>
@@ -200,7 +196,7 @@ const MainContent = () => {
             className="progress-show responsive-svg"
           />
         </div>
-        <div className="stage" style={{ top: "-40px", }}>
+        <div className="stage" style={{ top: "-40px" }}>
           <div className="stage-icon2">
             <span onClick={() => handleIconClick("plant")}>
               <Image src={Plant} alt="Plant" className="progress-icon" />
@@ -226,7 +222,7 @@ const MainContent = () => {
             className="progress-show responsive-svg"
           />
         </div>
-        <div className="stage" style={{ top: "-120px", left:'20px' }}>
+        <div className="stage" style={{ top: "-120px", left: "20px" }}>
           <div className="stage-icon2">
             <span onClick={() => handleIconClick("master")}>
               <Image src={Master} alt="Master" className="progress-icon" />
@@ -252,7 +248,9 @@ const MainContent = () => {
       )}
       {showPopup.plant && <PlantPopupBox handleClosePopup={handleClosePopup} />}
       {showPopup.tree && <TreePopupBox handleClosePopup={handleClosePopup} />}
-      {showPopup.master && <MasterPopupBox handleClosePopup={handleClosePopup} />}
+      {showPopup.master && (
+        <MasterPopupBox handleClosePopup={handleClosePopup} />
+      )}
     </div>
   );
 };
@@ -281,7 +279,8 @@ const ReadinessPopupBox = ({ handleClosePopup }) => (
       </div>
       <div className="popup-content">
         <p>
-          A Readiness Quiz assesses what you already know before diving into a new chapter.
+          A Readiness Quiz assesses what you already know before diving into a
+          new chapter.
         </p>
         <p>Take this quiz before starting a chapter.</p>
       </div>
@@ -310,7 +309,10 @@ const QuestPopupBox = ({ handleClosePopup }) => (
     <div className="popup-box">
       <div className="popup-header">
         <h2>Quest</h2>
-        <button className="close-btn" onClick={() => handleClosePopup("quest", true)}>
+        <button
+          className="close-btn"
+          onClick={() => handleClosePopup("quest", true)}
+        >
           {" "}
           <RxCross2 />{" "}
         </button>
@@ -324,7 +326,7 @@ const QuestPopupBox = ({ handleClosePopup }) => (
       </div>
       <div className="popup-content">
         <p>A Quest assesses your understanding of a topic. </p>
-        <p>Take this quiz when you&apos;ve learnt the topic in class.</p>
+        <p>Take this quiz when you have learnt the topic in class.</p>
       </div>
       <div className="popup-footer">
         <button
@@ -370,7 +372,8 @@ const MilestonePopupBox = ({ handleClosePopup }) => (
       <div className="popup-content">
         <p>A milestone assesses your knowledge of a chapter. </p>
         <p>
-            Take this quiz after finishing all the quests to see how much you’ve learned.
+          Take this quiz after finishing all the quests to see how much you’ve
+          learned.
         </p>
       </div>
       <div className="popup-footer">
@@ -478,7 +481,8 @@ const SaplingPopupBox = ({ handleClosePopup }) => (
         </h3>
         <p>
           {" "}
-          You are starting to understand the concept. Keep learning and practicing, and you can become master in this concept.
+          You are starting to understand the concept. Keep learning and
+          practicing, and you can become master in this concept.
         </p>
       </div>
       <div className="popup-footer">
@@ -506,7 +510,10 @@ const PlantPopupBox = ({ handleClosePopup }) => (
     <div className="popup-box">
       <div className="popup-header">
         <h2>Developing</h2>
-        <button className="close-btn" onClick={() => handleClosePopup("plant", true)}>
+        <button
+          className="close-btn"
+          onClick={() => handleClosePopup("plant", true)}
+        >
           {" "}
           <RxCross2 />{" "}
         </button>
@@ -523,7 +530,10 @@ const PlantPopupBox = ({ handleClosePopup }) => (
         {/* <h3 style={{ color: "#5E5E5E", marginBottom: "12px" }}>
           You are developing!
         </h3> */}
-        <p>You understand the basics and are making progress, but there is still room to grow.</p>
+        <p>
+          You understand the basics and are making progress, but there is still
+          room to grow.
+        </p>
       </div>
       <div className="popup-footer">
         <button
@@ -550,7 +560,10 @@ const TreePopupBox = ({ handleClosePopup }) => (
     <div className="popup-box">
       <div className="popup-header">
         <h2>Proficient</h2>
-        <button className="close-btn" onClick={() => handleClosePopup("tree", true)}>
+        <button
+          className="close-btn"
+          onClick={() => handleClosePopup("tree", true)}
+        >
           {" "}
           <RxCross2 />{" "}
         </button>
@@ -568,7 +581,8 @@ const TreePopupBox = ({ handleClosePopup }) => (
           You are Proficient!
         </h3> */}
         <p>
-        A tree indicates you have a strong understanding of the sub-concept. You can easily apply your knowledge and skills effectively. 
+          A tree indicates you have a strong understanding of the sub-concept.
+          You can easily apply your knowledge and skills effectively.
         </p>
       </div>
       <div className="popup-footer">
@@ -596,7 +610,10 @@ const MasterPopupBox = ({ handleClosePopup }) => (
     <div className="popup-box">
       <div className="popup-header">
         <h2>Master</h2>
-        <button className="close-btn" onClick={() => handleClosePopup("master", true)}>
+        <button
+          className="close-btn"
+          onClick={() => handleClosePopup("master", true)}
+        >
           {" "}
           <RxCross2 />{" "}
         </button>
@@ -614,7 +631,8 @@ const MasterPopupBox = ({ handleClosePopup }) => (
           You are Proficient!
         </h3> */}
         <p>
-        A Tree with Fruits indicates that you’ve mastered the concept and conquered both the basic and advanced level challenges.
+          A Tree with Fruits indicates that you’ve mastered the concept and
+          conquered both the basic and advanced level challenges.
         </p>
       </div>
       <div className="popup-footer">
@@ -633,6 +651,5 @@ const MasterPopupBox = ({ handleClosePopup }) => (
     </div>
   </div>
 );
-
 
 export default MainContent;

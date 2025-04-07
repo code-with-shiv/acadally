@@ -50,8 +50,8 @@ const Feedback = () => {
     topicIdparam,
     popupTypeparam,
     schoolIdparam,
-    statusIdparam
-  ]); //
+    statusIdparam,
+  ]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -63,19 +63,23 @@ const Feedback = () => {
   const handleGoHome = () => {
     setIsLoader(true);
 
-    if(homeId == 1) {
-    router.push(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
-    }else if(homeId == 2) {
-      router.push(`/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`);
-    }else{
-      router.push(`/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`);
+    if (homeId == 1) {
+      router.push(
+        `/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`
+      );
+    } else if (homeId == 2) {
+      router.push(
+        `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
+      );
+    } else {
+      router.push(
+        `/student?courseId=${courseId}&chapterId=${chapterId}&status=${status}`
+      );
     }
-
   };
 
   const handlereview = () => {
     setIsLoader(true);
-    console.log("handleReview");
     let quiz_type =
       popupType == "Quest"
         ? "PE"
@@ -89,8 +93,6 @@ const Feedback = () => {
       `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&topic_id=${topicId}&status=${status}`
     );
   };
-
-  // =${homeId}
 
   useEffect(() => {
     // Access localStorage only in the browser
@@ -141,7 +143,7 @@ const Feedback = () => {
                   title: "Beginner",
                   count: quizFeedback.data.feedback.beginner_count,
                 },
-                
+
                 {
                   icon: DevelopingIcon,
                   title: "Developing",
@@ -152,7 +154,6 @@ const Feedback = () => {
                   title: "Proficient",
                   count: quizFeedback.data.feedback.proficient_count,
                 },
-
               ].map((item, index) => (
                 <div key={index} className="feedback-top-card">
                   <div className="progress-icon">
@@ -173,17 +174,19 @@ const Feedback = () => {
                 gap: "15px",
                 overflowY: "auto",
                 height: "260px",
-                scrollbarWidth:'none'
+                scrollbarWidth: "none",
               }}
             >
               {quizFeedback.data.feedback.lu_list.map((item, index) => (
-                console.log(item),
                 <div
                   key={index}
                   className="progress-card"
                   style={{ justifyContent: "left", gap: "15px" }}
                 >
-                  <div className="progress-icon"  style={{height:'40px' , width:'40px'}}>
+                  <div
+                    className="progress-icon"
+                    style={{ height: "40px", width: "40px" }}
+                  >
                     <Image
                       src={
                         item.lu_status == "beginner"
@@ -212,8 +215,7 @@ const Feedback = () => {
             </div>
           </div>
         ) : (
-          ''
-          // <p>No feedback available. Please try again later.</p>
+          ""
         )}
         {isLoader ? <Loader /> : ""}
 
@@ -235,8 +237,8 @@ const Feedback = () => {
                   </span>
                 </h3>
                 <p className="modal-badge-description">
-                  You’ve earned {localStorage.getItem("review")} discovery coins
-                  for reviewing your attempt.
+                  You have earned {localStorage.getItem("review")} discovery
+                  coins for reviewing your attempt.
                 </p>
                 <button className="claim-btn" onClick={handleCloseClaimShow}>
                   Claim

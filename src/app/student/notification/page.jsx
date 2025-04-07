@@ -2,8 +2,6 @@
 import React, { useEffect, useState } from "react";
 import Sidebar from "../../components/studentcomponent/Sidebar";
 import "../../../../public/style/student.css";
-import Feedback from "../../components/studentcomponent/Feedback";
-import useApi from "../../hooks/studentApiCall";
 import axiosInstance from "../../auth";
 import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
@@ -15,10 +13,8 @@ export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
-  // const [activeTab, setActiveTab] = useState("progress");
   const [isloader, setIsloader] = useState(false);
   const [activeTab, setActiveTab] = useState("");
-  const [reCall, setReCall] = useState(0);
   const [coin, setCoin] = useState(false);
   const [gems, setGems] = useState(false);
   const [increaseGems, setIncreaseGems] = useState(false);
@@ -27,11 +23,6 @@ export default function StudentWeb() {
   const [balanceData, setBalanceData] = useState(null);
   const [balanceLoading, setBalanceLoading] = useState(false);
   const [balanceError, setBalanceError] = useState(null);
-  const [cardLoading, setCardLoading] = useState(false);
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [courseId, setCourseId] = useState(0);
-  const [progressData, setProgressData] = useState([]);
   const [reCallCoins, setReCallCoins] = useState(1);
   const [isLoader, setIsLoader] = useState(false);
   const [isPopupOpenBuy, setIsPopupOpenBuy] = useState(false);
@@ -47,21 +38,20 @@ export default function StudentWeb() {
   const [subjectData, setSubjectData] = useState(null);
   const [subjectLoading, setSubjectLoading] = useState(true);
   const [subjectError, setSubjectError] = useState(null);
-  const[studentId,setStudentid] = useState(0);
+  const [studentId, setStudentid] = useState(0);
   const [recallUserApi, setRecallUserApi] = useState(0);
-  const[notifications,setNotifications] = useState([]);
+  const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {
     setIsloader(true);
     const fetchNotifications = async () => {
       try {
-        const response = await axiosInstance.get("/studentapis/read_notification");
-
-        if(response.data.status == 'SUCCESS'){
-        setNotifications(response.data);
-        console.log('read_notification',response);
+        const response = await axiosInstance.get(
+          "/studentapis/read_notification"
+        );
+        if (response.data.status == "SUCCESS") {
+          setNotifications(response.data);
         }
-
       } catch (error) {
         console.error("Error fetching notifications:", error);
       } finally {
@@ -196,26 +186,13 @@ export default function StudentWeb() {
     }
   };
 
-  // const {
-  //   data: subjectData,
-  //   loading: subjectLoading,
-  //   error: subjectError,
-  // } = useApi(
-  //   {
-  //     url: `studentapis/badge_profile?student_id=2`,
-  //   },
-  //   [] // Empty dependency array to fetch once on component mount
-  // );
-
   useEffect(() => {
     const fetchBadgeProfile = async () => {
       try {
         setSubjectLoading(true);
-        const response = await axiosInstance.get(
-          "studentapis/badge_profile"
-        );
-        if(response.status == 200){
-        setSubjectData(response.data);
+        const response = await axiosInstance.get("studentapis/badge_profile");
+        if (response.status == 200) {
+          setSubjectData(response.data);
         }
       } catch (error) {
         setSubjectError(error.message || "Something went wrong");
@@ -272,8 +249,7 @@ export default function StudentWeb() {
         }`}
       >
         {/* <Feedback studentId={studentId}/> */}
-        <Notification notifications={notifications} setIsloader={setIsloader}/>
-
+        <Notification notifications={notifications} setIsloader={setIsloader} />
       </div>
 
       {isPopupOpenBuy && (
@@ -389,7 +365,7 @@ export default function StudentWeb() {
         </div>
       )}
 
-{isloader ? <Loader /> : ""}
+      {isloader ? <Loader /> : ""}
     </div>
   );
 }

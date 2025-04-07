@@ -1,5 +1,4 @@
 "use client";
-// import '../../../../public/style/student.css';
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
@@ -40,9 +39,8 @@ const RightSection = ({
   setInfoCoin,
   setInfoGems,
   newCourseId,
-  newChapterId
+  newChapterId,
 }) => {
-
   const [activeCourseId, setActiveCourseId] = useState(null);
   const [fetchedCourseIds, setFetchedCourseIds] = useState(new Set());
   const [curGems, setCurGems] = useState(null);
@@ -60,10 +58,10 @@ const RightSection = ({
   const [balanceDataFetch, setBalanceDataFetch] = useState(0);
 
   const router = useRouter();
-
   const handleClosePopup = () => {
     setIsPopupOpenBuy(false);
   };
+
   useEffect(() => {
     if (coinStatus) {
       setIncrease(increaseValue);
@@ -206,7 +204,6 @@ const RightSection = ({
           console.error("Error making API call:", error.message);
         }
       } finally {
-        // setReCallCard((prevValue) => (prevValue == 1 ? 0 : 1));
         setIsLoader(false);
       }
     }
@@ -222,7 +219,7 @@ const RightSection = ({
       `student/progresschapter?chapterid=${newChapterId}&courseid=${newCourseId}`
     );
   };
- 
+
   return (
     <div className="rightSection">
       <div
@@ -236,7 +233,14 @@ const RightSection = ({
           <Image src={Coin} alt="Discovery Coins" width={30} height={30} />
         </div>
         <div className="card-content">
-          <div style={{ display: "flex", alignItems: "center", gap: "5px" , fontWeight:'700' }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "5px",
+              fontWeight: "700",
+            }}
+          >
             <span>Discovery Coins</span>
             <Image
               src={info}
@@ -254,7 +258,10 @@ const RightSection = ({
         </div>
         <Image src={MtCoins} alt="Multi Coins" className="mlt" />
       </div>
-      <div className="std-card gems-card" style={{ border: "1px solid #00A763" }}>
+      <div
+        className="std-card gems-card"
+        style={{ border: "1px solid #00A763" }}
+      >
         <div
           className="cardimg"
           style={{ border: "1px solid #00A763", backgroundColor: "#70D8404A" }}
@@ -262,7 +269,14 @@ const RightSection = ({
           <Image src={Gems} alt="Gems" width={30} height={30} />
         </div>
         <div className="card-content">
-          <div style={{ display: "flex", alignItems: "center", gap: "5px" , fontWeight:'700' }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "5px",
+              fontWeight: "700",
+            }}
+          >
             <span>Gems</span>
             <Image
               src={info}
@@ -282,57 +296,39 @@ const RightSection = ({
         </button>
         <Image src={MtGems} alt="Multi Gems" className="mlt" />
       </div>
-      {chapterStatus == 0 && (
-        <>
-          <div className="line"></div>
-          {subjectData?.data?.map((subject) => (
-            <div
-              key={subject.course_id}
-              className={`std-card ${
-                courseIdActive == subject.course_id ? "active" : ""
-              }`}
-              onClick={() =>
-                handleCardClick(
-                  subject.course_id,
-                  subject.section_id,
-                  subject.message,
-                  setReCallCard,
-                  setIsLoader
-                )
-              }
-            >
-              <div className="cardimg">
-                <Image
-                  src={subject.icon}
-                  alt={`${subject.subject_name} Icon`}
-                  width={30}
-                  height={30}
-                />
-              </div>
-              <div className="card-content">
-                <span>{subject.subject_name}</span>
-                {subject.message && (
-                  <h4 className="new-label">{subject.message}</h4>
-                )}
-              </div>
-            </div>
-          ))}
-        </>
-      )}
-
-{/* {chapterStatus == 1 && (
-<>
-<div className="chapter-progress-card">
-        <div className="chapter-content">
-          <span>Your chapter progress</span>
-          <button className="journey-button" onClick={handleProgressBack} >
-            {" "}
-            View Progress
-          </button>
+      <div className="line"></div>
+      {subjectData?.data?.map((subject) => (
+        <div
+          key={subject.course_id}
+          className={`std-card ${
+            courseIdActive == subject.course_id ? "active" : ""
+          }`}
+          onClick={() =>
+            handleCardClick(
+              subject.course_id,
+              subject.section_id,
+              subject.message,
+              setReCallCard,
+              setIsLoader
+            )
+          }
+        >
+          <div className="cardimg">
+            <Image
+              src={subject.icon}
+              alt={`${subject.subject_name} Icon`}
+              width={30}
+              height={30}
+            />
+          </div>
+          <div className="card-content">
+            <span>{subject.subject_name}</span>
+            {subject.message && (
+              <h4 className="new-label">{subject.message}</h4>
+            )}
+          </div>
         </div>
-      </div>
-      </>
-)} */}
+      ))}
     </div>
   );
 };
