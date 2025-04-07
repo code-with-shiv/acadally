@@ -653,7 +653,7 @@ const StudentPerformance = () => {
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
                                 <div className="tch_repo_tooltip">
                                     <h3>Completion</h3>
-                                    <p>% of students who attempted the quiz out of total assigned students</p>
+                                    <p>% of units completed out of total assigned units</p>
                                 </div>
                             </div>
                         </div>
@@ -676,7 +676,7 @@ const StudentPerformance = () => {
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
                                 <div className="tch_repo_tooltip">
                                     <h3>Accuracy</h3>
-                                    <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
+                                    <p>% of correct attempts out of total attempts in it</p>
                                 </div>
                             </div>
                         </div>
@@ -762,7 +762,7 @@ const StudentPerformance = () => {
             {filteredChapters.length > 0 ? (
         filteredChapters.map((chapter, index) => (
                 // {studentPerformance?.chapters.map((chapter, index) => (
-                    <div key={index} className="chart-section topic-title mb20">
+                    <div key={index} className="chart-section topic-title mb20"  onClick={() => handleStudentClick(class_id, course_id, chapter.chapter_id, student_id)}>
                         <div className="assignment" style={{ width: '30%' }}>
                             <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
                                 <Image src={ReportChapter} alt="Chapter Icon" width={50} height={50} />
@@ -900,11 +900,11 @@ const StudentPerformance = () => {
                                                                             </div>
                                                                            <div style={{ margin: '5px 0px' }}>
                                                                                <h3 style={{ margin: '0px' }}>Completion</h3>
-                                                                               <p>% of students who attempted the quiz out of total assigned students</p>
+                                                                               <p>% of units completed out of total assigned units</p>
                                                                            </div>
                                                                            <div style={{ margin: '5px 0px' }}>
                                                                                <h3 style={{ margin: '0px' }}>Accuracy</h3>
-                                                                               <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
+                                                                               <p>% of correct attempts out of total attempts in it</p>
                                                                            </div>
                                                                            
                                                                        </div>

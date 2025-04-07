@@ -217,7 +217,7 @@ const Todo = () => {
 
               <div className='dfjs '>
                 <div className='df'>
-                  <p className="chapter-name" style={{ fontSize: '18px', color: '#6166AE' }}>
+                  <p className="chapter-name" style={{ fontSize: '16px', color: '#6166AE' }}>
                     {task.notification_message.title}
                   </p>
                   <p className="subheading">{task.notification_message.message}</p>
@@ -248,7 +248,7 @@ const Todo = () => {
 
               <div className='dfjs '>
                 <div className='df'>
-                  <p className="chapter-name" style={{ fontSize: '18px', color: '#6166AE' }}>
+                  <p className="chapter-name" style={{ fontSize: '16px', color: '#6166AE' }}>
                     {task.notification_message.title}
                   </p>
                   <p className="subheading">{task.notification_message.message}</p>
@@ -289,7 +289,7 @@ const Todo = () => {
                 <div className="df ml10">
                   <p
                     className="chapter-name"
-                    style={{ fontSize: "18px", color: "#6166AE" }}
+                    style={{ fontSize: "16px", color: "#6166AE" }}
                   >
                     {task.notification_message.title}
                   </p>

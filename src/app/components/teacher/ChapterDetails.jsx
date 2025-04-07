@@ -58,7 +58,7 @@ const Mensuration = () => {
   const [isCLTChecked, setIsCLTChecked] = useState(false);
   const [isAllTopicsAssigned, setIsAllTopicsAssigned] = useState(true);
   const [selectAllChecked, setSelectAllChecked] = useState(false);
-
+  const[quizType,setQuizType] = useState('');
 
   useEffect(() => {
     if (ChapterData?.end_confirmation_disabled !== undefined) {
@@ -513,6 +513,16 @@ const Mensuration = () => {
 
       const transformedData = transformApiResponse(response);
 
+      let quiz_type =
+      type == "PE"
+        ? "Quest"
+        : type == "CLT"
+        ? "Milestone"
+        : type == "CRQ"
+        ? "Readiness"
+        : "";
+
+      setQuizType(quiz_type);
       setSelectedAssignment(transformedData);
       setDummyQuestions(transformedData);
     } catch (err) {
@@ -591,18 +601,18 @@ const Mensuration = () => {
     }
   }, [classOptionsData]);
 
-  const stripHTML = (html) => {
-    let cleaned = html.replace(/<img[^>]*src="([^"]+)"[^>]*>/g, '<img src="$1" />'); // Preserve <img> tags
-    cleaned = cleaned.replace(/<[^>]*>/g, "");
-    cleaned = cleaned.replace(/&nbsp;/g, " ");
-    cleaned = cleaned.replace(/&amp;/g, "&");
-    cleaned = cleaned.replace(/&lt;/g, "<");
-    cleaned = cleaned.replace(/&gt;/g, ">");
-    cleaned = cleaned.replace(/&quot;/g, '"');
-    cleaned = cleaned.replace(/([.:])([^ ])/g, "$1 $2");
+  // const stripHTML = (html) => {
+  //   let cleaned = html.replace(/<img[^>]*src="([^"]+)"[^>]*>/g, '<img src="$1" />'); // Preserve <img> tags
+  //   cleaned = cleaned.replace(/<[^>]*>/g, "");
+  //   cleaned = cleaned.replace(/&nbsp;/g, " ");
+  //   cleaned = cleaned.replace(/&amp;/g, "&");
+  //   cleaned = cleaned.replace(/&lt;/g, "<");
+  //   cleaned = cleaned.replace(/&gt;/g, ">");
+  //   cleaned = cleaned.replace(/&quot;/g, '"');
+  //   cleaned = cleaned.replace(/([.:])([^ ])/g, "$1 $2");
 
-    return cleaned;
-  };
+  //   return cleaned;
+  // };
 
 
   const mathJaxConfig = {
@@ -615,7 +625,7 @@ const Mensuration = () => {
   };
   
   const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
-    router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
+    router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
   };
   return (
     (
@@ -730,10 +740,11 @@ const Mensuration = () => {
                           className="chapter-name"
                           style={{ fontSize: "18px", color: "#6166AE", cursor: "pointer" }}
                         >
-                          {ChapterData?.crq?.name} {/* Display the CRQ name */}
+                          {ChapterData?.crq?.name}
                         </p>
                         <p className="subheading">
-                          Mensuration -{" "}
+                          {/* Mensuration -{" "} */}
+                          {ChapterData?.chapter_name} -{" "}
                           <span style={{ color: "#6166AE", fontWeight: "600", cursor: "pointer" }} onClick={() => {
                             handleQuestionData(
                               ChapterData.class_id,
@@ -812,7 +823,7 @@ const Mensuration = () => {
                           />
                           <span
                             className="chapter-name"
-                            style={{ fontSize: "18px", color: "#535353" }}
+                            style={{ fontSize: "16px", color: "#535353" }}
                           >
                             {topic.topic_name}
                           </span>
@@ -1008,13 +1019,15 @@ const Mensuration = () => {
                     <h3 className="section-title">{ChapterData?.clt.name}</h3>
                     <div className="chart-section topic-title mb20">
                       <div className="assignment">
+                        <div style={{height:'30px' , width:'50px' , marginLeft:'-5px' , marginTop:'-5px'}}>
                         <Image
                           src={ChapterData?.clt?.image}
-                          className="icon-container"
+                          // className="icon-container"
                           alt="Assignment Icon"
-                          width={20}
-                          height={20}
+                          width={50}
+                          height={50}
                         />
+                        </div>
                         <div
                           className="df"
                           onClick={() => {
@@ -1261,7 +1274,7 @@ const Mensuration = () => {
             <div className="tch-modal-overlay">
               <div className="tch-modal-content" style={{ minWidth: "1035px" }}>
                 <div className="dfjs ">
-                  <h3 className=" ">Quest</h3>
+                  <h3 className=" ">{quizType}</h3>
                   <button
                     className="close-button"
                     onClick={() => setSelectedAssignment(null)}
@@ -1298,46 +1311,18 @@ const Mensuration = () => {
                         key={index}
                         style={{
                           display: "flex",
-                          justifyContent: "space-between",
+                          // justifyContent: "space-between",
+                          gap:'20px',
                           flexDirection: "column",
                         }}
                       >
-                       
-                       
-                        {/* <div className="question">
-                          {q.isLatex ? (
-                            <div dangerouslySetInnerHTML={{ __html: renderLatex(q.question) }} />
-                          ) : (
-                            <div>{stripHTML(q.question)}</div>
-                          )}
-                        </div>
-
-                        <div>
-                          {q.options.map((option, idx) => (
-                            <div key={idx} className="option">
-                              <span
-                                className={`option-label ${option.optiontext === q.correct ? "highlight-answer" : ""}`}
-                              >
-                                {String.fromCharCode(65 + idx)}
-                              </span>
-                              <div
-                                className="questionOption"
-                                dangerouslySetInnerHTML={{
-                                  __html: q.isLatex ? renderLatex(option.optiontext) : stripHTML(option.optiontext),
-                                }}
-                              />
-                            </div>
-                          ))}
-                        </div> */}
-
-
                           <div className="question">
                             {q.isLatex ? (
                               <div>
                                 <MathJax dangerouslySetInnerHTML={{ __html: q.question }}></MathJax>
                               </div>
                             ) : (
-                              <div dangerouslySetInnerHTML={{__html:stripHTML(q.question)}}></div>
+                              <div dangerouslySetInnerHTML={{__html:q.question}}></div>
                             )}
                           </div>
 
@@ -1351,11 +1336,11 @@ const Mensuration = () => {
                                 </span>
                                 <div className="questionOption">
                                 {q.isLatex ? (
-                              <div>
-                                <MathJax>{option.optiontext}</MathJax>
-                              </div>
+                                    <div>
+                                      <MathJax>{option.optiontext}</MathJax>
+                                    </div>
                             ) : (
-                                  <div dangerouslySetInnerHTML={{ __html: stripHTML(option.optiontext) }}></div>
+                                  <div dangerouslySetInnerHTML={{ __html: option.optiontext}}></div>
                                 )}
                                 </div>
                               </div>
@@ -1379,39 +1364,11 @@ const Mensuration = () => {
                           width: "100%",
                         }}
                       >
-                        {/* <div className="question">
-                          {dummyQuestions[currentQuestionIndex].isLatex ? (
-                            <div dangerouslySetInnerHTML={{ __html: renderLatex(dummyQuestions[currentQuestionIndex].question) }} />
-                          ) : (
-                            <div>{stripHTML(dummyQuestions[currentQuestionIndex].question)}</div>
-                          )}
-                        </div> 
-                        
-                        <div>
-                          {dummyQuestions[currentQuestionIndex].options.map((option, idx) => (
-                            <label key={idx} className="option">
-                              <input type="radio" name="answer" />
-                              <span className="option-label">{String.fromCharCode(65 + idx)}</span>
-                              <div
-                                className="questionOption"
-                                dangerouslySetInnerHTML={{
-                                  __html: dummyQuestions[currentQuestionIndex].isLatex
-                                    ? renderLatex(option.optiontext)
-                                    : stripHTML(option.optiontext),
-                                }}
-                              />
-                            </label>
-                          ))}
-                        </div> */}
-
-
                         <div className="question">
                           {dummyQuestions[currentQuestionIndex].isLatex ? (
-                            <MathJax>
-                              {dummyQuestions[currentQuestionIndex].question}
-                            </MathJax>
+                            <MathJax dangerouslySetInnerHTML={{ __html: dummyQuestions[currentQuestionIndex].question }}></MathJax>
                           ) : (
-                            <div>{stripHTML(dummyQuestions[currentQuestionIndex].question)}</div>
+                            <div dangerouslySetInnerHTML={{__html:dummyQuestions[currentQuestionIndex].question}}></div>
                           )}
                         </div>
 
@@ -1421,11 +1378,7 @@ const Mensuration = () => {
                               <input type="radio" name="answer" />
                               <span className="option-label">{String.fromCharCode(65 + idx)}</span>
                               <div className="questionOption">
-                                <MathJax>
-                                  {dummyQuestions[currentQuestionIndex].isLatex
-                                    ? option.optiontext
-                                    : stripHTML(option.optiontext)}
-                                </MathJax>
+                                <MathJax dangerouslySetInnerHTML={{ __html: dummyQuestions[currentQuestionIndex].isLatex ? option.optiontext : option.optiontext }} />
                               </div>
                             </label>
                           ))}
@@ -1437,24 +1390,13 @@ const Mensuration = () => {
                           <p className="correct-answer">
                             Correct answer is
                             <span className="answer-circle">
-                              {/* {String.fromCharCode(
-                                65 +
-                                dummyQuestions[currentQuestionIndex].options.indexOf(
-                                  dummyQuestions[currentQuestionIndex].correct
-                                )
-                              )} */}
                               {dummyQuestions[currentQuestionIndex].correct_option}
                             </span>
                           </p>
                           <h4>Solution</h4>
-                          {/* <div className="solution-content">
-                            <div dangerouslySetInnerHTML={{ __html: renderLatex(dummyQuestions[currentQuestionIndex].solution) }} />
-                          </div> */}
                           <div className="solution-content">
                             <MathJax>
-                              {dummyQuestions[currentQuestionIndex].isLatex
-                                ? dummyQuestions[currentQuestionIndex].solution
-                                : stripHTML(dummyQuestions[currentQuestionIndex].solution)}
+                              <div dangerouslySetInnerHTML={{ __html:(dummyQuestions[currentQuestionIndex].solution) }} />
                             </MathJax>
                           </div>
                         </div>
