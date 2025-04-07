@@ -98,7 +98,9 @@ const FeedbackChat = () => {
                             <div className="dfjs">
                                 <h4 className="chapter-name" style={{ fontSize: '16px' }}>Ticket No. {ticketDetails?.name} </h4>
                                 <button className="ticket-button" style={{ fontSize: '11px', padding: '5px 10px' }}>
-                                    {ticketDetails?.subject}
+                                    {/* {ticketDetails?.subject} */}
+                                    {ticketDetails?.class}
+                                
                                 </button>
                             </div>
                             <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>
@@ -107,20 +109,22 @@ const FeedbackChat = () => {
                         </div>
                     </div>
 
-                    <div className="chapter-details">
-                        <div className="class-chapters">
-                            <Image src={Chapter} alt="Issue Icon" width={20} height={20} />
-                            <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>
-                                Chapter : <span style={{ color: '#6166AE' }}>{ticketDetails?.chapter}</span>
-                            </p>
+                    {ticketDetails?.issue_type === 'Content' && (
+                        <div className="chapter-details">
+                            <div className="class-chapters">
+                                <Image src={Chapter} alt="Issue Icon" width={20} height={20} />
+                                <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>
+                                    Chapter : <span style={{ color: '#6166AE' }}>{ticketDetails?.chapter}</span>
+                                </p>
+                            </div>
+                            <div className="class-chapters" style={{ marginTop: '5px' }}>
+                                <Image src={Book} alt="Issue Icon" width={20} height={20} />
+                                <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>
+                                    Topic : <span style={{ color: '#6166AE' }}>{ticketDetails?.topic}</span>
+                                </p>
+                            </div>
                         </div>
-                        <div className="class-chapters" style={{ marginTop: '5px' }}>
-                            <Image src={Book} alt="Issue Icon" width={20} height={20} />
-                            <p style={{ margin: '0px', fontSize: '13px', fontWeight: '600' }}>
-                                Topic : <span style={{ color: '#6166AE' }}>{ticketDetails?.topic}</span>
-                            </p>
-                        </div>
-                    </div>
+                    )}
 
                     <div className='feedbackDescription'>
                         <h4>Description</h4>
@@ -168,8 +172,9 @@ const FeedbackChat = () => {
                 </div>
 
                 {/* Chat Section */}
-                {/* Show chat container only if there are messages */}
-                {messages.length > 0 && (
+
+
+                {/* {messages.length > 0 && (
                     <div className="chat-container">
                         <div className="chat-header">
                             <span>10:49 AM</span>
@@ -202,7 +207,7 @@ const FeedbackChat = () => {
                         )}
 
                     </div>
-                )}
+                )} */}
 
 
             </div>

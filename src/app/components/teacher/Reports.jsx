@@ -263,7 +263,7 @@ const Reports = () => {
 
     const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
         // Redirect to /report/class with the class_id and course_id as query parameters
-        router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
+        router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
     };
     return (
         <div className="class-overview-container">

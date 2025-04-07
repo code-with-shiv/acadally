@@ -58,7 +58,7 @@ const customStyles = {
 const issueTypeOptions = [
   { value: 'Content', label: 'Content' },
   { value: 'Tech', label: 'Technical' },
-  { value: 'Onboarding/Login', label: 'Onboarding/Login' },
+  // { value: 'Onboarding/Login', label: 'Onboarding/Login' },
   { value: 'Others', label: 'Other' },
 ];
 
@@ -100,7 +100,9 @@ const Feedback = () => {
   const [selectedTopic, setSelectedTopic] = useState(null);
   const [uploadedFiles, setUploadedFiles] = useState([]);
   const [successPopup, setSuccessPopup] = useState(false);
-
+  const [topicOptions, setTopicOptions] = useState([]);
+  const [chapterOptions, setChapterOptions] = useState([]);
+  
   const [isLoader, setIsLoader] = useState(false);
   const [activeIndex, setActiveIndex] = useState(null);
   const [errors, setErrors] = useState({});
@@ -182,17 +184,42 @@ const Feedback = () => {
     }
   }, [classId, courseId, chapterId]);
 
-  // Map chapters to dropdown options
+  // // Map chapters to dropdown options
+  // const chapterOptions = ChaptersList?.chapters?.map((chapter) => ({
+  //   value: chapter.chapter_id,
+  //   label: chapter.chapter_name,
+  // })) || [];
+
+  // setSelectedChapter(chapterOptions);
+  // // Map topics to dropdown options
+  // const topicOptions = ChapterData?.topics?.map((topic) => ({
+  //   value: topic.topic_id,
+  //   label: topic.topic_name,
+  // })) || [];
+  // setSelectedTopic(topicOptions);
+
+
+
+// Inside your component
+useEffect(() => {
+  // Only map chapters to dropdown options if ChaptersList is available
   const chapterOptions = ChaptersList?.chapters?.map((chapter) => ({
     value: chapter.chapter_id,
     label: chapter.chapter_name,
   })) || [];
+  
+  setChapterOptions(chapterOptions);
+}, [ChaptersList]); // Only run when ChaptersList changes
 
-  // Map topics to dropdown options
+useEffect(() => {
+  // Only map topics to dropdown options if ChapterData is available
   const topicOptions = ChapterData?.topics?.map((topic) => ({
     value: topic.topic_id,
     label: topic.topic_name,
   })) || [];
+  
+  setTopicOptions(topicOptions);
+}, [ChapterData]); // Only run when ChapterData changes
 
   // Handle class selection
   const handleClassSelect = (newSectionId, newCourseId, selectedOption) => {
@@ -204,6 +231,7 @@ const Feedback = () => {
     setSelectedChapter(null);
     setChapterId(null);
     setSelectedTopic(null);
+    
   };
 
   // Handle chapter selection
@@ -398,7 +426,14 @@ const resetForm = () => {
             </div>
           </div>
           <div>
-            <button className="modal-yes-button" onClick={() => setIsModalOpen(true)} style={{ position: 'relative', top: '25px' }}>
+            <button className="modal-yes-button"
+            onClick={() => {
+              setSelectedIssueType([]);
+              setSelectedSubject([]); setSelectedChapter([]); setSelectedTopic([]);
+              setDescription(''); setUploadedFiles([]); setTopicOptions([]);setChapterOptions([]);setIsModalOpen(true)
+          }}
+
+            style={{ position: 'relative', top: '25px' }}>
               Raise a Ticket
             </button>
           </div>
