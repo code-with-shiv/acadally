@@ -1,12 +1,11 @@
 "use client";
-import Image from 'next/image';
+import Image from "next/image";
 import React, { useState, useRef, useEffect } from "react";
-import { RxCross2 } from "react-icons/rx";
 import { useRouter } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
-import ProgressPlant from '../../../../public/images/studentimg/ProgressNewPlant.svg';
+import ProgressPlant from "../../../../public/images/studentimg/ProgressNewPlant.svg";
 import ProgressHalfPlant from "../../../../public/images/studentimg/ProgressHalfPlant.svg";
-import ProgressTree from '../../../../public/images/studentimg/ProgressNewTree.svg';
+import ProgressTree from "../../../../public/images/studentimg/ProgressNewTree.svg";
 import ProgressFruitTree from "../../../../public/images/studentimg/ProgressFruitTree.svg";
 import InfoTooltip from "../../../../public/images/studentimg/InfoTooltip.svg";
 import NoIcon from "../../../../public/images/studentimg/NoIcon.svg";
@@ -22,11 +21,9 @@ const Progress = ({
   setProgressChapterRight,
   courseId,
 }) => {
-  console.log("progressData", progressData);
   const router = useRouter();
   const [isLoader, setIsLoader] = useState(false);
   const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
-
   const [isPopupOpenTooltip, setIsPopupOpenTooltip] = useState(false);
 
   // Mapping sequence values to images
@@ -44,16 +41,15 @@ const Progress = ({
         setIsPopupOpenTooltip(false);
       }
     }
-  
+
     if (isPopupOpenTooltip) {
       document.addEventListener("mousedown", handleClickOutside);
     }
-  
+
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isPopupOpenTooltip]);
-  
 
   const handleChapterClick = async (chapter) => {
     setIsLoader(true);
@@ -63,7 +59,6 @@ const Progress = ({
   };
   return (
     <div className="progress-container">
-
       <h2 className="progresstitle">
         All Chapters ({progressData.data.length})
         <div className="std_repo_tooltip-container">
@@ -75,25 +70,55 @@ const Progress = ({
           </button>
           {isPopupOpenTooltip && (
             <div className="popup-overlay">
-              <div ref={popupRef} className="quiz-popup-box std_repo_tooltip" style={{ width: "450px" }}>
-                <div className='tooltiphead'>
-                  <h3>The chapter progress bar shows your performance across topics and how far you’ve progressed in each topic.</h3>
+              <div
+                ref={popupRef}
+                className="quiz-popup-box std_repo_tooltip"
+                style={{ width: "450px" }}
+              >
+                <div className="tooltiphead">
+                  <h3>
+                    The chapter progress bar shows your performance across
+                    topics and how far you’ve progressed in each topic.
+                  </h3>
                 </div>
 
-                <div className="chart-Legend" style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '10px',
-                  padding: '5px 0px',
-                  maxHeight: '400px',
-                  overflowY: 'auto'
-                }}>
+                <div
+                  className="chart-Legend"
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "10px",
+                    padding: "5px 0px",
+                    maxHeight: "400px",
+                    overflowY: "auto",
+                  }}
+                >
                   {[
-                    { icon: NoIcon, title: "Unattempted", desc: "This topic hasn’t been attempted yet." },
-                    { icon: BeginnerIcon, title: "Sapling - Beginner", desc: "You need more practice to understand the basics of this topic." },
-                    { icon: DevelopingIcon, title: "Plant - Developing", desc: "You understand the basics and are making progress." },
-                    { icon: ProficientIcon, title: "Tree - Proficient", desc: "You have a solid grasp and understanding of this topic." },
-                    { icon: MasterIcon, title: "Tree with fruits - Master", desc: "You’ve mastered this topic and can tackle advanced questions." }
+                    {
+                      icon: NoIcon,
+                      title: "Unattempted",
+                      desc: "This topic hasn’t been attempted yet.",
+                    },
+                    {
+                      icon: BeginnerIcon,
+                      title: "Sapling - Beginner",
+                      desc: "You need more practice to understand the basics of this topic.",
+                    },
+                    {
+                      icon: DevelopingIcon,
+                      title: "Plant - Developing",
+                      desc: "You understand the basics and are making progress.",
+                    },
+                    {
+                      icon: ProficientIcon,
+                      title: "Tree - Proficient",
+                      desc: "You have a solid grasp and understanding of this topic.",
+                    },
+                    {
+                      icon: MasterIcon,
+                      title: "Tree with fruits - Master",
+                      desc: "You’ve mastered this topic and can tackle advanced questions.",
+                    },
                   ].map((item, i) => (
                     <div
                       key={i}
@@ -102,21 +127,22 @@ const Progress = ({
                         display: "flex",
                         alignItems: "flex-start",
                         gap: "10px",
-                        borderBottom: '1px solid #D1D1D1',
-                        // padding: '10px 0'
-                        justifyContent:'flex-start'
+                        borderBottom: "1px solid #D1D1D1",
+                        justifyContent: "flex-start",
                       }}
                     >
                       <div className="progress-icon">
                         <Image src={item.icon} alt={item.title} />
                       </div>
-                      <div className='df tootltipContentText' style={{ alignItems: "flex-start",}}>
+                      <div
+                        className="df tootltipContentText"
+                        style={{ alignItems: "flex-start" }}
+                      >
                         <h5>{item.title}</h5>
                         <p>{item.desc}</p>
                       </div>
                     </div>
                   ))}
-                  {/* Tooltip Items End */}
                 </div>
               </div>
             </div>
@@ -127,33 +153,28 @@ const Progress = ({
       <div className="chapterList">
         {progressData && progressData.data ? (
           progressData.data.map((chapter, index) => {
-
-            console.log('chapter', chapter);
-            const totaltopiccount =
-              chapter?.sequence.length;
-
-            const noAttemptCount = chapter?.sequence?.filter(topic => topic == -1).length;
-            console.log('noAttemptCount', noAttemptCount);
-            console.log('totaltopiccount', totaltopiccount);
+            const totaltopiccount = chapter?.sequence.length;
+            const noAttemptCount = chapter?.sequence?.filter(
+              (topic) => topic == -1
+            ).length;
             const finalCount = totaltopiccount - noAttemptCount;
 
             const progressPercentage =
-              totaltopiccount == 0
-                ? 0
-                : (finalCount / totaltopiccount) * 100;
-
-            console.log('progressPercentage', progressPercentage);
-            const validSequence = chapter.sequence.filter(num => [0, 1, 2, 3].includes(num));
-            console.log('sequence', validSequence);
+              totaltopiccount == 0 ? 0 : (finalCount / totaltopiccount) * 100;
+            const validSequence = chapter.sequence.filter((num) =>
+              [0, 1, 2, 3].includes(num)
+            );
 
             return (
-              <button key={index}
+              <button
+                key={index}
                 style={{
                   textDecoration: "none",
                   border: "none",
                   background: "none",
                   cursor:
-                    chapter.status === "ongoing" || chapter.status === "completed"
+                    chapter.status === "ongoing" ||
+                    chapter.status === "completed"
                       ? "pointer"
                       : "",
                 }}
@@ -164,49 +185,86 @@ const Progress = ({
                   ) {
                     handleChapterClick(chapter);
                   }
-                }}>
-                <div className={chapter.status == 'upcoming' ? "progressCardupcoming" : "progressCard"}  >
-                  <div style={{ width: '100%', padding: '10px 10px 5px' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', width: '100%' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <span className="chapterTitle">{chapter.chapter_name}</span>
-                        {chapter.status !== 'upcoming' && (
-                          <div className={chapter.status == 'completed' ? 'statusOngoingcompleted' : 'statusOngoing'}
+                }}
+              >
+                <div
+                  className={
+                    chapter.status == "upcoming"
+                      ? "progressCardupcoming"
+                      : "progressCard"
+                  }
+                >
+                  <div style={{ width: "100%", padding: "10px 10px 5px" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "5px",
+                        width: "100%",
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                        }}
+                      >
+                        <span className="chapterTitle">
+                          {chapter.chapter_name}
+                        </span>
+                        {chapter.status !== "upcoming" && (
+                          <div
+                            className={
+                              chapter.status == "completed"
+                                ? "statusOngoingcompleted"
+                                : "statusOngoing"
+                            }
                           >
-                            {chapter.status == 'completed' ? 'Previous' : 'Ongoing'}
-                            {/* {chapter.status} */}
+                            {chapter.status == "completed"
+                              ? "Previous"
+                              : "Ongoing"}
                           </div>
                         )}
                       </div>
                     </div>
-                    {chapter.status !== 'upcoming' && (
+                    {chapter.status !== "upcoming" && (
                       <>
-                        <p className="quizInfo" style={{ textAlign: 'left', margin: '0px' }}>{chapter.total_activity_completion} / {chapter.total_activity}  Topics Attempted </p>
+                        <p
+                          className="quizInfo"
+                          style={{ textAlign: "left", margin: "0px" }}
+                        >
+                          {chapter.total_activity_completion} /{" "}
+                          {chapter.total_activity} Topics Attempted{" "}
+                        </p>
                       </>
                     )}
                   </div>
-
-
-                  <div className='progressChapterContent'>
+                  <div className="progressChapterContent">
                     {validSequence.length > 0 ? (
-                      <div style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        width: `${progressPercentage}%`,  // Set the width dynamically based on the progress
-                        transition: "width 0.3s ease-in-out",
-                        position: 'relative',
-                        top: '20px',
-                        zIndex: '10',
-                        minHeight: '30px',
-                      }}>
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          width: `${progressPercentage}%`, // Set the width dynamically based on the progress
+                          transition: "width 0.3s ease-in-out",
+                          position: "relative",
+                          top: "20px",
+                          zIndex: "10",
+                          minHeight: "30px",
+                        }}
+                      >
                         {validSequence.map((num, i) => (
-                          <div key={i} style={{
-                            display: 'flex',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            flex: 1
-                          }}>
+                          <div
+                            key={i}
+                            style={{
+                              display: "flex",
+                              justifyContent: "center",
+                              alignItems: "center",
+                              flex: 1,
+                            }}
+                          >
                             <Image
                               src={imageMap[num]}
                               alt="progress stage"
@@ -216,22 +274,27 @@ const Progress = ({
                           </div>
                         ))}
                       </div>
-                    ) : <div style={{ minHeight: "30px" }}></div>}
-
+                    ) : (
+                      <div style={{ minHeight: "30px" }}></div>
+                    )}
 
                     <div className="progress-flowerbar-background">
-                      <div className="progress-flowerbar-fill" style={{ width: `${progressPercentage}%` }}></div>
+                      <div
+                        className="progress-flowerbar-fill"
+                        style={{ width: `${progressPercentage}%` }}
+                      ></div>
                     </div>
 
                     <div className="progress-bar">
-                      <div className="progress-fill" style={{ width: `${progressPercentage}%` }}></div>
+                      <div
+                        className="progress-fill"
+                        style={{ width: `${progressPercentage}%` }}
+                      ></div>
                     </div>
                   </div>
-
                 </div>
               </button>
-            )
-
+            );
           })
         ) : (
           <Loader />

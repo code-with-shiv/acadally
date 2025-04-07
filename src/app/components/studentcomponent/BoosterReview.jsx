@@ -1,21 +1,14 @@
-'use client';
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
-import { FiArrowLeft } from 'react-icons/fi';
+"use client";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { FiArrowLeft } from "react-icons/fi";
 import { RxCross1 } from "react-icons/rx";
-import VideoCamera from '../../../../public/images/studentimg/BoosterVideo.svg';
-import HexagonCheck from '../../../../public/images/studentimg/HexagonCheck.svg';
-import BoosterFlag from '../../../../public/images/studentimg/BoosterFlag.svg';
-import BostPlant from '../../../../public/images/studentimg/BostPlant.svg';
-import BostTree from '../../../../public/images/studentimg/BostTree.svg';
-import BostArrow from '../../../../public/images/studentimg/BostArrow.svg';
-import BoosterTree from '../../../../public/images/studentimg/BoosterTree.png';
-import BoosterTreeApple from '../../../../public/images/studentimg/BoosterTreeApple.png';
-import ProgressTree from '../../../../public/images/studentimg/ProgressNewTree.svg';
-import BoosterRaiseTicketIcon from "../../../../public/images/studentimg/BoosterRaiseTicketIcon.svg";
-import axiosInstance from '../../auth';
-import { useRouter, useSearchParams } from 'next/navigation';
+import HexagonCheck from "../../../../public/images/studentimg/HexagonCheck.svg";
+import BoosterFlag from "../../../../public/images/studentimg/BoosterFlag.svg";
+import ProgressTree from "../../../../public/images/studentimg/ProgressNewTree.svg";
+import axiosInstance from "../../auth";
+import { useRouter, useSearchParams } from "next/navigation";
 import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
 import opacitytree1 from "../../../../public/images/studentimg/opacitytree1.svg";
 import opacitytree2 from "../../../../public/images/studentimg/opacitytree2.svg";
@@ -33,11 +26,10 @@ import boosterLUicon from "../../../../public/images/studentimg/boosterLUicon.sv
 const BoosterReview = ({ homeId }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
-  const [videoUrl, setVideoUrl] = useState('');
+  const [videoUrl, setVideoUrl] = useState("");
   const [showVideoPopup, setShowVideoPopup] = useState(false);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [showReportPopup, setShowReportPopup] = useState(false);
-  // const progressPercentage = (80 / 100) * 100;
   const [isLoader, setIsloader] = useState(false);
   const [data, setData] = useState([]);
   const [questions, setQuestions] = useState([]);
@@ -46,9 +38,9 @@ const BoosterReview = ({ homeId }) => {
   const [progressPercentage, setProgressPercentage] = useState(0);
   const [progressLevel, setProgressLevel] = useState(0);
   const [studentData, setStudentData] = useState([]);
-  const [topicName, setTopicName] = useState('');
-  const [chapterName, setChapterName] = useState('');
-  const [subjectName, setSubjectName] = useState('');
+  const [topicName, setTopicName] = useState("");
+  const [chapterName, setChapterName] = useState("");
+  const [subjectName, setSubjectName] = useState("");
   const [luList, setLuList] = useState([]);
   // Extract parameters from the URL
   const chapterId = searchParams.get("chapterid");
@@ -61,37 +53,40 @@ const BoosterReview = ({ homeId }) => {
   const router = useRouter();
   // Store in state
   const [params, setParams] = useState({});
-  console.log('progressPercentage', progressPercentage);
-  console.log('progressLevel', progressLevel);
   useEffect(() => {
-    if (!chapterId || !sectionId || !courseId || !topicId || !version || !boosterKey) return;
+    if (
+      !chapterId ||
+      !sectionId ||
+      !courseId ||
+      !topicId ||
+      !version ||
+      !boosterKey
+    )
+      return;
 
-    if(onlytopic == 1){
+    if (onlytopic == 1) {
       setParams({
         chapter_id: chapterId,
         section_id: sectionId,
         course_id: courseId,
         topic_id: topicId,
         version: version,
-        booster_key:boosterKey,
-        only_topic:false,
+        booster_key: boosterKey,
+        only_topic: false,
       });
-    }else{
+    } else {
       setParams({
         chapter_id: chapterId,
         section_id: sectionId,
         course_id: courseId,
         topic_id: topicId,
         version: version,
-        booster_key:boosterKey,
+        booster_key: boosterKey,
       });
     }
-    
-  }, [chapterId, sectionId, courseId, topicId, version,boosterKey,onlytopic]);
+  }, [chapterId, sectionId, courseId, topicId, version, boosterKey, onlytopic]);
 
   useEffect(() => {
-    // if (!params) return; // Ensure params are set before making the API call
-    
     const fetchData = async () => {
       setIsloader(true);
       try {
@@ -100,8 +95,8 @@ const BoosterReview = ({ homeId }) => {
         });
 
         if (response.data.status == "Success") {
-
-          const progress = (response?.data?.data?.topic_bar?.topic_percentage / 100) * 100;
+          const progress =
+            (response?.data?.data?.topic_bar?.topic_percentage / 100) * 100;
           setTopicName(response?.data?.data?.topic_name);
           setChapterName(response?.data?.data?.chapter_name);
           setSubjectName(response?.data?.data?.subject_name);
@@ -114,18 +109,18 @@ const BoosterReview = ({ homeId }) => {
               question_id: item.question_id,
               question: item.question || "", // Keep the HTML content
               options: Object.values(item.options), // Convert options object to an array
-              
+
               answer: item.answer, // Selected answer
               correct_answer: item.correct_answer, // Correct answer
               correct_solution: item.correct_solution, // Solution text
-              name:item.name,
-              is_latex:item.is_latex,
-              url:item.url,
+              name: item.name,
+              is_latex: item.is_latex,
+              url: item.url,
             }));
           };
-          
-          const transformedData = transformData(response.data.data.question_data);
-          console.log("data11", transformedData);
+          const transformedData = transformData(
+            response.data.data.question_data
+          );
           setQuestions(transformedData);
           setData(transformedData);
           setIsloader(false);
@@ -135,70 +130,19 @@ const BoosterReview = ({ homeId }) => {
         console.error("Error fetching data:", err.message);
       }
     };
-    if(params.section_id > 0){
-    fetchData();
+    if (params.section_id > 0) {
+      fetchData();
     }
   }, [params]); // Depend on `params`
 
-
-
-  // Transformation function defined outside of useEffect
-  
-
-
-  // const questions = [
-  //     {
-  //         question: "Which of the following groups of nutrients are called 'energy giving nutrients'?",
-  //         options: ['Carbohydrates and proteins', 'Fats and proteins', 'Carbohydrates and fats', 'Proteins and vitamins'],
-  //         answer: 3,
-  //         correct_answer:2,
-  //         correct_solution:"solution text will be shown here"
-  //     },
-  //     {
-  //         question: "What is the primary source of energy for the body?",
-  //         options: ['Vitamins', 'Carbohydrates', 'Proteins', 'Fats'],
-  //         answer: 1,
-  //         correct_answer:1,
-  //         correct_solution:"solution text will be shown here"
-  //     },
-  //     {
-  //         question: "Which of the following groups of nutrients are called 'energy giving nutrients'?",
-  //         options: ['Carbohydrates and proteins', 'Fats and proteins', 'Carbohydrates and fats', 'Proteins and vitamins'],
-  //         answer: 3,
-  //         correct_answer:0,
-  //         correct_solution:"solution text aaaa will be shown here"
-  //     },
-  //     {
-  //         question: "What is the primary source of energy for the body?",
-  //         options: ['Vitamins', 'Carbohydrates', 'Proteins', 'Fats'],
-  //         answer: 1,
-  //         correct_answer:2,
-  //         correct_solution:"solution text ddddd will be shown here"
-  //     },
-  //     // Add 3 more questions as needed
-  // ];
-
-
-  const handleSubmitQuiz = () => {
-    alert('Quiz submitted!');
-  };
-
   const handleShowVideoClick = () => {
-
     const currentQuestion = questions[currentQuestionIndex]?.url;
     // const videoURL = "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/6440ca19fac3f5d6b7bede74/main.mp4";
     setVideoUrl(currentQuestion);
     setShowVideoPopup(true);
   };
 
-
-
-
-
-
-  // const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [isOptionSelected, setIsOptionSelected] = useState(false);
-
   const handleNextQuestion = () => {
     if (currentQuestionIndex < questions?.length - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
@@ -213,74 +157,41 @@ const BoosterReview = ({ homeId }) => {
       setIsOptionSelected(false);
     }
   };
-  
-
-  console.log('params', params.chapter_id);
-  console.log('params', params.course_id);
-
-
-
   const handleQuitReview = async () => {
     setIsloader(true);
-    console.log('params', params);
-
     try {
-      const response = await axiosInstance.post('/test_generator/start_paa', {
+      const response = await axiosInstance.post("/test_generator/start_paa", {
         section_id: params.section_id,
         course_id: params.course_id,
         chapter_id: params.chapter_id,
         topic_id: params.topic_id,
         lu_ids: luList,
-        chapter_name:chapterName,
-        subject_name:subjectName,
-        topic_name:topicName
+        chapter_name: chapterName,
+        subject_name: subjectName,
+        topic_name: topicName,
       });
-      // setIsBoosterPopupOpen(false);
-      // console.log('responseresponse',response);
+      if (response.data.status == "Success") {
+        localStorage.removeItem("paa");
+        localStorage.setItem("paa", JSON.stringify(response.data));
 
-      if(response.data.status == 'Success'){
-        localStorage.removeItem('paa');
-        localStorage.setItem('paa',JSON.stringify(response.data));
-
-        router.push(
-          `/student/booster?&home=${homeId}`
-        );
+        router.push(`/student/booster?&home=${homeId}`);
         setIsloader(false);
-        // setIsBoosterPopupOpen(false);
       }
-
-      console.log('PAA Test Started:', response.data);
     } catch (error) {
-    //   setIsBoosterPopupOpen(false);
-    setIsloader(false);
-      console.error('Error starting PAA test:', error);
+      setIsloader(false);
+      console.error("Error starting PAA test:", error);
     }
-
-
-    // if (homeId == 1) {
-    //   router.push(`/student?chapterId=${params.chapter_id}&courseId=${params.course_id}`);
-    // } else if (homeId == 2) {
-    //   router.push(`/student/progresschapter?chapterid=${params.chapter_id}&courseid=${params.course_id}`);
-    // } else {
-    //   router.push(`/student/`);
-    // }
-    // setIsloader(false);
-  }
-  // useEffect(() => {
-  //   if (window.MathJax) {
-  //     window.MathJax.typesetPromise().catch((err) =>
-  //       console.error("MathJax typesetting failed:", err)
-  //     );
-  //   }
-  // }, [currentQuestionIndex]);
-
+  };
   useEffect(() => {
     // When using better-react-mathjax, typesetting is handled by the MathJaxContext
-    // We only need to manually trigger typesetting in special cases
     const timer = setTimeout(() => {
-      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
-        window.MathJax.typesetPromise()
-          .catch((err) => console.error("MathJax typesetting failed:", err));
+      if (
+        window.MathJax &&
+        typeof window.MathJax.typesetPromise === "function"
+      ) {
+        window.MathJax.typesetPromise().catch((err) =>
+          console.error("MathJax typesetting failed:", err)
+        );
       }
     }, 100); // Small delay to ensure content is rendered
     return () => clearTimeout(timer);
@@ -294,15 +205,10 @@ const BoosterReview = ({ homeId }) => {
         );
         if (response.data.status == "Success") {
           setStudentData(response.data.data);
-          //   setUserName(response.data.data.username);
-          //   setStudentid(response.data.data);
-          console.log('response.data.data.studnet_id', response.data.data.student_id)
         }
       } catch (err) {
         console.error("Error fetching student info:", err);
-        // setError(err.message);
       } finally {
-        // setIsLoading(false);
       }
     };
     fetchStudentInfo();
@@ -313,7 +219,6 @@ const BoosterReview = ({ homeId }) => {
     const selectedIssues = Object.keys(checkboxValues).filter(
       (key) => checkboxValues[key]
     );
-    console.log('studentData', studentData);
     let descriptions = [];
 
     if (checkboxValues.typo_in_question == true) {
@@ -336,11 +241,7 @@ const BoosterReview = ({ homeId }) => {
     }
 
     let description = descriptions.join(", ");
-    console.log('description', description);
-
-    let questionValue = `RQ - ${reportedQuestionId}`
-    // console.log('data',data);
-
+    let questionValue = `RQ - ${reportedQuestionId}`;
     const formData = new FormData();
     formData.append("userid", studentData?.student_id || "");
     formData.append("class", studentData?.section_name || "");
@@ -349,7 +250,7 @@ const BoosterReview = ({ homeId }) => {
     formData.append("school", studentData?.school_name || "");
     formData.append("chapter", chapterName || "");
     formData.append("topic", topicName || "");
-    formData.append("activities", 'Booster' || "");
+    formData.append("activities", "Booster" || "");
     formData.append("subject", questionValue || "");
     formData.append("status", "Open");
     formData.append("priority", "");
@@ -359,23 +260,24 @@ const BoosterReview = ({ homeId }) => {
     formData.append("description", description || "");
     formData.append("subjects", subjectName || "");
 
-    formData.forEach((value, key) => {
-      console.log(`${key}:`, value);
-    });
+    // formData.forEach((value, key) => {
+    //   console.log(`${key}:`, value);
+    // });
 
     try {
-      const response = await axiosInstance.post('/onboarding/add_ticket/', formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",  // ✅ Ensures correct format for file uploads
-        },
-      });
-      console.log('responseresponse', response);
-
-
+      const response = await axiosInstance.post(
+        "/onboarding/add_ticket/",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data", // ✅ Ensures correct format for file uploads
+          },
+        }
+      );
       setShowReportPopup(false); // Close the popup
       setIsloader(false);
 
-      toast.success('Ticket Created Successfully!', {
+      toast.success("Ticket Created Successfully!", {
         position: "bottom-center",
         autoClose: 5000,
         hideProgressBar: false,
@@ -423,183 +325,137 @@ const BoosterReview = ({ homeId }) => {
   const handleReportClick = () => {
     setTextareaValue("");
     const currentQuestion = questions[currentQuestionIndex];
-    console.log(currentQuestion);
-    console.log('question_id', currentQuestion.question_id);
     setReportedQuestionId(currentQuestion.question_id);
     setShowReportPopup(true); // Open modal
     // Report
   };
-
-   
-    
-  // Update the MathJax config to be more flexible
-  // const mathJaxConfig = {
-  //   tex: {
-  //     inlineMath: [["$", "$"], ["\\(", "\\)"]],
-  //     displayMath: [["$$", "$$"], ["\\[", "\\]"]],
-  //     processEscapes: true
-  //   },
-  //   options: {
-  //     enableMenu: false,  // Disable the context menu
-  //     skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
-  //     ignoreHtmlClass: 'tex2jax_ignore'
-  //   },
-  //   startup: {
-  //     typeset: false  // Don't typeset on startup - we'll handle it manually
-  //   }
-  // };
-
-  // Simplify the processMathJaxContent function
-  // const processMathJaxContent = (inputString) => {
-  //   if (!inputString) return [""];
-    
-  //   // Just clean up the input and return it wrapped in delimiters
-  //   const cleanedInput = inputString
-  //     .replace("\\begin{aligned}", "")
-  //     .replace("\\end{aligned}", "")
-  //     .replaceAll("&", "")
-  //     .trim();
-    
-  //   return [`${cleanedInput}`]; // Return without LaTeX delimiters - MathJax component will add them
-  // };
-
-
   const mathJaxConfig = {
     tex: {
-      inlineMath: [["$", "$"], ["\\(", "\\)"]],
-      displayMath: [["$$", "$$"], ["\\[", "\\]"]],
-      processEscapes: true
+      inlineMath: [
+        ["$", "$"],
+        ["\\(", "\\)"],
+      ],
+      displayMath: [
+        ["$$", "$$"],
+        ["\\[", "\\]"],
+      ],
+      processEscapes: true,
     },
     startup: {
-      typeset: true
+      typeset: true,
     },
     options: {
-      enableMenu: false,  // Disable the right-click menu
+      enableMenu: false, // Disable the right-click menu
       renderActions: {
         addMenu: [], // Disable the menu
-      }
-    }
+      },
+    },
   };
 
   return (
     <MathJaxContext config={mathJaxConfig}>
-    <div className="booster-container">
+      <div className="booster-container">
+        <div className="dfjs">
+          <div className="progressheader">
+            <span style={{ display: "flex" }} onClick={handleQuitReview}>
+              <FiArrowLeft className="booster-backicon" />
+            </span>
+            <h2>Booster</h2>
+          </div>
 
-      <div className="dfjs">
-        <div className="progressheader">
-          <span style={{ display: 'flex' }} onClick={handleQuitReview}>
-            <FiArrowLeft className="booster-backicon" />
-          </span>
-          <h2>Booster</h2>
-        </div>
-
-        <span className='boosterReport' onClick={() => { handleReportClick(); setShowReportPopup(true) }}>
-          <Image src={BoosterFlag} alt="Booster Flag" width={20} height={20} />
-          Report
-        </span>
-      </div>
-
-      <div className="progressCard">
-        <div style={{ width: "100%", padding: "10px 10px 5px" }}>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "5px",
-              width: "100%",
+          <span
+            className="boosterReport"
+            onClick={() => {
+              handleReportClick();
+              setShowReportPopup(true);
             }}
           >
+            <Image
+              src={BoosterFlag}
+              alt="Booster Flag"
+              width={20}
+              height={20}
+            />
+            Report
+          </span>
+        </div>
+
+        <div className="progressCard">
+          <div style={{ width: "100%", padding: "10px 10px 5px" }}>
             <div
               style={{
                 display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
+                flexDirection: "column",
+                gap: "5px",
+                width: "100%",
               }}
             >
-              <span className="chapterTitle" style={{ color: "#8AB424" }}>
-                {topicName}
-              </span>
-              {/* <span>
-                <Image
-                  src={BoosterRaiseTicketIcon}
-                  alt="plant"
-                  width={25}
-                  height={25}
-                />
-              </span> */}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                }}
+              >
+                <span className="chapterTitle" style={{ color: "#8AB424" }}>
+                  {topicName}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div style={{ position: "relative", top: "-4px" }}>
+            <div
+              className="plant-container"
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flex: 1,
+                top: "20px",
+              }}
+            >
+              <Image
+                src={ProgressNewPlant}
+                alt="plant"
+                width={35}
+                height={35}
+              />
+              <Image
+                src={progressLevel >= 1 ? ProgressHalfPlant : opacitytree1}
+                alt="plant"
+                width={35}
+                height={35}
+              />
+              <Image
+                src={progressLevel >= 2 ? ProgressTree : opacitytree3}
+                alt="plant"
+                width={35}
+                height={35}
+              />
+              <Image
+                src={progressLevel >= 3 ? ProgressFruitTree : opacitytree2}
+                alt="plant"
+                width={35}
+                height={35}
+              />
+            </div>
+            <div className="progress-flowerbar-background">
+              <div
+                className="progress-flowerbar-fill"
+                style={{ width: `${progressPercentage}%` }}
+              ></div>
+            </div>
+            <div className="progress-bar">
+              <div
+                className="progress-fill"
+                style={{ width: `${progressPercentage}%` }}
+              ></div>
             </div>
           </div>
         </div>
-        <div style={{ position: "relative", top: "-4px" }}>
-          <div
-            className="plant-container"
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flex: 1,
-              top: "20px",
-            }}
-          >
-            <Image src={ProgressNewPlant} alt="plant" width={35} height={35} />
-            {/* opacitytree1 */}
-            <Image src={progressLevel >= 1 ? ProgressHalfPlant : opacitytree1} alt="plant" width={35} height={35} />
-            <Image src={progressLevel >= 2 ? ProgressTree : opacitytree3} alt="plant" width={35} height={35} />
-            <Image src={progressLevel >= 3 ? ProgressFruitTree : opacitytree2} alt="plant" width={35} height={35} />
-          </div>
-          <div className="progress-flowerbar-background">
-            <div
-              className="progress-flowerbar-fill"
-              style={{ width: `${progressPercentage}%` }}
-            ></div>
-          </div>
-          <div className="progress-bar">
-            <div
-              className="progress-fill"
-              style={{ width: `${progressPercentage}%` }}
-            ></div>
-          </div>
-        </div>
-      </div>
-
-      {/* <div className="progressCard"  >
-                <div style={{ width: '100%', padding: '10px 10px 5px' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', width: '100%' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                            <span className="chapterTitle" style={{ color: '#8AB424' }}>Booster</span>
-                            <span><Image src={BoosterRaiseTicketIcon} alt="plant" width={25} height={25} /></span>
-                        </div>
-                    </div>
-                </div>
-                <div style={{ position: 'relative', top: '-4px' }}>
-                    <div className="plant-container" style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        flex: 1,
-                        top: '20px'
-                    }}>
-                        <Image src={ProgressTree} alt="plant" width={35} height={35} />
-                        <Image src={ProgressTree} alt="plant" width={35} height={35} />
-                        <Image src={ProgressTree} alt="plant" width={35} height={35} />
-                        <Image src={ProgressTree} alt="plant" width={35} height={35} />
-                    </div>
-
-                    <div className="progress-flowerbar-background">
-                        <div className="progress-flowerbar-fill" style={{ width: `${progressPercentage}%` }}></div>
-                    </div>
-
-                    <div className="progress-bar">
-                        <div className="progress-fill" style={{ width: `${progressPercentage}%` }}></div>
-                    </div>
-                </div>
-
-            </div> */}
-
-      <div className="question-section">
-        <div className="question-box">
-
-        <div className="boosterQuestion">
+        <div className="question-section">
+          <div className="question-box">
+            <div className="boosterQuestion">
               <div className="question-segment">
                 <span className="question-segment-img booster-review-icon">
                   <Image
@@ -609,450 +465,391 @@ const BoosterReview = ({ homeId }) => {
                     alt="Coin Icon"
                   />
                 </span>
-                <span style={{color:'#3EA8FF'}}>{questions[currentQuestionIndex]?.name || "Question"}</span>
-              </div>
-            {questions[currentQuestionIndex]?.question && (
-              <>
-            {questions[currentQuestionIndex]?.question.map((qItem, index) => (
-
-              <React.Fragment key={index}>
-                {qItem.type == "text" ? (
-                  questions[currentQuestionIndex].is_latex ? (
-                  
-                    <div
-                        style={{
-                          maxWidth: "100%",
-                          overflow: "hidden",
-                          whiteSpace: "normal",
-                          wordBreak: "break-word",
-                          display: "block",
-                          lineHeight: "1.5",
-                          padding: "5px",
-                          textAlign: "left",
-                        }}
-                      >
-              {/* {processMathJaxContent(qItem.content).map((formattedLine, index) => ( */}
-                <div 
-                  className="dummytxt" 
-                  key={`math-content-${currentQuestionIndex}-${index}`} 
-                  style={{ 
-                    border: '0',
-                    marginBottom: "5px" 
-                  }}
-                >
-                  {/* <MathJax>{formattedLine}</MathJax> */}
-                  <MathJax dangerouslySetInnerHTML={{ __html: qItem.content }}></MathJax>
-                </div>
-              {/* ))} */}
-                    </div>
-                  ) : (
-                  
-                    <p className="dummytxt" style={{border:'0'}} 
-                      dangerouslySetInnerHTML={{
-                        __html: DOMPurify.sanitize(qItem.content),
-                      }}
-                    ></p>
-                  )
-                ) : qItem.type == "image" && qItem.content ? (
-                  <Image
-                    src={qItem.content}
-                    width={200}
-                    height={200}
-                    alt="Question Image"
-                  />
-                ) : null}
-                </React.Fragment>
-            ))}
-            </>
-            )}
-            </div>
-
-          {/* <p className="boosterQuestion"
-            dangerouslySetInnerHTML={{ __html: questions[currentQuestionIndex]?.question }} /> */}
-
-          <div className="options">
-
-            {questions[currentQuestionIndex]?.options?.map((option, index) => {
-              const correctIndex = questions[currentQuestionIndex]?.correct_answer;
-              const selectedAnswer = questions[currentQuestionIndex]?.answer;
-
-              let labelClass = "";
-              let labelWrongClass = "";
-
-              // ✅ Highlight correct answer in green
-              if (index === correctIndex) {
-                labelClass = "green-card";
-
-                // 🔹 If the user selected the correct answer, add "correctanswer" class
-                if (selectedAnswer === correctIndex) {
-                  labelClass += " booster-correctanswer";
-                }
-              }
-              if (selectedAnswer !== correctIndex && index === selectedAnswer) {
-                labelWrongClass = "booster-red-card";
-              }
-
-              return (
-                <div
-                  key={index}
-                  className={`option-card ${labelWrongClass} ${labelClass}`}
-                  style={{
-                    pointerEvents: "none", // Disable pointer interactions
-                    cursor: "not-allowed", // Change cursor to indicate disabled state
-                  }}
-                >
-                  <span className="option-label-box">{String.fromCharCode(65 + index)}</span>
-
-
-<>
-                              
-                              
-                                                  {option.map((optionchild, optIndex) => (
-                                      <div key={optIndex} className="option-text">
-                                        {/* {optionchild.type === "text" ? (
-                                          processMathJaxContent(optionchild.content).map((formattedLine, lineIndex) => (
-                                            <div key={lineIndex} style={{ marginBottom: "5px" }}>
-                                              <MathJax>{formattedLine}</MathJax>
-                                            </div>
-                                          ))
-                                        ) : optionchild.type === "image" && optionchild.content ? (
-                                          <Image
-                                            src={optionchild.content}
-                                            width={200}
-                                            height={200}
-                                            alt="Option Image"
-                                          />
-                                        ) : null} */}
-                                        {optionchild.type === "text" ? (
-                                                questions[currentQuestionIndex].is_latex ? (
-                                                  // processMathJaxContent(optionchild.content).map(
-                                                  //   (formattedLine, lineIndex) => (
-                                                      <div key={optIndex} style={{ marginBottom: "5px" }}>
-                                                        {/* <MathJax>{formattedLine}</MathJax> */}
-                                                        <MathJax dangerouslySetInnerHTML={{ __html: optionchild.content }}></MathJax>
-                                                      </div>
-                                                  //   )
-                                                  // )
-                                                ) : (
-                                                  <span className="option-text"
-                                                    dangerouslySetInnerHTML={{
-                                                      __html: DOMPurify.sanitize(optionchild.content),
-                                                    }}
-                                                  ></span>
-                                                )
-                                              ) : optionchild.type === "image" && optionchild.content ? (
-                                                <Image
-                                                  src={optionchild.content}
-                                                  width={200}
-                                                  height={200}
-                                                  alt="Option Image"
-                                                />
-                                              ) : null}
-                                      </div>
-                                    ))}
-                              </>
-
-                  {/* <span className="option-text" dangerouslySetInnerHTML={{ __html: option }} /> */}
-
-                </div>
-              );
-            })}
-          </div>
-
-
-          <div className="question-video">
-            <div className=" quiz-popup-btn" style={{ margin: "0px" }}>
-              <div className="question-segment">
-                <span className="question-video-img">
-                  {" "}
-                  <Image src={HexagonCheck} alt="Coin Icon" />
+                <span style={{ color: "#3EA8FF" }}>
+                  {questions[currentQuestionIndex]?.name || "Question"}
                 </span>
-                <span style={{ color: "#5E5E5E" }}>Solution</span>
               </div>
-              {/* <div
-                className="boosterQuestionvideo"
-                onClick={handleShowVideoClick}
-              >
-                <Image src={VideoCamera} alt="Coin Icon" />
-                <span>Watch Video</span>
-              </div> */}
+              {questions[currentQuestionIndex]?.question && (
+                <>
+                  {questions[currentQuestionIndex]?.question.map(
+                    (qItem, index) => (
+                      <React.Fragment key={index}>
+                        {qItem.type == "text" ? (
+                          questions[currentQuestionIndex].is_latex ? (
+                            <div
+                              style={{
+                                maxWidth: "100%",
+                                overflow: "hidden",
+                                whiteSpace: "normal",
+                                wordBreak: "break-word",
+                                display: "block",
+                                lineHeight: "1.5",
+                                padding: "5px",
+                                textAlign: "left",
+                              }}
+                            >
+                              <div
+                                className="dummytxt"
+                                key={`math-content-${currentQuestionIndex}-${index}`}
+                                style={{
+                                  border: "0",
+                                  marginBottom: "5px",
+                                }}
+                              >
+                                <MathJax
+                                  dangerouslySetInnerHTML={{
+                                    __html: qItem.content,
+                                  }}
+                                ></MathJax>
+                              </div>
+                            </div>
+                          ) : (
+                            <p
+                              className="dummytxt"
+                              style={{ border: "0" }}
+                              dangerouslySetInnerHTML={{
+                                __html: DOMPurify.sanitize(qItem.content),
+                              }}
+                            ></p>
+                          )
+                        ) : qItem.type == "image" && qItem.content ? (
+                          <Image
+                            src={qItem.content}
+                            width={200}
+                            height={200}
+                            alt="Question Image"
+                          />
+                        ) : null}
+                      </React.Fragment>
+                    )
+                  )}
+                </>
+              )}
             </div>
-            <div style={{ marginTop: "10px" }}>
+            <div className="options">
+              {questions[currentQuestionIndex]?.options?.map(
+                (option, index) => {
+                  const correctIndex =
+                    questions[currentQuestionIndex]?.correct_answer;
+                  const selectedAnswer =
+                    questions[currentQuestionIndex]?.answer;
 
-   <>
-{questions[currentQuestionIndex]?.correct_solution.map((qItem, index) => (
-  // <div key={index}>
-  <React.Fragment key={index}>
-    {qItem.type == "text" ? (
-      questions[currentQuestionIndex].is_latex ? (
+                  let labelClass = "";
+                  let labelWrongClass = "";
+                  if (index === correctIndex) {
+                    labelClass = "green-card";
+                    if (selectedAnswer === correctIndex) {
+                      labelClass += " booster-correctanswer";
+                    }
+                  }
+                  if (
+                    selectedAnswer !== correctIndex &&
+                    index === selectedAnswer
+                  ) {
+                    labelWrongClass = "booster-red-card";
+                  }
 
-        <div
-            style={{
-              maxWidth: "100%",
-              overflow: "hidden",
-              whiteSpace: "normal",
-              wordBreak: "break-word",
-              display: "block",
-              lineHeight: "1.5",
-              padding: "5px",
-              textAlign: "left",
-            }}
-          >
-   {/* {processMathJaxContent(qItem.content).map((formattedLine, index) => ( */}
-    <div key={index} style={{ marginBottom: "5px" }}>
-      {/* <MathJax>{formattedLine}</MathJax> */}
-      <MathJax dangerouslySetInnerHTML={{ __html: qItem.content }}></MathJax>
-    </div>
-  {/* ))} */}
-        </div>
-      ) : (
-        <p
-          dangerouslySetInnerHTML={{
-            __html: DOMPurify.sanitize(qItem.content),
-          }}
-        ></p>
-      )
-    ) : qItem.type == "image" && qItem.content ? (
-      <Image
-        src={qItem.content}
-        width={200}
-        height={200}
-        alt="Question Image"
-      />
-    ) : null}
-    </React.Fragment>
-  /* </div> */
-))}
-</>
-
-              {/* <p>
-                {questions[currentQuestionIndex]?.correct_solution}
-              </p> */}
+                  return (
+                    <div
+                      key={index}
+                      className={`option-card ${labelWrongClass} ${labelClass}`}
+                      style={{
+                        pointerEvents: "none", // Disable pointer interactions
+                        cursor: "not-allowed", // Change cursor to indicate disabled state
+                      }}
+                    >
+                      <span className="option-label-box">
+                        {String.fromCharCode(65 + index)}
+                      </span>
+                      <>
+                        {option.map((optionchild, optIndex) => (
+                          <div key={optIndex} className="option-text">
+                            {optionchild.type === "text" ? (
+                              questions[currentQuestionIndex].is_latex ? (
+                                <div
+                                  key={optIndex}
+                                  style={{ marginBottom: "5px" }}
+                                >
+                                  <MathJax
+                                    dangerouslySetInnerHTML={{
+                                      __html: optionchild.content,
+                                    }}
+                                  ></MathJax>
+                                </div>
+                              ) : (
+                                <span
+                                  className="option-text"
+                                  dangerouslySetInnerHTML={{
+                                    __html: DOMPurify.sanitize(
+                                      optionchild.content
+                                    ),
+                                  }}
+                                ></span>
+                              )
+                            ) : optionchild.type === "image" &&
+                              optionchild.content ? (
+                              <Image
+                                src={optionchild.content}
+                                width={200}
+                                height={200}
+                                alt="Option Image"
+                              />
+                            ) : null}
+                          </div>
+                        ))}
+                      </>
+                    </div>
+                  );
+                }
+              )}
+            </div>
+            <div className="question-video">
+              <div className=" quiz-popup-btn" style={{ margin: "0px" }}>
+                <div className="question-segment">
+                  <span className="question-video-img">
+                    {" "}
+                    <Image src={HexagonCheck} alt="Coin Icon" />
+                  </span>
+                  <span style={{ color: "#5E5E5E" }}>Solution</span>
+                </div>
+              </div>
+              <div style={{ marginTop: "10px" }}>
+                <>
+                  {questions[currentQuestionIndex]?.correct_solution.map(
+                    (qItem, index) => (
+                      <React.Fragment key={index}>
+                        {qItem.type == "text" ? (
+                          questions[currentQuestionIndex].is_latex ? (
+                            <div
+                              style={{
+                                maxWidth: "100%",
+                                overflow: "hidden",
+                                whiteSpace: "normal",
+                                wordBreak: "break-word",
+                                display: "block",
+                                lineHeight: "1.5",
+                                padding: "5px",
+                                textAlign: "left",
+                              }}
+                            >
+                              <div key={index} style={{ marginBottom: "5px" }}>
+                                <MathJax
+                                  dangerouslySetInnerHTML={{
+                                    __html: qItem.content,
+                                  }}
+                                ></MathJax>
+                              </div>
+                            </div>
+                          ) : (
+                            <p
+                              dangerouslySetInnerHTML={{
+                                __html: DOMPurify.sanitize(qItem.content),
+                              }}
+                            ></p>
+                          )
+                        ) : qItem.type == "image" && qItem.content ? (
+                          <Image
+                            src={qItem.content}
+                            width={200}
+                            height={200}
+                            alt="Question Image"
+                          />
+                        ) : null}
+                      </React.Fragment>
+                    )
+                  )}
+                </>
+              </div>
             </div>
           </div>
-        </div>
-
-        <div className="button-section" style={{ marginTop: "40px" }}>
-          
-          {/* <button className="btn-rgt" style={{ width: '180px', height: '50PX' }} onClick={() => setShowSubmitPopup(true)}>
-                        Next
-                    </button> */}
-
-          {/* <button
-                        className="btn-rgt"
-                        style={{ width: '180px', height: '50px' }}
-                        onClick={handleNextQuestion}
-                        // disabled={!isOptionSelected}
-                    >
-                        Next
-                    </button> */}
-          {/* handleQuitReview */}
-          {/* {currentQuestionIndex == questions?.length - 1 ? (
-        <button
-            className="btn-rgt"
-            style={{ width: '180px', height: '50px' }}
-            onClick={() => setShowSubmitPopup(true)}
-        >
-            Submit
-        </button>
-    ) : ( */}
-
-            <button 
-            className="btn-lft"
-              onClick={handlePreviousQuestion} 
+          <div className="button-section" style={{ marginTop: "40px" }}>
+            <button
+              className="btn-lft"
+              onClick={handlePreviousQuestion}
               disabled={currentQuestionIndex === 0}
-              style={{ width: '180px', height: '50px', opacity: currentQuestionIndex === 0 ? 0.4 : 1, cursor: currentQuestionIndex === 0 ? "not-allowed" : "pointer" }}
+              style={{
+                width: "180px",
+                height: "50px",
+                opacity: currentQuestionIndex === 0 ? 0.4 : 1,
+                cursor: currentQuestionIndex === 0 ? "not-allowed" : "pointer",
+              }}
             >
               Previous
             </button>
-
-
-          <button
-            className="btn-rgt"
-            style={{ width: '180px', height: '50px' }}
-            onClick={currentQuestionIndex == questions?.length - 1 ? handleQuitReview : handleNextQuestion}
-          >
-            Next
-          </button>
-          {/* )} */}
-
-
-        </div>
-      </div>
-
-
-      {showVideoPopup && (
-        <div className="popup-overlay">
-          <div
-            className="quiz-popup-box"
-            style={{ minWidth: "800px", minHeight: "500px" }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                margin: "20px 0",
-              }}
+            <button
+              className="btn-rgt"
+              style={{ width: "180px", height: "50px" }}
+              onClick={
+                currentQuestionIndex == questions?.length - 1
+                  ? handleQuitReview
+                  : handleNextQuestion
+              }
             >
-              <h6 style={{ fontSize: "18px" }}>Solution Video</h6>
-              <button
-                onClick={() => setShowVideoPopup(false)}
-                className="close-btn"
-                style={{ position: 'relative' }}
-              >
-                <RxCross1 size={16} />
-              </button>
-            </div>
-            <div className="video-container">
-              <iframe
-                width="100%"
-                height="400px"
-                src={videoUrl}
-                frameBorder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              ></iframe>
-            </div>
+              Next
+            </button>
           </div>
         </div>
-      )}
 
-
-
-      {showReportPopup && (
-        // <div className="popup-overlay">
-        //     <div className="quiz-popup-box" style={{ minWidth: '500px' }}>
-        //         <h3 style={{ width: '60%', margin: '0 auto' }}>What is the issue in this question?</h3>
-        //         <p style={{ fontSize: '18', fontWeight: '700', textAlign: 'left', marginTop: '20px' }} >Select Issue Type</p>
-        //         <div className="report-issue-options boosterCheckbox">
-        //             <label ><input type="checkbox" /> This question seems incorrect</label>
-        //             <label><input type="checkbox" /> This question is unclear</label>
-        //             <label><input type="checkbox" /> There is no correct option</label>
-        //             <label><input type="checkbox" /> I can not see the image</label>
-        //             <label><input type="checkbox" /> There is a mistake in the image</label>
-        //             <label><input type="checkbox" /> There is some tech issue</label>
-        //         </div>
-        //         <div style={{ marginTop: '10px', textAlign: 'left' }}>
-        //             <p>Describe the issue:</p>
-        //             <textarea placeholder="Type here" rows="4" className="booster-report-textarea"></textarea>
-        //         </div>
-        //         <div className="quiz-popup-btn" style={{ gap: '15px' }}>
-        //             <button onClick={() => setShowReportPopup(false)} className="btn-lft" style={{ width: '100%' }}>Cancel</button>
-        //             <button onClick={() => setShowReportPopup(false)} className="btn-rgt" style={{ width: '100%' }}>Submit Issue</button>
-        //         </div>
-        //     </div>
-        // </div>
-
-        <div className="popup-overlay">
-          <div className="quiz-popup-box" style={{ minWidth: "500px" }}>
-            <h3 style={{ fontSize: "22", textAlign: "left" }}>
-              Report an issue in this question
-            </h3>
-            <p style={{ fontSize: "18", textAlign: "left" }}>
-              What is the issue?
-            </p>
-            <div className="report-issue-options boosterCheckbox">
-              <label>
-                <input
-                  type="checkbox"
-                  checked={checkboxValues.incorrect}
-                  onChange={() => handleCheckboxChange("typo_in_question")}
-                />{" "}
-                There is a typo in this question{" "}
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={checkboxValues.noCorrectOption}
-                  onChange={() => handleCheckboxChange("wrong_answer")}
-                />{" "}
-                The answer is wrong
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={checkboxValues.noImage}
-                  onChange={() => handleCheckboxChange("image_not_visible")}
-                />{" "}
-                I can not see the image
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={checkboxValues.imageMistake}
-                  onChange={() => handleCheckboxChange("mistake_in_solution")}
-                />{" "}
-                There is a mistake in the solution
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={checkboxValues.techIssue}
-                  onChange={() => handleCheckboxChange("technical_issue")}
-                />{" "}
-                There is some tech issue
-              </label>
-            </div>
-            <div style={{ marginTop: "10px", textAlign: "left" }}>
-              <p>Describe the issue:</p>
-              <textarea
-                value={textareaValue}
-                onChange={handleTextareaChange}
-                placeholder="Type here"
-                rows="4"
-                className="booster-report-textarea"
-              ></textarea>
-            </div>
-            <div className="quiz-popup-btn">
-              <button
-                onClick={() => setShowReportPopup(false)}
-                className="btn-lft"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => {
-                  handleSubmit(); // Call handleSubmit function
-                  setShowReportPopup(false); // Close the popup after submit
+        {showVideoPopup && (
+          <div className="popup-overlay">
+            <div
+              className="quiz-popup-box"
+              style={{ minWidth: "800px", minHeight: "500px" }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  margin: "20px 0",
                 }}
-                className="btn-rgt"
               >
-                Submit Issue
-              </button>
+                <h6 style={{ fontSize: "18px" }}>Solution Video</h6>
+                <button
+                  onClick={() => setShowVideoPopup(false)}
+                  className="close-btn"
+                  style={{ position: "relative" }}
+                >
+                  <RxCross1 size={16} />
+                </button>
+              </div>
+              <div className="video-container">
+                <iframe
+                  width="100%"
+                  height="400px"
+                  src={videoUrl}
+                  frameBorder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                ></iframe>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {showSubmitPopup && (
-        <div className="popup-overlay">
-          <div className="quiz-popup-box">
-            <h3>Quit Quiz??</h3>
-            <p>Are you sure you want to quit?
-              Your quiz progress won&apos;t be saved.</p>
-            <div className="quiz-popup-btn" style={{ gap: '15px' }}>
-              <button className="btn-lft" style={{ width: '170px' }} onClick={() => setShowSubmitPopup(false)}
-              >Cancel</button>
-              <button className="btn-rgt" style={{ width: '170px' }} onClick={handleQuitReview}>Yes</button>
+        {showReportPopup && (
+          <div className="popup-overlay">
+            <div className="quiz-popup-box" style={{ minWidth: "500px" }}>
+              <h3 style={{ fontSize: "22", textAlign: "left" }}>
+                Report an issue in this question
+              </h3>
+              <p style={{ fontSize: "18", textAlign: "left" }}>
+                What is the issue?
+              </p>
+              <div className="report-issue-options boosterCheckbox">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={checkboxValues.incorrect}
+                    onChange={() => handleCheckboxChange("typo_in_question")}
+                  />{" "}
+                  There is a typo in this question{" "}
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={checkboxValues.noCorrectOption}
+                    onChange={() => handleCheckboxChange("wrong_answer")}
+                  />{" "}
+                  The answer is wrong
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={checkboxValues.noImage}
+                    onChange={() => handleCheckboxChange("image_not_visible")}
+                  />{" "}
+                  I can not see the image
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={checkboxValues.imageMistake}
+                    onChange={() => handleCheckboxChange("mistake_in_solution")}
+                  />{" "}
+                  There is a mistake in the solution
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={checkboxValues.techIssue}
+                    onChange={() => handleCheckboxChange("technical_issue")}
+                  />{" "}
+                  There is some tech issue
+                </label>
+              </div>
+              <div style={{ marginTop: "10px", textAlign: "left" }}>
+                <p>Describe the issue:</p>
+                <textarea
+                  value={textareaValue}
+                  onChange={handleTextareaChange}
+                  placeholder="Type here"
+                  rows="4"
+                  className="booster-report-textarea"
+                ></textarea>
+              </div>
+              <div className="quiz-popup-btn">
+                <button
+                  onClick={() => setShowReportPopup(false)}
+                  className="btn-lft"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => {
+                    handleSubmit(); // Call handleSubmit function
+                    setShowReportPopup(false); // Close the popup after submit
+                  }}
+                  className="btn-rgt"
+                >
+                  Submit Issue
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-      <ToastContainer
-        position="bottom-center"
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="colored"
-      />
-      {isLoader ? <LoaderPaa /> : ""}
-    </div>
+        )}
+
+        {showSubmitPopup && (
+          <div className="popup-overlay">
+            <div className="quiz-popup-box">
+              <h3>Quit Quiz??</h3>
+              <p>
+                Are you sure you want to quit? Your quiz progress will not be
+                saved.
+              </p>
+              <div className="quiz-popup-btn" style={{ gap: "15px" }}>
+                <button
+                  className="btn-lft"
+                  style={{ width: "170px" }}
+                  onClick={() => setShowSubmitPopup(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="btn-rgt"
+                  style={{ width: "170px" }}
+                  onClick={handleQuitReview}
+                >
+                  Yes
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        <ToastContainer
+          position="bottom-center"
+          autoClose={5000}
+          hideProgressBar={false}
+          newestOnTop={false}
+          closeOnClick
+          rtl={false}
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          theme="colored"
+        />
+        {isLoader ? <LoaderPaa /> : ""}
+      </div>
     </MathJaxContext>
   );
 };

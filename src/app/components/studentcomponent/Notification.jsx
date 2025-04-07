@@ -1,8 +1,5 @@
 import React from "react";
 import Image from "next/image";
-import OngoingMaths from "../../../../public/images/studentimg/OngoingMaths.svg";
-import PendingMaths from "../../../../public/images/studentimg/PendingMaths.svg";
-
 import studentlamp from "../../../../public/images/studentimg/studentlamp.svg";
 import studentlampgrey from "../../../../public/images/studentimg/studentlampgrey.svg";
 import studentmaths from "../../../../public/images/studentimg/studentmaths.svg";
@@ -12,16 +9,11 @@ import studentsciencegrey from "../../../../public/images/studentimg/studentscie
 import { useRouter } from "next/navigation";
 import axiosInstance from "../../auth";
 const Notification = ({ notifications, setIsloader }) => {
-  console.log("notificationsnotifications", notifications);
   const router = useRouter();
   const handleDisableNotification = async (notification, enable) => {
     setIsloader(true);
-    console.log("notificationnotificationnotification", notification);
-    console.log("enable", enable);
-
     const { section_id, chapter_id, course_id, topic_id, version, tag_type } =
       notification;
-    console.log("chapter_id", chapter_id);
     if (enable == 1) {
       try {
         const {
@@ -34,14 +26,10 @@ const Notification = ({ notifications, setIsloader }) => {
         } = notification;
 
         const url = `/studentapis/disable_notification?section_id=${section_id}&chapter_id=${chapter_id}&course_id=${course_id}&topic_id=${topic_id}&version=${version}&tag_type=${tag_type}`;
-
         const response = await axiosInstance.get(url);
-
         router.push(
           `/student/progresschapter?chapterid=${chapter_id}&courseid=${course_id}`
         );
-        // setIsloader(false);
-        console.log("Notification disabled:", response.data);
       } catch (error) {
         setIsloader(false);
         console.error("Error disabling notification:", error);
@@ -60,7 +48,6 @@ const Notification = ({ notifications, setIsloader }) => {
       <div className="notifications-list">
         {notifications?.data?.length > 0 && (
           <>
-            {/* Enabled Notifications (enable === 1) */}
             {notifications?.data
               .filter((notification) => notification.enable === 1)
               .map((notification, index) => (

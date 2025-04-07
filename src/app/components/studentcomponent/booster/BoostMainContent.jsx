@@ -364,7 +364,7 @@ const MilestonePopupBox = ({ handleClosePopup }) => (
             <Image src={MilestonePopup} alt="MilestonePopup" className="progress-popup-icon" />
             <div className="popup-content">
                 <p>A milestone assesses your knowledge of a chapter.</p>
-                <p>After finishing all the quests, take this quiz to see how much you&apos;ve learned.</p>
+                <p>After finishing all the quests, take this quiz to see how much you have learned.</p>
             </div>
             <div className="popup-footer">
                 <button onClick={() => handleClosePopup('milestone')} className="understood-btn">I Understand</button>

@@ -159,10 +159,7 @@ const AssignedChapter = () => {
     </div>
   );
 };
-// Popup Boxes Code Section
-{
-  /* Readiness Popup */
-}
+
 const ReadinessPopupBox = ({ handleClosePopup }) => (
   <div className="popup-overlay">
     <div className="popup-box">
@@ -231,7 +228,7 @@ const QuestPopupBox = ({ handleClosePopup }) => (
 
       <div className="popup-content">
         <p>A Quest assesses your understanding of a topic. </p>
-        <p>Take this quiz when you&apos;ve learnt the topic in class.</p>
+        <p>Take this quiz when you have learnt the topic in class.</p>
       </div>
       <div className="popup-footer">
         <button
@@ -278,7 +275,7 @@ const MilestonePopupBox = ({ handleClosePopup }) => (
         <p>A milestone assesses your knowledge of a chapter.</p>
         <p>
           After finishing all the quests, take this quiz to see how much
-          you&apos;ve learned.
+          you have learned.
         </p>
       </div>
       <div className="popup-footer">

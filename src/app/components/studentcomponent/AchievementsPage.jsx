@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import ProgressBar from "@ramonak/react-progress-bar";
 import GreenCheck from "../../../../public/images/studentimg/GreenCheck.svg";
 import Loader from "../../components/studentcomponent/Loader";
-const AchievementsPage = ({ subjectData,typeBadge }) => {
+const AchievementsPage = ({ subjectData, typeBadge }) => {
   const router = useRouter();
   const [showModal, setShowModal] = useState(false);
   const [medalLength, setMedalLength] = useState(0);
@@ -19,27 +19,22 @@ const AchievementsPage = ({ subjectData,typeBadge }) => {
     setShowModal(false);
   };
   const handleback = () => {
-    // router.back();
     router.push(`/student/profile`);
   };
-  // const completed = 7;
-  // const total = 9;
-  // const progress = (completed / total) * 100;
 
-  console.log(subjectData,'subjectData');
   useEffect(() => {
     if (subjectData) {
       setMedalLength(subjectData.data.medals.length);
     }
   }, [subjectData]);
-  
+
   const handleChapter = (course_id, chapter_id) => {
     setIsloader(true);
-    console.log(`Navigating to course: ${course_id}, chapter: ${chapter_id}`);
-
-    router.push(`/student/progresschapter?chapterid=${chapter_id}&courseid=${course_id}&typeBadge=${typeBadge}&redirectstatus=1`);
+    router.push(
+      `/student/progresschapter?chapterid=${chapter_id}&courseid=${course_id}&typeBadge=${typeBadge}&redirectstatus=1`
+    );
   };
-  
+
   return (
     <div className="achievements-container">
       <div className="achievements-back-arrow">
@@ -50,115 +45,107 @@ const AchievementsPage = ({ subjectData,typeBadge }) => {
       </div>
 
       <div className="achievements-content">
-        {/* Badge List Section */}
-        
         <div className="achievements-badge-list-container">
           {subjectData &&
             subjectData.data &&
             subjectData.data.medals.map((badge, index) => (
-              <div key={index} className="achievements-badge-item" style={{ justifyContent: 'space-between',cursor: (typeBadge == 'rockstar' || 
-               typeBadge == 'ninja' || 
-               typeBadge == 'marvel') 
-        ? 'pointer' 
-        : 'default'
-        }} onClick={
-          typeBadge == 'rockstar' ||
-          typeBadge == 'ninja' ||
-          typeBadge == 'marvel'
-                  ? () => handleChapter(badge.course_id, badge.chapter_id)
-                  : undefined
-              }>
+              <div
+                key={index}
+                className="achievements-badge-item"
+                style={{
+                  justifyContent: "space-between",
+                  cursor:
+                    typeBadge == "rockstar" ||
+                    typeBadge == "ninja" ||
+                    typeBadge == "marvel"
+                      ? "pointer"
+                      : "default",
+                }}
+                onClick={
+                  typeBadge == "rockstar" ||
+                  typeBadge == "ninja" ||
+                  typeBadge == "marvel"
+                    ? () => handleChapter(badge.course_id, badge.chapter_id)
+                    : undefined
+                }
+              >
                 {/* ========================= */}
-                <div style={{ display: 'flex', flexDirection: 'row', gap: '15px' }} >
+                <div
+                  style={{ display: "flex", flexDirection: "row", gap: "15px" }}
+                >
                   <span>
                     <Image
                       src={badge.icon}
                       alt={badge.chapter_name}
-                      // className="achievements-badge-image"
                       width={50}
                       height={50}
                     />
                   </span>
                   <div className="achievements-badge-content">
                     <h5 className="achievements-badge-title">
-                      {/* {badge.chapter_name} */}
-                      {typeBadge == 'go' ? badge.z : typeBadge == 'book' ? badge.count : badge.chapter_name }
+                      {typeBadge == "go"
+                        ? badge.z
+                        : typeBadge == "book"
+                        ? `${badge.count} Quizzes`
+                        : badge.chapter_name}
                     </h5>
                     <p className="achievements-badge-date">{badge.time}</p>
-
-                    {/* <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                      <ProgressBar
-                        completed={progress}
-                        bgColor="#9DCA45"
-                        baseBgColor="#D1D1D1"
-                        height="10px"
-                        borderRadius="20px"
-                        isLabelVisible={false}
-                        width="250px"
-                      />
-                      <div style={{ fontSize: "14px", fontWeight: "bold" }}>
-                        <span style={{ color: "#FF8A00" }}>{completed}/{total} </span>
-                        <span style={{ color: "#949494" }}> Quizzes</span>
-                      </div>
-                    </div> */}
-
-
                   </div>
                 </div>
-
                 <div>
                   <Image src={GreenCheck} alt="green check" />
                 </div>
-
               </div>
-
             ))}
-    
-
-    {subjectData &&
+          {subjectData &&
             subjectData.data &&
             subjectData.data.bar.map((badge, index) => (
-              // <div key={index} className="achievements-badge-item" style={{ justifyContent: 'space-between' }} >
               <div
-              key={index}
-              className="achievements-badge-item"
-              style={{ justifyContent: 'space-between',cursor: (typeBadge == 'rockstar' || 
-                typeBadge == 'ninja' || 
-                typeBadge == 'marvel') 
-         ? 'pointer' 
-         : 'default'}}
-              onClick={
-                typeBadge == 'rockstar' ||
-                typeBadge == 'ninja' ||
-                typeBadge == 'marvel'
-                        ? () => handleChapter(badge.course_id, badge.chapter_id)
-                        : undefined
-                    }
-            >
-          
-                {/* ========================= */}
-                <div style={{ display: 'flex', flexDirection: 'row', gap: '15px' }} >
+                key={index}
+                className="achievements-badge-item"
+                style={{
+                  justifyContent: "space-between",
+                  cursor:
+                    typeBadge == "rockstar" ||
+                    typeBadge == "ninja" ||
+                    typeBadge == "marvel"
+                      ? "pointer"
+                      : "default",
+                }}
+                onClick={
+                  typeBadge == "rockstar" ||
+                  typeBadge == "ninja" ||
+                  typeBadge == "marvel"
+                    ? () => handleChapter(badge.course_id, badge.chapter_id)
+                    : undefined
+                }
+              >
+                <div
+                  style={{ display: "flex", flexDirection: "row", gap: "15px" }}
+                >
                   <span>
                     <Image
                       src={badge.icon}
                       alt={badge.chapter_name}
-                      // className="achievements-badge-image"
                       width={50}
                       height={50}
                     />
                   </span>
                   <div className="achievements-badge-content">
                     <h5 className="achievements-badge-title">
-                      {/* {badge.chapter_name} */}
-                      {typeBadge == 'go' ? badge.z : typeBadge == 'book' ? `${badge.y} Quizzes` :badge.chapter_name }
+                      {typeBadge == "go"
+                        ? badge.z
+                        : typeBadge == "book"
+                        ? `${badge.y} Quizzes`
+                        : badge.chapter_name}
                     </h5>
-                    {/* <p className="achievements-badge-date">{badge.time}</p> */}
-                    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-
-                    {/* const completed = 7;
-  const total = 9;
-  const progress = (completed / total) * 100; */}
-
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "10px",
+                      }}
+                    >
                       <ProgressBar
                         completed={(badge.x / badge.y) * 100}
                         bgColor="#9DCA45"
@@ -169,27 +156,21 @@ const AchievementsPage = ({ subjectData,typeBadge }) => {
                         width="250px"
                       />
                       <div style={{ fontSize: "14px", fontWeight: "bold" }}>
-                        <span style={{ color: "#FF8A00" }}>{badge.x}/{badge.y} </span>
-                        <span style={{ color: "#949494" }}> {typeBadge == 'go' ? 'Coins' : 'Quizzes' }</span>
+                        <span style={{ color: "#FF8A00" }}>
+                          {badge.x}/{badge.y}{" "}
+                        </span>
+                        <span style={{ color: "#949494" }}>
+                          {" "}
+                          {typeBadge == "go" ? "Coins" : "Quizzes"}
+                        </span>
                       </div>
                     </div>
                   </div>
                 </div>
-                {/* ========================= */}
-                {/* <div>
-                  <Image src={GreenCheck} />
-                </div> */}
               </div>
-              
             ))}
-    
-
-
-
-
         </div>
 
-        {/* Profile Right Image Section */}
         <div className="achievements-profile-right-container">
           {subjectData &&
             subjectData.data &&
@@ -219,8 +200,6 @@ const AchievementsPage = ({ subjectData,typeBadge }) => {
                   <p className="achievements-badge-description">
                     {subjectData.data.head[0].info}
                   </p>
-
-
                 </div>
               </>
             )}

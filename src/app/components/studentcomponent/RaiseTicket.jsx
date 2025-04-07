@@ -2,7 +2,6 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import backArrowImg from '../../../../public/images/studentimg/left.svg';
 import { Editor } from 'primereact/editor';
 
@@ -10,7 +9,6 @@ const RaiseTicket = () => {
     const router = useRouter();
     const [text, setText] = useState("");
     const [file, setFile] = useState(null);
-
     const handleFileChange = (event) => {
         setFile(event.target.files[0]);
     };
@@ -59,7 +57,5 @@ const RaiseTicket = () => {
         </div>
     );
 };
-
-
 
 export default RaiseTicket;

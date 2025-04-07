@@ -1,29 +1,18 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { HiOutlineHome } from "react-icons/hi2";
-import { LuBarChart4 } from "react-icons/lu";
-import { HiOutlineVideoCamera } from "react-icons/hi2";
 import { IoAddCircle } from "react-icons/io5";
-import Link from "next/link";
 import Image from "next/image";
 import Ellipse from '../../../../public/images/studentimg/Ellipse.svg';
-import User_img from "../../../../public/images/studentimg/sidebar_logo.svg";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Diamond from "../../../../public/images/studentimg/Gems.svg";
 import Bell from "../../../../public/images/studentimg/bell.svg";
-import Faq from "../../../../public/images/studentimg/faq.svg";
 import Help from "../../../../public/images/studentimg/help.svg";
-import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Home from "../../../../public/images/studentimg/HomeWhite.svg";
 import BarChart from "../../../../public/images/studentimg/BarChartWhite.svg";
-import VideoCamera from "../../../../public/images/studentimg/VideoCameraWhite.svg";
-import sidebarLeft from "../../../../public/images/studentimg/sidebarLeft.svg";
-import sidebarRight from "../../../../public/images/studentimg/sidebarRight.svg";
 import { useRouter } from "next/navigation";
 import axiosInstance from "../../auth";
 import userprofiledefault from "../../../../public/images/studentimg/userprofiledefault.svg";
-// import { useStudent } from "../../context/StudentContext";
 const Sidebar = ({
   isCollapsed,
   activeTab,
@@ -73,10 +62,6 @@ const Sidebar = ({
   const router = useRouter();
 
 console.log('sidecourseIdActive',courseIdActive);
-//   const { studentDataInfo, isLoading, refetch } = useStudent();
-// console.log('studentDataInfo',studentDataInfo);
-
-
 // useEffect(() => {
 //   if (studentDataInfo) {
 
@@ -100,10 +85,8 @@ useEffect(() => {
         );
         if (response.data.status == "Success") {
           setStudentData(response.data.data);
-          // setUserName(response.data.data.username);
           setUserName(response.data.data.first_name.charAt(0).toUpperCase() + response.data.data.first_name.slice(1) +" "+response.data.data.last_name);
           setStudentid(response.data.data);
-          console.log('response.data.data.studnet_id',response.data.data.student_id)
         }
       } catch (err) {
         console.error("Error fetching student info:", err);
@@ -273,8 +256,9 @@ useEffect(() => {
 
     return () => clearInterval(timer); // Cleanup interval on component unmount
   }, [curGems, decreaseGems]);
+
   const handleRedirect = (path) => {
-    setChapterStatus((prevKey) => (prevKey == 1 ? 0 : 1));
+    // setChapterStatus((prevKey) => (prevKey == 1 ? 0 : 1));
 
     setKey((prevKey) => prevKey + 1);
     router.push(`/${path}`);
@@ -293,18 +277,12 @@ useEffect(() => {
         const response = await axiosInstance.get("/studentapis/read_notification");
 
         if(response.data.status == 'SUCCESS'){
-       
-        console.log('read_notification',response.data);
         const enabledCount = response.data.data.filter(item => item.enable == 1).length;
-        console.log("Total enabled items:", enabledCount);
         setNotificationCount(enabledCount);
-
         }
-
       } catch (error) {
         console.error("Error fetching notifications:", error);
       } finally {
-        // setIsloader(false);
       }
     };
 
@@ -313,7 +291,6 @@ useEffect(() => {
 
   return (
     <div className={`sidebar ${isCollapsed ? "collapsed" : ""}`}>
-
       <div className="side-top">
         <div
           className="userInfo"
@@ -335,12 +312,9 @@ useEffect(() => {
     ? studentData.first_name.charAt(0).toUpperCase() + studentData.first_name.slice(1)
     : ""}
   {" "}
-
              {studentData.last_name}</h3>
-          
           <p>{studentData.school_name}</p>
         </div>
-
         <div className="coin-diamond">
           <div className="cod-1">
             <Image src={Coin} alt="Coin Icon" />
@@ -360,18 +334,14 @@ useEffect(() => {
       <nav className="navMenu">
         <button
           className={`navLink ${activeTab == "home" ? "active" : ""}`}
-          // onClick={() => {
-          //   handleRedirect("student");
-          // }}
-
           onClick={() => {
+            console.log('activeTab',activeTab);
             console.log("newCourseid:", newCourseid);
             const url = newCourseid > 0 
               ? `student?courseId=${newCourseid}` 
               : `student`;
-            
             handleRedirect(url);
-          }}  
+          }}
         >
           {" "}
           <Image src={Home} alt="Home" className="hover-image1" />
@@ -380,13 +350,11 @@ useEffect(() => {
         <button
           className={`navLink ${activeTab == "progress" ? "active" : ""}`}
           onClick={() => {
-            console.log("newCourseid:", newCourseid);
             const url = newCourseid > 0 
               ? `student/progress?courseid=${newCourseid}` 
               : `student/progress`;
-            
             handleRedirect(url);
-          }}          
+          }}
         >
           <Image src={BarChart} alt="Bar Chart" className="hover-image2" />
           <span> Progress</span>{" "}
@@ -409,19 +377,14 @@ useEffect(() => {
           <Image src={Bell} alt="Help Icon" width={25} />
           <span class="notification-badge">{notificationCount}</span>
         </button>
-
-
         <button className="bottom-cards" onClick={handleRaiseTicket}>
           {" "}
           <Image src={Help} alt="Help Icon" width={25} />
         </button>
-
       </div>
-
                   <button className="std-toggle-sidebar" onClick={toggleSidebar}>
                       <Image src={Ellipse} alt="Expand Sidebar" className="toggle-icon" width={40} height={40} />
                   </button>
-      
     </div>
   );
 };
