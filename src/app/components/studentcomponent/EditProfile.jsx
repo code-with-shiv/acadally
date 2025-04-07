@@ -10,7 +10,7 @@ import GreenTick from "../../../../public/images/studentimg/GreenCheck.svg";
 import axiosInstance from "../../auth";
 import Loader from "../../components/studentcomponent/Loader";
 import { toast, ToastContainer } from "react-toastify";
-// import defaultProfileImage from "../../../../public/images/studentimg/userprofiledefault.svg";
+import defaultProfileImage from "../../../../public/images/studentimg/userprofiledefault.svg";
 
 const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const router = useRouter();
@@ -37,7 +37,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const [apiType, setApiType] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 
-  const defaultProfileImage = "/_next/static/media/userprofiledefault.81cc067a.svg";
+  // const defaultProfileImage = "/_next/static/media/userprofiledefault.81cc067a.svg";
 
   const handleSubmit = async (e) => {
     // toast.success("Profile updated successfully!");
@@ -380,9 +380,9 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
               alt="Profile Picture"
               width={175}
               height={175}
-              onError={(e) => {
-                e.target.src = defaultProfileImage;
-              }}
+              // onError={(e) => {
+              //   e.target.src = defaultProfileImage;
+              // }}
             />
             <h3 className="profile-name">
               {firstName} {lastName}
@@ -643,9 +643,9 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                     alt="Selected MoodMoji"
                     width={250}
                     height={250}
-                    onError={(e) => {
-                      e.target.src = defaultProfileImage;
-                    }}
+                    // onError={(e) => {
+                    //   e.target.src = defaultProfileImage;
+                    // }}
                   />
                 </div>
 
