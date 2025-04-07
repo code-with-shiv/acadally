@@ -276,10 +276,19 @@ useEffect(() => {
       try {
         const response = await axiosInstance.get("/studentapis/read_notification");
 
-        if(response.data.status == 'SUCCESS'){
-        const enabledCount = response.data.data.filter(item => item.enable == 1).length;
-        setNotificationCount(enabledCount);
+        // if(response.data.status == 'SUCCESS'){
+        // const enabledCount = response.data.data.filter(item => item.enable == 1).length;
+        // setNotificationCount(enabledCount);
+        // }
+
+        if (response.data.status === 'SUCCESS' && Array.isArray(response.data.data)) {
+          const enabledCount = response.data.data.filter(item => item.enable === 1).length;
+          setNotificationCount(enabledCount);
+        } else {
+          setNotificationCount(0); // or handle no data case
+          console.warn("No data received or not in expected format");
         }
+  
       } catch (error) {
         console.error("Error fetching notifications:", error);
       } finally {
@@ -375,7 +384,7 @@ useEffect(() => {
         <button className="bottom-cards" onClick={handleNotification}>
           {" "}
           <Image src={Bell} alt="Help Icon" width={25} />
-          <span class="notification-badge">{notificationCount}</span>
+          <span className="notification-badge">{notificationCount}</span>
         </button>
         <button className="bottom-cards" onClick={handleRaiseTicket}>
           {" "}
