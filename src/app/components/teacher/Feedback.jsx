@@ -252,6 +252,17 @@ useEffect(() => {
     }
   };
 
+  const closePopup = () => {
+    setIsModalOpen(false);
+    setSelectedIssueType(null);
+    setSelectedSubject(null);
+    setSelectedChapter(null);
+    setSelectedTopic(null);
+    setDescription("");
+    setUploadedFiles([]);
+    setErrors({});
+  };
+  // Function to handle form submission
   const handleSubmit = async () => {
     setIsLoader(true);
     setErrors({});
@@ -310,7 +321,6 @@ useEffect(() => {
     try {
       // Call `addTicket` API to submit the form data
       const response = await addTicket(formData);
-      console.log("API Response:", response);
       if (response.status === 200 || response.status === 201) {
         // Close the modal and show success popup
         setIsModalOpen(false);
@@ -639,7 +649,7 @@ const resetForm = () => {
           </div>
   
           <div className="modal-buttons" style={{ padding: '0px', marginTop: '40px' }}>
-            <button onClick={() => setIsModalOpen(false)} className="modal-no-button" >
+            <button onClick={closePopup} className="modal-no-button" >
               Cancel
             </button>
             <button className="modal-yes-button" onClick={handleSubmit}>

@@ -813,6 +813,20 @@ const RedinessPerformance = () => {
         setFilteredStudents(sortedStudentsList);
     };
 
+
+
+    const isFirstRender = useRef(true);
+    useEffect(() => {
+        if (isFirstRender.current) {
+            if (filteredDisplayedTopics && filteredDisplayedTopics.length > 0 && filteredStudents && filteredStudents.length > 0) {
+                sortData('flagged-first');
+                setSelectedOption('flagged-first');
+                isFirstRender.current = false; // Set to false after the first render
+            }
+        }
+    }, [filteredDisplayedTopics, filteredStudents]);
+    
+    
     const handleGoBack = () => {
         router.back();
     };
@@ -957,14 +971,20 @@ const RedinessPerformance = () => {
             <div className='dfjs' style={{ marginBottom: '20px' }}>
                 <div className="toggle-buttons" style={{ borderRadius: '20px' }}>
                     <button
-                        onClick={() => setActiveTab("subtopic")}
+                         onClick={() => {
+                            setActiveTab("subtopic");
+                            setSearchQuery("");
+                        }}
                         className={`toggle-button ${activeTab === "subtopic" ? "active" : ""}`}
                         style={{ borderRadius: '20px', padding: '10px 45px' }}
                     >
                         {selectedChapter === "readiness" ? "Sub Topics" : "Topics"} ({displayedTopics?.length})
                     </button>
                     <button
-                        onClick={() => setActiveTab("student")}
+                        onClick={() => {
+                            setActiveTab("student");
+                            setSearchQuery("");
+                        }}
                         className={`toggle-button ${activeTab === "student" ? "active" : ""}`}
                         style={{ borderRadius: '20px', padding: '10px 45px' }}
                     >
@@ -978,13 +998,12 @@ const RedinessPerformance = () => {
                         <input type="text" className="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                     </div>
 
-                    <div style={{ fontSize: '12px' }}>
+                    <div style={{ fontSize: '12px', cursor: 'pointer' }}  onClick={handleTooltipToggle}>
                         <div className="tch_repo_tooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
                             <Image src={ReportShot}
                                 alt="Issue"
                                 width={15}
                                 height={15}
-                                onClick={handleTooltipToggle}
                             />
 
                             {isTooltipVisible && (
@@ -1015,7 +1034,10 @@ const RedinessPerformance = () => {
                         Sort by
                     </div>
 
-                    <button className="reportNotAttempt" onClick={() => setShowPopup(true)}>Not Attempted <FaChevronRight /> </button>
+                    {/* button will not click if non_attempted_students is 0  als show 0 */}
+                        
+                    <button className="reportNotAttempt" onClick={() => setShowPopup(true)} disabled={non_attempted_students?.length === 0}>Not Attempted ({non_attempted_students?.length || 0}) <FaChevronRight /> </button>
+                    {/* <button className="reportNotAttempt" onClick={() => setShowPopup(true)}>Not Attempted ({non_attempted_students?.length}) <FaChevronRight /> </button> */}
                 </div>
             </div>
             <div>
@@ -1475,7 +1497,7 @@ const RedinessPerformance = () => {
 
                         <div className="dfjs " style={{ marginBottom: '30px' }}>
                             <h3 className="dfa triangle-popup-heading" style={{ gap: '10px' }}>
-                                {studentData.chapter_name}
+                                <b>{studentData.student_name}</b> | {studentData.chapter_name}
 
                                 <div className="tch_repo_tooltip-container" style={{ marginLeft: '10px' }}>
                                     <Image src={Issue} alt="Issue" width={20} height={20} />
