@@ -66,6 +66,9 @@ const BoosterPaa = ({ pathId, homeId }) => {
         chapter_id: paaData.data.chapter_id,
         topic_id: paaData.data.topic_id,
         lu_ids: paaData.data.lu_list,
+        subject_name: paaData.data.subject_name,
+        chapter_name: paaData.data.chapter_name,
+        topic_name: paaData.data.topic_name,
       });
       if (response.data.status == "Success") {
         localStorage.removeItem("paa");

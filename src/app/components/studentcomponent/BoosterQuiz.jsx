@@ -15,6 +15,9 @@ import ProgressNewPlant from "../../../../public/images/studentimg/ProgressNewPl
 import ProgressFruitTree from "../../../../public/images/studentimg/ProgressFruitTree.svg";
 import ProgressHalfPlant from "../../../../public/images/studentimg/ProgressHalfPlant.svg";
 import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
+import BoosterFlag from "../../../../public/images/studentimg/BoosterFlag.svg";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 const BoosterQuiz = ({ homeId }) => {
   const router = useRouter();
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -28,6 +31,17 @@ const BoosterQuiz = ({ homeId }) => {
   const [showReportPopup, setShowReportPopup] = useState(false);
   const [isPopupOpenFeedback, setIsPopupOpenFeedback] = useState(false);
   const [showNextQuestion, setShowNextQuestion] = useState(false);
+  const [studentData, setStudentData] = useState([]);
+  const [textareaValue, setTextareaValue] = useState("");
+   const [reportedQuestionId, setReportedQuestionId] = useState(0);
+  //  const[recallLatex,setRecallLatex] = useState(0);
+   const [checkboxValues, setCheckboxValues] = useState({
+       typo_in_question: false,
+       wrong_answer: false,
+       image_not_visible: false,
+       mistake_in_solution: false,
+       technical_issue: false,
+     });
   useEffect(() => {
     const storedPaa = localStorage.getItem("paa");
     if (storedPaa) {
@@ -64,6 +78,10 @@ const BoosterQuiz = ({ homeId }) => {
   const handleNextQuestion = () => {
     setSelectedOptionIndex(null);
     setCurrentQuestionIndex((prevIndex) => prevIndex + 1);
+  };
+
+  const handleTextareaChange = (e) => {
+    setTextareaValue(e.target.value);
   };
 
   const handleSubmitQuiz = async () => {
@@ -142,21 +160,36 @@ const BoosterQuiz = ({ homeId }) => {
     }
   };
 
+  // useEffect(() => {
+  //   // When using better-react-mathjax, typesetting is handled by the MathJaxContext
+  //   // We only need to manually trigger typesetting in special cases
+  //   const timer = setTimeout(() => {
+  //     if (
+  //       window.MathJax &&
+  //       typeof window.MathJax.typesetPromise === "function"
+  //     ) {
+  //       window.MathJax.typesetPromise().catch((err) =>
+  //         console.error("MathJax typesetting failed:", err)
+  //       );
+  //     }
+  //   }, 100); // Small delay to ensure content is rendered
+  //   return () => clearTimeout(timer);
+  // }, [currentQuestionIndex]);
+
   useEffect(() => {
-    // When using better-react-mathjax, typesetting is handled by the MathJaxContext
-    // We only need to manually trigger typesetting in special cases
-    const timer = setTimeout(() => {
-      if (
-        window.MathJax &&
-        typeof window.MathJax.typesetPromise === "function"
-      ) {
-        window.MathJax.typesetPromise().catch((err) =>
-          console.error("MathJax typesetting failed:", err)
-        );
-      }
-    }, 100); // Small delay to ensure content is rendered
-    return () => clearTimeout(timer);
-  }, [currentQuestionIndex]);
+      // When using better-react-mathjax, typesetting is handled by the MathJaxContext
+      // We only need to manually trigger typesetting in special cases
+      const timer = setTimeout(() => {
+        const container = document.getElementById("mathjax-options-wrapper");
+        if ( container && window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+          window.MathJax.typesetPromise([container]).catch((err) =>
+            console.error("MathJax typesetting failed:", err)
+          );
+        }
+      }, 100); // Small delay to ensure content is rendered
+  
+      return () => clearTimeout(timer);
+    }, [currentQuestionIndex, questions,showReportPopup]);
 
   const handleContinue = () => {
     setIsPopupOpenFeedback(false);
@@ -182,6 +215,13 @@ const BoosterQuiz = ({ homeId }) => {
       // Update local storage to refresh the quiz state
       localStorage.setItem("paa", JSON.stringify(paaData));
     }
+  };
+
+  const handleCheckboxChange = (key) => {
+    setCheckboxValues((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
   };
 
   const handleQuitReview = () => {
@@ -211,7 +251,128 @@ const BoosterQuiz = ({ homeId }) => {
     },
   };
 
+  useEffect(() => {
+    const fetchStudentInfo = async () => {
+      try {
+        const response = await axiosInstance.get(
+          "studentapis/get_student_info"
+        );
+        if (response.data.status == "Success") {
+          setStudentData(response.data.data);
+        }
+      } catch (err) {
+        console.error("Error fetching student info:", err);
+      } finally {
+      }
+    };
+    fetchStudentInfo();
+  }, []);
+
+  const handleReportClick = () => {
+    // setRecallLatex(prev => prev + 1);
+
+    console.log('test');
+    setTextareaValue("");
+    const currentQuestion = questions[currentQuestionIndex];
+    console.log('currentQuestion',currentQuestion);
+    setReportedQuestionId(currentQuestion.questionid);
+    setShowReportPopup(true); // Open modal
+    // Report
+  };
+
+  const handleSubmit = async () => {
+    // setRecallLatex(prev => prev + 1);
+
+    setIsloader(true);
+    const selectedIssues = Object.keys(checkboxValues).filter(
+      (key) => checkboxValues[key]
+    );
+    let descriptions = [];
+
+    if (checkboxValues.typo_in_question == true) {
+      descriptions.push("There is a typo in this question");
+    }
+    if (checkboxValues.wrong_answer == true) {
+      descriptions.push("The answer is wrong");
+    }
+    if (checkboxValues.image_not_visible == true) {
+      descriptions.push("I can not see the image");
+    }
+    if (checkboxValues.mistake_in_solution == true) {
+      descriptions.push("There is a mistake in the solution");
+    }
+    if (checkboxValues.technical_issue == true) {
+      descriptions.push("There is some tech issue");
+    }
+    if (textareaValue) {
+      descriptions.push(textareaValue);
+    }
+
+    let description = descriptions.join(", ");
+    let questionValue = `RQ - ${reportedQuestionId}`;
+    const formData = new FormData();
+    formData.append("userid", studentData?.student_id || "");
+    formData.append("class", studentData?.section_name || "");
+    formData.append("is_parent", "No");
+    formData.append("email", studentData?.email || "");
+    formData.append("school", studentData?.school_name || "");
+    formData.append("chapter", paaData?.data?.chapter_name || "");
+    formData.append("topic", paaData?.data?.topic_name || "");
+    formData.append("activities", "Booster" || "");
+    formData.append("subject", questionValue || "");
+    formData.append("status", "Open");
+    formData.append("priority", "");
+    formData.append("interface", "Student Application");
+    formData.append("issue_type", "Content");
+    formData.append("name", studentData?.first_name + studentData?.last_name);
+    formData.append("description", description || "");
+    formData.append("subjects", paaData?.data?.subject_name || "");
+
+    // formData.forEach((value, key) => {
+    //   console.log(`${key}:`, value);
+    // });
+
+    try {
+      const response = await axiosInstance.post(
+        "/onboarding/add_ticket/",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data", // ✅ Ensures correct format for file uploads
+          },
+        }
+      );
+      setShowReportPopup(false); // Close the popup
+      setIsloader(false);
+
+      toast.success("Ticket Created Successfully!", {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+      });
+    } catch (error) {
+      setIsloader(false);
+      toast.error(error, {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+      });
+      console.error("Error submitting the issue:", error);
+    }
+  };
+
   return (
+    <div id="mathjax-options-wrapper">
     <MathJaxContext config={mathJaxConfig}>
       <div className="booster-container">
         <div className="dfjs">
@@ -223,7 +384,23 @@ const BoosterQuiz = ({ homeId }) => {
               <FiArrowLeft className="booster-backicon" />
             </span>
             <h2>Booster</h2>
-          </div>
+            </div>
+            <span
+            className="boosterReport"
+            onClick={() => {
+              handleReportClick();
+              setShowReportPopup(true);
+            }}
+          >
+            <Image
+              src={BoosterFlag}
+              alt="Booster Flag"
+              width={20}
+              height={20}
+            />
+            Report
+          </span>
+
         </div>
         <div className="progressCard">
           <div style={{ width: "100%", padding: "10px 10px 5px" }}>
@@ -543,9 +720,103 @@ const BoosterQuiz = ({ homeId }) => {
             </div>
           </div>
         )}
+        {showReportPopup && (
+          <div className="popup-overlay">
+            <div className="quiz-popup-box" style={{ minWidth: "500px" }}>
+              <h3 style={{ fontSize: "22", textAlign: "left" }}>
+                Report an issue in this question
+              </h3>
+              <p style={{ fontSize: "18", textAlign: "left" }}>
+                What is the issue?
+              </p>
+              <div className="report-issue-options boosterCheckbox">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={checkboxValues.incorrect}
+                    onChange={() => handleCheckboxChange("typo_in_question")}
+                  />{" "}
+                  There is a typo in this question{" "}
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={checkboxValues.noCorrectOption}
+                    onChange={() => handleCheckboxChange("wrong_answer")}
+                  />{" "}
+                  The answer is wrong
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={checkboxValues.noImage}
+                    onChange={() => handleCheckboxChange("image_not_visible")}
+                  />{" "}
+                  I can not see the image
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={checkboxValues.imageMistake}
+                    onChange={() => handleCheckboxChange("mistake_in_solution")}
+                  />{" "}
+                  There is a mistake in the solution
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={checkboxValues.techIssue}
+                    onChange={() => handleCheckboxChange("technical_issue")}
+                  />{" "}
+                  There is some tech issue
+                </label>
+              </div>
+              <div style={{ marginTop: "10px", textAlign: "left" }}>
+                <p>Describe the issue:</p>
+                <textarea
+                  value={textareaValue}
+                  onChange={handleTextareaChange}
+                  placeholder="Type here"
+                  rows="4"
+                  className="booster-report-textarea"
+                ></textarea>
+              </div>
+              <div className="quiz-popup-btn">
+                <button
+                  onClick={() => setShowReportPopup(false)}
+                  className="btn-lft"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => {
+                    handleSubmit(); // Call handleSubmit function
+                    setShowReportPopup(false); // Close the popup after submit
+                  }}
+                  className="btn-rgt"
+                >
+                  Submit Issue
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        <ToastContainer
+                  position="bottom-center"
+                  autoClose={5000}
+                  hideProgressBar={false}
+                  newestOnTop={false}
+                  closeOnClick
+                  rtl={false}
+                  pauseOnFocusLoss
+                  draggable
+                  pauseOnHover
+                  theme="colored"
+                />
         {isLoader ? <LoaderPaa /> : ""}
       </div>
     </MathJaxContext>
+    </div>
   );
 };
 

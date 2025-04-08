@@ -15,6 +15,7 @@ import opacitytree3 from "../../../../public/images/studentimg/opacitytree3.svg"
 import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
 import { RxCross2 } from "react-icons/rx";
 import GiniPopupBG from "../../../../public/images/studentimg/GiniPopupBG.png";
+import { version } from "os";
 
 // Component for rendering the question and handling quiz logic
 const BoosterRemedial = ({ homeId }) => {
@@ -503,7 +504,7 @@ const BoosterRemedial = ({ homeId }) => {
           </>
         ) : quizlength > 0 && paaData?.data?.booster_enable ? (
           <button className="btn-rgt" onClick={handleBoostClick}>
-            Boost
+            {paaData?.data?.version == 2 ? 'Boost to Mastery' : 'Boost'}
           </button>
         ) : (
           <button className="btn-rgt" onClick={handleBoostClickpopup}>

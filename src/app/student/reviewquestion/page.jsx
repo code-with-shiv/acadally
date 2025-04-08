@@ -11,6 +11,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { MathJax, MathJaxContext } from "better-react-mathjax";
 import reviewmyicon from "../../../../public/images/studentimg/reviewmyicon.svg";
 import DOMPurify from "dompurify";
+import { FiFlag } from "react-icons/fi";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import Loader from "../../components/studentcomponent/Loader";
+import HexagonCheck from "../../../../public/images/studentimg/HexagonCheck.svg";
 const ReviewQuestion = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -19,16 +24,29 @@ const ReviewQuestion = () => {
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [showResultPopup, setShowResultPopup] = useState(false);
   const [showReportPopup, setShowReportPopup] = useState(false);
+  const [reportedQuestionId, setReportedQuestionId] = useState(0);
   const [showVideoPopup, setShowVideoPopup] = useState(false);
   const [showBadgePopup, setShowBadgePopup] = useState(true);
   const [responseData, setResponseData] = useState([]);
+  const [isLoader, setIsLoader] = useState(false);
+  const [studentData, setStudentData] = useState();
   const [chapterId, setChapterId] = useState(0);
   const [courseId, setCourseId] = useState(0);
   const [sectionId, setSectionId] = useState(0);
   const [topicId, setTopicId] = useState(0);
   const [topicName, setTopicName] = useState("");
+  const [reviewChapterName, setReviewChapterName] = useState("");
+  const [reviewSubjectName, setReviewSubjectName] = useState("");
   const [schoolId, setSchoolId] = useState(0);
   const [luIds, setLuIds] = useState("");
+  const [checkboxValues, setCheckboxValues] = useState({
+    typo_in_question: false,
+    wrong_answer: false,
+    image_not_visible: false,
+    mistake_in_solution: false,
+    technical_issue: false,
+  });
+  const [textareaValue, setTextareaValue] = useState("");
   const chapterIdparam = searchParams.get("chapterId");
   const courseIdparam = searchParams.get("courseId");
   const sectionIdparam = searchParams.get("sectionId");
@@ -36,6 +54,8 @@ const ReviewQuestion = () => {
   const luidsparam = searchParams.get("lu_ids");
   const schoolIdparam = searchParams.get("schoolId");
   const topicNameparam = searchParams.get("topicname");
+  const chapterNameParam = searchParams.get("chapterName");
+  const Subjectparam = searchParams.get("subject");
   useEffect(() => {
     // Set state based on query parameters
     schoolIdparam ? setSchoolId(schoolIdparam) : 0;
@@ -45,7 +65,11 @@ const ReviewQuestion = () => {
     topicIdparam ? setTopicId(topicIdparam) : 0;
     luidsparam ? setLuIds(luidsparam) : "";
     topicNameparam ? setTopicName(topicNameparam) : "";
+    chapterNameParam && setReviewChapterName(chapterNameParam);
+    Subjectparam && setReviewSubjectName(Subjectparam);
   }, [
+    Subjectparam,
+    chapterNameParam,
     chapterIdparam,
     courseIdparam,
     sectionIdparam,
@@ -81,18 +105,127 @@ const ReviewQuestion = () => {
   useEffect(() => {
     // When using better-react-mathjax, typesetting is handled by the MathJaxContext
     // We only need to manually trigger typesetting in special cases
+    // const timer = setTimeout(() => {
+    //   if (
+    //     window.MathJax &&
+    //     typeof window.MathJax.typesetPromise === "function"
+    //   ) {
+    //     window.MathJax.typesetPromise().catch((err) =>
+    //       console.error("MathJax typesetting failed:", err)
+    //     );
+    //   }
+    // }, 100); // Small delay to ensure content is rendered
+    // return () => clearTimeout(timer);
+    
     const timer = setTimeout(() => {
-      if (
-        window.MathJax &&
-        typeof window.MathJax.typesetPromise === "function"
-      ) {
-        window.MathJax.typesetPromise().catch((err) =>
+      const container = document.getElementById("mathjax-options-wrapper");
+      if ( container && window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+        window.MathJax.typesetPromise([container]).catch((err) =>
           console.error("MathJax typesetting failed:", err)
         );
       }
     }, 100); // Small delay to ensure content is rendered
+
     return () => clearTimeout(timer);
-  }, [currentQuestionIndex]);
+  }, [currentQuestionIndex,responseData,showReportPopup]);
+
+  const handleCheckboxChange = (key) => {
+    setCheckboxValues((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
+
+  const handleTextareaChange = (e) => {
+    setTextareaValue(e.target.value);
+  };
+
+  const handleSubmit = async () => {
+    setIsLoader(true);
+    const selectedIssues = Object.keys(checkboxValues).filter(
+      (key) => checkboxValues[key]
+    );
+    let descriptions = [];
+    if (checkboxValues.typo_in_question) {
+      descriptions.push("There is a typo in this question");
+    }
+    if (checkboxValues.wrong_answer) {
+      descriptions.push("The answer is wrong");
+    }
+    if (checkboxValues.image_not_visible) {
+      descriptions.push("I can not see the image");
+    }
+    if (checkboxValues.mistake_in_solution) {
+      descriptions.push("There is a mistake in the solution");
+    }
+    if (checkboxValues.technical_issue) {
+      descriptions.push("There is some tech issue");
+    }
+    if (textareaValue) {
+      descriptions.push(textareaValue);
+    }
+    let description = descriptions.join(", ");
+    let questionValue = `RQ - ${reportedQuestionId}`;
+
+    const formData = new FormData();
+    formData.append("userid", studentData?.student_id || "");
+    formData.append("class", studentData?.section_name || "");
+    formData.append("is_parent", "No");
+    formData.append("email", studentData?.email || "");
+    formData.append("school", studentData?.school_name || "");
+    formData.append("chapter", reviewChapterName || "");
+    formData.append("topic", topicName || "");
+    formData.append("activities", "PE");
+    formData.append("subject", questionValue || "");
+    formData.append("status", "Open");
+    formData.append("priority", "");
+    formData.append("interface", "Student Application");
+    formData.append("issue_type", "Content");
+    formData.append(
+      "name",
+      `${studentData?.first_name || ""} ${studentData?.last_name || ""}`
+    );
+    formData.append("description", description || "");
+    formData.append("subjects", reviewSubjectName || "");
+
+    try {
+      const response = await axiosInstance.post(
+        "/onboarding/add_ticket/",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+      setShowReportPopup(false);
+      setIsLoader(false);
+      toast.success("Ticket Created Successfully!", {
+                    position: "bottom-center",
+                    autoClose: 5000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "colored",
+                  });
+
+    } catch (error) {
+      setIsLoader(false);
+      toast.error(error, {
+              position: "bottom-center",
+              autoClose: 5000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "colored",
+            });
+      console.error("Error submitting the issue:", error);
+    }
+  };
 
   const mathJaxConfig = {
     tex: {
@@ -137,13 +270,40 @@ const ReviewQuestion = () => {
     }
   };
 
+  // Hook for fetching student info
+  useEffect(() => {
+    const fetchStudentInfo = async () => {
+      try {
+        const response = await axiosInstance.get(
+          "studentapis/get_student_info"
+        );
+        if (response.data.status === "Success") {
+          setStudentData(response.data.data);
+        }
+      } catch (err) {
+        console.error("Error fetching student info:", err);
+      }
+    };
+    fetchStudentInfo();
+  }, []);
+
   const handleGoHome = () => {
     router.push(
       `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
     );
   };
 
+  const handleReportClick = () => {
+    console.log('questions',responseData);
+    setTextareaValue("");
+    const currentQuestion = responseData[currentQuestionIndex];
+    console.log('currentQuestion',currentQuestion);
+    setReportedQuestionId(currentQuestion.question_id);
+    setShowReportPopup(true);
+  };
+
   return (
+    <div id="mathjax-options-wrapper">
     <MathJaxContext config={mathJaxConfig}>
       <div className="quiz-container">
         <div className="progress-head">
@@ -151,9 +311,10 @@ const ReviewQuestion = () => {
             <Image src={QuizIcon} alt="Readiness" className="progress-show" />
           </div>
           <div className="progress-details" style={{ alignItems: "center" }}>
+            <span>{topicName}</span>
             <div className="progress-info">
-              <span>Quest</span>
-              <p>{topicName}</p>
+              {/* <span>Quest</span>
+              <p>{topicName}</p> */}
             </div>
             <div className="chapter-info">
               <button onClick={handleGoHome} className="quit-btn">
@@ -194,6 +355,9 @@ const ReviewQuestion = () => {
                   {responseData[currentQuestionIndex]?.time}{" "}
                 </span>
               </p>
+              <span onClick={handleReportClick} style={{ cursor: "pointer" }}>
+                    <FiFlag style={{ color: "#FD6845" }} /> Report
+              </span>
             </div>
           </div>
           <div className="question-box">
@@ -342,6 +506,63 @@ const ReviewQuestion = () => {
                   }
                 )}
             </div>
+
+            <div className="question-video">
+              <div className="quiz-popup-btn" style={{ margin: "0px" }}>
+                <div className="question-segment">
+                  <span className="question-video-img">
+                    <Image src={HexagonCheck} alt="Coin Icon" />
+                  </span>
+                  <span style={{ color: "#5E5E5E" }}>Solution</span>
+                </div>
+              </div>
+              <div style={{ marginTop: "10px" }}>
+                {responseData[currentQuestionIndex]?.correct_solution?.map(
+                  (qItem, index) => (
+                    <React.Fragment key={index}>
+                      {qItem.type === "text" ? (
+                        responseData[currentQuestionIndex]?.is_latex ? (
+                          <div
+                            style={{
+                              maxWidth: "100%",
+                              overflow: "hidden",
+                              whiteSpace: "normal",
+                              wordBreak: "break-word",
+                              display: "block",
+                              lineHeight: "1.5",
+                              padding: "5px",
+                              textAlign: "left",
+                            }}
+                          >
+                            <div key={index} style={{ marginBottom: "5px" }}>
+                              <MathJax
+                                dangerouslySetInnerHTML={{
+                                  __html: qItem.content,
+                                }}
+                              ></MathJax>
+                            </div>
+                          </div>
+                        ) : (
+                          <p
+                            dangerouslySetInnerHTML={{
+                              __html: DOMPurify.sanitize(qItem.content),
+                            }}
+                          />
+                        )
+                      ) : qItem.type === "image" && qItem.content ? (
+                        <Image
+                          src={qItem.content}
+                          width={200}
+                          height={200}
+                          alt="Solution Image"
+                        />
+                      ) : null}
+                    </React.Fragment>
+                  )
+                )}
+              </div>
+            </div>
+
           </div>
           <div className="button-section">
             <button
@@ -359,7 +580,97 @@ const ReviewQuestion = () => {
           </div>
         </div>
       </div>
+      {showReportPopup && (
+          <div className="popup-overlay">
+            <div className="quiz-popup-box" style={{ minWidth: "500px" }}>
+              <h3 style={{ fontSize: "22px", textAlign: "left" }}>
+                Report an issue in this question
+              </h3>
+              <p style={{ fontSize: "18px", textAlign: "left" }}>
+                What is the issue?
+              </p>
+              <div className="report-issue-options">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={checkboxValues.typo_in_question}
+                    onChange={() => handleCheckboxChange("typo_in_question")}
+                  />{" "}
+                  There is a typo in this question
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={checkboxValues.wrong_answer}
+                    onChange={() => handleCheckboxChange("wrong_answer")}
+                  />{" "}
+                  The answer is wrong
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={checkboxValues.image_not_visible}
+                    onChange={() => handleCheckboxChange("image_not_visible")}
+                  />{" "}
+                  I can not see the image
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={checkboxValues.mistake_in_solution}
+                    onChange={() => handleCheckboxChange("mistake_in_solution")}
+                  />{" "}
+                  There is a mistake in the solution
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={checkboxValues.technical_issue}
+                    onChange={() => handleCheckboxChange("technical_issue")}
+                  />{" "}
+                  There is some tech issue
+                </label>
+              </div>
+              <div style={{ marginTop: "10px", textAlign: "left" }}>
+                <p>Describe the issue:</p>
+                <textarea
+                  value={textareaValue}
+                  onChange={handleTextareaChange}
+                  placeholder="Type here"
+                  rows="4"
+                  className="report-textarea"
+                />
+              </div>
+              <div className="quiz-popup-btn">
+                <button
+                  onClick={() => setShowReportPopup(false)}
+                  className="cancel-btn"
+                >
+                  Cancel
+                </button>
+                <button onClick={handleSubmit} className="yes-btn">
+                  Submit Issue
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+         <ToastContainer
+                          position="bottom-center"
+                          autoClose={5000}
+                          hideProgressBar={false}
+                          newestOnTop={false}
+                          closeOnClick
+                          rtl={false}
+                          pauseOnFocusLoss
+                          draggable
+                          pauseOnHover
+                          theme="colored"
+                />
+                 {isLoader && <Loader />}
     </MathJaxContext>
+    </div>
   );
 };
 
