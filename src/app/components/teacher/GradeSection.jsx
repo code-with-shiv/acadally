@@ -283,7 +283,7 @@ const GradeSection = () => {
     const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
         setIsLoader(true);
         // Redirect to /report/class with the class_id and course_id as query parameters
-        router.push(`chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}`);
+        router.push(`chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
     };
     const handleStudentDetailsClick = (classId, courseId, studentId) => {
         setIsLoader(true);
@@ -293,6 +293,19 @@ const GradeSection = () => {
     const handleGoBack = () => {
         router.back();
     };
+
+    const isFirstRender = useRef(true);
+
+    useEffect(() => {
+        if (isFirstRender.current) {
+            if (filteredChapters?.length > 0 && filteredStudents?.length > 0) {
+                sortData('flagged-first');
+                setSelectedOption('flagged-first');
+                isFirstRender.current = false; // Prevents re-running
+            }
+        }
+    }, [filteredChapters, filteredStudents]);
+
 
     return (
         <div className="class-overview-container">
@@ -304,50 +317,7 @@ const GradeSection = () => {
                     <h2>{chapters[0]?.class_name} Reports</h2>
                 </div>
                 <div className='dfa' style={{ gap: '10px' }}>
-                    <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
 
-                        <div className="report-search-container">
-                            <div className="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
-                            <input type="text" className="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
-                        </div>
-                        <div style={{ fontSize: '12px' }}>
-                            <div className="tch_repo_tooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
-                                <Image src={ReportShot}
-                                    alt="Issue"
-                                    width={15}
-                                    height={15}
-                                    onClick={handleTooltipToggle}
-                                />
-
-                                {isTooltipVisible && (
-                                    <div className="tch_repo_tooltip-click" ref={tooltipRef}>
-                                        <div
-                                            className="chart-Legend"
-                                            style={{
-                                                display: 'flex',
-                                                alignItems: 'flex-start',
-                                                flexDirection: 'column',
-                                            }}
-                                        >
-                                            {options.map((option, index) => (
-                                                <p
-                                                    key={index}
-                                                    id={option.id}
-                                                    className={selectedOption === option.id ? 'active' : ''}
-                                                    style={{ fontSize: '13px', cursor: 'pointer', padding: '8px', width: '100%', margin: '0px' }}
-                                                    onClick={() => handleSelectOption(option.id)}
-                                                >
-                                                    {option.label}
-                                                </p>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                            Sort by
-                        </div>
-
-                    </div>
                     <div className="dropdown-container">
                         <ClassDropdown onClassChange={handleClassSelect} />
                     </div>
@@ -358,20 +328,64 @@ const GradeSection = () => {
             <div className='dfjs' style={{ marginBottom: '20px' }}>
                 <div className="toggle-buttons" style={{ borderRadius: '20px' }}>
                     <button
-                        onClick={() => setActiveTab("chapters")}
+                        onClick={() => { setActiveTab("chapters"); setSearchQuery(""); }}
                         className={`toggle-button ${activeTab === "chapters" ? "active" : ""}`}
                         style={{ borderRadius: '20px', padding: '10px 45px' }}
                     >
                         Chapters
                     </button>
                     <button
-                        onClick={() => setActiveTab("students")}
+                        onClick={() => { setActiveTab("students"); setSearchQuery(""); }}
                         className={`toggle-button ${activeTab === "students" ? "active" : ""}`}
                         style={{ borderRadius: '20px', padding: '10px 45px' }}
                     > Student </button>
                 </div>
-
                 <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+
+
+
+                </div>
+                <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <div className="report-search-container">
+                        <div className="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
+                        <input type="text" className="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                    </div>
+                    <div style={{ fontSize: '12px',cursor: 'pointer' }} 
+                                onClick={handleTooltipToggle}>
+                        <div className="tch_repo_tooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
+                            <Image src={ReportShot}
+                                alt="Issue"
+                                width={15}
+                                height={15}
+                            />
+
+                            {isTooltipVisible && (
+                                <div className="tch_repo_tooltip-click" ref={tooltipRef}>
+                                    <div
+                                        className="chart-Legend"
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'flex-start',
+                                            flexDirection: 'column',
+                                        }}
+                                    >
+                                        {options.map((option, index) => (
+                                            <p
+                                                key={index}
+                                                id={option.id}
+                                                className={selectedOption === option.id ? 'active' : ''}
+                                                style={{ fontSize: '13px', cursor: 'pointer', padding: '8px', width: '100%', margin: '0px' }}
+                                                onClick={() => handleSelectOption(option.id)}
+                                            >
+                                                {option.label}
+                                            </p>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                        Sort by
+                    </div>
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
@@ -507,7 +521,7 @@ const GradeSection = () => {
                 {activeTab === "students" && (
                     <div>
                         {filteredStudents.map((student, index) => (
-                            <div key={index} className="chart-section topic-title mb20"  onClick={() => handleStudentDetailsClick(class_id, course_id, student.student_id)}>
+                            <div key={index} className="chart-section topic-title mb20" onClick={() => handleStudentDetailsClick(class_id, course_id, student.student_id)}>
                                 <div className="assignment" style={{ width: '30%' }}>
                                     <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
                                         <Image src={student.icon} alt="Student Icon" width={50} height={50} />
@@ -523,7 +537,7 @@ const GradeSection = () => {
                                 </div>
 
                                 <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
-                                   
+
                                     {(student.flag || student.badge) ? (
                                         <>
                                             {student.flag && (

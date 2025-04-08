@@ -116,6 +116,8 @@ const StudentPerformance = () => {
         // Update the sorted chapters
         setFilteredChapters(sortedChapters);
     };
+
+
     
     // Close the tooltip if clicked outside
     useEffect(() => {
@@ -151,53 +153,6 @@ const StudentPerformance = () => {
             setChapterId(student_id2);
         }
     }, []);
-
-    const classOptions = [
-        { value: 'class6A', label: 'Class 6A' },
-        { value: 'class6B', label: 'Class 6B' },
-        { value: 'class6C', label: 'Class 6C' },
-        { value: 'class7A', label: 'Class 7A' },
-        { value: 'class7B', label: 'Class 7B' },
-    ];
-
-    const assignments = [
-        {
-            title: "Understanding Elementary Shapes",
-            assignedTopics: "4/8",
-            completion: 24,
-            proficiency: [32, 32, 32, 32]
-        },
-        {
-            title: "Basic Geometry",
-            assignedTopics: "5/8",
-            completion: 40,
-            proficiency: [20, 30, 25, 25]
-        },
-        {
-            title: "Algebra Basics",
-            assignedTopics: "6/8",
-            completion: 50,
-            proficiency: [35, 25, 20, 20]
-        },
-        {
-            title: "Understanding Elementary Shapes ",
-            assignedTopics: "4/8",
-            completion: 24,
-            proficiency: [32, 32, 32, 32]
-        },
-        {
-            title: "Basic Geometry",
-            assignedTopics: "5/8",
-            completion: 40,
-            proficiency: [20, 30, 25, 25]
-        },
-        {
-            title: "Algebra Basics",
-            assignedTopics: "6/8",
-            completion: 50,
-            proficiency: [35, 25, 20, 20]
-        },
-    ];
 
     const customStyles = {
         control: (base) => ({
@@ -278,25 +233,6 @@ const StudentPerformance = () => {
 
         fetchPerformanceData();
     }, [class_id, course_id, student_id]);
-
-
-
-    const progressData = [
-        { status: "Proficient", color: "Mastery" },
-        { status: "Critical", color: "Critical" },
-        { status: "Developing", color: "Developing " },
-        { status: "Unattempted", color: "Unattempted" },
-        { status: "Proficient", color: "Mastery" },
-        { status: "Mastery", color: "Proficient" },
-        { status: "Developing", color: "Developing " },
-        { status: "Critical", color: "Critical" },
-        { status: "Developing", color: "Developing " },
-        { status: "Unattempted", color: "Unattempted" },
-        { status: "Proficient", color: "Mastery" },
-        { status: "Mastery", color: "Proficient" },
-    ];
-
-
 
 
     const [activeSubtopicId, setActiveSubtopicId] = useState(null);
@@ -482,15 +418,6 @@ const StudentPerformance = () => {
 
 
 
-
-    const subtopics = [
-        { title: "Numerical expansion of whole numbers", status: "developing" },
-        { title: "Understanding fractions", status: "critical" },
-        { title: "Basic Algebra", status: "mastery" },
-        { title: "Advanced Equations", status: "proficient" }
-    ];
-
-
     const [studentData, setStudentData] = useState({
         chapter_name: "",
         student_name: "",
@@ -532,61 +459,10 @@ const StudentPerformance = () => {
     };
 
 
-    const feedback = [
-        {
-            lu_id: "LU000971",
-            lu_name: "Child 1",
-            tag: null,
-            child: [
-                {
-                    lu_id: "CH0015",
-                    lu_name: "  Child 1 1",
-                    tag: null,
-                    level: 1,
-                    child: []
-                },
-                {
-                    lu_id: "CH001",
-                    lu_name: "Child 1 2",
-                    tag: null,
-                    child: [
-                        {
-                            lu_id: "CH0015",
-                            lu_name: " Child 1 2 1",
-                            tag: null,
-                            level: 1,
-                        },
-                        {
-                            lu_id: "CH0015",
-                            lu_name: "Child 1 2 2",
-                            tag: null,
-                            level: 1,
-                            child: [
-                                {
-                                    lu_id: "CH0015",
-                                    lu_name: " Child 1 2 2 1",
-                                    tag: null,
-                                    level: 1,
-                                },
-                            ]
-                        },
-                    ],
-                }
-            ],
-        },
-    ];
     const handleGoBack = () => {
         router.back();
     };
-    //   const [searchQuery, setSearchQuery] = useState("");
-
-    //     const filteredChapters = chapters.filter((chapter) =>
-    //         chapter.chapter_name.toLowerCase().includes(searchQuery.toLowerCase())
-    //     );
-
-    //     const filteredStudents = students.filter((student) =>
-    //         student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
-    //     );
+    
 
     const [searchQuery, setSearchQuery] = useState('');
     const [filteredChapters, setFilteredChapters] = useState(studentPerformance?.chapters || []);
@@ -603,6 +479,17 @@ const StudentPerformance = () => {
     }, [searchQuery, studentPerformance?.chapters]);
     
 
+
+    const isFirstRender = useRef(true);
+    useEffect(() => {
+        if (isFirstRender.current) {
+            if (filteredChapters?.length > 0) {
+                sortData('flagged-first');
+                setSelectedOption('flagged-first');
+                isFirstRender.current = false; // Set to false after the first render
+            }
+        }
+    }, [filteredChapters]);
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
@@ -883,7 +770,7 @@ const StudentPerformance = () => {
 
                             <div className="dfjs " style={{ marginBottom: '30px' }}>
                                 <h3 className="dfa triangle-popup-heading">
-                                    {studentData.chapter_name}
+                                <b>{studentData.student_name} </b> &nbsp; | {studentData.chapter_name}
 
                                    <div className="tch_repo_tooltip-container" style={{ marginLeft: '10px' }}>
                                                                        <Image src={Issue} alt="Issue" width={20} height={20} />

@@ -236,12 +236,15 @@ const MainContent = () => {
     router.push(`/teacher/chapter_details?chapter_id=${chapterid}&class_id=${classId}&course_id=${courseId}`);
   }
 
-  const handleQuickEndDetails = async (chapterId, classId, courseId) => {
+  const handleQuickEndDetails = async (chapterId, classId, courseId, chapterName, className) => {
+    console.log('chapterName', chapterName);
     // setIsLoader(true);
     setClassId(classId);
     setCourseId(courseId);
     setChapterId(chapterId);
     setChapterId(chapterId);
+    setClassName(className);
+    setChapterName(chapterName);
     try {
 
 
@@ -524,7 +527,7 @@ const MainContent = () => {
                       <button className="view-report-button" onClick={() => handleChapterReportClick(chapter.classId, chapter.courseId, chapter.id, chapter.grade)}>View Report</button>
                     )}
                     {activeTab === "ongoing" && (
-                      <button className="end-chapter-button" onClick={() => handleQuickEndDetails(chapter.id, chapter.classId, chapter.courseId)}>End Chapter</button>
+                      <button className="end-chapter-button" onClick={() => handleQuickEndDetails(chapter.id, chapter.classId, chapter.courseId, chapter.name, chapter.class)}>End Chapter</button>
                     )}
                   </div>
                 </div>
