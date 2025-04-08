@@ -27,6 +27,7 @@ const BoosterReview = ({ homeId }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
+  // const[recallLatex,setRecallLatex] = useState(0);
   const [showVideoPopup, setShowVideoPopup] = useState(false);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [showReportPopup, setShowReportPopup] = useState(false);
@@ -158,6 +159,7 @@ const BoosterReview = ({ homeId }) => {
     }
   };
   const handleQuitReview = async () => {
+    // setRecallLatex(prev => prev + 1);
     setIsloader(true);
     try {
       const response = await axiosInstance.post("/test_generator/start_paa", {
@@ -182,20 +184,34 @@ const BoosterReview = ({ homeId }) => {
       console.error("Error starting PAA test:", error);
     }
   };
+  // recallLatex
   useEffect(() => {
-    // When using better-react-mathjax, typesetting is handled by the MathJaxContext
-    const timer = setTimeout(() => {
-      if (
-        window.MathJax &&
-        typeof window.MathJax.typesetPromise === "function"
-      ) {
-        window.MathJax.typesetPromise().catch((err) =>
-          console.error("MathJax typesetting failed:", err)
-        );
-      }
-    }, 100); // Small delay to ensure content is rendered
-    return () => clearTimeout(timer);
-  }, [currentQuestionIndex]);
+    // // When using better-react-mathjax, typesetting is handled by the MathJaxContext
+    // const timer = setTimeout(() => {
+    //   if (
+    //     window.MathJax &&
+    //     typeof window.MathJax.typesetPromise === "function"
+    //   ) {
+    //     window.MathJax.typesetPromise().catch((err) =>
+    //       console.error("MathJax typesetting failed:", err)
+    //     );
+    //   }
+    // }, 100); // Small delay to ensure content is rendered
+    // return () => clearTimeout(timer);
+
+     // When using better-react-mathjax, typesetting is handled by the MathJaxContext
+          // We only need to manually trigger typesetting in special cases
+          const timer = setTimeout(() => {
+            const container = document.getElementById("mathjax-options-wrapper");
+            if ( container && window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+              window.MathJax.typesetPromise([container]).catch((err) =>
+                console.error("MathJax typesetting failed:", err)
+              );
+            }
+          }, 100); // Small delay to ensure content is rendered
+      
+          return () => clearTimeout(timer);
+  }, [currentQuestionIndex,questions,showReportPopup]);
 
   useEffect(() => {
     const fetchStudentInfo = async () => {
@@ -215,6 +231,7 @@ const BoosterReview = ({ homeId }) => {
   }, []);
 
   const handleSubmit = async () => {
+    // setRecallLatex(prev => prev + 1);
     setIsloader(true);
     const selectedIssues = Object.keys(checkboxValues).filter(
       (key) => checkboxValues[key]
@@ -323,6 +340,7 @@ const BoosterReview = ({ homeId }) => {
   };
 
   const handleReportClick = () => {
+    // setRecallLatex(prev => prev + 1);
     setTextareaValue("");
     const currentQuestion = questions[currentQuestionIndex];
     setReportedQuestionId(currentQuestion.question_id);
@@ -353,6 +371,7 @@ const BoosterReview = ({ homeId }) => {
   };
 
   return (
+    <div id="mathjax-options-wrapper">
     <MathJaxContext config={mathJaxConfig}>
       <div className="booster-container">
         <div className="dfjs">
@@ -851,6 +870,7 @@ const BoosterReview = ({ homeId }) => {
         {isLoader ? <LoaderPaa /> : ""}
       </div>
     </MathJaxContext>
+    </div>
   );
 };
 

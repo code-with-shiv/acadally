@@ -201,11 +201,13 @@ const Progress = ({
     topic_name,
     school_id,
     section_id,
-    lu_ids_on_that_topic
+    lu_ids_on_that_topic,
+    chapterName,
+    subject
   ) => {
     setIsloader(true);
     router.push(
-      `/student/reviewquestion?schoolId=${school_id}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${section_id}&topicId=${topic_id}&lu_ids=${lu_ids_on_that_topic}&topicname=${topic_name}`
+      `/student/reviewquestion?schoolId=${school_id}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${section_id}&topicId=${topic_id}&lu_ids=${lu_ids_on_that_topic}&topicname=${topic_name}&chapterName=${chapterName}&subject=${subject}`
     );
   };
   const handleClosePopup = () => {
@@ -782,7 +784,9 @@ const Progress = ({
                           item.topic_name,
                           progressChapterDataTab.data.school_id,
                           progressChapterDataTab.data.section_id,
-                          item.lu_ids_on_that_topic
+                          item.lu_ids_on_that_topic,
+                          progressChapterDataTab?.data?.chapter_name,
+                          progressChapterDataTab?.data?.subject_name
                         )
                       }
                       style={{ cursor: "pointer" }}
