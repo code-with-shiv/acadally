@@ -439,7 +439,10 @@ const RedinessPerformance = () => {
                         <span className="subtopic-line" style={{ height: '50px' }}></span>
                         <p className="df g5">
                             {title}
-                            <span className={`status-badge ${status.toLowerCase()}`}>{status}</span>
+                            {/* <span className={`status-badge ${status.toLowerCase()}`}>{status}</span> */}
+                            <span className={`status-badge ${status.toLowerCase()}`}>
+                                {status.charAt(0).toUpperCase() + status.slice(1)}
+                            </span>
                         </p>
                     </div>
 
@@ -1260,7 +1263,7 @@ const RedinessPerformance = () => {
                         {progressData.map((item, index) => (
                             <div key={index} className="progress-item">
                                 <div className="progress-info" style={{ width: '80%' }}>
-                                    <div style={{ height: '30px', width: '50px', marginLeft: '-5px' }}>
+                                    <div className='progress-infoimage'>
                                         <Image src={ReportStudent} alt="book" width={40} height={40} />
                                     </div>
                                     <span className="ReportPopupTitle" style={{ textAlign: 'left' }}>{item.student_name}</span>
@@ -1296,7 +1299,7 @@ const RedinessPerformance = () => {
                                          </div>
                                         <div style={{ margin: '5px 0px' }}>
                                             <h3 style={{ margin: '0px' }}>Completion</h3>
-                                            <p>% of students who attempted the quiz out of total assigned students</p>
+                                            <p>% of units completed out of total assigned units</p>
                                         </div>
                                         <div style={{ margin: '5px 0px' }}>
                                             <h3 style={{ margin: '0px' }}>Accuracy</h3>
@@ -1519,25 +1522,25 @@ const RedinessPerformance = () => {
                                             now={studentData.student_proficiency_level.master * 100}
                                             key={1}
                                             style={{ backgroundColor: '#24AD60' }}
-                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{studentData.student_proficiency_level.master * 100}%</span>}
+                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(studentData.student_proficiency_level.master * 100)}%</span>}
                                         />
                                         <ProgressBar
                                             now={studentData.student_proficiency_level.proficiency * 100}
                                             key={2}
                                             style={{ backgroundColor: '#9DCA45' }}
-                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{studentData.student_proficiency_level.proficiency * 100}%</span>}
+                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(studentData.student_proficiency_level.proficiency * 100)}%</span>}
                                         />
                                         <ProgressBar
                                             now={studentData.student_proficiency_level.developing * 100}
                                             key={3}
                                             style={{ backgroundColor: '#FFCA28' }}
-                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{studentData.student_proficiency_level.developing * 100}%</span>}
+                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(studentData.student_proficiency_level.developing * 100)}%</span>}
                                         />
                                         <ProgressBar
                                             now={studentData.student_proficiency_level.critical * 100}
                                             key={4}
                                             style={{ backgroundColor: '#FD6845' }}
-                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{studentData.student_proficiency_level.critical * 100}%</span>}
+                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(studentData.student_proficiency_level.critical * 100)}%</span>}
                                         />
                                     </ProgressBar>
                                 </div>

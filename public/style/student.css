@@ -997,6 +997,23 @@ button.navLink {
     margin-top: 10px;
 }
 
+.gotojournybooster{
+    background-color: #E8F0D3;
+    color: #8AB424;
+    border: 1px solid #8AB424;
+    border-bottom: 3px solid #8AB424;
+    width: 120px;
+    float: right;
+    margin-top: 10px;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
 .progressBooster {
     background-color: #C1DEF7;
     color: #0A8FFC;

@@ -11,11 +11,8 @@ import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Gems from "../../../../public/images/studentimg/Gems.svg";
-import Right from "../../../../public/images/studentimg/right.svg";
-
 import RightArrow from "../../../../public/images/studentimg/RightArrow.svg";
 import { useSearchParams } from "next/navigation";
-import { RxCross2 } from "react-icons/rx";
 
 export default function StudentWeb() {
   const searchParams = useSearchParams();
@@ -23,7 +20,6 @@ export default function StudentWeb() {
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
   const [activeTab, setActiveTab] = useState("progress");
-  const [reCall, setReCall] = useState(0);
   const [coin, setCoin] = useState(false);
   const [gems, setGems] = useState(false);
   const [increaseGems, setIncreaseGems] = useState(false);
@@ -34,8 +30,6 @@ export default function StudentWeb() {
   const [balanceError, setBalanceError] = useState(null);
   const [cardLoading, setCardLoading] = useState(false);
   const [subjectData, setSubjectData] = useState([]);
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(false);
   const [courseId, setCourseId] = useState(0);
   const [progressData, setProgressData] = useState([]);
   const [reCallCoins, setReCallCoins] = useState(1);
@@ -49,7 +43,7 @@ export default function StudentWeb() {
   const [callBuyHome, setCallBuyHome] = useState(false);
   const [key, setKey] = useState(0);
   const [recallUserApi, setRecallUserApi] = useState(0);
-  const[studentId,setStudentid] = useState(0);
+  const [studentId, setStudentid] = useState(0);
   const [infoCoin, setInfoCoin] = useState(false);
   const [infoGems, setInfoGems] = useState(false);
   const [userName, setUserName] = useState("");
@@ -57,11 +51,9 @@ export default function StudentWeb() {
   const [chapterStatus, setChapterStatus] = useState(0);
   const [newCourseId, setNewCourseId] = useState(0);
   const [chapterId, setChapterId] = useState(0);
-  
   const buyPopupRef = useRef(null);
   const infoCoinPopupRef = useRef(null);
   const infoGemsPopupRef = useRef(null);
-
   const chapterIdparam = searchParams.get("chapterid");
   const courseIdparam = searchParams.get("courseid");
 
@@ -69,9 +61,6 @@ export default function StudentWeb() {
     chapterIdparam ? setChapterId(chapterIdparam) : 0;
     courseIdparam ? setNewCourseId(courseIdparam) : 0;
   }, [chapterIdparam, courseIdparam]);
-
-  console.log('NewcourseId',newCourseId);
-  console.log('chapterId',chapterId);
 
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -118,7 +107,6 @@ export default function StudentWeb() {
       if (firstSubject.course_id && courseId < 1) {
         setCourseId(firstSubject.course_id);
       }
-
     }
   }, [subjectData]);
 
@@ -126,13 +114,12 @@ export default function StudentWeb() {
     if (newCourseId) {
       setCourseId(newCourseId);
     }
-}, [newCourseId]);
+  }, [newCourseId]);
 
   useEffect(() => {
     setIsLoader(true);
     const fetchProgress = async () => {
       setCardLoading(true);
-      console.log('CallApi',courseId);
       try {
         const response = await axiosInstance.get(
           `studentapis/get_progress_data?course_id=${courseId}`
@@ -146,25 +133,36 @@ export default function StudentWeb() {
       }
     };
 
-    if(courseId > 0){
-    fetchProgress();
+    if (courseId > 0) {
+      fetchProgress();
     }
-
   }, [courseId]);
 
   useEffect(() => {
     function handleClickOutside(event) {
-      if (isPopupOpenBuy && buyPopupRef.current && !buyPopupRef.current.contains(event.target)) {
+      if (
+        isPopupOpenBuy &&
+        buyPopupRef.current &&
+        !buyPopupRef.current.contains(event.target)
+      ) {
         setIsPopupOpenBuy(false);
         setCallBuyHome(false);
         setGemCount(1);
       }
-      
-      if (infoCoin && infoCoinPopupRef.current && !infoCoinPopupRef.current.contains(event.target)) {
+
+      if (
+        infoCoin &&
+        infoCoinPopupRef.current &&
+        !infoCoinPopupRef.current.contains(event.target)
+      ) {
         setInfoCoin(false);
       }
-      
-      if (infoGems && infoGemsPopupRef.current && !infoGemsPopupRef.current.contains(event.target)) {
+
+      if (
+        infoGems &&
+        infoGemsPopupRef.current &&
+        !infoGemsPopupRef.current.contains(event.target)
+      ) {
         setInfoGems(false);
       }
     }
@@ -355,35 +353,20 @@ export default function StudentWeb() {
       {isPopupOpenBuy && (
         <div className="popup-overlay">
           <div className="popup-box" ref={buyPopupRef}>
-            {/* <div className="popup-header">
-              <h2>Buy Gems</h2>
-              <button
-                className="close-btn"
-                onClick={() => {
-                  setIsPopupOpenBuy(false);
-                  setCallBuyHome(false);
-                  setGemCount(1);
-                }}
-              >
-                <RxCross2 />
-              </button>
-            </div> */}
-                      <div className="popup-header buygem">
-                          <h2>Cost of a Gem</h2>
-                          <div className="gem-cost-section">
-                            {/* <div className="gem-info" style={{ display:'flex', flexDirection:'row', alignItems:'center'}}> */}
-                            <div className="gem-info">
-                              <Image src={Gem} alt="Gem" width={35} height={35} />
-                              <span className="text">1 gem</span>
-                            </div>
-                            <div className="equals">=</div>
-                            {/* <div className="coin-info" style={{ display:'flex', flexDirection:'column', alignItems:'center'}}> */}
-                            <div className="coin-info">
-                              <Image src={CoinFrame} alt="Coins" width={50} height={50} />
-                              <span className="text">50 coins</span>
-                            </div>
-                          </div>
-                        </div>
+            <div className="popup-header buygem">
+              <h2>Cost of a Gem</h2>
+              <div className="gem-cost-section">
+                <div className="gem-info">
+                  <Image src={Gem} alt="Gem" width={35} height={35} />
+                  <span className="text">1 gem</span>
+                </div>
+                <div className="equals">=</div>
+                <div className="coin-info">
+                  <Image src={CoinFrame} alt="Coins" width={50} height={50} />
+                  <span className="text">50 coins</span>
+                </div>
+              </div>
+            </div>
             <div className="popup-body" style={{ margin: "20px 0px" }}>
               <div className="gem-purchase-section">
                 <div
@@ -512,7 +495,8 @@ export default function StudentWeb() {
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
               <p style={{ fontSize: "14px", fontWeight: "700" }}>
-              You can earn these by completing quizzes, levelling up your concepts, and reviewing your attempts.
+                You can earn these by completing quizzes, levelling up your
+                concepts, and reviewing your attempts.
               </p>
               <p
                 style={{
@@ -530,7 +514,12 @@ export default function StudentWeb() {
                 className="circular-button-coin"
                 onClick={() => setInfoCoin(false)}
               >
-                <Image src={RightArrow} alt="Coins Icon" width={40} height={40} />
+                <Image
+                  src={RightArrow}
+                  alt="Coins Icon"
+                  width={40}
+                  height={40}
+                />
               </button>
             </div>
           </div>
@@ -568,7 +557,8 @@ export default function StudentWeb() {
             </div>
             <div className="popup-content" style={{ marginTop: "20px" }}>
               <p style={{ fontSize: "14px", fontWeight: "700" }}>
-              You spend these to take on chapter quizzes like Readiness, Quests, and Milestones.
+                You spend these to take on chapter quizzes like Readiness,
+                Quests, and Milestones.
               </p>
               <p
                 style={{
@@ -588,7 +578,12 @@ export default function StudentWeb() {
                   setInfoGems(false);
                 }}
               >
-                <Image src={RightArrow} alt="Coins Icon" width={40} height={40} />{" "}
+                <Image
+                  src={RightArrow}
+                  alt="Coins Icon"
+                  width={40}
+                  height={40}
+                />{" "}
               </button>
             </div>
           </div>

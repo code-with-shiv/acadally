@@ -138,7 +138,7 @@ const ChaptersList = () => {
                                                 <Image src={Chapter} alt="Student Icon" width={30} height={30} />
                                             </div>
                                             <div className="df" style={{ alignItems: 'flex-start' }}>
-                                                <p className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</p>
+                                                <p className="class-name" style={{ cursor: 'pointer', textAlign:'left' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</p>
                                                 <span className='subheading' style={{ fontSize: '14px' }}>{chapter.topics_count} Topics </span>
                                             </div>
 
@@ -152,7 +152,7 @@ const ChaptersList = () => {
                                                 <div className="circular-progress-container">
                                                     <CircularProgressbar
                                                         value={chapter.completion * 100}
-                                                        text={chapter.completion == null ? 'N/A' : `${chapter.completion * 100}%`}
+                                                        text={chapter.completion == null ? 'N/A' : `${Math.floor(chapter.completion * 100)}%`}
                                                         styles={buildStyles({
                                                             textSize: '24px',
                                                             pathColor: '#6166AE',

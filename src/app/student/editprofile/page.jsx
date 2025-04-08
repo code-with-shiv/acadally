@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 import Sidebar from "../../components/studentcomponent/Sidebar";
 import "../../../../public/style/student.css";
 import EditProfile from "../../components/studentcomponent/EditProfile";
-import useApi from "../../hooks/studentApiCall";
 import axiosInstance from "../../auth";
 import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
@@ -13,9 +12,8 @@ export default function StudentWeb() {
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
   const [recallUserApi, setRecallUserApi] = useState(0);
-  const[studentId,setStudentid] = useState(0); 
+  const [studentId, setStudentid] = useState(0);
   const [activeTab, setActiveTab] = useState("");
-  const [reCall, setReCall] = useState(0);
   const [coin, setCoin] = useState(false);
   const [gems, setGems] = useState(false);
   const [increaseGems, setIncreaseGems] = useState(false);
@@ -24,11 +22,6 @@ export default function StudentWeb() {
   const [balanceData, setBalanceData] = useState(null);
   const [balanceLoading, setBalanceLoading] = useState(false);
   const [balanceError, setBalanceError] = useState(null);
-  const [cardLoading, setCardLoading] = useState(false);
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [courseId, setCourseId] = useState(0);
-  const [progressData, setProgressData] = useState([]);
   const [reCallCoins, setReCallCoins] = useState(1);
   const [isLoader, setIsLoader] = useState(false);
   const [isPopupOpenBuy, setIsPopupOpenBuy] = useState(false);
@@ -45,8 +38,6 @@ export default function StudentWeb() {
   const [subjectLoading, setSubjectLoading] = useState(true);
   const [subjectError, setSubjectError] = useState(null);
 
-  console.log('--------------------------------',recallUserApi);
-  // Function to toggle the sidebar
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
@@ -177,9 +168,8 @@ export default function StudentWeb() {
         const response = await axiosInstance.get(
           "studentapis/get_student_info"
         );
-        if(response.status == 200){
-          console.log('response.data',response.data);
-        setSubjectData(response.data);
+        if (response.status == 200) {
+          setSubjectData(response.data);
         }
       } catch (error) {
         setSubjectError(error.message || "Something went wrong");
@@ -199,17 +189,12 @@ export default function StudentWeb() {
     }
   };
 
-
   useEffect(() => {
     const fetchEmojiProfile = async () => {
       try {
         setSubjectLoading(true);
-        const response = await axiosInstance.get(
-          "studentapis/get_emojis"
-        );
-        console.log('fetchLogoProfile',response);
-        if(response.status == 200){
-        // setSubjectData(response.data);
+        const response = await axiosInstance.get("studentapis/get_emojis");
+        if (response.status == 200) {
         }
       } catch (error) {
         setSubjectError(error.message || "Something went wrong");
@@ -217,7 +202,6 @@ export default function StudentWeb() {
         setSubjectLoading(false);
       }
     };
-
     fetchEmojiProfile();
   }, []);
 
@@ -252,18 +236,16 @@ export default function StudentWeb() {
         recallUserApi={recallUserApi}
         setStudentid={setStudentid}
       />
-
       <div
         className={`main-right-container ${
           isSidebarCollapsed ? "collapsed" : ""
         }`}
       >
-       {/* {subjectData?.status === "Success" && subjectData?.data && ( */}
-    <EditProfile subjectData={subjectData} setRecallUserApi={setRecallUserApi}/>
-{/* )} */}
-
+        <EditProfile
+          subjectData={subjectData}
+          setRecallUserApi={setRecallUserApi}
+        />
       </div>
-
       {isPopupOpenBuy && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
           <div className="popup-box">

@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 import Sidebar from "../../components/studentcomponent/Sidebar";
 import "../../../../public/style/student.css";
 import AchievementsPage from "../../components/studentcomponent/AchievementsPage";
-import useApi from "../../hooks/studentApiCall";
 import axiosInstance from "../../auth";
 import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
@@ -15,7 +14,6 @@ export default function StudentWeb() {
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
   const [activeTab, setActiveTab] = useState("");
-  const [reCall, setReCall] = useState(0);
   const [coin, setCoin] = useState(false);
   const [gems, setGems] = useState(false);
   const [increaseGems, setIncreaseGems] = useState(false);
@@ -24,11 +22,6 @@ export default function StudentWeb() {
   const [balanceData, setBalanceData] = useState(null);
   const [balanceLoading, setBalanceLoading] = useState(false);
   const [balanceError, setBalanceError] = useState(null);
-  const [cardLoading, setCardLoading] = useState(false);
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [courseId, setCourseId] = useState(0);
-  const [progressData, setProgressData] = useState([]);
   const [reCallCoins, setReCallCoins] = useState(1);
   const [isLoader, setIsLoader] = useState(false);
   const [isPopupOpenBuy, setIsPopupOpenBuy] = useState(false);
@@ -43,17 +36,16 @@ export default function StudentWeb() {
   const [subjectData, setSubjectData] = useState(null);
   const [subjectLoading, setSubjectLoading] = useState(true);
   const [subjectError, setSubjectError] = useState(null);
-  const [typeBadge, setTypeBadge] = useState('');
+  const [typeBadge, setTypeBadge] = useState("");
   const [chapterStatus, setChapterStatus] = useState(0);
   const [recallUserApi, setRecallUserApi] = useState(0);
   const searchParams = useSearchParams();
-  const[studentId,setStudentid] = useState(0); 
+  const [studentId, setStudentid] = useState(0);
   const typeofbadge = searchParams.get("type_of_badge");
 
   useEffect(() => {
     typeofbadge ? setTypeBadge(typeofbadge) : 0;
   }, [typeofbadge]);
-
 
   // Function to toggle the sidebar
   const toggleSidebar = () => {
@@ -177,17 +169,6 @@ export default function StudentWeb() {
     }
   };
 
-  // const {
-  //   data: subjectData,
-  //   loading: subjectLoading,
-  //   error: subjectError,
-  // } = useApi(
-  //   {
-  //     url: `studentapis/badge_type?student_id=1&type_of_badge=rockstar`,
-  //   },
-  //   [] // Empty dependency array to fetch once on component mount
-  // );
-
   useEffect(() => {
     setIsLoader(true);
     const fetchBadgeProfile = async () => {
@@ -207,9 +188,9 @@ export default function StudentWeb() {
         setSubjectLoading(false);
       }
     };
-if(typeBadge !== ''){
-    fetchBadgeProfile();
-}
+    if (typeBadge !== "") {
+      fetchBadgeProfile();
+    }
   }, [typeBadge]); // Empty dependency array ensures this runs once on mount
 
   const handleOverlayClick = (e) => {
@@ -219,6 +200,7 @@ if(typeBadge !== ''){
       setGemCount(1);
     }
   };
+
   return (
     <div className="student_container">
       <Sidebar
@@ -249,14 +231,13 @@ if(typeBadge !== ''){
         setChapterStatus={setChapterStatus}
         recallUserApi={recallUserApi}
         setStudentid={setStudentid}
-
       />
       <div
         className={`main-right-container ${
           isSidebarCollapsed ? "collapsed" : ""
         }`}
       >
-        <AchievementsPage subjectData={subjectData} typeBadge={typeBadge}/>
+        <AchievementsPage subjectData={subjectData} typeBadge={typeBadge} />
       </div>
 
       {isPopupOpenBuy && (
@@ -371,7 +352,7 @@ if(typeBadge !== ''){
           </div>
         </div>
       )}
-            {isLoader ? <Loader /> : ""}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 }

@@ -1,8 +1,6 @@
 `use client`;
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import { FiArrowLeft } from "react-icons/fi";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { RxCross2 } from "react-icons/rx";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
@@ -33,9 +31,7 @@ import BeginnerIcon from "../../../../public/images/studentimg/BeginnerIcon.svg"
 import DevelopingIcon from "../../../../public/images/studentimg/DevelopingIcon.svg";
 import MasterIcon from "../../../../public/images/studentimg/MasterIcon.svg";
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
-import ProgressFlower from "../../../../public/images/studentimg/ProgressFlower.svg";
 import axiosInstance from "../../auth";
-
 import InfoTooltip from "../../../../public/images/studentimg/InfoTooltip.svg";
 import NoIcon from "../../../../public/images/studentimg/NoIcon.svg";
 
@@ -65,7 +61,6 @@ const Progress = ({
   redirectValue,
   typeBadgeValue
 }) => {
-  console.log("showKey", showKey);
   // State to manage the active tab (readiness or performance)
   const [activeTab, setActiveTab] = useState("readiness");
   const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -88,7 +83,6 @@ const Progress = ({
   const [progress, setProgress] = useState(0);
   const [feedbackData, setFeedbackData] = useState([]);
   const [popupTitle, setTitle] = useState("");
-  // const[titleFeedback,setTitleFeedback] = useState('');
   const [feedbackType, setFeedbackType] = useState("");
   const [sectionId, setSectionId] = useState(0);
   const [schoolIdFeedback, setSchoolIdFeedback] = useState(0);
@@ -99,7 +93,6 @@ const Progress = ({
   const [validSequenceClt, setValidSequenceClt] = useState([]);
   const [progressClt, setProgressClt] = useState(0);
   const [isPopupOpenTooltip, setIsPopupOpenTooltip] = useState(false);
-
 
   // Add refs for modal containers
   const modalRef = useRef(null);
@@ -159,7 +152,7 @@ const Progress = ({
       }
     }
   }, [progressChapterDataTab, showList, progressChapterRight]);
-  console.log("progressChapterDataTab", progressChapterDataTab);
+
   useEffect(() => {
     setExpandedIndexes([0]);
   }, []);
@@ -185,8 +178,6 @@ const Progress = ({
     subjectName
   ) => {
     // setIsloader(true);
-    console.log("chapterName", chapterName);
-    console.log("topicName", topicName);
     localStorage.setItem("reward_awarded", rewardAwarded);
     setIsSave(is_topic_saved);
     setRewardPoint(rewardAwarded);
@@ -199,7 +190,6 @@ const Progress = ({
     let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Quest&home=2&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`;
     setTestUrl(redirectUrl);
     if (is_topic_submit == false && totalGems < required_gem) {
-      console.log("totalGemstotalGems", totalGems);
       setOopspopShow(true);
     } else if (is_topic_submit == false) {
       setQuestPopShow(true);
@@ -223,7 +213,6 @@ const Progress = ({
   };
 
   const totaltopiccount = progressChapterDataTab?.data?.topic_bar?.length;
-  console.log("totaltopiccount", totaltopiccount);
   // Count occurrences of "no_attempt"
   const noAttemptCount = progressChapterDataTab?.data?.topic_bar?.filter(
     (topic) => topic == -1
@@ -231,8 +220,6 @@ const Progress = ({
 
   // Subtract "no_attempt" count
   const finalCount = totaltopiccount - noAttemptCount;
-  console.log("finalCount", finalCount);
-
   const progressPercentage =
     totaltopiccount == 0 ? 0 : (finalCount / totaltopiccount) * 100;
   const validSequence = progressChapterDataTab?.data?.topic_bar?.filter((num) =>
@@ -266,17 +253,12 @@ const Progress = ({
     let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Readiness&home=2&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`;
     setTestUrl(redirectUrl);
     if (is_topic_submit == false && totalGems < required_gem) {
-      console.log("totalGemstotalGems", totalGems);
       setOopspopShow(true);
     } else if (is_topic_submit == false) {
       setcrqPopShow(true);
     } else if (is_topic_submit == true) {
-      console.log("topicSubmit");
-
       const fetchFeedback = async () => {
         try {
-          // Fixed typo
-
           const response = await axiosInstance.get(
             "/studentapis/get_feedback",
             {
@@ -289,10 +271,7 @@ const Progress = ({
             }
           );
 
-          console.log("get_feedback", response);
-
           if (response.status == 200) {
-            console.log("response.data.data.feedback", response.data.data);
             setFeedbackData(response.data.data);
             setFeedbackType(response.data.data.quiz_type);
             setIsPopupOpenFeedback(true);
@@ -301,7 +280,6 @@ const Progress = ({
           console.error("Error fetching feedback:", err);
         }
       };
-
       if (sectionId > 0) {
         fetchFeedback();
       }
@@ -346,21 +324,15 @@ const Progress = ({
     const totalGems = balanceData.data.cur_gems;
 
     setGems(required_gem);
-
     let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Milestone&home=2`;
     setTestUrl(redirectUrl);
     if (is_topic_submit == false && totalGems < required_gem) {
-      console.log("totalGemstotalGems", totalGems);
       setOopspopShow(true);
     } else if (is_topic_submit == false) {
       setcrqPopShow(true);
     } else if (is_topic_submit == true) {
-      console.log("topicSubmit");
-
       const fetchFeedback = async () => {
         try {
-          // Fixed typo
-
           const response = await axiosInstance.get(
             "/studentapis/get_feedback",
             {
@@ -372,34 +344,22 @@ const Progress = ({
               },
             }
           );
-
-          console.log("get_feedback", response);
-
           if (response.status == 200) {
-            console.log("response.data.data.feedback", response.data.data);
             setFeedbackData(response.data.data);
             setFeedbackType(response.data.data.quiz_type);
             setIsPopupOpenFeedbackClt(true);
-
             const totaltopiccount = response.data.data.topic_bar.length;
-            console.log("totaltopiccount", totaltopiccount);
-            // Count occurrences of "no_attempt"
             const noAttemptCount = response.data.data.topic_bar.filter(
               (topic) => topic == -1
             ).length;
 
             // Subtract "no_attempt" count
             const finalCount = totaltopiccount - noAttemptCount;
-            console.log("finalCount", finalCount);
-
             const progressPercentage =
               totaltopiccount == 0 ? 0 : (finalCount / totaltopiccount) * 100;
             const validSequence = response.data.data.topic_bar.filter((num) =>
               [0, 1, 2, 3].includes(num)
             );
-            console.log("progressPercentage", progressPercentage);
-            console.log("validSequence", validSequence);
-
             setValidSequenceClt(validSequence);
             setProgressClt(progressPercentage);
           }
@@ -415,7 +375,6 @@ const Progress = ({
   };
 
   const handlereviewCRQ = () => {
-    console.log("handleReview");
     setIsloader(true);
     router.push(
       `/student/reviewmyattempt?school_id=${schoolIdFeedback}&section_id=${sectionId}&course_id=${courseId}&test_type=CRQ&chapter_id=${chapterId}&home=2&topic_id=0`
@@ -423,15 +382,15 @@ const Progress = ({
   };
 
   const handleGoHomeCRQ = () => {
-    setIsloader(true);
-    router.push(
-      `/student/progress?courseid=${courseId}&chapterid=${chapterId}`
-    );
+    // setIsloader(true);
+    setIsPopupOpenFeedback(false);
+    // router.push(
+    //   `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`
+    // );
   };
 
   const handlereviewCLT = () => {
     setIsloader(true);
-    console.log("handleReview");
     router.push(
       `/student/reviewmyattempt?school_id=${schoolIdFeedback}&section_id=${sectionId}&course_id=${courseId}&test_type=CLT&chapter_id=${chapterId}&home=2&topic_id=0`
     );
@@ -448,14 +407,13 @@ const Progress = ({
   };
 
   const handleGoHomeCLT = () => {
-    setIsloader(true);
-    router.push(
-      `/student/progress?courseid=${courseId}&chapterid=${chapterId}`
-    );
+    // setIsloader(true);
+    setIsPopupOpenFeedbackClt(false);
+    // router.push(
+    //   `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`
+    // );
   };
-  console.log("feedbackDatafeedbackData", feedbackData);
-
-  const handleBoost = async (
+   const handleBoost = async (
     topicId,
     sectionId,
     lu_ids,
@@ -476,21 +434,12 @@ const Progress = ({
         subject_name: subject_name,
         topic_name: topic_name,
       });
-      // setIsBoosterPopupOpen(false);
-      // console.log('responseresponse',response);
-
       if (response.data.status == "Success") {
-        console.log("responseresponse11", response);
         localStorage.setItem("paa", JSON.stringify(response.data));
-        // setIsBoosterPopupOpen(false);
         router.push(`/student/booster?home=2`);
-        // setIsBoosterPopupOpen(false);
       }
-
-      console.log("PAA Test Started:", response.data);
       setIsBoosterPopupOpen(false);
     } catch (error) {
-      // setIsBoosterPopupOpen(false);
       setIsBoosterPopupOpen(false);
       console.error("Error starting PAA test:", error);
     }
@@ -515,18 +464,8 @@ const Progress = ({
   };
 
   const handleQuestionRedirect = () => {
-    // let quiz_type =
-    //   popType == "Quest"
-    //     ? "PE"
-    //     : popType == "Milestone"
-    //     ? "CLT"
-    //     : popType == "Readiness"
-    //     ? "CRQ"
-    //     : "";
-    // setIsLoader(true);
     setIsloader(true);
     router.push(`${testUrl}`);
-
   };
 
   // Handle outside click for all popups
@@ -536,12 +475,10 @@ const Progress = ({
       if (isPopupOpen && modalRef.current && !modalRef.current.contains(event.target)) {
         setIsPopupOpen(false);
       }
-      
       // For quest popup
       if (questPopShow && questPopupRef.current && !questPopupRef.current.contains(event.target)) {
         setQuestPopShow(false);
       }
-      
       // For crq popup
       if (crqPopShow && crqPopupRef.current && !crqPopupRef.current.contains(event.target)) {
         setcrqPopShow(false);
@@ -581,9 +518,7 @@ const Progress = ({
     };
   }, [isPopupOpen, questPopShow, crqPopShow, oopspopShow, isPopupOpenFeedback, isPopupOpenFeedbackClt, isBoosterPopupOpen, reviewPopClaimShow]);
 
-
-   const popupRef = useRef(null);
-  
+   const popupRef = useRef(null);  
     useEffect(() => {
       function handleClickOutside(event) {
         if (popupRef.current && !popupRef.current.contains(event.target)) {
@@ -599,8 +534,6 @@ const Progress = ({
         document.removeEventListener("mousedown", handleClickOutside);
       };
     }, [isPopupOpenTooltip]);
-    
-
 
   return (
     <div className="progress-chapter-container">
@@ -689,7 +622,6 @@ const Progress = ({
             >
               {validSequence.map(
                 (num, i) => (
-                  console.log("num", num),
                   (
                     <div
                       key={i}
@@ -795,7 +727,6 @@ const Progress = ({
               key={index}
               className="progress-chapter-content"
               filter={item.topic_state}
-              // onClick={() => alert('data')} 
             >
               <div
   style={{
@@ -819,8 +750,6 @@ const Progress = ({
       : undefined // If topic_state is not 'master', no click event
   }
 >
-
-                {/* {item.topic_state !== "no_attempt" && ( */}
                 <Image
                   src={
                     item.topic_state === "no_attempt"
@@ -840,7 +769,6 @@ const Progress = ({
                   height={100}
                   className="progress-chapter-tree"
                 />
-                {/* )} */}
               </div>
               {/* Chapter Title */}
               <div style={{ padding: "15px", width: "100%" }}>
@@ -872,8 +800,7 @@ const Progress = ({
                 {(item.having_PE ||
                   item.having_PAA ||
                   item.having_practice ||
-                  item.review_test) &&
-                  (console.log("item", item),
+                  item.review_test) && (
                   (
                     <>
                       {(() => {
@@ -950,7 +877,7 @@ const Progress = ({
               />
             </div>
             <div className="progressPopupContent">
-              <h3>You&apos;re almost ready for the chapter.</h3>
+              <h3>You are almost ready for the chapter.</h3>
               <div className="progressConceptBox">
                 <Image
                   src={ProgressConcept}
@@ -1041,7 +968,6 @@ const Progress = ({
               <button  onClick={() => {
                   handleQuestionRedirect();
                 }} className="understood-btn gem-btn">
-                {/* {isSave == true ? "Resume" : "Start" } */}
                 {isSave ? (
                   "Resume"
                 ) : (
@@ -1116,11 +1042,9 @@ const Progress = ({
               <p>{subHeading}</p>
             </div>
             <div className="popup-footer">
-            {/* href={testUrl} */}
               <button onClick={() => {
                   handleQuestionRedirect();
                 }} className="understood-btn gem-btn">
-                {/* {isSave == true ? "Resume" : "Start" } */}
                 {isSave ? (
                   "Resume"
                 ) : (
@@ -1211,21 +1135,7 @@ const Progress = ({
             </div>
             <div className="progressPopupContent">
               <h3>{feedbackData.feedback_msg}</h3>
-              {/* <div className="progressConceptBox">
-                <Image
-                  src={ProgressConcept}
-                  alt="Boost Icon"
-                  width={20}
-                  height={20}
-                />
-                <p>Concepts that need practice:</p>
-              </div> */}
               <div className="progressConceptList">
-                {/* {feedbackData?.data?.lu_list.length > 0 ? (
-                  feedbackData.data?.lu_list.map((item, index) => (
-                    <p key={index}>{item.lu_name}</p>
-                  ))
-                ) : null} */}
                 {feedbackData?.data?.lu_list.length > 0 && (
                   <>
                     <div className="progressConceptBox">
@@ -1296,7 +1206,6 @@ const Progress = ({
                   >
                     {validSequenceClt.map(
                       (num, i) => (
-                        console.log("num", num),
                         (
                           <div
                             key={i}
@@ -1391,15 +1300,6 @@ const Progress = ({
       {isBoosterPopupOpen && (
         <div className="popup-overlay">
           <div className="quiz-popup-box" ref={boosterPopupRef} style={{ width: "450px" }}>
-            {/* <div className="popup-header" style={{ marginTop: '20px', padding: '10px' }}>
-              <button
-                className="close-btn"
-                style={{ padding: '8px' }}
-                onClick={() => setIsPopupOpen(false)}
-              >
-                <RxCross2 />
-              </button>
-            </div> */}
             <h3 style={{ marginBottom: "20px" }}>
               Hey Explorer, we are loading your progress for this topic:
             </h3>
@@ -1412,7 +1312,6 @@ const Progress = ({
                     width: `${progress}%`,
                   }}
                 >
-                  {/* {progress}% */}
                 </div>
               </div>
             </div>
@@ -1438,7 +1337,7 @@ const Progress = ({
                 </span>
               </h3>
               <p className="modal-badge-description">
-                You&apos;ve earned {localStorage.getItem("review")} discovery coins
+                You have earned {localStorage.getItem("review")} discovery coins
                 for reviewing your attempt.
               </p>
               <button className="claim-btn" onClick={handleCloseClaimShow}>
