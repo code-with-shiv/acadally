@@ -488,7 +488,7 @@ const ClassOverview = () => {
           Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="stat-card"
+              className="class-card"
               style={{
                 display: 'flex',
                 gap: '15px',
@@ -497,12 +497,14 @@ const ClassOverview = () => {
                 cursor: 'default',
               }}
             >
-              <div className="icon-container">
-                <Skeleton width="30px" height="30px" borderRadius="50%" />
-              </div>
-              <div className="class-cont" style={{ textAlign: 'left' }}>
-                <Skeleton width="100px" height="20px" />
-                <Skeleton width="80px" height="25px" style={{ marginTop: '5px' }} />
+              <div  className='dfjs g10'>
+                <div className="icon-container">
+                  <Skeleton width="30px" height="30px" borderRadius="50%" />
+                </div>
+                <div className="class-cont" style={{ textAlign: 'left' }}>
+                  <Skeleton width="100px" height="20px" />
+                  <Skeleton width="80px" height="25px" style={{ marginTop: '5px' }} />
+                </div>
               </div>
             </div>
           ))
@@ -510,7 +512,7 @@ const ClassOverview = () => {
           statsData.map((stat, index) => (
             <div
               key={index}
-              className="stat-card"
+              className="class-card"
               onClick={() => handleNavigation(stat.link)}
               style={{
                 display: 'flex',
@@ -521,13 +523,16 @@ const ClassOverview = () => {
                 height:'70px',
               }}
             >
-              <div>
-                <Image src={stat.icon} alt={stat.title} width={50} height={50} />
+              <div className='dfjs g10'>
+                <div>
+                  <Image src={stat.icon} alt={stat.title} width={50} height={50} />
+                </div>
+                <div className="class-cont" style={{ textAlign: 'left' }}>
+                  <p className="class-students" style={{ fontSize: '13px' }}>{stat.title}</p>
+                  <h4 className="class-name" style={{ fontSize: '24px' }}>{stat.value}</h4>
+                </div>
               </div>
-              <div className="class-cont" style={{ textAlign: 'left' }}>
-                <p className="class-students" style={{ fontSize: '13px' }}>{stat.title}</p>
-                <h4 className="class-name" style={{ fontSize: '24px' }}>{stat.value}</h4>
-              </div>
+              
             </div>
           ))
         )}
@@ -601,7 +606,7 @@ const ClassOverview = () => {
                     <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={50} height={50} />
                   </div>
                   <div>
-                    <h4 className="chapter-name">{chapter.name}</h4>
+                    <h4 className="chapter-name" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '200px', display: 'inline-block' }}>{chapter.name}</h4>
                     <p className="class-students">{chapter.class}</p>
                   </div>
                 </div>
@@ -615,7 +620,7 @@ const ClassOverview = () => {
               <div className="progress-section">
                 <div style={{ flex: 1 }}>
                   <div className='df'>
-                    <p className="learning-index-label" style={{ fontSize: "12px" }}>Proficiency</p>
+                    <p className="learning-index-label" style={{ fontSize: "15px" }}>Proficiency</p>
                     <div style={{ width: '100%' }}>
                       <ProgressBar style={{ height: '15px', borderRadius: '5px' }}>
                         <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
@@ -627,7 +632,7 @@ const ClassOverview = () => {
                   </div>
 
                 </div>
-                <div style={{ width: 40 }}>
+                <div style={{ width: 50 }}>
                   <CircularProgressbar
                     value={Math.floor(chapter.completion)}
                     text={`${Math.floor(chapter.completion)}%`}

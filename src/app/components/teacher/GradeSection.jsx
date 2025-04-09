@@ -42,6 +42,9 @@ const GradeSection = () => {
 
     const studentsNeedingAttention = ["notAttempted", "critical", "developing"];
     const studentsDoingWell = ["master", "proficient"];
+    // const studentsDoingWell = ["master", " proficiently"];
+
+   
     const handleClosePopup = () => {
         setPopupOpen(false);
     };
@@ -506,7 +509,7 @@ const GradeSection = () => {
                                     </div>
                                 </div>
 
-                                <div style={{ width: '10%', marginTop: '25px' }}>
+                                <div style={{ width: '12%', marginTop: '25px' }}>
                                     <button className='viewReportBtn' onClick={() => handleChapterReportClick(chapter.section_id, chapter.course_id, chapter.chapter_id, chapter.grade)}>
                                         View Reports
                                         <Image src={ReportBtn} alt="Report Btn" width={20} height={20} />

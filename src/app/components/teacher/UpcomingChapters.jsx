@@ -101,7 +101,7 @@ const UpcomingChapter = () => {
                     <tbody>
 
                     {UpcomingChapterLoading ? (
-                            Array.from({ length: 3 }).map((_, index) => (
+                            Array.from({ length: 5 }).map((_, index) => (
                                 <tr key={index}>
                                     <td className="student-name">
                                         <div className="student-info">
