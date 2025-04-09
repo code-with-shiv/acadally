@@ -73,14 +73,14 @@ const AchievementsPage = ({ subjectData, typeBadge }) => {
                 <div
                   style={{ display: "flex", flexDirection: "row", gap: "15px" }}
                 >
-                  <span>
+                  <div className="cardimg">
                     <Image
                       src={badge.icon}
                       alt={badge.chapter_name}
-                      width={50}
-                      height={50}
+                      width={30}
+                      height={30}
                     />
-                  </span>
+                  </div>
                   <div className="achievements-badge-content">
                     <h5 className="achievements-badge-title">
                       {typeBadge == "go"
@@ -123,14 +123,14 @@ const AchievementsPage = ({ subjectData, typeBadge }) => {
                 <div
                   style={{ display: "flex", flexDirection: "row", gap: "15px" }}
                 >
-                  <span>
+                  <div className="cardimg">
                     <Image
                       src={badge.icon}
                       alt={badge.chapter_name}
-                      width={50}
-                      height={50}
+                      width={30}
+                      height={30}
                     />
-                  </span>
+                  </div>
                   <div className="achievements-badge-content">
                     <h5 className="achievements-badge-title">
                       {typeBadge == "go"

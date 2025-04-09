@@ -1730,6 +1730,16 @@ mjx-container{
     margin-bottom: 0px !important;
 }
 
+.boosterQuestion ul,
+.question ul{
+    margin-left: 15px !important;
+}
+
+.boosterQuestion ol,
+.question ol{
+    margin-left: 15px !important;
+}
+
 .question-segment {
     display: flex;
     align-items: center;
@@ -2210,6 +2220,7 @@ mjx-container{
     overflow: hidden;
     position: relative;
     top: 3px;
+    opacity: 0.6;
 }
 
 .progress-flowerbar-fill {
@@ -4207,7 +4218,10 @@ input[type=file] {
 }
 
 .feedbackDescription {
-    margin: 5px 0px;
+    margin: 15px 0px 5px;
+    width: 100%;
+    padding-top: 5px;
+    border-top: 1px solid #ff8A00;
 }
 
 .feedbackDescription p {
@@ -4244,11 +4258,11 @@ input[type=file] {
 }
 
 .chat-header span {
-    font-size: 14px;
+    font-size: 16px;
     color: #fff;
     background-color: #FF8A00;
     border-radius: 20px;
-    width: 120px;
+    width: 220px;
     padding: 8px;
     display: flex;
     align-items: center;
@@ -4303,6 +4317,10 @@ input[type=file] {
     background: #e5e5e5;
     color: black;
     border-radius: 10px 10px 10px 0;
+}
+
+.message-text{
+    margin: 0px;
 }
 
 .message-time {
@@ -4411,7 +4429,7 @@ input[type=file] {
     padding: 15px;
     border-radius: 8px;
     border: 1px solid #8AB424;
-    width: 100%;
+    width: 95%;
     max-width: 600px;
     margin: 10px auto;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
@@ -4446,8 +4464,10 @@ input[type=file] {
     font-size: 16px;
 }
 
-.raise-ticket-btn:hover {
-    background-color: #45a049;
+.raise-ticket-btn:active {
+    /* background-color: #45a049; */
+    background-color: #8AB424;
+    color: white;
 }
 
 .signOutButton p {

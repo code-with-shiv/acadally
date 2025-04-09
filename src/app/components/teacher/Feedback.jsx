@@ -295,7 +295,7 @@ useEffect(() => {
     formData.append("email", teacherData?.teacher_email);
     // formData.append("email", "student@gmail.com");
     formData.append("school", teacherData?.school_name);
-    formData.append("subject", 'Raise a Ticket');
+    formData.append("subject", 'T - '+selectedIssueType?.value);
     formData.append("status", "Open");
     formData.append("priority", "");
     formData.append("issue_type", selectedIssueType?.value || "");
@@ -474,7 +474,8 @@ const resetForm = () => {
 
                   <div style={{ width: '85%' }}>
                     <div className="dfjs">
-                      <h4 className="chapter-name" style={{ fontSize: '12px' }}>{ticket.subject}</h4>
+                      {/* <h4 className="chapter-name" style={{ fontSize: '12px' }}>{ticket.subject}</h4> */}
+                      <h4 className="chapter-name" style={{ fontSize: '16px' }}>Feedback</h4>
                       <button className="ticket-button">Ticket No. {ticket.ticketNo}</button>
                     </div>
                     <div>

@@ -92,7 +92,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 </Link> */}
                 <Link href="/teacher/todo" className={`tch-navink ${currentPage === 'todo' ? 'tch-active' : ''}`}>
                     <Image src={Todo} alt="todo" className="hover-image5" />
-                    <span>To Do Task</span>
+                    <span>To-Do Task</span>
                 </Link>
             </div>
 
