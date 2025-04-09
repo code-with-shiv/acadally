@@ -523,8 +523,8 @@ const GradeSection = () => {
                         {filteredStudents.map((student, index) => (
                             <div key={index} className="chart-section topic-title mb20" onClick={() => handleStudentDetailsClick(class_id, course_id, student.student_id)}>
                                 <div className="assignment" style={{ width: '30%' }}>
-                                    <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
-                                        <Image src={student.icon} alt="Student Icon" width={50} height={50} />
+                                    <div style={{ height: '40px', width: '40px',}}>
+                                        <Image src={student.icon} alt="Student Icon" width={40} height={40} />
                                     </div>
                                     <div className="df" style={{ gap: '5px' }}>
                                         <p className="chapter-name" style={{ fontSize: "16px", fontWeight: '500' }}>

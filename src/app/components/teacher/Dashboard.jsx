@@ -352,6 +352,10 @@ const MainContent = () => {
 
   const chapters = activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData;
 
+  const handleUpcommingChapterNavigation = () => {
+    router.push(`/teacher/class_overview/upcoming_chapters?class_id=${classId}&course_id=${courseId}`);
+  };
+
 
   return (
     <div className="main-content">
@@ -424,7 +428,7 @@ const MainContent = () => {
         {/* // (chapter, index) => ( */}
         {assignedChapterLoading ? (
           Array.from({ length: 3 }).map((_, index) => (
-            <div key={index} className="chapter-card" style={{ width: '25%' }}>
+            <div key={index} className="chapter-card" style={{ width: '32%' }}>
               <Skeleton width="30px" height="30px" />
               <Skeleton width="120px" height="20px" />
               <Skeleton width="80%" height="15px" style={{ marginTop: '10px' }} />
@@ -437,13 +441,13 @@ const MainContent = () => {
           chapters.length === 0 ? (
             <div className="unlock-box">
               {activeTab === "ongoing" && (
-                <div className="unlock-content">
+                <div className="unlock-content" onClick={() => handleUpcommingChapterNavigation()}>
                   <div className="unlock-icon">
                     <Image src={UnlockIcon} alt='unlock icon' width={40} height={40} />
                   </div>
                   <div className="unlock-text">
                     <h3>Unlock the Chapter</h3>
-                    <p>You currently have no ongoing chapters. Start a new chapter to get going!</p>
+                    <p>Click here to unlock the chapter</p>
                   </div>
                 </div>
               )}
@@ -536,171 +540,6 @@ const MainContent = () => {
             ))
           )
         )}
-      </div>
-
-      {/* Chart Section and Critical Task Box */}
-      <div style={{ display: "flex", gap: "20px" }}>
-        <div className="chart-section" style={{ flex: 3 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-
-            <h3 className="chart-title">
-              {assignedChapterLoading ? (
-                <Skeleton width="200px" height="20px" />
-              ) : (
-                `Student Attempts  (${activeTab === "ongoing" ? "Ongoing Chapter" : "Last Ended Chapter"})`
-              )}
-            </h3>
-
-            {/* {AssignedChapter?.total_ongoing_chapters} */}
-
-            <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-              {activeTab === "ongoing" && (
-                <>
-                  <p style={{ fontSize: '9px' }}> <span>1</span> Readiness</p>
-                  <p style={{ fontSize: '9px' }}> <span>2</span> Quest</p>
-                  <p style={{ fontSize: '9px' }}><span style={{ backgroundColor: '#6166AE' }}></span> Attempted</p>
-                  <p style={{ fontSize: '9px' }}><span style={{ backgroundColor: '#FF8A00' }}></span> Not Attempted</p>
-                </>
-              )}
-              {activeTab === "ended" && (
-                <>
-                  <p style={{ fontSize: '9px' }}><span>1</span> Readiness</p>
-                  <p style={{ fontSize: '9px' }}><span>2</span> Quest</p>
-                  {/* <p style={{fontSize:'9px'}}><span>3</span> Milestone</p> */}
-                  <p style={{ fontSize: '9px' }}><span style={{ backgroundColor: '#6166AE' }}></span> Attempted</p>
-                  <p style={{ fontSize: '9px' }}><span style={{ backgroundColor: '#FF8A00' }}></span> Not Attempted</p>
-                </>
-              )}
-            </div>
-
-
-          </div>
-
-
-          <ResponsiveContainer width="100%" height={375}>
-            <BarChart
-              data={activeTab === "ongoing" ? ongoingData : endedData}
-              margin={{ top: 20, right: 30, bottom: 50 }}
-              barCategoryGap="25%"
-              barGap={5}
-            >
-              <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
-              <XAxis dataKey="name" interval={0} tick={CustomXAxisTick(activeTab)} />
-              <YAxis>
-                <Label
-                  value="No. of Students"
-                  angle={-90}
-                  position="outsideLeft"
-                  dx={-20}
-                  style={{
-                    textAnchor: "middle",
-                    fill: "#6166AE",
-                    fontWeight: "700",
-                  }}
-                />
-              </YAxis>
-              <Tooltip
-                cursor={{ fill: 'transparent' }}
-                content={({ payload }) => {
-                  if (!payload || payload.length === 0) return null;
-                  const data = payload[0].payload;
-                  return (
-                    <div style={{ padding: '10px', backgroundColor: '#fff', borderRadius: '5px', boxShadow: '0 2px 5px rgba(0,0,0,0.15)' }}>
-                      <p style={{ textAlign: 'center' }}>{data.name}</p>
-                      <p style={{ margin: '2px 0', fontSize: '12px', color: '#6166AE' }}><samp>Readiness Attempted :</samp>  {data.ReadinessAttempted}</p>
-                      <p style={{ margin: '2px 0', fontSize: '12px', color: '#FF8A00' }}><samp>Readiness Not Attempted : </samp> {data.ReadinessNotAttempted}</p>
-                      <p style={{ margin: '2px 0', fontSize: '12px', color: '#6166AE' }}><samp>Quest Attempted : </samp> {data.QuestAttempted}</p>
-                      <p style={{ margin: '2px 0', fontSize: '12px', color: '#FF8A00' }}><samp> Quest Not Attempted :</samp> {data.QuestNotAttempted}</p>
-                      {/* {activeTab === "ended" && (
-                          <>
-                            <p style={{ margin: '2px 0',fontSize: '12px', color: '#6166AE'  }}><samp>Milestone Attempted : </samp> {data.MilestoneAttempted}</p>
-                            <p style={{ margin: '2px 0', fontSize: '12px', color: '#FF8A00' }}><samp>Milestone Not Attempted :</samp> {data.MilestoneNotAttempted}</p>
-                          </>
-                        )} */}
-
-
-                    </div>
-                  );
-                }}
-              />
-
-              <Bar dataKey="ReadinessAttempted" stackId="readiness" fill="#6166AE" />
-              <Bar dataKey="ReadinessNotAttempted" stackId="readiness" fill="#FF8A00" />
-              <Bar dataKey="QuestAttempted" stackId="quest" fill="#6166AE" />
-              <Bar dataKey="QuestNotAttempted" stackId="quest" fill="#FF8A00" />
-              {/* {activeTab === "ended" && (
-                <>
-                  <Bar dataKey="MilestoneAttempted" stackId="milestone" fill="#6166AE" />
-                  <Bar dataKey="MilestoneNotAttempted" stackId="milestone" fill="#FF8A00" />
-                </>
-              )}  */}
-
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* Critical Task Box */}
-        <div className="critical-task-box" style={{ flex: 1 }}>
-
-          <h3 style={{ color: "red", fontSize: "20px", fontWeight: "600" }}>Critical task ({criticalTasksListData?.message?.data?.notification?.length})</h3>
-          <div className="critical-task-card">
-            {criticalTasksListData?.message?.data?.notification
-              ?.map((task, index) => (
-                <div key={index} className="critical-task-item">
-                  <div className="critical-task-head">
-                    <p className="class-name" style={{ fontSize: "14px" }}>
-                      {task.header}
-                    </p>
-                    <p className="class-chapters" style={{ fontSize: "13px", margin: "0px" }}>
-                      {task.class_name}
-                    </p>
-                  </div>
-                  <div className="critical-task-content">
-                    <h4>{task.notification_message.title}</h4>
-                    <p>{task.notification_message.message}</p>
-                  </div>
-                  <div className="critical-task-footer">
-
-                    {task.header_condition === 'start_chapter' ? (
-                      <>
-                        <button className="starting-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}
-                        >Not Yet, Starting Soon</button>
-                        <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(1, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Yes, Start Now</button>
-                      </>
-                    ) : task.header_condition === 'end_chapter' ? (
-                      <>
-                        <button className="starting-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}
-                        >Not Yet, Ending Soon</button>
-                        <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(2, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Yes, End Now</button>
-                      </>
-                    ) : task.header_condition === 'assign_more_topics' ? (
-                      <>
-                        <button className="starting-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(3, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}
-                        >No, End Chapter</button>
-                        <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(3, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Yes, Assign Topics</button>
-                      </>
-                    ) : task.header_condition === 'general_reminders' ? (
-                      <>
-                        {/* <button className="starting-button">No, End Chapter</button> */}
-                        <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Ok, Got it</button>
-                      </>
-                    ) : task.header_condition === 'appreciation_messages' ? (
-                      <>
-                        {/* <button className="starting-button">No, End Chapter</button> */}
-                        <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(0, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case)}>Ok, Thank you</button>
-                      </>
-                    ) : task.header_condition === 'reports' ? (
-                      <>
-                        {/* <button className="starting-button">No, End Chapter</button> */}
-                        {/* <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleChapterReportClick(task.section_id, task.course_id, task.chapter_id, task.grade)} >View Reports</button> */}
-                        <button className="start-task-button" style={{ padding: '3px 5px', fontSize: '11px' }} onClick={() => handleTodoList(4, task.section_id, task.course_id, task.chapter_id, task.school_id, task.header, task.case, task.grade)}>View Reports</button>
-                      </>
-                    ) : null}
-                  </div>
-                </div>
-              ))}
-          </div>
-        </div>
       </div>
 
 

@@ -47,7 +47,7 @@ const ClassOverview = () => {
   const [classNamePopup, setClassName] = useState(''); // Example course ID
   const [chapterNamePopup, setChapterName] = useState('');
   const { classesList, loading: classesLoading, error: classesError } = useTeacherClassesList('', '');
-  const ganttChartColors = ['#6166AE', '#FD6845', '#8AB424', '#1C4CC3', '#192545'];
+  const ganttChartColors = ['#6166AE', '#FF8A00', '#8AB424', '#1C4CC3', '#192545'];
   const [isAssigned, setIsAssigned] = useState(false);
   const [isCheckboxVisible, setIsCheckboxVisible] = useState(false);
   const [isVisible, setIsvisible] = useState(false);
@@ -389,6 +389,11 @@ const ClassOverview = () => {
   const handleNavigation = (link) => {
     router.push(`${link}?class_id=${classId}&course_id=${courseId}`);
   };
+
+  const handleUpcommingChapterNavigation = () => {
+    router.push(`/teacher/class_overview/upcoming_chapters?class_id=${classId}&course_id=${courseId}`);
+  };
+
   const handleQuickEndDetails = async (chapterId, classId, courseId) => {
     setChapterId(chapterId);
     setIsLoader(true);
@@ -453,8 +458,11 @@ const ClassOverview = () => {
 
       {/* Header Section */}
       <div className="class-overview-header">
-        <div className="classheading">
+        {/* <div className="classheading">
           <h2>Class Overview</h2>
+        </div> */}
+        <div className="classheading">
+          <h2></h2>
         </div>
         <div className="dropdown-container">
           {classesLoading ? (
@@ -510,14 +518,15 @@ const ClassOverview = () => {
                 padding: '10px',
                 cursor: 'pointer',
                 width: '300px',
+                height:'70px',
               }}
             >
               <div>
-                <Image src={stat.icon} alt={stat.title} width={40} height={40} />
+                <Image src={stat.icon} alt={stat.title} width={50} height={50} />
               </div>
               <div className="class-cont" style={{ textAlign: 'left' }}>
                 <p className="class-students" style={{ fontSize: '13px' }}>{stat.title}</p>
-                <h4 className="class-name" style={{ fontSize: '20px' }}>{stat.value}</h4>
+                <h4 className="class-name" style={{ fontSize: '24px' }}>{stat.value}</h4>
               </div>
             </div>
           ))
@@ -551,7 +560,7 @@ const ClassOverview = () => {
       <div className="chapter-container">
         {classOverviewLoading ? (
           Array.from({ length: 3 }).map((_, index) => (
-            <div key={index} className="chapter-card" style={{ width: '25%' }}>
+            <div key={index} className="chapter-card" style={{ width: '45%' }}>
               <Skeleton width="30px" height="30px" />
               <Skeleton width="120px" height="20px" />
               <Skeleton width="80%" height="15px" style={{ marginTop: '10px' }} />
@@ -562,15 +571,15 @@ const ClassOverview = () => {
         ) : chapterData.length === 0 ? (
           <div className="unlock-box">
               {activeTab === "ongoing" && (
-                 <div className="unlock-content">
-                 <div className="unlock-icon">
-                 <Image src={UnlockIcon} alt='unlock icon' width={40} height={40} />
-                 </div>
-                 <div className="unlock-text">
-                   <h3>Unlock the Chapter</h3>
-                   <p>You currently have no ongoing chapters. Start a new chapter to get going!</p>
-                 </div>
-               </div>
+                    <div className="unlock-content" onClick={() => handleUpcommingChapterNavigation()}>
+                    <div className="unlock-icon">
+                    <Image src={UnlockIcon} alt='unlock icon' width={40} height={40} />
+                    </div>
+                    <div className="unlock-text">
+                      <h3>Unlock the Chapter</h3>
+                      <p>Click here to unlock the chapter</p>
+                    </div>
+                  </div>
               )}
               {activeTab === "ended" && (
                  <div className="unlock-content">
@@ -585,19 +594,19 @@ const ClassOverview = () => {
           </div>
         ) : (
           chapterData.map((chapter, index) => (
-            <div key={index} className="chapter-card" style={{ width: '25%' }}>
+            <div key={index} className="chapter-card" style={{ width: '40%' }}>
               <div className='dfjs' style={{ width: '100%', alignItems: 'flex-start' }}>
                 <div style={{ display: 'flex', gap: '2px' }}>
                   <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
                     <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={50} height={50} />
                   </div>
                   <div>
-                    <h4 className="chapter-name" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '130px', display: 'inline-block' }}>{chapter.name}</h4>
+                    <h4 className="chapter-name">{chapter.name}</h4>
                     <p className="class-students">{chapter.class}</p>
                   </div>
                 </div>
                 <div className='cp' style={{ position: 'relative', right: '0px' }} >
-                  <Image src={ReportIcon} alt="Assignment Icon" width={30} height={30} onClick={() => handleChapterReportClick(chapter.class_id, chapter.course_id, chapter.chapterId, chapter.grade)} />
+                  <Image src={ReportIcon} alt="Assignment Icon" width={40} height={40} onClick={() => handleChapterReportClick(chapter.class_id, chapter.course_id, chapter.chapterId, chapter.grade)} />
                 </div>
               </div>
               <p className="class-chapters">
@@ -612,7 +621,7 @@ const ClassOverview = () => {
                         <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
                         <ProgressBar now={chapter.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.proficiency * 100)}%</span>} />
                         <ProgressBar now={chapter.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.developing * 100)}%</span>} />
-                        <ProgressBar now={chapter.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.critical * 100)}%</span>} />
+                        <ProgressBar now={chapter.proficiency_level?.critical * 100} style={{ backgroundColor: '#FF8A00' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.critical * 100)}%</span>} />
                       </ProgressBar>
                     </div>
                   </div>
@@ -631,7 +640,7 @@ const ClassOverview = () => {
                   />
                 </div>
               </div>
-              <div className="chapter-card-buttons">
+              <div className="chapter-card-buttons" style={{marginTop:'30px'}}>
                 {activeTab === 'ongoing' ? (
                   <button className="view-details-button" onClick={() => handleViewDetails(chapter.chapterId, classId, courseId)}>
                     View Details
@@ -650,7 +659,7 @@ const ClassOverview = () => {
 
        {chapterData.length > 0 && (
 
-        <div className="chart-container chapter-card" style={{ width: '75%' }}>
+        <div className="chart-container chapter-card" style={{ width: '50%' }}>
           {classOverviewLoading ? (
             <Skeleton height="170px" />
           ) : (
@@ -661,8 +670,8 @@ const ClassOverview = () => {
                   Student Attempts  ({activeTab === 'ongoing' ? 'Ongoing Chapter' : 'Last Ended Chapter'})
                 </h3>
                 <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                  <p><span style={{ backgroundColor: '#9DCA45' }}></span> Attempted</p>
-                  <p><span style={{ backgroundColor: '#FD6845' }}></span> Not Attempted</p>
+                  <p style={{fontSize:'12px'}}><span style={{ backgroundColor: '#9DCA45' }}></span> Attempted</p>
+                  <p style={{fontSize:'12px'}}><span style={{ backgroundColor: '#FF8A00' }}></span> Not Attempted</p>
                 </div>
               </div>
               <ResponsiveContainer width="100%" height={160}>
@@ -689,7 +698,7 @@ const ClassOverview = () => {
                     label={<CustomBarLabel dataKey="Attempted" />}
                   />
 
-                  <Bar dataKey="NotAttempted" stackId="combined" fill="#FD6845"
+                  <Bar dataKey="NotAttempted" stackId="combined" fill="#FF8A00"
                     label={<CustomBarLabel dataKey="NotAttempted" />}
                   />
 
@@ -730,10 +739,10 @@ const ClassOverview = () => {
             <div className="tch-modal-content-header">
               <h2>
                 {checkAssigned
-                  ? "Unassigned topics won't be in the Milestone quiz. Do you want to end this chapter without assigning the topic(s)?"
+                  // ? "Unassigned topics won't be in the Milestone quiz. Do you want to end this chapter without assigning the topic(s)?"
+                  ? "Do you want to end this chapter and assign the milestone along with all the unassigned topics?"
                   : "Do you want to end this chapter and assign the milestone?"}
-              </h2>
-
+              </h2> 
               <div className="chapter-title">
                 <span style={{ color: '#fff' }}> {chapterNamePopup}</span>
                 <span className="chapter-class">{classNamePopup}</span>

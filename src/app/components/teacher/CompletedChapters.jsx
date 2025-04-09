@@ -127,7 +127,7 @@ const CompletedChapters = () => {
                                 <td className="student-name">
                                     <div className="student-info">
                                         <div className="icon-container">
-                                            <Image src={Chapter} alt="Student Icon" width={30} height={30} />
+                                            <Image src={Chapter} alt="Chapter Icon" width={30} height={30} />
                                         </div>
                                         <div className="df" style={{ alignItems: 'flex-start' }}>
                                             <p className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</p>

@@ -942,7 +942,7 @@ const RedinessPerformance = () => {
                         </div>
                         <div className='dfjs reportmainpercent'>
                             <p style={{ color: '#1C4CC3' }}>{((accuracy?.overall_accuracy || 0) * 100).toFixed(0)}%</p>
-                            <Image src={ReportVector} alt="ReportVector" width={40} height={40} />
+                            <Image src={ReportVector} alt="ReportVector" width={50} height={50} />
                         </div>
                     </div>
 
@@ -1125,7 +1125,7 @@ const RedinessPerformance = () => {
                                     </div>
                                 </div>
 
-                                <div style={{ width: '10%', marginTop: '25px' }}>
+                                <div style={{ width: '12%', marginTop: '25px' }}>
                                     <button className='viewReportBtn'>
                                         View Details
                                         <Image src={ReportBtn} alt="Issue" width={20} height={20} />
@@ -1222,7 +1222,7 @@ const RedinessPerformance = () => {
                                 </div>
                             </div>
 
-                            <div style={{ width: '10%', marginTop: '25px' }}>
+                            <div style={{ width: '12%', marginTop: '25px' }}>
                                 <button
                                     className='viewReportBtn'
                                     onClick={() => selectedChapter === "readiness"
@@ -1375,7 +1375,7 @@ const RedinessPerformance = () => {
                                     </div>
                                     <div className='dfjs reportmainpercent'>
                                         <p style={{ color: '#3EA8FF' }}>{(topicPerformance?.completion * 100).toFixed(0)}% </p>
-                                        <div style={{ width: 40, height: 40 }}>
+                                        <div style={{ width: 40 }}>
                                             <CircularProgressbar
                                                 value={topicPerformance?.completion * 100}
                                                 strokeWidth={25}

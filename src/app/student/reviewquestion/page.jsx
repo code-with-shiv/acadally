@@ -349,7 +349,7 @@ const ReviewQuestion = () => {
             <div className="question-section-report dfa">
               <p className="dfa">
                 <MdOutlineWatchLater style={{ color: "#FF8A00" }} /> Time Spent
-                on this Question -{" "}
+                on this Question : {" "}
                 <span style={{ color: "#949494" }}>
                   {" "}
                   {responseData[currentQuestionIndex]?.time}{" "}

@@ -8,9 +8,10 @@ import React, { useState, useEffect, useRef } from "react";
 import AcadallyChatLogo from "../../../../public/images/studentimg/AcadallyChatLogo.svg";
 import RaiseMath from "../../../../public/images/studentimg/RaiseMath.svg";
 import RaiseBook from "../../../../public/images/studentimg/RaiseBook.svg";
+import ticketGreenButton from "../../../../public/images/studentimg/ticketGreenButton.svg";
 import axiosInstance from "../../auth";
 import { useRouter, useSearchParams } from "next/navigation";
-
+import Loader from "../../components/studentcomponent/Loader";
 const FeedbackChat = () => {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -22,6 +23,7 @@ const FeedbackChat = () => {
   const [attachments, setAttachments] = useState(null);
   const chatRef = useRef(null);
   const router = useRouter();
+const [isLoader, setIsLoader] = useState(false);
 
   useEffect(() => {
     if (ticketId) {
@@ -43,12 +45,35 @@ const FeedbackChat = () => {
         setAttachments(attachmentsData);
         setTicketDetails(ticketData);
         // Convert comments to chat messages
-        const formattedMessages = comments.map((comment) => ({
+        // const formattedMessages = comments.map((comment) => ({
+        //   text: comment.content.replace(/<\/?[^>]+(>|$)/g, ""), // Strip HTML tags
+        //   time: comment.creation.split(" ")[1], // Extract time
+        //   sender: comment.owner === "Administrator" ? "me" : "other",
+        //   image: comment.owner === "Administrator" ? "" : AcadallyChatLogo,
+        // }));
+
+
+
+
+        
+      // Convert comments to chat messages
+      const formattedMessages = comments.map((comment) => {
+        const time = new Date(comment.creation);
+        return {
           text: comment.content.replace(/<\/?[^>]+(>|$)/g, ""), // Strip HTML tags
-          time: comment.creation.split(" ")[1], // Extract time
+          time: time.toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true, // 12-hour format (AM/PM)
+          }),
           sender: comment.owner === "Administrator" ? "me" : "other",
           image: comment.owner === "Administrator" ? "" : AcadallyChatLogo,
-        }));
+        };
+      });
+
+
+
+
 
         setMessages(formattedMessages);
       }
@@ -71,6 +96,7 @@ const FeedbackChat = () => {
           time: new Date().toLocaleTimeString([], {
             hour: "2-digit",
             minute: "2-digit",
+            hour12: true,
           }),
           sender: "me",
         },
@@ -90,6 +116,7 @@ const FeedbackChat = () => {
           time: new Date().toLocaleTimeString([], {
             hour: "2-digit",
             minute: "2-digit",
+            hour12: true,
           }),
           sender: "me",
           file: URL.createObjectURL(uploadedFile),
@@ -97,6 +124,12 @@ const FeedbackChat = () => {
         },
       ]);
     }
+  };
+
+  const handleFeeddBack = () => {
+    // setIsLoader(true);
+    setIsLoader(true);``
+    router.push(`/student/raiseticket`);
   };
 
   return (
@@ -223,7 +256,53 @@ const FeedbackChat = () => {
             </p>
           </div>
         </div>
+        <div className="chat-container">
+          <div className="chat-header">
+           <span>Response from Support</span>
+          </div>
+          <div ref={chatRef} className="chat-messages">
+          {[...messages].reverse().map((msg, index) => (
+            // {messages.map((msg, index) => (
+              <div key={index} className={`message-wrapper ${msg.sender === "me" ? "sent" : "received"}`}>
+                {msg.sender === "other" && (
+                  <Image src={msg.image} alt="Profile" className="profile-pic" width={30} height={30} />
+                )}
+
+                <div className="message-box">
+                  {msg.fileType === "pdf" ? (
+                    <div className="attachment-message">
+                      📄 <a href={msg.file} target="_blank" rel="noopener noreferrer">Attachment</a>
+                    </div>
+                  ) : msg.fileType === "image" ? (
+                    <Image src={msg.file} alt="Attachment" className="attached-file" />
+                  ) : (
+                    <p className="message-text">{msg.text}</p>
+                  )}
+                  <span className="message-time">{msg.time}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {ticketDetails?.ticket_status == 'Resolved' && (
+            <div class="ticket-container">
+              <div className="dfa" style={{ gap: '10px' }}>
+                <Image src={ticketGreenButton} alt='Calander' width={40} height={40} />
+                <div class="ticket-info">
+                  <p class="status">Ticket Closed</p>
+                  <p class="resolved-date"><span style={{ fontWeight: '700' }}>Resolved Date:</span>{new Date(ticketDetails?.modified).toLocaleDateString(
+                    "en-GB"
+                  )}{" "}</p>
+                </div>
+              </div>
+              <button class="raise-ticket-btn" onClick={() => handleFeeddBack()}>Raise a new ticket</button>
+            </div>
+          )}
+        </div>
       </div>
+      {isLoader ? <Loader /> : ""}
+
     </div>
   );
 };

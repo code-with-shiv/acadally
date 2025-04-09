@@ -3,7 +3,7 @@ import '../../../../public/style/teacher.css';
 import Image from "next/image";
 import left from "../../../../public/images/teacher/left.svg";
 import Issue from "../../../../public/images/teacher/Issue.svg";
-import Calendar from "../../../../public/images/teacher/Calendar.svg";
+import Calendar from "../../../../public/images/teacher/CalendarMinus.svg";
 import Ticket from "../../../../public/images/teacher/Ticket.svg";
 import Book from "../../../../public/images/teacher/book-alt.svg";
 import Chapter from "../../../../public/images/teacher/Maths.svg";
@@ -75,6 +75,11 @@ const FeedbackChat = () => {
     // if (loading) {
     //     return <p>Loading ticket details...</p>;
     // }
+    const handleFeeddBack = () => {
+        // setIsLoader(true);
+        setIsLoader(true);``
+        router.push(`/teacher/feedback`);
+      };
 
     return (
         <div className="main-content">
@@ -174,13 +179,14 @@ const FeedbackChat = () => {
                 {/* Chat Section */}
 
 
-                {/* {messages.length > 0 && (
+                {messages.length > 0 && (
                     <div className="chat-container">
                         <div className="chat-header">
-                            <span>10:49 AM</span>
+                            <span>Response from Support</span>
                         </div>
                         <div ref={chatRef} className="chat-messages">
-                            {messages.map((msg, index) => (
+                        {[...messages].reverse().map((msg, index) => (
+                            // {messages.map((msg, index) => (
                                 <div key={index} className={`message-wrapper ${msg.sender === "me" ? "sent" : "received"}`}>
                                     {msg.sender === "other" && (
                                         <Image src={msg.image} alt="Profile" className="profile-pic" width={30} height={30} />
@@ -199,17 +205,14 @@ const FeedbackChat = () => {
                                     <Image src={ticketGreenButton} alt='Calander' width={40} height={40} />
                                     <div class="ticket-info">
                                         <p class="status">Ticket Closed</p>
-                                        <p class="resolved-date"><span style={{ fontWeight: '700' }}>Resolved Date:</span> 10 Sept 2024</p>
+                                        <p class="resolved-date"><span style={{ fontWeight: '700' }}>Resolved Date:</span>   {new Date(ticketDetails?.modified).toLocaleDateString('en-GB')}</p>
                                     </div>
                                 </div>
-                                <button class="raise-ticket-btn">Raise a new ticket</button>
+                                <button class="raise-ticket-btn" onClick={() => handleFeeddBack()}>Raise a new ticket</button>
                             </div>
                         )}
-
                     </div>
-                )} */}
-
-
+                )}
             </div>
             {isLoader ? <Loader /> : ""}
         </div>

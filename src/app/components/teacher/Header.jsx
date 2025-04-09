@@ -27,9 +27,15 @@ const Header = ({ toggleSidebar }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   // Ref to detect clicks outside the dropdown
   const dropdownRef = useRef(null);
-  const handleDropdownToggle = () => {
+  // const handleDropdownToggle = () => {
+  //   setDropdownOpen((prevState) => !prevState);
+  // };
+
+  const handleDropdownToggle = (event) => {
+    event.stopPropagation();
     setDropdownOpen((prevState) => !prevState);
   };
+  
 
   const handleLogout = () => {
     // Implement your logout logic here
@@ -58,14 +64,44 @@ const Header = ({ toggleSidebar }) => {
 
   return (
     <div className="header">
-      {currentPage === "dashboard" ? (
+      {/* {currentPage === "dashboard" ? (
         <div className="header-title-section">
           <h2 className="header-title">Dashboard</h2>
           <p className="subheading">Welcome back to AcadAlly</p>
         </div>
       ) : (
         <div className="header-title-placeholder"></div>
-      )}
+      )} */}
+
+
+
+{currentPage === "dashboard" ? (
+  <div className="header-title-section">
+    <h2 className="header-title">Dashboard</h2>
+    <p className="subheading">Welcome back to AcadAlly</p>
+  </div>
+) : currentPage === "class_overview" ? (
+  <div className="header-title-section">
+    <h2 className="header-title">Class Overview</h2>
+    <p className="subheading">Manage Your Classes</p>
+  </div>
+) : currentPage === "reports" ? (
+  <div className="header-title-section">
+    <h2 className="header-title">Reports</h2>
+    <p className="subheading">Track the progress of your classes</p>
+  </div>
+) :  currentPage === "todo" ? (
+  <div className="header-title-section">
+    <h2 className="header-title">To-Do Task</h2>
+    <p className="subheading">Stay on track with your tasks</p>
+  </div>
+) :(
+  <div className="header-title-placeholder"></div>
+)}
+
+
+
+
 
       {/* <div className="search-bar">
         <div className="search-input-container">
@@ -87,7 +123,7 @@ const Header = ({ toggleSidebar }) => {
           <Image src={NotificationIcon} alt="Notifications" />
         </Link> */}
 
-        <div className="user-profile">
+        <div className="user-profile" ref={dropdownRef} onClick={handleDropdownToggle}>
           {teacherData ? (
             <>
               <Image
@@ -102,9 +138,8 @@ const Header = ({ toggleSidebar }) => {
                 <p className="user-name">{teacherData.teacher_name.charAt(0).toUpperCase() + teacherData.teacher_name.slice(1)}</p>
                 <p className="user-email">{teacherData.teacher_email}</p>
               </div>
-              <div>
+              <div style={{ position: 'relative' }}>
                 <FaChevronDown
-                onClick={handleDropdownToggle}
                   style={{ cursor: "pointer", marginLeft: "5px" }}
                 />
                 {dropdownOpen && (

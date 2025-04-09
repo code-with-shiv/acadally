@@ -489,6 +489,8 @@ const Mensuration = () => {
 
   const handleQuestionData = async (class_id, chapter_id, course_id, topic_id, type) => {
     setIsLoader(true);
+    setView('teacher');
+    setCurrentQuestionIndex(0);
 
     const transformApiResponse = (apiResponse) => {
       if (!apiResponse || !apiResponse.data || !apiResponse.data.questions) {
@@ -1495,7 +1497,7 @@ const Mensuration = () => {
                   </div>
                 </div>
                 <div className="chapter-info">
-                  <div className="chapter-topics">
+                  {/* <div className="chapter-topics">
                     {ChapterData?.topics?.map(
                       (topic, index) =>
                         topic.topic_status == false && (
@@ -1507,10 +1509,10 @@ const Mensuration = () => {
                           </div>
                         )
                     )}
-                  </div>
+                  </div> */}
                   <div className="model-red mt20">
                     <h5>
-                      Would you like to mark the chapter as complete without assigning the topic(s)?
+                      Would you like to mark the chapter as complete without assigning the remaining topic(s)?
                     </h5>
                   </div>
                 </div>
