@@ -124,15 +124,16 @@ const ChaptersList = () => {
                                         <Skeleton width="80px" height="10px" style={{ marginBottom: '5px' }} />
                                         <Skeleton width="100%" height="10px" />
                                     </td>
-                                    <td className="class-students">
-                                        <Skeleton width="120px" height="15px" />
+                                    <td className="class-students dfa">
+                                        <Skeleton width="80px" height="15px" />
+                                        <Skeleton width="80px" height="15px" />
                                     </td>
                                 </tr>
                             ))
                         ) : (
                             ChaptersList?.chapters?.map((chapter, index) => (
                                 <tr key={index}>
-                                    <td className="student-name">
+                                    <td className="student-name" style={{width:'35%'}}>
                                         <div className="student-info">
                                             <div className="icon-container">
                                                 <Image src={Chapter} alt="Student Icon" width={30} height={30} />

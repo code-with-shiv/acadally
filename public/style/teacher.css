@@ -492,7 +492,7 @@
 .toggle-buttons {
   display: flex;
   gap: 5px;
-  margin-bottom: 15px;
+  margin-bottom: 20px;
   background-color: #fff;
   padding: 5px;
   box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.1);
@@ -507,7 +507,7 @@
   border-radius: 5px;
   background-color: transparent;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: #6166AE;
   transition: background-color 0.3s ease, color 0.3s ease;
@@ -546,7 +546,8 @@
 }
 
 .chapter-name {
-  font-size: 13px;
+  /* font-size: 13px; */
+  font-size: 15px;
   font-weight: 800;
   color: #383838;
   margin: 0;
@@ -669,8 +670,9 @@
 }
 
 .chart-title {
-  font-size: 14px;
+  font-size: 13px;
   color: #505050;
+  margin: 0px;
 }
 
 .chart-Legend span {
@@ -3124,6 +3126,10 @@ span.unassigned.fw {
   background-color: #9DCA45;
 }
 
+.proficiently {
+  background-color: #9DCA45;
+}
+
 .critical {
   background-color: #FD6845;
 }
@@ -3261,7 +3267,10 @@ span.unassigned.fw {
   color: #535353;
 }
 
-
+.topcard-txt{
+  font-size: 14px;
+  margin: 0px;
+}
 
 .BoosterReportsubtopic {
   background: white;

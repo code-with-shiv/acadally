@@ -23,7 +23,7 @@ const FeedbackChat = () => {
   const [attachments, setAttachments] = useState(null);
   const chatRef = useRef(null);
   const router = useRouter();
-const [isLoader, setIsLoader] = useState(false);
+  const [isLoader, setIsLoader] = useState(false);
 
   useEffect(() => {
     if (ticketId) {
@@ -55,21 +55,21 @@ const [isLoader, setIsLoader] = useState(false);
 
 
 
-        
-      // Convert comments to chat messages
-      const formattedMessages = comments.map((comment) => {
-        const time = new Date(comment.creation);
-        return {
-          text: comment.content.replace(/<\/?[^>]+(>|$)/g, ""), // Strip HTML tags
-          time: time.toLocaleTimeString([], {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true, // 12-hour format (AM/PM)
-          }),
-          sender: comment.owner === "Administrator" ? "me" : "other",
-          image: comment.owner === "Administrator" ? "" : AcadallyChatLogo,
-        };
-      });
+
+        // Convert comments to chat messages
+        const formattedMessages = comments.map((comment) => {
+          const time = new Date(comment.creation);
+          return {
+            text: comment.content.replace(/<\/?[^>]+(>|$)/g, ""), // Strip HTML tags
+            time: time.toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: true, // 12-hour format (AM/PM)
+            }),
+            sender: comment.owner === "Administrator" ? "me" : "other",
+            image: comment.owner === "Administrator" ? "" : AcadallyChatLogo,
+          };
+        });
 
 
 
@@ -128,7 +128,7 @@ const [isLoader, setIsLoader] = useState(false);
 
   const handleFeeddBack = () => {
     // setIsLoader(true);
-    setIsLoader(true);``
+    setIsLoader(true); ``
     router.push(`/student/raiseticket`);
   };
 
@@ -256,50 +256,55 @@ const [isLoader, setIsLoader] = useState(false);
             </p>
           </div>
         </div>
-        <div className="chat-container">
-          <div className="chat-header">
-           <span>Response from Support</span>
-          </div>
-          <div ref={chatRef} className="chat-messages">
-          {[...messages].reverse().map((msg, index) => (
-            // {messages.map((msg, index) => (
-              <div key={index} className={`message-wrapper ${msg.sender === "me" ? "sent" : "received"}`}>
-                {msg.sender === "other" && (
-                  <Image src={msg.image} alt="Profile" className="profile-pic" width={30} height={30} />
-                )}
 
-                <div className="message-box">
-                  {msg.fileType === "pdf" ? (
-                    <div className="attachment-message">
-                      📄 <a href={msg.file} target="_blank" rel="noopener noreferrer">Attachment</a>
-                    </div>
-                  ) : msg.fileType === "image" ? (
-                    <Image src={msg.file} alt="Attachment" className="attached-file" />
-                  ) : (
-                    <p className="message-text">{msg.text}</p>
-                  )}
-                  <span className="message-time">{msg.time}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
 
-          {ticketDetails?.ticket_status == 'Resolved' && (
-            <div class="ticket-container">
-              <div className="dfa" style={{ gap: '10px' }}>
-                <Image src={ticketGreenButton} alt='Calander' width={40} height={40} />
-                <div class="ticket-info">
-                  <p class="status">Ticket Closed</p>
-                  <p class="resolved-date"><span style={{ fontWeight: '700' }}>Resolved Date:</span>{new Date(ticketDetails?.modified).toLocaleDateString(
-                    "en-GB"
-                  )}{" "}</p>
-                </div>
-              </div>
-              <button class="raise-ticket-btn" onClick={() => handleFeeddBack()}>Raise a new ticket</button>
+        {messages.length > 0 && (
+
+          <div className="chat-container">
+            <div className="chat-header">
+              <span>Response from Support</span>
             </div>
-          )}
-        </div>
+            <div ref={chatRef} className="chat-messages">
+              {[...messages].reverse().map((msg, index) => (
+                // {messages.map((msg, index) => (
+                <div key={index} className={`message-wrapper ${msg.sender === "me" ? "sent" : "received"}`}>
+                  {msg.sender === "other" && (
+                    <Image src={msg.image} alt="Profile" className="profile-pic" width={30} height={30} />
+                  )}
+                  <div className="message-box">
+                    {msg.fileType === "pdf" ? (
+                      <div className="attachment-message">
+                        📄 <a href={msg.file} target="_blank" rel="noopener noreferrer">Attachment</a>
+                      </div>
+                    ) : msg.fileType === "image" ? (
+                      <Image src={msg.file} alt="Attachment" className="attached-file" />
+                    ) : (
+                      <p className="message-text">{msg.text}</p>
+                    )}
+                    <span className="message-time">{msg.time}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {ticketDetails?.ticket_status == 'Resolved' && (
+              <div class="ticket-container">
+                <div className="dfa" style={{ gap: '10px' }}>
+                  <Image src={ticketGreenButton} alt='Calander' width={40} height={40} />
+                  <div class="ticket-info">
+                    <p class="status">Ticket Closed</p>
+                    <p class="resolved-date"><span style={{ fontWeight: '700' }}>Resolved Date:</span>{new Date(ticketDetails?.modified).toLocaleDateString(
+                      "en-GB"
+                    )}{" "}</p>
+                  </div>
+                </div>
+                <button class="raise-ticket-btn" onClick={() => handleFeeddBack()}>Raise a new ticket</button>
+              </div>
+            )}
+          </div>
+        )}
+        
       </div>
       {isLoader ? <Loader /> : ""}
 

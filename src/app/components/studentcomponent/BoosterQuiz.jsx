@@ -697,18 +697,18 @@ const BoosterQuiz = ({ homeId }) => {
 
         {isPopupOpenFeedback && (
           <div className="popup-overlay">
-            <div className="quiz-popup-box">
+            <div className="quiz-popup-box" style={{minWidth:'450px', minHeight:'350px'}}>
               <h3 style={{ color: "#3EA8FF" }}>Yay!</h3>
               <p>You have become developing in this topic.</p>
-              <div className="button-icon" style={{ marginTop: "30px" }}>
+              <div className="button-icon" style={{ marginTop: "60px" }}>
                 <Image
                   src={Paapopup}
                   alt="Boost Icon"
-                  width={200}
-                  height={80}
+                  width={250}
+                  height={85}
                 />
               </div>
-              <div className="quiz-popup-btn">
+              <div className="quiz-popup-btn" style={{marginTop:'60px'}}>
                 <button
                   className="btn-rgt"
                   style={{ width: "100%" }}

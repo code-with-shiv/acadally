@@ -398,7 +398,7 @@ const RedinessPerformance = () => {
                 // Process students doing well
                 const wellPerformingStudents = {
                     proficient: data.proficient || [],
-                    master: [], // No "master" in the API response, keeping empty for consistency
+                    master: [],
                 };
 
                 setStudentsNeedingAttention(attentionStudents);
@@ -433,12 +433,13 @@ const RedinessPerformance = () => {
     // const SubtopicBox = ({ status, title, id, toggleState, toggleSubtopic, paaFeedback }) => {
     const SubtopicBox = ({ status, title, id, activeSubtopicId, toggleSubtopic, paaFeedback }) => {
         return (
-            <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px' }}>
+            <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px' }}  onClick={() => toggleSubtopic(id)}>
                 <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <span className="subtopic-line" style={{ height: '50px' }}></span>
                         <p className="df g5">
-                            {title}
+                            <span style={{fontSize:'14px'}}>{title}</span>
+                            
                             {/* <span className={`status-badge ${status.toLowerCase()}`}>{status}</span> */}
                             <span className={`status-badge ${status.toLowerCase()}`}>
                                 {status.charAt(0).toUpperCase() + status.slice(1)}
@@ -471,8 +472,13 @@ const RedinessPerformance = () => {
                                     </div>
                                     <div className="booster-feedback-topcard1">
                                         <div className="dfac1">
-                                            {feedback?.tag && (
+                                            {/* {feedback?.tag && (
                                                 <button className={feedback.tag === "reportBtnProficient" ? "reportBtnProficient" : "reportBtnNeedspractice"}>
+                                                    {feedback.tag}
+                                                </button>
+                                            )} */}
+                                            {feedback?.tag && (
+                                                <button className={feedback.tag === "Proficient" ? "reportBtnProficient" : feedback.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
                                                     {feedback.tag}
                                                 </button>
                                             )}
@@ -1414,8 +1420,8 @@ const RedinessPerformance = () => {
                                             <div className="tch_repo_tooltip-container">
                                                 <Image src={ReportFlag} alt="Flag"  className="subtopic-icon" width={40} height={40}  />
                                                 <div className="tch_repo_tooltip">
-                                                    <h3>Badges</h3>
-                                                    <p>Areas/Students with excellent completion and proficiency</p>
+                                                    <h3>Flag</h3>
+                                                    <p>Areas/Students needing improvement</p>
                                                 </div>
                                             </div>
                                         )}
@@ -1466,7 +1472,7 @@ const RedinessPerformance = () => {
                             <h3 className="triangle-popup-heading" style={{ fontSize:'20px',marginBottom: '10px' }}>Students Doing Well</h3>
                             <div className="triangle-student-group">
                                 {Object.keys(studentsDoingWell).map((key, index) => (
-                                    <div key={index} className={`triangle-group ${key}`}>
+                                    <div key={index} className={`triangle-group`}>
                                         <h4 style={{ backgroundColor: studentCategoryColors[key]?.main || "#9DCA45" }}>
                                             {key.replace("_", " ").toUpperCase()}
                                         </h4>
@@ -1497,7 +1503,9 @@ const RedinessPerformance = () => {
 
                         <div className="dfjs " style={{ marginBottom: '30px' }}>
                             <h3 className="dfa triangle-popup-heading" style={{ gap: '10px' }}>
-                                <b>{studentData.student_name}</b> | {studentData.chapter_name}
+                                {studentData.student_name}
+
+                                {/* {studentData.student_name} | <span style={{fontSize:"16px"}}>{studentData.chapter_name}</span> */}
 
                                 <div className="tch_repo_tooltip-container" style={{ marginLeft: '10px' }}>
                                     <Image src={Issue} alt="Issue" width={20} height={20} />

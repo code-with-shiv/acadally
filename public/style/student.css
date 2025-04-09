@@ -1,6 +1,6 @@
-/* * {
+* {
     user-select: none;
-} */
+}
 
 :root {
     --primary-color: #FF8A00;
@@ -4802,6 +4802,7 @@ input[type=file] {
     border: none;
     background-color: #FFF;
     color: #3EA8FF;
+    font-size: 16px;
     font-weight: 700;
     cursor: pointer;
     border-radius: 5px;
@@ -4986,3 +4987,36 @@ input[type=file] {
     font-weight: 400;
     color: #949494;
 }
+
+.sparkle-text {
+    font-size: 16px !important;
+    color: #222;
+    position: relative;
+    animation: float 3s ease-in-out infinite;
+  }
+  .sparkle-text::before,
+  .sparkle-text::after {
+    content: "✨";
+    position: absolute;
+    animation: sparkle 2s infinite;
+    font-size: 20px;
+    opacity: 0;
+  }
+  .sparkle-text::before {
+    top: -10px;
+    left: -20px;
+    animation-delay: 0.5s;
+  }
+  .sparkle-text::after {
+    bottom: -10px;
+    right: -20px;
+    animation-delay: 1s;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes sparkle {
+    0%, 100% { opacity: 0; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.5); }
+  }

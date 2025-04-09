@@ -363,17 +363,20 @@ const MainContent = () => {
         <h3 className="section-title">My Classes</h3>
         <div className="classes-container">
           {classesLoading ? (
-            // Shimmer effect for loading
-            <div className="class-card shimmer" style={{ height: "100px", marginBottom: "15px" }}>
-              <div style={{ display: "flex", gap: "5px", padding: "10px" }}>
-                <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} />
-                <div className="class-cont" style={{ flex: 1 }}>
-                  <div style={{ width: '100%', height: '20px', background: '#ddd', marginBottom: '8px' }} />
-                  <div style={{ width: '60%', height: '15px', background: '#ddd' }} />
+            Array.from({ length: 4 }).map((_, index) => (
+              <div className="class-card " style={{ height: "100px", marginBottom: "15px" }}>
+                <div  className='dfjs g10'>
+                  <div className="icon-container">
+                    <Skeleton width="30px" height="30px" borderRadius="50%" />
+                  </div>
+                  <div className="class-cont" style={{ textAlign: 'left' }}>
+                    <Skeleton width="100px" height="20px" />
+                    <Skeleton width="80px" height="25px" style={{ marginTop: '5px' }} />
+                  </div>
                 </div>
+                <p className="class-chapters" style={{ width: '80%', height: '15px', background: '#ddd' }} />
               </div>
-              <p className="class-chapters" style={{ width: '80%', height: '15px', background: '#ddd' }} />
-            </div>
+            ))
           ) : (
             classes?.classes?.map((classItem, index) => (
               <div
@@ -474,12 +477,12 @@ const MainContent = () => {
                       <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={50} height={50} />
                     </div>
                     <div>
-                      <h4 className="chapter-name" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '130px', display: 'inline-block' }}>{chapter.name}</h4>
+                      <h4 className="chapter-name" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '200px', display: 'inline-block' }}>{chapter.name}</h4>
                       <p className="class-students">{chapter.class}</p>
                     </div>
                   </div>
                   <div className='cp' style={{ position: 'relative', right: '0px' }} >
-                    <Image src={ReportIcon} alt="Assignment Icon" width={30} height={30} onClick={() => handleChapterReportClick(chapter.classId, chapter.courseId, chapter.id, chapter.grade)} />
+                    <Image src={ReportIcon} alt="Assignment Icon" width={40} height={40} onClick={() => handleChapterReportClick(chapter.classId, chapter.courseId, chapter.id, chapter.grade)} />
                   </div>
                 </div>
                 <div className="chapter-details">
@@ -492,7 +495,7 @@ const MainContent = () => {
                     <div style={{ flex: 1 }}>
 
                       <div className='df'>
-                        <p className="learning-index-label" style={{ fontSize: "12px" }}>Proficiency</p>
+                        <p className="learning-index-label" style={{ fontSize: "15px" }}>Proficiency</p>
                         <div style={{ width: '100%' }}>
                           <ProgressBar style={{ height: '15px', borderRadius: '5px' }}>
                             <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
@@ -505,7 +508,7 @@ const MainContent = () => {
 
                     </div>
                     {/* Circular Progress Bar for Completion */}
-                    <div style={{ width: '40px' }}>
+                    <div style={{ width: '50px' }}>
                       <CircularProgressbar
                         value={chapter.completion != null ? (chapter.completion * 100) : 0}
                         text={chapter.completion != null ? `${(chapter.completion * 100).toFixed(0)}%` : "N/A"}
