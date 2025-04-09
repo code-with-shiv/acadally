@@ -2,7 +2,7 @@ image: mcr.microsoft.com/azure-cli
 
 pipelines:
   branches:
-    aks-uat:
+    aks-prod:
       - step:
           name: Build and Push to ACR
           runs-on:
@@ -22,8 +22,8 @@ pipelines:
             - chmod +x kubectl && mv kubectl /usr/local/bin/
             - az login --service-principal -u $AZURE_CLIENT_ID -p $AZURE_CLIENT_SECRET --tenant $AZURE_TENANT_ID
             - az aks get-credentials --resource-group $AKS_RESOURCE_GROUP --name $AKS_CLUSTER_NAME
-            - kubectl set image deployment/web-frontend web-frontend=$ACR_NAME.azurecr.io/web-frontend:$BITBUCKET_COMMIT -n $NAMESPACE
-            - kubectl rollout status deployment/web-frontend -n $NAMESPACE
+            - kubectl set image deployment/web-frontend web-frontend=$ACR_NAME.azurecr.io/web-frontend:$BITBUCKET_COMMIT -n $PROD_NAMESPACE
+            - kubectl rollout status deployment/web-frontend -n $PROD_NAMESPACE
   custom:
     Rollback:
       - step:
@@ -37,5 +37,5 @@ pipelines:
             - az login --service-principal -u $AZURE_CLIENT_ID -p $AZURE_CLIENT_SECRET --tenant $AZURE_TENANT_ID
             - az aks get-credentials --resource-group $AKS_RESOURCE_GROUP --name $AKS_CLUSTER_NAME
             - echo "Rolling back web-frontend deployment..."
-            - kubectl rollout undo deployment/web-frontend -n $NAMESPACE
-            - kubectl rollout status deployment/web-frontend -n $NAMESPACE
+            - kubectl rollout undo deployment/web-frontend -n $PROD_NAMESPACE
+            - kubectl rollout status deployment/web-frontend -n $PROD_NAMESPACE
