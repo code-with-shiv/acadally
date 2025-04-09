@@ -364,7 +364,7 @@ const MainContent = () => {
         <div className="classes-container">
           {classesLoading ? (
             Array.from({ length: 4 }).map((_, index) => (
-              <div className="class-card " style={{ height: "100px", marginBottom: "15px" }}>
+              <div key={index} className="class-card " style={{ height: "100px", marginBottom: "15px" }}>
                 <div  className='dfjs g10'>
                   <div className="icon-container">
                     <Skeleton width="30px" height="30px" borderRadius="50%" />
