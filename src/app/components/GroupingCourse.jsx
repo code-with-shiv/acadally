@@ -186,6 +186,7 @@ export default function ClassGrouping({
     e.preventDefault();
 
     if (buttonValue == 1) {
+      setIsLoader(true);
       const school_id = Number(schoolId);
       const formData = {
         school_id,
@@ -208,10 +209,12 @@ export default function ClassGrouping({
             }
           );
           setReqValue((prev) => (prev == 0 ? 1 : 0));
+          setIsLoader(false);
           if (
             response.data.status_code == 201 ||
             response.data.status_code == 200
           ) {
+
             toast.success(response.data.message, {
               position: "bottom-center",
               autoClose: 5000,
@@ -227,6 +230,7 @@ export default function ClassGrouping({
           // Handle success (e.g., show a success message or redirect)
         } catch (error) {
           setReqValue((prev) => (prev == 0 ? 1 : 0));
+          setIsLoader(false);
           toast.error(error.response.data.message, {
             position: "bottom-center",
             autoClose: 5000,
@@ -254,6 +258,7 @@ export default function ClassGrouping({
       setSubjectlabel(null);
       createSection();
     } else if (buttonValue == 0) {
+      setIsLoader(true);
       const formData = {
         course_name: courseName,
         section_ids: sectionIds, // Rename subjectArray if needed
@@ -271,6 +276,7 @@ export default function ClassGrouping({
             }
           );
           setReqValue((prev) => (prev == 0 ? 1 : 0));
+          setIsLoader(false);
           if (
             response.data.status_code == 201 ||
             response.data.status_code == 200 || response.status == 200
@@ -290,6 +296,7 @@ export default function ClassGrouping({
           // Handle success (e.g., show a success message or redirect)
         } catch (error) {
           setReqValue((prev) => (prev == 0 ? 1 : 0));
+          setIsLoader(false);
           toast.error(error.response.data.message || error.message, {
             position: "bottom-center",
             autoClose: 5000,

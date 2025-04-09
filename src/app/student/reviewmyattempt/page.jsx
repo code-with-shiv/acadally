@@ -192,7 +192,7 @@ const Quiz = () => {
               console.error("MathJax typesetting failed:", err)
             );
           }
-        }, 100); // Small delay to ensure content is rendered
+        }, 200); // Small delay to ensure content is rendered
     
         return () => clearTimeout(timer);
 

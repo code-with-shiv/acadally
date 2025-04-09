@@ -79,6 +79,7 @@ const ReviewQuestion = () => {
     topicNameparam,
   ]); //
 
+ 
   useEffect(() => {
     const fetchReviewQuestions = async () => {
       try {
@@ -93,6 +94,16 @@ const ReviewQuestion = () => {
           }
         );
         setResponseData(response.data.data.question_data);
+        // const timer = setTimeout(() => {
+        //   const container = document.getElementById("mathjax-options-wrapper");
+        //   if ( container && window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+        //     window.MathJax.typesetPromise([container]).catch((err) =>
+        //       console.error("MathJax typesetting failed:", err)
+        //     );
+        //   }
+        // }, 500); // Small delay to ensure content is rendered
+    
+        return () => clearTimeout(timer);
       } catch (err) {
         console.error("Error fetching review questions:", err);
       }
@@ -102,32 +113,8 @@ const ReviewQuestion = () => {
     }
   }, [chapterId, courseId, sectionId, topicId, schoolId, luIds]);
 
-  useEffect(() => {
-    // When using better-react-mathjax, typesetting is handled by the MathJaxContext
-    // We only need to manually trigger typesetting in special cases
-    // const timer = setTimeout(() => {
-    //   if (
-    //     window.MathJax &&
-    //     typeof window.MathJax.typesetPromise === "function"
-    //   ) {
-    //     window.MathJax.typesetPromise().catch((err) =>
-    //       console.error("MathJax typesetting failed:", err)
-    //     );
-    //   }
-    // }, 100); // Small delay to ensure content is rendered
-    // return () => clearTimeout(timer);
-    
-    const timer = setTimeout(() => {
-      const container = document.getElementById("mathjax-options-wrapper");
-      if ( container && window.MathJax && typeof window.MathJax.typesetPromise === "function") {
-        window.MathJax.typesetPromise([container]).catch((err) =>
-          console.error("MathJax typesetting failed:", err)
-        );
-      }
-    }, 100); // Small delay to ensure content is rendered
-
-    return () => clearTimeout(timer);
-  }, [currentQuestionIndex,responseData,showReportPopup]);
+  
+  // schoolId
 
   const handleCheckboxChange = (key) => {
     setCheckboxValues((prev) => ({
@@ -302,6 +289,36 @@ const ReviewQuestion = () => {
     setShowReportPopup(true);
   };
 
+
+   // When using better-react-mathjax, typesetting is handled by the MathJaxContext
+    // We only need to manually trigger typesetting in special cases
+    // const timer = setTimeout(() => {
+    //   if (
+    //     window.MathJax &&
+    //     typeof window.MathJax.typesetPromise === "function"
+    //   ) {
+    //     window.MathJax.typesetPromise().catch((err) =>
+    //       console.error("MathJax typesetting failed:", err)
+    //     );
+    //   }
+    // }, 100); // Small delay to ensure content is rendered
+    // return () => clearTimeout(timer);
+    
+  useEffect(() => {
+   
+    const timer = setTimeout(() => {
+      const container = document.getElementById("mathjax-options-wrapper");
+      if ( container && window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+        window.MathJax.typesetPromise([container]).catch((err) =>
+          console.error("MathJax typesetting failed:", err)
+        );
+      }
+    }, 500); // Small delay to ensure content is rendered
+
+    return () => clearTimeout(timer);
+  }, [currentQuestionIndex,responseData,showReportPopup]);
+
+  if (!responseData.length) return <Loader />;
   return (
     <div id="mathjax-options-wrapper">
     <MathJaxContext config={mathJaxConfig}>

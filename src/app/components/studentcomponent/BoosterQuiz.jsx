@@ -186,7 +186,7 @@ const BoosterQuiz = ({ homeId }) => {
             console.error("MathJax typesetting failed:", err)
           );
         }
-      }, 100); // Small delay to ensure content is rendered
+      }, 200); // Small delay to ensure content is rendered
   
       return () => clearTimeout(timer);
     }, [currentQuestionIndex, questions,showReportPopup]);
@@ -631,7 +631,7 @@ const BoosterQuiz = ({ homeId }) => {
           </div>
         )}
 
-        {showReportPopup && (
+        {/* {showReportPopup && (
           <div className="popup-overlay">
             <div className="quiz-popup-box" style={{ minWidth: "500px" }}>
               <h3 style={{ width: "60%", margin: "0 auto" }}>
@@ -693,7 +693,7 @@ const BoosterQuiz = ({ homeId }) => {
               </div>
             </div>
           </div>
-        )}
+        )} */}
 
         {isPopupOpenFeedback && (
           <div className="popup-overlay">
