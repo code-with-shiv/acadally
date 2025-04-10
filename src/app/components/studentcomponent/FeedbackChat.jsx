@@ -183,7 +183,8 @@ const FeedbackChat = () => {
               </div>
             </div>
           </div>
-          {ticketDetails?.issue_type === "Content" && (
+          {/* || ticketDetails?.issue_type == "Others" */}
+          {(ticketDetails?.issue_type == "Content") && (
             <div className="chapter-details">
               <div className="class-chapters">
                 <Image src={RaiseMath} alt="Issue" width={20} height={20} />

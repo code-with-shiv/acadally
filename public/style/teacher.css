@@ -2329,7 +2329,7 @@ span.unassigned.fw {
 }
 
 .step {
-  width: 30px;
+  width: 33px;
   height: 30px;
   border-radius: 50%;
   display: flex;
@@ -2668,7 +2668,7 @@ span.unassigned.fw {
 }
 
 .reportmainpercent p {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 800;
   margin: 0px;
 }
@@ -2812,9 +2812,15 @@ span.unassigned.fw {
   /* background-image: url(path/to/completion-background.jpg); */
   background-size: cover;
   background-position: center;
-  height: 110px;
+  /* height: 110px; */
+  height: 130px;
+  display: flex;
+  justify-content: space-around;
 }
 
+.reportpercentbg2{
+  cursor: pointer;
+}
 
 
 
@@ -3801,6 +3807,7 @@ span.unassigned.fw {
 .tch_repo_tooltip-container {
   position: relative;
   display: inline-block;
+  cursor: pointer;
 }
 
 .tch_repo_tooltip {

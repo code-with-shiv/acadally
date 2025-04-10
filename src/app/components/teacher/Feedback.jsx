@@ -12,7 +12,7 @@ import FAQ from "../../../../public/images/teacher/FAQ.svg";
 import Ticket from "../../../../public/images/teacher/Ticket.svg";
 import TeacherFeadback from '../../../../public/images/teacher/TeacherFeadback.svg';
 import SuccesPopup from '../../../../public/images/teacher/SuccesPopup.svg';
-
+import CRMTick from '../../../../public/images/teacher/CRMcheck.svg';
 import { useChaptersList } from '../../hooks/teacher/useChaptersList';
 import ClassDropdown from "./ClassDropdown";
 import { useChapterData } from "../../hooks/teacher/useChapterData";
@@ -508,7 +508,7 @@ const resetForm = () => {
                     <div className={`connectorr connectorr-1 ${activeStep >= 2 ? 'active' : 'inactive dashed'}`}></div>
                     <div className={`step step-2 ${activeStep >= 2 ? 'active  step-2' : 'inactive'}`}>2</div>
                     <div className={`connectorr connectorr-2 ${activeStep >= 3 ? 'active' : 'inactive dashed'} `}></div>
-                    <div className={`step step-3 ${activeStep >= 3 ? 'active  step-3' : 'inactive'}`}>3</div>
+                    <div className={`step step-3 ${activeStep >= 3 ? 'active  step-3' : 'inactive'}`}> {ticket.ticketStatus === "Resolved" ? <Image src={CRMTick} alt={"Ticket Icon"} width={20} height={20} /> : 3}  </div>
                   </div>
 
                   {/* Status Labels */}

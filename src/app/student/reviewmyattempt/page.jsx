@@ -446,7 +446,7 @@ const Quiz = () => {
 
         <div className="question-section">
           <div className="question-section-header">
-            <div>
+            <div style={{width:'70%'}}>
               {questions.map((question, index) => (
                 <button
                   key={index}
@@ -468,7 +468,7 @@ const Quiz = () => {
             <div className="question-section-report dfa">
               <p className="dfa" style={{ gap: "5px", margin: "0px" }}>
                 <MdOutlineWatchLater style={{ color: "#FF8A00" }} /> Time Spent
-                on this Question : {" "}
+                on this Question: {" "}
                 <span style={{ color: "#949494" }}>
                   {questions[currentQuestionIndex].time}
                 </span>

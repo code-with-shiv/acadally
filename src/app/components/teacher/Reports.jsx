@@ -315,6 +315,9 @@ const Reports = () => {
                         </ProgressBar>
                     </div>
 
+                    <p style={{margin:'0px' , fontSize:'14px' , color:'#666666' , width:'100%' , textAlign:'right'}}>
+                        Note: Proficiency may not total 100% due to rounding.
+                    </p>
                 </div>
 
                 <div className="dfjs g20" style={{ width: '47%' }}>
@@ -334,7 +337,7 @@ const Reports = () => {
                         </div>
                         <div className='dfjs reportmainpercent'>
                             <p style={{ color: '#3EA8FF' }}> {Math.floor(completion * 100) || 'N/A'}%</p>
-                            <div style={{ width: 40, height: 40 }}>
+                            <div style={{ width: 50 }}>
                                 <CircularProgressbar
                                     value={completion * 100 || 0}
                                     strokeWidth={25}
@@ -363,7 +366,7 @@ const Reports = () => {
 
                         <div className='dfjs reportmainpercent'>
                             <p style={{ color: '#1C4CC3' }}>{Math.floor(accuracy?.overall_accuracy * 100) || 0}% </p>
-                            <Image src={ReportVector} alt="ReportVector" width={40} height={40} />
+                            <Image src={ReportVector} alt="ReportVector" width={50} height={50} />
                         </div>
                     </div>
 
@@ -462,6 +465,7 @@ const Reports = () => {
                             height={60}
                             tick={({ x, y, payload }) => {
                                 const { value } = payload;
+                                const truncatedValue = value.length > 20 ? value.substring(0, 20) + '...' : value;
                                 return (
                                     <g transform={`translate(${x},${y + 5})`}>
                                         <text
@@ -471,9 +475,12 @@ const Reports = () => {
                                             textAnchor="end"
                                             fill="#666"
                                             transform="rotate(-30)"
-                                            style={{ fontSize: '12px', whiteSpace: 'pre-wrap' }}
+                                            style={{
+                                                fontSize: '12px',
+                                                whiteSpace: 'nowrap',
+                                            }}
                                         >
-                                            <tspan x="0" dy="10">{value}</tspan>
+                                            <tspan x="0" dy="10">{truncatedValue}</tspan>
                                         </text>
                                     </g>
                                 );
@@ -481,8 +488,8 @@ const Reports = () => {
                         />
                         {/* Y Axis Configuration with Percentage */}
                         <YAxis
-                        domain={[0, 100]} // Set the domain from 0 to 100% on the Y-axis
-                        tickFormatter={(tick) => `${tick}%`} // Display the Y-axis values as percentages
+                        domain={[0, 100]}
+                        tickFormatter={(tick) => `${tick}%`}
                         ></YAxis>
                         <YAxis>
                             <Label
@@ -609,9 +616,12 @@ const Reports = () => {
             {classesLoading ? (
                         // Shimmer effect for loading
                         Array.from({ length: 3 }).map((_, index) => (
-                            <div key={index} className="chapter-card" style={{ width: '30%' }}>
-                              <Skeleton width="30px" height="30px" />
-                              <Skeleton width="120px" height="20px" />
+                            <div key={index} className="chapter-card" style={{ width: '32%' }}>
+                                <Skeleton width="30px" height="30px" />
+                                <Skeleton width="120px" height="20px" />
+                                <Skeleton width="80%" height="15px" style={{ marginTop: '10px' }} />
+                                <Skeleton width="90%" height="15px" style={{ marginTop: '10px' }} />
+                                <Skeleton circle width="50px" height="50px" style={{ marginTop: '15px' }} />
                             </div>
                           ))
                     ) : (
@@ -621,8 +631,8 @@ const Reports = () => {
                     <div key={index} className="chapter-card">
                         <div className='dfjs' style={{ width: '100%', alignItems: 'flex-start' }}>
                             <div style={{ display: 'flex', gap: '2px' }}>
-                                <div style={{ height: '40px', width: '40px', marginLeft: '-5px' }}>
-                                    <Image src={chapter.icon} alt="book" width={40} height={40} />
+                                <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
+                                    <Image src={chapter.icon} alt="book" width={50} height={50} />
                                 </div>
                                 <div>
                                     <h4 className="chapter-name">{chapter.name}</h4>
@@ -637,31 +647,35 @@ const Reports = () => {
                             <div className="teacher-progress" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px' }}>
                                 <div style={{ flex: 1 }}>
                                     <div className="progress-header">
-                                        <p className="learning-index-label">Proficiency</p>
+                                        <p className="learning-index-label" style={{fontSize:'14px'}}>Proficiency</p>
                                     </div>
                                     <div style={{ width: '100%' }}>
-                                        <ProgressBar style={{ height: '13px', borderRadius: '3px' }}>
-
-                                            <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
-                                            <ProgressBar now={chapter.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.proficiency * 100)}%</span>} />
-                                            <ProgressBar now={chapter.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.developing * 100)}%</span>} />
-                                            <ProgressBar now={chapter.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.critical * 100)}%</span>} />
-
+                                        <ProgressBar style={{ height: '18px', borderRadius: '3px' }}>
+                                            <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '8px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
+                                            <ProgressBar now={chapter.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '8px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.proficiency * 100)}%</span>} />
+                                            <ProgressBar now={chapter.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '8px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.developing * 100)}%</span>} />
+                                            <ProgressBar now={chapter.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '8px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.critical * 100)}%</span>} />
                                         </ProgressBar>
                                     </div>
                                 </div>
-                                <div style={{ width: '40px' }}>
-                                    <CircularProgressbar
-                                        value={chapter.completion != null ? (chapter.completion * 100) : 0}
-                                        text={chapter.completion != null ? `${(chapter.completion * 100).toFixed(0)}%` : "N/A"}
-                                        styles={buildStyles({
-                                            textSize: '24px',
-                                            pathColor: '#6166AE',
-                                            textColor: '#6166AE',
-                                            trailColor: '#E0E0E0',
-                                        })}
-                                    />
+                                <div className="concept-reach" style={{ flexDirection: "column" }} >
+                                    <span style={{ fontSize: '10px', color: '#949494', fontWeight: '600' }}>Completion</span>
+                                    <div style={{ width: 50 }}>
+                                        <CircularProgressbar
+                                            value={chapter.completion != null ? (chapter.completion * 100) : 0}
+                                            text={chapter.completion != null ? `${(chapter.completion * 100).toFixed(0)}%` : "N/A"}
+                                            styles={buildStyles({
+                                                textSize: '24px',
+                                                pathColor: '#6166AE',
+                                                textColor: '#6166AE',
+                                                trailColor: '#E0E0E0',
+                                            })}
+                                        />
+                                    </div>
                                 </div>
+
+
+
                             </div>
                             <div className="chapter-card-buttons">
                                 <button className="end-chapter-button" onClick={() => handleChapterReportClick(chapter.section_id, chapter.course_id, chapter.id, chapter.grade)}>

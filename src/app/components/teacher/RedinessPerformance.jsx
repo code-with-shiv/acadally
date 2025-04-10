@@ -479,7 +479,7 @@ const RedinessPerformance = () => {
     // const SubtopicBox = ({ status, title, id, toggleState, toggleSubtopic, paaFeedback }) => {
     const SubtopicBox = ({ status, title, id, activeSubtopicId, toggleSubtopic, paaFeedback }) => {
         return (
-            <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px' }}  onClick={() => toggleSubtopic(id)}>
+            <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px' , cursor:'pointer' }}  onClick={() => toggleSubtopic(id)}>
                 <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <span className="subtopic-line" style={{ height: '50px' }}></span>
@@ -497,7 +497,7 @@ const RedinessPerformance = () => {
                         className="subtopic-toggle-icon"
                         style={{ cursor: 'pointer', fontSize: '24px' }}
                         // onClick={() => toggleSubtopic(index)}
-                        onClick={() => toggleSubtopic(id)}
+                        // onClick={() => toggleSubtopic(id)}
                     >
                         {/* {toggleState[index] ? <FiChevronUp /> : <FiChevronDown />} */}
                         {activeSubtopicId === id ? <FiChevronUp /> : <FiChevronDown />}
@@ -920,9 +920,6 @@ const RedinessPerformance = () => {
                                 {selectedChapter === "performance" && (
                                 <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>   
                                 )}
-                                    
-                                    
-                                    
                                     <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
                                     <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                                     <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
@@ -946,6 +943,10 @@ const RedinessPerformance = () => {
                             <ProgressBar now={chapter_proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(chapter_proficiency_level?.critical * 100)}%</span>} />
                         </ProgressBar>
                     </div>
+
+                    <p style={{margin:'0px' , fontSize:'14px' , color:'#666666' , width:'100%' , textAlign:'right'}}>
+                        Note: Proficiency may not total 100% due to rounding.
+                    </p>
                 </div>
 
                 <div className="dfjs g20" style={{ width: '47%' }}>
@@ -1415,6 +1416,10 @@ const RedinessPerformance = () => {
                                         />
                                     </ProgressBar>
                                 </div>
+
+                                <p style={{margin:'0px' , fontSize:'14px' , color:'#666666' , width:'100%' , textAlign:'right'}}>
+                                    Note: Proficiency may not total 100% due to rounding.
+                                </p>
                             </div>
 
 
@@ -1427,7 +1432,7 @@ const RedinessPerformance = () => {
                                     </div>
                                     <div className='dfjs reportmainpercent'>
                                         <p style={{ color: '#3EA8FF' }}>{(topicPerformance?.completion * 100).toFixed(0)}% </p>
-                                        <div style={{ width: 40 }}>
+                                        <div style={{ width: 50 }}>
                                             <CircularProgressbar
                                                 value={topicPerformance?.completion * 100}
                                                 strokeWidth={25}
@@ -1446,7 +1451,7 @@ const RedinessPerformance = () => {
                                     </div>
                                     <div className='dfjs reportmainpercent'>
                                         <p style={{ color: '#1C4CC3' }}>{(topicPerformance?.accuracy?.overall_accuracy * 100).toFixed(0)}% </p>
-                                        <Image src={ReportVector} alt="ReportVector" width={40} height={40} />
+                                        <Image src={ReportVector} alt="ReportVector" width={50} height={50} />
                                     </div>
                                 </div>
                             </div>
@@ -1620,6 +1625,9 @@ const RedinessPerformance = () => {
                                         />
                                     </ProgressBar>
                                 </div>
+                                <p style={{margin:'0px' , fontSize:'14px' , color:'#666666' , width:'100%' , textAlign:'right'}}>
+                                    Note: Proficiency may not total 100% due to rounding.
+                                </p>
                             </div>
 
                             <div className="dfjs g20" style={{ width: '47%' }}>
@@ -1629,7 +1637,7 @@ const RedinessPerformance = () => {
                                     </div>
                                     <div className='dfjs reportmainpercent'>
                                         <p style={{ color: '#3EA8FF' }}>{Math.floor((studentData.completion * 100).toFixed(2))}%</p>
-                                        <div style={{ width: 40, height: 40 }}>
+                                        <div style={{ width: 50 }}>
                                             <CircularProgressbar
                                                 value={studentData.completion * 100}
                                                 strokeWidth={25}
@@ -1648,7 +1656,7 @@ const RedinessPerformance = () => {
                                     </div>
                                     <div className='dfjs reportmainpercent'>
                                         <p style={{ color: '#1C4CC3' }}>{Math.floor((studentData.accuracy.overall_accuracy * 100).toFixed(2))}%</p>
-                                        <Image src={ReportVector} alt="ReportVector" width={40} height={40} />
+                                        <Image src={ReportVector} alt="ReportVector" width={50} height={50} />
                                     </div>
                                 </div>
                             </div>
