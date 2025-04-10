@@ -507,8 +507,9 @@ const MainContent = () => {
                       </div>
 
                     </div>
-                    {/* Circular Progress Bar for Completion */}
-                    <div style={{ width: '50px' }}>
+                    <div className="concept-reach" style={{flexDirection:"column"}} >
+                      <span style={{fontSize:'10px' , color:'#949494' , fontWeight:'600'}}>Completion</span>
+                      <div style={{ width: 50 }}>
                       <CircularProgressbar
                         value={chapter.completion != null ? (chapter.completion * 100) : 0}
                         text={chapter.completion != null ? `${(chapter.completion * 100).toFixed(0)}%` : "N/A"}
@@ -519,6 +520,7 @@ const MainContent = () => {
                           trailColor: '#E0E0E0',
                         })}
                       />
+                      </div>
                     </div>
                   </div>
                   <div className="chapter-card-buttons">

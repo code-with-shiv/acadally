@@ -528,6 +528,10 @@ const StudentPerformance = () => {
                             <ProgressBar now={studentPerformance?.student_proficiency_level.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{Math.floor(studentPerformance?.student_proficiency_level.critical * 100)}% </span>} />
                         </ProgressBar>
                     </div>
+
+                    <p style={{margin:'0px' , fontSize:'14px' , color:'#666666' , width:'100%' , textAlign:'right'}}>
+                        Note: Proficiency may not total 100% due to rounding.
+                    </p>
                 </div>
 
 
@@ -546,7 +550,7 @@ const StudentPerformance = () => {
                         </div>
                         <div className='dfjs reportmainpercent'>
                             <p style={{ color: "#3EA8FF" }}>{(studentPerformance?.completion * 100).toFixed(0)}% </p>
-                            <div style={{ width: 40, height: 40 }}>
+                            <div style={{ width: 50 }}>
                                 <CircularProgressbar
                                     value={studentPerformance?.completion * 100}
                                     strokeWidth={25}
@@ -569,7 +573,7 @@ const StudentPerformance = () => {
                         </div>
                         <div className='dfjs reportmainpercent'>
                             <p style={{ color: '#1C4CC3' }}>{studentPerformance?.accuracy.overall_accuracy * 100}% </p>
-                            <Image src={ReportVector} alt="ReportVector" width={40} height={40} />
+                            <Image src={ReportVector} alt="ReportVector" width={50} height={50} />
                         </div>
                     </div>
                 </div>
@@ -649,7 +653,7 @@ const StudentPerformance = () => {
             {filteredChapters.length > 0 ? (
         filteredChapters.map((chapter, index) => (
                 // {studentPerformance?.chapters.map((chapter, index) => (
-                    <div key={index} className="chart-section topic-title mb20"  onClick={() => handleStudentClick(class_id, course_id, chapter.chapter_id, student_id)}>
+                    <div key={index} className="chart-section topic-title mb20"  onClick={() => handleStudentClick(class_id, course_id, chapter.chapter_id, student_id)} style={{cursor:'pointer'}}>
                         <div className="assignment" style={{ width: '30%' }}>
                             <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
                                 <Image src={ReportChapter} alt="Chapter Icon" width={50} height={50} />
@@ -685,7 +689,7 @@ const StudentPerformance = () => {
                             )}
 
                             <span className="subheading" style={{ fontSize: '12px' }}>Completion</span>
-                            <div style={{ width: 40, height: 40 }}>
+                            <div style={{ width: 40 }}>
                                 <CircularProgressbar
                                     value={chapter.completion * 100}
                                     text={`${(chapter.completion * 100).toFixed(0)}%`}
@@ -710,7 +714,7 @@ const StudentPerformance = () => {
                         </div>
 
 
-                        <div style={{ width: '10%', marginTop: '25px' }}>
+                        <div style={{ width: '13%', marginTop: '25px' }}>
                             <button className='viewReportBtn' onClick={() => handleStudentClick(class_id, course_id, chapter.chapter_id, student_id)} >
                                 View Reports
                                 <Image src={ReportBtn} alt="Issue" width={20} height={20} />
@@ -840,6 +844,10 @@ const StudentPerformance = () => {
                                             />
                                         </ProgressBar>
                                     </div>
+
+                                    <p style={{margin:'0px' , fontSize:'14px' , color:'#666666' , width:'100%' , textAlign:'right'}}>
+                                        Note: Proficiency may not total 100% due to rounding.
+                                    </p>
                                 </div>
 
 
