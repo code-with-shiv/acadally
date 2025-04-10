@@ -611,7 +611,7 @@ const ClassOverview = () => {
                   </div>
                 </div>
                 <div className='cp' style={{ position: 'relative', right: '0px' }} >
-                  <Image src={ReportIcon} alt="Assignment Icon" width={40} height={40} onClick={() => handleChapterReportClick(chapter.class_id, chapter.course_id, chapter.chapterId, chapter.grade)} />
+                  <Image src={ReportIcon} alt="Assignment Icon" width={40} height={40} onClick={() => handleChapterReportClick(classId, courseId, chapter.chapterId, chapter.grade)} />
                 </div>
               </div>
               <p className="class-chapters">

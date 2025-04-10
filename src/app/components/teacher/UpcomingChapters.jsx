@@ -71,12 +71,17 @@ const UpcomingChapter = () => {
         router.push(`/teacher/chapter_details?chapter_id=${chapterId}&class_id=${classId}&course_id=${courseId}`);
     };
 
+
+    const handleBackButtonClick = () => {
+        const backUrl = `/teacher/class_overview?class_id=${classId}&course_id=${courseId}`;
+        router.push(backUrl);
+    };
     return (
         <div className="class-overview-container">
             {/* Header Section */}
             <div className="class-overview-header">
                 <div className="classheading">
-                    <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
+                    <span onClick={handleBackButtonClick} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </span>
                     <h2>Upcoming Chapters ({upcoming_chapters_count})</h2>
