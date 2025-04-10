@@ -140,12 +140,16 @@ const Students = () => {
 
     };
 
+    const handleBackButtonClick = () => {
+        const backUrl = `/teacher/class_overview?class_id=${class_id}&course_id=${course_id}`;
+        router.push(backUrl);
+    };
 
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
                 <div className="classheading" >
-                    <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
+                    <span onClick={handleBackButtonClick} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </span>
                     <h2>Students</h2>

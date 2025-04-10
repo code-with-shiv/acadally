@@ -73,12 +73,17 @@ const CompletedChapters = () => {
         router.push(`/teacher/reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
     };
 
+    const handleBackButtonClick = () => {
+        const backUrl = `/teacher/class_overview?class_id=${classId}&course_id=${courseId}`;
+        router.push(backUrl);
+    };
+
     return (
         <div className="class-overview-container">
             {/* {chaptersLoading ? <Loader /> : ''} */}
             <div className="class-overview-header">
                 <div className="classheading">
-                    <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
+                    <span onClick={handleBackButtonClick} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </span>
                     <h2>Completed Chapters ({chapters_count})</h2>

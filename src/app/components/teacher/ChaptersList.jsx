@@ -78,13 +78,18 @@ const ChaptersList = () => {
     const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
         // Redirect to /report/class with the class_id and course_id as query parameters
         router.push(`/teacher/reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
-      };
+    };
+
+    const handleBackButtonClick = () => {
+        const backUrl = `/teacher/class_overview?class_id=${classId}&course_id=${courseId}`;
+        router.push(backUrl);
+    };
 
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
                 <div className="classheading">
-                    <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
+                    <span onClick={handleBackButtonClick} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </span>
                     <h2>Total Chapters ({chapters_count})</h2>
@@ -133,13 +138,13 @@ const ChaptersList = () => {
                         ) : (
                             ChaptersList?.chapters?.map((chapter, index) => (
                                 <tr key={index}>
-                                    <td className="student-name" style={{width:'35%'}}>
+                                    <td className="student-name" style={{ width: '35%' }}>
                                         <div className="student-info">
                                             <div className="icon-container">
                                                 <Image src={Chapter} alt="Student Icon" width={30} height={30} />
                                             </div>
                                             <div className="df" style={{ alignItems: 'flex-start' }}>
-                                                <p className="class-name" style={{ cursor: 'pointer', textAlign:'left' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</p>
+                                                <p className="class-name" style={{ cursor: 'pointer', textAlign: 'left' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</p>
                                                 <span className='subheading' style={{ fontSize: '14px' }}>{chapter.topics_count} Topics </span>
                                             </div>
 

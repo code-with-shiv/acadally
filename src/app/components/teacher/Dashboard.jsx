@@ -353,7 +353,7 @@ const MainContent = () => {
   const chapters = activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData;
 
   const handleUpcommingChapterNavigation = () => {
-    router.push(`/teacher/class_overview/upcoming_chapters?class_id=${classId}&course_id=${courseId}`);
+    router.push(`/teacher/class_overview/upcoming_chapters?class_id=${classes?.classes[0]?.section_id}&course_id=${classes?.classes[0]?.course_id}`);
   };
 
 
