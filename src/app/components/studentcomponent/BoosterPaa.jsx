@@ -51,6 +51,7 @@ const BoosterPaa = ({ pathId, homeId }) => {
       router.push(`/student/`);
     }
   };
+
   const PaaReview = () => {
     setIsloader(true);
     router.push(
@@ -95,7 +96,7 @@ const BoosterPaa = ({ pathId, homeId }) => {
             <div className="booster-progress-container">
               <div className="booster-progress-stage">
                 <Image src={BostPlant} alt="Development" />
-                <p>Development</p>
+                <p>Developing</p>
               </div>
               <div className="booster-progress-arrow">
                 <Image src={BostArrow} alt="Arrow" />
@@ -107,8 +108,8 @@ const BoosterPaa = ({ pathId, homeId }) => {
             </div>
           </div>
           <div className="btn-container">
-            <button className="btn-lft" onClick={handleJourney}>
-              Go to Journey
+            <button className="btn-lft" onClick={PaaReview}>
+              Review my attempt
             </button>
             <button className="btn-rgt" onClick={startPaaTest}>
               Next
@@ -141,8 +142,8 @@ const BoosterPaa = ({ pathId, homeId }) => {
             </div>
           </div>
           <div className="btn-container">
-            <button className="btn-lft" onClick={handleJourney}>
-              Go to Journey
+          <button className="btn-lft" onClick={PaaReview}>
+              Review my attempt
             </button>
             <button className="btn-rgt" onClick={startPaaTest}>
               Next
@@ -175,7 +176,7 @@ const BoosterPaa = ({ pathId, homeId }) => {
             </div>
           </div>
           <div className="btn-container">
-            <button className="btn-lft" onClick={handleJourney}>
+            <button className="btn-lft" onClick={startPaaTest}>
               Go to Journey
             </button>
             <button className="btn-rgt" onClick={PaaReview}>

@@ -34,6 +34,7 @@ import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import axiosInstance from "../../auth";
 import InfoTooltip from "../../../../public/images/studentimg/InfoTooltip.svg";
 import NoIcon from "../../../../public/images/studentimg/NoIcon.svg";
+import JinnyLampbgImg from "../../../../public/images/studentimg/JinnyLampbgImg.svg";
 
 const Progress = ({
   progressChapterData,
@@ -93,6 +94,19 @@ const Progress = ({
   const [validSequenceClt, setValidSequenceClt] = useState([]);
   const [progressClt, setProgressClt] = useState(0);
   const [isPopupOpenTooltip, setIsPopupOpenTooltip] = useState(false);
+
+
+
+
+    const [isBoostersectionId, setIsBoostersectionId] = useState(0);
+    const [isBoostercourseId, setIsBoostercourseId] = useState(0);
+    const [isBoosterchapterId, setIsBoosterchapterId] = useState(0);
+    const [isBoostertopicId, setIsBoostertopicId] = useState(0);
+    const [isBoosterlu_ids, setIsBoosterlu_ids] = useState([]);
+    const [isBoostersubjectName, setIsBoostersubjectName] = useState('');
+    const [isBoosterchapterName, setIsBoosterchapterName] = useState('');
+    const [isBoosterheading, setIsBoosterheading] = useState('');
+
 
   // Add refs for modal containers
   const modalRef = useRef(null);
@@ -423,28 +437,40 @@ const Progress = ({
     subject_name,
     topic_name
   ) => {
-    setTopicNameBoost(topic_name);
-    setIsBoosterPopupOpen(true);
-    try {
-      const response = await axiosInstance.post("/test_generator/start_paa", {
-        section_id: sectionId,
-        course_id: courseId,
-        chapter_id: chapterId,
-        topic_id: topicId,
-        lu_ids: lu_ids,
-        chapter_name: chapter_name,
-        subject_name: subject_name,
-        topic_name: topic_name,
-      });
-      if (response.data.status == "Success") {
-        localStorage.setItem("paa", JSON.stringify(response.data));
-        router.push(`/student/booster?home=2`);
-      }
-      setIsBoosterPopupOpen(false);
-    } catch (error) {
-      setIsBoosterPopupOpen(false);
-      console.error("Error starting PAA test:", error);
-    }
+
+      setTopicNameBoost(topic_name);
+      setIsBoosterPopupOpen(true);
+
+      setIsBoostersectionId(sectionId);
+      setIsBoostercourseId(courseId);
+      setIsBoosterchapterId(chapterId);
+      setIsBoostertopicId(topicId);
+      setIsBoosterlu_ids(lu_ids);
+      setIsBoostersubjectName(subject_name);
+      setIsBoosterchapterName(chapter_name);
+      setIsBoosterheading(topic_name);
+
+    // try {
+    //   const response = await axiosInstance.post("/test_generator/start_paa", {
+    //     section_id: sectionId,
+    //     course_id: courseId,
+    //     chapter_id: chapterId,
+    //     topic_id: topicId,
+    //     lu_ids: lu_ids,
+    //     chapter_name: chapter_name,
+    //     subject_name: subject_name,
+    //     topic_name: topic_name,
+    //   });
+    //   if (response.data.status == "Success") {
+    //     localStorage.setItem("paa", JSON.stringify(response.data));
+    //     router.push(`/student/booster?home=2`);
+    //   }
+    //   setIsBoosterPopupOpen(false);
+    // } catch (error) {
+    //   setIsBoosterPopupOpen(false);
+    //   console.error("Error starting PAA test:", error);
+    // }
+
   };
 
   useEffect(() => {
@@ -536,6 +562,40 @@ const Progress = ({
         document.removeEventListener("mousedown", handleClickOutside);
       };
     }, [isPopupOpenTooltip]);
+
+
+    const handleBoosterRedirect = async () => {
+      setIsloader(true);
+      try {
+        const response = await axiosInstance.post(
+          "/test_generator/start_paa",
+          {
+            section_id: isBoostersectionId,
+            course_id: isBoostercourseId,
+            chapter_id: isBoosterchapterId,
+            topic_id: isBoostertopicId,
+            lu_ids: isBoosterlu_ids,
+            subject_name: isBoostersubjectName,
+            chapter_name: isBoosterchapterName,
+            topic_name: isBoosterheading,
+          }
+        );
+  
+        if (response.data.status === "Success") {
+          localStorage.setItem("paa", JSON.stringify(response.data));
+          // setBoosterResponseIsLoader(false);
+          // Optional routing if needed:
+          // setIsBoosterPopupOpen(false);
+          // setIsLoader(false);
+          router.push(`/student/booster?home=1`);
+        }
+      } catch (error) {
+        // setBoosterResponseIsLoader(false);
+        setIsBoosterPopupOpen(false);
+        setIsloader(false);
+        console.error("Error starting PAA test:", error);
+      }
+    };
 
   return (
     <div className="progress-chapter-container">
@@ -1301,7 +1361,7 @@ const Progress = ({
           </div>
         </div>
       )}
-      {isBoosterPopupOpen && (
+      {/* {isBoosterPopupOpen && (
         <div className="popup-overlay">
           <div className="quiz-popup-box" ref={boosterPopupRef} style={{ width: "450px" }}>
             <h3 style={{ marginBottom: "20px" }}>
@@ -1321,8 +1381,43 @@ const Progress = ({
             </div>
           </div>
         </div>
-      )}
+      )} */}
 
+      {isBoosterPopupOpen && (
+        <div className="popup-overlay">
+          <div
+            className="booster-popup-box"
+            ref={boosterPopupRef}
+            style={{
+              backgroundImage: `url('../images/studentimg/booster-gini-bg.png')`,
+              backgroundRepeat: "no-repeat",
+              backgroundPosition: "center",
+              backgroundSize: "cover",
+              minWidth:'500',
+              minHeight:'450px'
+            }}
+          >
+                  <Image
+                    src={JinnyLampbgImg}
+                    alt="Accuracy"
+                    width={200}
+                    height={200}
+                  />
+                  <div style={{width:'80%' , margin:'0 auto'}}>
+                    <h5 style={{ marginBottom: "20px" }}>
+                        Launching your personalized journey to boost mastery of the topic
+                    </h5>
+                    <p>{isBoosterheading}</p>
+                    <div className="popup-footer">
+                      <button className="understood-btn" onClick={() => handleBoosterRedirect()}
+                      >
+                      Let’s Go
+                      </button>
+                    </div>
+                  </div>
+          </div>
+        </div>
+      )}
       {reviewPopClaimShow && (
         <div className="modal-overlay">
           <div className="modal-content" ref={reviewClaimPopupRef}>
