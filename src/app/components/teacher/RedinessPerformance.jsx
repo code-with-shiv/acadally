@@ -378,39 +378,85 @@ const RedinessPerformance = () => {
         proficient: { main: "#9DCA45", even: "#E2EFC7" },
     };
 
+    const [selectedSubtopic, setSelectedSubtopic] = useState(null);
+
+
     const handleSubtopicClick = async (class_id, course_id, chapter_id, topic_id, lu_id) => {
         setIsLoader(true);
-        console.log(class_id, course_id, chapter_id, topic_id, lu_id);
-        try {
-            // Fetch students' attempts for the selected subtopic
-            const response = await chapter_subtopic_student_attempts(class_id, course_id, chapter_id, topic_id, lu_id);
-
-            if (response?.status === "success" && response.data) {
-                const data = response.data;
-
-                // Process students needing attention
-                const attentionStudents = {
-                    not_attempted: data.not_attempted || [],
-                    critical: data.critical || [],
-                    developing: data.developing || [],
-                };
-
-                // Process students doing well
-                const wellPerformingStudents = {
-                    proficient: data.proficient || [],
-                    master: [],
-                };
-
-                setStudentsNeedingAttention(attentionStudents);
-                setStudentsDoingWell(wellPerformingStudents);
+    
+        // If the same subtopic is clicked, reset the data and show the topic data again
+        if (selectedSubtopic === lu_id) {
+            // Deselect the subtopic and reset the data to show topic data
+            setSelectedSubtopic(null);
+            setStudentsNeedingAttention({});
+            setStudentsDoingWell({});
+            setTopicPerformance(null); // Reset topic data if needed
+            setTopicAccuracy(null);    // Reset accuracy if needed
+    
+            // Optionally, re-fetch topic data to ensure the latest data is displayed again
+            try {
+                const response = await getChapterTopicPerformance(class_id, course_id, chapter_id, topic_id);
+                if (response?.status === "success" && response.data) {
+                    const data = response.data;
+    
+                    // Process students needing attention
+                    const attentionStudents = {
+                        not_attempted: data.students_attempts.not_attempted,
+                        critical: data.students_attempts.critical,
+                        developing: data.students_attempts.developing,
+                    };
+    
+                    // Process students doing well
+                    const wellPerformingStudents = {
+                        proficient: data.students_attempts.proficient,
+                        master: data.students_attempts.master,
+                    };
+    
+                    setTopicPerformance(data);
+                    setStudentsNeedingAttention(attentionStudents);
+                    setStudentsDoingWell(wellPerformingStudents);
+                    setTopicAccuracy(data.accuracy);
+                }
+            } catch (error) {
+                console.error("Error fetching topic performance:", error);
+            } finally {
+                setIsLoader(false);
             }
-        } catch (error) {
-            console.error("Error fetching subtopic student attempts:", error);
-        } finally {
-            setIsLoader(false);
+    
+        } else {
+            // If a new subtopic is clicked, proceed with fetching the subtopic data
+            setSelectedSubtopic(lu_id); // Set selected subtopic
+    
+            try {
+                const response = await chapter_subtopic_student_attempts(class_id, course_id, chapter_id, topic_id, lu_id);
+    
+                if (response?.status === "success" && response.data) {
+                    const data = response.data;
+    
+                    // Process students needing attention
+                    const attentionStudents = {
+                        not_attempted: data.not_attempted || [],
+                        critical: data.critical || [],
+                        developing: data.developing || [],
+                    };
+    
+                    // Process students doing well
+                    const wellPerformingStudents = {
+                        proficient: data.proficient || [],
+                        master: [], // No "master" in the API response, keeping empty for consistency
+                    };
+    
+                    setStudentsNeedingAttention(attentionStudents);
+                    setStudentsDoingWell(wellPerformingStudents);
+                }
+            } catch (error) {
+                console.error("Error fetching subtopic student attempts:", error);
+            } finally {
+                setIsLoader(false);
+            }
         }
     };
-
+    
 
 
     // const [toggleState, setToggleState] = useState({});
@@ -825,8 +871,8 @@ const RedinessPerformance = () => {
     useEffect(() => {
         if (isFirstRender.current) {
             if (filteredDisplayedTopics && filteredDisplayedTopics.length > 0 && filteredStudents && filteredStudents.length > 0) {
-                sortData('flagged-first');
-                setSelectedOption('flagged-first');
+                sortData('completion-high-to-low');
+                setSelectedOption('completion-high-to-low');
                 isFirstRender.current = false; // Set to false after the first render
             }
         }
@@ -1411,7 +1457,7 @@ const RedinessPerformance = () => {
                             <h3 className="triangle-popup-heading" style={{ fontSize:'20px',marginBottom: '10px' }}>Subtopics ({topicPerformance?.subtopics.length || 0})</h3>
                             <div className="subtopic-container">
                                 {topicPerformance?.subtopics.map((subtopic, index) => (
-                                    <div key={index} className={`subtopic-box ${subtopic.completion === 1 ? "completed" : subtopic.completion === 0 ? "pending" : "default"}`} onClick={() => handleSubtopicClick(class_id, course_id, chapter_id, topicPerformance.topic_id, subtopic.subtopic_id)} style={{ cursor: "pointer" }}>
+                                    <div key={index} className={`subtopic-box ${subtopic.completion === 1 ? "completed" : subtopic.completion === 0 ? "pending" : "default"} ${selectedSubtopic === subtopic.subtopic_id ? "subtopic-selected" : ""}`} onClick={() => handleSubtopicClick(class_id, course_id, chapter_id, topicPerformance.topic_id, subtopic.subtopic_id)} style={{ cursor: "pointer" }}>
 
                                         <p style={{ margin: '0px', display: 'flex', alignItems: 'center' }} ><span className="subtopic-line" style={{ backgroundColor: subtopic.flag ? 'red' : subtopic.badge ? 'green' : '' }}></span> {subtopic.subtopic_name}</p>
                                         

@@ -302,8 +302,8 @@ const GradeSection = () => {
     useEffect(() => {
         if (isFirstRender.current) {
             if (filteredChapters?.length > 0 && filteredStudents?.length > 0) {
-                sortData('flagged-first');
-                setSelectedOption('flagged-first');
+                sortData('completion-high-to-low');
+                setSelectedOption('completion-high-to-low');
                 isFirstRender.current = false; // Prevents re-running
             }
         }
