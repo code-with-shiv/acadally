@@ -4061,3 +4061,8 @@ mjx-mtd {
   font-size: 28px;
   color: white;
 }
+
+
+.subtopic-selected {
+  box-shadow: 2px 2px 5px 0px black;
+}

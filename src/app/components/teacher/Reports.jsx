@@ -479,6 +479,11 @@ const Reports = () => {
                                 );
                             }}
                         />
+                        {/* Y Axis Configuration with Percentage */}
+                        <YAxis
+                        domain={[0, 100]} // Set the domain from 0 to 100% on the Y-axis
+                        tickFormatter={(tick) => `${tick}%`} // Display the Y-axis values as percentages
+                        ></YAxis>
                         <YAxis>
                             <Label
                                 value="Proficiency"
