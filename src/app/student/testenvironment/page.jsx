@@ -1232,7 +1232,7 @@ const Quiz = () => {
                   ) : null}
                 </div>
 
-                {feedbackData?.quiz_type == "PE" &&
+                {/* {feedbackData?.quiz_type == "PE" &&
                   feedbackData?.topic_lu?.length > 0 && (
                     <div
                       style={{ display: "flex", justifyContent: "flex-end" }}
@@ -1251,7 +1251,8 @@ const Quiz = () => {
                         />
                       </button>
                     </div>
-                  )}
+                  )} */}
+
               </div>
               <div className="quiz-popup-btn">
                 <button className="cancel-btn" onClick={handleGoHome}>
