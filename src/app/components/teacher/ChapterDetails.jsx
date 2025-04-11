@@ -410,20 +410,25 @@ const Mensuration = () => {
   }, [ChapterData?.topics]);
 
   useEffect(() => {
+    const futureDate = new Date();
+
     if (ChapterData?.due_date) {
       const formattedDate = new Date(ChapterData.due_date * 1000)
         .toISOString()
         .split("T")[0];
       setDueDate(formattedDate);
-      setDueDateTopic(formattedDate);
+      // setDueDateTopic(formattedDate);
     }else{
-      const futureDate = new Date();
-      futureDate.setDate(futureDate.getDate() + 18); // Add 18 days
+      futureDate.setDate(futureDate.getDate() + 14); // Add 18 days
       const formattedFutureDate = futureDate.toISOString().split("T")[0];
-  
       setDueDate(formattedFutureDate);
-      setDueDateTopic(formattedFutureDate);
+
     }
+    
+    futureDate.setDate(futureDate.getDate() + 7); // Add 18 days
+    const formattedTopicDate = futureDate.toISOString().split("T")[0];
+    setDueDateTopic(formattedTopicDate);
+
     if (ChapterData?.start_date) {
       const formattedDate = new Date(ChapterData.start_date * 1000)
         .toISOString()
@@ -1074,7 +1079,7 @@ const Mensuration = () => {
                             <input
                               type="date"
                               id="due-date"
-                              value={dueDate}
+                              value={dueDateTopic}
                               onChange={(e) => setDueDate(e.target.value)}
                               min={
                                 startDate && !isNaN(startDate)

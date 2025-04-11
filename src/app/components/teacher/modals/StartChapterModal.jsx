@@ -10,7 +10,7 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
     useEffect(() => {
         if (isOpen) {
             const futureDate = new Date();
-            futureDate.setDate(futureDate.getDate() + 18); // Add 18 days
+            futureDate.setDate(futureDate.getDate() + 14); // Add 18 days
             const formattedFutureDate = futureDate.toISOString().split("T")[0];
             setDueDate(formattedFutureDate);
         }
