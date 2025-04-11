@@ -319,25 +319,40 @@ useEffect(() => {
     }
 
     try {
-      // Call `addTicket` API to submit the form data
       const response = await addTicket(formData);
-      if (response.status === 200 || response.status === 201) {
-        // Close the modal and show success popup
+    
+      // ✅ Check for Frappe-style internal errors even with 200 status
+      const isError = response?.data?.exc_type || response?.data?._server_messages;
+    
+      if (!isError && (response.status === 200 || response.status === 201)) {
+        // ✅ Success flow
         setIsModalOpen(false);
         setSuccessPopup(true);
-
-        // Hide success popup after 3 seconds
+    
         setTimeout(() => {
           setSuccessPopup(false);
         }, 3000);
-
-        // Fetch tickets again after submitting the form
+    
         fetchTickets(teacherData?.teacher_id);
-
-        // Reset the form fields after successful submission
         resetForm();
       } else {
-        alert("Error submitting ticket: " + (response.data?.error || "Unknown error"));
+        // ✅ Extract Frappe error message
+        let errorMsg = "Error submitting ticket.";
+        if (response?.data?._server_messages) {
+          try {
+            const serverMessages = JSON.parse(response.data._server_messages);
+            if (Array.isArray(serverMessages) && serverMessages.length > 0) {
+              const parsed = JSON.parse(serverMessages[0]);
+              errorMsg = parsed.message || parsed._server_messages || errorMsg;
+            }
+          } catch (parseErr) {
+            console.warn("Error parsing _server_messages:", parseErr);
+          }
+        } else if (response?.data?.message) {
+          errorMsg = response.data.message;
+        }
+    
+        alert(errorMsg);
       }
     } catch (error) {
       console.error("API Submission Error:", error);
@@ -345,6 +360,8 @@ useEffect(() => {
     } finally {
       setIsLoader(false);
     }
+
+
   };
 
 const handleFileUpload = (event) => {

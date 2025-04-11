@@ -25,7 +25,7 @@ import { getTeacherPerformance } from '../../api/teacherAPI'; // Assuming you ha
 import { useTeacherClasses } from '../../hooks/teacher/useTeacherClasses';
 import Skeleton from '../../components/Skeleton';
 // import { useTeacherAssignedChapter } from '../../hooks/teacher/useTeacherAssignedChapter';
-import { getTeacherClassPerformance, fetchTeacherClasses, fetchTeacherAssignedChapter } from '../../api/teacherAPI';
+import { getTeacherClassPerformance, fetchTeacherClasses, fetchTeacherAssignedChapter, getTeacherGradesBySubject } from '../../api/teacherAPI';
 import { useRouter } from "next/navigation";
 
 const Reports = () => {
@@ -90,7 +90,30 @@ const Reports = () => {
         }
     };
 
+
+    const [subjectGrades, setSubjectGrades] = useState(null);
+
+    const handleSubjectSelect = async (selectedOption) => {
+        setSelectedSubject(selectedOption);
+        setIsLoader(true);
+      
+        try {
+          const response = await getTeacherGradesBySubject(selectedOption.value);
+          if (response.status === "success") {
+            setSubjectGrades(response.data); // ✅ Only update subject-specific grades
+            setSelectedGrade(response.data[0]);
+          }
+        } catch (error) {
+          console.error("Error fetching subject grades:", error);
+        } finally {
+          setIsLoader(false);
+        }
+      };
+      
+
     const { teacher_proficiency_level, completion, accuracy, growth, subject_list, grades } = teacherData || {};
+
+    const gradesToRender = subjectGrades || grades;
 
     const fetchClassPerformanceData = async () => {
         setIsLoader(true);
@@ -174,9 +197,8 @@ const Reports = () => {
         setActiveTab(tab);
     };
 
-    const handleSubjectSelect = (selectedOption) => {
-        setSelectedSubject(selectedOption);
-    };
+  
+      
 
     const handleGradeSelection = (grade) => {
         setSelectedGrade(grade);
@@ -414,7 +436,7 @@ const Reports = () => {
 
             {/* Grade Tab Section */}
             <div className="gradetab-toggle">
-                {grades?.map((grade, index) => (
+                {gradesToRender?.map((grade, index) => (
                     <div
                         key={index}
                         className={`grades ${selectedGrade === grade ? "active" : ""}`}

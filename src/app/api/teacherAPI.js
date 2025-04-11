@@ -560,3 +560,15 @@ export const chapter_student_performance_breakdown = async (class_id, course_id,
   }
 }
 
+
+export const getTeacherGradesBySubject = async (subject) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/reports/performance_tab/`, {
+      params: { subject }
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching grades by subject:', error);
+    throw error;
+  }
+};

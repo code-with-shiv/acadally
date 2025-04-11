@@ -287,7 +287,7 @@ const GradeSection = () => {
     const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
         setIsLoader(true);
         // Redirect to /report/class with the class_id and course_id as query parameters
-        router.push(`chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
+        router.push(`chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance&from=classdetails`);
     };
     const handleStudentDetailsClick = (classId, courseId, studentId) => {
         setIsLoader(true);
