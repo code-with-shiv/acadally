@@ -30,8 +30,9 @@ export default function TotalUser({
 }) {
   const [classSection, setClassSection] = useState([]);
   useEffect(() => {
-    setIsLoader(true);
+    
     const apiCall = async () => {
+      // setIsLoader(true);
       try {
         const response = await axiosInstance.get(
           `onboarding/schools/${schoolId}/sections_names/?session_id=${API_SESSION_ID}
@@ -65,11 +66,11 @@ export default function TotalUser({
           };
           const result = convertToValueLabel(response.data.data);
           setClassSection(result);
-          setIsLoader(false);
+          // setIsLoader(false);
         }
-        setIsLoader(false);
+        // setIsLoader(false);
       } catch (error) {
-        setIsLoader(false);
+        // setIsLoader(false);
         console.error("Error:", error);
       } finally {
       }
