@@ -63,14 +63,15 @@ export default function CreateUser() {
   const OnboardingApiUrl = process.env.NEXT_PUBLIC_ONBOARDING_API_URL;
 
   useEffect(() => {
-    setIsLoader(true);
-
+    
+    console.log('true');
     let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
     const apiUrl = class_id
       ? `onboarding/schools/${schoolId}/sections/?session_id=${API_SESSION_ID}&class_id=${class_id}`
       : `onboarding/schools/${schoolId}/sections/?session_id=${API_SESSION_ID}`;
 
     const apiCall = async () => {
+      setIsLoader(true);
       try {
         const response = await axiosInstance.get(apiUrl, {
           headers: {

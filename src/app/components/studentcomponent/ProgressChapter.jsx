@@ -499,6 +499,11 @@ const Progress = ({
   // Handle outside click for all popups
   useEffect(() => {
     function handleClickOutside(event) {
+
+      if (isLoader) {
+        return;
+      }
+  
       // For regular popup
       if (isPopupOpen && modalRef.current && !modalRef.current.contains(event.target)) {
         setIsPopupOpen(false);
@@ -544,7 +549,7 @@ const Progress = ({
       // Remove event listener on cleanup
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isPopupOpen, questPopShow, crqPopShow, oopspopShow, isPopupOpenFeedback, isPopupOpenFeedbackClt, isBoosterPopupOpen, reviewPopClaimShow]);
+  }, [isPopupOpen, questPopShow, crqPopShow, oopspopShow, isPopupOpenFeedback, isPopupOpenFeedbackClt, isBoosterPopupOpen, reviewPopClaimShow,isLoader]);
 
    const popupRef = useRef(null);  
     useEffect(() => {
@@ -587,7 +592,7 @@ const Progress = ({
           // Optional routing if needed:
           // setIsBoosterPopupOpen(false);
           // setIsLoader(false);
-          router.push(`/student/booster?home=1`);
+          router.push(`/student/booster?home=2`);
         }
       } catch (error) {
         // setBoosterResponseIsLoader(false);

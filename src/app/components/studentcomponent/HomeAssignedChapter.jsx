@@ -370,6 +370,9 @@ const HomeAssignedChapter = ({
   // Handle outside click for all popups
   useEffect(() => {
     function handleClickOutside(event) {
+      if (isLoader) {
+        return;
+      }
       // For regular popups (Readiness, Quest, Milestone, etc.)
       if (
         (showPopup.Readiness ||
@@ -445,6 +448,7 @@ const HomeAssignedChapter = ({
     oopspopShow,
     isBoosterPopupOpen,
     reviewPopClaimShow,
+    isLoader
   ]);
 
   return (

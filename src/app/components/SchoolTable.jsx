@@ -15,6 +15,8 @@ import { useRouter } from "next/navigation";
 import axiosInstance from "../auth";
 import Loader from "../components/Loader";
 import { parse } from "date-fns";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 export default function SchoolTable({
   schools,
   setReqValue,
@@ -29,6 +31,8 @@ export default function SchoolTable({
   setEndAppliedFilters,
 }) {
   const router = useRouter();
+  const [showModal, setShowModal] = useState(false);
+  const [confirmText, setConfirmText] = useState("");
   const data = React.useMemo(() => schools, [schools]);
   const columns = React.useMemo(
     () => [
@@ -73,6 +77,9 @@ export default function SchoolTable({
             setReqValue={setReqValue}
             setIsLoader={setIsLoader}
             schoolBoardID={row.original.board_id}
+            setShowModal={setShowModal}
+            setSchoolName={setSchoolName}
+            setSchoolIdDelete={setSchoolIdDelete}
           />
         ),
       },
@@ -91,12 +98,149 @@ export default function SchoolTable({
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null); // Date picker state
+  const[schoolName,setSchoolName] = useState("");
+  const[schoolIdDelete,setSchoolIdDelete] = useState(0);
+  
   const toggleFilter = () => setIsFilterOpen(!isFilterOpen);
   const [startDate, setStartDate] = useState(null);
   const handleCreateSchool = () => {
     setIsLoader(true);
     router.push("/onboarding/createschool");
   };
+  const handleModalClose = () => {
+    setShowModal(false);
+  };
+  // const handleDeleteSchool = async () => {
+  //   // setShowModal(false);
+
+  //   console.log('schoolName',schoolName);
+  // console.log('schoolIdDelete',schoolIdDelete);
+  //   let matchString = `Delete ${schoolName}`;
+  //   if (matchString == confirmText) {
+  //     const formData = new FormData();
+  //   formData.append("deleted", true);
+  //   // Function to send form data
+  //   async function delete_School() {
+  //     function logFormData(formData) {
+  //       for (const [key, value] of formData.entries()) {
+  //       }
+  //     }
+  //     logFormData(formData);
+  //     try {
+  //       if (schoolIdDelete > 0) {
+  //         const formData = new FormData();
+  //         formData.append("deleted", true);
+  //         // formData.append("session_id",2);
+  //         const response = await axiosInstance.patch(
+  //           `onboarding/schools/${schoolIdDelete}/update`,
+  //           formData,
+  //           {
+  //             headers: {
+  //               "Content-Type": "multipart/form-data", // Important for form data
+  //             },
+  //           }
+  //         );
+  //         setOpenMenu(false);
+  //         if (response.status == 200 || response.status == 201) {
+  //           // setReqValue((prevValue) => 1 - prevValue);
+  //           setReqValue((prev) => (prev == 0 ? 1 : 0));
+  //         }
+  //       }
+  //     } catch (error) {
+  //       setOpenMenu(false);
+  //       console.error(
+  //         "Error creating school:",
+  //         error.response?.data || error.message
+  //       );
+  //     }
+  //   }
+  //   delete_School();
+  //   } else {
+  //     console.log("Text does not match. Please try again.");
+  //   }
+  // };
+
+  const handleDeleteSchool = async () => {
+    const matchString = `Delete ${schoolName}`;
+    
+    if (matchString !== confirmText) {
+      console.log("Text does not match. Please try again.");
+      toast.error("Text does not match. Please try again.", {
+                  position: "bottom-center",
+                  autoClose: 5000,
+                  hideProgressBar: false,
+                  closeOnClick: true,
+                  pauseOnHover: true,
+                  draggable: true,
+                  progress: undefined,
+                  theme: "colored",
+                });
+      return;
+    }
+  
+    if (!schoolIdDelete || schoolIdDelete <= 0) {
+      console.log("Invalid school ID.");
+      toast.error("Invalid school ID.", {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+      });
+      return;
+    }
+  
+    try {
+      const formData = new FormData();
+      formData.append("deleted", true);
+  
+      const response = await axiosInstance.patch(
+        `onboarding/schools/${schoolIdDelete}/update`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+  
+      // setOpenMenu(false);
+      setShowModal(false);
+      setConfirmText("");
+      if (response.status === 200 || response.status === 201) {
+        toast.success(response.data.message, {
+                      position: "bottom-center",
+                      autoClose: 5000,
+                      hideProgressBar: false,
+                      closeOnClick: true,
+                      pauseOnHover: true,
+                      draggable: true,
+                      progress: undefined,
+                      theme: "colored",
+                    });
+        setReqValue(prev => (prev === 0 ? 1 : 0));
+      }
+    } catch (error) {
+      setShowModal(false);
+      setConfirmText("");
+      // setOpenMenu(false);
+      toast.error(error.message, {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+      });
+      console.error("Error deleting school:", error.response?.data || error.message);
+    }
+  };
+
   return (
     <div className="right_content">
       {/* Dark overlay */}
@@ -195,6 +339,56 @@ export default function SchoolTable({
           </tbody>
         </table>
       </div>
+
+      {showModal && (
+        <>
+          <div className="modal-overlay" onClick={handleModalClose}>
+            <div
+              className="delete-modal"
+              style={{ width: "400px" }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h2>Delete Class-Section?</h2>
+              <p>
+                The section will be permanently deleted with no chance of
+                recovery. This cannot be undone.
+              </p>
+              <p>
+                Type <strong>{`"Delete ${schoolName}"`}</strong> to confirm:
+              </p>
+              <input
+                type="text"
+                value={confirmText}
+                onChange={(e) => setConfirmText(e.target.value)}
+                placeholder="Type above message"
+                className="confirm-input"
+              />
+              <div className="modal-actions">
+                <button onClick={handleModalClose} className="cancel-btn">
+                  Cancel
+                </button>
+                <button onClick={handleDeleteSchool} className="confirm-btn">
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+<ToastContainer
+        position="bottom-center"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="colored"
+      />
+
       {isLoader ? <Loader /> : ""}
     </div>
   );
@@ -456,7 +650,10 @@ const ActionMenu = ({
   schoolBoardValue,
   setReqValue,
   setIsLoader,
-  schoolBoardID
+  schoolBoardID,
+  setShowModal,
+  setSchoolName,
+  setSchoolIdDelete
 }) => {
   const router = useRouter();
   const [openMenu, setOpenMenu] = useState(false);
@@ -501,52 +698,57 @@ const ActionMenu = ({
     router.push(`/onboarding/course/list?school_id=${schoolId}`);
   };
 
-  const handleDelete = (schoolId) => {
+  const handleDelete = (schoolId,setShowModal,schoolNameValue,setSchoolName,
+    setSchoolIdDelete) => {
     const deleteSchool = schoolId; // Get the value of the button
-    const formData = new FormData();
-    formData.append("deleted", true);
+    setSchoolName(schoolNameValue);
+    setSchoolIdDelete(schoolId);
+    setShowModal(true);
+    // const formData = new FormData();
+    // formData.append("deleted", true);
     // Function to send form data
-    async function delete_School() {
-      function logFormData(formData) {
-        for (const [key, value] of formData.entries()) {
-        }
-      }
-      logFormData(formData);
-      try {
-        if (deleteSchool > 0) {
-          const formData = new FormData();
-          formData.append("deleted", true);
-          // formData.append("session_id",2);
-          const response = await axiosInstance.patch(
-            `onboarding/schools/${deleteSchool}/update`,
-            formData,
-            {
-              headers: {
-                "Content-Type": "multipart/form-data", // Important for form data
-              },
-            }
-          );
-          setOpenMenu(false);
-          if (response.status == 200 || response.status == 201) {
-            // setReqValue((prevValue) => 1 - prevValue);
-            setReqValue((prev) => (prev == 0 ? 1 : 0));
-          }
-        }
-      } catch (error) {
-        setOpenMenu(false);
-        console.error(
-          "Error creating school:",
-          error.response?.data || error.message
-        );
-      }
-    }
-    delete_School();
+    // async function delete_School() {
+    //   function logFormData(formData) {
+    //     for (const [key, value] of formData.entries()) {
+    //     }
+    //   }
+    //   logFormData(formData);
+    //   try {
+    //     if (deleteSchool > 0) {
+    //       const formData = new FormData();
+    //       formData.append("deleted", true);
+    //       // formData.append("session_id",2);
+    //       const response = await axiosInstance.patch(
+    //         `onboarding/schools/${deleteSchool}/update`,
+    //         formData,
+    //         {
+    //           headers: {
+    //             "Content-Type": "multipart/form-data", // Important for form data
+    //           },
+    //         }
+    //       );
+    //       setOpenMenu(false);
+    //       if (response.status == 200 || response.status == 201) {
+    //         // setReqValue((prevValue) => 1 - prevValue);
+    //         setReqValue((prev) => (prev == 0 ? 1 : 0));
+    //       }
+    //     }
+    //   } catch (error) {
+    //     setOpenMenu(false);
+    //     console.error(
+    //       "Error creating school:",
+    //       error.response?.data || error.message
+    //     );
+    //   }
+    // }
+    // delete_School();
   };
   const usersEdit = (
     schoolId,
     schoolNameValue,
     schoolShortcodeValue,
-    schoolBoardValue
+    schoolBoardValue,
+    
   ) => {
     setIsLoader(true);
     const editSchool = schoolId; // Get the value of the button
@@ -588,7 +790,8 @@ const ActionMenu = ({
         {openMenu && (
           <div className="optionmenu">
             <div onClick={() => handleEdit(schoolId)}>Edit</div>
-            <div onClick={() => handleDelete(schoolId)}>Delete</div>
+            <div onClick={() => handleDelete(schoolId,setShowModal,schoolNameValue,setSchoolName,
+  setSchoolIdDelete)}>Delete</div>
           </div>
         )}
       </div>
