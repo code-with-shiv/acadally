@@ -223,7 +223,7 @@ const Students = () => {
                                             <div className="circular-progress-container">
                                                 <CircularProgressbar
                                                     value={student.completion != null ? (student.completion * 100) : 0}
-                                                    text={student.completion != null ? `${(student.completion * 100).toFixed(0)}%` : "N/A"}
+                                                    text={student.completion != null ? `${(student.completion * 100).toFixed(0)}%` : "0%"}
                                                     styles={buildStyles({
                                                         textSize: '24px',
                                                         pathColor: '#6166AE',

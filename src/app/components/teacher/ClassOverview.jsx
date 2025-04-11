@@ -769,7 +769,7 @@ const ClassOverview = () => {
 
                         <CircularProgressbar
                           value={topic.topic_completion_reach == null ? 0 : topic.topic_completion_reach * 100}
-                          text={topic.topic_completion_reach == null ? 'N/A' : `${topic.topic_completion_reach * 100}%`}
+                          text={topic.topic_completion_reach == null ? '0%' : `${topic.topic_completion_reach * 100}%`}
                           styles={buildStyles({
                             textSize: '24px',
                             pathColor: `#6166AE`,

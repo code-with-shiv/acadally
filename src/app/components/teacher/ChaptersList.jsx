@@ -157,7 +157,7 @@ const ChaptersList = () => {
                                                 <div className="circular-progress-container">
                                                     <CircularProgressbar
                                                         value={chapter.completion * 100}
-                                                        text={chapter.completion == null ? 'N/A' : `${Math.floor(chapter.completion * 100)}%`}
+                                                        text={chapter.completion == null ? '0' : `${Math.floor(chapter.completion * 100)}%`}
                                                         styles={buildStyles({
                                                             textSize: '24px',
                                                             pathColor: '#6166AE',
