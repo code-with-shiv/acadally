@@ -48,6 +48,7 @@ const GradeSection = () => {
     const handleClosePopup = () => {
         setPopupOpen(false);
     };
+    
     const [isTooltipVisible, setIsTooltipVisible] = useState(false);
     const [selectedOption, setSelectedOption] = useState(null);
 
@@ -419,15 +420,6 @@ const GradeSection = () => {
                                 </div>
 
                                 <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
-                                    {/* {(chapter.flag || chapter.badge) ? (
-                                        <>
-                                            {chapter.flag && <Image src={ReportFlag} alt="Flag" width={20} height={20} />}
-                                            {chapter.badge && <Image src={ReportBadge} alt="Badge" width={20} height={20} />}
-                                        </>
-                                    ) : (
-                                        <div style={{ width: '20px', height: '20px' }} />
-                                    )} */}
-
                                     {(chapter.flag || chapter.badge) ? (
                                         <>
                                             {chapter.flag && (
@@ -456,8 +448,8 @@ const GradeSection = () => {
                                     <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
                                     <div style={{ width: 40, height: 40 }}>
                                         <CircularProgressbar
-                                            value={chapter.completion !== null ? Math.floor(chapter.completion * 100) : 0} // Default to 0 if null
-                                            text={chapter.completion !== null ? `${Math.floor(chapter.completion * 100)}%` : "N/A"} // Show N/A if null
+                                            value={chapter.completion !== null ? Math.floor(chapter.completion * 100) : 0}
+                                            text={chapter.completion !== null ? `${Math.floor(chapter.completion * 100)}%` : "0%"}
                                             strokeWidth={10}
                                             styles={buildStyles({
                                                 textSize: '24px',

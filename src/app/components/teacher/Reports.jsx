@@ -336,7 +336,7 @@ const Reports = () => {
 
                         </div>
                         <div className='dfjs reportmainpercent'>
-                            <p style={{ color: '#3EA8FF' }}> {Math.floor(completion * 100) || 'N/A'}%</p>
+                            <p style={{ color: '#3EA8FF' }}> {Math.floor(completion * 100) || '0'}%</p>
                             <div style={{ width: 50 }}>
                                 <CircularProgressbar
                                     value={completion * 100 || 0}
@@ -567,8 +567,8 @@ const Reports = () => {
 
                 {classesLoading ? (
                         // Shimmer effect for loading
-                        Array.from({ length: 5 }).map((_, index) => (
-                            <div key={index} className="chapter-card" style={{ width: '30%' }}>
+                        Array.from({ length: 4 }).map((_, index) => (
+                            <div key={index} className="chapter-card" style={{ width: '20%' }}>
                               <Skeleton width="30px" height="30px" />
                               <Skeleton width="120px" height="20px" />
                             </div>
@@ -663,7 +663,7 @@ const Reports = () => {
                                     <div style={{ width: 50 }}>
                                         <CircularProgressbar
                                             value={chapter.completion != null ? (chapter.completion * 100) : 0}
-                                            text={chapter.completion != null ? `${(chapter.completion * 100).toFixed(0)}%` : "N/A"}
+                                            text={chapter.completion != null ? `${(chapter.completion * 100).toFixed(0)}%` : "0%"}
                                             styles={buildStyles({
                                                 textSize: '24px',
                                                 pathColor: '#6166AE',
@@ -704,7 +704,7 @@ const Reports = () => {
                     </div>
 
                     <div className="summary">
-                        <p>Total Question Attempted <span className="highlight">{accuracy?.total_questions_attempted}</span></p>
+                        <p>Total Question Attempted <span className="highlight" style={{marginRight:'14px'}}>{accuracy?.total_questions_attempted}</span></p>
                         <p>Overall Accuracy <span className="highlight">{Math.floor(accuracy?.overall_accuracy * 100)}%</span></p>
                     </div>
 

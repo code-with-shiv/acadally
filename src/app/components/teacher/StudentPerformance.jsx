@@ -244,7 +244,7 @@ const StudentPerformance = () => {
     const SubtopicBox = ({ status, title, id, activeSubtopicId, toggleSubtopic, paaFeedback }) => {
         return (
             <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px' }}>
-                <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', cursor:'pointer' }}  onClick={() => toggleSubtopic(id)} >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <span className="subtopic-line" style={{ height: '50px' }}></span>
                         <p className="df g5">
@@ -259,7 +259,7 @@ const StudentPerformance = () => {
                     <div
                         className="subtopic-toggle-icon"
                         style={{ cursor: 'pointer', fontSize: '24px' }}
-                        onClick={() => toggleSubtopic(id)}
+                       
                     >
                         {activeSubtopicId === id ? <FiChevronUp /> : <FiChevronDown />}
                     </div>
@@ -715,7 +715,7 @@ const StudentPerformance = () => {
 
 
                         <div style={{ width: '13%', marginTop: '25px' }}>
-                            <button className='viewReportBtn' onClick={() => handleStudentClick(class_id, course_id, chapter.chapter_id, student_id)} >
+                            <button className='viewReportBtn'>
                                 View Reports
                                 <Image src={ReportBtn} alt="Issue" width={20} height={20} />
                             </button>
@@ -743,7 +743,7 @@ const StudentPerformance = () => {
                     </div>
 
                     <div className="summary">
-                        <p>Total Question Attempted <span className="highlight">{studentPerformance?.accuracy.total_questions_attempted}</span></p>
+                        <p>Total Question Attempted <span className="highlight" style={{marginRight:'14px'}}>{studentPerformance?.accuracy.total_questions_attempted}</span></p>
                         <p>Overall Accuracy <span className="highlight">{studentPerformance?.accuracy.overall_accuracy * 100}%</span></p>
                     </div>
 
@@ -942,7 +942,7 @@ const StudentPerformance = () => {
                     </div>
 
                     <div className="summary">
-                        <p>Total Question Attempted <span className="highlight">{TopicAccuracy?.total_questions_attempted}</span></p>
+                        <p>Total Question Attempted <span className="highlight" style={{marginRight:'14px'}}>{TopicAccuracy?.total_questions_attempted}</span></p>
                         <p>Overall Accuracy <span className="highlight">{Math.floor(TopicAccuracy?.overall_accuracy * 100)}%</span></p>
                     </div>
                     <div className="accuracy-container">

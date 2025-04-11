@@ -1150,7 +1150,7 @@ const RedinessPerformance = () => {
                                     <div style={{ width: 40, height: 40 }}>
                                         <CircularProgressbar
                                             value={sub.completion !== null ? Math.floor(sub.completion * 100) : 0} // Default to 0 if null
-                                            text={sub.completion !== null ? `${Math.floor(sub.completion * 100)}%` : "N/A"}
+                                            text={sub.completion !== null ? `${Math.floor(sub.completion * 100)}%` : "0%"}
                                             strokeWidth={10}
                                             styles={buildStyles({
                                                 textSize: '24px',
@@ -1240,7 +1240,7 @@ const RedinessPerformance = () => {
                                 <div style={{ width: 40, height: 40 }}>
                                     <CircularProgressbar
                                         value={student.completion !== null ? Math.floor(student.completion * 100) : 0} // Default to 0 if null
-                                        text={student.completion !== null ? `${Math.floor(student.completion * 100)}%` : "N/A"}
+                                        text={student.completion !== null ? `${Math.floor(student.completion * 100)}%` : "0%"}
                                         strokeWidth={10}
                                         styles={buildStyles({
                                             textSize: '24px',
@@ -1718,7 +1718,7 @@ const RedinessPerformance = () => {
                     </div>
 
                     <div className="summary">
-                        <p>Total Question Attempted <span className="highlight">{accuracy?.total_questions_attempted}</span></p>
+                        <p>Total Question Attempted <span className="highlight" style={{marginRight:'14px'}}>{accuracy?.total_questions_attempted}</span></p>
                         <p>Overall Accuracy <span className="highlight">{Math.floor(accuracy?.overall_accuracy * 100)}%</span></p>
                     </div>
 
@@ -1757,7 +1757,7 @@ const RedinessPerformance = () => {
                     </div>
 
                     <div className="summary">
-                        <p>Total Question Attempted <span className="highlight">{TopicAccuracy?.total_questions_attempted}</span></p>
+                        <p>Total Question Attempted <span className="highlight" style={{marginRight:'14px'}}>{TopicAccuracy?.total_questions_attempted}</span></p>
                         <p>Overall Accuracy <span className="highlight">{Math.floor(TopicAccuracy?.overall_accuracy * 100)}%</span></p>
                     </div>
                     <div className="accuracy-container">

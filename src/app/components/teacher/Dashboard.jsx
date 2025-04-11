@@ -512,7 +512,7 @@ const MainContent = () => {
                       <div style={{ width: 50 }}>
                       <CircularProgressbar
                         value={chapter.completion != null ? (chapter.completion * 100) : 0}
-                        text={chapter.completion != null ? `${(chapter.completion * 100).toFixed(0)}%` : "N/A"}
+                        text={chapter.completion != null ? `${(chapter.completion * 100).toFixed(0)}%` : "0%"}
                         styles={buildStyles({
                           textSize: '24px',
                           pathColor: `#6166AE`,
@@ -575,7 +575,7 @@ const MainContent = () => {
 
                         <CircularProgressbar
                           value={topic.topic_completion_reach == null ? 0 : topic.topic_completion_reach * 100}
-                          text={topic.topic_completion_reach == null ? 'N/A' : `${topic.topic_completion_reach * 100}%`}
+                          text={topic.topic_completion_reach == null ? '0' : `${topic.topic_completion_reach * 100}%`}
                           styles={buildStyles({
                             textSize: '24px',
                             pathColor: `#6166AE`,
