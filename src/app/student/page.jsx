@@ -833,7 +833,6 @@ export default function StudentWeb() {
           <div
             className="popup-box bg-gradian"
             style={{
-              backgroundColor: "#FFFFFF",
               backgroundImage: `url('../images/studentimg/coin-bg.png')`,
               backgroundRepeat: "no-repeat",
               backgroundPosition: "center",
@@ -858,10 +857,9 @@ export default function StudentWeb() {
                 <span>+10 Coins</span>
               </div>
             </div>
-            <div className="popup-content" style={{ marginTop: "20px" }}>
-              <p style={{ fontSize: "14px", fontWeight: "700" }}>
-                You can earn these by exploring fun activities like quizzes,
-                watching videos, or reviewing your attempts.
+            <div className="popup-content" style={{ margin: "40px 0px" }}>
+              <p style={{ fontSize: "18px", fontWeight: "700" }}>
+                You’ve earned 10 discovery coins.
               </p>
             </div>
             <div className="popup-footer">

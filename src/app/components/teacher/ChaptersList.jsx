@@ -126,8 +126,7 @@ const ChaptersList = () => {
                                         <Skeleton width="50px" height="50px" borderRadius="50%" />
                                     </td>
                                     <td className="learning-index">
-                                        <Skeleton width="80px" height="10px" style={{ marginBottom: '5px' }} />
-                                        <Skeleton width="100%" height="10px" />
+                                        <Skeleton width="180px" height="20px"/>
                                     </td>
                                     <td className="class-students dfa">
                                         <Skeleton width="80px" height="15px" />

@@ -185,21 +185,26 @@ const Students = () => {
 
                         {studentsLoading ? (
                             // Shimmer effect for loading state
-                            Array(2)
-                                .fill('')
-                                .map((_, index) => (
-                                    <tr key={index} className="shimmer">
-                                        <td className="student-name">
-                                            <div className="student-info">
-                                                <div className="icon-container" />
-                                                <div className="skeleton" />
+                            Array(5).fill('').map((_, index) => (
+                                    <tr key={index}>
+                                    <td className="student-name">
+                                        <div className="student-info">
+                                            <div className="icon-container">
+                                                <Skeleton width="30px" height="30px" borderRadius="50%" />
                                             </div>
-                                        </td>
-                                        <td className="skeleton" />
-                                        <td className="skeleton" />
-                                        <td className="skeleton" />
-                                        {/* <td className="skeleton" /> */}
-                                    </tr>
+                                            <Skeleton width="100px" height="20px" style={{ marginLeft: '10px' }} />
+                                        </div>
+                                    </td>
+                                    <td className="concept-reach">
+                                        <Skeleton width="50px" height="50px" borderRadius="50%" />
+                                    </td>
+                                    <td className="learning-index">
+                                        <Skeleton width="150px" height="20px"/>
+                                    </td>
+                                    <td className="learning-index">
+                                        <Skeleton width="150px" height="15px" />
+                                    </td>
+                                </tr>
                                 ))
                         ) : (
 

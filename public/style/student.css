@@ -1640,6 +1640,7 @@ button.navLink {
     /* width: 450px; */
     width: 40%;
     margin-top: 10px;
+    justify-content: flex-end !important;
 }
 .bggrey{
      background-color: #EDEDED !important;
