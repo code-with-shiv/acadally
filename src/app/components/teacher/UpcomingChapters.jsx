@@ -108,7 +108,7 @@ const UpcomingChapter = () => {
                     {UpcomingChapterLoading ? (
                             Array.from({ length: 5 }).map((_, index) => (
                                 <tr key={index}>
-                                    <td className="student-name">
+                                    <td style={{width:'50%'}}>
                                         <div className="student-info">
                                             <div className="icon-container">
                                                 <Skeleton width="30px" height="30px" borderRadius="50%" />
@@ -116,12 +116,12 @@ const UpcomingChapter = () => {
                                             <Skeleton width="100px" height="20px" style={{ marginLeft: '10px' }} />
                                         </div>
                                     </td>
-                                    <td className="concept-reach">
-                                        <Skeleton width="50px" height="50px" borderRadius="50%" />
+                                    <td style={{width:'50%'}}>
+                                        <Skeleton width="150px" height="20px" />
                                     </td>
-                                    <td className="learning-index">
-                                        <Skeleton width="80px" height="10px" style={{ marginBottom: '5px' }} />
-                                        <Skeleton width="100%" height="10px" />
+                                    <td className="dfa" style={{width:'100%'}}>
+                                        <Skeleton width="80px" height="20px" style={{ marginBottom: '5px' }} />
+                                        <Skeleton width="80px" height="20px" />
                                     </td>
                                 </tr>
                             ))

@@ -567,7 +567,7 @@ const Reports = () => {
 
                 {classesLoading ? (
                         // Shimmer effect for loading
-                        Array.from({ length: 3 }).map((_, index) => (
+                        Array.from({ length: 5 }).map((_, index) => (
                             <div key={index} className="chapter-card" style={{ width: '30%' }}>
                               <Skeleton width="30px" height="30px" />
                               <Skeleton width="120px" height="20px" />
@@ -578,7 +578,7 @@ const Reports = () => {
 
                     // {classes?.classes?.map((classItem, index) => (
                         <div className="chapter-cards" key={index} onClick={() => handleClassClick(classItem.section_id, classItem.course_id)}
-                            style={{ cursor: "pointer" }}>
+                            style={{ cursor: "pointer" , margin:'0px' }}>
                             <div className="custom-class-card">
                                 <div className="custom-card-content">
                                     <div className="custom-icon-container">

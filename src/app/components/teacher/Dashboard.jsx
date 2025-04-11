@@ -370,11 +370,11 @@ const MainContent = () => {
                     <Skeleton width="30px" height="30px" borderRadius="50%" />
                   </div>
                   <div className="class-cont" style={{ textAlign: 'left' }}>
-                    <Skeleton width="100px" height="20px" />
-                    <Skeleton width="80px" height="25px" style={{ marginTop: '5px' }} />
+                    <Skeleton width="120px" height="20px" />
+                    <Skeleton width="80px" height="20px" style={{ marginTop: '5px' }} />
                   </div>
                 </div>
-                <p className="class-chapters" style={{ width: '80%', height: '15px', background: '#ddd' }} />
+                <Skeleton width="180px" height="15px" />
               </div>
             ))
           ) : (

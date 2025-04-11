@@ -62,33 +62,33 @@ const issueTypeOptions = [
   { value: 'Others', label: 'Other' },
 ];
 
-const faqs = [
-  {
-    question: "How to Log In on Your Computer/Web?",
-    answer: `Click on this link to access the AcadAlly web portal.
-    \nMethod 1: Enter your username, then click "Sign In". After that, enter your password in the field and click "Sign In".
-    \nMethod 2: Enter your registered mobile number and click "Sign In". You will receive an OTP on your registered mobile. Enter the OTP to complete the login process.`,
-  },
-  {
-    question: "How to Reset Your Password?",
-    answer: `Click on the "Forgot Password" button on the login page.
-    \nEnter your registered mobile number or username.
-    \nFollow the on-screen instructions to verify your identity and create a new password.`,
-  },
-  {
-    question: "Can I Assign Topics After Ending a Chapter?",
-    answer: "Yes, you can assign topics even after ending a chapter.",
-  },
-  {
-    question: "What Do Proficiency and Completion Represent?",
-    answer: `The Proficiency Bar represents the level of understanding of a chapter or topic at both the student and class levels.
-    \nCompletion shows the percentage of assigned tasks attempted at the class, chapter, topic, and student levels.`,
-  },
-  {
-    question: "Can I Start Two Chapters?",
-    answer: "No, only one chapter per subject can be assigned at a time. To start a new chapter, you must first end the ongoing one.",
-  },
-];
+// const faqs = [
+//   // {
+//   //   question: "How to Log In on Your Computer/Web?",
+//   //   answer: `Click on this link to access the AcadAlly web portal.
+//   //   \nMethod 1: Enter your username, then click "Sign In". After that, enter your password in the field and click "Sign In".
+//   //   \nMethod 2: Enter your registered mobile number and click "Sign In". You will receive an OTP on your registered mobile. Enter the OTP to complete the login process.`,
+//   // },
+//   {
+//     question: "How to reset your password?",
+//     answer: `Click on the "Forgot Password" button on the login page.
+//     \nEnter your registered mobile number or username.
+//     \nFollow the on-screen instructions to verify your identity and create a new password.`,
+//   },
+//   {
+//     question: "Can i assign topics after ending a chapter?",
+//     answer: "Yes, you can assign topics even after ending a chapter.",
+//   },
+//   {
+//     question: "What Do proficiency and completion represent?",
+//     answer: `The Proficiency Bar represents the level of understanding of a chapter or topic at both the student and class levels.
+//     \nCompletion shows the percentage of assigned tasks attempted at the class, chapter, topic, and student levels.`,
+//   },
+//   {
+//     question: "Can i start two chapters?",
+//     answer: "No, only one chapter per subject can be assigned at a time. To start a new chapter, you must first end the ongoing one.",
+//   },
+// ];
 
 
 const Feedback = () => {
@@ -373,18 +373,18 @@ const resetForm = () => {
 
 
   const faqs = [
+    // {
+    //   question: "How to Log In on Your Computer/Web?",
+    //   answer: `
+    //   Click on this link to access the AcadAlly web portal.
+    //    <ul>
+    //       <li><strong>Method 1:</strong> Enter your username, then click "Sign In". After that, enter your password in the field and click "Sign In".</li>
+    //       <li><strong>Method 2:</strong> Enter your registered mobile number and click "Sign In". You will receive an OTP on your registered mobile. Enter the OTP to complete the login process.</li>
+    //     </ul>
+    //   `,
+    // },
     {
-      question: "How to Log In on Your Computer/Web?",
-      answer: `
-      Click on this link to access the AcadAlly web portal.
-       <ul>
-          <li><strong>Method 1:</strong> Enter your username, then click "Sign In". After that, enter your password in the field and click "Sign In".</li>
-          <li><strong>Method 2:</strong> Enter your registered mobile number and click "Sign In". You will receive an OTP on your registered mobile. Enter the OTP to complete the login process.</li>
-        </ul>
-      `,
-    },
-    {
-      question: "How to Reset Your Password?",
+      question: "How to reset your password?",
       answer: `
       
       Click on the "Forgot Password" button on the login page.
@@ -395,16 +395,16 @@ const resetForm = () => {
       `,
     },
     {
-      question: "Can I Assign Topics After Ending a Chapter?",
+      question: "Can i assign topics after ending a chapter?",
       answer: "Yes, you can assign topics even after ending a chapter.",
     },
     {
-      question: "What Do Proficiency and Completion Represent?",
+      question: "What do proficiency and completion represent?",
       answer: `The Proficiency Bar represents the level of understanding of a chapter or topic at both the student and class levels.
       \nCompletion shows the percentage of assigned tasks attempted at the class, chapter, topic, and student levels.`,
     },
     {
-      question: "Can I Start Two Chapters?",
+      question: "Can i start two chapters?",
       answer: "No, only one chapter per subject can be assigned at a time. To start a new chapter, you must first end the ongoing one.",
     },
   ];
