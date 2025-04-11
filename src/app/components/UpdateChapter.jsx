@@ -485,20 +485,41 @@ export default function AddChapter({ courseid }) {
         console.log('Formatted chapters data:', formattedChaptersData);
         try {
             const response = await axiosInstance.put(`onboarding/chapters/${courseid}/update/`, formattedChaptersData);
+        
             if (response.status === 200) {
                 console.log('Course data updated successfully!');
                 toast.success('Course data updated successfully!');
                 setShowPreview(false);
             } else {
+                // If the response is not successful, show the dynamic error message from the response
                 console.log('Failed to update course data. Please try again.');
-                toast.error('Failed to update course data. Please try again.');
+                toast.error(response.data?.message || 'Failed to update course data. Please try again.');
             }
         } catch (error) {
-            console.error('Error updateting course data:', error);
-           
-        }finally{
+            // Handle network errors, timeout, or server not reachable
+            if (error.response) {
+                // The request was made and the server responded with a status code that falls out of the range of 2xx
+                console.error('Response error:', error.response);
+                
+                // Dynamically use error message from the API response (or fallback to a generic message)
+                const errorMessage = error.response?.data?.message || 'Failed to update course data. Please try again.';
+                
+                // Show the dynamic error message in the toast
+                toast.error(errorMessage);
+            } else if (error.request) {
+                // The request was made but no response was received
+                console.error('Request error:', error.request);
+                toast.error('No response from the server. Please try again later.');
+            } else {
+                // Something happened in setting up the request that triggered an error
+                console.error('Error message:', error.message);
+                toast.error('An error occurred while updating course data. Please try again.');
+            }
+        } finally {
+            // Ensure the loader is hidden once the process is complete
             setIsLoader(false);
         }
+        
     };
 
     const [checkedLus, setCheckedLus] = useState(popupLus.map(() => false));

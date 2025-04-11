@@ -95,6 +95,7 @@ const RedinessPerformance = () => {
 
     const handleClosePopup = () => {
         setPopupOpen(false);
+        setSelectedSubtopic(null);
     };
 
     const handleCloseStudentPopup = () => {
@@ -879,9 +880,16 @@ const RedinessPerformance = () => {
     }, [filteredDisplayedTopics, filteredStudents]);
     
     
+    const searchParams = useSearchParams();
     const handleGoBack = () => {
-        router.back();
-    };
+        const from = searchParams.get('from');
+
+        if (from === 'classdetails') {
+          router.push(`/teacher/reports/classdetails?class_id=${class_id}&course_id=${course_id}`);
+        } else {
+          router.back();
+        }
+      };
 
     return (
         <div className="class-overview-container">
@@ -1522,8 +1530,8 @@ const RedinessPerformance = () => {
                         <div className="triangle-student-category">
                             <h3 className="triangle-popup-heading" style={{ fontSize:'20px',marginBottom: '10px' }}>Students Doing Well</h3>
                             <div className="triangle-student-group">
-                                {Object.keys(studentsDoingWell).map((key, index) => (
-                                    <div key={index} className={`triangle-group`}>
+                            {Object.keys(studentsDoingWell).filter((key) => !(selectedSubtopic && key === "master")).map((key, index) => (
+                                    <div key={index} className={`triangle-group ${key}`}>
                                         <h4 style={{ backgroundColor: studentCategoryColors[key]?.main || "#9DCA45" }}>
                                             {key.replace("_", " ").toUpperCase()}
                                         </h4>
