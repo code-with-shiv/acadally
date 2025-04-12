@@ -458,15 +458,20 @@ const ClassOverview = () => {
 
       {/* Header Section */}
       <div className="class-overview-header">
-        {/* <div className="classheading">
-          <h2>Class Overview</h2>
-        </div> */}
         <div className="classheading">
-          <h2></h2>
+        {classesLoading ? (
+            <Skeleton width="200px" height="40px" />
+          ) : (
+            <h2>
+              {selectedClass
+                ? `${selectedClass.value}`
+                : 'Select Class'}
+            </h2>
+          )}
         </div>
         <div className="dropdown-container">
           {classesLoading ? (
-            <Skeleton width="300px" height="40px" />
+            <Skeleton width="250px" height="40px" />
           ) : (
             <Select
               instanceId="class-select"

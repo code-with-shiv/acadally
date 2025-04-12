@@ -18,7 +18,6 @@ import PEillustration from "../../../../public/images/studentimg/PEillustration.
 import ReviewAccuracy from "../../../../public/images/studentimg/reviewAccuracy.svg";
 import { useRouter } from "next/navigation";
 import popupImg from "../../../../public/images/studentimg/CoinSparc.svg";
-import TooltipLock from "../../../../public/images/studentimg/TooltipLock.svg";
 import Loader from "../../components/studentcomponent/Loader";
 import axiosInstance from "../../auth";
 import JinnyLampbgImg from "../../../../public/images/studentimg/JinnyLampbgImg.svg";
@@ -61,8 +60,8 @@ const HomeAssignedChapter = ({
   const [reviewTopicName, setReviewTopicName] = useState("");
   const [reviewSubjectName, setReviewSubjectName] = useState("");
   const [isBoosterPopupOpen, setIsBoosterPopupOpen] = useState(false);
-  const [boosterResponseIsLoader, setBoosterResponseIsLoader] = useState(false);
-  const [startPaaLoader, setstartPaaLoader] = useState(false);
+  const[boosterResponseIsLoader,setBoosterResponseIsLoader] =useState(false);
+  const[startPaaLoader,setstartPaaLoader] =useState(false);
   const [progress, setProgress] = useState(0);
 
 
@@ -105,20 +104,20 @@ const HomeAssignedChapter = ({
     }
   }, []);
 
-  //   useEffect(() => {
-  //     if(startPaaLoader == true){
-  //     if(boosterResponseIsLoader == true){
-  //       // setIsLoader(true);
-  //       alert("Booster Response is loading");
-  //     }else if(boosterResponseIsLoader == false){
-  //       alert("Booster Response");
-  //   }
-  // }
-  //     // const storedReview = localStorage.getItem("review");
-  //     // if (storedReview) {
-  //     //   setReviewPopClaimShow(true);
-  //     // 
-  //   }, [startPaaLoader,boosterResponseIsLoader]);
+//   useEffect(() => {
+//     if(startPaaLoader == true){
+//     if(boosterResponseIsLoader == true){
+//       // setIsLoader(true);
+//       alert("Booster Response is loading");
+//     }else if(boosterResponseIsLoader == false){
+//       alert("Booster Response");
+//   }
+// }
+//     // const storedReview = localStorage.getItem("review");
+//     // if (storedReview) {
+//     //   setReviewPopClaimShow(true);
+//     // 
+//   }, [startPaaLoader,boosterResponseIsLoader]);
   const handleIconClick = (
     popupType,
     heading,
@@ -277,7 +276,7 @@ const HomeAssignedChapter = ({
       console.error("Error starting PAA test:", error);
     }
 
-
+    
   };
 
   const handleProgressRedirect = () => {
@@ -285,10 +284,10 @@ const HomeAssignedChapter = ({
       popType == "Quest"
         ? "PE"
         : popType == "Milestone"
-          ? "CLT"
-          : popType == "Readiness"
-            ? "CRQ"
-            : "";
+        ? "CLT"
+        : popType == "Readiness"
+        ? "CRQ"
+        : "";
     setIsLoader(true);
     router.push(
       `student/progresschapter?chapterid=${chapterId}&courseid=${courseId}&test_type=${quiz_type}`
@@ -300,10 +299,10 @@ const HomeAssignedChapter = ({
       popType == "Quest"
         ? "PE"
         : popType == "Milestone"
-          ? "CLT"
-          : popType == "Readiness"
-            ? "CRQ"
-            : "";
+        ? "CLT"
+        : popType == "Readiness"
+        ? "CRQ"
+        : "";
     setIsLoader(true);
     router.push(
       `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&topic_id=${topicId}&home=1&status=${chapterStatus}&chapterName=${reviewChapterName}&topic=${reviewTopicName}&subject=${reviewSubjectName}`
@@ -484,13 +483,13 @@ const HomeAssignedChapter = ({
                     <button className="previous-chapter-btn">
                       {chapter.status.charAt(0).toUpperCase() +
                         chapter.status.slice(1) ==
-                        "Completed"
+                      "Completed"
                         ? "Previous"
                         : chapter.status.charAt(0).toUpperCase() +
-                          chapter.status.slice(1) ==
+                            chapter.status.slice(1) ==
                           "Upcoming"
-                          ? "Upcoming"
-                          : "Ongoing"}
+                        ? "Upcoming"
+                        : "Ongoing"}
                     </button>
                     <div
                       style={{
@@ -518,10 +517,11 @@ const HomeAssignedChapter = ({
                           <div
                             className="progress-bar-fill"
                             style={{
-                              width: `${(chapter.total_activity_completion /
+                              width: `${
+                                (chapter.total_activity_completion /
                                   chapter.total_activity) *
                                 100
-                                }%`,
+                              }%`,
                             }}
                           ></div>
                         </div>
@@ -830,7 +830,7 @@ const HomeAssignedChapter = ({
       )}
       {reviewPopClaimShow && (
         <div className="modal-overlay">
-          <div className="modal-content" ref={reviewClaimPopupRef}>
+          <div className="modal-content">
             <div className="modal-body">
               <h2>Congratulations!</h2>
               <Image src={popupImg} alt="Badge Popup" className="popup-img" />
@@ -882,8 +882,8 @@ const HomeAssignedChapter = ({
                 src={PEillustration}
                 alt="Readiness Pink"
                 className="progress-popup-icon"
-                width={200}
-                height={170}
+                width={230}
+                height={200}
               />
             </div>
             <div className="popup-content" style={{ marginTop: "0px" }}>
@@ -927,7 +927,7 @@ const HomeAssignedChapter = ({
                 style={{
                   color: "#FF8A00",
                   fontWeight: "800",
-                  fontSize: "16",
+                  fontSize: "14",
                   backgroundColor: "transparent",
                   border: "none",
                   cursor: "pointer",
@@ -964,14 +964,14 @@ const HomeAssignedChapter = ({
                   }}
                 >
                   {/* {progress}% */}
-      {/* </div>
+                {/* </div>
               </div>
             </div>
           </div>
         </div>
       )} */}
 
-      {isBoosterPopupOpen && (
+{isBoosterPopupOpen && (
         <div className="popup-overlay">
           <div
             className="booster-popup-box"
@@ -981,28 +981,28 @@ const HomeAssignedChapter = ({
               backgroundRepeat: "no-repeat",
               backgroundPosition: "center",
               backgroundSize: "cover",
-              minWidth: '500',
-              minHeight: '450px'
+              minWidth:'500',
+              minHeight:'450px'
             }}
           >
-            <Image
-              src={JinnyLampbgImg}
-              alt="Accuracy"
-              width={200}
-              height={200}
-            />
-            <div style={{ width: '80%', margin: '0 auto' }}>
-              <h5 style={{ marginBottom: "20px" }}>
-                Launching your personalized journey to boost mastery of the topic
-              </h5>
-              <p>{isBoosterheading}</p>
-              <div className="popup-footer">
-                <button className="understood-btn" onClick={() => handleBoosterRedirect()}
-                >
-                  Let’s Go
-                </button>
-              </div>
-            </div>
+                  <Image
+                    src={JinnyLampbgImg}
+                    alt="Accuracy"
+                    width={200}
+                    height={200}
+                  />
+                  <div style={{width:'80%' , margin:'0 auto'}}>
+                    <h5 style={{ marginBottom: "20px" }}>
+                        Launching your personalized journey to boost mastery of the topic
+                    </h5>
+                    <p>{isBoosterheading}</p>
+                    <div className="popup-footer">
+                      <button className="understood-btn" onClick={() => handleBoosterRedirect()}
+                      >
+                      Let’s Go
+                      </button>
+                    </div>
+                  </div>
             {/* <div className="quiz-popup-btn" style={{ marginTop: "30px" }}>
               <div className=" customProgressWrapper">
                 <div

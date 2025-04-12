@@ -662,7 +662,7 @@ div#slide-bg {
   line-height: 20px;
   color: #ff8a00 !important;
   width: fit-content;
-  margin-left: auto;
+  /* margin-left: auto; */
   display: inline-block;
   text-align: right;
   text-decoration: none;

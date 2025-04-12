@@ -507,11 +507,13 @@ function MobileOtp() {
                         action == "forgot" || action == "forgotpassword"
                           ? "block"
                           : "none",
+                      paddingTop:'10px'
                     }}
                   >
-                    <p>Need Help Logging In?</p>
-                    <Link href="mailto:support@acadally.com"> Click Here</Link>
+                    <p>Need Help Logging In? Contact  &nbsp; </p>
+                    <Link href="mailto:support@acadally.com"> support@acadally.com</Link>
                   </div>
+
                 </form>
               </div>
               <div className="download-app">

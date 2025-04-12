@@ -1426,10 +1426,13 @@ input:checked+.slider:before {
   max-width: 290PX;
 }
 
-.questionOptionp{
+.questionOption p{
   margin: 0px;
 }
 
+.questionOption br{
+  display: none;
+}
 .popup-footer {
   display: flex;
   justify-content: flex-end;
@@ -3093,6 +3096,7 @@ span.unassigned.fw {
   /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); */
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
   margin-bottom: 10px;
+  gap: 5px;
 }
 
 .progress-info {

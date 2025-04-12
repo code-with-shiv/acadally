@@ -501,7 +501,7 @@ function MobileOtp() {
                       {seconds < 10 ? `0${seconds}` : seconds}
                     </p>
                   </div>
-                  {/* <div
+                  <div
                     className="help"
                     style={{
                       paddingTop:'10px',
@@ -513,7 +513,7 @@ function MobileOtp() {
                   >
                       <p>Need Help Logging In? Contact &nbsp; </p>
                      <Link href="mailto:support@acadally.com"> support@acadally.com</Link>
-                  </div> */}
+                  </div>
                 </form>
               </div>
               <div className="download-app">

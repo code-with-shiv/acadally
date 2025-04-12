@@ -608,20 +608,6 @@ const Mensuration = () => {
     }
   }, [classOptionsData]);
 
-  // const stripHTML = (html) => {
-  //   let cleaned = html.replace(/<img[^>]*src="([^"]+)"[^>]*>/g, '<img src="$1" />'); // Preserve <img> tags
-  //   cleaned = cleaned.replace(/<[^>]*>/g, "");
-  //   cleaned = cleaned.replace(/&nbsp;/g, " ");
-  //   cleaned = cleaned.replace(/&amp;/g, "&");
-  //   cleaned = cleaned.replace(/&lt;/g, "<");
-  //   cleaned = cleaned.replace(/&gt;/g, ">");
-  //   cleaned = cleaned.replace(/&quot;/g, '"');
-  //   cleaned = cleaned.replace(/([.:])([^ ])/g, "$1 $2");
-
-  //   return cleaned;
-  // };
-
-
   const mathJaxConfig = {
     tex: {
       inlineMath: [["$", "$"], ["\\(", "\\)"]],
@@ -629,13 +615,33 @@ const Mensuration = () => {
     startup: {
       typeset: true,
     },
+    options: {
+      enableMenu: false,  // Disable the right-click menu
+      renderActions: {
+        addMenu: [], // Disable the menu
+      }
+    }
   };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const container = document.getElementById("mathjax-options-wrapper");
+      if (container && window.MathJax?.typesetPromise) {
+        window.MathJax.typesetPromise([container]).catch((err) =>
+          console.error("MathJax typesetting failed:", err)
+        );
+      }
+    }, 200); // Delay to allow DOM update
+  
+    return () => clearTimeout(timer);
+  }, [currentQuestionIndex, showAnswer]);
+  
   
   const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
     router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
   };
   return (
-    (
+    <div id="mathjax-options-wrapper">
       <MathJaxContext config={mathJaxConfig}>
     <div className="class-overview-container">
       {loading ? (
@@ -1346,7 +1352,7 @@ const Mensuration = () => {
                                     <div>
                                       <MathJax>{option.optiontext}</MathJax>
                                     </div>
-                            ) : (
+                                  ) : (
                                   <div dangerouslySetInnerHTML={{ __html: option.optiontext}}></div>
                                 )}
                                 </div>
@@ -1550,7 +1556,7 @@ const Mensuration = () => {
       {/* {isLoader ? <Loader /> : ""} */}
     </div >
     </MathJaxContext>
-    )
+    </div >
   );
 };
 
