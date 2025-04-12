@@ -279,11 +279,13 @@ const RedinessPerformance = () => {
     const [studentsNeedingAttention, setStudentsNeedingAttention] = useState([]);
     const [studentsDoingWell, setStudentsDoingWell] = useState([]);
     const [TopicAccuracy, setTopicAccuracy] = useState(null);
+    const [popuptype , setPopuptype] = useState(null);
 
     const handleTopicSelect = async (class_id, course_id, chapter_id, lu_id, type) => {
         setIsLoader(true);
         if (selectedChapter === "readiness") {
             setSubTopicPopup(true);
+            setPopuptype(type);
             try {
                 const response = await getChapterPerformanceBreakdown(class_id, course_id, chapter_id, lu_id, type);
 
@@ -481,7 +483,10 @@ const RedinessPerformance = () => {
     // const SubtopicBox = ({ status, title, id, toggleState, toggleSubtopic, paaFeedback }) => {
     const SubtopicBox = ({ status, title, id, activeSubtopicId, toggleSubtopic, paaFeedback }) => {
         return (
-            <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px', cursor: 'pointer' }} onClick={() => toggleSubtopic(id)}>
+            <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px', cursor: 'pointer' }} 
+            onClick={status.toLowerCase() !== 'unattempted' ? () => toggleSubtopic(id) : null}
+            // onClick={() => toggleSubtopic(id)}
+            >
                 <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <span className="subtopic-line" style={{ height: '50px' }}></span>
@@ -495,6 +500,7 @@ const RedinessPerformance = () => {
                         </p>
                     </div>
 
+                    {status.toLowerCase() !== 'unattempted' && (
                     <div
                         className="subtopic-toggle-icon"
                         style={{ cursor: 'pointer', fontSize: '24px' }}
@@ -505,6 +511,7 @@ const RedinessPerformance = () => {
                         {activeSubtopicId === id ? <FiChevronUp /> : <FiChevronDown />}
 
                     </div>
+                    )}
                 </div>
 
                 {/* {toggleState[id] && ( */}
@@ -1337,8 +1344,10 @@ const RedinessPerformance = () => {
                             <div key={index} className="progress-item">
                                 <div className="progress-info" style={{ width: '80%' }}>
                                     <div className='progress-infoimage'>
-                                        {/* <Image src={Subtopicicon} alt="book" width={50} height={50} /> */}
-                                        <Image src={ReportStudent} alt="book" width={50} height={50} />
+                                        {/* if popuptype is subtopic then show subtopicicon  */}
+                                        <Image src={popuptype === "topic" ? Subtopicicon : ReportStudent} alt="book" width={50} height={50} />
+                                        {/* <Image src={Subtopicicon} alt="book" width={50} height={50} />
+                                        <Image src={ReportStudent} alt="book" width={50} height={50} /> */}
                                     </div>
                                     <span className="ReportPopupTitle" style={{ textAlign: 'left' }}>{item.student_name}</span>
                                 </div>
