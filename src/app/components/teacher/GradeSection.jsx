@@ -7,6 +7,7 @@ import ProgressBar from 'react-bootstrap/ProgressBar';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import Issue from '../../../../public/images/teacher/Issue.svg';
+import StudentReportIcon from '../../../../public/images/teacher/StudentReportIcon.svg';
 import Left from '../../../../public/images/teacher/left.svg';
 import ReportSearch from '../../../../public/images/teacher/Graysearch.svg';
 import { RxCross2 } from "react-icons/rx";
@@ -406,7 +407,7 @@ const GradeSection = () => {
                                     <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
                                         <Image src={chapter.icon} alt="Assignment Icon" width={50} height={50} />
                                     </div>
-                                    <div className="df" style={{ gap: '5px' }}>
+                                    <div className="df" style={{ gap: '2px' }}>
                                         <p className="chapter-name" style={{ fontSize: "16px", fontWeight: '500' }}>
                                             {chapter.chapter_name}
                                         </p>
@@ -518,10 +519,10 @@ const GradeSection = () => {
                         {filteredStudents.map((student, index) => (
                             <div key={index} className="chart-section topic-title mb20" onClick={() => handleStudentDetailsClick(class_id, course_id, student.student_id)}  style={{cursor:'pointer'}}>
                                 <div className="assignment" style={{ width: '30%' }}>
-                                    <div style={{ height: '40px', width: '40px',}}>
-                                        <Image src={student.icon} alt="Student Icon" width={40} height={40} />
+                                    <div style={{ height: '50px', width: '50px',}}>
+                                        <Image src={StudentReportIcon} alt="Student Icon" width={50} height={50} />
                                     </div>
-                                    <div className="df" style={{ gap: '5px' }}>
+                                    <div className="df" style={{ gap: '2px' }}>
                                         <p className="chapter-name" style={{ fontSize: "16px", fontWeight: '500' }}>
                                             {student.student_name}
                                         </p>

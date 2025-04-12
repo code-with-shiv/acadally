@@ -303,14 +303,18 @@ const Reports = () => {
                         <span className='chapter-name' style={{ fontSize: '18px', color: '#535353' }}>Overall Proficiency Level</span>
                         <div className="tch_repo_tooltip-container">
                             <Image src={Issue} alt="Issue" width={20} height={20} />
-                            <div className="tch_repo_tooltip">
-                                <div className="chart-Legend" style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', flexDirection: 'column' }}>
-                                    <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
-                                    <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
-                                    <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
-                                    <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
+                                <div className="tch_repo_tooltip" style={{left:'-80px', width:'250px'}}>
+                                    <h3>Proficiency</h3>
+                                    <p style={{fontSize:'11px'}}>Represents the distribution across different proficiency levels. Eg. -</p>
+                                    <ProgressBar style={{ height: '15px', borderRadius: '5px' , margin:'5px 0px' }}>
+                                        <ProgressBar now={14}  key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>14%</span>}/>
+                                        <ProgressBar now={7} key={2} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>7%</span>}/>
+                                        <ProgressBar now={15} key={3} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>15%</span>}/>
+                                         <ProgressBar now={64} key={4} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>64%</span>} />
+                                    </ProgressBar>
+                                    <p style={{fontSize:'11px'}}>The above figure means out of total attempted units, 14% are Mastered, 8% are Proficient, 15% are Developing and 64% are in Critical zone.</p>
+                                    <p style={{fontSize:'11px'}}> <b>Note:</b> Proficiency may not total 100% due to rounding.</p>
                                 </div>
-                            </div>
                         </div>
 
                     </div>
@@ -336,10 +340,12 @@ const Reports = () => {
                             />
                         </ProgressBar>
                     </div>
-
-                    <p style={{margin:'0px' , fontSize:'14px' , color:'#666666' , width:'100%' , textAlign:'right'}}>
-                        Note: Proficiency may not total 100% due to rounding.
-                    </p>
+                    <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' , width:'100%' , justifyContent:'flex-end' }}>
+                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
+                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
+                    </div>
                 </div>
 
                 <div className="dfjs g20" style={{ width: '47%' }}>
@@ -510,8 +516,8 @@ const Reports = () => {
                         />
                         {/* Y Axis Configuration with Percentage */}
                         <YAxis
-                        domain={[0, 100]}
-                        tickFormatter={(tick) => `${tick}%`}
+                            domain={[0, 100]}
+                            tickFormatter={(tick) => `${tick}%`}
                         ></YAxis>
                         <YAxis>
                             <Label
@@ -587,33 +593,33 @@ const Reports = () => {
             <div className="chapter-cards">
                 <div className="classes-container">
 
-                {classesLoading ? (
+                    {classesLoading ? (
                         // Shimmer effect for loading
                         Array.from({ length: 4 }).map((_, index) => (
-                            <div key={index} className="chapter-card" style={{ width: '20%' }}>
-                              <Skeleton width="30px" height="30px" />
-                              <Skeleton width="120px" height="20px" />
+                            <div key={index} className="chapter-card" style={{ width: '150px' }}>
+                                <Skeleton width="30px" height="30px" />
+                                <Skeleton width="100px" height="20px" />
                             </div>
-                          ))
+                        ))
                     ) : (
                         classes?.classes?.map((classItem, index) => (
 
-                    // {classes?.classes?.map((classItem, index) => (
-                        <div className="chapter-cards" key={index} onClick={() => handleClassClick(classItem.section_id, classItem.course_id)}
-                            style={{ cursor: "pointer" , margin:'0px' }}>
-                            <div className="custom-class-card">
-                                <div className="custom-card-content">
-                                    <div className="custom-icon-container">
-                                        <Image src={classItem.icon} alt={`${classItem.class_name} Icon`} width={40} height={40} />
-                                    </div>
-                                    <div className="custom-text-container">
-                                        <h3 className="custom-class-name">{classItem.class_name}</h3>
+                            // {classes?.classes?.map((classItem, index) => (
+                            <div className="chapter-cards" key={index} onClick={() => handleClassClick(classItem.section_id, classItem.course_id)}
+                                style={{ cursor: "pointer", margin: '0px' }}>
+                                <div className="custom-class-card">
+                                    <div className="custom-card-content">
+                                        <div className="custom-icon-container">
+                                            <Image src={classItem.icon} alt={`${classItem.class_name} Icon`} width={40} height={40} />
+                                        </div>
+                                        <div className="custom-text-container">
+                                            <h3 className="custom-class-name">{classItem.class_name}</h3>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    ))
-                )}
+                        ))
+                    )}
                 </div>
             </div>
 
@@ -635,79 +641,76 @@ const Reports = () => {
             {/* Display Cards Based on Active Tab */}
             <div className="chapter-cards">
 
-            {classesLoading ? (
-                        // Shimmer effect for loading
-                        Array.from({ length: 3 }).map((_, index) => (
-                            <div key={index} className="chapter-card" style={{ width: '32%' }}>
-                                <Skeleton width="30px" height="30px" />
-                                <Skeleton width="120px" height="20px" />
-                                <Skeleton width="80%" height="15px" style={{ marginTop: '10px' }} />
-                                <Skeleton width="90%" height="15px" style={{ marginTop: '10px' }} />
-                                <Skeleton circle width="50px" height="50px" style={{ marginTop: '15px' }} />
-                            </div>
-                          ))
-                    ) : (
-                        data.map((chapter, index) => (
+                {classesLoading ? (
+                    // Shimmer effect for loading
+                    Array.from({ length: 3 }).map((_, index) => (
+                        <div key={index} className="chapter-card" style={{ width: '32%' }}>
+                            <Skeleton width="30px" height="30px" />
+                            <Skeleton width="120px" height="20px" />
+                            <Skeleton width="80%" height="15px" style={{ marginTop: '10px' }} />
+                            <Skeleton width="90%" height="15px" style={{ marginTop: '10px' }} />
+                            <Skeleton circle width="50px" height="50px" style={{ marginTop: '15px' }} />
+                        </div>
+                    ))
+                ) : (
+                    data.map((chapter, index) => (
 
-                // {data.map((chapter, index) => (
-                    <div key={index} className="chapter-card">
-                        <div className='dfjs' style={{ width: '100%', alignItems: 'flex-start' }}>
-                            <div style={{ display: 'flex', gap: '2px' }}>
-                                <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
-                                    <Image src={chapter.icon} alt="book" width={50} height={50} />
+                        // {data.map((chapter, index) => (
+                        <div key={index} className="chapter-card">
+                            <div className='dfjs' style={{ width: '100%', alignItems: 'flex-start' }}>
+                                <div style={{ display: 'flex', gap: '2px' }}>
+                                    <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
+                                        <Image src={chapter.icon} alt="book" width={50} height={50} />
+                                    </div>
+                                    <div>
+                                        <h4 className="chapter-name">{chapter.name}</h4>
+                                        <p className="class-students">{chapter.class}</p>
+                                    </div>
                                 </div>
-                                <div>
-                                    <h4 className="chapter-name">{chapter.name}</h4>
-                                    <p className="class-students">{chapter.class}</p>
+                            </div>
+                            <div className="chapter-details">
+                                <p className="class-chapters">
+                                    <Image src={BookAlt} alt='book' width={15} height={15} /> Assigned Topics: <span style={{ color: '#6166AE' }}>{chapter.assigned_topic_count}</span>
+                                </p>
+                                <div className="teacher-progress" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px' }}>
+                                    <div style={{ flex: 1 }}>
+                                        <div className="progress-header">
+                                            <p className="learning-index-label" style={{ fontSize: '14px' }}>Proficiency</p>
+                                        </div>
+                                        <div style={{ width: '100%' }}>
+                                            <ProgressBar style={{ height: '18px', borderRadius: '3px' }}>
+                                                <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '8px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
+                                                <ProgressBar now={chapter.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '8px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.proficiency * 100)}%</span>} />
+                                                <ProgressBar now={chapter.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '8px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.developing * 100)}%</span>} />
+                                                <ProgressBar now={chapter.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '8px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.critical * 100)}%</span>} />
+                                            </ProgressBar>
+                                        </div>
+                                    </div>
+                                    <div className="concept-reach" style={{ flexDirection: "column" }} >
+                                        <span style={{ fontSize: '10px', color: '#949494', fontWeight: '600' }}>Completion</span>
+                                        <div style={{ width: 50 }}>
+                                            <CircularProgressbar
+                                                value={chapter.completion != null ? (chapter.completion * 100) : 0}
+                                                text={chapter.completion != null ? `${(chapter.completion * 100).toFixed(0)}%` : "0%"}
+                                                styles={buildStyles({
+                                                    textSize: '24px',
+                                                    pathColor: '#6166AE',
+                                                    textColor: '#6166AE',
+                                                    trailColor: '#E0E0E0',
+                                                })}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="chapter-card-buttons">
+                                    <button className="end-chapter-button" onClick={() => handleChapterReportClick(chapter.section_id, chapter.course_id, chapter.id, chapter.grade)}>
+                                        View Chapter Report
+                                    </button>
                                 </div>
                             </div>
                         </div>
-                        <div className="chapter-details">
-                            <p className="class-chapters">
-                                <Image src={BookAlt} alt='book' width={15} height={15} /> Assigned Topics: <span style={{ color: '#6166AE' }}>{chapter.assigned_topic_count}</span>
-                            </p>
-                            <div className="teacher-progress" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px' }}>
-                                <div style={{ flex: 1 }}>
-                                    <div className="progress-header">
-                                        <p className="learning-index-label" style={{fontSize:'14px'}}>Proficiency</p>
-                                    </div>
-                                    <div style={{ width: '100%' }}>
-                                        <ProgressBar style={{ height: '18px', borderRadius: '3px' }}>
-                                            <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '8px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
-                                            <ProgressBar now={chapter.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '8px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.proficiency * 100)}%</span>} />
-                                            <ProgressBar now={chapter.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '8px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.developing * 100)}%</span>} />
-                                            <ProgressBar now={chapter.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '8px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.critical * 100)}%</span>} />
-                                        </ProgressBar>
-                                    </div>
-                                </div>
-                                <div className="concept-reach" style={{ flexDirection: "column" }} >
-                                    <span style={{ fontSize: '10px', color: '#949494', fontWeight: '600' }}>Completion</span>
-                                    <div style={{ width: 50 }}>
-                                        <CircularProgressbar
-                                            value={chapter.completion != null ? (chapter.completion * 100) : 0}
-                                            text={chapter.completion != null ? `${(chapter.completion * 100).toFixed(0)}%` : "0%"}
-                                            styles={buildStyles({
-                                                textSize: '24px',
-                                                pathColor: '#6166AE',
-                                                textColor: '#6166AE',
-                                                trailColor: '#E0E0E0',
-                                            })}
-                                        />
-                                    </div>
-                                </div>
-
-
-
-                            </div>
-                            <div className="chapter-card-buttons">
-                                <button className="end-chapter-button" onClick={() => handleChapterReportClick(chapter.section_id, chapter.course_id, chapter.id, chapter.grade)}>
-                                    View Chapter Report
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                ))
-            )}
+                    ))
+                )}
             </div>
 
             {/* Modal Popup */}
@@ -726,7 +729,7 @@ const Reports = () => {
                     </div>
 
                     <div className="summary">
-                        <p>Total Question Attempted <span className="highlight" style={{marginRight:'14px'}}>{accuracy?.total_questions_attempted}</span></p>
+                        <p>Total Question Attempted <span className="highlight">{accuracy?.total_questions_attempted}</span></p>
                         <p>Overall Accuracy <span className="highlight">{Math.floor(accuracy?.overall_accuracy * 100)}%</span></p>
                     </div>
 

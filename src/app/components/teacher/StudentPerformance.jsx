@@ -54,7 +54,7 @@ const StudentPerformance = () => {
 
     // Options to display in the tooltip
     const options = [
-        
+
         { id: 'badged-first', label: 'Badged first' },
         { id: 'flagged-first', label: 'Flagged first' },
         { id: 'proficiency-high-to-low', label: 'Proficiency - High to Low' },
@@ -75,16 +75,16 @@ const StudentPerformance = () => {
 
     const sortData = (option) => {
         let sortedChapters = [...filteredChapters];
-    
+
         switch (option) {
             case 'badged-first':
                 sortedChapters.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
                 break;
-    
+
             case 'flagged-first':
                 sortedChapters.sort((a, b) => (b.flag ? 1 : 0) - (a.flag ? 1 : 0));
                 break;
-    
+
             case 'proficiency-high-to-low':
                 sortedChapters.sort((a, b) => {
                     const levelA = a.chapter_proficiency_level?.proficiency || 0;
@@ -92,7 +92,7 @@ const StudentPerformance = () => {
                     return levelB - levelA;
                 });
                 break;
-    
+
             case 'proficiency-low-to-high':
                 sortedChapters.sort((a, b) => {
                     const levelA = a.chapter_proficiency_level?.proficiency || 0;
@@ -100,25 +100,25 @@ const StudentPerformance = () => {
                     return levelA - levelB;
                 });
                 break;
-    
+
             case 'completion-high-to-low':
                 sortedChapters.sort((a, b) => (b.completion || 0) - (a.completion || 0));
                 break;
-    
+
             case 'completion-low-to-high':
                 sortedChapters.sort((a, b) => (a.completion || 0) - (b.completion || 0));
                 break;
-    
+
             default:
                 break;
         }
-    
+
         // Update the sorted chapters
         setFilteredChapters(sortedChapters);
     };
 
 
-    
+
     // Close the tooltip if clicked outside
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -244,7 +244,7 @@ const StudentPerformance = () => {
     const SubtopicBox = ({ status, title, id, activeSubtopicId, toggleSubtopic, paaFeedback }) => {
         return (
             <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px' }}>
-                <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', cursor:'pointer' }}  onClick={() => toggleSubtopic(id)} >
+                <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', cursor: 'pointer' }} onClick={() => toggleSubtopic(id)} >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <span className="subtopic-line" style={{ height: '50px' }}></span>
                         <p className="df g5">
@@ -259,7 +259,7 @@ const StudentPerformance = () => {
                     <div
                         className="subtopic-toggle-icon"
                         style={{ cursor: 'pointer', fontSize: '24px' }}
-                       
+
                     >
                         {activeSubtopicId === id ? <FiChevronUp /> : <FiChevronDown />}
                     </div>
@@ -276,8 +276,13 @@ const StudentPerformance = () => {
                                     </div>
                                     <div className="booster-feedback-topcard1">
                                         <div className="dfac1">
-                                            {feedback?.tag && (
+                                            {/* {feedback?.tag && (
                                                 <button className={feedback.tag === "reportBtnProficient" ? "reportBtnProficient" : "reportBtnNeedspractice"}>
+                                                    {feedback.tag}
+                                                </button>
+                                            )} */}
+                                            {feedback?.tag && (
+                                                <button className={feedback.tag === "Proficient" ? "reportBtnProficient" : feedback.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
                                                     {feedback.tag}
                                                 </button>
                                             )}
@@ -312,8 +317,8 @@ const StudentPerformance = () => {
                                             )}
                                             {childIndex > 0 && (
                                                 <div className="d-flex feedback-needscard1">
-                                                    <div className="flexarrow" style={{  top: "-100px", left: "9px", }}>
-                                                        <Image src={BoosterUpBigArrow} alt="Coin Icon" width={70} height={150}/>
+                                                    <div className="flexarrow" style={{ top: "-100px", left: "9px", }}>
+                                                        <Image src={BoosterUpBigArrow} alt="Coin Icon" width={70} height={150} />
                                                     </div>
                                                     <div className="booster-feedback-topcard3">
                                                         <div className="dfac1">
@@ -462,11 +467,11 @@ const StudentPerformance = () => {
     const handleGoBack = () => {
         router.back();
     };
-    
+
 
     const [searchQuery, setSearchQuery] = useState('');
     const [filteredChapters, setFilteredChapters] = useState(studentPerformance?.chapters || []);
-    
+
     useEffect(() => {
         if (searchQuery.trim() === '') {
             setFilteredChapters(studentPerformance?.chapters || []);
@@ -477,7 +482,7 @@ const StudentPerformance = () => {
             setFilteredChapters(filtered);
         }
     }, [searchQuery, studentPerformance?.chapters]);
-    
+
 
 
     const isFirstRender = useRef(true);
@@ -506,16 +511,20 @@ const StudentPerformance = () => {
                 {/* Proficiency Level */}
                 <div className="class-card" style={{ width: '50%' }}>
                     <div className='dfa mb20' style={{ gap: '5px' }}>
-                        <span className='chapter-name'>Overall Proficiency Level</span>
+                        <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Overall Proficiency Level</span>
                         <div className="tch_repo_tooltip-container">
                             <Image src={Issue} alt="Issue" width={20} height={20} />
-                            <div className="tch_repo_tooltip">
-                                <div className="chart-Legend" style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', flexDirection: 'column' }}>
-                                    <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
-                                    <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
-                                    <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
-                                    <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
-                                </div>
+                            <div className="tch_repo_tooltip" style={{ left: '-80px', width: '250px' }}>
+                                <h3>Proficiency</h3>
+                                <p style={{ fontSize: '11px' }}>Represents the distribution across different proficiency levels. Eg. -</p>
+                                <ProgressBar style={{ height: '15px', borderRadius: '5px', margin: '5px 0px' }}>
+                                    <ProgressBar now={14} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>14%</span>} />
+                                    <ProgressBar now={7} key={2} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>7%</span>} />
+                                    <ProgressBar now={15} key={3} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>15%</span>} />
+                                    <ProgressBar now={64} key={4} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>64%</span>} />
+                                </ProgressBar>
+                                <p style={{ fontSize: '11px' }}>The above figure means out of total attempted units, 14% are Mastered, 8% are Proficient, 15% are Developing and 64% are in Critical zone.</p>
+                                <p style={{ fontSize: '11px' }}> <b>Note:</b> Proficiency may not total 100% due to rounding.</p>
                             </div>
                         </div>
                     </div>
@@ -529,9 +538,12 @@ const StudentPerformance = () => {
                         </ProgressBar>
                     </div>
 
-                    <p style={{margin:'0px' , fontSize:'14px' , color:'#666666' , width:'100%' , textAlign:'right'}}>
-                        Note: Proficiency may not total 100% due to rounding.
-                    </p>
+                    <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', justifyContent: 'flex-end' }}>
+                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
+                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
+                    </div>
                 </div>
 
 
@@ -539,7 +551,7 @@ const StudentPerformance = () => {
 
                     <div className="class-card  reportpercentbg1">
                         <div className='dfa mb20' style={{ gap: '5px' }} >
-                            <span className='chapter-name'>Completion</span>
+                            <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Completion</span>
                             <div className="tch_repo_tooltip-container">
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
                                 <div className="tch_repo_tooltip">
@@ -562,7 +574,7 @@ const StudentPerformance = () => {
 
                     <div className="class-card reportpercentbg2" onClick={() => setShowPopup(true)} style={{ cursor: 'pointer' }}>
                         <div className='dfa mb20' style={{ gap: '5px' }}>
-                            <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
+                            <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Accuracy</span>
                             <div className="tch_repo_tooltip-container">
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
                                 <div className="tch_repo_tooltip">
@@ -604,23 +616,23 @@ const StudentPerformance = () => {
                 <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
 
                     <div className="report-search-container">
-                    <div className="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
-                    <input type="text" className="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                        <div className="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
+                        <input type="text" className="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                     </div>
-                    
-                    <div style={{ fontSize: '12px' }}>
+
+                    <div style={{ fontSize: '12px' , cursor:'pointer' }}  onClick={handleTooltipToggle}>
                         <div className="tch_repo_tooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
                             <Image src={ReportShot}
                                 alt="Issue"
                                 width={15}
                                 height={15}
-                                onClick={handleTooltipToggle}
                             />
 
                             {isTooltipVisible && (
                                 <div className="tch_repo_tooltip-click" ref={tooltipRef}>
                                     <div
                                         className="chart-Legend"
+                                        // className="chapter-name"
                                         style={{
                                             display: 'flex',
                                             alignItems: 'flex-start',
@@ -650,78 +662,78 @@ const StudentPerformance = () => {
 
             {/* Chapters List */}
             <div>
-            {filteredChapters.length > 0 ? (
-        filteredChapters.map((chapter, index) => (
-                // {studentPerformance?.chapters.map((chapter, index) => (
-                    <div key={index} className="chart-section topic-title mb20"  onClick={() => handleStudentClick(class_id, course_id, chapter.chapter_id, student_id)} style={{cursor:'pointer'}}>
-                        <div className="assignment" style={{ width: '30%' }}>
-                            <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
-                                <Image src={ReportChapter} alt="Chapter Icon" width={50} height={50} />
+                {filteredChapters.length > 0 ? (
+                    filteredChapters.map((chapter, index) => (
+                        // {studentPerformance?.chapters.map((chapter, index) => (
+                        <div key={index} className="chart-section topic-title mb20" onClick={() => handleStudentClick(class_id, course_id, chapter.chapter_id, student_id)} style={{ cursor: 'pointer' }}>
+                            <div className="assignment" style={{ width: '30%' }}>
+                                <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
+                                    <Image src={ReportChapter} alt="Chapter Icon" width={50} height={50} />
+                                </div>
+                                <p className="chapter-name" style={{ fontSize: "16px", fontWeight: '500' }}>{chapter.chapter_name}</p>
                             </div>
-                            <p className="chapter-name">{chapter.chapter_name}</p>
-                        </div>
 
-                        {/* Completion */}
-                        <div className='dfa' style={{ gap: '10px', width: '15%' }}>
-                            {(chapter.flag || chapter.badge) ? (
-                                <>
-                                    {chapter.flag && (
-                                        <div className="tch_repo_tooltip-container">
-                                            <Image src={ReportFlag} alt="Flag" width={20} height={20} />
-                                            <div className="tch_repo_tooltip">
-                                                <h3>Flag</h3>
-                                                <p>Areas/Students needing improvement</p>
+                            {/* Completion */}
+                            <div className='dfa' style={{ gap: '10px', width: '15%' }}>
+                                {(chapter.flag || chapter.badge) ? (
+                                    <>
+                                        {chapter.flag && (
+                                            <div className="tch_repo_tooltip-container">
+                                                <Image src={ReportFlag} alt="Flag" width={20} height={20} />
+                                                <div className="tch_repo_tooltip">
+                                                    <h3>Flag</h3>
+                                                    <p>Areas/Students needing improvement</p>
+                                                </div>
                                             </div>
-                                        </div>
-                                    )}
-                                    {chapter.badge && (
-                                        <div className="tch_repo_tooltip-container">
-                                            <Image src={ReportBadge} alt="Badge" width={20} height={20} />
-                                            <div className="tch_repo_tooltip">
-                                                <h3>Badges</h3>
-                                                <p>Areas/Students with excellent completion and proficiency</p>
+                                        )}
+                                        {chapter.badge && (
+                                            <div className="tch_repo_tooltip-container">
+                                                <Image src={ReportBadge} alt="Badge" width={20} height={20} />
+                                                <div className="tch_repo_tooltip">
+                                                    <h3>Badges</h3>
+                                                    <p>Areas/Students with excellent completion and proficiency</p>
+                                                </div>
                                             </div>
-                                        </div>
-                                    )}
-                                </>
-                            ) : (
-                                <div style={{ width: '20px', height: '20px' }} />
-                            )}
+                                        )}
+                                    </>
+                                ) : (
+                                    <div style={{ width: '20px', height: '20px' }} />
+                                )}
 
-                            <span className="subheading" style={{ fontSize: '12px' }}>Completion</span>
-                            <div style={{ width: 40 }}>
-                                <CircularProgressbar
-                                    value={chapter.completion * 100}
-                                    text={`${(chapter.completion * 100).toFixed(0)}%`}
-                                    strokeWidth={10}
-                                    styles={buildStyles({ textSize: '24px', pathColor: `#6166AE`, textColor: '#6166AE', trailColor: '#E0E0E0' })}
-                                />
+                                <span className="subheading" style={{ fontSize: '12px' }}>Completion</span>
+                                <div style={{ width: 40 }}>
+                                    <CircularProgressbar
+                                        value={chapter.completion * 100}
+                                        text={`${(chapter.completion * 100).toFixed(0)}%`}
+                                        strokeWidth={10}
+                                        styles={buildStyles({ textSize: '24px', pathColor: `#6166AE`, textColor: '#6166AE', trailColor: '#E0E0E0' })}
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Proficiency */}
+
+                            <div className='df' style={{ width: '30%' }}>
+                                <p className="subheading" style={{ fontSize: "12px" }}>Proficiency</p>
+                                <div style={{ width: '100%' }}>
+                                    <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
+                                        <ProgressBar now={chapter?.chapter_proficiency_level.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }} >{Math.floor(chapter?.chapter_proficiency_level.master * 100)}% </span>} />
+                                        <ProgressBar now={chapter?.chapter_proficiency_level.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter?.chapter_proficiency_level.proficiency * 100)}% </span>} />
+                                        <ProgressBar now={chapter?.chapter_proficiency_level.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter?.chapter_proficiency_level.developing * 100)}% </span>} />
+                                        <ProgressBar now={chapter?.chapter_proficiency_level.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter?.chapter_proficiency_level.critical * 100)}% </span>} />
+                                    </ProgressBar>
+                                </div>
+                            </div>
+
+
+                            <div style={{ width: '13%', marginTop: '25px' }}>
+                                <button className='viewReportBtn'>
+                                    View Reports
+                                    <Image src={ReportBtn} alt="Issue" width={20} height={20} />
+                                </button>
                             </div>
                         </div>
-
-                        {/* Proficiency */}
-
-                        <div className='df' style={{ width: '30%' }}>
-                            <p className="subheading" style={{ fontSize: "12px" }}>Proficiency</p>
-                            <div style={{ width: '100%' }}>
-                                <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
-                                    <ProgressBar now={chapter?.chapter_proficiency_level.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }} >{Math.floor(chapter?.chapter_proficiency_level.master * 100)}% </span>} />
-                                    <ProgressBar now={chapter?.chapter_proficiency_level.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter?.chapter_proficiency_level.proficiency * 100)}% </span>} />
-                                    <ProgressBar now={chapter?.chapter_proficiency_level.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter?.chapter_proficiency_level.developing * 100)}% </span>} />
-                                    <ProgressBar now={chapter?.chapter_proficiency_level.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter?.chapter_proficiency_level.critical * 100)}% </span>} />
-                                </ProgressBar>
-                            </div>
-                        </div>
-
-
-                        <div style={{ width: '13%', marginTop: '25px' }}>
-                            <button className='viewReportBtn'>
-                                View Reports
-                                <Image src={ReportBtn} alt="Issue" width={20} height={20} />
-                            </button>
-                        </div>
-                    </div>
-                 ))
+                    ))
                 ) : (
                     <p style={{ textAlign: 'center', marginTop: '20px' }}>No chapters found.</p>
                 )}
@@ -743,8 +755,8 @@ const StudentPerformance = () => {
                     </div>
 
                     <div className="summary">
-                        <p>Total Question Attempted <span className="highlight" style={{marginRight:'14px'}}>{studentPerformance?.accuracy.total_questions_attempted}</span></p>
-                        <p>Overall Accuracy <span className="highlight">{studentPerformance?.accuracy.overall_accuracy * 100}%</span></p>
+                        <p>Total Question Attempted <span className="highlight" >{studentPerformance?.accuracy.total_questions_attempted}</span></p>
+                        <p>Overall Accuracy <span className="highlight">{Math.floor(studentPerformance?.accuracy.overall_accuracy * 100)}%</span></p>
                     </div>
 
                     <div className="accuracy-container">
@@ -774,32 +786,34 @@ const StudentPerformance = () => {
 
                             <div className="dfjs " style={{ marginBottom: '30px' }}>
                                 <h3 className="dfa triangle-popup-heading">
-                                <b>{studentData.student_name} </b> &nbsp; | {studentData.chapter_name}
+                                    {studentData.student_name}
+                                    {/* <b>{studentData.student_name} </b> &nbsp; | {studentData.chapter_name} */}
 
-                                   <div className="tch_repo_tooltip-container" style={{ marginLeft: '10px' }}>
-                                                                       <Image src={Issue} alt="Issue" width={20} height={20} />
-                                                                       <div className="tch_repo_tooltip" style={{ left: '100px', width: '250px' }}>
-                                                                           <div className="chart-Legend">
-                                                                               <div className='dfjs'>
-                                                                                   <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
-                                                                                   <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
-                                                                               </div>
-                                                                               <div className='dfjs'>
-                                                                                   <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
-                                                                                   <p style={{ fontSize: '13px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
-                                                                               </div>
-                                                                            </div>
-                                                                           <div style={{ margin: '5px 0px' }}>
-                                                                               <h3 style={{ margin: '0px' }}>Completion</h3>
-                                                                               <p>% of units completed out of total assigned units</p>
-                                                                           </div>
-                                                                           <div style={{ margin: '5px 0px' }}>
-                                                                               <h3 style={{ margin: '0px' }}>Accuracy</h3>
-                                                                               <p>% of correct attempts out of total attempts in it</p>
-                                                                           </div>
-                                                                           
-                                                                       </div>
-                                                                   </div>
+                                    <div className="tch_repo_tooltip-container" style={{ marginLeft: '10px' }}>
+                                        <Image src={Issue} alt="Issue" width={20} height={20} />
+                                        <div className="tch_repo_tooltip" style={{ left: '100px', width: '270px' }}>
+                                                <h3>Proficiency</h3>
+                                                <p style={{ fontSize: '11px' }}>Represents the distribution across different proficiency levels. Eg. -</p>
+                                                <ProgressBar style={{ height: '15px', borderRadius: '5px', margin: '5px 0px' }}>
+                                                    <ProgressBar now={14} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>14%</span>} />
+                                                    <ProgressBar now={7} key={2} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>7%</span>} />
+                                                    <ProgressBar now={15} key={3} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>15%</span>} />
+                                                    <ProgressBar now={64} key={4} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>64%</span>} />
+                                                </ProgressBar>
+                                                <p style={{ fontSize: '11px' }}>The above figure means out of total attempted units, 14% are Mastered, 8% are Proficient, 15% are Developing and 64% are in Critical zone.</p>
+                                                <p style={{ fontSize: '11px' }}> <b>Note:</b> Proficiency may not total 100% due to rounding.</p>
+
+                                                <div style={{ margin: '5px 0px' }}>
+                                                    <h3 style={{ margin: '0px' }}>Completion</h3>
+                                                    <p>% of units completed out of total assigned units</p>
+                                                </div>
+                                                <div style={{ margin: '5px 0px' }}>
+                                                    <h3 style={{ margin: '0px' }}>Accuracy</h3>
+                                                    <p>% of correct attempts out of total attempts in it</p>
+                                                </div>
+
+                                            </div>
+                                        </div>
                                 </h3>
                                 <button
                                     className="close-button"
@@ -822,32 +836,37 @@ const StudentPerformance = () => {
                                                 now={studentData.student_proficiency_level.master * 100}
                                                 key={1}
                                                 style={{ backgroundColor: '#24AD60' }}
-                                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{studentData.student_proficiency_level.master * 100}%</span>}
+                                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>
+                                                    {Math.floor(studentData?.student_proficiency_level.master * 100)}%</span>}
                                             />
                                             <ProgressBar
                                                 now={studentData.student_proficiency_level.proficiency * 100}
                                                 key={2}
                                                 style={{ backgroundColor: '#9DCA45' }}
-                                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{studentData.student_proficiency_level.proficiency * 100}%</span>}
+                                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>  {Math.floor(studentData?.student_proficiency_level.proficiency * 100)}%</span>}
                                             />
                                             <ProgressBar
                                                 now={studentData.student_proficiency_level.developing * 100}
                                                 key={3}
                                                 style={{ backgroundColor: '#FFCA28' }}
-                                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{studentData.student_proficiency_level.developing * 100}%</span>}
+                                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}> {Math.floor(studentData?.student_proficiency_level.developing * 100)}%</span>}
                                             />
                                             <ProgressBar
                                                 now={studentData.student_proficiency_level.critical * 100}
                                                 key={4}
                                                 style={{ backgroundColor: '#FD6845' }}
-                                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{studentData.student_proficiency_level.critical * 100}%</span>}
+                                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(studentData?.student_proficiency_level.critical * 100)}%</span>}
                                             />
                                         </ProgressBar>
                                     </div>
 
-                                    <p style={{margin:'0px' , fontSize:'14px' , color:'#666666' , width:'100%' , textAlign:'right'}}>
-                                        Note: Proficiency may not total 100% due to rounding.
-                                    </p>
+                                    
+                                    <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', justifyContent: 'flex-end' }}>
+                                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
+                                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
+                                    </div>
                                 </div>
 
 
@@ -855,7 +874,7 @@ const StudentPerformance = () => {
 
                                     <div className="class-card  reportpercentbg1">
                                         <div className='dfa mb20' style={{ gap: '5px' }} >
-                                            <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Completion</span>
+                                            <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Completion</span>
                                         </div>
                                         <div className='dfjs reportmainpercent'>
                                             <p style={{ color: '#3EA8FF' }}>{Math.floor((studentData.completion * 100).toFixed(2))}%</p>
@@ -873,9 +892,9 @@ const StudentPerformance = () => {
                                         </div>
                                     </div>
 
-                                    <div className="class-card reportpercentbg2" style={{cursor: "pointer"}} onClick={() => setTopicAccuracyPopup(true)}>
+                                    <div className="class-card reportpercentbg2" style={{ cursor: "pointer" }} onClick={() => setTopicAccuracyPopup(true)}>
                                         <div className='dfa mb20' style={{ gap: '5px' }}>
-                                            <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Accuracy</span>
+                                            <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Accuracy</span>
                                         </div>
                                         <div className='dfjs reportmainpercent'>
                                             <p style={{ color: '#1C4CC3' }}>{Math.floor((studentData.accuracy.overall_accuracy * 100).toFixed(2))}%</p>
@@ -908,17 +927,17 @@ const StudentPerformance = () => {
                                     </div>
                                 </div>
                                 <div className="subtopic-container">
-                                {studentData.topics.map((topic) => (
-                                    <SubtopicBox
-                                    key={topic.topic_id}
-                                    id={topic.topic_id}
-                                    title={topic.topic_name}
-                                    status={topic.category === "master" ? "mastery" : topic.category}
-                                    activeSubtopicId={activeSubtopicId}
-                                    toggleSubtopic={toggleSubtopic}
-                                    paaFeedback={topic.paa_feedback}
-                                    />
-                                ))}
+                                    {studentData.topics.map((topic) => (
+                                        <SubtopicBox
+                                            key={topic.topic_id}
+                                            id={topic.topic_id}
+                                            title={topic.topic_name}
+                                            status={topic.category === "master" ? "mastery" : topic.category}
+                                            activeSubtopicId={activeSubtopicId}
+                                            toggleSubtopic={toggleSubtopic}
+                                            paaFeedback={topic.paa_feedback}
+                                        />
+                                    ))}
                                 </div>
 
                             </div>
@@ -942,7 +961,7 @@ const StudentPerformance = () => {
                     </div>
 
                     <div className="summary">
-                        <p>Total Question Attempted <span className="highlight" style={{marginRight:'14px'}}>{TopicAccuracy?.total_questions_attempted}</span></p>
+                        <p>Total Question Attempted <span className="highlight">{TopicAccuracy?.total_questions_attempted}</span></p>
                         <p>Overall Accuracy <span className="highlight">{Math.floor(TopicAccuracy?.overall_accuracy * 100)}%</span></p>
                     </div>
                     <div className="accuracy-container">

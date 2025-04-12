@@ -323,9 +323,9 @@ function EmailPass() {
                   <button type="submit" disabled={isDisabled}>
                     Sign In
                   </button>
-                  <div className="help">
-                    <p>Need Help Logging In?</p>
-                    <Link href="mailto:support@acadally.com"> Click Here</Link>
+                  <div className="help" style={{paddingTop:'10px'}}>
+                  <p>Need Help Logging In? Contact &nbsp; </p>
+                  <Link href="mailto:support@acadally.com"> support@acadally.com</Link>
                   </div>
                 </form>
               </div>
