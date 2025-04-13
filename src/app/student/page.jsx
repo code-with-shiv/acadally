@@ -162,7 +162,7 @@ export default function StudentWeb() {
         } else {
           apiurl = `studentapis/get_home_data?course_id=${courseId}`;
         }
-        const response = await axiosInstance.get(`${apiurl}`);
+        const response = await axiosInstance.get(apiurl);
         setData(response.data); // Update with API data
       } catch (error) {
         console.log(error);

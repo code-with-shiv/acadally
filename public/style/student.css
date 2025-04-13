@@ -23,21 +23,25 @@
 .questionreview span mjx-container mjx-math {
     font-weight: 700 !important;
     font-family: "Times New Roman", Times, serif !important;
+    font-size: 17px !important;
 }
 
 .boosterQuestion span mjx-container mjx-math {
     font-weight: 700 !important;
     font-family: "Times New Roman", Times, serif !important;
+    font-size: 17px !important;
 }
 
 .question span mjx-container mjx-math {
     font-weight: 700 !important;
     font-family: "Times New Roman", Times, serif !important;
+    font-size: 17px !important;
 }
 
 span mjx-container mjx-math {
     /* font-weight: 700 !important; */
     font-family: "Times New Roman", Times, serif !important;
+    font-size: 15px !important;
 }
 
 .student_container {
@@ -1724,7 +1728,7 @@ mjx-container {
 .boosterQuestion,
 .question {
     padding: 15px;
-    font-size: 15px;
+    font-size: 17px !important;
     margin-bottom: 20px;
     border: 1px solid #FF8A00;
     border-radius: 3px;
@@ -1734,6 +1738,54 @@ mjx-container {
     font-family: "Times New Roman", Times, serif !important;
 }
 
+
+.boosterQuestion p{
+    /* padding: 15px; */
+    font-size: 17px !important;
+    /* margin-bottom: 20px; */
+    /* border: 1px solid #FF8A00; */
+    /* border-radius: 3px; */
+    font-weight: 700;
+    color: #5E5E5E;
+    /* font-family: var(--font-poppins) !important; */
+    font-family: "Times New Roman", Times, serif !important;
+}
+
+.boosterQuestion span{
+    /* padding: 15px; */
+    font-size: 17px !important;
+    /* margin-bottom: 20px; */
+    /* border: 1px solid #FF8A00; */
+    /* border-radius: 3px; */
+    font-weight: 700;
+    color: #5E5E5E;
+    /* font-family: var(--font-poppins) !important; */
+    font-family: "Times New Roman", Times, serif !important;
+}
+
+.question p{
+    /* padding: 15px; */
+    font-size: 17px !important;
+    /* margin-bottom: 20px; */
+    /* border: 1px solid #FF8A00; */
+    /* border-radius: 3px; */
+    font-weight: 700;
+    color: #5E5E5E;
+    /* font-family: var(--font-poppins) !important; */
+    font-family: "Times New Roman", Times, serif !important;
+}
+
+.question span{
+    /* padding: 15px; */
+    font-size: 17px !important;
+    /* margin-bottom: 20px; */
+    /* border: 1px solid #FF8A00; */
+    /* border-radius: 3px; */
+    font-weight: 700;
+    color: #5E5E5E;
+    /* font-family: var(--font-poppins) !important; */
+    font-family: "Times New Roman", Times, serif !important;
+}
 .boosterQuestion {
     border: 1px solid #3EA8FF;
 
@@ -1764,9 +1816,9 @@ mjx-container {
 }
 
 .question-segment span {
-    font-size: 20px;
-    font-weight: 700;
-    color: #FF8A00;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    color: #FF8A00 !important;
 }
 
 .question-segment-img {
@@ -1954,18 +2006,20 @@ mjx-container {
 } */
 
 .option-text {
-    font-size: 16px;
-    color: #535353;
+    font-size: 15px !important;
+    color: #535353 !important;
     font-family: "Times New Roman", Times, serif !important;
 }
 
 .option-text span {
+    font-size: 15px !important;
+    color: #535353 !important;
     font-family: "Times New Roman", Times, serif !important;
 }
 
 .option-text p {
     margin: 0px;
-    font-size: 16px;
+    font-size: 15px !important;
     color: #535353;
 }
 
