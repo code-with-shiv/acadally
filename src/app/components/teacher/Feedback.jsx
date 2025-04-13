@@ -12,7 +12,7 @@ import FAQ from "../../../../public/images/teacher/FAQ.svg";
 import Ticket from "../../../../public/images/teacher/Ticket.svg";
 import TeacherFeadback from '../../../../public/images/teacher/TeacherFeadback.svg';
 import SuccesPopup from '../../../../public/images/teacher/SuccesPopup.svg';
-
+import CRMTick from '../../../../public/images/teacher/CRMcheck.svg';
 import { useChaptersList } from '../../hooks/teacher/useChaptersList';
 import ClassDropdown from "./ClassDropdown";
 import { useChapterData } from "../../hooks/teacher/useChapterData";
@@ -62,33 +62,33 @@ const issueTypeOptions = [
   { value: 'Others', label: 'Other' },
 ];
 
-const faqs = [
-  {
-    question: "How to Log In on Your Computer/Web?",
-    answer: `Click on this link to access the AcadAlly web portal.
-    \nMethod 1: Enter your username, then click "Sign In". After that, enter your password in the field and click "Sign In".
-    \nMethod 2: Enter your registered mobile number and click "Sign In". You will receive an OTP on your registered mobile. Enter the OTP to complete the login process.`,
-  },
-  {
-    question: "How to Reset Your Password?",
-    answer: `Click on the "Forgot Password" button on the login page.
-    \nEnter your registered mobile number or username.
-    \nFollow the on-screen instructions to verify your identity and create a new password.`,
-  },
-  {
-    question: "Can I Assign Topics After Ending a Chapter?",
-    answer: "Yes, you can assign topics even after ending a chapter.",
-  },
-  {
-    question: "What Do Proficiency and Completion Represent?",
-    answer: `The Proficiency Bar represents the level of understanding of a chapter or topic at both the student and class levels.
-    \nCompletion shows the percentage of assigned tasks attempted at the class, chapter, topic, and student levels.`,
-  },
-  {
-    question: "Can I Start Two Chapters?",
-    answer: "No, only one chapter per subject can be assigned at a time. To start a new chapter, you must first end the ongoing one.",
-  },
-];
+// const faqs = [
+//   // {
+//   //   question: "How to Log In on Your Computer/Web?",
+//   //   answer: `Click on this link to access the AcadAlly web portal.
+//   //   \nMethod 1: Enter your username, then click "Sign In". After that, enter your password in the field and click "Sign In".
+//   //   \nMethod 2: Enter your registered mobile number and click "Sign In". You will receive an OTP on your registered mobile. Enter the OTP to complete the login process.`,
+//   // },
+//   {
+//     question: "How to reset your password?",
+//     answer: `Click on the "Forgot Password" button on the login page.
+//     \nEnter your registered mobile number or username.
+//     \nFollow the on-screen instructions to verify your identity and create a new password.`,
+//   },
+//   {
+//     question: "Can i assign topics after ending a chapter?",
+//     answer: "Yes, you can assign topics even after ending a chapter.",
+//   },
+//   {
+//     question: "What Do proficiency and completion represent?",
+//     answer: `The Proficiency Bar represents the level of understanding of a chapter or topic at both the student and class levels.
+//     \nCompletion shows the percentage of assigned tasks attempted at the class, chapter, topic, and student levels.`,
+//   },
+//   {
+//     question: "Can i start two chapters?",
+//     answer: "No, only one chapter per subject can be assigned at a time. To start a new chapter, you must first end the ongoing one.",
+//   },
+// ];
 
 
 const Feedback = () => {
@@ -252,6 +252,17 @@ useEffect(() => {
     }
   };
 
+  const closePopup = () => {
+    setIsModalOpen(false);
+    setSelectedIssueType(null);
+    setSelectedSubject(null);
+    setSelectedChapter(null);
+    setSelectedTopic(null);
+    setDescription("");
+    setUploadedFiles([]);
+    setErrors({});
+  };
+  // Function to handle form submission
   const handleSubmit = async () => {
     setIsLoader(true);
     setErrors({});
@@ -284,7 +295,7 @@ useEffect(() => {
     formData.append("email", teacherData?.teacher_email);
     // formData.append("email", "student@gmail.com");
     formData.append("school", teacherData?.school_name);
-    formData.append("subject", 'Raise a Ticket');
+    formData.append("subject", 'T - '+selectedIssueType?.value);
     formData.append("status", "Open");
     formData.append("priority", "");
     formData.append("issue_type", selectedIssueType?.value || "");
@@ -308,26 +319,40 @@ useEffect(() => {
     }
 
     try {
-      // Call `addTicket` API to submit the form data
       const response = await addTicket(formData);
-      console.log("API Response:", response);
-      if (response.status === 200 || response.status === 201) {
-        // Close the modal and show success popup
+    
+      // ✅ Check for Frappe-style internal errors even with 200 status
+      const isError = response?.data?.exc_type || response?.data?._server_messages;
+    
+      if (!isError && (response.status === 200 || response.status === 201)) {
+        // ✅ Success flow
         setIsModalOpen(false);
         setSuccessPopup(true);
-
-        // Hide success popup after 3 seconds
+    
         setTimeout(() => {
           setSuccessPopup(false);
         }, 3000);
-
-        // Fetch tickets again after submitting the form
+    
         fetchTickets(teacherData?.teacher_id);
-
-        // Reset the form fields after successful submission
         resetForm();
       } else {
-        alert("Error submitting ticket: " + (response.data?.error || "Unknown error"));
+        // ✅ Extract Frappe error message
+        let errorMsg = "Error submitting ticket.";
+        if (response?.data?._server_messages) {
+          try {
+            const serverMessages = JSON.parse(response.data._server_messages);
+            if (Array.isArray(serverMessages) && serverMessages.length > 0) {
+              const parsed = JSON.parse(serverMessages[0]);
+              errorMsg = parsed.message || parsed._server_messages || errorMsg;
+            }
+          } catch (parseErr) {
+            console.warn("Error parsing _server_messages:", parseErr);
+          }
+        } else if (response?.data?.message) {
+          errorMsg = response.data.message;
+        }
+    
+        alert(errorMsg);
       }
     } catch (error) {
       console.error("API Submission Error:", error);
@@ -335,6 +360,8 @@ useEffect(() => {
     } finally {
       setIsLoader(false);
     }
+
+
   };
 
 const handleFileUpload = (event) => {
@@ -363,18 +390,18 @@ const resetForm = () => {
 
 
   const faqs = [
+    // {
+    //   question: "How to Log In on Your Computer/Web?",
+    //   answer: `
+    //   Click on this link to access the AcadAlly web portal.
+    //    <ul>
+    //       <li><strong>Method 1:</strong> Enter your username, then click "Sign In". After that, enter your password in the field and click "Sign In".</li>
+    //       <li><strong>Method 2:</strong> Enter your registered mobile number and click "Sign In". You will receive an OTP on your registered mobile. Enter the OTP to complete the login process.</li>
+    //     </ul>
+    //   `,
+    // },
     {
-      question: "How to Log In on Your Computer/Web?",
-      answer: `
-      Click on this link to access the AcadAlly web portal.
-       <ul>
-          <li><strong>Method 1:</strong> Enter your username, then click "Sign In". After that, enter your password in the field and click "Sign In".</li>
-          <li><strong>Method 2:</strong> Enter your registered mobile number and click "Sign In". You will receive an OTP on your registered mobile. Enter the OTP to complete the login process.</li>
-        </ul>
-      `,
-    },
-    {
-      question: "How to Reset Your Password?",
+      question: "How to reset your password?",
       answer: `
       
       Click on the "Forgot Password" button on the login page.
@@ -385,16 +412,16 @@ const resetForm = () => {
       `,
     },
     {
-      question: "Can I Assign Topics After Ending a Chapter?",
+      question: "Can i assign topics after ending a chapter?",
       answer: "Yes, you can assign topics even after ending a chapter.",
     },
     {
-      question: "What Do Proficiency and Completion Represent?",
+      question: "What do proficiency and completion represent?",
       answer: `The Proficiency Bar represents the level of understanding of a chapter or topic at both the student and class levels.
       \nCompletion shows the percentage of assigned tasks attempted at the class, chapter, topic, and student levels.`,
     },
     {
-      question: "Can I Start Two Chapters?",
+      question: "Can i start two chapters?",
       answer: "No, only one chapter per subject can be assigned at a time. To start a new chapter, you must first end the ongoing one.",
     },
   ];
@@ -464,7 +491,8 @@ const resetForm = () => {
 
                   <div style={{ width: '85%' }}>
                     <div className="dfjs">
-                      <h4 className="chapter-name" style={{ fontSize: '12px' }}>{ticket.subject}</h4>
+                      {/* <h4 className="chapter-name" style={{ fontSize: '12px' }}>{ticket.subject}</h4> */}
+                      <h4 className="chapter-name" style={{ fontSize: '16px' }}>Feedback</h4>
                       <button className="ticket-button">Ticket No. {ticket.ticketNo}</button>
                     </div>
                     <div>
@@ -497,7 +525,7 @@ const resetForm = () => {
                     <div className={`connectorr connectorr-1 ${activeStep >= 2 ? 'active' : 'inactive dashed'}`}></div>
                     <div className={`step step-2 ${activeStep >= 2 ? 'active  step-2' : 'inactive'}`}>2</div>
                     <div className={`connectorr connectorr-2 ${activeStep >= 3 ? 'active' : 'inactive dashed'} `}></div>
-                    <div className={`step step-3 ${activeStep >= 3 ? 'active  step-3' : 'inactive'}`}>3</div>
+                    <div className={`step step-3 ${activeStep >= 3 ? 'active  step-3' : 'inactive'}`}> {ticket.ticketStatus === "Resolved" ? <Image src={CRMTick} alt={"Ticket Icon"} width={20} height={20} /> : 3}  </div>
                   </div>
 
                   {/* Status Labels */}
@@ -639,7 +667,7 @@ const resetForm = () => {
           </div>
   
           <div className="modal-buttons" style={{ padding: '0px', marginTop: '40px' }}>
-            <button onClick={() => setIsModalOpen(false)} className="modal-no-button" >
+            <button onClick={closePopup} className="modal-no-button" >
               Cancel
             </button>
             <button className="modal-yes-button" onClick={handleSubmit}>

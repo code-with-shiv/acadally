@@ -140,12 +140,16 @@ const Students = () => {
 
     };
 
+    const handleBackButtonClick = () => {
+        const backUrl = `/teacher/class_overview?class_id=${class_id}&course_id=${course_id}`;
+        router.push(backUrl);
+    };
 
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
                 <div className="classheading" >
-                    <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
+                    <span onClick={handleBackButtonClick} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </span>
                     <h2>Students</h2>
@@ -181,21 +185,26 @@ const Students = () => {
 
                         {studentsLoading ? (
                             // Shimmer effect for loading state
-                            Array(2)
-                                .fill('')
-                                .map((_, index) => (
-                                    <tr key={index} className="shimmer">
-                                        <td className="student-name">
-                                            <div className="student-info">
-                                                <div className="icon-container" />
-                                                <div className="skeleton" />
+                            Array(5).fill('').map((_, index) => (
+                                    <tr key={index}>
+                                    <td className="student-name">
+                                        <div className="student-info">
+                                            <div className="icon-container">
+                                                <Skeleton width="30px" height="30px" borderRadius="50%" />
                                             </div>
-                                        </td>
-                                        <td className="skeleton" />
-                                        <td className="skeleton" />
-                                        <td className="skeleton" />
-                                        {/* <td className="skeleton" /> */}
-                                    </tr>
+                                            <Skeleton width="100px" height="20px" style={{ marginLeft: '10px' }} />
+                                        </div>
+                                    </td>
+                                    <td className="concept-reach">
+                                        <Skeleton width="50px" height="50px" borderRadius="50%" />
+                                    </td>
+                                    <td className="learning-index">
+                                        <Skeleton width="150px" height="20px"/>
+                                    </td>
+                                    <td className="learning-index">
+                                        <Skeleton width="150px" height="15px" />
+                                    </td>
+                                </tr>
                                 ))
                         ) : (
 
@@ -214,7 +223,7 @@ const Students = () => {
                                             <div className="circular-progress-container">
                                                 <CircularProgressbar
                                                     value={student.completion != null ? (student.completion * 100) : 0}
-                                                    text={student.completion != null ? `${(student.completion * 100).toFixed(0)}%` : "N/A"}
+                                                    text={student.completion != null ? `${(student.completion * 100).toFixed(0)}%` : "0%"}
                                                     styles={buildStyles({
                                                         textSize: '24px',
                                                         pathColor: '#6166AE',

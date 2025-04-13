@@ -19,7 +19,8 @@ import Loader from "../../components/studentcomponent/Loader";
 import reviewmyicon from "../../../../public/images/studentimg/reviewmyicon.svg";
 import { MathJax, MathJaxContext } from "better-react-mathjax";
 import DOMPurify from "dompurify";
-
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 const Quiz = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -169,19 +170,33 @@ const Quiz = () => {
   useEffect(() => {
     // When using better-react-mathjax, typesetting is handled by the MathJaxContext
     // We only need to manually trigger typesetting in special cases
-    const timer = setTimeout(() => {
-      if (
-        window.MathJax &&
-        typeof window.MathJax.typesetPromise === "function"
-      ) {
-        window.MathJax.typesetPromise().catch((err) =>
-          console.error("MathJax typesetting failed:", err)
-        );
-      }
-    }, 100); // Small delay to ensure content is rendered
+    // const timer = setTimeout(() => {
+    //   if (
+    //     window.MathJax &&
+    //     typeof window.MathJax.typesetPromise === "function"
+    //   ) {
+    //     window.MathJax.typesetPromise().catch((err) =>
+    //       console.error("MathJax typesetting failed:", err)
+    //     );
+    //   }
+    // }, 100); // Small delay to ensure content is rendered
 
-    return () => clearTimeout(timer);
-  }, [currentQuestionIndex]);
+    // return () => clearTimeout(timer);
+    // When using better-react-mathjax, typesetting is handled by the MathJaxContext
+        // We only need to manually trigger typesetting in special cases
+
+        const timer = setTimeout(() => {
+          const container = document.getElementById("mathjax-options-wrapper");
+          if ( container && window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+            window.MathJax.typesetPromise([container]).catch((err) =>
+              console.error("MathJax typesetting failed:", err)
+            );
+          }
+        }, 200); // Small delay to ensure content is rendered
+    
+        return () => clearTimeout(timer);
+
+  }, [currentQuestionIndex,showReportPopup,showSubmitPopup]);
 
   // Process data after hooks
   let questions = [];
@@ -230,8 +245,10 @@ const Quiz = () => {
   };
 
   const handleReportClick = () => {
+    console.log('questions',questions);
     setTextareaValue("");
     const currentQuestion = questions[currentQuestionIndex];
+    console.log('currentQuestion',currentQuestion);
     setReportedQuestionId(currentQuestion.question_id);
     setShowReportPopup(true);
   };
@@ -286,6 +303,7 @@ const Quiz = () => {
   };
 
   const handleSubmit = async () => {
+    setIsLoader(true);
     const selectedIssues = Object.keys(checkboxValues).filter(
       (key) => checkboxValues[key]
     );
@@ -343,7 +361,30 @@ const Quiz = () => {
         }
       );
       setShowReportPopup(false);
+      setIsLoader(false);
+      toast.success("Ticket Created Successfully!", {
+                    position: "bottom-center",
+                    autoClose: 5000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "colored",
+                  });
+
     } catch (error) {
+      setIsLoader(false);
+      toast.error(error, {
+              position: "bottom-center",
+              autoClose: 5000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "colored",
+            });
       console.error("Error submitting the issue:", error);
     }
   };
@@ -372,6 +413,7 @@ const Quiz = () => {
   };
 
   return (
+    <div id="mathjax-options-wrapper">
     <MathJaxContext config={mathJaxConfig}>
       <div className="quiz-container">
         <div className="progress-head">
@@ -404,7 +446,7 @@ const Quiz = () => {
 
         <div className="question-section">
           <div className="question-section-header">
-            <div>
+            <div style={{width:'70%'}}>
               {questions.map((question, index) => (
                 <button
                   key={index}
@@ -426,7 +468,7 @@ const Quiz = () => {
             <div className="question-section-report dfa">
               <p className="dfa" style={{ gap: "5px", margin: "0px" }}>
                 <MdOutlineWatchLater style={{ color: "#FF8A00" }} /> Time Spent
-                on this Question -{" "}
+                on this Question: {" "}
                 <span style={{ color: "#949494" }}>
                   {questions[currentQuestionIndex].time}
                 </span>
@@ -635,7 +677,7 @@ const Quiz = () => {
             </button>
           </div>
         </div>
-        {isLoader && <Loader />}
+        
         {showSubmitPopup && (
           <div className="popup-overlay">
             <div className="quiz-popup-box" style={{ width: "350px" }}>
@@ -833,8 +875,23 @@ const Quiz = () => {
             </div>
           </div>
         )}
+
+         <ToastContainer
+                          position="bottom-center"
+                          autoClose={5000}
+                          hideProgressBar={false}
+                          newestOnTop={false}
+                          closeOnClick
+                          rtl={false}
+                          pauseOnFocusLoss
+                          draggable
+                          pauseOnHover
+                          theme="colored"
+                />
       </div>
+      {isLoader && <Loader />}
     </MathJaxContext>
+    </div>
   );
 };
 

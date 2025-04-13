@@ -78,13 +78,18 @@ const ChaptersList = () => {
     const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
         // Redirect to /report/class with the class_id and course_id as query parameters
         router.push(`/teacher/reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
-      };
+    };
+
+    const handleBackButtonClick = () => {
+        const backUrl = `/teacher/class_overview?class_id=${classId}&course_id=${courseId}`;
+        router.push(backUrl);
+    };
 
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
                 <div className="classheading">
-                    <span onClick={() => router.back()} style={{ cursor: 'pointer' }}>
+                    <span onClick={handleBackButtonClick} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </span>
                     <h2>Total Chapters ({chapters_count})</h2>
@@ -121,24 +126,24 @@ const ChaptersList = () => {
                                         <Skeleton width="50px" height="50px" borderRadius="50%" />
                                     </td>
                                     <td className="learning-index">
-                                        <Skeleton width="80px" height="10px" style={{ marginBottom: '5px' }} />
-                                        <Skeleton width="100%" height="10px" />
+                                        <Skeleton width="180px" height="20px"/>
                                     </td>
-                                    <td className="class-students">
-                                        <Skeleton width="120px" height="15px" />
+                                    <td className="class-students dfa">
+                                        <Skeleton width="80px" height="15px" />
+                                        <Skeleton width="80px" height="15px" />
                                     </td>
                                 </tr>
                             ))
                         ) : (
                             ChaptersList?.chapters?.map((chapter, index) => (
                                 <tr key={index}>
-                                    <td className="student-name">
+                                    <td className="student-name" style={{ width: '35%' }}>
                                         <div className="student-info">
                                             <div className="icon-container">
                                                 <Image src={Chapter} alt="Student Icon" width={30} height={30} />
                                             </div>
                                             <div className="df" style={{ alignItems: 'flex-start' }}>
-                                                <p className="class-name" style={{ cursor: 'pointer', textAlign:'left' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</p>
+                                                <p className="class-name" style={{ cursor: 'pointer', textAlign: 'left' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</p>
                                                 <span className='subheading' style={{ fontSize: '14px' }}>{chapter.topics_count} Topics </span>
                                             </div>
 
@@ -152,7 +157,7 @@ const ChaptersList = () => {
                                                 <div className="circular-progress-container">
                                                     <CircularProgressbar
                                                         value={chapter.completion * 100}
-                                                        text={chapter.completion == null ? 'N/A' : `${Math.floor(chapter.completion * 100)}%`}
+                                                        text={chapter.completion == null ? '0' : `${Math.floor(chapter.completion * 100)}%`}
                                                         styles={buildStyles({
                                                             textSize: '24px',
                                                             pathColor: '#6166AE',

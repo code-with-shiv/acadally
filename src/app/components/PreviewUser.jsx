@@ -534,8 +534,20 @@ export default function PreviewUser({
         }
       }
     } catch (error) {
-      console.error("Error in API call:", error);
       setIsLoader(false);
+      toast.error(error?.message || "Status Code 504", {
+                  position: "bottom-center",
+                  autoClose: 5000,
+                  hideProgressBar: false,
+                  closeOnClick: true,
+                  pauseOnHover: true,
+                  draggable: true,
+                  progress: undefined,
+                  theme: "colored",
+                  onClose: () => {},
+                });
+      console.error("Error in API call:", error);
+      
       // Handle error, e.g., show error message to the user
     }
   };

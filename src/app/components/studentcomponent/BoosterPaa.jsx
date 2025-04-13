@@ -51,6 +51,7 @@ const BoosterPaa = ({ pathId, homeId }) => {
       router.push(`/student/`);
     }
   };
+
   const PaaReview = () => {
     setIsloader(true);
     router.push(
@@ -66,6 +67,9 @@ const BoosterPaa = ({ pathId, homeId }) => {
         chapter_id: paaData.data.chapter_id,
         topic_id: paaData.data.topic_id,
         lu_ids: paaData.data.lu_list,
+        subject_name: paaData.data.subject_name,
+        chapter_name: paaData.data.chapter_name,
+        topic_name: paaData.data.topic_name,
       });
       if (response.data.status == "Success") {
         localStorage.removeItem("paa");
@@ -92,7 +96,7 @@ const BoosterPaa = ({ pathId, homeId }) => {
             <div className="booster-progress-container">
               <div className="booster-progress-stage">
                 <Image src={BostPlant} alt="Development" />
-                <p>Development</p>
+                <p>Developing</p>
               </div>
               <div className="booster-progress-arrow">
                 <Image src={BostArrow} alt="Arrow" />
@@ -104,8 +108,8 @@ const BoosterPaa = ({ pathId, homeId }) => {
             </div>
           </div>
           <div className="btn-container">
-            <button className="btn-lft" onClick={handleJourney}>
-              Go to Journey
+            <button className="btn-lft" onClick={PaaReview}>
+              Review my attempt
             </button>
             <button className="btn-rgt" onClick={startPaaTest}>
               Next
@@ -138,8 +142,8 @@ const BoosterPaa = ({ pathId, homeId }) => {
             </div>
           </div>
           <div className="btn-container">
-            <button className="btn-lft" onClick={handleJourney}>
-              Go to Journey
+          <button className="btn-lft" onClick={PaaReview}>
+              Review my attempt
             </button>
             <button className="btn-rgt" onClick={startPaaTest}>
               Next
@@ -172,7 +176,7 @@ const BoosterPaa = ({ pathId, homeId }) => {
             </div>
           </div>
           <div className="btn-container">
-            <button className="btn-lft" onClick={handleJourney}>
+            <button className="btn-lft" onClick={startPaaTest}>
               Go to Journey
             </button>
             <button className="btn-rgt" onClick={PaaReview}>

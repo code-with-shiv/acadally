@@ -29,6 +29,8 @@ import ProficientIcon from "../../../../public/images/studentimg/ProficientIcon.
 import BeginnerIcon from "../../../../public/images/studentimg/BeginnerIcon.svg";
 import DevelopingIcon from "../../../../public/images/studentimg/DevelopingIcon.svg";
 import MasterIcon from "../../../../public/images/studentimg/MasterIcon.svg";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 const Quiz = () => {
   const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
   const searchParams = useSearchParams();
@@ -66,6 +68,7 @@ const Quiz = () => {
   const [startGems, setStartGems] = useState(0);
   const [isPopupOpenFeedback, setIsPopupOpenFeedback] = useState(false);
   const [isPopupOpenFeedbackClt, setIsPopupOpenFeedbackClt] = useState(false);
+  const[questionLengthCheck,setQuestionLengthCheck] = useState(false);
   const chapterIdparam = searchParams.get("chapterId");
   const courseIdparam = searchParams.get("courseId");
   const sectionIdparam = searchParams.get("sectionId");
@@ -177,6 +180,7 @@ const Quiz = () => {
   }, []);
 
   const handleSubmit = async () => {
+    setIsLoader(true);
     const selectedIssues = Object.keys(checkboxValues).filter(
       (key) => checkboxValues[key]
     );
@@ -243,9 +247,33 @@ const Quiz = () => {
           },
         }
       );
+
       setShowReportPopup(false); // Close the popup
+      setIsLoader(false);
+       toast.success("Ticket Created Successfully!", {
+              position: "bottom-center",
+              autoClose: 5000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "colored",
+            });
+
     } catch (error) {
-      console.error("Error submitting the issue:", error);
+      setIsLoader(false);
+      toast.error(error, {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+      });
+            console.error("Error submitting the issue:", error);
     }
   };
   // localStorage.removeItem(`quizResponses_${quizKey}`);
@@ -294,6 +322,7 @@ const Quiz = () => {
   }
 
   useEffect(() => {
+
     // if (isFirstRender) {
     //   setIsFirstRender(false); // Update state to prevent further skips
     //   return;
@@ -322,6 +351,12 @@ const Quiz = () => {
           `studentapis/gen_or_get_save_data`,
           { params: apiParams }
         );
+        // console.log('response',response.data.data.question_data.length);
+
+        if(response?.data?.status == "Success"){
+          setQuestionLengthCheck(true);
+        }
+
         if (response?.data?.data?.submit_flag == true) {
           let redirectValue;
           if (popupType == "CRQ") {
@@ -422,18 +457,16 @@ const Quiz = () => {
     // When using better-react-mathjax, typesetting is handled by the MathJaxContext
     // We only need to manually trigger typesetting in special cases
     const timer = setTimeout(() => {
-      if (
-        window.MathJax &&
-        typeof window.MathJax.typesetPromise === "function"
-      ) {
-        window.MathJax.typesetPromise().catch((err) =>
+      const container = document.getElementById("mathjax-options-wrapper");
+      if ( container && window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+        window.MathJax.typesetPromise([container]).catch((err) =>
           console.error("MathJax typesetting failed:", err)
         );
       }
-    }, 100); // Small delay to ensure content is rendered
+    }, 200); // Small delay to ensure content is rendered
 
     return () => clearTimeout(timer);
-  }, [currentQuestionIndex, questions]);
+  }, [currentQuestionIndex, questions,selectedOptionIndex,showReportPopup,showSubmitPopup,showSavePopup]);
   // Handle next question
   const handleNextQuestion = () => {
     if (currentQuestionIndex < questions.length - 1) {
@@ -536,7 +569,9 @@ const Quiz = () => {
           },
         }
       );
+      
       if (value) {
+        setIsLoader(false);
         localStorage.setItem("quizfeedback", JSON.stringify(response.data));
         setTitle(response.data.data.title);
         setFeedbackData(response.data.data.feedback);
@@ -594,6 +629,7 @@ const Quiz = () => {
         }
       }
     } catch (error) {
+      setIsLoader(false);
       if (error.response && error.response.status === 409) {
         console.log("Handled 409 error as successful response");
         // Treat 409 as 200, proceed with the success logic
@@ -746,12 +782,17 @@ const Quiz = () => {
   const handleReportClick = () => {
     const currentQuestion = questions[currentQuestionIndex];
 
-    setReportedQuestionId(currentQuestion.question_id);
+    console.log('currentQuestion',currentQuestion.questionId);
+    setReportedQuestionId(currentQuestion.questionId);
+    // console.log()
     setShowReportPopup(true); // Open modal
     // Report
   };
 
   if (questions.length < 1) {
+    // if(questionLengthCheck){
+    //   return "Question Not Found";
+    // }
     return <Loader />;
   }
 
@@ -776,6 +817,8 @@ const Quiz = () => {
   };
 
   return (
+    <div id="mathjax-options-wrapper">
+
     <MathJaxContext config={mathJaxConfig}>
       <div className="quiz-container">
         <div className="progress-head">
@@ -1154,13 +1197,13 @@ const Quiz = () => {
               <div className="button-icon">
                 <Image
                   src={
-                    feedbackData.icon_tag == "developing"
+                    feedbackData?.icon_tag == "developing"
                       ? feedback2
-                      : feedbackData.icon_tag == "proficient"
+                      : feedbackData?.icon_tag == "proficient"
                       ? feedback3
-                      : feedbackData.icon_tag == "beginner"
+                      : feedbackData?.icon_tag == "beginner"
                       ? feedback1
-                      : feedbackData.icon_tag == "master"
+                      : feedbackData?.icon_tag == "master"
                       ? feedback4
                       : feedback1 // Default fallback
                   }
@@ -1170,10 +1213,10 @@ const Quiz = () => {
                 />
               </div>
               <div className="progressPopupContent">
-                <h3>{feedbackData.feedback_msg}</h3>
+                <h3>{feedbackData?.feedback_msg}</h3>
 
                 <div className="progressConceptList">
-                  {feedbackData?.lu_list.length > 0 ? (
+                  {feedbackData?.lu_list?.length > 0 ? (
                     <>
                       <div className="progressConceptBox">
                         <Image
@@ -1185,14 +1228,14 @@ const Quiz = () => {
                         <p>Concepts that need practice:</p>
                       </div>
 
-                      {feedbackData.lu_list.map((item, index) => (
+                      {feedbackData?.lu_list?.map((item, index) => (
                         <p key={index}>{item.lu_name}</p>
                       ))}
                     </>
                   ) : null}
                 </div>
 
-                {feedbackData?.quiz_type == "PE" &&
+                {/* {feedbackData?.quiz_type == "PE" &&
                   feedbackData?.topic_lu?.length > 0 && (
                     <div
                       style={{ display: "flex", justifyContent: "flex-end" }}
@@ -1211,7 +1254,8 @@ const Quiz = () => {
                         />
                       </button>
                     </div>
-                  )}
+                  )} */}
+
               </div>
               <div className="quiz-popup-btn">
                 <button className="cancel-btn" onClick={handleGoHome}>
@@ -1291,7 +1335,7 @@ const Quiz = () => {
               </div>
 
               <div className="progressPopupContent" style={{ margin: "20px" }}>
-                <h3>{feedbackData.feedback_msg}</h3>
+                <h3>{feedbackData?.feedback_msg}</h3>
 
                 <div className="progressConceptList">
                   {feedbackData?.lu_list?.length > 0 && (
@@ -1457,9 +1501,22 @@ const Quiz = () => {
             </div>
           </div>
         )}
+        <ToastContainer
+                  position="bottom-center"
+                  autoClose={5000}
+                  hideProgressBar={false}
+                  newestOnTop={false}
+                  closeOnClick
+                  rtl={false}
+                  pauseOnFocusLoss
+                  draggable
+                  pauseOnHover
+                  theme="colored"
+        />
         {isLoader ? <Loader /> : ""}
       </div>
     </MathJaxContext>
+    </div>
   );
 };
 export default Quiz;

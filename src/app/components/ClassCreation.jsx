@@ -502,8 +502,10 @@ if(gradeNumber > 0){
     );
 
   const handleSubmit = (e) => {
+    
     e.preventDefault();
     if (buttonValue == 1) {
+      setIsLoader(true);
       const school_id = Number(schoolId);
       const number_of_sections = Number(numSections);
       const section_suffix = sectionSuffix;
@@ -532,12 +534,14 @@ if(gradeNumber > 0){
               },
             }
           );
+          setIsLoader(false);
           if (response.data.status_code == 201) {
             setClassNameLabel([]);
             setNumSections("");
             setSectionSuffix("");
             setSubjects([]);
             setLanguages([]);
+            
             toast.success(response.data.message, {
               position: "bottom-center",
               autoClose: 5000,
@@ -552,6 +556,7 @@ if(gradeNumber > 0){
           }
           setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
         } catch (error) {
+          setIsLoader(false);
           setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
           toast.error(error.response.data.message, {
             position: "bottom-center",
@@ -573,6 +578,7 @@ if(gradeNumber > 0){
       };
       createSection(); // Call the API when the component mounts
     } else if (buttonValue == 0) {
+      setIsLoader(true);
       const school_id = Number(schoolId);
       // const number_of_sections = Number(numSections);
       const section_suffix = sectionSuffix;
@@ -618,12 +624,13 @@ if(gradeNumber > 0){
               },
             }
           );
+          setIsLoader(false);
           if (
             response.data.status_code == 201 ||
             response.data.status_code == 201
           ) {
           }
-
+          
           toast.success(response.data.message, {
             position: "bottom-center",
             autoClose: 5000,
@@ -644,6 +651,7 @@ if(gradeNumber > 0){
           setReqValue((prevValue) => (prevValue == 1 ? 0 : 1));
           // Handle success (e.g., show a success message or redirect)
         } catch (error) {
+          setIsLoader(false);
           toast.error(error.response.data.message, {
             position: "bottom-center",
             autoClose: 5000,

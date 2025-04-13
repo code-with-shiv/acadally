@@ -15,7 +15,8 @@ import opacitytree3 from "../../../../public/images/studentimg/opacitytree3.svg"
 import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
 import { RxCross2 } from "react-icons/rx";
 import GiniPopupBG from "../../../../public/images/studentimg/GiniPopupBG.png";
-
+import { version } from "os";
+import { FiArrowLeft } from "react-icons/fi";
 // Component for rendering the question and handling quiz logic
 const BoosterRemedial = ({ homeId }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -83,6 +84,13 @@ const BoosterRemedial = ({ homeId }) => {
 
   return (
     <div className="booster-container">
+      <div className="progressheader">
+        <span onClick={() => handleJourney()} style={{ display: "flex" }}>
+          <FiArrowLeft className="booster-backicon" />
+        </span>
+        <h2>Booster</h2>
+      </div>
+
       <div className="progressCard">
         <div style={{ width: "100%", padding: "10px 10px 5px" }}>
           <div
@@ -104,7 +112,7 @@ const BoosterRemedial = ({ homeId }) => {
                 {paaData?.data?.topic_name}
               </span>
 
-              {paaData?.data?.review && (
+              {/* {paaData?.data?.review && (
                 <span
                   onClick={paaData?.data?.review ? handleReview : null}
                   style={{
@@ -119,7 +127,7 @@ const BoosterRemedial = ({ homeId }) => {
                     height={25}
                   />
                 </span>
-              )}
+              )} */}
             </div>
           </div>
         </div>
@@ -489,21 +497,53 @@ const BoosterRemedial = ({ homeId }) => {
       </div>
 
       <div className="btn-container" style={{ marginTop: "50px" }}>
-        {paaData?.data?.topic_bar?.label < 3 && (
+        {/* {paaData?.data?.review && (
+                <span
+                  onClick={paaData?.data?.review ? handleReview : null}
+                  style={{
+                    cursor: paaData?.data?.review ? "pointer" : "not-allowed",
+                    opacity: paaData?.data?.review ? 1 : 0.5,
+                  }}
+                >
+                  <Image
+                    src={BoosterRaiseTicketIcon}
+                    alt="plant"
+                    width={25}
+                    height={25}
+                  />
+                </span>
+              )}
+               */}
+        {/* {paaData?.data?.topic_bar?.label < 3 && (
           <button className="btn-lft" onClick={handleJourney}>
-            Go to Journey
+            Review My Attempt
           </button>
+        )} */}
+
+        {paaData?.data?.topic_bar?.label < 3 && (
+          paaData?.data?.review ? (
+            <button className="btn-lft" onClick={paaData?.data?.review ? handleReview : null}>
+              Review My Attempt
+            </button>
+          ) : (
+            <div></div>
+          )
         )}
+
         {paaData?.data?.topic_bar?.label == 3 ? (
+          paaData?.data?.review ? (
           <>
             <div></div>
-            <button className="btn-lft" onClick={handleJourney}>
-              Go to Journey
+            <button className="btn-lft" onClick={paaData?.data?.review ? handleReview : null}>
+              Review My Attempt
             </button>
           </>
+          ) : (
+            <div></div>
+          )
         ) : quizlength > 0 && paaData?.data?.booster_enable ? (
           <button className="btn-rgt" onClick={handleBoostClick}>
-            Boost
+            {paaData?.data?.version == 2 ? "Boost to Mastery" : "Boost"}
           </button>
         ) : (
           <button className="btn-rgt" onClick={handleBoostClickpopup}>

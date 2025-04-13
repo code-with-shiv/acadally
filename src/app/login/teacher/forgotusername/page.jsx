@@ -305,8 +305,8 @@ function Forgotusername() {
                     </div>
                   </div>
                   <div className="help">
-                    <p>Need Help Logging In?</p>
-                    <Link href="mailto:support@acadally.com"> Click Here</Link>
+                  <p>Need Help Logging In? Contact  &nbsp; </p>
+                  <Link href="mailto:support@acadally.com"> support@acadally.com</Link>
                   </div>
                 </form>
               </div>

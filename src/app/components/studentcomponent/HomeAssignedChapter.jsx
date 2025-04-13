@@ -20,6 +20,7 @@ import { useRouter } from "next/navigation";
 import popupImg from "../../../../public/images/studentimg/CoinSparc.svg";
 import Loader from "../../components/studentcomponent/Loader";
 import axiosInstance from "../../auth";
+import JinnyLampbgImg from "../../../../public/images/studentimg/JinnyLampbgImg.svg";
 const HomeAssignedChapter = ({
   chapterData,
   balanceData,
@@ -59,7 +60,19 @@ const HomeAssignedChapter = ({
   const [reviewTopicName, setReviewTopicName] = useState("");
   const [reviewSubjectName, setReviewSubjectName] = useState("");
   const [isBoosterPopupOpen, setIsBoosterPopupOpen] = useState(false);
+  const[boosterResponseIsLoader,setBoosterResponseIsLoader] =useState(false);
+  const[startPaaLoader,setstartPaaLoader] =useState(false);
   const [progress, setProgress] = useState(0);
+
+
+  const [isBoostersectionId, setIsBoostersectionId] = useState(0);
+  const [isBoostercourseId, setIsBoostercourseId] = useState(0);
+  const [isBoosterchapterId, setIsBoosterchapterId] = useState(0);
+  const [isBoostertopicId, setIsBoostertopicId] = useState(0);
+  const [isBoosterlu_ids, setIsBoosterlu_ids] = useState([]);
+  const [isBoostersubjectName, setIsBoostersubjectName] = useState('');
+  const [isBoosterchapterName, setIsBoosterchapterName] = useState('');
+  const [isBoosterheading, setIsBoosterheading] = useState('');
 
   const [showPopup, setShowPopup] = useState({
     Readiness: false,
@@ -83,6 +96,7 @@ const HomeAssignedChapter = ({
   const boosterPopupRef = useRef(null);
   const reviewClaimPopupRef = useRef(null);
 
+  // startPaaLoader
   useEffect(() => {
     const storedReview = localStorage.getItem("review");
     if (storedReview) {
@@ -90,6 +104,20 @@ const HomeAssignedChapter = ({
     }
   }, []);
 
+//   useEffect(() => {
+//     if(startPaaLoader == true){
+//     if(boosterResponseIsLoader == true){
+//       // setIsLoader(true);
+//       alert("Booster Response is loading");
+//     }else if(boosterResponseIsLoader == false){
+//       alert("Booster Response");
+//   }
+// }
+//     // const storedReview = localStorage.getItem("review");
+//     // if (storedReview) {
+//     //   setReviewPopClaimShow(true);
+//     // 
+//   }, [startPaaLoader,boosterResponseIsLoader]);
   const handleIconClick = (
     popupType,
     heading,
@@ -112,33 +140,45 @@ const HomeAssignedChapter = ({
   ) => {
     setReviewTopicName(heading);
     if (popupType == "Booster") {
+      // setBoosterResponseIsLoader(true);
       setIsBoosterPopupOpen(true);
-      const startPaaTest = async () => {
-        try {
-          const response = await axiosInstance.post(
-            "/test_generator/start_paa",
-            {
-              section_id: sectionId,
-              course_id: courseId,
-              chapter_id: chapterId,
-              topic_id: topicId,
-              lu_ids: lu_ids,
-              subject_name: subjectName,
-              chapter_name: chapterName,
-              topic_name: heading,
-            }
-          );
-          if (response.data.status == "Success") {
-            localStorage.setItem("paa", JSON.stringify(response.data));
-            setIsBoosterPopupOpen(false);
-            router.push(`/student/booster?home=1`);
-          }
-        } catch (error) {
-          setIsBoosterPopupOpen(false);
-          console.error("Error starting PAA test:", error);
-        }
-      };
-      startPaaTest();
+
+      setIsBoostersectionId(sectionId);
+      setIsBoostercourseId(courseId);
+      setIsBoosterchapterId(chapterId);
+      setIsBoostertopicId(topicId);
+      setIsBoosterlu_ids(lu_ids);
+      setIsBoostersubjectName(subjectName);
+      setIsBoosterchapterName(chapterName);
+      setIsBoosterheading(heading);
+      // const startPaaTest = async () => {
+      //   try {
+      //     const response = await axiosInstance.post(
+      //       "/test_generator/start_paa",
+      //       {
+      //         section_id: sectionId,
+      //         course_id: courseId,
+      //         chapter_id: chapterId,
+      //         topic_id: topicId,
+      //         lu_ids: lu_ids,
+      //         subject_name: subjectName,
+      //         chapter_name: chapterName,
+      //         topic_name: heading,
+      //       }
+      //     );
+      //     if (response.data.status == "Success") {
+      //       localStorage.setItem("paa", JSON.stringify(response.data));
+      //       setBoosterResponseIsLoader(false);
+      //       // setIsBoosterPopupOpen(false);
+      //       // router.push(`/student/booster?home=1`);
+      //     }
+      //   } catch (error) {
+      //     setBoosterResponseIsLoader(false);
+      //     setIsBoosterPopupOpen(false);
+      //     console.error("Error starting PAA test:", error);
+      //   }
+      // };
+      // startPaaTest();
       return;
     }
 
@@ -200,6 +240,43 @@ const HomeAssignedChapter = ({
       [popupType]: false,
       ...(nextPopupType ? { [nextPopupType]: true } : {}),
     }));
+  };
+
+  // boosterResponseIsLoader
+
+  const handleBoosterRedirect = async () => {
+    setIsLoader(true);
+    try {
+      const response = await axiosInstance.post(
+        "/test_generator/start_paa",
+        {
+          section_id: isBoostersectionId,
+          course_id: isBoostercourseId,
+          chapter_id: isBoosterchapterId,
+          topic_id: isBoostertopicId,
+          lu_ids: isBoosterlu_ids,
+          subject_name: isBoostersubjectName,
+          chapter_name: isBoosterchapterName,
+          topic_name: isBoosterheading,
+        }
+      );
+
+      if (response.data.status === "Success") {
+        localStorage.setItem("paa", JSON.stringify(response.data));
+        // setBoosterResponseIsLoader(false);
+        // Optional routing if needed:
+        // setIsBoosterPopupOpen(false);
+        // setIsLoader(false);
+        router.push(`/student/booster?home=1`);
+      }
+    } catch (error) {
+      // setBoosterResponseIsLoader(false);
+      setIsBoosterPopupOpen(false);
+      setIsLoader(false);
+      console.error("Error starting PAA test:", error);
+    }
+
+    
   };
 
   const handleProgressRedirect = () => {
@@ -275,24 +352,27 @@ const HomeAssignedChapter = ({
     }
   }, [reCallCard]);
 
-  useEffect(() => {
-    if (isBoosterPopupOpen) {
-      const interval = setInterval(() => {
-        setProgress((oldProgress) => {
-          if (oldProgress >= 100) {
-            return 0; // Restart progress from 0 when it reaches 100
-          }
-          return Math.min(oldProgress + 2, 100);
-        });
-      }, 100); // Adjust speed of progress
+  // useEffect(() => {
+  //   if (isBoosterPopupOpen) {
+  //     const interval = setInterval(() => {
+  //       setProgress((oldProgress) => {
+  //         if (oldProgress >= 100) {
+  //           return 0; // Restart progress from 0 when it reaches 100
+  //         }
+  //         return Math.min(oldProgress + 2, 100);
+  //       });
+  //     }, 100); // Adjust speed of progress
 
-      return () => clearInterval(interval); // Cleanup interval on unmount
-    }
-  }, [isBoosterPopupOpen]);
+  //     return () => clearInterval(interval); // Cleanup interval on unmount
+  //   }
+  // }, [isBoosterPopupOpen]);
 
   // Handle outside click for all popups
   useEffect(() => {
     function handleClickOutside(event) {
+      if (isLoader) {
+        return;
+      }
       // For regular popups (Readiness, Quest, Milestone, etc.)
       if (
         (showPopup.Readiness ||
@@ -368,6 +448,7 @@ const HomeAssignedChapter = ({
     oopspopShow,
     isBoosterPopupOpen,
     reviewPopClaimShow,
+    isLoader
   ]);
 
   return (
@@ -749,7 +830,7 @@ const HomeAssignedChapter = ({
       )}
       {reviewPopClaimShow && (
         <div className="modal-overlay">
-          <div className="modal-content" ref={reviewClaimPopupRef}>
+          <div className="modal-content">
             <div className="modal-body">
               <h2>Congratulations!</h2>
               <Image src={popupImg} alt="Badge Popup" className="popup-img" />
@@ -863,7 +944,7 @@ const HomeAssignedChapter = ({
         </div>
       )}
 
-      {isBoosterPopupOpen && (
+      {/* {isBoosterPopupOpen && (
         <div className="popup-overlay">
           <div
             className="quiz-popup-box"
@@ -883,9 +964,56 @@ const HomeAssignedChapter = ({
                   }}
                 >
                   {/* {progress}% */}
-                </div>
+                {/* </div>
               </div>
             </div>
+          </div>
+        </div>
+      )} */}
+
+{isBoosterPopupOpen && (
+        <div className="popup-overlay">
+          <div
+            className="booster-popup-box"
+            ref={boosterPopupRef}
+            style={{
+              backgroundImage: `url('../images/studentimg/booster-gini-bg.png')`,
+              backgroundRepeat: "no-repeat",
+              backgroundPosition: "center",
+              backgroundSize: "cover",
+              minWidth:'500',
+              minHeight:'450px'
+            }}
+          >
+                  <Image
+                    src={JinnyLampbgImg}
+                    alt="Accuracy"
+                    width={200}
+                    height={200}
+                  />
+                  <div style={{width:'80%' , margin:'0 auto'}}>
+                    <h5 style={{ marginBottom: "20px" }}>
+                        Launching your personalized journey to boost mastery of the topic
+                    </h5>
+                    <p>{isBoosterheading}</p>
+                    <div className="popup-footer">
+                      <button className="understood-btn" onClick={() => handleBoosterRedirect()}
+                      >
+                      Let’s Go
+                      </button>
+                    </div>
+                  </div>
+            {/* <div className="quiz-popup-btn" style={{ marginTop: "30px" }}>
+              <div className=" customProgressWrapper">
+                <div
+                  className="customProgressBar"
+                  style={{
+                    width: `${progress}%`,
+                  }}
+                >
+                </div>
+              </div>
+            </div> */}
           </div>
         </div>
       )}

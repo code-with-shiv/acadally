@@ -12,6 +12,7 @@ import Down from "../../../../public/images/studentimg/down.svg";
 import FAQ from "../../../../public/images/studentimg/FeedbackFAQ.svg";
 import studentTicket from "../../../../public/images/studentimg/studentTicket.svg";
 import StudentFeadback from "../../../../public/images/studentimg/StudentFeadback.svg";
+import CRMTick from '../../../../public/images/teacher/CRMcheck.svg';
 import axiosInstance from "../../auth";
 import { useRouter } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
@@ -66,7 +67,7 @@ const customStyles = {
 const issueTypeOptions = [
   { value: "Content", label: "Content issue" },
   { value: "Tech", label: "Tech" },
-  { value: "Others", label: "others" },
+  { value: "Others", label: "Others" },
 ];
 
 const quizTypeOptions = [
@@ -665,7 +666,7 @@ const Feedback = ({ studentId }) => {
                           activeStep >= 3 ? "active step-3" : "inactive"
                         }`}
                       >
-                        3
+                         {ticket.ticketStatus === "Resolved" ? <Image src={CRMTick} alt={"Ticket Icon"} width={20} height={20} /> : 3} 
                       </div>
                     </div>
                     <div className="labels">

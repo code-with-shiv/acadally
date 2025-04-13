@@ -222,7 +222,7 @@ const Progress = ({
                             }
                           >
                             {chapter.status == "completed"
-                              ? "Previous"
+                              ? "Assigned"
                               : "Ongoing"}
                           </div>
                         )}

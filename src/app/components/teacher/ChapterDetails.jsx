@@ -410,20 +410,25 @@ const Mensuration = () => {
   }, [ChapterData?.topics]);
 
   useEffect(() => {
+    const futureDate = new Date();
+
     if (ChapterData?.due_date) {
       const formattedDate = new Date(ChapterData.due_date * 1000)
         .toISOString()
         .split("T")[0];
       setDueDate(formattedDate);
-      setDueDateTopic(formattedDate);
+      // setDueDateTopic(formattedDate);
     }else{
-      const futureDate = new Date();
-      futureDate.setDate(futureDate.getDate() + 18); // Add 18 days
+      futureDate.setDate(futureDate.getDate() + 14); // Add 18 days
       const formattedFutureDate = futureDate.toISOString().split("T")[0];
-  
       setDueDate(formattedFutureDate);
-      setDueDateTopic(formattedFutureDate);
+
     }
+    
+    futureDate.setDate(futureDate.getDate() + 7); // Add 18 days
+    const formattedTopicDate = futureDate.toISOString().split("T")[0];
+    setDueDateTopic(formattedTopicDate);
+
     if (ChapterData?.start_date) {
       const formattedDate = new Date(ChapterData.start_date * 1000)
         .toISOString()
@@ -489,6 +494,8 @@ const Mensuration = () => {
 
   const handleQuestionData = async (class_id, chapter_id, course_id, topic_id, type) => {
     setIsLoader(true);
+    setView('teacher');
+    setCurrentQuestionIndex(0);
 
     const transformApiResponse = (apiResponse) => {
       if (!apiResponse || !apiResponse.data || !apiResponse.data.questions) {
@@ -601,20 +608,6 @@ const Mensuration = () => {
     }
   }, [classOptionsData]);
 
-  // const stripHTML = (html) => {
-  //   let cleaned = html.replace(/<img[^>]*src="([^"]+)"[^>]*>/g, '<img src="$1" />'); // Preserve <img> tags
-  //   cleaned = cleaned.replace(/<[^>]*>/g, "");
-  //   cleaned = cleaned.replace(/&nbsp;/g, " ");
-  //   cleaned = cleaned.replace(/&amp;/g, "&");
-  //   cleaned = cleaned.replace(/&lt;/g, "<");
-  //   cleaned = cleaned.replace(/&gt;/g, ">");
-  //   cleaned = cleaned.replace(/&quot;/g, '"');
-  //   cleaned = cleaned.replace(/([.:])([^ ])/g, "$1 $2");
-
-  //   return cleaned;
-  // };
-
-
   const mathJaxConfig = {
     tex: {
       inlineMath: [["$", "$"], ["\\(", "\\)"]],
@@ -622,13 +615,33 @@ const Mensuration = () => {
     startup: {
       typeset: true,
     },
+    options: {
+      enableMenu: false,  // Disable the right-click menu
+      renderActions: {
+        addMenu: [], // Disable the menu
+      }
+    }
   };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const container = document.getElementById("mathjax-options-wrapper");
+      if (container && window.MathJax?.typesetPromise) {
+        window.MathJax.typesetPromise([container]).catch((err) =>
+          console.error("MathJax typesetting failed:", err)
+        );
+      }
+    }, 200); // Delay to allow DOM update
+  
+    return () => clearTimeout(timer);
+  }, [currentQuestionIndex, showAnswer]);
+  
   
   const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
     router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
   };
   return (
-    (
+    <div id="mathjax-options-wrapper">
       <MathJaxContext config={mathJaxConfig}>
     <div className="class-overview-container">
       {loading ? (
@@ -1072,7 +1085,7 @@ const Mensuration = () => {
                             <input
                               type="date"
                               id="due-date"
-                              value={dueDate}
+                              value={dueDateTopic}
                               onChange={(e) => setDueDate(e.target.value)}
                               min={
                                 startDate && !isNaN(startDate)
@@ -1339,7 +1352,7 @@ const Mensuration = () => {
                                     <div>
                                       <MathJax>{option.optiontext}</MathJax>
                                     </div>
-                            ) : (
+                                  ) : (
                                   <div dangerouslySetInnerHTML={{ __html: option.optiontext}}></div>
                                 )}
                                 </div>
@@ -1495,7 +1508,7 @@ const Mensuration = () => {
                   </div>
                 </div>
                 <div className="chapter-info">
-                  <div className="chapter-topics">
+                  {/* <div className="chapter-topics">
                     {ChapterData?.topics?.map(
                       (topic, index) =>
                         topic.topic_status == false && (
@@ -1507,10 +1520,10 @@ const Mensuration = () => {
                           </div>
                         )
                     )}
-                  </div>
+                  </div> */}
                   <div className="model-red mt20">
                     <h5>
-                      Would you like to mark the chapter as complete without assigning the topic(s)?
+                      Would you like to mark the chapter as complete without assigning the remaining topic(s)?
                     </h5>
                   </div>
                 </div>
@@ -1543,7 +1556,7 @@ const Mensuration = () => {
       {/* {isLoader ? <Loader /> : ""} */}
     </div >
     </MathJaxContext>
-    )
+    </div >
   );
 };
 

@@ -220,11 +220,12 @@
 /* ================================================================ */
 /* ---------------------------------------------------------------- */
 
+
 .header {
-  position: fixed;
+  /* position: fixed;
   top: 0;
   left: 250px;
-  right: 0;
+  right: 0; */
   height: 80px;
   display: flex;
   justify-content: space-between;
@@ -350,8 +351,10 @@
 /* Dropdown container */
 .log-dropdown {
   position: absolute;
-  top: 85%;
-  right: 20px;
+  /* top: 12%;
+  right: 20px; */
+  top: 40px;
+  right: 0px;
   background-color: #fff;
   border: 2px solid #6166AE;
   border-radius: 4px;
@@ -402,11 +405,11 @@
 .main-content-wrapper {
   flex-grow: 1;
   margin-left: 250px;
-  margin-top: 80px;
+  /* margin-top: 80px; */
   overflow-y: auto;
   scrollbar-width: none;
   display: inline-block;
-  height: calc(100vh - 80px);
+  /* height: calc(100vh - 80px); */
   transition: margin-left 0.3s ease;
 }
 
@@ -465,7 +468,7 @@
 }
 
 .class-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
   color: #6166AE;
   margin: 0;
@@ -473,7 +476,7 @@
 
 .class-students,
 .class-chapters {
-  font-size: 12px;
+  font-size: 14px;
   color: #949494;
   margin: 0;
 }
@@ -489,7 +492,7 @@
 .toggle-buttons {
   display: flex;
   gap: 5px;
-  margin-bottom: 15px;
+  margin-bottom: 20px;
   background-color: #fff;
   padding: 5px;
   box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.1);
@@ -504,7 +507,7 @@
   border-radius: 5px;
   background-color: transparent;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: #6166AE;
   transition: background-color 0.3s ease, color 0.3s ease;
@@ -530,7 +533,8 @@
   border-radius: 10px;
   box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.1);
   padding: 10px;
-  width: 24%;
+  /* width: 24%; */
+  width: 32.5%;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -542,7 +546,8 @@
 }
 
 .chapter-name {
-  font-size: 12px;
+  /* font-size: 13px; */
+  font-size: 15px;
   font-weight: 800;
   color: #383838;
   margin: 0;
@@ -665,8 +670,9 @@
 }
 
 .chart-title {
-  font-size: 14px;
+  font-size: 13px;
   color: #505050;
+  margin: 0px;
 }
 
 .chart-Legend span {
@@ -1418,6 +1424,14 @@ input:checked+.slider:before {
 
 .questionOption img{
   max-width: 290PX;
+}
+
+.questionOption p{
+  margin: 0px;
+}
+
+.questionOption br{
+  display: none;
 }
 .popup-footer {
   display: flex;
@@ -2318,7 +2332,7 @@ span.unassigned.fw {
 }
 
 .step {
-  width: 30px;
+  width: 33px;
   height: 30px;
   border-radius: 50%;
   display: flex;
@@ -2450,7 +2464,10 @@ span.unassigned.fw {
 }
 
 .feedbackDescription {
-  margin: 5px 0px;
+  margin: 15px 0px 5px;
+  width: 100%;
+  padding-top: 5px;
+  border-top: 1px solid #6166AE;
 }
 
 .feedbackDescription p {
@@ -2487,15 +2504,15 @@ span.unassigned.fw {
 }
 
 .chat-header span {
-  font-size: 14px;
-  color: #fff;
-  background-color: #6166AE;
-  border-radius: 20px;
-  width: 120px;
-  padding: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  font-size: 16px;
+    color: #fff;
+    background-color: #6166AE;
+    border-radius: 20px;
+    width: 220px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .chat-messages {
@@ -2654,7 +2671,7 @@ span.unassigned.fw {
 }
 
 .reportmainpercent p {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 800;
   margin: 0px;
 }
@@ -2798,8 +2815,15 @@ span.unassigned.fw {
   /* background-image: url(path/to/completion-background.jpg); */
   background-size: cover;
   background-position: center;
+  /* height: 110px; */
+  height: 130px;
+  display: flex;
+  justify-content: space-around;
 }
 
+.reportpercentbg2{
+  cursor: pointer;
+}
 
 
 
@@ -2911,7 +2935,7 @@ span.unassigned.fw {
   background-color: transparent;
   border: none;
   color: #6166AE;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -3069,8 +3093,10 @@ span.unassigned.fw {
   align-items: center;
   padding: 10px;
   border-radius: 6px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); */
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
   margin-bottom: 10px;
+  gap: 5px;
 }
 
 .progress-info {
@@ -3107,6 +3133,10 @@ span.unassigned.fw {
 }
 
 .proficient {
+  background-color: #9DCA45;
+}
+
+.proficiently {
   background-color: #9DCA45;
 }
 
@@ -3247,7 +3277,10 @@ span.unassigned.fw {
   color: #535353;
 }
 
-
+.topcard-txt{
+  font-size: 14px;
+  margin: 0px;
+}
 
 .BoosterReportsubtopic {
   background: white;
@@ -3616,7 +3649,8 @@ span.unassigned.fw {
 }
 
 .raise-ticket-btn:hover {
-  background-color: #45a049;
+  background-color: #8AB424;
+  color: white;
 }
 
 
@@ -3777,6 +3811,7 @@ span.unassigned.fw {
 .tch_repo_tooltip-container {
   position: relative;
   display: inline-block;
+  cursor: pointer;
 }
 
 .tch_repo_tooltip {
@@ -3991,7 +4026,9 @@ mjx-mtd {
   width: 30%;
   height: 200px;
   overflow: hidden;
-  box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.1)
+  box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  
 }
 
 .unlock-box::before {
@@ -4034,4 +4071,9 @@ mjx-mtd {
 .unlock-box .unlock-icon i {
   font-size: 28px;
   color: white;
+}
+
+
+.subtopic-selected {
+  box-shadow: 2px 2px 5px 0px black;
 }

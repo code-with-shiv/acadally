@@ -60,8 +60,7 @@ const Sidebar = ({
   const [newCourseid,setNewCourseid] = useState(0);
   const[notificationCount,setNotificationCount] = useState(0);
   const router = useRouter();
-
-console.log('sidecourseIdActive',courseIdActive);
+  
 // useEffect(() => {
 //   if (studentDataInfo) {
 

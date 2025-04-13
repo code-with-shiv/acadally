@@ -47,7 +47,7 @@ const ClassOverview = () => {
   const [classNamePopup, setClassName] = useState(''); // Example course ID
   const [chapterNamePopup, setChapterName] = useState('');
   const { classesList, loading: classesLoading, error: classesError } = useTeacherClassesList('', '');
-  const ganttChartColors = ['#6166AE', '#FD6845', '#8AB424', '#1C4CC3', '#192545'];
+  const ganttChartColors = ['#6166AE', '#FF8A00', '#8AB424', '#1C4CC3', '#192545'];
   const [isAssigned, setIsAssigned] = useState(false);
   const [isCheckboxVisible, setIsCheckboxVisible] = useState(false);
   const [isVisible, setIsvisible] = useState(false);
@@ -130,7 +130,7 @@ const ClassOverview = () => {
         class: classOverview?.ongoing_chapter?.class_name || "N/A",
         assignedTopics: `${classOverview?.ongoing_chapter?.assigned_topic_count || 0} / ${classOverview?.ongoing_chapter?.total_topic_count || 0}`,
         learningIndex: classOverview?.ongoing_chapter?.Learning_index || 0,
-        completion: classOverview?.ongoing_chapter?.completion*100 || 0,
+        completion: classOverview?.ongoing_chapter?.completion * 100 || 0,
         icon: classOverview?.ongoing_chapter?.icon || MathsIcon,
         grade: classOverview?.ongoing_chapter?.grade,
         proficiency_level: classOverview?.ongoing_chapter?.proficiency_level
@@ -146,7 +146,7 @@ const ClassOverview = () => {
           class: classOverview?.recent_ended_chapter?.class_name || "N/A",
           assignedTopics: `${classOverview?.recent_ended_chapter?.assigned_topic_count || 0} / ${classOverview?.recent_ended_chapter?.total_topic_count || 0}`,
           learningIndex: classOverview?.recent_ended_chapter?.Learning_index || 0,
-          completion: classOverview?.recent_ended_chapter?.completion*100 || 0,
+          completion: classOverview?.recent_ended_chapter?.completion * 100 || 0,
           icon: classOverview?.recent_ended_chapter?.icon || PhysicsIcon,
           grade: classOverview?.recent_ended_chapter?.grade,
           proficiency_level: classOverview?.recent_ended_chapter?.proficiency_level
@@ -389,6 +389,11 @@ const ClassOverview = () => {
   const handleNavigation = (link) => {
     router.push(`${link}?class_id=${classId}&course_id=${courseId}`);
   };
+
+  const handleUpcommingChapterNavigation = () => {
+    router.push(`/teacher/class_overview/upcoming_chapters?class_id=${classId}&course_id=${courseId}`);
+  };
+
   const handleQuickEndDetails = async (chapterId, classId, courseId) => {
     setChapterId(chapterId);
     setIsLoader(true);
@@ -454,11 +459,19 @@ const ClassOverview = () => {
       {/* Header Section */}
       <div className="class-overview-header">
         <div className="classheading">
-          <h2>Class Overview</h2>
+        {classesLoading ? (
+            <Skeleton width="200px" height="40px" />
+          ) : (
+            <h2>
+              {selectedClass
+                ? `${selectedClass.value}`
+                : 'Select Class'}
+            </h2>
+          )}
         </div>
         <div className="dropdown-container">
           {classesLoading ? (
-            <Skeleton width="300px" height="40px" />
+            <Skeleton width="250px" height="40px" />
           ) : (
             <Select
               instanceId="class-select"
@@ -480,7 +493,7 @@ const ClassOverview = () => {
           Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="stat-card"
+              className="class-card"
               style={{
                 display: 'flex',
                 gap: '15px',
@@ -489,12 +502,14 @@ const ClassOverview = () => {
                 cursor: 'default',
               }}
             >
-              <div className="icon-container">
-                <Skeleton width="30px" height="30px" borderRadius="50%" />
-              </div>
-              <div className="class-cont" style={{ textAlign: 'left' }}>
-                <Skeleton width="100px" height="20px" />
-                <Skeleton width="80px" height="25px" style={{ marginTop: '5px' }} />
+              <div className='dfjs g10'>
+                <div className="icon-container">
+                  <Skeleton width="30px" height="30px" borderRadius="50%" />
+                </div>
+                <div className="class-cont" style={{ textAlign: 'left' }}>
+                  <Skeleton width="100px" height="20px" />
+                  <Skeleton width="80px" height="25px" style={{ marginTop: '5px' }} />
+                </div>
               </div>
             </div>
           ))
@@ -502,7 +517,7 @@ const ClassOverview = () => {
           statsData.map((stat, index) => (
             <div
               key={index}
-              className="stat-card"
+              className="class-card"
               onClick={() => handleNavigation(stat.link)}
               style={{
                 display: 'flex',
@@ -510,15 +525,19 @@ const ClassOverview = () => {
                 padding: '10px',
                 cursor: 'pointer',
                 width: '300px',
+                height: '70px',
               }}
             >
-              <div>
-                <Image src={stat.icon} alt={stat.title} width={40} height={40} />
+              <div className='dfjs g10'>
+                <div>
+                  <Image src={stat.icon} alt={stat.title} width={50} height={50} />
+                </div>
+                <div className="class-cont" style={{ textAlign: 'left' }}>
+                  <p className="class-students" style={{ fontSize: '13px' }}>{stat.title}</p>
+                  <h4 className="class-name" style={{ fontSize: '24px' }}>{stat.value}</h4>
+                </div>
               </div>
-              <div className="class-cont" style={{ textAlign: 'left' }}>
-                <p className="class-students" style={{ fontSize: '13px' }}>{stat.title}</p>
-                <h4 className="class-name" style={{ fontSize: '20px' }}>{stat.value}</h4>
-              </div>
+
             </div>
           ))
         )}
@@ -551,7 +570,7 @@ const ClassOverview = () => {
       <div className="chapter-container">
         {classOverviewLoading ? (
           Array.from({ length: 3 }).map((_, index) => (
-            <div key={index} className="chapter-card" style={{ width: '25%' }}>
+            <div key={index} className="chapter-card" style={{ width: '45%' }}>
               <Skeleton width="30px" height="30px" />
               <Skeleton width="120px" height="20px" />
               <Skeleton width="80%" height="15px" style={{ marginTop: '10px' }} />
@@ -561,43 +580,43 @@ const ClassOverview = () => {
           ))
         ) : chapterData.length === 0 ? (
           <div className="unlock-box">
-              {activeTab === "ongoing" && (
-                 <div className="unlock-content">
-                 <div className="unlock-icon">
-                 <Image src={UnlockIcon} alt='unlock icon' width={40} height={40} />
-                 </div>
-                 <div className="unlock-text">
-                   <h3>Unlock the Chapter</h3>
-                   <p>You currently have no ongoing chapters. Start a new chapter to get going!</p>
-                 </div>
-               </div>
-              )}
-              {activeTab === "ended" && (
-                 <div className="unlock-content">
-                 <div className="unlock-icon">
-                 <Image src={UnlockIcon} alt='unlock icon' width={40} height={40} />
-                 </div>
-                 <div className="unlock-text">
-                   <p>You have not ended any chapter yet!</p>
-                 </div>
-               </div>
-              )}
+            {activeTab === "ongoing" && (
+              <div className="unlock-content" onClick={() => handleUpcommingChapterNavigation()}>
+                <div className="unlock-icon">
+                  <Image src={UnlockIcon} alt='unlock icon' width={40} height={40} />
+                </div>
+                <div className="unlock-text">
+                  <h3>Unlock the Chapter</h3>
+                  <p>Click here to unlock the chapter</p>
+                </div>
+              </div>
+            )}
+            {activeTab === "ended" && (
+              <div className="unlock-content">
+                <div className="unlock-icon">
+                  <Image src={UnlockIcon} alt='unlock icon' width={40} height={40} />
+                </div>
+                <div className="unlock-text">
+                  <p>You have not ended any chapter yet!</p>
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           chapterData.map((chapter, index) => (
-            <div key={index} className="chapter-card" style={{ width: '25%' }}>
+            <div key={index} className="chapter-card" style={{ width: '40%' }}>
               <div className='dfjs' style={{ width: '100%', alignItems: 'flex-start' }}>
                 <div style={{ display: 'flex', gap: '2px' }}>
                   <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
                     <Image src={chapter.icon} alt={`${chapter.name} Icon`} width={50} height={50} />
                   </div>
                   <div>
-                    <h4 className="chapter-name" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '130px', display: 'inline-block' }}>{chapter.name}</h4>
+                    <h4 className="chapter-name" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '200px', display: 'inline-block' }}>{chapter.name}</h4>
                     <p className="class-students">{chapter.class}</p>
                   </div>
                 </div>
                 <div className='cp' style={{ position: 'relative', right: '0px' }} >
-                  <Image src={ReportIcon} alt="Assignment Icon" width={30} height={30} onClick={() => handleChapterReportClick(chapter.class_id, chapter.course_id, chapter.chapterId, chapter.grade)} />
+                  <Image src={ReportIcon} alt="Assignment Icon" width={40} height={40} onClick={() => handleChapterReportClick(classId, courseId, chapter.chapterId, chapter.grade)} />
                 </div>
               </div>
               <p className="class-chapters">
@@ -606,7 +625,7 @@ const ClassOverview = () => {
               <div className="progress-section">
                 <div style={{ flex: 1 }}>
                   <div className='df'>
-                    <p className="learning-index-label" style={{ fontSize: "12px" }}>Proficiency</p>
+                    <p className="learning-index-label" style={{ fontSize: "15px" }}>Proficiency</p>
                     <div style={{ width: '100%' }}>
                       <ProgressBar style={{ height: '15px', borderRadius: '5px' }}>
                         <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
@@ -616,22 +635,25 @@ const ClassOverview = () => {
                       </ProgressBar>
                     </div>
                   </div>
-
                 </div>
-                <div style={{ width: 40 }}>
-                  <CircularProgressbar
-                    value={Math.floor(chapter.completion)}
-                    text={`${Math.floor(chapter.completion)}%`}
-                    styles={buildStyles({
-                      textSize: '24px',
-                      pathColor: '#6166AE',
-                      textColor: '#6166AE',
-                      trailColor: '#e0e0e0',
-                    })}
-                  />
+
+                <div className="concept-reach" style={{ flexDirection: "column" }} >
+                  <span style={{ fontSize: '10px', color: '#949494', fontWeight: '600' }}>Completion</span>
+                  <div style={{ width: 50 }}>
+                    <CircularProgressbar
+                      value={Math.floor(chapter.completion)}
+                      text={`${Math.floor(chapter.completion)}%`}
+                      styles={buildStyles({
+                        textSize: '24px',
+                        pathColor: '#6166AE',
+                        textColor: '#6166AE',
+                        trailColor: '#e0e0e0',
+                      })}
+                    />
+                  </div>
                 </div>
               </div>
-              <div className="chapter-card-buttons">
+              <div className="chapter-card-buttons" style={{ marginTop: '30px' }}>
                 {activeTab === 'ongoing' ? (
                   <button className="view-details-button" onClick={() => handleViewDetails(chapter.chapterId, classId, courseId)}>
                     View Details
@@ -648,59 +670,59 @@ const ClassOverview = () => {
 
         {/* Bar Chart Section */}
 
-       {chapterData.length > 0 && (
+        {chapterData.length > 0 && (
 
-        <div className="chart-container chapter-card" style={{ width: '75%' }}>
-          {classOverviewLoading ? (
-            <Skeleton height="170px" />
-          ) : (
-            <>
-              <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className="chart-container chapter-card" style={{ width: '50%' }}>
+            {classOverviewLoading ? (
+              <Skeleton height="170px" />
+            ) : (
+              <>
+                <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
 
-                <h3 className="chart-title">
-                  Student Attempts  ({activeTab === 'ongoing' ? 'Ongoing Chapter' : 'Last Ended Chapter'})
-                </h3>
-                <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                  <p><span style={{ backgroundColor: '#9DCA45' }}></span> Attempted</p>
-                  <p><span style={{ backgroundColor: '#FD6845' }}></span> Not Attempted</p>
+                  <h3 className="chart-title">
+                    Student Attempts  ({activeTab === 'ongoing' ? 'Ongoing Chapter' : 'Last Ended Chapter'})
+                  </h3>
+                  <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Attempted</p>
+                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FF8A00' }}></span> Not Attempted</p>
+                  </div>
                 </div>
-              </div>
-              <ResponsiveContainer width="100%" height={160}>
-                <BarChart data={barChartData} layout="vertical" barCategoryGap="10%" barSize={15}>
-                  <CartesianGrid horizontal={false} vertical={true} strokeDasharray="3 3" />
-                  <XAxis type="number" tick={{ fontSize: 12 }} domain={[0, barChartDataCount]}>
-                    <Label
-                      value="No. of Students"
-                      position="insideBottom"
-                      offset={-2}
-                      style={{ fill: '#6166AE', fontWeight: '700', textAnchor: 'middle' }}
+                <ResponsiveContainer width="100%" height={160}>
+                  <BarChart data={barChartData} layout="vertical" barCategoryGap="10%" barSize={15}>
+                    <CartesianGrid horizontal={false} vertical={true} strokeDasharray="3 3" />
+                    <XAxis type="number" tick={{ fontSize: 12 }} domain={[0, barChartDataCount]}>
+                      <Label
+                        value="No. of Students"
+                        position="insideBottom"
+                        offset={-2}
+                        style={{ fill: '#6166AE', fontWeight: '700', textAnchor: 'middle' }}
+                      />
+                    </XAxis>
+                    <YAxis
+                      type="category"
+                      dataKey="name"
+                      tick={{ fontSize: 12, fontWeight: 'bold', color: '#949494' }}
+                      width={80}
                     />
-                  </XAxis>
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    tick={{ fontSize: 12, fontWeight: 'bold', color: '#949494' }}
-                    width={80}
-                  />
 
-                  <Tooltip content={<CustomTooltip />} />
+                    <Tooltip content={<CustomTooltip />} />
 
-                  <Bar dataKey="Attempted" stackId="combined" fill="#9DCA45"
-                    label={<CustomBarLabel dataKey="Attempted" />}
-                  />
+                    <Bar dataKey="Attempted" stackId="combined" fill="#9DCA45"
+                      label={<CustomBarLabel dataKey="Attempted" />}
+                    />
 
-                  <Bar dataKey="NotAttempted" stackId="combined" fill="#FD6845"
-                    label={<CustomBarLabel dataKey="NotAttempted" />}
-                  />
+                    <Bar dataKey="NotAttempted" stackId="combined" fill="#FF8A00"
+                      label={<CustomBarLabel dataKey="NotAttempted" />}
+                    />
 
-                </BarChart>
-              </ResponsiveContainer>
-            </>
-          )}
-        </div>
+                  </BarChart>
+                </ResponsiveContainer>
+              </>
+            )}
+          </div>
 
-)}
-      
+        )}
+
 
       </div>
 
@@ -708,32 +730,32 @@ const ClassOverview = () => {
 
 
       {timelineData.length > 1 && (
-      <div className="gantt-chart-container chapter-card" style={{ width: '100%', marginTop: '20px' }}>
-        <h3 style={{ marginBottom: '20px' }}>Chapter Assigning Timeline</h3>
-        {chapterTimelineLoading ? (
-          <Skeleton height="130px" />
-        ) : (
-          <Chart
-            chartType="Timeline"
-            data={timelineData}
-            width="100%"
-            height="130px"
-            options={timelineOptions}
-          />
-        )}
-      </div>
+        <div className="gantt-chart-container chapter-card" style={{ width: '100%', marginTop: '20px' }}>
+          <h3 style={{ marginBottom: '20px' }}>Chapter Assigning Timeline</h3>
+          {chapterTimelineLoading ? (
+            <Skeleton height="130px" />
+          ) : (
+            <Chart
+              chartType="Timeline"
+              data={timelineData}
+              width="100%"
+              height="130px"
+              options={timelineOptions}
+            />
+          )}
+        </div>
 
-)}
+      )}
       {isModalOpen && (
         <div className="tch-modal-overlay">
           <div className="tch-modal-content" style={{ padding: '0px' }}>
             <div className="tch-modal-content-header">
               <h2>
                 {checkAssigned
-                  ? "Unassigned topics won't be in the Milestone quiz. Do you want to end this chapter without assigning the topic(s)?"
+                  // ? "Unassigned topics won't be in the Milestone quiz. Do you want to end this chapter without assigning the topic(s)?"
+                  ? "Do you want to end this chapter and assign the milestone along with all the unassigned topics?"
                   : "Do you want to end this chapter and assign the milestone?"}
               </h2>
-
               <div className="chapter-title">
                 <span style={{ color: '#fff' }}> {chapterNamePopup}</span>
                 <span className="chapter-class">{classNamePopup}</span>
@@ -751,8 +773,8 @@ const ClassOverview = () => {
                       <div style={{ width: 40, height: 40 }}>
 
                         <CircularProgressbar
-                          value={topic.topic_completion_reach == null ? 0 : topic.topic_completion_reach*100}
-                          text={topic.topic_completion_reach == null ? 'N/A' : `${topic.topic_completion_reach*100}%`}
+                          value={topic.topic_completion_reach == null ? 0 : topic.topic_completion_reach * 100}
+                          text={topic.topic_completion_reach == null ? '0%' : `${topic.topic_completion_reach * 100}%`}
                           styles={buildStyles({
                             textSize: '24px',
                             pathColor: `#6166AE`,
