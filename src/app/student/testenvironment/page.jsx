@@ -569,7 +569,9 @@ const Quiz = () => {
           },
         }
       );
+      
       if (value) {
+        setIsLoader(false);
         localStorage.setItem("quizfeedback", JSON.stringify(response.data));
         setTitle(response.data.data.title);
         setFeedbackData(response.data.data.feedback);
@@ -627,6 +629,7 @@ const Quiz = () => {
         }
       }
     } catch (error) {
+      setIsLoader(false);
       if (error.response && error.response.status === 409) {
         console.log("Handled 409 error as successful response");
         // Treat 409 as 200, proceed with the success logic
@@ -1194,13 +1197,13 @@ const Quiz = () => {
               <div className="button-icon">
                 <Image
                   src={
-                    feedbackData.icon_tag == "developing"
+                    feedbackData?.icon_tag == "developing"
                       ? feedback2
-                      : feedbackData.icon_tag == "proficient"
+                      : feedbackData?.icon_tag == "proficient"
                       ? feedback3
-                      : feedbackData.icon_tag == "beginner"
+                      : feedbackData?.icon_tag == "beginner"
                       ? feedback1
-                      : feedbackData.icon_tag == "master"
+                      : feedbackData?.icon_tag == "master"
                       ? feedback4
                       : feedback1 // Default fallback
                   }
@@ -1210,10 +1213,10 @@ const Quiz = () => {
                 />
               </div>
               <div className="progressPopupContent">
-                <h3>{feedbackData.feedback_msg}</h3>
+                <h3>{feedbackData?.feedback_msg}</h3>
 
                 <div className="progressConceptList">
-                  {feedbackData?.lu_list.length > 0 ? (
+                  {feedbackData?.lu_list?.length > 0 ? (
                     <>
                       <div className="progressConceptBox">
                         <Image
@@ -1225,7 +1228,7 @@ const Quiz = () => {
                         <p>Concepts that need practice:</p>
                       </div>
 
-                      {feedbackData.lu_list.map((item, index) => (
+                      {feedbackData?.lu_list?.map((item, index) => (
                         <p key={index}>{item.lu_name}</p>
                       ))}
                     </>
@@ -1332,7 +1335,7 @@ const Quiz = () => {
               </div>
 
               <div className="progressPopupContent" style={{ margin: "20px" }}>
-                <h3>{feedbackData.feedback_msg}</h3>
+                <h3>{feedbackData?.feedback_msg}</h3>
 
                 <div className="progressConceptList">
                   {feedbackData?.lu_list?.length > 0 && (
@@ -1510,7 +1513,7 @@ const Quiz = () => {
                   pauseOnHover
                   theme="colored"
         />
-        {/* {isLoader ? <Loader /> : ""} */}
+        {isLoader ? <Loader /> : ""}
       </div>
     </MathJaxContext>
     </div>

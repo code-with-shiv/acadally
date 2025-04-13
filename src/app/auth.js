@@ -148,7 +148,7 @@ const axiosInstance = axios.create({
   },
 });
 
-// ✅ Attach access token on all requests (except refreshToken API)
+// Attach access token on all requests (except refreshToken API)
 axiosInstance.interceptors.request.use(
   (config) => {
     try {
@@ -164,7 +164,7 @@ axiosInstance.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// ✅ Response interceptor to handle token refresh
+// Response interceptor to handle token refresh
 axiosInstance.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -190,7 +190,7 @@ axiosInstance.interceptors.response.use(
         const refreshTokenValue = localStorage.getItem("refreshToken");
         const newTokenData = await refreshToken(refreshTokenValue);
 
-        // ✅ Store new tokens
+        //Store new tokens
         if (newTokenData.access) {
           localStorage.setItem("accessToken", newTokenData.access);
         }
@@ -198,7 +198,7 @@ axiosInstance.interceptors.response.use(
           localStorage.setItem("refreshToken", newTokenData.refresh);
         }
 
-        // ✅ Update retry request with new token
+        //Update retry request with new token
         originalRequest.headers.Authorization = `Bearer ${newTokenData.access}`;
 
         return axiosInstance(originalRequest);

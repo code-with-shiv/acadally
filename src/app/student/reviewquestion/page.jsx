@@ -243,6 +243,7 @@ const ReviewQuestion = () => {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       setSelectedOptionIndex(null);
     } else {
+      setIsLoader(true);
       router.push(
         `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
       );
@@ -275,6 +276,7 @@ const ReviewQuestion = () => {
   }, []);
 
   const handleGoHome = () => {
+    setIsLoader(true);
     router.push(
       `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
     );

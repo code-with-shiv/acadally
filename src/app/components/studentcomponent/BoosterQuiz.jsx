@@ -98,6 +98,7 @@ const BoosterQuiz = ({ homeId }) => {
     };
 
     try {
+      setIsloader(true);
       const response = await axiosInstance.post(
         "/test_generator/submit_booster",
         finalData
@@ -154,9 +155,11 @@ const BoosterQuiz = ({ homeId }) => {
           localStorage.setItem("paa", JSON.stringify(paaData));
         }
       }
+
     } catch (error) {
       console.error("Error submitting:", error.response?.data || error.message);
     } finally {
+      setIsloader(false);
     }
   };
 
