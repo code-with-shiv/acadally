@@ -3,9 +3,10 @@ WORKDIR /app
 
 RUN apk add --no-cache libc6-compat
 
-ENV NEXT_PUBLIC_LEAP_API_URL=https://api.acadally.com/
-ENV NEXT_PUBLIC_ONBOARDING_API_URL=https://api.acadally.com/
-ENV NEXT_PUBLIC_STUDENT_API_URL=https://api.acadally.com/studentapis
+ENV NEXT_PUBLIC_LEAP_API_URL=https://leap.acadally.com/
+ENV NEXT_PUBLIC_ONBOARDING_API_URL=https://leap.acadally.com/
+ENV NEXT_PUBLIC_STUDENT_API_URL=https://leap.acadally.com/studentapis
+ENV NEXT_PUBLIC_ONBOARDING_SESSION_ID=2
 
 # Copy only the files needed to install dependencies
 COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* ./
