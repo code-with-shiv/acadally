@@ -31,6 +31,8 @@ import DevelopingIcon from "../../../../public/images/studentimg/DevelopingIcon.
 import MasterIcon from "../../../../public/images/studentimg/MasterIcon.svg";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import WithoutQuestion from "../../../../public/images/studentimg/WithoutQuestion.svg";
+
 const Quiz = () => {
   const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
   const searchParams = useSearchParams();
@@ -354,7 +356,12 @@ const Quiz = () => {
         // console.log('response',response.data.data.question_data.length);
 
         if(response?.data?.status == "Success"){
-          setQuestionLengthCheck(true);
+          // setQuestionLengthCheck(true);
+
+          if (!Array.isArray(response?.data?.data) || response?.data?.data?.length < 1) {
+            setQuestionLengthCheck(true);
+          }
+
         }
 
         if (response?.data?.data?.submit_flag == true) {
@@ -615,9 +622,7 @@ const Quiz = () => {
         }
 
         if (homeId == 1) {
-          router.push(
-            `/student?courseId=${course_id}&chapterId=${redirectValue}&status=${status}`
-          );
+          router.push(`/student?courseId=${course_id}&chapterId=${redirectValue}`);
         } else if (homeId == 2) {
           router.push(
             `/student/progresschapter?courseid=${course_id}&chapterid=${chapter_id}`
@@ -734,7 +739,7 @@ const Quiz = () => {
         ? "CRQ"
         : "";
     router.push(
-      `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&home=${homeId}&topic_id=${topicId}&status=${status}`
+      `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&home=${homeId}&topic_id=${topicId}`
     );
   };
 
@@ -766,7 +771,7 @@ const Quiz = () => {
     }
     if (homeId == 1) {
       router.push(
-        `/student?courseId=${courseId}&chapterId=${redirectValue}&status=${status}`
+        `/student?courseId=${courseId}&chapterId=${redirectValue}`
       );
     } else if (homeId == 2) {
       router.push(
@@ -793,6 +798,45 @@ const Quiz = () => {
     // if(questionLengthCheck){
     //   return "Question Not Found";
     // }
+
+    if (questionLengthCheck == true) {
+      return <div className="quiz-container">
+      <div className="progress-head">
+        <div className="progress-head-icon">
+          <Image src={QuizIcon} alt="Readiness" className="progress-show" />
+        </div>
+        <div className="progress-details" style={{ alignItems: "center" }}>
+          <div className="progress-info">
+            <span>{popupType}</span>
+            <p>{popupType == 'Quest' ? reviewTopicName : reviewTopicName}</p>
+          </div>
+          <div className="chapter-info">
+            <button
+              onClick={() => handleGoHome()} // Pass a function to set the state
+              className="quit-btn"
+            >
+              <RxCross1 /> Quit
+            </button>
+          </div>
+        </div>
+      </div>
+      <div className="question-section" style={{ minHeight: '500px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div>
+              <Image src={WithoutQuestion}
+                alt="Issue"
+                width={350}
+                height={350}
+              />
+              <div className="locktooltip-content">
+                <h5 style={{ fontSize: '24px', textAlign: 'center', marginBottom: '10px' }}>Hey Explorer</h5>
+                <p style={{ fontSize: '18px', textAlign: 'center', fontWeight: '600' }}>Quiz not ready, questions will be added soon! </p>
+              </div>
+            </div>
+          </div>
+      
+      </div>;
+    }
+
     return <Loader />;
   }
 
