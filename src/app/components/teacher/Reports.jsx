@@ -335,7 +335,7 @@ const Reports = () => {
                     </div>
                     <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' , width:'100%' , justifyContent:'flex-end' }}>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
-                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
                     </div>
@@ -557,11 +557,11 @@ const Reports = () => {
                                     );
                                 }}
                             />
+                            
                             <YAxis
                                 domain={[0, 100]}
                                 tickFormatter={(tick) => `${tick}%`}
-                            ></YAxis>
-                            <YAxis>
+                            >
                                 <Label
                                     value="Proficiency"
                                     angle={-90}
@@ -574,6 +574,7 @@ const Reports = () => {
                                     }}
                                 />
                             </YAxis>
+
                             <Tooltip
                                 cursor={{ fill: 'transparent' }}
                                 content={({ payload }) => {

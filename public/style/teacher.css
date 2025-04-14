@@ -3432,7 +3432,8 @@ span.unassigned.fw {
 }
 
 .triangle-group {
-  width: 33%;
+  /* width: 33%; */
+  width: 19.5%;
   border-radius: 8px;
   overflow: hidden;
   border: 1px solid #ddd;
@@ -3453,6 +3454,11 @@ span.unassigned.fw {
   margin: 0;
   font-size: 14px;
   color: #535353;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 180px;
+  display: inline-block;
 }
 
 /* Default even-row background */

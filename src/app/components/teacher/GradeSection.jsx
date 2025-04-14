@@ -239,7 +239,8 @@ const GradeSection = () => {
     };
     const handleGoBack = () => {
         setIsLoader(true);
-        router.back();
+        // router.back();
+        router.push(`/teacher/reports`);
     };
 
     const isFirstRender = useRef(true);
@@ -335,7 +336,7 @@ const GradeSection = () => {
                         Sort by
                     </div>
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
-                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
                 </div>
@@ -463,7 +464,7 @@ const GradeSection = () => {
                             <div key={index} className="chart-section topic-title mb20" onClick={() => handleStudentDetailsClick(class_id, course_id, student.student_id)}  style={{cursor:'pointer'}}>
                                 <div className="assignment" style={{ width: '30%' }}>
                                     <div style={{ height: '50px', width: '50px',}}>
-                                        <Image src={StudentReportIcon} alt="Student Icon" width={50} height={50} />
+                                        <Image src={student.icon} alt="Student Icon" width={50} height={50} />
                                     </div>
                                     <div className="df" style={{ gap: '2px' }}>
                                         <p className="chapter-name" style={{ fontSize: "16px", fontWeight: '500' }}>
