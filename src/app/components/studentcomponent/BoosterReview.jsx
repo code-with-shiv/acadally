@@ -484,7 +484,7 @@ const BoosterReview = ({ homeId }) => {
                     alt="Coin Icon"
                   />
                 </span>
-                <span style={{ color: "#3EA8FF" }}>
+                <span style={{ color: "#3EA8FF !important" }}>
                   {questions[currentQuestionIndex]?.name || "Question"}
                 </span>
               </div>
@@ -629,7 +629,7 @@ const BoosterReview = ({ homeId }) => {
                     {" "}
                     <Image src={HexagonCheck} alt="Coin Icon" />
                   </span>
-                  <span style={{ color: "#5E5E5E" }}>Solution</span>
+                  <span style={{ color: "#5E5E5E !important" }}>Solution</span>
                 </div>
               </div>
               <div style={{ marginTop: "10px" }}>
