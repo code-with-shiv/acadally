@@ -1154,13 +1154,10 @@ const handleTooltipToggle = (tooltipId) => {
 {isBoosterPopupOpen && (
         <div className="popup-overlay">
           <div
-            className="booster-popup-box"
+            className="booster-popup-box bg-gradian"
             ref={boosterPopupRef}
             style={{
               backgroundImage: `url('../images/studentimg/booster-gini-bg.png')`,
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "center",
-              backgroundSize: "cover",
               minWidth:'500',
               minHeight:'450px'
             }}
