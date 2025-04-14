@@ -154,61 +154,6 @@ const StudentPerformance = () => {
         }
     }, []);
 
-    const customStyles = {
-        control: (base) => ({
-            ...base,
-            border: '1px solid #6166AE',
-            boxShadow: '0px 2px 5px rgba(0, 0, 0, 0.1)',
-            borderRadius: '8px',
-            padding: '5px',
-            cursor: 'pointer',
-            '&:hover': {
-                borderColor: '#6166AE',
-            },
-        }),
-
-        valueContainer: (base) => ({
-            ...base,
-            padding: '5px 15px',
-        }),
-        placeholder: (base) => ({
-            ...base,
-            color: '#949494',
-            fontSize: '16px',
-            overflow: "hidden",
-            whiteSpace: "nowrap",
-            textOverflow: "ellipsis",
-        }),
-        singleValue: (base) => ({
-            ...base,
-            color: '#3B3B3B',
-            fontSize: '16px',
-        }),
-        dropdownIndicator: (base) => ({
-            ...base,
-            color: '#6166AE',
-        }),
-        indicatorSeparator: () => ({
-            display: 'none',
-        }),
-
-        option: (styles, { isSelected, isFocused }) => ({
-            ...styles,
-            backgroundColor: isSelected
-                ? '#6166AE26'
-                : isFocused
-                    ? 'rgba(246, 246, 246, 1)'
-                    : 'white',
-            color: isSelected ? '#6166AE' : '#000',
-            cursor: 'pointer',
-            ':hover': {
-                backgroundColor: '#6166AE26',
-                color: '#6166AE',
-            },
-        }),
-
-    };
-
     const handleDropdownChange = (selectedOption) => {
         setSelectedClass(selectedOption);
     };
@@ -465,6 +410,7 @@ const StudentPerformance = () => {
 
 
     const handleGoBack = () => {
+        setIsLoader(true);
         router.back();
     };
 
@@ -499,9 +445,9 @@ const StudentPerformance = () => {
         <div className="class-overview-container">
             <div className="class-overview-header">
                 <div className="classheading">
-                    <span onClick={handleGoBack} style={{ cursor: 'pointer' }}>
+                    <button onClick={handleGoBack} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
-                    </span>
+                    </button>
                     <h2>{studentPerformance?.student_name}</h2>
                 </div>
             </div>
@@ -589,24 +535,6 @@ const StudentPerformance = () => {
                         </div>
                     </div>
                 </div>
-
-                {/* <div className="class-card reportpercentbg3">
-                    <div className='dfa mb20' style={{ gap: '5px' }}>
-                        <span className='chapter-name'>Growth</span>
-                        <div className="tch_repo_tooltip-container">
-                            <Image src={Issue} alt="Issue" width={20} height={20} />
-                            <div className="tch_repo_tooltip">
-                                <h3>Growth</h3>
-                                <p>Number of level ups achieved in Proficiency.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className='dfjs reportmainpercent'>
-                        <p style={{ color: "#24AD60" }}>{studentPerformance?.growth} <span style={{ fontWeight: "400", fontSize: "11px", color: "#535353" }}>level up(s)</span></p>
-                        <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
-                    </div>
-                </div> */}
-
             </div>
 
             {/* Chapters Section */}
@@ -778,17 +706,13 @@ const StudentPerformance = () => {
                 </div>
             </Modal>
             {isStudentPopupOpen && (
-                //  <div className="triangle-popup-overlay">
-                //  <div className="triangle-popup-box">
                 <div className="triangle-popup-overlay">
                     <div className="triangle-popup-box">
                         <div >
-
                             <div className="dfjs " style={{ marginBottom: '30px' }}>
                                 <h3 className="dfa triangle-popup-heading">
                                     {studentData.student_name}
                                     {/* <b>{studentData.student_name} </b> &nbsp; | {studentData.chapter_name} */}
-
                                     <div className="tch_repo_tooltip-container" style={{ marginLeft: '10px' }}>
                                         <Image src={Issue} alt="Issue" width={20} height={20} />
                                         <div className="tch_repo_tooltip" style={{ left: '100px', width: '270px' }}>
@@ -811,7 +735,6 @@ const StudentPerformance = () => {
                                                     <h3 style={{ margin: '0px' }}>Accuracy</h3>
                                                     <p>% of correct attempts out of total attempts in it</p>
                                                 </div>
-
                                             </div>
                                         </div>
                                 </h3>
@@ -903,19 +826,6 @@ const StudentPerformance = () => {
                                     </div>
 
                                 </div>
-
-
-                                {/* <div className="class-card reportpercentbg3">
-                                    <div className='dfa mb20' style={{ gap: '5px' }}>
-                                        <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Growth</span>
-                                    </div>
-                                    <div className='dfjs reportmainpercent'>
-                                        <p style={{ color: '#24AD60' }}>
-                                            {studentData.growth} <span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' }}>level up(s)</span>
-                                        </p>
-                                        <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
-                                    </div>
-                                </div> */}
                             </div>
 
                             {/* Subtopics */}

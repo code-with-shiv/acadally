@@ -149,30 +149,35 @@
 }
 
 
-
-
-
-
 .tch-navink {
   color: white;
-  padding: 8px;
-  border-radius: 10px;
+  padding: 8px 16px;
+  border-radius: 7px;
+  font-size: 16px;
   margin: 10px 0;
   display: flex;
   gap: 10px;
   align-items: center;
   text-decoration: none;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  width: 100%;
+  transition: background-color 0.3s ease, color 0.3s ease, border 0.3s ease;
 }
 
 .tch-navink:active {
+  /* font-weight: 700; */
   background-color: white;
   color: #6166AE;
+  border-color: #6166AE;
 }
 
 .tch-active {
+  /* font-weight: 700; */
   background-color: white;
   color: #6166AE;
+  border-color: #6166AE;
 }
 
 .tch-navink.tch-active .hover-image1 {
@@ -249,6 +254,7 @@
 .header-title {
   margin: 0;
   font-size: 24px;
+  font-weight: 700;
   color: #6166AE;
 }
 
@@ -298,6 +304,7 @@
   cursor: pointer;
   background-color: #fff;
   border-radius: 9px;
+  border: none;
   width: 45px;
   height: 45px;
   display: flex;
@@ -850,6 +857,15 @@
   border-radius: 5px;
   display: flex;
   align-items: center;
+}
+.classheading button {
+  border: none;
+  padding: 8px;
+  background-color: #6166AE;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
 }
 
 .students-table-container {
@@ -1431,6 +1447,9 @@ input:checked+.slider:before {
 }
 
 .questionOption br{
+  display: none;
+}
+.question br{
   display: none;
 }
 .popup-footer {

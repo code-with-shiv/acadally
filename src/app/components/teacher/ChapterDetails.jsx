@@ -26,11 +26,7 @@ import { updateEndedChapterTopic } from "../../api/teacherAPI";
 import Loader from "../../components/teacher/Loader";
 import Skeleton from "../../components/Skeleton";
 import axiosInstance from '../../auth';
-
-import katex from 'katex';
 import { MathJax, MathJaxContext } from "better-react-mathjax";
-
-import 'katex/dist/katex.min.css';
 
 const Mensuration = () => {
   const router = useRouter();
@@ -198,6 +194,7 @@ const Mensuration = () => {
   };
 
   const handleAssignTopic = async (endConfirmationValue) => {
+    setIsLoader(true);
     const topic_ids = selectedTopicIds.filter(
       (id) =>
         !ChapterData?.topics?.find(
@@ -539,19 +536,8 @@ const Mensuration = () => {
     }
   };
 
-  const renderLatex = (latexString) => {
-    if (!latexString) return null;
-    try {
-      return katex.renderToString(latexString, {
-        throwOnError: false,
-      });
-    } catch (error) {
-      console.error("Error rendering LaTeX:", error);
-      return latexString;
-    }
-  };
-
   const handleCompletetopic = async () => {
+    setIsLoader(true);
     try {
       const topic_ids = selectedTopicIds.filter(
         (id) =>
@@ -580,9 +566,8 @@ const Mensuration = () => {
       }
     } catch (err) {
       console.error("Error starting chapter:", err);
-    } finally {
-      // setIsLoading(false);
-      // setIsAssignModalOpen(false);
+    }  finally {
+      setIsLoader(false);
     }
   };
 
@@ -631,15 +616,20 @@ const Mensuration = () => {
           console.error("MathJax typesetting failed:", err)
         );
       }
-    }, 200); // Delay to allow DOM update
+    }, 200);
   
     return () => clearTimeout(timer);
   }, [currentQuestionIndex, showAnswer]);
   
   
   const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
+    setIsLoader(true);
     router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
   };
+  const handleBackButtonClick = () => {
+    setIsLoader(true);
+    router.back()
+};
   return (
     <div id="mathjax-options-wrapper">
       <MathJaxContext config={mathJaxConfig}>
@@ -695,9 +685,9 @@ const Mensuration = () => {
         <>
           <div className="class-overview-header">
             <div className="classheading">
-              <span onClick={() => router.back()} style={{ cursor: "pointer" }}>
+              <button  onClick={handleBackButtonClick}>
                 <Image src={Left} alt="Back Icon" width={20} height={20} />
-              </span>
+              </button>
               <h2>{ChapterData?.chapter_name}</h2>{" "}
             </div>
 
@@ -1553,8 +1543,9 @@ const Mensuration = () => {
         </>
       )
       }
-      {/* {isLoader ? <Loader /> : ""} */}
-    </div >
+     
+     </div >
+    {isLoader ? <Loader /> : ""}
     </MathJaxContext>
     </div >
   );

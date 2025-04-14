@@ -3,18 +3,12 @@ import '../../../../public/style/teacher.css';
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { HiFlag } from "react-icons/hi";
-import left from "../../../../public/images/teacher/left.svg";
 import TodoImage1 from '../../../../public/images/teacher/todoImage1.svg';
 import TodoImage2 from '../../../../public/images/teacher/todoImage2.svg';
 import { fetchtodotaskslist } from "../../api/teacherAPI";
 import { TodoListUpdate } from "../../api/teacherAPI";
 import Loader from "../../components/teacher/Loader";
 import { useRouter } from "next/navigation";
-const statsData = [
-  { title: "High", value: 47 },
-  { title: "Medium", value: 15 },
-  { title: "Low", value: 15 },
-];
 
 const Todo = () => {
   const router = useRouter();
@@ -30,7 +24,7 @@ const Todo = () => {
   const [activeType, setActiveType] = useState("high"); // Default active is "high"
   // const [recallTodo, setRecallTodo] = useState(0);
   // const [todoTasksListData, setTodoTasksListData] = useState([]);
-  console.log("recall", activeType);
+
   useEffect(() => {
     const fetchData = async () => {
       setIsLoader(true);
@@ -61,7 +55,7 @@ const Todo = () => {
   }, [recallTodo]);
 
   const handleTodoList = async (type, class_id, course_id, chapter_id, school_id, header, case_message) => {
-
+    setIsLoader(true);
     if (type == 1) {
       router.push(
         `/teacher/class_overview/upcoming_chapters?class_id=${class_id}&course_id=${course_id}`
@@ -84,7 +78,7 @@ const Todo = () => {
         console.error("Error TodoListUpdate", err);
       } finally {
         setRecallTodo((pre) => (pre === 0 ? 1 : 0));
-        // setIsLoader(false);
+        setIsLoader(false);
       }
     }
   };
@@ -136,6 +130,7 @@ const Todo = () => {
 
   const handleChapterReportClick = async (type, class_id, course_id, chapter_id, grade, school_id, header, case_message) => {
     try {
+      setIsLoader(true);
       const response = await TodoListUpdate(
         school_id,
         header,
@@ -165,7 +160,7 @@ const Todo = () => {
       }
       
       router.push(url);
-      // setIsLoader(false);
+      setIsLoader(false);
     }
   };
   return (

@@ -10,11 +10,9 @@ import ProgressBar from 'react-bootstrap/ProgressBar';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'react-circular-progressbar/dist/styles.css';
 import User from '../../../../public/images/teacher/User.svg';
-
 import Loader from "../../components/teacher/Loader";
 import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList';
 import { useStudentsList } from '../../hooks/teacher/useStudentsList';
-
 import Skeleton from '../../components/Skeleton';
 import { useSearchParams, useRouter } from "next/navigation";
 
@@ -141,8 +139,8 @@ const Students = () => {
     };
 
     const handleBackButtonClick = () => {
-        const backUrl = `/teacher/class_overview?class_id=${class_id}&course_id=${course_id}`;
-        router.push(backUrl);
+        setIsLoader(true);
+        router.push(`/teacher/class_overview?class_id=${class_id}&course_id=${course_id}`);
     };
 
     return (
