@@ -795,10 +795,6 @@ const Quiz = () => {
   };
 
   if (questions.length < 1) {
-    // if(questionLengthCheck){
-    //   return "Question Not Found";
-    // }
-
     if (questionLengthCheck == true) {
       return <div className="quiz-container">
       <div className="progress-head">
