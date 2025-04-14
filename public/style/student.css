@@ -5178,7 +5178,6 @@ input[type=file] {
     display: inline-block;
     cursor: pointer;
 }
-
 .locktooltip-click1 {
     visibility: visible;
     opacity: 1;
@@ -5187,7 +5186,7 @@ input[type=file] {
     left: 130px;
     transform: translateX(-50%);
     background-color: white;
-    color: #4a4a4a;
+    color: #4A4A4A;
     border-radius: 10px;
     box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
     width: 250px;
@@ -5196,7 +5195,6 @@ input[type=file] {
     cursor: pointer;
     padding: 10px;
 }
-
 .locktooltip-click1::after {
     content: "";
     position: absolute;
@@ -5208,7 +5206,6 @@ input[type=file] {
     border-color: transparent transparent rgb(255, 255, 255);
     filter: drop-shadow(0px -2px 5px rgba(0, 0, 0, 0.1));
 }
-
 .locktooltip-click2 {
     visibility: visible;
     opacity: 1;
@@ -5217,7 +5214,7 @@ input[type=file] {
     left: -45px;
     transform: translateX(-50%);
     background-color: white;
-    color: #4a4a4a;
+    color: #4A4A4A;
     border-radius: 10px;
     box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
     width: 250px;
@@ -5226,7 +5223,6 @@ input[type=file] {
     cursor: pointer;
     padding: 10px;
 }
-
 .locktooltip-click2::after {
     content: "";
     position: absolute;
@@ -5239,13 +5235,11 @@ input[type=file] {
     border-color: transparent transparent rgb(255, 255, 255);
     filter: drop-shadow(0px -2px 5px rgba(0, 0, 0, 0.1));
 }
-
 .locktooltip-content {
     font-size: 12px;
     color: #B3B3B3;
     margin: 0px;
 }
-
 .locktooltip-content h5 {
     font-size: 18px;
     font-weight: 700;
@@ -5253,7 +5247,6 @@ input[type=file] {
     margin: 0px;
     text-align: left;
 }
-
 .locktooltip-content p {
     font-size: 12px;
     color: #B3B3B3;
