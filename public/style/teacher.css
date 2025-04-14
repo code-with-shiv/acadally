@@ -4096,3 +4096,12 @@ mjx-mtd {
 .subtopic-selected {
   box-shadow: 2px 2px 5px 0px black;
 }
+
+
+.chapter-status-message.success {
+  color: grey;
+}
+
+.chapter-status-message.error {
+  color: red;
+}
