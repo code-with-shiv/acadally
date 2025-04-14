@@ -21,12 +21,6 @@ import UnlockIcon from '../../../../public/images/teacher/UnlockIcon.svg';
 import EndChapterModal from './modals/EndChapterModal';
 import Loader from "../../components/teacher/Loader";
 
-const criticalTasksData = [
-  { title: "New Chapter Alert", description: "Have you started any new chapter in Class?", class: "6A - Maths" },
-  { title: "New Chapter Alert", description: "Have you started any new chapter in Class?", class: "6A - Maths" },
-  { title: "New Chapter Alert", description: "Have you started any new chapter in Class?", class: "6A - Maths" },
-  { title: "New Chapter Alert", description: "Have you started any new chapter in Class?", class: "6A - Maths" }
-];
 
 const MainContent = () => {
   const router = useRouter();
@@ -216,29 +210,31 @@ const MainContent = () => {
 
 
   const handleClassClick = (sectionId, courseId) => {
+    setIsLoader(true);
     router.push(`/teacher/class_overview?class_id=${sectionId}&course_id=${courseId}`);
   };
 
-  const handleViewDetails = (chapterId, classId, courseId) => {
-    router.push(`/teacher/chapter_details?chapter_id=${chapterId}&class_id=${classId}&course_id=${courseId}`);
-  };
+  // const handleViewDetails = (chapterId, classId, courseId) => {
+  //   router.push(`/teacher/chapter_details?chapter_id=${chapterId}&class_id=${classId}&course_id=${courseId}`);
+  // };
 
-  const handleEndChapterClick = (chapter) => {
-    setActiveModal('endChapter');
-    fetchData(chapter.classId, chapter.courseId, chapter.chapterId, chapter.chapterName, chapter.className);
-  };
+  // const handleEndChapterClick = (chapter) => {
+  //   setActiveModal('endChapter');
+  //   fetchData(chapter.classId, chapter.courseId, chapter.chapterId, chapter.chapterName, chapter.className);
+  // };
 
-  const closeModal = () => {
-    setActiveModal(null);
-  };
+  // const closeModal = () => {
+  //   setActiveModal(null);
+  // };
 
   const handleRedirect = (chapterid, classId, courseId) => {
+    setIsLoader(true);
     router.push(`/teacher/chapter_details?chapter_id=${chapterid}&class_id=${classId}&course_id=${courseId}`);
   }
 
   const handleQuickEndDetails = async (chapterId, classId, courseId, chapterName, className) => {
     console.log('chapterName', chapterName);
-    // setIsLoader(true);
+    setIsLoader(true);
     setClassId(classId);
     setCourseId(courseId);
     setChapterId(chapterId);
@@ -347,12 +343,14 @@ const MainContent = () => {
   }
 
   const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
+    setIsLoader(true);
     router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
   };
 
   const chapters = activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData;
 
   const handleUpcommingChapterNavigation = () => {
+    setIsLoader(true);
     router.push(`/teacher/class_overview/upcoming_chapters?class_id=${classes?.classes[0]?.section_id}&course_id=${classes?.classes[0]?.course_id}`);
   };
 
@@ -364,17 +362,17 @@ const MainContent = () => {
         <div className="classes-container">
           {classesLoading ? (
             Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="class-card " style={{ height: "100px", marginBottom: "15px" }}>
+              <div key={index} className="class-card " style={{ height: "90px", marginBottom: "15px" }}>
                 <div  className='dfjs g10'>
                   <div className="icon-container">
                     <Skeleton width="30px" height="30px" borderRadius="50%" />
                   </div>
                   <div className="class-cont" style={{ textAlign: 'left' }}>
-                    <Skeleton width="120px" height="20px" />
-                    <Skeleton width="80px" height="20px" style={{ marginTop: '5px' }} />
+                    <Skeleton width="80px" height="20px"/>
+                    <Skeleton width="120px" height="15px" style={{ marginTop: '5px' }}  />
                   </div>
                 </div>
-                <Skeleton width="180px" height="15px" />
+                <Skeleton width="200px" height="15px" />
               </div>
             ))
           ) : (
@@ -432,11 +430,24 @@ const MainContent = () => {
         {assignedChapterLoading ? (
           Array.from({ length: 3 }).map((_, index) => (
             <div key={index} className="chapter-card" style={{ width: '32%' }}>
-              <Skeleton width="30px" height="30px" />
-              <Skeleton width="120px" height="20px" />
+              <div  className='dfjs g10'>
+                  <div className="icon-container">
+                    <Skeleton width="30px" height="30px" borderRadius="50%" />
+                  </div>
+                  <div className="class-cont" style={{ textAlign: 'left' }}>
+                    <Skeleton width="80px" height="20px"/>
+                    <Skeleton width="120px" height="15px" style={{ marginTop: '5px' }}  />
+                  </div>
+              </div>
               <Skeleton width="80%" height="15px" style={{ marginTop: '10px' }} />
-              <Skeleton width="90%" height="15px" style={{ marginTop: '10px' }} />
-              <Skeleton circle width="50px" height="50px" style={{ marginTop: '15px' }} />
+              <div  className='dfjs g10' style={{width:'100%'}}>
+                <Skeleton width="90%" height="20px" style={{ marginTop: '10px' }} />
+                <Skeleton circle width="50px" height="45px" borderRadius="50%"  style={{ marginTop: '15px' }} />
+              </div>
+              <div  className='g10' style={{width:'100%' , display:"flex", justifyContent:'flex-end' }}>
+                <Skeleton width="80px" height="25px"/>
+                <Skeleton width="80px" height="25px"/>
+              </div>
             </div>
           ))
         ) : (

@@ -72,17 +72,18 @@ const ChaptersList = () => {
     };
 
     const handleViewDetails = (chapterId, classId, courseId) => {
+        setIsLoader(true);
         router.push(`/teacher/chapter_details?chapter_id=${chapterId}&class_id=${classId}&course_id=${courseId}`);
     };
 
     const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
-        // Redirect to /report/class with the class_id and course_id as query parameters
+        setIsLoader(true);
         router.push(`/teacher/reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
     };
 
     const handleBackButtonClick = () => {
-        const backUrl = `/teacher/class_overview?class_id=${classId}&course_id=${courseId}`;
-        router.push(backUrl);
+        setIsLoader(true);
+        router.push(`/teacher/class_overview?class_id=${classId}&course_id=${courseId}`);
     };
 
     return (
@@ -244,7 +245,7 @@ const ChaptersList = () => {
                     ChapterData={ChapterData}
                 />
             )}
-            {/* {chaptersLoading || isLoader ? <Loader /> : ''} */}
+            {isLoader ? <Loader /> : ""}
         </div>
     );
 };

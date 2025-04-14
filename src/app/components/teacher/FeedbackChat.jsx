@@ -72,12 +72,8 @@ const FeedbackChat = () => {
         chatRef.current?.scrollTo(0, chatRef.current.scrollHeight);
     }, [messages]);
 
-    // if (loading) {
-    //     return <p>Loading ticket details...</p>;
-    // }
     const handleFeeddBack = () => {
-        // setIsLoader(true);
-        setIsLoader(true);``
+        setIsLoader(true);
         router.push(`/teacher/feedback`);
       };
 
@@ -86,7 +82,8 @@ const FeedbackChat = () => {
             <div className="class-overview-header">
                 <div className="classheading">
                     <span style={{ cursor: 'pointer' }}>
-                        <Image src={left} alt="Left Icon" width={20} height={20} onClick={() => router.push(`/teacher/feedback`)} />
+                        <Image src={left} alt="Left Icon" width={20} height={20} 
+                        onClick={() => handleFeeddBack()}/>
                     </span>
                     <h2>Feedback</h2>
                 </div>

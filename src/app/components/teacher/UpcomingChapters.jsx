@@ -68,28 +68,31 @@ const UpcomingChapter = () => {
     };
 
     const handleViewDetails = (chapterId, classId, courseId) => {
+        setIsLoader(true);
         router.push(`/teacher/chapter_details?chapter_id=${chapterId}&class_id=${classId}&course_id=${courseId}`);
     };
 
 
     const handleBackButtonClick = () => {
-        const backUrl = `/teacher/class_overview?class_id=${classId}&course_id=${courseId}`;
-        router.push(backUrl);
+        setIsLoader(true);
+        router.push(`/teacher/class_overview?class_id=${classId}&course_id=${courseId}`);
     };
     return (
         <div className="class-overview-container">
             {/* Header Section */}
             <div className="class-overview-header">
                 <div className="classheading">
-                    <span onClick={handleBackButtonClick} style={{ cursor: 'pointer' }}>
+                    <button onClick={handleBackButtonClick}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
-                    </span>
+                    </button>
                     <h2>Upcoming Chapters ({upcoming_chapters_count})</h2>
                 </div>
-
-
                 <div className="dropdown-container">
+                {UpcomingChapterLoading ? (
+                    <Skeleton width="250px" height="40px" />
+                ) : (
                     <ClassDropdown onClassChange={handleClassSelect} />
+                )}  
                 </div>
             </div>
 
@@ -117,7 +120,7 @@ const UpcomingChapter = () => {
                                         </div>
                                     </td>
                                     <td style={{width:'50%'}}>
-                                        <Skeleton width="150px" height="20px" />
+                                        <Skeleton width="200px" height="20px" />
                                     </td>
                                     <td className="dfa" style={{width:'100%'}}>
                                         <Skeleton width="80px" height="20px" style={{ marginBottom: '5px' }} />
@@ -174,7 +177,7 @@ const UpcomingChapter = () => {
                     ChapterData={ChapterData}
                 />
             )}
-            {/* {UpcomingChapterLoading || isLoader ? <Loader /> : ''} */}
+            {isLoader ? <Loader /> : ""}
         </div>
     );
 };

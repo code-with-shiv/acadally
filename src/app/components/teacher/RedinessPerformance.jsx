@@ -1220,7 +1220,7 @@ const RedinessPerformance = () => {
                             }
                             style={{ cursor: "pointer" }}>
                             <div className="assignment" style={{ width: '20%' }}>
-                                <p className="chapter-name" style={{ fontWeight: '500', fontSize: '14px' }}>{student.student_name}</p>
+                                <p className="chapter-name" style={{ fontWeight: '500', fontSize: '14px' }}>{student.student_name.charAt(0).toUpperCase() + student.student_name.slice(1)}</p>
                             </div>
                             <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
                                 {(student.flag || student.badge) ? (
@@ -1566,8 +1566,7 @@ const RedinessPerformance = () => {
 
                         <div className="dfjs " style={{ marginBottom: '30px' }}>
                             <h3 className="dfa triangle-popup-heading" style={{ gap: '10px' }}>
-                                {studentData.student_name}
-
+                                {studentData.student_name.charAt(0).toUpperCase() + studentData.student_name.slice(1)}
                                 {/* {studentData.student_name} | <span style={{fontSize:"16px"}}>{studentData.chapter_name}</span> */}
 
                                 <div className="tch_repo_tooltip-container" style={{ marginLeft: '10px' }}>

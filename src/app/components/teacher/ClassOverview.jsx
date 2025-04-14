@@ -382,15 +382,18 @@ const ClassOverview = () => {
 
 
   const handleViewDetails = (chapterId, classId, courseId) => {
+    setIsLoader(true);
     router.push(`/teacher/chapter_details?chapter_id=${chapterId}&class_id=${classId}&course_id=${courseId}`);
   };
 
 
   const handleNavigation = (link) => {
+    setIsLoader(true);
     router.push(`${link}?class_id=${classId}&course_id=${courseId}`);
   };
 
   const handleUpcommingChapterNavigation = () => {
+    setIsLoader(true);
     router.push(`/teacher/class_overview/upcoming_chapters?class_id=${classId}&course_id=${courseId}`);
   };
 
@@ -424,20 +427,18 @@ const ClassOverview = () => {
 
   const handleQuickEndChapter = async (chapterId, classId, courseId, isAssigned) => {
     // const topicIds = quickChapterData?.data?.topics?.map(topic => topic.topic_id) || [];
+    setIsLoader(true);
     const topicIds = quickChapterData?.data?.topics
       ?.filter(topic => topic.topic_assigned === false) // Filter only unassigned topics
       .map(topic => topic.topic_id) || [];
     try {
-
       const response = await QuickEndChapter(classId, chapterId, topicIds, isAssigned);
-
       // setIsModalOpen(true);
-
     } catch (err) {
       // toast.error('Error chapter details. Please try again.');
     } finally {
       refetch();
-      // setIsLoading(false);
+      setIsLoader(false);
       setIsModalOpen(false);
     }
     setIsModalOpen(false);
@@ -449,6 +450,7 @@ const ClassOverview = () => {
   };
 
   const handleClassClick = (class_id, course_id) => {
+    setIsLoader(true);
     router.push(`reports/classdetails/?class_id=${class_id}&course_id=${course_id}`);
   };
 
@@ -459,7 +461,7 @@ const ClassOverview = () => {
       {/* Header Section */}
       <div className="class-overview-header">
         <div className="classheading">
-        {classesLoading ? (
+          {classesLoading ? (
             <Skeleton width="200px" height="40px" />
           ) : (
             <h2>
@@ -571,11 +573,24 @@ const ClassOverview = () => {
         {classOverviewLoading ? (
           Array.from({ length: 3 }).map((_, index) => (
             <div key={index} className="chapter-card" style={{ width: '45%' }}>
-              <Skeleton width="30px" height="30px" />
-              <Skeleton width="120px" height="20px" />
+              <div  className='dfjs g10'>
+                  <div className="icon-container">
+                    <Skeleton width="30px" height="30px" borderRadius="50%" />
+                  </div>
+                  <div className="class-cont" style={{ textAlign: 'left' }}>
+                    <Skeleton width="80px" height="20px"/>
+                    <Skeleton width="120px" height="15px" style={{ marginTop: '5px' }}  />
+                  </div>
+              </div>
               <Skeleton width="80%" height="15px" style={{ marginTop: '10px' }} />
-              <Skeleton width="90%" height="15px" style={{ marginTop: '10px' }} />
-              <Skeleton circle width="50px" height="50px" style={{ marginTop: '15px' }} />
+              <div  className='dfjs g10' style={{width:'100%'}}>
+                <Skeleton width="90%" height="20px" style={{ marginTop: '10px' }} />
+                <Skeleton circle width="50px" height="45px" borderRadius="50%"  style={{ marginTop: '15px' }} />
+              </div>
+              <div  className='g10' style={{width:'100%' , display:"flex", justifyContent:'flex-end' }}>
+                <Skeleton width="80px" height="25px"/>
+                <Skeleton width="80px" height="25px"/>
+              </div>
             </div>
           ))
         ) : chapterData.length === 0 ? (
@@ -654,14 +669,14 @@ const ClassOverview = () => {
                 </div>
               </div>
               <div className="chapter-card-buttons" style={{ marginTop: '30px' }}>
-                {activeTab === 'ongoing' ? (
+                {activeTab == 'ongoing' ? (
                   <button className="view-details-button" onClick={() => handleViewDetails(chapter.chapterId, classId, courseId)}>
                     View Details
                   </button>
                 ) : (
                   <button className="view-report-button" onClick={() => handleChapterReportClick(classId, courseId, chapter.chapterId, chapter.grade)}>View Report</button>
                 )}
-                {activeTab === 'ongoing' && <button className="end-chapter-button" onClick={() => handleQuickEndDetails(chapter.chapterId, classId, courseId)} >End Chapter</button>}
+                {activeTab == 'ongoing' && <button className="end-chapter-button" onClick={() => handleQuickEndDetails(chapter.chapterId, classId, courseId)} >End Chapter</button>}
               </div>
             </div>
 
