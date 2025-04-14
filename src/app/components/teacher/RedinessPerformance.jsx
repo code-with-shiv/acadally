@@ -578,6 +578,11 @@ const RedinessPerformance = () => {
                                                         }
                                                     >
                                                         <div className="dfac1">
+                                                        {child?.tag && (
+                                                            <button className={child.tag === "Proficient" ? "reportBtnProficient" : child.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
+                                                                {child.tag}
+                                                            </button>
+                                                        )}
                                                             <p className="topcard-txt">{child.lu_name}</p>
                                                         </div>
                                                     </div>
@@ -591,6 +596,11 @@ const RedinessPerformance = () => {
 
                                                     <div className="booster-feedback-topcard3">
                                                         <div className="dfac1">
+                                                        {child?.tag && (
+                                                            <button className={child.tag === "Proficient" ? "reportBtnProficient" : child.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
+                                                                {child.tag}
+                                                            </button>
+                                                        )}
                                                             <p className="topcard-txt">{child.lu_name}</p>
                                                         </div>
                                                     </div>
@@ -617,6 +627,11 @@ const RedinessPerformance = () => {
                                                                     }
                                                                 >
                                                                     <div className="dfac1">
+                                                                    {grandchild?.tag && (
+                                                                        <button className={grandchild.tag === "Proficient" ? "reportBtnProficient" : grandchild.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
+                                                                            {grandchild.tag}
+                                                                        </button>
+                                                                    )}
                                                                         <p className="topcard-txt">
                                                                             {grandchild.lu_name}
                                                                         </p>
@@ -631,6 +646,11 @@ const RedinessPerformance = () => {
                                                                 </div>
                                                                 <div className="booster-feedback-topcard4">
                                                                     <div className="dfac1">
+                                                                        {grandchild?.tag && (
+                                                                            <button className={grandchild.tag === "Proficient" ? "reportBtnProficient" : grandchild.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
+                                                                                {grandchild.tag}
+                                                                            </button>
+                                                                        )}
                                                                         <p className="topcard-txt">
                                                                             {grandchild.lu_name}
                                                                         </p>
