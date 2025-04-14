@@ -134,23 +134,6 @@ function Student() {
     }
   }, []);
 
-
-
-  useEffect(() => {
-    const handleStart = () => setIsLoader(true);
-    const handleComplete = () => setIsLoader(false);
-  
-    router.events?.on("routeChangeStart", handleStart);
-    router.events?.on("routeChangeComplete", handleComplete);
-    router.events?.on("routeChangeError", handleComplete);
-  
-    return () => {
-      router.events?.off("routeChangeStart", handleStart);
-      router.events?.off("routeChangeComplete", handleComplete);
-      router.events?.off("routeChangeError", handleComplete);
-    };
-  }, [router]);
-
   
   useEffect(() => {
     if (submit) {
@@ -207,14 +190,14 @@ function Student() {
             } else {
               setErrorMsg("Invalid username or not registered");
             }
-            // setIsLoader(false);
+            setIsLoader(false);
             setError(true);
           }
         } catch (error) {
           setError(true);
           setErrorMsg("Network Issue");
           console.error("Error:", error);
-          // setIsLoader(false);
+          setIsLoader(false);
         } finally {
           setSubmit(false);
         }
