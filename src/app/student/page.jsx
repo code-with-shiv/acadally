@@ -716,14 +716,7 @@ export default function StudentWeb() {
       {infoCoin && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
           <div
-            className="popup-box bg-gradian"
-            style={{
-              backgroundColor: "#FFFFFF",
-              backgroundImage: `url('../images/studentimg/coin-bg.png')`,
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "center",
-              backgroundSize: "cover",
-            }}
+            className="popup-box bg-gradian backgroundImage2"
           >
             <div className="popup-header">
               <h2 style={{ color: "#CE9000" }}> Discovery Coins</h2>
@@ -772,14 +765,7 @@ export default function StudentWeb() {
       {infoGems && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
           <div
-            className="popup-box bg-gradian"
-            style={{
-              backgroundColor: "#FFFFFF",
-              backgroundImage: `url('../images/studentimg/gems-bg.png')`,
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "center",
-              backgroundSize: "cover",
-            }}
+            className="popup-box bg-gradian backgroundImage3"
           >
             <div className="popup-header">
               <h2 style={{ color: "#00A763" }}>Gems</h2>
@@ -831,13 +817,7 @@ export default function StudentWeb() {
       {welcomeBackPopup && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
           <div
-            className="popup-box bg-gradian"
-            style={{
-              backgroundImage: `url('../images/studentimg/coin-bg.png')`,
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "center",
-              backgroundSize: "cover",
-            }}
+            className="popup-box bg-gradian backgroundImage2"
           >
             <div className="popup-header">
               <h2 style={{ color: "#CE9000" }}> Welcome back, {userName}</h2>
@@ -880,14 +860,7 @@ export default function StudentWeb() {
       {welcomePopup && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
           <div
-            className="popup-box bg-gradian"
-            style={{
-              backgroundColor: "#FFFFFF",
-              backgroundImage: `url('../images/studentimg/bg-gradian.png')`,
-              backgroundSize: "cover",
-              backgroundRepeat: "no-repeat",
-              backgroundSize: "cover",
-            }}
+            className="popup-box bg-gradian backgroundImage1"
           >
             <div className="popup-header">
               <h2>Welcome to AcadAlly!</h2>
@@ -926,14 +899,7 @@ export default function StudentWeb() {
       {discoveryCoinsPopup && (
         <div className="popup-overlay">
           <div
-            className="popup-box bg-gradian"
-            style={{
-              backgroundColor: "#FFFFFF",
-              backgroundImage: `url('../images/studentimg/coin-bg.png')`,
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "center",
-              backgroundSize: "cover",
-            }}
+            className="popup-box bg-gradian backgroundImage2"
           >
             <div className="popup-header">
               <h2 style={{ color: "#CE9000" }}> Discovery Coins</h2>
@@ -986,14 +952,7 @@ export default function StudentWeb() {
       {discoveryGemsPopup && (
         <div className="popup-overlay">
           <div
-            className="popup-box bg-gradian"
-            style={{
-              backgroundColor: "#FFFFFF",
-              backgroundImage: `url('../images/studentimg/gems-bg.png')`,
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "center",
-              backgroundSize: "cover",
-            }}
+            className="popup-box bg-gradian backgroundImage3"
           >
             <div className="popup-header">
               <h2 style={{ color: "#00A763" }}> Gems</h2>

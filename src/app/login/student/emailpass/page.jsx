@@ -85,8 +85,9 @@ function EmailPass() {
         router.push("/student");
       } else {
         setError(true);
+        setIsLoader(false);
       }
-      setIsLoader(false);
+      
     } catch (error) {
       setError(true);
       setIsLoader(false);

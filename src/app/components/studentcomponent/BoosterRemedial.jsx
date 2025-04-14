@@ -555,13 +555,8 @@ const BoosterRemedial = ({ homeId }) => {
       {infoCoin && (
         <div className="popup-overlay" onClick={() => setInfoCoin(false)}>
           <div
-            className="popup-box bg-gradian"
+            className="popup-box bg-gradian backgroundImage4"
             style={{
-              backgroundColor: "#FFFFFF",
-              backgroundImage: `url('../images/studentimg/GiniPopupBG.png')`,
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "center",
-              backgroundSize: "cover",
               minHeight: "500px",
               minWidth: "500px",
             }}

@@ -1732,7 +1732,7 @@ mjx-container {
     margin-bottom: 20px;
     border: 1px solid #FF8A00;
     border-radius: 3px;
-    font-weight: 700;
+    /* font-weight: 700; */
     color: #5E5E5E;
     /* font-family: var(--font-poppins) !important; */
     font-family: "Times New Roman", Times, serif !important;
@@ -1740,57 +1740,38 @@ mjx-container {
 
 
 .boosterQuestion p{
-    /* padding: 15px; */
     font-size: 17px !important;
-    /* margin-bottom: 20px; */
-    /* border: 1px solid #FF8A00; */
-    /* border-radius: 3px; */
-    font-weight: 700;
+    /* font-weight: 700; */
     color: #5E5E5E;
     /* font-family: var(--font-poppins) !important; */
     font-family: "Times New Roman", Times, serif !important;
 }
 
 .boosterQuestion span{
-    /* padding: 15px; */
     font-size: 17px !important;
-    /* margin-bottom: 20px; */
-    /* border: 1px solid #FF8A00; */
-    /* border-radius: 3px; */
-    font-weight: 700;
+    /* font-weight: 700; */
     color: #5E5E5E;
     /* font-family: var(--font-poppins) !important; */
     font-family: "Times New Roman", Times, serif !important;
 }
 
 .question p{
-    /* padding: 15px; */
     font-size: 17px !important;
-    /* margin-bottom: 20px; */
-    /* border: 1px solid #FF8A00; */
-    /* border-radius: 3px; */
-    font-weight: 700;
+    /* font-weight: 700; */
     color: #5E5E5E;
     /* font-family: var(--font-poppins) !important; */
     font-family: "Times New Roman", Times, serif !important;
 }
 
 .question span{
-    /* padding: 15px; */
     font-size: 17px !important;
-    /* margin-bottom: 20px; */
-    /* border: 1px solid #FF8A00; */
-    /* border-radius: 3px; */
-    font-weight: 700;
+    /* font-weight: 700; */
     color: #5E5E5E;
     /* font-family: var(--font-poppins) !important; */
     font-family: "Times New Roman", Times, serif !important;
 }
 .boosterQuestion {
     border: 1px solid #3EA8FF;
-
-    /* margin: 0px; */
-    /* padding: 5px 0px; */
 }
 
 .boosterQuestion p,
@@ -2378,9 +2359,24 @@ mjx-container {
 
 
 .bg-gradian {
-    background-image: url('../images/studentimg/bg-gradian.png');
-    background-repeat: no-repeat;
-    background-size: cover;
+    background-repeat: no-repeat !important;
+    background-size: cover !important;
+    background-position: center !important;
+}
+
+
+.backgroundImage1{
+    background-image: url(../images/studentimg/bg-gradian.png) !important;
+}
+
+.backgroundImage2{
+    background-image: url(../images/studentimg/coin-bg.png) !important;
+}
+.backgroundImage3{
+    background-image: url(../images/studentimg/gems-bg.png) !important;
+}
+.backgroundImage4{
+    background-image: url(../images/studentimg/GiniPopupBG.png) !important;
 }
 
 

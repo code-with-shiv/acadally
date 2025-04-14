@@ -753,7 +753,7 @@ const Reports = () => {
                                         <span style={{ fontSize: '10px', color: '#949494', fontWeight: '600' }}>Completion</span>
                                         <div style={{ width: 50 }}>
                                             <CircularProgressbar
-                                                strokeWidth={10}
+                                                strokeWidth={9}
                                                 value={chapter.completion != null ? (chapter.completion * 100) : 0}
                                                 text={chapter.completion != null ? `${(chapter.completion * 100).toFixed(0)}%` : "0%"}
                                                 styles={buildStyles({
