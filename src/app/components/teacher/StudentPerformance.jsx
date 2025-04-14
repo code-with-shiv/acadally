@@ -162,17 +162,19 @@ const StudentPerformance = () => {
     const [studentPerformance, setStudentPerformance] = useState(null);
 
     useEffect(() => {
-        setIsLoader(true);
         const fetchPerformanceData = async () => {
+            setIsLoader(true);
             try {
                 const response = await student_performance(class_id, course_id, student_id);
                 if (response?.status === "success" && response.data) {
                     setStudentPerformance(response.data);
+                    setIsLoader(false);
+                }else{
+                    setIsLoader(false);
                 }
             } catch (error) {
                 console.error("Error fetching student performance:", error);
             } finally {
-                setIsLoader(false);
             }
         };
 
@@ -189,7 +191,10 @@ const StudentPerformance = () => {
     const SubtopicBox = ({ status, title, id, activeSubtopicId, toggleSubtopic, paaFeedback }) => {
         return (
             <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px' }}>
-                <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', cursor: 'pointer' }} onClick={() => toggleSubtopic(id)} >
+                <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', cursor: 'pointer' }} 
+                // onClick={() => toggleSubtopic(id)}
+                onClick={status.toLowerCase() !== 'unattempted' ? () => toggleSubtopic(id) : null}
+                 >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <span className="subtopic-line" style={{ height: '50px' }}></span>
                         <p className="df g5">
@@ -201,6 +206,7 @@ const StudentPerformance = () => {
                         </p>
                     </div>
 
+                    {status.toLowerCase() !== 'unattempted' && (
                     <div
                         className="subtopic-toggle-icon"
                         style={{ cursor: 'pointer', fontSize: '24px' }}
@@ -208,6 +214,7 @@ const StudentPerformance = () => {
                     >
                         {activeSubtopicId === id ? <FiChevronUp /> : <FiChevronDown />}
                     </div>
+                    )}
                 </div>
 
                 {activeSubtopicId === id && (
@@ -255,6 +262,11 @@ const StudentPerformance = () => {
                                                         }
                                                     >
                                                         <div className="dfac1">
+                                                            {child?.tag && (
+                                                                <button className={child.tag === "Proficient" ? "reportBtnProficient" : child.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
+                                                                    {child.tag}
+                                                                </button>
+                                                            )}
                                                             <p className="topcard-txt">{child.lu_name}</p>
                                                         </div>
                                                     </div>
@@ -267,6 +279,11 @@ const StudentPerformance = () => {
                                                     </div>
                                                     <div className="booster-feedback-topcard3">
                                                         <div className="dfac1">
+                                                            {child?.tag && (
+                                                                <button className={child.tag === "Proficient" ? "reportBtnProficient" : child.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
+                                                                    {child.tag}
+                                                                </button>
+                                                            )}
                                                             <p className="topcard-txt">{child.lu_name}</p>
                                                         </div>
                                                     </div>
@@ -290,6 +307,11 @@ const StudentPerformance = () => {
                                                                     }
                                                                 >
                                                                     <div className="dfac1">
+                                                                        {grandchild?.tag && (
+                                                                            <button className={grandchild.tag === "Proficient" ? "reportBtnProficient" : grandchild.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
+                                                                                {grandchild.tag}
+                                                                            </button>
+                                                                        )}
                                                                         <p className="topcard-txt">
                                                                             {grandchild.lu_name}
                                                                         </p>
@@ -305,6 +327,11 @@ const StudentPerformance = () => {
                                                                 <div className="booster-feedback-topcard4">
                                                                     <div className="dfac1">
                                                                         <p className="topcard-txt">
+                                                                            {grandchild?.tag && (
+                                                                                <button className={grandchild.tag === "Proficient" ? "reportBtnProficient" : grandchild.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
+                                                                                    {grandchild.tag}
+                                                                                </button>
+                                                                            )}
                                                                             {grandchild.lu_name}
                                                                         </p>
                                                                     </div>
@@ -448,7 +475,7 @@ const StudentPerformance = () => {
                     <button onClick={handleGoBack} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </button>
-                    <h2>{studentPerformance?.student_name}</h2>
+                    <h2>{studentPerformance?.student_name.charAt(0).toUpperCase() + studentPerformance?.student_name.slice(1)}</h2>
                 </div>
             </div>
 
@@ -486,7 +513,7 @@ const StudentPerformance = () => {
 
                     <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', justifyContent: 'flex-end' }}>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
-                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
                     </div>
@@ -786,7 +813,7 @@ const StudentPerformance = () => {
                                     
                                     <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', justifyContent: 'flex-end' }}>
                                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
-                                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
                                     </div>

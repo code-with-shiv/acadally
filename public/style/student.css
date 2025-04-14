@@ -1802,6 +1802,25 @@ mjx-container {
     color: #FF8A00 !important;
 }
 
+.booster-question-segment {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.booster-question-segment span {
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    color:#3EA8FF !important;
+}
+
+.boosterQuestionSegment{
+    color: #3EA8FF !important;   
+}
+
+.booster-question-segment  .boosterQuestionSolution{
+    color: #5E5E5E !important;  
+}
 .question-segment-img {
     width: 35px;
     height: 35px;
@@ -4884,7 +4903,7 @@ input[type=file] {
 
 .btn-lft,
 .btn-rgt {
-    width: 200px;
+    width: 205px;
     padding: 10px 20px;
     border: none;
     background-color: #FFF;
