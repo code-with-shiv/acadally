@@ -578,6 +578,11 @@ const RedinessPerformance = () => {
                                                         }
                                                     >
                                                         <div className="dfac1">
+                                                        {child?.tag && (
+                                                            <button className={child.tag === "Proficient" ? "reportBtnProficient" : child.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
+                                                                {child.tag}
+                                                            </button>
+                                                        )}
                                                             <p className="topcard-txt">{child.lu_name}</p>
                                                         </div>
                                                     </div>
@@ -591,6 +596,11 @@ const RedinessPerformance = () => {
 
                                                     <div className="booster-feedback-topcard3">
                                                         <div className="dfac1">
+                                                        {child?.tag && (
+                                                            <button className={child.tag === "Proficient" ? "reportBtnProficient" : child.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
+                                                                {child.tag}
+                                                            </button>
+                                                        )}
                                                             <p className="topcard-txt">{child.lu_name}</p>
                                                         </div>
                                                     </div>
@@ -617,6 +627,11 @@ const RedinessPerformance = () => {
                                                                     }
                                                                 >
                                                                     <div className="dfac1">
+                                                                    {grandchild?.tag && (
+                                                                        <button className={grandchild.tag === "Proficient" ? "reportBtnProficient" : grandchild.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
+                                                                            {grandchild.tag}
+                                                                        </button>
+                                                                    )}
                                                                         <p className="topcard-txt">
                                                                             {grandchild.lu_name}
                                                                         </p>
@@ -631,6 +646,11 @@ const RedinessPerformance = () => {
                                                                 </div>
                                                                 <div className="booster-feedback-topcard4">
                                                                     <div className="dfac1">
+                                                                        {grandchild?.tag && (
+                                                                            <button className={grandchild.tag === "Proficient" ? "reportBtnProficient" : grandchild.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
+                                                                                {grandchild.tag}
+                                                                            </button>
+                                                                        )}
                                                                         <p className="topcard-txt">
                                                                             {grandchild.lu_name}
                                                                         </p>
@@ -976,7 +996,7 @@ const RedinessPerformance = () => {
                         {selectedChapter === "performance" && (
                             <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
                         )}
-                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
                     </div>
@@ -1220,7 +1240,7 @@ const RedinessPerformance = () => {
                             }
                             style={{ cursor: "pointer" }}>
                             <div className="assignment" style={{ width: '20%' }}>
-                                <p className="chapter-name" style={{ fontWeight: '500', fontSize: '14px' }}>{student.student_name}</p>
+                                <p className="chapter-name" style={{ fontWeight: '500', fontSize: '14px' }}>{student.student_name.charAt(0).toUpperCase() + student.student_name.slice(1)}</p>
                             </div>
                             <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
                                 {(student.flag || student.badge) ? (
@@ -1428,7 +1448,7 @@ const RedinessPerformance = () => {
 
                                 <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', justifyContent: 'flex-end' }}>
                                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
-                                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
                                 </div>
@@ -1507,8 +1527,12 @@ const RedinessPerformance = () => {
 
                         {/* Students Needing Attention */}
                         <div className="triangle-student-category">
-                            <h3 className="triangle-popup-heading" style={{ fontSize: '20px', marginBottom: '10px' }}>Students Needing Attention</h3>
+                            <div style={{display:'flex' , }}>
+                                <h3 className="triangle-popup-heading" style={{ fontSize: '20px', marginBottom: '10px' , width:'61%' }}>Students Needing Attention</h3>
+                                <h3 className="triangle-popup-heading" style={{ fontSize: '20px', marginBottom: '10px' }}>Students Doing Well</h3>
+                            </div>
                             <div className="triangle-student-group">
+                                <>
                                 {Object.keys(studentsNeedingAttention).map((key, index) => (
                                     <div key={index} className={`triangle-group`}>
                                         <h4 style={{ backgroundColor: studentCategoryColors[key]?.main || "#FF6868" }}>
@@ -1527,11 +1551,33 @@ const RedinessPerformance = () => {
                                         ))}
                                     </div>
                                 ))}
+                                </>
+
+                                <>
+                                {Object.keys(studentsDoingWell).filter((key) => !(selectedSubtopic && key === "master")).map((key, index) => (
+                                    <div key={index} className={`triangle-group`}>
+                                        <h4 style={{ backgroundColor: studentCategoryColors[key]?.main || "#9DCA45" }}>
+                                            {key.replace("_", " ").toUpperCase()}
+                                        </h4>
+                                        {studentsDoingWell[key].map((student, i) => (
+                                            <p
+                                                key={i}
+                                                style={{
+                                                    backgroundColor: i % 2 != 0 ? studentCategoryColors[key]?.even : "#fff",
+                                                }}
+                                                className={i % 2 === 0 ? "even-row" : "odd-row"}
+                                            >
+                                                {student}
+                                            </p>
+                                        ))}
+                                    </div>
+                                ))}
+                                </>
                             </div>
                         </div>
 
                         {/* Students Doing Well */}
-                        <div className="triangle-student-category">
+                        {/* <div className="triangle-student-category">
                             <h3 className="triangle-popup-heading" style={{ fontSize: '20px', marginBottom: '10px' }}>Students Doing Well</h3>
                             <div className="triangle-student-group">
                             {Object.keys(studentsDoingWell).filter((key) => !(selectedSubtopic && key === "master")).map((key, index) => (
@@ -1553,7 +1599,7 @@ const RedinessPerformance = () => {
                                     </div>
                                 ))}
                             </div>
-                        </div>
+                        </div> */}
                     </div>
                 </div>
             )}
@@ -1566,8 +1612,7 @@ const RedinessPerformance = () => {
 
                         <div className="dfjs " style={{ marginBottom: '30px' }}>
                             <h3 className="dfa triangle-popup-heading" style={{ gap: '10px' }}>
-                                {studentData.student_name}
-
+                                {studentData.student_name.charAt(0).toUpperCase() + studentData.student_name.slice(1)}
                                 {/* {studentData.student_name} | <span style={{fontSize:"16px"}}>{studentData.chapter_name}</span> */}
 
                                 <div className="tch_repo_tooltip-container" style={{ marginLeft: '10px' }}>
@@ -1640,7 +1685,7 @@ const RedinessPerformance = () => {
                                 </div>
                                 <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', justifyContent: 'flex-end' }}>
                                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
-                                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
                                 </div>

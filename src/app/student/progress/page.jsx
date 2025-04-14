@@ -466,15 +466,8 @@ export default function StudentWeb() {
       {infoCoin && (
         <div className="popup-overlay">
           <div
-            className="popup-box bg-gradian"
+            className="popup-box bg-gradian backgroundImage2"
             ref={infoCoinPopupRef}
-            style={{
-              backgroundColor: "#FFFFFF",
-              backgroundImage: `url('../images/studentimg/coin-bg.png')`,
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "center",
-              backgroundSize: "cover",
-            }}
           >
             <div className="popup-header">
               <h2 style={{ color: "#CE9000" }}> Discovery Coins</h2>
@@ -528,15 +521,8 @@ export default function StudentWeb() {
       {infoGems && (
         <div className="popup-overlay">
           <div
-            className="popup-box bg-gradian"
+            className="popup-box bg-gradian backgroundImage3"
             ref={infoGemsPopupRef}
-            style={{
-              backgroundColor: "#FFFFFF",
-              backgroundImage: `url('../images/studentimg/gems-bg.png')`,
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "center",
-              backgroundSize: "cover",
-            }}
           >
             <div className="popup-header">
               <h2 style={{ color: "#00A763" }}>Gems</h2>

@@ -475,7 +475,7 @@ const BoosterReview = ({ homeId }) => {
         <div className="question-section">
           <div className="question-box">
             <div className="boosterQuestion">
-              <div className="question-segment">
+              <div className="booster-question-segment">
                 <span className="question-segment-img booster-review-icon">
                   <Image
                     src={boosterLUicon}
@@ -484,7 +484,7 @@ const BoosterReview = ({ homeId }) => {
                     alt="Coin Icon"
                   />
                 </span>
-                <span style={{ color: "#3EA8FF" }}>
+                <span className="boosterQuestionSegment" style={{ color: "#3EA8FF" }}>
                   {questions[currentQuestionIndex]?.name || "Question"}
                 </span>
               </div>
@@ -624,12 +624,12 @@ const BoosterReview = ({ homeId }) => {
             </div>
             <div className="question-video">
               <div className=" quiz-popup-btn" style={{ margin: "0px" }}>
-                <div className="question-segment">
+                <div className="booster-question-segment">
                   <span className="question-video-img">
                     {" "}
                     <Image src={HexagonCheck} alt="Coin Icon" />
                   </span>
-                  <span style={{ color: "#5E5E5E" }}>Solution</span>
+                  <span className="boosterQuestionSolution" style={{ color: "#5E5E5E" }}>Solution</span>
                 </div>
               </div>
               <div style={{ marginTop: "10px" }}>

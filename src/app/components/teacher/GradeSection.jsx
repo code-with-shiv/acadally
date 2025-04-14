@@ -1,6 +1,4 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
-import Select from 'react-select';
-// import { FiChevronDown } from 'react-icons/fi';
 import Image from 'next/image';
 import { useSearchParams, useRouter } from "next/navigation";
 import ProgressBar from 'react-bootstrap/ProgressBar';
@@ -91,60 +89,6 @@ const GradeSection = () => {
             setCourseId(course_id2);
         }
     }, []);
-
-    const customStyles = {
-        control: (base) => ({
-            ...base,
-            border: '1px solid #6166AE',
-            boxShadow: '0px 2px 5px rgba(0, 0, 0, 0.1)',
-            borderRadius: '8px',
-            padding: '5px',
-            cursor: 'pointer',
-            '&:hover': {
-                borderColor: '#6166AE',
-            },
-        }),
-
-        valueContainer: (base) => ({
-            ...base,
-            padding: '5px 15px',
-        }),
-        placeholder: (base) => ({
-            ...base,
-            color: '#949494',
-            fontSize: '16px',
-            overflow: "hidden",
-            whiteSpace: "nowrap",
-            textOverflow: "ellipsis",
-        }),
-        singleValue: (base) => ({
-            ...base,
-            color: '#3B3B3B',
-            fontSize: '16px',
-        }),
-        dropdownIndicator: (base) => ({
-            ...base,
-            color: '#6166AE',
-        }),
-        indicatorSeparator: () => ({
-            display: 'none',
-        }),
-
-        option: (styles, { isSelected, isFocused }) => ({
-            ...styles,
-            backgroundColor: isSelected
-                ? '#6166AE26'
-                : isFocused
-                    ? 'rgba(246, 246, 246, 1)'
-                    : 'white',
-            color: isSelected ? '#6166AE' : '#000',
-            cursor: 'pointer',
-            ':hover': {
-                backgroundColor: '#6166AE26',
-                color: '#6166AE',
-            },
-        }),
-    };
 
     const handleDropdownChange = (selectedOption) => {
         setSelectedClass(selectedOption);
@@ -287,16 +231,16 @@ const GradeSection = () => {
     };
     const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
         setIsLoader(true);
-        // Redirect to /report/class with the class_id and course_id as query parameters
         router.push(`chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance&from=classdetails`);
     };
     const handleStudentDetailsClick = (classId, courseId, studentId) => {
         setIsLoader(true);
-        // Redirect to /studentdetails with class_id, course_id, and student_id as query parameters
         router.push(`studentdetails/?class_id=${classId}&course_id=${courseId}&student_id=${studentId}`);
     };
     const handleGoBack = () => {
-        router.back();
+        setIsLoader(true);
+        // router.back();
+        router.push(`/teacher/reports`);
     };
 
     const isFirstRender = useRef(true);
@@ -392,7 +336,7 @@ const GradeSection = () => {
                         Sort by
                     </div>
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
-                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
                 </div>
@@ -520,7 +464,7 @@ const GradeSection = () => {
                             <div key={index} className="chart-section topic-title mb20" onClick={() => handleStudentDetailsClick(class_id, course_id, student.student_id)}  style={{cursor:'pointer'}}>
                                 <div className="assignment" style={{ width: '30%' }}>
                                     <div style={{ height: '50px', width: '50px',}}>
-                                        <Image src={StudentReportIcon} alt="Student Icon" width={50} height={50} />
+                                        <Image src={student.icon} alt="Student Icon" width={50} height={50} />
                                     </div>
                                     <div className="df" style={{ gap: '2px' }}>
                                         <p className="chapter-name" style={{ fontSize: "16px", fontWeight: '500' }}>

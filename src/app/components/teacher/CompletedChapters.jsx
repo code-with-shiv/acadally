@@ -24,7 +24,7 @@ const CompletedChapters = () => {
     const [selectedClass, setSelectedClass] = useState(null);
     const [classId, setClassId] = useState(null); // Class ID for fetching data
     const [courseId, setCourseId] = useState(null); // Course ID for fetching data
-    // const [isLoader, setIsLoader] = useState(false);
+    const [isLoader, setIsLoader] = useState(false);
 
     useEffect(() => {
         const searchParams = new URLSearchParams(window.location.search);
@@ -56,40 +56,45 @@ const CompletedChapters = () => {
     const chapters_count = CompletedChapters?.chapters_count;
 
 
-    const handleStartChapterClick = (chapter) => {
-        setActiveModal('startChapter');
-        fetchData(classId, courseId, chapter.chapter_id, chapter.chapter_name);
-    };
+    // const handleStartChapterClick = (chapter) => {
+    //     setActiveModal('startChapter');
+    //     fetchData(classId, courseId, chapter.chapter_id, chapter.chapter_name);
+    // };
 
     const closeModal = () => {
         setActiveModal(null);
     };
 
     const handleViewDetails = (chapterId, classId, courseId) => {
+        setIsLoader(true);
         router.push(`/teacher/chapter_details?chapter_id=${chapterId}&class_id=${classId}&course_id=${courseId}`);
     };
 
     const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
+        setIsLoader(true);
         router.push(`/teacher/reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
     };
 
     const handleBackButtonClick = () => {
-        const backUrl = `/teacher/class_overview?class_id=${classId}&course_id=${courseId}`;
-        router.push(backUrl);
+        setIsLoader(true);
+        router.push(`/teacher/class_overview?class_id=${classId}&course_id=${courseId}`);
     };
 
     return (
         <div className="class-overview-container">
-            {/* {chaptersLoading ? <Loader /> : ''} */}
             <div className="class-overview-header">
                 <div className="classheading">
-                    <span onClick={handleBackButtonClick} style={{ cursor: 'pointer' }}>
+                    <button onClick={handleBackButtonClick}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
-                    </span>
+                    </button>
                     <h2>Completed Chapters ({chapters_count})</h2>
                 </div>
                 <div className="dropdown-container">
-                    <ClassDropdown onClassChange={handleClassSelect} />
+                    {chaptersLoading ? (
+                        <Skeleton width="250px" height="40px" />
+                    ) : (
+                        <ClassDropdown onClassChange={handleClassSelect} />
+                    )}  
                 </div>
             </div>
 
@@ -106,7 +111,7 @@ const CompletedChapters = () => {
                     </thead>
                     <tbody>
                     {chaptersLoading ? (
-                            Array.from({ length: 3 }).map((_, index) => (
+                            Array.from({ length: 5 }).map((_, index) => (
                                 <tr key={index}>
                                     <td className="student-name">
                                         <div className="student-info">
@@ -119,9 +124,11 @@ const CompletedChapters = () => {
                                     <td className="concept-reach">
                                         <Skeleton width="50px" height="50px" borderRadius="50%" />
                                     </td>
-                                    <td className="learning-index">
-                                        <Skeleton width="80px" height="10px" style={{ marginBottom: '5px' }} />
-                                        <Skeleton width="100%" height="10px" />
+                                    <td>
+                                        <Skeleton width="200px" height="20px" />
+                                    </td>
+                                    <td>
+                                        <Skeleton width="80px" height="25px" />
                                     </td>
                                 </tr>
                             ))
@@ -158,7 +165,6 @@ const CompletedChapters = () => {
                                 </td>
                                 <td className="learning-index" style={{ width: '220px' }}>
                                     <ProgressBar style={{ height: '15px', borderRadius: '2px' }}>
-
                                         <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
                                         <ProgressBar now={chapter.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.proficiency * 100)}%</span>} />
                                         <ProgressBar now={chapter.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.developing * 100)}%</span>} />
@@ -185,6 +191,7 @@ const CompletedChapters = () => {
                     ChapterData={ChapterData}
                 />
             )}
+             {isLoader ? <Loader /> : ""}
         </div>
     );
 };

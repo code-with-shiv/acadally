@@ -50,8 +50,8 @@ const Reports = () => {
 
     useEffect(() => {
         if (selectedSubject?.label) {
-            setIsLoader(true);  // Start the loader when the API calls are made
-            setClassesLoading(true);  // Start loading
+            // setIsLoader(true); 
+            setClassesLoading(true);
 
             const fetchClassesAndAssignedChapters = async () => {
                 try {
@@ -66,9 +66,7 @@ const Reports = () => {
                     setClassesError(error);
                     setAssignedChapterError(error);
                 } finally {
-                    // Only stop the loader if both fetches are done
-                    setIsLoader(false);
-                    setClassesLoading(false);  // Start loading
+                    setClassesLoading(false);
                 }
             };
 
@@ -77,7 +75,6 @@ const Reports = () => {
     }, [selectedSubject?.label]);
 
     const fetchTeacherPerformanceData = async () => {
-        setIsLoader(true);
         try {
             const response = await getTeacherPerformance();
             if (response.status === "success") {
@@ -85,8 +82,6 @@ const Reports = () => {
             }
         } catch (error) {
             console.error("Error fetching teacher performance data:", error);
-        } finally {
-            setIsLoader(false);
         }
     };
 
@@ -95,8 +90,6 @@ const Reports = () => {
 
     const handleSubjectSelect = async (selectedOption) => {
         setSelectedSubject(selectedOption);
-        setIsLoader(true);
-      
         try {
           const response = await getTeacherGradesBySubject(selectedOption.value);
           if (response.status === "success") {
@@ -105,8 +98,6 @@ const Reports = () => {
           }
         } catch (error) {
           console.error("Error fetching subject grades:", error);
-        } finally {
-          setIsLoader(false);
         }
       };
       
@@ -116,9 +107,9 @@ const Reports = () => {
     const gradesToRender = subjectGrades || grades;
 
     const fetchClassPerformanceData = async () => {
-        setIsLoader(true);
         if (!selectedSubject || !selectedGrade) return;
         try {
+            setIsLoader(true); 
             const result = await getTeacherClassPerformance(selectedSubject.value, selectedGrade);
             if (result.status === 'success') {
                 const uniqueSections = result.data.grade_performance.map(section => section.section_name);
@@ -135,9 +126,10 @@ const Reports = () => {
             }
         } catch (error) {
             console.error('Error fetching performance data:', error);
-        } finally {
-            setIsLoader(false);
+        }finally {
+            setIsLoader(false); // ✅ Stop loader after fetch
         }
+
     };
 
     useEffect(() => {
@@ -149,19 +141,14 @@ const Reports = () => {
     }, [selectedSubject, selectedGrade]);
 
     useEffect(() => {
-        setIsLoader(true);
         if (teacherData?.subject_list?.length > 0) {
             setSelectedSubject({ label: teacherData.subject_list[0], value: teacherData.subject_list[0] });
         }
         if (teacherData?.grades?.length > 0) {
             setSelectedGrade(teacherData.grades[0]);
         }
-        setIsLoader(false);
     }, [teacherData]);
 
-
-
-    console.log('AssignedChapter - ', AssignedChapter);
 
     const ongoingChapters = AssignedChapter?.ongoing_chapters?.map((chapter) => ({
         id: chapter.chapter_id,
@@ -203,6 +190,7 @@ const Reports = () => {
     const handleGradeSelection = (grade) => {
         setSelectedGrade(grade);
         setSelectedClass('All')
+        setIsLoader(true);
     };
 
     const customStyles = {
@@ -279,12 +267,12 @@ const Reports = () => {
 
 
     const handleClassClick = (classId, courseId) => {
-        // Redirect to /report/class with the class_id and course_id as query parameters
+        setIsLoader(true);
         router.push(`reports/classdetails/?class_id=${classId}&course_id=${courseId}`);
     };
 
     const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
-        // Redirect to /report/class with the class_id and course_id as query parameters
+        setIsLoader(true);
         router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
     };
     return (
@@ -303,46 +291,51 @@ const Reports = () => {
                         <span className='chapter-name' style={{ fontSize: '18px', color: '#535353' }}>Overall Proficiency Level</span>
                         <div className="tch_repo_tooltip-container">
                             <Image src={Issue} alt="Issue" width={20} height={20} />
-                                <div className="tch_repo_tooltip" style={{left:'-80px', width:'250px'}}>
-                                    <h3>Proficiency</h3>
-                                    <p style={{fontSize:'11px'}}>Represents the distribution across different proficiency levels. Eg. -</p>
-                                    <ProgressBar style={{ height: '15px', borderRadius: '5px' , margin:'5px 0px' }}>
-                                        <ProgressBar now={14}  key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>14%</span>}/>
-                                        <ProgressBar now={7} key={2} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>7%</span>}/>
-                                        <ProgressBar now={15} key={3} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>15%</span>}/>
-                                         <ProgressBar now={64} key={4} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>64%</span>} />
-                                    </ProgressBar>
-                                    <p style={{fontSize:'11px'}}>The above figure means out of total attempted units, 14% are Mastered, 8% are Proficient, 15% are Developing and 64% are in Critical zone.</p>
-                                    <p style={{fontSize:'11px'}}> <b>Note:</b> Proficiency may not total 100% due to rounding.</p>
-                                </div>
+                            <div className="tch_repo_tooltip" style={{left:'-80px', width:'250px'}}>
+                                <h3>Proficiency</h3>
+                                <p style={{fontSize:'11px'}}>Represents the distribution across different proficiency levels. Eg. -</p>
+                                <ProgressBar style={{ height: '15px', borderRadius: '5px' , margin:'5px 0px' }}>
+                                    <ProgressBar now={14}  key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>14%</span>}/>
+                                    <ProgressBar now={7} key={2} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>7%</span>}/>
+                                    <ProgressBar now={15} key={3} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>15%</span>}/>
+                                        <ProgressBar now={64} key={4} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>64%</span>} />
+                                </ProgressBar>
+                                <p style={{fontSize:'11px'}}>The above figure means out of total attempted units, 14% are Mastered, 8% are Proficient, 15% are Developing and 64% are in Critical zone.</p>
+                                <p style={{fontSize:'11px'}}> <b>Note:</b> Proficiency may not total 100% due to rounding.</p>
+                            </div>
                         </div>
 
                     </div>
                     <div style={{ width: '100%' }}>
-                        <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
-                            <ProgressBar
-                                now={teacher_proficiency_level?.proficiency * 100 || 0}
-                                key={1}
-                                style={{ backgroundColor: '#9DCA45' }}
-                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(teacher_proficiency_level?.proficiency * 100) || 0}%</span>}
-                            />
-                            <ProgressBar
-                                now={teacher_proficiency_level?.developing * 100 || 0}
-                                key={2}
-                                style={{ backgroundColor: '#FFCA28' }}
-                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(teacher_proficiency_level?.developing * 100) || 0}%</span>}
-                            />
-                            <ProgressBar
-                                now={teacher_proficiency_level?.critical * 100 || 0}
-                                key={3}
-                                style={{ backgroundColor: '#FD6845' }}
-                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(teacher_proficiency_level?.critical * 100) || 0}%</span>}
-                            />
-                        </ProgressBar>
+
+                        {classesLoading ? (
+                        <Skeleton width="100%" height="40px" />
+                        ) : (
+                            <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
+                                <ProgressBar
+                                    now={teacher_proficiency_level?.proficiency * 100 || 0}
+                                    key={1}
+                                    style={{ backgroundColor: '#9DCA45' }}
+                                    label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(teacher_proficiency_level?.proficiency * 100) || 0}%</span>}
+                                />
+                                <ProgressBar
+                                    now={teacher_proficiency_level?.developing * 100 || 0}
+                                    key={2}
+                                    style={{ backgroundColor: '#FFCA28' }}
+                                    label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(teacher_proficiency_level?.developing * 100) || 0}%</span>}
+                                />
+                                <ProgressBar
+                                    now={teacher_proficiency_level?.critical * 100 || 0}
+                                    key={3}
+                                    style={{ backgroundColor: '#FD6845' }}
+                                    label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(teacher_proficiency_level?.critical * 100) || 0}%</span>}
+                                />
+                            </ProgressBar>
+                        )}
                     </div>
                     <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' , width:'100%' , justifyContent:'flex-end' }}>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
-                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficent</p>
+                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
                     </div>
@@ -364,18 +357,28 @@ const Reports = () => {
 
                         </div>
                         <div className='dfjs reportmainpercent'>
-                            <p style={{ color: '#3EA8FF' }}> {Math.floor(completion * 100) || '0'}%</p>
-                            <div style={{ width: 50 }}>
-                                <CircularProgressbar
-                                    value={completion * 100 || 0}
-                                    strokeWidth={25}
-                                    styles={buildStyles({
-                                        pathColor: `#3EA8FF`,
-                                        textColor: '#3EA8FF',
-                                        trailColor: '#DAE1E8',
-                                    })}
-                                />
-                            </div>
+                            {classesLoading ? (
+                                <div className='dfjs' style={{width:'100%'}}>
+                                    <Skeleton width="60px" height="40px" />
+                                    <Skeleton width="50px" height="45px"  borderRadius="50%" />
+                                </div>
+                            
+                            ) : (
+                                <>
+                                    <p style={{ color: '#3EA8FF' }}> {Math.floor(completion * 100) || '0'}%</p>
+                                    <div style={{ width: 50 }}>
+                                        <CircularProgressbar
+                                            value={completion * 100 || 0}
+                                            strokeWidth={25}
+                                            styles={buildStyles({
+                                                pathColor: `#3EA8FF`,
+                                                textColor: '#3EA8FF',
+                                                trailColor: '#DAE1E8',
+                                            })}
+                                        />
+                                    </div>
+                                </>
+                            )} 
                         </div>
                     </div>
 
@@ -391,13 +394,20 @@ const Reports = () => {
                                 </div>
                             </div>
                         </div>
-
                         <div className='dfjs reportmainpercent'>
-                            <p style={{ color: '#1C4CC3' }}>{Math.floor(accuracy?.overall_accuracy * 100) || 0}% </p>
-                            <Image src={ReportVector} alt="ReportVector" width={50} height={50} />
+                            {classesLoading ? (
+                                <div className='dfjs' style={{width:'100%'}}>
+                                    <Skeleton width="60px" height="40px" />
+                                    <Skeleton width="50px" height="45px"  borderRadius="50%" />
+                                </div>
+                            ) : (
+                                <>
+                                    <p style={{ color: '#1C4CC3' }}>{Math.floor(accuracy?.overall_accuracy * 100) || 0}% </p>
+                                    <Image src={ReportVector} alt="ReportVector" width={50} height={50} />
+                                </>
+                            )} 
                         </div>
                     </div>
-
                 </div>
 
 
@@ -427,161 +437,206 @@ const Reports = () => {
                     <h2>Subject Overview</h2>
                 </div>
                 <div className="dropdown-container">
-                    <Select
-                        instanceId="class-select"
-                        value={selectedSubject}
-                        onChange={handleSubjectSelect}
-                        options={subject_list?.map(subject => ({ label: subject, value: subject }))}
-                        placeholder="Select Subject:"
-                        styles={customStyles}
-                        isSearchable={false}
-                        components={{ DropdownIndicator: () => <FiChevronDown /> }}
-                    />
+                    {classesLoading ? (
+                    <Skeleton width="250px" height="40px" />
+                    ) : (
+                        <Select
+                            instanceId="class-select"
+                            value={selectedSubject}
+                            onChange={handleSubjectSelect}
+                            options={subject_list?.map(subject => ({ label: subject, value: subject }))}
+                            placeholder="Select Subject:"
+                            styles={customStyles}
+                            isSearchable={false}
+                            components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                        />
+                    )}     
                 </div>
             </div>
 
             {/* Grade Tab Section */}
             <div className="gradetab-toggle">
-                {gradesToRender?.map((grade, index) => (
-                    <div
-                        key={index}
-                        className={`grades ${selectedGrade === grade ? "active" : ""}`}
-                        onClick={() => handleGradeSelection(grade)}
-                    >
-                        Grade {grade}
-                    </div>
-                ))}
+                {classesLoading ? (
+                        Array.from({ length: 5 }).map((_, index) => (
+                            <div key={index} style={{display:'flex', gap:'10px' , margin:'5px'}}>
+                                <Skeleton width="180px" height="40px" />
+                            </div>
+                        ))
+                    ) : (
+                        <>
+                        {gradesToRender?.map((grade, index) => (
+                            <div
+                                key={index}
+                                className={`grades ${selectedGrade === grade ? "active" : ""}`}
+                                onClick={() => handleGradeSelection(grade)}
+                            >
+                                Grade {grade}
+                            </div>
+                        ))}
+                    </>
+                )}  
             </div>
 
-
-            {/* Bar Chart Section */}
             <div className="bar-chart-container">
-
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                    <h3 className="chart-title" style={{ margin: '0px', fontSize: '16px', fontWeight: '700', color: '#6166AE' }}>
-                        Grade {selectedGrade}
-                    </h3>
+                    
+                    {classesLoading ? (
+                        <Skeleton width="180px" height="35px" />
+                    ) : (
+                        <h3 className="chart-title" style={{ margin: '0px', fontSize: '16px', fontWeight: '700', color: '#6166AE' }}>
+                            Grade {selectedGrade}
+                        </h3>
+                    )} 
+                    
                     <div className="class-tabs">
-                        {/* Dynamically generate class tabs */}
-                        <button
+
+                    {classesLoading ? (
+                        Array.from({ length: 3 }).map((_, index) => (
+                            <div key={index} style={{margin:'2px'}}>
+                                <Skeleton width="50px" height="20px" />
+                            </div>
+                        ))
+                    ) : (
+                        <>  
+                            <button
                             className={`tab-button ${selectedClass === 'All' ? 'active' : ''}`}
                             onClick={() => setSelectedClass('All')}
-                        >
-                            All
-                        </button>
-                        {sectionNames.map((sectionName, index) => (
-                            <button
-                                key={index}
-                                className={`tab-button ${selectedClass === sectionName ? 'active' : ''}`}
-                                onClick={() => setSelectedClass(sectionName)}
                             >
-                                {sectionName}
+                                All
                             </button>
-                        ))}
+                            {sectionNames.map((sectionName, index) => (
+                                <button
+                                    key={index}
+                                    className={`tab-button ${selectedClass === sectionName ? 'active' : ''}`}
+                                    onClick={() => setSelectedClass(sectionName)}
+                                >
+                                    {sectionName}
+                                </button>
+                            ))}
+                        </>
+                    )} 
+
+
+                       
                     </div>
                 </div>
-                {/* Bar chart rendering */}
-                <ResponsiveContainer width="100%" height={500}>
-                    <BarChart
-                        data={filteredData}
-                        margin={{ top: 20, left: 20, right: 30, bottom: 100 }}
-                    >
-                        <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
-                        <XAxis
-                            dataKey="name"
-                            interval={0}
-                            height={60}
-                            tick={({ x, y, payload }) => {
-                                const { value } = payload;
-                                const truncatedValue = value.length > 20 ? value.substring(0, 20) + '...' : value;
-                                return (
-                                    <g transform={`translate(${x},${y + 5})`}>
-                                        <text
-                                            x={0}
-                                            y={0}
-                                            dy={16}
-                                            textAnchor="end"
-                                            fill="#666"
-                                            transform="rotate(-30)"
-                                            style={{
-                                                fontSize: '12px',
-                                                whiteSpace: 'nowrap',
-                                            }}
-                                        >
-                                            <tspan x="0" dy="10">{truncatedValue}</tspan>
-                                        </text>
-                                    </g>
-                                );
-                            }}
-                        />
-                        {/* Y Axis Configuration with Percentage */}
-                        <YAxis
-                            domain={[0, 100]}
-                            tickFormatter={(tick) => `${tick}%`}
-                        ></YAxis>
-                        <YAxis>
-                            <Label
-                                value="Proficiency"
-                                angle={-90}
-                                position="outsideLeft"
-                                dx={-20}
-                                style={{
-                                    textAnchor: "middle",
-                                    fill: "#6166AE",
-                                    fontWeight: "700",
+
+                {classesLoading ? (
+                    <Skeleton width="100%" height="400px" />
+                ) : (
+                    <ResponsiveContainer width="100%" height={450}>
+                        <BarChart
+                            data={filteredData}
+                            margin={{ top: 20, left: 20, right: 30, bottom: 60 }}
+                        >
+                            <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
+                            <XAxis
+                                dataKey="name"
+                                interval={0}
+                                height={60}
+                                tick={({ x, y, payload }) => {
+                                    const { value } = payload;
+                                    const truncatedValue = value.length > 20 ? value.substring(0, 20) + '...' : value;
+                                    return (
+                                        <g transform={`translate(${x},${y + 5})`}>
+                                            <text
+                                                x={0}
+                                                y={0}
+                                                dy={16}
+                                                textAnchor="end"
+                                                fill="#666"
+                                                transform="rotate(-30)"
+                                                style={{
+                                                    fontSize: '12px',
+                                                    whiteSpace: 'nowrap',
+                                                }}
+                                            >
+                                                <tspan x="0" dy="10">{truncatedValue}</tspan>
+                                            </text>
+                                        </g>
+                                    );
                                 }}
                             />
-                        </YAxis>
-                        <Tooltip
-                            cursor={{ fill: 'transparent' }}
-                            content={({ payload }) => {
-                                if (!payload || payload.length === 0) return null;
-                                const data = payload[0].payload;
-                                return (
-                                    <div style={{ padding: '10px', backgroundColor: '#fff', borderRadius: '5px', boxShadow: '0 2px 5px rgba(0,0,0,0.15)' }}>
-                                        <p style={{ textAlign: 'center' }}>{data.name}</p>
-                                        {Object.keys(data).map((key, index) => {
-                                            if (key !== 'name') {
-                                                return (
-                                                    <p key={index} style={{ margin: '2px 0', fontSize: '13px', color: '#6166AE' }}>
-                                                        <samp> {key} :</samp> {data[key]}
-                                                    </p>
-                                                );
-                                            }
-                                        })}
-                                    </div>
-                                );
-                            }}
-                        />
+                            
+                            <YAxis
+                                domain={[0, 100]}
+                                tickFormatter={(tick) => `${tick}%`}
+                            >
+                                <Label
+                                    value="Proficiency"
+                                    angle={-90}
+                                    position="outsideLeft"
+                                    dx={-20}
+                                    style={{
+                                        textAnchor: "middle",
+                                        fill: "#6166AE",
+                                        fontWeight: "700",
+                                    }}
+                                />
+                            </YAxis>
 
-                        {filteredData.length > 0 &&
-                            Object.keys(filteredData[0])
-                                .filter(key => key !== 'name')
-                                .map((className, index) => (
-                                    <Bar key={index} dataKey={className} fill={colors[index % colors.length]} />
-                                ))
-                        }
+                            <Tooltip
+                                cursor={{ fill: 'transparent' }}
+                                content={({ payload }) => {
+                                    if (!payload || payload.length === 0) return null;
+                                    const data = payload[0].payload;
+                                    return (
+                                        <div style={{ padding: '10px', backgroundColor: '#fff', borderRadius: '5px', boxShadow: '0 2px 5px rgba(0,0,0,0.15)' }}>
+                                            <p style={{ textAlign: 'center' }}>{data.name}</p>
+                                            {Object.keys(data).map((key, index) => {
+                                                if (key !== 'name') {
+                                                    return (
+                                                        <p key={index} style={{ margin: '2px 0', fontSize: '13px', color: '#6166AE' }}>
+                                                            <samp> {key} :</samp> {data[key]}
+                                                        </p>
+                                                    );
+                                                }
+                                            })}
+                                        </div>
+                                    );
+                                }}
+                            />
 
-                    </BarChart>
-                </ResponsiveContainer>
+                            {filteredData.length > 0 &&
+                                Object.keys(filteredData[0])
+                                    .filter(key => key !== 'name')
+                                    .map((className, index) => (
+                                        <Bar key={index} dataKey={className} fill={colors[index % colors.length]} />
+                                    ))
+                            }
 
+                        </BarChart>
+                    </ResponsiveContainer>
+                )}
 
                 {/* Chart Legend */}
                 <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    {filteredData.length > 0 && Object.keys(filteredData[0]).filter(key => key !== 'name').map((className, index) => (
-                        <p key={index} style={{ fontSize: '12px' }}>
-                            <span
-                                style={{
-                                    backgroundColor: colors[index % colors.length],
-                                    width: '15px',
-                                    height: '15px',
-                                    display: 'inline-block',
-                                    marginRight: '5px',
-                                }}
-                            ></span>
-                            {className}
-                        </p>
-                    ))}
+                {classesLoading ? (
+                        Array.from({ length: 3 }).map((_, index) => (
+                            <div key={index} style={{margin:'2px'}}>
+                                <Skeleton width="80px" height="20px" />
+                            </div>
+                        ))
+                    ) : (
+                    
+                    <>
+                        {filteredData.length > 0 && Object.keys(filteredData[0]).filter(key => key !== 'name').map((className, index) => (
+                            <p key={index} style={{ fontSize: '12px' }}>
+                                <span
+                                    style={{
+                                        backgroundColor: colors[index % colors.length],
+                                        width: '15px',
+                                        height: '15px',
+                                        display: 'inline-block',
+                                        marginRight: '5px',
+                                    }}
+                                ></span>
+                                {className}
+                            </p>
+                        ))}
+                    </>
+                )} 
+
                 </div>
             </div>
 
@@ -597,14 +652,12 @@ const Reports = () => {
                         // Shimmer effect for loading
                         Array.from({ length: 4 }).map((_, index) => (
                             <div key={index} className="chapter-card" style={{ width: '150px' }}>
-                                <Skeleton width="30px" height="30px" />
+                                <Skeleton width="40px" height="40px" />
                                 <Skeleton width="100px" height="20px" />
                             </div>
                         ))
                     ) : (
                         classes?.classes?.map((classItem, index) => (
-
-                            // {classes?.classes?.map((classItem, index) => (
                             <div className="chapter-cards" key={index} onClick={() => handleClassClick(classItem.section_id, classItem.course_id)}
                                 style={{ cursor: "pointer", margin: '0px' }}>
                                 <div className="custom-class-card">
@@ -629,7 +682,7 @@ const Reports = () => {
                     className={`toggle-button ${activeTab === "ongoing" ? "active" : ""}`}
                     onClick={() => handleTabChange("ongoing")}
                 >
-                    Ongoing Chapters ( {AssignedChapter?.total_ongoing_chapters})
+                    Ongoing Chapters ({AssignedChapter?.total_ongoing_chapters})
                 </button>
                 <button
                     className={`toggle-button ${activeTab === "ended" ? "active" : ""}`}
@@ -645,17 +698,28 @@ const Reports = () => {
                     // Shimmer effect for loading
                     Array.from({ length: 3 }).map((_, index) => (
                         <div key={index} className="chapter-card" style={{ width: '32%' }}>
-                            <Skeleton width="30px" height="30px" />
-                            <Skeleton width="120px" height="20px" />
-                            <Skeleton width="80%" height="15px" style={{ marginTop: '10px' }} />
-                            <Skeleton width="90%" height="15px" style={{ marginTop: '10px' }} />
-                            <Skeleton circle width="50px" height="50px" style={{ marginTop: '15px' }} />
+                            <div  className='dfjs g10'>
+                                <div className="icon-container">
+                                    <Skeleton width="30px" height="30px" borderRadius="50%" />
+                                </div>
+                                <div className="class-cont" style={{ textAlign: 'left' }}>
+                                    <Skeleton width="80px" height="20px"/>
+                                    <Skeleton width="120px" height="15px" style={{ marginTop: '5px' }}  />
+                                </div>
+                            </div>
+                                <Skeleton width="80%" height="15px" style={{ marginTop: '10px' }} />
+                            <div  className='dfjs g10' style={{width:'100%'}}>
+                                <Skeleton width="90%" height="20px" style={{ marginTop: '10px' }} />
+                                <Skeleton circle width="50px" height="45px" borderRadius="50%"  style={{ marginTop: '15px' }} />
+                            </div>
+                            <div  className='g10' style={{width:'100%' , display:"flex", justifyContent:'flex-end' }}>
+                                <Skeleton width="80px" height="25px"/>
+                                <Skeleton width="80px" height="25px"/>
+                            </div>
                         </div>
                     ))
                 ) : (
                     data.map((chapter, index) => (
-
-                        // {data.map((chapter, index) => (
                         <div key={index} className="chapter-card">
                             <div className='dfjs' style={{ width: '100%', alignItems: 'flex-start' }}>
                                 <div style={{ display: 'flex', gap: '2px' }}>
@@ -690,6 +754,7 @@ const Reports = () => {
                                         <span style={{ fontSize: '10px', color: '#949494', fontWeight: '600' }}>Completion</span>
                                         <div style={{ width: 50 }}>
                                             <CircularProgressbar
+                                                strokeWidth={9}
                                                 value={chapter.completion != null ? (chapter.completion * 100) : 0}
                                                 text={chapter.completion != null ? `${(chapter.completion * 100).toFixed(0)}%` : "0%"}
                                                 styles={buildStyles({
@@ -751,7 +816,7 @@ const Reports = () => {
                     </div>
                 </div>
             </Modal>
-            {/* {isLoader ? <Loader /> : ""} */}
+            {isLoader ? <Loader /> : ""}
         </div>
     );
 };

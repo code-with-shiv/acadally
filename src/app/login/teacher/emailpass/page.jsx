@@ -91,8 +91,9 @@ function EmailPass() {
         router.push("/teacher/dashboard");
       } else {
         setError(true);
+        setIsLoader(false);
       }
-      setIsLoader(false);
+      // setIsLoader(false);
     } catch (error) {
       setError(true);
       setIsLoader(false);

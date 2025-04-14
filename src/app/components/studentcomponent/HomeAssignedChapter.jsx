@@ -21,6 +21,7 @@ import popupImg from "../../../../public/images/studentimg/CoinSparc.svg";
 import Loader from "../../components/studentcomponent/Loader";
 import axiosInstance from "../../auth";
 import JinnyLampbgImg from "../../../../public/images/studentimg/JinnyLampbgImg.svg";
+import TooltipLock from "../../../../public/images/studentimg/TooltipLock.svg";
 const HomeAssignedChapter = ({
   chapterData,
   balanceData,
@@ -63,6 +64,24 @@ const HomeAssignedChapter = ({
   const[boosterResponseIsLoader,setBoosterResponseIsLoader] =useState(false);
   const[startPaaLoader,setstartPaaLoader] =useState(false);
   const [progress, setProgress] = useState(0);
+  const [visibleTooltipId, setVisibleTooltipId] = useState(null);
+
+  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+  // Reference for the tooltip container
+  const tooltipRef = useRef(null);
+  const buttonRef = useRef(null);
+  // const handleTooltipToggle = () => {
+  //   setIsTooltipVisible(!isTooltipVisible);
+  // };
+
+  // 2. Update toggle function to take an ID parameter
+const handleTooltipToggle = (tooltipId) => {
+  if (visibleTooltipId === tooltipId) {
+    setVisibleTooltipId(null); // Close if already open
+  } else {
+    setVisibleTooltipId(tooltipId); // Open this specific tooltip
+  }
+};
 
 
   const [isBoostersectionId, setIsBoostersectionId] = useState(0);
@@ -373,6 +392,14 @@ const HomeAssignedChapter = ({
       if (isLoader) {
         return;
       }
+
+      if (visibleTooltipId !== null && 
+        tooltipRef.current && 
+        !tooltipRef.current.contains(event.target) &&
+        !buttonRef.current.contains(event.target)) {
+      setVisibleTooltipId(null);
+    }
+
       // For regular popups (Readiness, Quest, Milestone, etc.)
       if (
         (showPopup.Readiness ||
@@ -448,7 +475,8 @@ const HomeAssignedChapter = ({
     oopspopShow,
     isBoosterPopupOpen,
     reviewPopClaimShow,
-    isLoader
+    isLoader,
+    visibleTooltipId
   ]);
 
   return (
@@ -535,6 +563,11 @@ const HomeAssignedChapter = ({
             {chapter.crq && chapter.crq.length > 0 && (
               <div className="stage">
                 <div className={isTopSvg ? "stage-icon1" : "stage-icon2"}>
+
+                  <div style={{ fontSize: '12px', cursor: 'pointer' }}
+                      // onClick={chapter.chapter_id == -1 ? handleTooltipToggle : null}
+                      onClick={chapter.chapter_id == -1 ? () => handleTooltipToggle(`tooltip-readiness-${chapter.chapter_id}`) : null}>
+                      <div className="locktooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
                   <span
                     onClick={() =>
                       handleIconClick(
@@ -570,6 +603,32 @@ const HomeAssignedChapter = ({
                       className="progress-icon"
                     />
                   </span>
+
+				{/* {isTooltipVisible && ( */}
+        {visibleTooltipId === `tooltip-readiness-${chapter.chapter_id}` && (
+                          <div className={isTopSvg ? "locktooltip-click1" : "locktooltip-click2"} ref={tooltipRef}>
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                flexDirection: 'row',
+                                gap:'5px'
+                              }}
+                            >
+                              <Image src={TooltipLock}
+                                alt="Issue"
+                                width={50}
+                                height={50}
+                              />
+                              <div className="locktooltip-content">
+                                <h5>Readiness</h5>
+                                <p>Stay tuned! This quiz will unlock soon.</p>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   <p>{chapter.crq[0].module_name}</p>{" "}
                 </div>
                 <Image
@@ -615,7 +674,69 @@ const HomeAssignedChapter = ({
                             style={{ top: index === 0 ? "0px" : "-40px" }}
                           >
                             <div className={currentPath}>
-                              <span
+                              {/* <span
+                                onClick={() =>
+                                  handleIconClick(
+                                    // "Quest",
+                                    activity.module_name,
+                                    topic.name,
+                                    chapter.chapter_id === -1
+                                      ? -1
+                                      : activity.is_topic_open,
+                                    chapter.chapter_id === -1
+                                      ? -1
+                                      : activity.reward_awarded,
+                                    activity.is_topic_submit,
+                                    chapter.school_id,
+                                    chapter.chapter_id,
+                                    chapter.section_id,
+                                    chapter.course_id,
+                                    topic.id,
+                                    activity.no_of_correct,
+                                    activity.total_question,
+                                    activity.percentage,
+                                    false,
+                                    activity.required_gem,
+                                    chapter.chapter_name,
+                                    chapter.subject_name,
+                                    activity?.lu_ids ? activity?.lu_ids : []
+                                  )
+                                }
+                                id={
+                                  activity.module_name == "Quest"
+                                    ? `${topic.id}1`
+                                    : `${topic.id}0`
+                                }
+                              >
+                                {activity.module_name == "Quest" ? (
+                                  <Image
+                                    src={activity.icon}
+                                    width={70}
+                                    height={70}
+                                    className="progress-icon"
+                                    alt="Image"
+                                  />
+                                ) : (
+                                  <Image
+                                    src={activity.icon}
+                                    width={200}
+                                    height={70}
+                                    className="progress-icon"
+                                    alt="Image"
+                                    style={{
+                                      left: "-40px",
+                                      position: "relative",
+                                    }}
+                                  />
+                                )}
+                              </span> */}
+
+<div style={{ fontSize: '12px', cursor: 'pointer' }}
+                      // onClick={chapter.chapter_id == -1 ? handleTooltipToggle : null}
+                      onClick={chapter.chapter_id == -1 ? () => handleTooltipToggle(`tooltip-activity-${topic.id}-${index}`) : null}
+                      >
+                      <div className="locktooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
+                  <span
                                 onClick={() =>
                                   handleIconClick(
                                     // "Quest",
@@ -671,6 +792,32 @@ const HomeAssignedChapter = ({
                                   />
                                 )}
                               </span>
+
+				{/* {isTooltipVisible && ( */}
+        {visibleTooltipId === `tooltip-activity-${topic.id}-${index}` && (
+                          <div className={currentPath == "stage-icon1" ? "locktooltip-click1" : "locktooltip-click2"} ref={tooltipRef}>
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                flexDirection: 'row',
+                                gap:'5px'
+                              }}
+                            >
+                              <Image src={TooltipLock}
+                                alt="Issue"
+                                width={50}
+                                height={50}
+                              />
+                              <div className="locktooltip-content">
+                                <h5>Quest</h5>
+                                <p>Stay tuned! This quiz will unlock soon.</p>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
                               <p>
                                 {activity.module_name == "Quest"
                                   ? activity.module_name
@@ -698,7 +845,15 @@ const HomeAssignedChapter = ({
                 </div>
                 <div className="stage">
                   <div className={isTopSvg ? "stage-icon1" : "stage-icon2"}>
-                    <span
+
+<div style={{ fontSize: '12px', cursor: 'pointer' }}
+                      // onClick={chapter.chapter_id == -1 ? handleTooltipToggle : null}
+                      onClick={chapter.chapter_id == -1 ? () => handleTooltipToggle(`tooltip-milestone-${chapter.chapter_id}`) : null}
+                      >
+                      <div className="locktooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
+                           
+
+ <span
                       onClick={() =>
                         handleIconClick(
                           "Milestone",
@@ -735,6 +890,31 @@ const HomeAssignedChapter = ({
                         className="progress-icon"
                       />
                     </span>
+
+                    {visibleTooltipId === `tooltip-milestone-${chapter.chapter_id}` && (
+                          <div className={isTopSvg ? "locktooltip-click1" : "locktooltip-click2"} ref={tooltipRef}>
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                flexDirection: 'row',
+                                gap:'5px'
+                              }}
+                            >
+                              <Image src={TooltipLock}
+                                alt="Issue"
+                                width={50}
+                                height={50}
+                              />
+                              <div className="locktooltip-content">
+                                <h5>Milestone</h5>
+                                <p>Stay tuned! This quiz will unlock soon.</p>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
                     <p>Milestone</p>
                   </div>
                   <Image
@@ -743,7 +923,7 @@ const HomeAssignedChapter = ({
                     className="progress-show responsive-svg"
                     priority
                   />
-                  {chapter.paa && chapter.paa.length > 0 && (
+                  {/* {chapter.paa && chapter.paa.length > 0 && (
                     <Image
                       className={isTopSvg ? "magicright" : "magicleft"}
                       src={MagicLamp}
@@ -756,7 +936,7 @@ const HomeAssignedChapter = ({
                       }}
                       onClick={() => handleIconClick("magicLamp")}
                     />
-                  )}
+                  )} */}
                   {(isTopSvg = !isTopSvg)}
                 </div>
               </>
@@ -974,13 +1154,10 @@ const HomeAssignedChapter = ({
 {isBoosterPopupOpen && (
         <div className="popup-overlay">
           <div
-            className="booster-popup-box"
+            className="booster-popup-box bg-gradian"
             ref={boosterPopupRef}
             style={{
               backgroundImage: `url('../images/studentimg/booster-gini-bg.png')`,
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "center",
-              backgroundSize: "cover",
               minWidth:'500',
               minHeight:'450px'
             }}
