@@ -453,8 +453,6 @@ export default function AddChapter({ courseid }) {
         setShowPreview(!showPreview);
     };
 
-    const [chapterMessages, setChapterMessages] = useState([]);
-
     const handleSubmit = async () => {
         setIsLoader(true);
         console.log('Submitting course data:', chapters);
@@ -492,32 +490,6 @@ export default function AddChapter({ courseid }) {
                 console.log('Course data updated successfully!');
                 toast.success('Course data updated successfully!');
                 setShowPreview(false);
-
-                // new 
-                // Map the API response to show success/error messages
-                const updatedChapters = response.data.message.data;
-                const newChapterMessages = [];
-                console.log('Updated chapters:', updatedChapters);
-
-                updatedChapters.forEach((chapterUpdate) => {
-                    const chapterId = chapterUpdate.original_config.chapter_id;
-                    const chapterStatus = chapterUpdate.status;
-                    const chapterMessage = chapterUpdate.message;
-
-                    // Find the corresponding chapter in the state
-                    const chapterIndex = chapters.findIndex((chapter) => chapter.id === chapterId);
-                    if (chapterIndex !== -1) {
-                        const chapterName = chapters[chapterIndex].name;
-
-                        if (chapterStatus === "Success") {
-                            newChapterMessages[chapterIndex] = `updated successfully`;
-                        } else {
-                            newChapterMessages[chapterIndex] = `${chapterMessage}`;
-                        }
-                    }
-                });
-                setChapterMessages(newChapterMessages);
-                // end new
             } else {
                 // If the response is not successful, show the dynamic error message from the response
                 console.log('Failed to update course data. Please try again.');
@@ -954,16 +926,7 @@ export default function AddChapter({ courseid }) {
                                                     className='edit-input-txt-orange'
                                                 />
                                             ) : (
-                                                <>
-                                                    <span style={{ cursor: 'pointer' }}>
-                                                    {chapter.name} - 
-                                                    </span>
-                                                    {chapterMessages[chapterIndex] && (
-                                                        <span className={`chapter-status-message ${chapterMessages[chapterIndex].includes('updated successfully') ? 'success' : 'error'}`}>
-                                                            {chapterMessages[chapterIndex]}
-                                                        </span>
-                                                    )}
-                                                </>
+                                                <span style={{ cursor: 'pointer' }}>{chapter.name}</span>
                                             )}
 
                                             <div className="drag-handle">
