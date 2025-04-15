@@ -147,8 +147,8 @@ export default function UserCreation({
       setSelectedFile(file);
       setFileName(file.name);
 
-      let colcheck = file.name.includes("Teacher") ? 2 : 1;
-      let checktype = file.name.includes("Create")
+      let colcheck = file.name.toLowerCase().includes("teacher") ? 2 : 1;
+      let checktype = file.name.toLowerCase().includes("Create")
         ? 1
         : file.name.includes("Update")
           ? 2
