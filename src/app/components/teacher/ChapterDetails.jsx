@@ -202,11 +202,6 @@ const Mensuration = () => {
         )
     );
 
-    if (endConfirmationValue) {
-      console.log('endConfirmationValue', 1);
-    } else {
-      console.log('endConfirmationValue', 2);
-    }
     if (!endConfirmationValue) {
       if (!topic_ids.length) {
         console.warn("No topics selected, sending an empty topic_ids array");

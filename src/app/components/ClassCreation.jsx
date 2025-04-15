@@ -46,7 +46,6 @@ export default function ClassCreation({
   const [isLoader, setIsLoader] = useState(false);
 const[subjectOptionData,setSubjectOptionData] = useState([]);
   const handleClassNameChange = (selectedOption) => {
-    console.log('className',selectedOption);
     const classNumber = selectedOption.value.replace(/\D/g, ""); 
     SetGradeNumber(classNumber);
     if (selectedOption && selectedOption.value === "-1") {
@@ -209,7 +208,7 @@ const[subjectOptionData,setSubjectOptionData] = useState([]);
             },
           }
         );
-        console.log('response', response);
+
         if (response.data.status_code == 200) {
           setSectionPublicId(response.data.data.public_id);
           const options = [
@@ -288,7 +287,6 @@ const[subjectOptionData,setSubjectOptionData] = useState([]);
   
         setSubjectOptionData(subjects);
         }
-        console.log('subjects',response);
       } catch (err) {
         // setError(err.message || "Something went wrong");
       } finally {

@@ -19,8 +19,6 @@ const useApi = ({ url, method = 'GET', body = null, headers = {} }, dependencies
 
     const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
     const fullUrl = `${url}`;
-    console.log('Full API URL:', fullUrl);
-
     try {
       const response = await axiosInstance({
         url: fullUrl,
@@ -33,7 +31,6 @@ const useApi = ({ url, method = 'GET', body = null, headers = {} }, dependencies
       });
 
       setData(response.data); // Set only the response data
-      // console.log('Fetched data:', response.data);
     } catch (err) {
       setError(err.message); // Set the error message only
       console.error('Fetch error:', err.message);

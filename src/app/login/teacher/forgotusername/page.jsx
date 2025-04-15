@@ -159,7 +159,6 @@ function Forgotusername() {
             );
           } else {
             setError(true);
-            console.log(requestresponse.data);
           }
         } catch (error) {
           setError(true);

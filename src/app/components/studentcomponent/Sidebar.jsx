@@ -343,8 +343,6 @@ useEffect(() => {
         <button
           className={`navLink ${activeTab == "home" ? "active" : ""}`}
           onClick={() => {
-            console.log('activeTab',activeTab);
-            console.log("newCourseid:", newCourseid);
             const url = newCourseid > 0 
               ? `student?courseId=${newCourseid}` 
               : `student`;

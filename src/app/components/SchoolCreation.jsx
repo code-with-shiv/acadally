@@ -158,12 +158,8 @@ export default function SchoolCreation({ schoolEditId }) {
       const response = await fetch(DemoLogo.src); // Fetch the imported image
       const blob = await response.blob();
       const file = new File([blob], "DemoLogo.png", { type: "image/png+xml" });
-      // setFile(file);
       // Generate Blob URL
       const url = URL.createObjectURL(blob);
-
-      console.log('url',url);
-      console.log('file',file);
       setSelectedImage(url);
       setUploadImage(file);
     } catch (error) {
@@ -213,7 +209,6 @@ export default function SchoolCreation({ schoolEditId }) {
   
         setBoardsData(boards);
         }
-        console.log('boards',response);
       } catch (err) {
         // setError(err.message || "Something went wrong");
       } finally {
@@ -229,42 +224,23 @@ export default function SchoolCreation({ schoolEditId }) {
       try {
         const response = await axiosInstance.get(`/onboarding/master_config/session/`);
         if(response.data.status == 'success') {
-        // setBoardsData(response.data.data);
-
-        // const formattedSession = {
-        //   label: `${response.data.data.session_start.split("-")[0]} - ${response.data.data.session_end.split("-")[0]}`,
-        //   value: Number(response.data.data.session_id)
-        // };
-
-        // console.log('formattedSession',formattedSession);
         const academicSessions = response.data.data.map((item) => ({
           label: `${item.session_start} - ${item.session_end}`,
           value: `${item.session_id}`,
         }));
-        
-        console.log('academicSessions',academicSessions);
-
-       
         const selectedSession = academicSessions.find(session => session.value == API_SESSION_ID) || null;
-
         // // Set the academic session
         setAcademicSession(selectedSession);
-
         const startYear = selectedSession.label.split("-")[0].trim();
         const endYear = selectedSession.label.split("-")[1].trim();
-              console.log('selectedOption',startYear, endYear);
               const computedStartDate = new Date(`${startYear}-01-01`); // Assuming sessions start on June 1st
               setSessionStartDate(computedStartDate);
               const computedEndDate = new Date(`${startYear}-12-31`); // Assuming sessions start on June 1st
               setSessionEndDate(computedEndDate);
               const computedEndDate2 = new Date(`${endYear}-12-31`);
               setSessionEndDate2(computedEndDate2);
-
-        setAcademicSessions(academicSessions);
-        console.log('selectedSession',selectedSession.label.split("-")[0].trim());
-
-        }
-        console.log('setSessionData',response);
+              setAcademicSessions(academicSessions);
+              }
       } catch (err) {
         // setError(err.message || "Something went wrong");
       } finally {
@@ -374,13 +350,10 @@ export default function SchoolCreation({ schoolEditId }) {
             label: `${response.data.data.session_start.split("-")[0]} - ${response.data.data.session_end.split("-")[0]}`,
             value: Number(response.data.data.session_id)
           };
-
-          console.log('formattedSession',formattedSession);
           setAcademicSession(formattedSession);
 
           const startYear = response.data.data.session_start.split("-")[0];
-    const endYear = response.data.data.session_end.split("-")[0];
-          console.log('selectedOption',startYear, endYear);
+          const endYear = response.data.data.session_end.split("-")[0];
           const computedStartDate = new Date(`${startYear}-01-01`); // Assuming sessions start on June 1st
           setSessionStartDate(computedStartDate);
           const computedEndDate = new Date(`${startYear}-12-31`); // Assuming sessions start on June 1st
@@ -391,7 +364,6 @@ export default function SchoolCreation({ schoolEditId }) {
           setStartDate(response.data.data.session_start);
           setEndDate(response.data.data.session_end);
           setSelectedImage(response.data.data.school_logo);
-          console.log('response.data.data.school_logo',response.data.data.school_logo);
           setActivityTypes({
             readinessQuiz: response.data.data.enabled_features.is_enabled_CRQ,
             topicQuest: response.data.data.enabled_features.is_enabled_PE,
@@ -400,7 +372,6 @@ export default function SchoolCreation({ schoolEditId }) {
             remediationQuiz: response.data.data.enabled_features.is_enabled_PAA,
           });
         } else {
-          console.log("Error response school data:", response.data);
         }
         setIsLoader(false);
       } catch (error) {
@@ -442,8 +413,6 @@ export default function SchoolCreation({ schoolEditId }) {
     startDate,
     endDate,
   ]); //activityTypes
-
-  console.log('DemoLogo',DemoLogo);
   // Handle form submission
   const handleSubmit = async (nextres, schoolEditId) => {
     setIsLoader(true);
@@ -490,8 +459,6 @@ export default function SchoolCreation({ schoolEditId }) {
     if (uploadImage != null) {
       formData.append("school_logo", uploadImage);
     }
-    console.log('uploadImage',uploadImage);
-    console.log('formData',formData);
     // Function to send form data
     async function createSchool() {
       function logFormData(formData) {
@@ -510,7 +477,6 @@ export default function SchoolCreation({ schoolEditId }) {
               },
             }
           );
-          console.log('response111',response);
           if (response.status == 200 || response.status == 201) {
             setschoolId(response.data);
             if (nextres == 1) {
@@ -534,7 +500,6 @@ export default function SchoolCreation({ schoolEditId }) {
               },
             }
           );
-          console.log("next", response);
           if (response.status == 200 || response.status == 201) {
             setschoolId(response.data);
             if (nextres == 1) {
@@ -604,11 +569,9 @@ export default function SchoolCreation({ schoolEditId }) {
     fileInputRef.current.click(); // Trigger click event on file input
   };
   const handleImageUpload = (event) => {
-    console.log('event',event.target.files[0]);
     const file = event.target.files[0];
     if (file) {
       const imageUrl = URL.createObjectURL(file); // Create a temporary URL to preview the image
-      console.log('imageUrl', imageUrl);
       setSelectedImage(imageUrl);
       setUploadImage(file);
     }
@@ -616,22 +579,12 @@ export default function SchoolCreation({ schoolEditId }) {
 
   const handleAcademicSessionChange = (selectedOption) => {
     setAcademicSession(selectedOption);
-    console.log('selectedOption',selectedOption.label);
-    // Extract the start year from the academic session value
-    // const startYear = selectedOption.label.split("-")[0];
-    // const endYear = selectedOption.label.split("-")[1];
     const [startYear, endYear] = selectedOption.label.split("-").map(year => year.trim());
-
-    console.log('startYear',startYear);
-    console.log('selectedOption1',startYear, endYear);
     const computedStartDate = new Date(`${startYear}-01-01`); // Assuming sessions start on June 1st
-    console.log('computedStartDate',computedStartDate);
     setSessionStartDate(computedStartDate);
     const computedEndDate = new Date(`${startYear}-12-31`); // Assuming sessions start on June 1st
-    console.log('computedEndDate',computedEndDate);
     setSessionEndDate(computedEndDate);
     const computedEndDate2 = new Date(`${endYear}-12-31`);
-    console.log('computedEndDate2',computedEndDate2);
     setSessionEndDate2(computedEndDate2);
   };
 
