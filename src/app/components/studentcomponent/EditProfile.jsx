@@ -237,12 +237,12 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
     const file = event.target.files[0];
 
   if (file) {
-    const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+    const maxSize = 3 * 1024 * 1024; // 5MB in bytes
 
     if (file.size > maxSize) {
       // alert("File size must be 5MB or less.");
       event.target.value = ""; // Reset input field
-      toast.error("File size must be 5MB or less.");
+      toast.error("File size must be 3MB or less.");
       return;
     }
 
@@ -667,9 +667,17 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                         width: "100%",
                         height: "2px",
                         backgroundColor: "#ff9800",
+                        marginTop: "1px",
                       }}
                     ></span>
                   </label>
+                  <p style={{
+                    color: "#666666",
+                    fontSize: "14px",
+                    fontWeight: "600",
+                    marginTop: "5px",
+                    textAlign: "center",
+                  }}>File must be less than 3 MB.</p>
 
                   <input
                     type="file"
@@ -678,6 +686,18 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                     onChange={handleImageUpload}
                     style={{ display: "none" }}
                   />
+                  <ToastContainer
+                  position="bottom-center"
+                  autoClose={5000}
+                  hideProgressBar={false}
+                  newestOnTop={false}
+                  closeOnClick
+                  rtl={false}
+                  pauseOnFocusLoss
+                  draggable
+                  pauseOnHover
+                  theme="colored"
+                />
                 </div>
               </div>
 
