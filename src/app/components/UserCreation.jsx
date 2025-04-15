@@ -25,7 +25,7 @@ export default function UserCreation({
   schoolCode,
   board,
 }) {
-  const OnboardingApiUrl = process.env.NEXT_PUBLIC_ONBOARDING_API_URL;
+  const OnboardingApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const [selectedFile, setSelectedFile] = useState(null); // Store selected file
   const [uploadProgress, setUploadProgress] = useState(0); // Store upload progress
   const [isUploading, setIsUploading] = useState(false); // Handle the uploading state
@@ -142,12 +142,8 @@ export default function UserCreation({
   const handleFileUpload = async (event) => {
 
     const file = event.target.files[0];
-    console.log('file', file);
     setISaveFile(file);
-
     if (file) {
-
-      console.log('filename', file.name);
       setSelectedFile(file);
       setFileName(file.name);
 
@@ -172,140 +168,6 @@ export default function UserCreation({
           return prevProgress + 20;
         });
       }, 500); // Increment progress every 500ms for simulation
-
-      // const formData = new FormData();
-      // formData.append("file", file);
-      // let classSegment;
-      // if (colcheck == 2) {
-      //   classSegment = "";
-      // } else {
-      //   classSegment = sectionId ? `class/${sectionId}/` : "";
-      // }
-
-      // let updatevalue = "False";
-      // if (uploadType == 1 || uploadType == null || uploadType == "") {
-      //   updatevalue = "False";
-      // } else {
-      //   updatevalue = "True";
-      // }
-
-      // const url = `onboarding/upload-csv/school/${schoolId}/${classSegment}?is_UPDATE=${updatevalue}`;
-      // try {
-      //   const responseData = await axiosInstance.post(url, formData, {
-      //     headers: {
-      //       "Content-Type": "multipart/form-data",
-      //     },
-      //   });
-      //   let response;
-
-      // if (typeof responseData.data == "string") {
-      //   // Replace 'NaN' with 'null' to make it valid JSON
-      //   const sanitizedData = responseData.data.replace(/NaN/g, "null");
-      //   try {
-      //     response = JSON.parse(sanitizedData);
-      //   } catch (error) {
-      //     console.error("Error parsing JSON:", error);
-      //     return;
-      //   }
-      // } else {
-      //   response = responseData.data;
-      // }
-      // console.log('responseData',response);
-      // if (responseData.status == 200) {
-      //   setIsUploaded(true);
-      //   const transformAnomalyRows = (anomalyRows) => {
-      //     if (!Array.isArray(anomalyRows)) {
-      //       console.error("anomalyRows is not an array:", anomalyRows);
-      //       return [];
-      //     }
-      //     return anomalyRows.map((row) => {
-      //       const rowDetails = row.row_details || {};
-      //       const allErrors = row.anamolies
-      //         .map((anomaly) => anomaly.error)
-      //         .join(", ");
-      //       const orpassowrd =
-      //         uploadType == 2
-      //           ? null
-      //           : { password: rowDetails.password || "" };
-      //       const actiontypevalue =
-      //         uploadType == 1 || uploadType == null || uploadType == ""
-      //           ? "Create"
-      //           : "Update";
-
-      //       return {
-      //         firstName: rowDetails.firstname || "",
-      //         lastName: rowDetails.lastname || "",
-      //         class: rowDetails.classcode || "",
-      //         role: rowDetails.role1 || "",
-      //         email: rowDetails.email || "",
-      //         gender: rowDetails.gender || "",
-      //         mobile: rowDetails.phone1 ? `${rowDetails.phone1}` : "",
-      //         errorType: allErrors,
-      //         actionType: actiontypevalue,
-      //         coursecode: rowDetails.coursecode,
-      //         username: rowDetails.username || "",
-      //         ...orpassowrd,
-      //         admissionID: rowDetails.profile_field_admission_number || "",
-      //       };
-      //     });
-      //   };
-
-      //   const transformApplicableRows = (applicableRows) => {
-      //     if (!Array.isArray(applicableRows)) {
-      //       console.error("applicableRows is not an array:", applicableRows);
-      //       return [];
-      //     }
-      //     return applicableRows.map((row) => {
-      //       const rowDetails = row.row_details || {};
-      //       const orpassowrd =
-      //         uploadType == 2
-      //           ? null
-      //           : { password: rowDetails.password || "" };
-      //       const actiontypevalue =
-      //         uploadType == 1 || uploadType == null || uploadType == ""
-      //           ? "Create"
-      //           : "Update";
-
-      //       return {
-      //         firstName: rowDetails.firstname || "",
-      //         lastName: rowDetails.lastname || "",
-      //         class: rowDetails.classcode || "",
-      //         role: rowDetails.role1 || "",
-      //         email: rowDetails.email || "",
-      //         gender: rowDetails.gender || "",
-      //         mobile: rowDetails.phone1 ? `${rowDetails.phone1}` : "",
-      //         errorType: "", // No errors for applicable rows
-      //         actionType: actiontypevalue,
-      //         coursecode: rowDetails.coursecode,
-      //         admissionID: rowDetails.profile_field_admission_number || "",
-      //         ...orpassowrd,
-      //         username: rowDetails.username || "",
-      //       };
-      //     });
-      //   };
-
-      //   const anomalyRowsFormatted = transformAnomalyRows(
-      //     response.data.anomaly_rows || []
-      //   );
-      //   const applicableRowsFormatted = transformApplicableRows(
-      //     response.data.applicable_rows || []
-      //   );
-
-      //   const allRowsFormatted = [
-      //     ...anomalyRowsFormatted,
-      //     ...applicableRowsFormatted,
-      //   ];
-      //   localStorage.setItem(
-      //     "allErrors",
-      //     response.data.total_error_count || 0
-      //   );
-      //   localStorage.setItem("allRows", JSON.stringify(allRowsFormatted));
-      // } else {
-      // }
-      // } catch (error) {
-      //   setIsUploaded(false);
-      //   console.error("Error uploading file:", error);
-      // }
     }
     if (file && file.type !== "text/csv") {
       toast.error("Please upload a valid CSV file.", {
@@ -553,7 +415,6 @@ export default function UserCreation({
     setIsLoader(true);
 
     if (fileSave) {
-      console.log('filename', fileSave.name);
       setSelectedFile(fileSave);
       setFileName(fileSave.name);
 
@@ -617,7 +478,6 @@ export default function UserCreation({
         } else {
           response = responseData.data;
         }
-        console.log('responseData', response);
         if (responseData.status == 200) {
           setIsUploaded(true);
           const transformAnomalyRows = (anomalyRows) => {

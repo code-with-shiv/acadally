@@ -59,9 +59,6 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
       });
       setIsloader(false);
       toast.success("Profile updated successfully!");
-    // router.push(`/student/profile`);
-      console.log("Student details updated:", response.data);
-      
     } catch (error) {
       toast.error("Failed to update student details");
       setIsloader(false);     
@@ -70,7 +67,6 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
         error.response?.data || error.message
       );
     }
-    // console.log("Updated profile data:", formData);
   };
 
   const handleGoBack = () => {
@@ -99,9 +95,6 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
       setSectionName(sectionName);
       setSchoolName(schoolName);
       setGender(gender);
-
-      console.log('dob1',dob1);
-
       if (dob1 == null || dob1 == '') {
         setDob(dob1);
       } else {
@@ -181,7 +174,6 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
       setIsOtpOpen(false);
       setOtp(Array(6).fill("")); // Reset OTP input fields
       inputRefs.current[0]?.focus(); // Move focus to first input field
-      console.log("OTP request successful:", response);
     } catch (error) {
         toast.error("Invalid OTP");
       setErrorMessage("Invalid OTP");
@@ -333,13 +325,10 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
 
       setIsloader(false);
       setIsOtpOpen(true);
-      console.log("OTP request successful:", response.data);
-      
     } catch (error) {
         setIsloader(false);
         setIsOtpOpen(false);
         emailValue === "email" ? toast.error('Failed to send OTP') : toast.error('Failed to send OTP');
-        
       console.error(
         "Failed to send OTP:",
         error.response?.data || error.message

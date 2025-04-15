@@ -126,26 +126,14 @@ function Forgotpassword() {
 
   useEffect(() => {
     if (submit) {
-      
       setIsLoader(true);
-      // function isUsername(input) {
-      //   // Return true if there is no "@" symbol in the string, otherwise false
-      //   return !input.includes("@");
-      // }
-      
-      // Example usage
-      // const isUser = isUsername(username);
-      // console.log("dddddd",username);
-      // if (isUser) {
         let apiUrl;
         let userdata;
         let userdatanew;
         let requestdata;
         apiUrl = `${leapApiUrl}onboarding/check-credential/`;
-        
         userdatanew = { credentials: username, role: userrole };
         userdata = { username: username };
-       
         const apiCall = async () => {
           try {
             const response = await axios.post(apiUrl, userdatanew, {
@@ -153,7 +141,6 @@ function Forgotpassword() {
                 "Content-Type": "application/json",
               },
             });
-            console.log('response1',response);
             if (response.status === 200 && response.data.valid) {
               setError(false);
               const requestresponse = await axios.post(
@@ -165,7 +152,6 @@ function Forgotpassword() {
                   },
                 }
               );
-              console.log('requestresponse',requestresponse);
               if (requestresponse.status === 200) {
                 router.push(
                   `/login/student/mobileotp?data=${username}&action=forgotpassword`

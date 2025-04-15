@@ -184,7 +184,6 @@ const Feedback = ({ studentId }) => {
         }
       } catch (err) {
         setIsLoader(false);
-        console.log("Error", err);
       } finally {
       }
     };

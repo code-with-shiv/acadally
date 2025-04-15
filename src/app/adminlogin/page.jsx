@@ -9,8 +9,7 @@ import loginlogo from '../../../public/images/white_logo.svg';
 import { useRouter } from "next/navigation";
 import Loader from "../components/Loader";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_ONBOARDING_API_URL
-console.log('API_BASE_URL',API_BASE_URL);
+const API_BASE_URL = process.env.NEXT_PUBLIC_LEAP_API_URL
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -45,17 +44,13 @@ export default function Login() {
       );
 
       if (response.status == 200) {
-        console.log("Login successful", response.data);
         // Handle success: redirect, store tokens, etc.
         const { access, refresh } = response.data;
-        console.log('Login successful', access, refresh);
       // Store tokens in localStorage (or sessionStorage if you prefer)
       localStorage.setItem("accessToken", access);
       localStorage.setItem("refreshToken", refresh);
       localStorage.setItem("admin", "admin");
-      console.log('Login successful', access, refresh);
       router.push('/onboarding');
-      // setIsLoader(false);
       } else {
         console.error("Login failed:", response.data);
         setErrorMessage("Invalid credentials");

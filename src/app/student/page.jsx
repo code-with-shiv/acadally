@@ -76,17 +76,6 @@ export default function StudentWeb() {
     statusparam ? setChapterStatus(statusparam) : 0;
   }, [chapterIdparam, courseIdparam, statusparam]);
 
-  // useEffect(() => {
-  //   // console.log('chapterStatuschapterStatus',chapterStatus);
-  //   if (chapterStatus == 1) {
-  //     setActiveTab('progress');
-  //   } else {
-  //     setActiveTab('home');
-  //     setCourseId(0);
-  //   }
-
-  // }, [chapterStatus]);
-
   // Function to toggle the sidebar
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -128,18 +117,12 @@ export default function StudentWeb() {
   }, [reCallCard, key]);
 
   useEffect(() => {
-    // console.log('courseId',courseId);
     if (subjectData && subjectData.data && subjectData.data.length > 0) {
       // Example logic: setting courseId based on the first item in subjectData
       const firstSubject = subjectData.data[0];
       if (firstSubject.course_id && courseId < 1) {
         setCourseId(firstSubject.course_id);
       }
-
-      // if (newCourseId) {
-      //   console.log('B');
-      //   setCourseId(newCourseId);
-      // }
     }
   }, [subjectData, key]);
 

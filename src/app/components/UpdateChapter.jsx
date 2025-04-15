@@ -20,7 +20,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { useSearchParams } from 'next/navigation';
 
 
-const leapApiUrl = process.env.NEXT_PUBLIC_ONBOARDING_API_URL;
+const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
 const yourBearerToken = process.env.NEXT_PUBLIC_BEARER_TOKEN;
 
 

@@ -353,8 +353,6 @@ const Quiz = () => {
           `studentapis/gen_or_get_save_data`,
           { params: apiParams }
         );
-        // console.log('response',response.data.data.question_data.length);
-
         if(response?.data?.status == "Success"){
           // setQuestionLengthCheck(true);
 
@@ -786,10 +784,7 @@ const Quiz = () => {
 
   const handleReportClick = () => {
     const currentQuestion = questions[currentQuestionIndex];
-
-    console.log('currentQuestion',currentQuestion.questionId);
     setReportedQuestionId(currentQuestion.questionId);
-    // console.log()
     setShowReportPopup(true); // Open modal
     // Report
   };

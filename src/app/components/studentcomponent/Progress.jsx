@@ -60,7 +60,7 @@ const Progress = ({
   return (
     <div className="progress-container">
       <h2 className="progresstitle">
-        All Chapters ({progressData.data.length})
+        All Chapters ({progressData?.data?.length > 0 ? progressData?.data?.length : 0})
         <div className="std_repo_tooltip-container">
           <button
             onClick={() => setIsPopupOpenTooltip(true)}
@@ -297,7 +297,8 @@ const Progress = ({
             );
           })
         ) : (
-          <Loader />
+          // <Loader />
+          ""
         )}
       </div>
       {isLoader ? <Loader /> : ""}

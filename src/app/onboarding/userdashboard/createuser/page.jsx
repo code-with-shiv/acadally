@@ -79,10 +79,8 @@ export default function CreateUserOneByOne() {
         const response = await axiosInstance.get(apiUrl, {
           headers: {
             "Content-Type": "application/json",
-            // Authorization: `Bearer ${yourBearerToken}`,
           },
         });
-        console.log('sections_courses',response);
         if (response.status == 200) {
           const classOptionsdata = [
             ...response.data.data.map((item) => ({

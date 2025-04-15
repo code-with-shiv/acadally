@@ -392,7 +392,6 @@ export default function ClassGrouping({
 
   const handleEdit = useCallback(
     (index) => {
-      console.log('index',index);
       setSectionPublicId(index.courseId);
       const coursename = index.courseName;
       const subjectname = index.subject;
@@ -486,8 +485,6 @@ export default function ClassGrouping({
       Class: item.sections, // Use the full sections string
       Status: item.is_chapter_added ? "Created" : "Not Created",
     }));
-
-    console.log('csvData',csvData);
     // Convert the csvData to a CSV string using Papa.unparse
     const csvString = Papa.unparse(csvData);
     // Create a Blob from the CSV string
@@ -671,7 +668,6 @@ export default function ClassGrouping({
           }
         );
         if (response.status == 200) {
-          console.log('response',response);
           const extractedData = response.data.data.map((item) => {
             return {
               courseId: item.course_id,
@@ -718,7 +714,6 @@ export default function ClassGrouping({
   
         setSubjectOptionData(subjects);
         }
-        console.log('subjects',response);
       } catch (err) {
         // setError(err.message || "Something went wrong");
       } finally {

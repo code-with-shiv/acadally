@@ -64,7 +64,6 @@ function MobileOtp() {
       
         setUserNumber(mobile);
     }
-    console.log("mobile", mobile);
     if(email) {
       setUserEmail(email);
     }
@@ -73,8 +72,7 @@ function MobileOtp() {
       setUserMobileNumber(mobilenumber);
     }
   }, [mobile,mobilenumber,email]);
-  
-  console.log(userNumber , userEmail);
+
   useEffect(() => {
     if (action) {
       setUserAction(action);
@@ -302,7 +300,6 @@ function MobileOtp() {
               }
             );
             if (otpResponse.status === 200) {
-              console.log("otp send");
             } else {
               console.error(
                 "Failed to generate OTP:",
