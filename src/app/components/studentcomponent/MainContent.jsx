@@ -111,6 +111,8 @@ const MainContent = () => {
                 src={Readiness}
                 alt="Readiness"
                 className="progress-icon"
+                width={70}
+                height={70}
               />
             </span>
             <p>Readiness</p>
@@ -129,7 +131,12 @@ const MainContent = () => {
         <div className="stage">
           <div className="stage-icon2">
             <span onClick={() => handleIconClick("quest")}>
-              <Image src={Quest} alt="Quest" className="progress-icon" />
+              <Image 
+              src={Quest} 
+              alt="Quest" 
+              className="progress-icon" 
+              width={70}        
+              height={70}/>
             </span>
             <p>Quest</p>
           </div>
@@ -143,6 +150,8 @@ const MainContent = () => {
             alt="Magic Lamp"
             style={{ position: "relative", left: "-35%", top: "-15px" }}
             onClick={() => handleIconClick("magicLamp")}
+            width={200}
+            height={70}
           />
         </div>
         <div className="topic-name-container">
@@ -157,6 +166,8 @@ const MainContent = () => {
                 src={Milestone}
                 alt="Milestone"
                 className="progress-icon"
+                width={70}
+                height={70}
               />
             </span>
             <p>Milestone</p>
@@ -171,7 +182,12 @@ const MainContent = () => {
       <div className="sticky">
         <div className="progress-head">
           <div className="progress-head-icon">
-            <Image src={TreeIcon} alt="Readiness" className="progress-show" />
+            <Image 
+            src={TreeIcon} 
+            alt="Readiness" 
+            className="progress-show" 
+            width={70}
+            height={70}/>
           </div>
           <div>
             <span>Know your Progress</span>
@@ -186,7 +202,12 @@ const MainContent = () => {
         <div className="stage">
           <div className="stage-icon1">
             <span onClick={() => handleIconClick("sapling")}>
-              <Image src={Sapling} alt="Sapling" className="progress-icon" />
+              <Image 
+              src={Sapling} 
+              alt="Sapling" 
+              className="progress-icon"
+              width={70}
+              height={70} />
             </span>
             <p>Beginner</p>
           </div>
@@ -199,7 +220,12 @@ const MainContent = () => {
         <div className="stage" style={{ top: "-40px" }}>
           <div className="stage-icon2">
             <span onClick={() => handleIconClick("plant")}>
-              <Image src={Plant} alt="Plant" className="progress-icon" />
+              <Image 
+              src={Plant} 
+              alt="Plant" 
+              className="progress-icon" 
+              width={70}
+              height={70}/>
             </span>
             <p>Developing</p>
           </div>
@@ -212,7 +238,12 @@ const MainContent = () => {
         <div className="stage" style={{ top: "-100px" }}>
           <div className="stage-icon1">
             <span onClick={() => handleIconClick("tree")}>
-              <Image src={Tree} alt="Tree" className="progress-icon" />
+              <Image 
+              src={Tree} 
+              alt="Tree" 
+              className="progress-icon" 
+              width={70}
+              height={70}/>
             </span>
             <p>Proficient</p>
           </div>
@@ -225,7 +256,12 @@ const MainContent = () => {
         <div className="stage" style={{ top: "-120px", left: "20px" }}>
           <div className="stage-icon2">
             <span onClick={() => handleIconClick("master")}>
-              <Image src={Master} alt="Master" className="progress-icon" />
+              <Image 
+              src={Master} 
+              alt="Master" 
+              className="progress-icon" 
+              width={70}
+              height={70}/>
             </span>
             <p>Master</p>
           </div>

@@ -5,8 +5,8 @@ import Loader from "../../../components/teacher/Loader";
 
 const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => {
     const [isLoading, setIsLoading] = useState(false);
-    const [dueDate, setDueDate] = useState('');
     const [isLoader, setIsLoader] = useState(false);
+    const [dueDate, setDueDate] = useState('');
     // Set dueDate when the component mounts or when isOpen changes
     useEffect(() => {
         if (isOpen) {
@@ -139,6 +139,7 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
                     </button>
                 </div>
             </div>
+            {isLoader ? <Loader /> : ""}
         </div>
     );
 };

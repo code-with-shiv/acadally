@@ -1439,7 +1439,7 @@ input:checked+.slider:before {
 }
 
 .questionOption img{
-  max-width: 290PX;
+  max-width: 250PX;
 }
 
 .questionOption p{
@@ -3457,7 +3457,7 @@ span.unassigned.fw {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  width: 180px;
+  width: 100%;
   display: inline-block;
 }
 

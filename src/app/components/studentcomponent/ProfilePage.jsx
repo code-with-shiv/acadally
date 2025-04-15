@@ -32,6 +32,14 @@ const ProfilePage = ({ subjectData }) => {
     setIsloader(true);
     router.push(`/student/editprofile`);
   };
+  const borderColors = [
+    "#FF8A00",
+    "#FA8072",
+    "#8078BE",
+    // "#60B7FF",
+    "#9376E4",
+    "#96AF66",
+  ];
   return (
     <div className="profile-container">
       {subjectData && subjectData.data ? (
@@ -44,14 +52,13 @@ const ProfilePage = ({ subjectData }) => {
               <h4>My Space</h4>
             </div>
 
-            <div className="dfa signOutButton" style={{ gap: "10px" }}>
+            <div className="dfa signOutButton" style={{ gap: "10px" , cursor:'pointer' }}  onClick={() => setshowSignOutPopup(true)}>
               <p> Sign Out</p>
               <Image
                 src={Studentlogout}
                 alt="Log Out"
                 width={30}
                 height={30}
-                onClick={() => setshowSignOutPopup(true)}
               />
             </div>
           </div>
@@ -113,6 +120,9 @@ const ProfilePage = ({ subjectData }) => {
                       className={`profile-badge-item ${
                         badge.collected > 0 ? "" : ""
                       }`}
+                      style={{
+                        border: `1px solid ${borderColors[index]}`,
+                      }}
                     >
                       <div className="profile-badge-details">
                         <Image
