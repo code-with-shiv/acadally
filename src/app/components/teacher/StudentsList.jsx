@@ -75,6 +75,7 @@ const Students = () => {
     };
 
     const studentsData = studentsList?.students?.map((student) => ({
+        student_id: student.student_id,
         name: student.student_name,
         completion: student.completion,
         learningIndex: student.learning_index || 0,
@@ -143,6 +144,12 @@ const Students = () => {
         router.push(`/teacher/class_overview?class_id=${class_id}&course_id=${course_id}`);
     };
 
+        // Handle row click
+        const handleRowClick = (student_id) => {
+            // Redirect to the student's profile page with query params
+            router.push(`/teacher/reports/studentdetails?class_id=${class_id}&course_id=${course_id}&student_id=${student_id}`);
+        };
+
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
@@ -207,7 +214,11 @@ const Students = () => {
                         ) : (
 
                             studentsData.map((student, index) => (
-                                <tr key={index}>
+                                // add link to student profile
+                                <tr key={index} 
+                                onClick={() => handleRowClick(student.student_id)} // On row click, navigate to the student details page
+                                style={{ cursor: 'pointer', "border-bottom": "1px solid #efefef" }}
+                                >
                                     <td className="student-name">
                                         <div className="student-info">
                                             <div className="icon-container">
