@@ -82,7 +82,6 @@ export default function TeacherStudentList({
               value: item.public_id,
               label: item.section_name,
             }));
-            console.log('formattedData', formattedData);
             // Check if the array is empty
             if (formattedData.length === 0) {
               console.warn("No data found.");
@@ -91,7 +90,6 @@ export default function TeacherStudentList({
             return formattedData;
           };
           const result = convertToValueLabel(response.data.data);
-          console.log('result1', result);
           setClassSection(result);
         }
       } catch (error) {
@@ -344,8 +342,6 @@ export default function TeacherStudentList({
     if (status) {
       apiUrl += `&onboarding_state=${onboarding_state}`;
     }
-    console.log('apiUrlapiUrl', apiUrl);
-
     try {
       // Make API call to get user data in JSON format
       const response = await axiosInstance.get(
@@ -1022,20 +1018,8 @@ const FilterBox = ({
   const filteredClasses = classOptions.filter((classOption) =>
     classOption.label.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  // useEffect(() => {
-  //   console.log("Filtering",sectionId);
-  //   setSelectedClasses((prevSelected) =>
-  //     prevSelected.includes(sectionId)
-  //       ? prevSelected.filter((item) => item !== sectionId)
-  //       : [...prevSelected, sectionId]
-  //   );
-
-  // }, [sectionId]);
-
   // Handle checkbox selection
   const handleCheckboxChange = (value) => {
-    console.log('value', value);
     setSelectedClasses((prevSelected) =>
       prevSelected.includes(value)
         ? prevSelected.filter((item) => item !== value)
@@ -1058,10 +1042,7 @@ const FilterBox = ({
       setCallApi((prev) => (prev === 0 ? 1 : 0));
     }
     setSectionId(0);
-    console.log('apply', selectedClasses);
-    console.log('onboardingStatus', onboardingStatus);
     setAppliedFilters([...selectedClasses]); // Persist the selection
-
     setOnboardingStatusApplied(onboardingStatus);
     toggleFilter(); // Close the modal
   };

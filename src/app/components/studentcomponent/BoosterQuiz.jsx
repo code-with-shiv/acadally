@@ -272,19 +272,14 @@ const BoosterQuiz = ({ homeId }) => {
   }, []);
 
   const handleReportClick = () => {
-    // setRecallLatex(prev => prev + 1);
-
-    console.log('test');
     setTextareaValue("");
     const currentQuestion = questions[currentQuestionIndex];
-    console.log('currentQuestion',currentQuestion);
     setReportedQuestionId(currentQuestion.questionid);
     setShowReportPopup(true); // Open modal
     // Report
   };
 
   const handleSubmit = async () => {
-    // setRecallLatex(prev => prev + 1);
 
     setIsloader(true);
     const selectedIssues = Object.keys(checkboxValues).filter(

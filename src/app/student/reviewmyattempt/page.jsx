@@ -245,10 +245,8 @@ const Quiz = () => {
   };
 
   const handleReportClick = () => {
-    console.log('questions',questions);
     setTextareaValue("");
     const currentQuestion = questions[currentQuestionIndex];
-    console.log('currentQuestion',currentQuestion);
     setReportedQuestionId(currentQuestion.question_id);
     setShowReportPopup(true);
   };

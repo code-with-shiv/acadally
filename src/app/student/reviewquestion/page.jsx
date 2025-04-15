@@ -283,10 +283,8 @@ const ReviewQuestion = () => {
   };
 
   const handleReportClick = () => {
-    console.log('questions',responseData);
     setTextareaValue("");
     const currentQuestion = responseData[currentQuestionIndex];
-    console.log('currentQuestion',currentQuestion);
     setReportedQuestionId(currentQuestion.question_id);
     setShowReportPopup(true);
   };

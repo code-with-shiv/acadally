@@ -202,16 +202,10 @@ const Mensuration = () => {
         )
     );
 
-    if (endConfirmationValue) {
-      console.log('endConfirmationValue', 1);
-    } else {
-      console.log('endConfirmationValue', 2);
-    }
     if (!endConfirmationValue) {
       if (!topic_ids.length) {
         console.warn("No topics selected, sending an empty topic_ids array");
         toast.error('Atleast 1 topic is required to assign');
-        setIsLoading(false);
         setIsAssignModalOpen(false);
         return;
       }
@@ -836,10 +830,15 @@ const Mensuration = () => {
                             <span className="class-students fw">
                               Assignment - {topic.assignments.length}
                             </span>
-                            <span className="vertical-line"></span>
-                            <span className="class-students fw">
-                              Multimedia - {topic.multimedias.length}
-                            </span>
+                            {/* if multimedias length is greater than 0 then show */}
+                            {topic.multimedias.length > 0 && (
+                              <>
+                                <span className="vertical-line"></span>
+                                <span className="class-students fw">
+                                  Multimedia - {topic.multimedias.length}
+                                </span>
+                              </>
+                            )}
                           </div>
                           <div className="topic-status">
                             {topic.topic_status === null ? (

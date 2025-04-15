@@ -67,9 +67,7 @@ export default function SchoolTable({
         accessor: "action",
         disableSortBy: true,
         Cell: ({ row }) => (
-          console.log('row',row),
           <ActionMenu
-          
             schoolId={row.original.id}
             schoolNameValue={row.original.name}
             schoolShortcodeValue={row.original.school_shortcode}
@@ -110,61 +108,11 @@ export default function SchoolTable({
   const handleModalClose = () => {
     setShowModal(false);
   };
-  // const handleDeleteSchool = async () => {
-  //   // setShowModal(false);
-
-  //   console.log('schoolName',schoolName);
-  // console.log('schoolIdDelete',schoolIdDelete);
-  //   let matchString = `Delete ${schoolName}`;
-  //   if (matchString == confirmText) {
-  //     const formData = new FormData();
-  //   formData.append("deleted", true);
-  //   // Function to send form data
-  //   async function delete_School() {
-  //     function logFormData(formData) {
-  //       for (const [key, value] of formData.entries()) {
-  //       }
-  //     }
-  //     logFormData(formData);
-  //     try {
-  //       if (schoolIdDelete > 0) {
-  //         const formData = new FormData();
-  //         formData.append("deleted", true);
-  //         // formData.append("session_id",2);
-  //         const response = await axiosInstance.patch(
-  //           `onboarding/schools/${schoolIdDelete}/update`,
-  //           formData,
-  //           {
-  //             headers: {
-  //               "Content-Type": "multipart/form-data", // Important for form data
-  //             },
-  //           }
-  //         );
-  //         setOpenMenu(false);
-  //         if (response.status == 200 || response.status == 201) {
-  //           // setReqValue((prevValue) => 1 - prevValue);
-  //           setReqValue((prev) => (prev == 0 ? 1 : 0));
-  //         }
-  //       }
-  //     } catch (error) {
-  //       setOpenMenu(false);
-  //       console.error(
-  //         "Error creating school:",
-  //         error.response?.data || error.message
-  //       );
-  //     }
-  //   }
-  //   delete_School();
-  //   } else {
-  //     console.log("Text does not match. Please try again.");
-  //   }
-  // };
 
   const handleDeleteSchool = async () => {
     const matchString = `Delete ${schoolName}`;
     
     if (matchString !== confirmText) {
-      console.log("Text does not match. Please try again.");
       toast.error("Text does not match. Please try again.", {
                   position: "bottom-center",
                   autoClose: 5000,
@@ -179,7 +127,6 @@ export default function SchoolTable({
     }
   
     if (!schoolIdDelete || schoolIdDelete <= 0) {
-      console.log("Invalid school ID.");
       toast.error("Invalid school ID.", {
         position: "bottom-center",
         autoClose: 5000,

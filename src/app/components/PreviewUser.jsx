@@ -51,7 +51,6 @@ export default function PreviewUser({
   useEffect(() => {
     setError(allErrors);
   }, [allErrors]);
-  console.log('tableData',tableData);
   const columns = React.useMemo(
     () => [
       {

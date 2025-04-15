@@ -38,10 +38,8 @@ export default function Reshuffling() {
     const sectionArray = Array.isArray(sectionId) ? sectionId : [Number(sectionId)];
     setNewSection(sectionId);
     setAppliedFilters(sectionArray);
-    console.log("sectionArraysectionArray",sectionArray);
     }
   }, [sectionId]);
-console.log('home',newSection);
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 925) {
@@ -65,9 +63,6 @@ console.log('home',newSection);
       setIsCollapsed(!isCollapsed);
     }
   };
-
-console.log('appliedFilters',appliedFilters);
-console.log('sectionidparam',sectionidparam);
   return (
     <div className='container'>
       <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive}/>

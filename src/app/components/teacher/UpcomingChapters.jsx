@@ -149,8 +149,12 @@ const UpcomingChapter = () => {
                                     <td className="class-students">
                                         <div className="resources-info">
                                             <span> Assignment - {chapter.assignment}</span>
-                                            <span className="vertical-line"></span>
-                                            <span> Multimedia - {chapter.multimedia}</span>
+                                            { chapter.multimedia_count > 0 ? (
+                                                <>
+                                                    <span className="vertical-line"></span>
+                                                    <span> Multimedia - {chapter.multimedia}</span>
+                                                </>
+                                            ) : null}
                                         </div>
                                     </td>
                                     <td className="action">

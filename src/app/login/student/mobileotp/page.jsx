@@ -136,7 +136,6 @@ function MobileOtp() {
               }
             );
             if (otpResponse.status === 200) {
-              console.log("otp send");
             } else {
               console.error(
                 "Failed to generate OTP:",
@@ -292,7 +291,6 @@ function MobileOtp() {
               "Content-Type": "application/json",
             },
           });
-          console.log('response',response);
           if (response.status == 200) {
             setOtpError(false);
             if (action == "forgot") {

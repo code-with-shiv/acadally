@@ -207,8 +207,6 @@ const[recall,setRecall] = useState(0);
 
 
   const handleSelectgender = (selectedOptions) => {
-
-    console.log("Selectgender", selectedOptions);
     setGenderLabel(selectedOptions);
     const value = Array.isArray(selectedOptions)
       ? selectedOptions.map((option) => option.value).join(", ") // If it's an array, join the values into a string
@@ -503,7 +501,6 @@ const[recall,setRecall] = useState(0);
             });
           } catch (error) {
             setIsLoader(false);
-            console.log(error);
             const errorval = error.response.data.message;
 
             toast.error(errorval, {
@@ -614,7 +611,6 @@ const[recall,setRecall] = useState(0);
           {}
         );
         const data = response.data;
-        console.log('data',data);
         setLogsData(data.data.student_details.logs);
         setFirstName(data.data.user_details.first_name);
         setLastName(data.data.user_details.last_name);
@@ -634,8 +630,6 @@ const[recall,setRecall] = useState(0);
         setGenderLabel(filteredgender);
 
         // Handle both single and multiple value cases
-        console.log('classOptionData',classOptionData);
-        console.log('classValues',classValues);
         const filteredClasses = classOptionData.filter((item) =>
           Array.isArray(classValues)
             ? classValues.includes(item.value)
@@ -652,12 +646,9 @@ const[recall,setRecall] = useState(0);
         const existingClasses = sectionsCourses.filter((item) =>
           classselectvalue.includes(item.class_code)
         );
-        console.log('existingClasses.length',existingClasses.length)
-        if (existingClasses.length > 0) {
-          console.log('existingClassesexistingClasses',existingClasses);
-          let sectionClasses = existingClasses[0]?.section_name;
 
-          console.log('existingClasses11',existingClasses);
+        if (existingClasses.length > 0) {
+          let sectionClasses = existingClasses[0]?.section_name;
           const subjectOptions = existingClasses.flatMap((existingClass) =>
             existingClass.subjects.map((subject) => ({
               value: subject.course_code, // Use course_code or subject_name based on your requirement
@@ -666,29 +657,19 @@ const[recall,setRecall] = useState(0);
           );
 
           setSubjectOptionData(subjectOptions);
-          console.log('subjectOptions',subjectOptions)
-          console.log('subjectValues',subjectValues);
-
           const extracted = subjectValues[0].split('-').pop(); // "math"
-
-          console.log('extracted',extracted);
           const newSubjectValue = [`${classValues}-${extracted}`];
-          console.log('newSubjectValue',newSubjectValue);
-          // console.log();
           const filteredsubject = subjectOptions.filter((item) =>
             Array.isArray(subjectValues)
               ? subjectValues.includes(item.value)
               : item.value == subjectValues
           );
           setSubjectLabel(filteredsubject);
-
-          console.log('filteredsubject',filteredsubject);
           const subjectvaluesselect = Array.isArray(filteredsubject)
             ? filteredsubject.map((option) => option.value) // If it's an array, return an array of values
             : filteredsubject
             ? [filteredsubject.value] // If it's a single object, return its value in an array
             : [];
-            console.log('subjectvaluesselect',subjectvaluesselect);
           setSubjectName(subjectvaluesselect);
         } else {
         }
@@ -705,7 +686,6 @@ const[recall,setRecall] = useState(0);
           {}
         );
         const data = response.data;
-        console.log('data',data);
         setLogsData(data.data.teacher_details.logs);
         setFirstName(data.data.user_details.first_name);
         setLastName(data.data.user_details.last_name);
@@ -739,9 +719,6 @@ const[recall,setRecall] = useState(0);
               }))
           );
         setSubjectLabel(formattedCourses);
-
-        // console.log('classOptionDataformattedCourses',classOptionData);
-
         const classValues = data.data.teacher_details.class_codes;
         const subjectValues = data.data.teacher_details.course_codes;
         const transformedValues = transformedData.map((item) => item.value);

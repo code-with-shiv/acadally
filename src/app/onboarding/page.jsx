@@ -40,7 +40,6 @@ function Onboarding() {
     };
     // slice(0, 10)
     if (schoolDatas.data.data.length > 0) {
-      console.log('schoolDatas',schoolDatas);
       formattedData = schoolDatas.data.data.map((item) => ({
         id: item.public_id,
         name: item.school_name,
@@ -109,7 +108,6 @@ function Onboarding() {
             return formattedData1;
           };
           const result1 = convertToValueLabel(response.data.data);
-          console.log('result1',result1);
           setClassSection(result1);
         }
       } catch (error) {
