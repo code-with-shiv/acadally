@@ -27,10 +27,10 @@ const MainContent = () => {
   const [checkAssigned, setCheckAssigned] = useState(false);
   const [activeModal, setActiveModal] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [classId, setClassId] = useState(0); // Example class ID
-  const [courseId, setCourseId] = useState(0); // Example course ID
-  const [chapterId, setChapterId] = useState(0); // Example chapter ID
-  const [classNamePopup, setClassName] = useState(''); // Example course ID
+  const [classId, setClassId] = useState(0);
+  const [courseId, setCourseId] = useState(0);
+  const [chapterId, setChapterId] = useState(0);
+  const [classNamePopup, setClassName] = useState('');
   const [chapterNamePopup, setChapterName] = useState('');
   const [criticalTasksListData, setCriticalTasksListData] = useState([]);
   const [notificationsCount, setNotificationsCount] = useState(0);
@@ -64,7 +64,7 @@ const MainContent = () => {
       } finally {
         // setIsLoader(false);
       }
-    };
+    }
 
     fetchData();
 
@@ -268,7 +268,7 @@ const MainContent = () => {
   }
 
   const handleQuickEndChapter = async (chapterId, classId, courseId, isAssigned) => {
-    // setIsLoader(true);
+    setIsLoader(true);
     const topicIds = quickChapterData?.data?.topics?.filter(topic => topic.topic_assigned === false).map(topic => topic.topic_id) || [];
 
     try {
@@ -279,7 +279,7 @@ const MainContent = () => {
       // toast.error('Error chapter details. Please try again.');
       console.error('Error chapter details', err);
     } finally {
-      // setIsLoader(false);
+      setIsLoader(false);
       refetch();
       setIsModalOpen(false);
     }
@@ -565,7 +565,7 @@ const MainContent = () => {
             <div className="tch-modal-content-header">
               <h2>
                 {checkAssigned
-                  ? "Unassigned topic won’t be in the milestone quiz. Do you want to end this chapter without assigning the milestone?"
+                  ? "Do you want to end this chapter and assign the milestone along with all the unassigned topics?"
                   : "Do you want to end this chapter and assign the milestone?"}
               </h2>
               <div className="chapter-title">

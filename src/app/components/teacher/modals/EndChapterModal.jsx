@@ -5,9 +5,12 @@ import Image from 'next/image';
 import CLTIcon from '../../../../../public/images/teacher/CLTIcon.svg';
 import { updateEndedChapter } from '../../../api/teacherAPI';
 import { toast } from 'react-toastify'; // Importing toast
+import Loader from "../../teacher/Loader";
+
 
 const EndChapterModal = ({ isOpen, onClose, chapterData, loading, error }) => {
-    
+    const [isLoader, setIsLoader] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [isMilestoneChecked, setIsMilestoneChecked] = useState(false); // State to track checkbox
     if (!isOpen) return null;
 
@@ -16,6 +19,7 @@ const EndChapterModal = ({ isOpen, onClose, chapterData, loading, error }) => {
     };
 
     const handleEndChapter = async () => {
+        setIsLoader(true)
         try {
             const { chapter_id, course_id, class_id } = chapterData;
             const isCLTAvailable = true; // Replace with your logic if this value varies
@@ -25,7 +29,8 @@ const EndChapterModal = ({ isOpen, onClose, chapterData, loading, error }) => {
             onClose(); // Close the modal after success
         } catch (error) {
             toast.error('Failed to end chapter. Please try again.', error);
-            // alert('Failed to end chapter. Please try again.');
+        } finally {
+            setIsLoader(false)
         }
     };
 
@@ -98,6 +103,7 @@ const EndChapterModal = ({ isOpen, onClose, chapterData, loading, error }) => {
                     </button>
                 </div>
             </div>
+            {isLoader ? <Loader /> : ""}
         </div>
     );
 };
