@@ -185,8 +185,13 @@ const ChaptersList = () => {
                                         ) : chapter.status === "upcoming" ? (
                                             <div className="resources-info" style={{ fontSize: '10px', color: '#949494' }}>
                                                 <span> Assignment - {chapter.assignments_count}</span>
-                                                <span className="vertical-line"></span>
-                                                <span> Multimedia - {chapter.multimedia_count}</span>
+                                                { chapter.multimedia_count > 0 ? (
+                                                <>
+                                                    <span className="vertical-line"></span>
+                                                    <span> Multimedia - {chapter.multimedia_count}</span>
+                                                </>
+                                                ) : null}
+                                                
                                             </div>
                                         ) : null}
                                     </td>

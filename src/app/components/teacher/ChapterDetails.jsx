@@ -836,10 +836,15 @@ const Mensuration = () => {
                             <span className="class-students fw">
                               Assignment - {topic.assignments.length}
                             </span>
-                            <span className="vertical-line"></span>
-                            <span className="class-students fw">
-                              Multimedia - {topic.multimedias.length}
-                            </span>
+                            {/* if multimedias length is greater than 0 then show */}
+                            {topic.multimedias.length > 0 && (
+                              <>
+                                <span className="vertical-line"></span>
+                                <span className="class-students fw">
+                                  Multimedia - {topic.multimedias.length}
+                                </span>
+                              </>
+                            )}
                           </div>
                           <div className="topic-status">
                             {topic.topic_status === null ? (

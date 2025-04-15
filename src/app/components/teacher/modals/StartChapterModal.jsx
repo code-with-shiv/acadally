@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify'; // Importing toast
 import { startChapter } from '../../../api/teacherAPI'; // Importing the startChapter function
+import Loader from "../../../components/teacher/Loader";
 
 const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [dueDate, setDueDate] = useState('');
-
+    const [isLoader, setIsLoader] = useState(false);
     // Set dueDate when the component mounts or when isOpen changes
     useEffect(() => {
         if (isOpen) {
@@ -18,7 +19,7 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
 
     if (!isOpen) return null; // Don't render modal if it's not open
     const handleStartChapter = async (class_id, course_id, chapter_id) => {
-        setIsLoading(true);
+        setIsLoader(true);
 
         try {
             // Ensure topic_ids is always an array of topic IDs
@@ -33,12 +34,12 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
 
             // Prepare the payload
             let timestamp = 0;
-            if(dueDate && dueDate !== ''){
-                const date = new Date(dueDate); 
+            if (dueDate && dueDate !== '') {
+                const date = new Date(dueDate);
                 timestamp = Math.floor(date.getTime() / 1000); // Convert to seconds
-                }
-                console.log('timestamp',timestamp);
-                
+            }
+            console.log('timestamp', timestamp);
+
             const payload = {
                 chapter_id,
                 course_id,
@@ -65,15 +66,17 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
             // toast.error('Error starting chapter. Please try again.');
             console.error('Error starting chapter:', err);
         } finally {
-            setIsLoading(false); // Ensure loading state is reset after request is finished
+            setIsLoader(false); // Ensure loading state is reset after request is finished
         }
     };
     return (
         <div className="tch-modal-overlay">
-            <div className="tch-modal-content" style={{padding:'0px'}}>
+            <div className="tch-modal-content" style={{ padding: '0px' }}>
                 {/* Modal Header */}
                 <div className="tch-modal-content-header">
                     <h2>Are you sure you want to assign all the Topics to below chapter?</h2>
+
+                      {isLoader ? <Loader /> : ""}
                     {isLoading ? (
                         <p>Loading...</p>
                     ) : error ? (
@@ -99,9 +102,13 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
                             <div key={index} className="chapter-topics-line">
                                 <p>{topic.topic_name}</p>
                                 <div className="resources-info">
-                                    <span> Assignment - {topic.assignments.length}</span>
-                                    <span className="vertical-line"></span>
-                                    <span>Multimedia - {topic.multimedias.length} </span>
+                                    <span style={{ width: '100px' }}> Assignment - {topic.assignments.length}</span>
+                                    {topic.multimedias.length > 0 ? (
+                                        <>
+                                            <span className="vertical-line"></span>
+                                            <span>Multimedia - {topic.multimedias.length} </span>
+                                        </>
+                                    ) : null}
                                 </div>
                             </div>
                         ))}
@@ -114,14 +121,14 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
                                 value={dueDate}
                                 onChange={(e) => setDueDate(e.target.value)} // Update dueDate state on input change
                                 min={new Date().toISOString().split("T")[0]} // Disable past dates
-                                style={{padding:'10px' , width:'100%' , fontSize:'16px'}}
+                                style={{ padding: '10px', width: '100%', fontSize: '16px' }}
                             />
                         </div>
                     </div>
                 )}
 
                 {/* Modal Buttons */}
-                <div className="modal-buttons" style={{marginTop:'5px'}}>
+                <div className="modal-buttons" style={{ marginTop: '5px' }}>
                     <button onClick={onClose} className="modal-no-button" disabled={isLoading}>No</button>
                     <button
                         className="modal-yes-button"
