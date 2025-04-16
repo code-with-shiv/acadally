@@ -2175,8 +2175,13 @@ span.unassigned.fw {
 
 .uploaded-files {
   display: flex;
-  gap: 5px;
+  gap: 2px;
   flex-wrap: wrap;
+}
+.uploaded-file {
+  margin: 5px;
+  display: inline-block;
+  text-align: center;
 }
 
 .uploaded-file {
@@ -3617,11 +3622,6 @@ span.unassigned.fw {
   cursor: pointer;
 }
 
-.uploaded-file {
-  margin: 10px;
-  display: inline-block;
-  text-align: center;
-}
 
 .file-name {
   color: #007bff;

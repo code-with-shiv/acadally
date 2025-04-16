@@ -600,7 +600,7 @@ const handleTooltipToggle = (tooltipId) => {
                       width={70}
                       height={70}
                       alt="Image"
-                      className="progress-icon"
+                      className="progress-icon responsive-img2"
                     />
                   </span>
 
@@ -775,7 +775,7 @@ const handleTooltipToggle = (tooltipId) => {
                                     src={activity.icon}
                                     width={70}
                                     height={70}
-                                    className="progress-icon"
+                                    className="progress-icon responsive-img2"
                                     alt="Image"
                                   />
                                 ) : (
@@ -783,7 +783,7 @@ const handleTooltipToggle = (tooltipId) => {
                                     src={activity.icon}
                                     width={200}
                                     height={70}
-                                    className="progress-icon"
+                                    className="progress-icon responsive-img3"
                                     alt="Image"
                                     style={{
                                       left: "-40px",
@@ -887,7 +887,7 @@ const handleTooltipToggle = (tooltipId) => {
                         width={70}
                         height={70}
                         alt="Image"
-                        className="progress-icon"
+                        className="progress-icon responsive-img2"
                       />
                     </span>
 
