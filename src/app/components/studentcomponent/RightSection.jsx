@@ -230,7 +230,7 @@ const RightSection = ({
           className="cardimg"
           style={{ border: "1px solid #CE9000", backgroundColor: "#FFF5DD" }}
         >
-          <Image src={Coin} alt="Discovery Coins" width={30} height={30} />
+          <Image src={Coin} alt="Discovery Coins" width={30} height={30} className="responsive-img1"/>
         </div>
         <div className="card-content">
           <div
@@ -266,7 +266,7 @@ const RightSection = ({
           className="cardimg"
           style={{ border: "1px solid #00A763", backgroundColor: "#70D8404A" }}
         >
-          <Image src={Gems} alt="Gems" width={30} height={30} />
+          <Image src={Gems} alt="Gems" width={30} height={30} className="responsive-img1"/>
         </div>
         <div className="card-content">
           <div
@@ -319,6 +319,7 @@ const RightSection = ({
               alt={`${subject.subject_name} Icon`}
               width={30}
               height={30}
+              className="responsive-img1"
             />
           </div>
           <div className="card-content">

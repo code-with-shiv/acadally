@@ -92,7 +92,8 @@ const MainContent = () => {
       <div className="sticky">
         <div className="progress-head">
           <div className="progress-head-icon">
-            <Image src={Quiz} alt="Readiness" className="progress-show" />
+            <Image src={Quiz} alt="Readiness" className="progress-show" width={30}
+            height={30} />
           </div>
           <div>
             <span>Know your Quizzes</span>
@@ -110,7 +111,7 @@ const MainContent = () => {
               <Image
                 src={Readiness}
                 alt="Readiness"
-                className="progress-icon"
+                className="progress-icon responsive-img2"
                 width={70}
                 height={70}
               />
@@ -134,7 +135,7 @@ const MainContent = () => {
               <Image 
               src={Quest} 
               alt="Quest" 
-              className="progress-icon" 
+              className="progress-icon responsive-img2" 
               width={70}        
               height={70}/>
             </span>
@@ -165,7 +166,7 @@ const MainContent = () => {
               <Image
                 src={Milestone}
                 alt="Milestone"
-                className="progress-icon"
+                className="progress-icon responsive-img2"
                 width={70}
                 height={70}
               />
@@ -186,8 +187,8 @@ const MainContent = () => {
             src={TreeIcon} 
             alt="Readiness" 
             className="progress-show" 
-            width={70}
-            height={70}/>
+            width={30}
+            height={30}/>
           </div>
           <div>
             <span>Know your Progress</span>
@@ -205,7 +206,7 @@ const MainContent = () => {
               <Image 
               src={Sapling} 
               alt="Sapling" 
-              className="progress-icon"
+              className="progress-icon responsive-img2"
               width={70}
               height={70} />
             </span>
@@ -223,7 +224,7 @@ const MainContent = () => {
               <Image 
               src={Plant} 
               alt="Plant" 
-              className="progress-icon" 
+              className="progress-icon responsive-img2" 
               width={70}
               height={70}/>
             </span>
@@ -241,7 +242,7 @@ const MainContent = () => {
               <Image 
               src={Tree} 
               alt="Tree" 
-              className="progress-icon" 
+              className="progress-icon responsive-img2" 
               width={70}
               height={70}/>
             </span>
@@ -259,7 +260,7 @@ const MainContent = () => {
               <Image 
               src={Master} 
               alt="Master" 
-              className="progress-icon" 
+              className="progress-icon responsive-img2" 
               width={70}
               height={70}/>
             </span>

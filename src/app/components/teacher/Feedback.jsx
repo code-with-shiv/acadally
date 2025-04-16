@@ -13,6 +13,7 @@ import Ticket from "../../../../public/images/teacher/Ticket.svg";
 import TeacherFeadback from '../../../../public/images/teacher/TeacherFeadback.svg';
 import SuccesPopup from '../../../../public/images/teacher/SuccesPopup.svg';
 import CRMTick from '../../../../public/images/teacher/CRMcheck.svg';
+import FeedbackBrowse from '../../../../public/images/teacher/feedbackBrowse.svg';
 import { useChaptersList } from '../../hooks/teacher/useChaptersList';
 import ClassDropdown from "./ClassDropdown";
 import { useChapterData } from "../../hooks/teacher/useChapterData";
@@ -613,7 +614,7 @@ const resetForm = () => {
               <div className='file-upload-box' style={{ minWidth: '35%' }}>
                 <input type='file' className='file-upload-input' multiple accept='image/*, .pdf' onChange={handleFileUpload} />
                 <span className='file-upload-text'>
-                  <Image src={Calendar} alt='book' width={15} height={15} />
+                  <Image src={FeedbackBrowse} alt='book' width={25} height={25} />
                   Browse Images
                 </span>
               </div>
