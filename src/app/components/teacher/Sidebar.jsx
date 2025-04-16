@@ -1,6 +1,6 @@
 'use client';
 import '../../../../public/style/teacher.css';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import AcadAllyLogo from '../../../../public/images/teacher/AcadAllyLogo.svg';
 import Speed from '../../../../public/images/teacher/SpeedHover.svg';
@@ -17,32 +17,68 @@ import Loader from "../../components/teacher/Loader";
 const Sidebar = ({ isOpen, toggleSidebar }) => {
     const router = useRouter();
     const pathname = usePathname();
-    const pathSegments = pathname.split('/');
-    const currentPage = pathSegments[pathSegments.length - 1];
     const [isLoader, setIsLoader] = useState(false);
-    const [activeLink, setActiveLink] = useState("dashboard");
     const { teacherData } = useTeacher();
+    const isNavigating = useRef(false);
+    const navigationTimeout = useRef(null);
 
+    // Reset loader when pathname changes
     useEffect(() => {
         setIsLoader(false);
+        isNavigating.current = false;
+        
+        // Clear any pending navigation timeout
+        if (navigationTimeout.current) {
+            clearTimeout(navigationTimeout.current);
+            navigationTimeout.current = null;
+        }
     }, [pathname]);
 
+    // Cleanup on component unmount
+    useEffect(() => {
+        return () => {
+            if (navigationTimeout.current) {
+                clearTimeout(navigationTimeout.current);
+            }
+        };
+    }, []);
+
+    // Navigation map for cleaner code
+    const navigationMap = {
+        'dashboard': '/teacher/dashboard',
+        'classOverview': '/teacher/class_overview',
+        'reports': '/teacher/reports',
+        'lesson_plans': '/teacher/lesson_plans',
+        'todo': '/teacher/todo'
+    };
 
     const handleLinkClick = (link) => {
-        setActiveLink(link);
-        setIsLoader(true); 
-        if (link === 'dashboard') {
-            router.push('/teacher/dashboard');
-        } else if (link === 'classOverview') {
-            router.push('/teacher/class_overview');
-        } else if (link === 'reports') {
-            router.push('/teacher/reports');
-        } else if (link === 'lesson_plans') {
-            router.push('/teacher/lesson_plans');
-        }else if (link === 'todo') {
-            router.push('/teacher/todo');
+        // Prevent multiple rapid clicks
+        if (isNavigating.current) {
+            return;
+        }
+        
+        isNavigating.current = true;
+        setIsLoader(true);
+        
+        try {
+            const path = navigationMap[link];
+            if (path) {
+                router.push(path);
+                
+                // Set a timeout to reset the navigation state if navigation doesn't complete
+                navigationTimeout.current = setTimeout(() => {
+                    isNavigating.current = false;
+                    setIsLoader(false);
+                }, 5000); // 5 second timeout as a fallback
+            }
+        } catch (error) {
+            console.error('Navigation error:', error);
+            isNavigating.current = false;
+            setIsLoader(false);
         }
     };
+
     return (
         <div className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
             <div className="sidebar-header">
@@ -50,8 +86,8 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                     {teacherData?.school_logo ? (
                         <Image
                             src={teacherData.school_logo}
-                            width="200"
-                            height="50"
+                            width={200}
+                            height={50}
                             alt="School Logo"
                             style={{ objectFit: 'contain' }}
                         />
@@ -62,30 +98,49 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
 
                 <div className="sidebar-header-toptxt">
                     <span>Powered By</span>
-                    <span className="logo"><Image src={AcadAllyLogo} alt="AcadAlly Logo" /></span>
+                    <span className="logo">
+                        <Image 
+                            src={AcadAllyLogo} 
+                            alt="AcadAlly Logo" 
+                            width={120} 
+                            height={30} 
+                        />
+                    </span>
                 </div>
             </div>
 
             {/* Sidebar Content */}
             <div className="sidebar-content">
-                <button onClick={() => handleLinkClick('dashboard')} className={`tch-navink ${pathname.startsWith('/teacher/dashboard') ? 'tch-active' : ''}`}>
-                    <Image src={Speed} alt="Dashboard" className="hover-image1" />
+                <button 
+                    onClick={() => handleLinkClick('dashboard')} 
+                    className={`tch-navink ${pathname.startsWith('/teacher/dashboard') ? 'tch-active' : ''}`}
+                    disabled={isNavigating.current}
+                >
+                    <Image src={Speed} alt="Dashboard" className="hover-image1" width={24} height={24} />
                     <span>Dashboard</span>
                 </button>
-                <button onClick={() => handleLinkClick('classOverview')} className={`tch-navink ${pathname.includes('/teacher/class_overview') || pathname.includes('/teacher/chapter_details') ? 'tch-active' : ''}`}>
-                    <Image src={Assessment} alt="Class Overview" className="hover-image2" />
+                <button 
+                    onClick={() => handleLinkClick('classOverview')} 
+                    className={`tch-navink ${pathname.includes('/teacher/class_overview') || pathname.includes('/teacher/chapter_details') ? 'tch-active' : ''}`}
+                    disabled={isNavigating.current}
+                >
+                    <Image src={Assessment} alt="Class Overview" className="hover-image2" width={24} height={24} />
                     <span>Class Overview</span>
                 </button>
-                <button onClick={() => handleLinkClick('reports')} className={`tch-navink ${pathname.startsWith('/teacher/reports') ? 'tch-active' : ''}`}>
-                    <Image src={DataAnalytics} alt="Reports" className="hover-image3" />
+                <button 
+                    onClick={() => handleLinkClick('reports')} 
+                    className={`tch-navink ${pathname.startsWith('/teacher/reports') ? 'tch-active' : ''}`}
+                    disabled={isNavigating.current}
+                >
+                    <Image src={DataAnalytics} alt="Reports" className="hover-image3" width={24} height={24} />
                     <span>Reports</span>
                 </button>
-                {/* <button onClick={() => handleLinkClick('lesson_plans')} className={`tch-navink ${pathname.startsWith('/teacher/lesson_plans') ? 'tch-active' : ''}`}>
-                    <Image src={BookOpen} alt="Lesson Plans" className="hover-image4" />
-                    <span>Lesson Plans</span>
-                </button> */}
-                <button onClick={() => handleLinkClick('todo')} className={`tch-navink ${pathname.startsWith('/teacher/todo') ? 'tch-active' : ''}`}>
-                    <Image src={Todo} alt="todo" className="hover-image5" />
+                <button 
+                    onClick={() => handleLinkClick('todo')} 
+                    className={`tch-navink ${pathname.startsWith('/teacher/todo') ? 'tch-active' : ''}`}
+                    disabled={isNavigating.current}
+                >
+                    <Image src={Todo} alt="todo" className="hover-image5" width={24} height={24} />
                     <span>To-Do Task</span>
                 </button>
             </div>
@@ -95,7 +150,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 <Image src={Ellipse} alt="Expand Sidebar" className="toggle-icon" width={40} height={40} />
             </button>
 
-            {isLoader ? <Loader /> : ""}
+            {isLoader && <Loader />}
         </div> 
     );
 };
