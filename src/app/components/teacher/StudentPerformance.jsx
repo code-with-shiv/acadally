@@ -33,6 +33,7 @@ import { RxCross2 } from "react-icons/rx";
 
 import ReportBlurMan from '../../../../public/images/teacher/ReportBlurMan.svg';
 import ReportRedMan from '../../../../public/images/teacher/ReportRedMan.svg';
+import Skeleton from '../../components/Skeleton';
 const StudentPerformance = () => {
     const router = useRouter();
     const [activeTab, setActiveTab] = useState("ongoing");
@@ -475,7 +476,11 @@ const StudentPerformance = () => {
                     <button onClick={handleGoBack} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </button>
-                    <h2>{studentPerformance?.student_name.charAt(0).toUpperCase() + studentPerformance?.student_name.slice(1)}</h2>
+                    {studentPerformance?.student_name ? (
+                        <h2>{studentPerformance.student_name.charAt(0).toUpperCase() + studentPerformance.student_name.slice(1)}</h2>
+                    ) : (
+                        <Skeleton width="250px" height="40px" />
+                    )}
                 </div>
             </div>
 
@@ -503,12 +508,16 @@ const StudentPerformance = () => {
                     </div>
 
                     <div style={{ width: '100%' }}>
+                    {studentPerformance ? (
                         <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
                             <ProgressBar now={studentPerformance?.student_proficiency_level.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{Math.floor(studentPerformance?.student_proficiency_level.master * 100)}% </span>} />
                             <ProgressBar now={studentPerformance?.student_proficiency_level.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{Math.floor(studentPerformance?.student_proficiency_level.proficiency * 100)}% </span>} />
                             <ProgressBar now={studentPerformance?.student_proficiency_level.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{Math.floor(studentPerformance?.student_proficiency_level.developing * 100)}% </span>} />
                             <ProgressBar now={studentPerformance?.student_proficiency_level.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{Math.floor(studentPerformance?.student_proficiency_level.critical * 100)}% </span>} />
                         </ProgressBar>
+                    ) : (
+                        <Skeleton width="100%" height="40px" />
+                    )}
                     </div>
 
                     <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', justifyContent: 'flex-end' }}>
@@ -533,16 +542,20 @@ const StudentPerformance = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className='dfjs reportmainpercent'>
-                            <p style={{ color: "#3EA8FF" }}>{(studentPerformance?.completion * 100).toFixed(0)}% </p>
-                            <div style={{ width: 50 }}>
-                                <CircularProgressbar
-                                    value={studentPerformance?.completion * 100}
-                                    strokeWidth={25}
-                                    styles={buildStyles({ pathColor: `#3EA8FF`, textColor: '#3EA8FF', trailColor: '#DAE1E8' })}
-                                />
+                        {studentPerformance?.completion ? (
+                            <div className='dfjs reportmainpercent'>
+                                <p style={{ color: "#3EA8FF" }}>{(studentPerformance?.completion * 100).toFixed(0)}% </p>
+                                <div style={{ width: 50 }}>
+                                    <CircularProgressbar
+                                        value={studentPerformance?.completion * 100}
+                                        strokeWidth={25}
+                                        styles={buildStyles({ pathColor: `#3EA8FF`, textColor: '#3EA8FF', trailColor: '#DAE1E8' })}
+                                    />
+                                </div>
                             </div>
-                        </div>
+                        ) : (
+                            <Skeleton width="100%" height="40px" />
+                        )}
                     </div>
 
                     <div className="class-card reportpercentbg2" onClick={() => setShowPopup(true)} style={{ cursor: 'pointer' }}>
@@ -556,10 +569,15 @@ const StudentPerformance = () => {
                                 </div>
                             </div>
                         </div>
+
+                        {studentPerformance?.completion ? (
                         <div className='dfjs reportmainpercent'>
                             <p style={{ color: '#1C4CC3' }}>{studentPerformance?.accuracy.overall_accuracy * 100}% </p>
                             <Image src={ReportVector} alt="ReportVector" width={50} height={50} />
                         </div>
+                        ) : (
+                            <Skeleton width="100%" height="40px" />
+                        )}
                     </div>
                 </div>
             </div>
