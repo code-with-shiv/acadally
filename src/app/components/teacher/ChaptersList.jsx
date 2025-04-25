@@ -1,13 +1,11 @@
 'use client';
 import '../../../../public/style/teacher.css';
 import React, { useState, useEffect } from 'react';
-import Select from 'react-select';
-import { FiChevronDown } from 'react-icons/fi';
 import Image from 'next/image';
 import Left from '../../../../public/images/teacher/left.svg';
 import Chapter from '../../../../public/images/teacher/Chapter.svg';
 import { useChaptersList } from '../../hooks/teacher/useChaptersList';
-import { useSearchParams, useRouter } from "next/navigation";
+import {useRouter } from "next/navigation";
 import ClassDropdown from "./ClassDropdown";
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import ProgressBar from 'react-bootstrap/ProgressBar';
@@ -20,7 +18,6 @@ import Skeleton from '../../components/Skeleton';
 const ChaptersList = () => {
     const router = useRouter();
     const [activeModal, setActiveModal] = useState(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedClass, setSelectedClass] = useState(null);
     const [classId, setClassId] = useState(null); // Class ID for fetching data
     const [courseId, setCourseId] = useState(null); // Course ID for fetching data
@@ -220,12 +217,9 @@ const ChaptersList = () => {
                                             </>
                                         )}
                                         {(chapter.status === "completed" || chapter.status === "ongoing") && (
-
                                             <>
                                                 <div>
-
                                                 </div>
-
                                                 <button
                                                     className="view-report-button"
                                                     onClick={() => handleChapterReportClick(chapter.section_id, chapter.course_id, chapter.chapter_id, chapter.grade)}

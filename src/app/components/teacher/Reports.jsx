@@ -12,19 +12,14 @@ import Issue from '../../../../public/images/teacher/Issue.svg';
 import ReportGrow from '../../../../public/images/teacher/ReportGrow.svg';
 import ReportVector from '../../../../public/images/teacher/ReportVector.svg';
 import BookAlt from '../../../../public/images/teacher/book-alt.svg';
-
+import UnlockIcon from '../../../../public/images/teacher/UnlockIcon.svg';
 import Loader from "../../components/teacher/Loader";
-import ReportStudent from '../../../../public/images/teacher/ReportStudent.svg';
-import ReportTeacher from '../../../../public/images/teacher/ReportTeacher.svg';
 import ReportBlurMan from '../../../../public/images/teacher/ReportBlurMan.svg';
 import ReportRedMan from '../../../../public/images/teacher/ReportRedMan.svg';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Label } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Label } from 'recharts';
 import { Modal } from "react-bootstrap";
-import { X } from "lucide-react";
-import { getTeacherPerformance } from '../../api/teacherAPI'; // Assuming you have an API call function
-import { useTeacherClasses } from '../../hooks/teacher/useTeacherClasses';
+import { getTeacherPerformance } from '../../api/teacherAPI'; 
 import Skeleton from '../../components/Skeleton';
-// import { useTeacherAssignedChapter } from '../../hooks/teacher/useTeacherAssignedChapter';
 import { getTeacherClassPerformance, fetchTeacherClasses, fetchTeacherAssignedChapter, getTeacherGradesBySubject } from '../../api/teacherAPI';
 import { useRouter } from "next/navigation";
 
@@ -44,7 +39,7 @@ const Reports = () => {
     const [classes, setClasses] = useState([]);
     const [AssignedChapter, setAssignedChapter] = useState([]);
     const [classesLoading, setClassesLoading] = useState(true);
-    const [assignedChapterLoading, setAssignedChapterLoading] = useState(true);
+    // const [assignedChapterLoading, setAssignedChapterLoading] = useState(true);
     const [classesError, setClassesError] = useState(null);
     const [assignedChapterError, setAssignedChapterError] = useState(null);
 
@@ -246,22 +241,6 @@ const Reports = () => {
     };
 
 
-    const progressData = [
-        { status: "Proficient", color: "Mastery" },
-        { status: "Critical", color: "Critical" },
-        { status: "Developing", color: "Developing " },
-        { status: "Unattempted", color: "Unattempted" },
-        { status: "Proficient", color: "Mastery" },
-        { status: "Mastery", color: "Proficient" },
-        { status: "Developing", color: "Developing " },
-        { status: "Critical", color: "Critical" },
-        { status: "Developing", color: "Developing " },
-        { status: "Unattempted", color: "Unattempted" },
-        { status: "Proficient", color: "Mastery" },
-        { status: "Mastery", color: "Proficient" },
-    ];
-
-
     const filteredData = selectedClass === 'All' ? chartData : chartData.filter(data => Object.keys(data).includes(selectedClass));
     const colors = ['#6166AE', '#9DCA45', '#FF8A00']; // Define a consistent color array
 
@@ -275,6 +254,10 @@ const Reports = () => {
         setIsLoader(true);
         router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
     };
+    const handleUpcommingChapterNavigation = () => {
+        setIsLoader(true);
+        router.push(`/teacher/class_overview/upcoming_chapters?class_id=${classes?.classes[0]?.section_id}&course_id=${classes?.classes[0]?.course_id}`);
+      };
     return (
         <div className="class-overview-container">
 
@@ -536,7 +519,7 @@ const Reports = () => {
                                 height={60}
                                 tick={({ x, y, payload }) => {
                                     const { value } = payload;
-                                    const truncatedValue = value.length > 20 ? value.substring(0, 20) + '...' : value;
+                                    const truncatedValue = value.length > 15 ? value.substring(0, 15) + '...' : value;
                                     return (
                                         <g transform={`translate(${x},${y + 5})`}>
                                             <text
@@ -566,7 +549,7 @@ const Reports = () => {
                                     value="Proficiency"
                                     angle={-90}
                                     position="outsideLeft"
-                                    dx={-20}
+                                    dx={-40}
                                     style={{
                                         textAnchor: "middle",
                                         fill: "#6166AE",
@@ -719,6 +702,31 @@ const Reports = () => {
                         </div>
                     ))
                 ) : (
+                data.length === 0 ? (
+                    <div className="unlock-box">
+                        {activeTab === "ongoing" && (
+                        <div className="unlock-content" onClick={() => handleUpcommingChapterNavigation()}>
+                            <div className="unlock-icon">
+                            <Image src={UnlockIcon} alt='unlock icon' width={40} height={40} />
+                            </div>
+                            <div className="unlock-text">
+                            <h3>Unlock the Chapter</h3>
+                            <p>Click here to unlock the chapter</p>
+                            </div>
+                        </div>
+                        )}
+                        {activeTab === "ended" && (
+                        <div className="unlock-content">
+                            <div className="unlock-icon">
+                            <Image src={UnlockIcon} alt='unlock icon' width={40} height={40} />
+                            </div>
+                            <div className="unlock-text">
+                            <p>You have not ended any chapter yet!</p>
+                            </div>
+                        </div>
+                        )}
+                    </div>
+                    ) : (
                     data.map((chapter, index) => (
                         <div key={index} className="chapter-card">
                             <div className='dfjs' style={{ width: '100%', alignItems: 'flex-start' }}>
@@ -775,6 +783,7 @@ const Reports = () => {
                             </div>
                         </div>
                     ))
+                    )
                 )}
             </div>
 
