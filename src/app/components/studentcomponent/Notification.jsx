@@ -6,6 +6,17 @@ import studentmaths from "../../../../public/images/studentimg/studentmaths.svg"
 import studentmathsgrey from "../../../../public/images/studentimg/studentmathsgrey.svg";
 import studentscience from "../../../../public/images/studentimg/studentscience.svg";
 import studentsciencegrey from "../../../../public/images/studentimg/studentsciencegrey.svg";
+
+import studentbio from "../../../../public/images/studentimg/studentbio.svg";
+import studentbiogrey from "../../../../public/images/studentimg/studentbiogrey.svg";
+
+import studentchemistry from "../../../../public/images/studentimg/studentchemistry.svg";
+import studentchemistrygrey from "../../../../public/images/studentimg/studentchemistrygrey.svg";
+
+import studentphysics from "../../../../public/images/studentimg/studentphysics.svg";
+import studentphysicsgrey from "../../../../public/images/studentimg/studentphysicsgrey.svg";
+
+
 import { useRouter } from "next/navigation";
 import axiosInstance from "../../auth";
 const Notification = ({ notifications, setIsloader }) => {
@@ -60,12 +71,21 @@ const Notification = ({ notifications, setIsloader }) => {
                   <div className="notification-icon cardimg">
                     <Image
                       src={
-                        notification.tag_icon?.toLowerCase() === "math_icon"
-                          ? studentmaths
-                          : notification.tag_icon?.toLowerCase() ===
+                        notification.tag_icon?.toLowerCase() == "math_icon"
+                          ? studentmaths :
+                          notification.tag_icon?.toLowerCase() ==
                             "science_icon"
                           ? studentscience
-                          : notification.tag_icon?.toLowerCase() ===
+                          : notification.tag_icon?.toLowerCase() ==
+                            "physics_icon"
+                          ? studentphysics
+                          : notification.tag_icon?.toLowerCase() ==
+                            "biology_icon"
+                          ? studentbio
+                          : notification.tag_icon?.toLowerCase() ==
+                            "chemistry_icon"
+                          ? studentchemistry
+                          : notification.tag_icon?.toLowerCase() ==
                             "booster_icon"
                           ? studentlamp
                           : ""
@@ -102,12 +122,18 @@ const Notification = ({ notifications, setIsloader }) => {
                   <div className="notification-icon gray_cardimg">
                     <Image
                       src={
-                        notification.tag_icon?.toLowerCase() === "math_icon"
-                          ? studentmathsgrey
-                          : notification.tag_icon?.toLowerCase() ===
+                        notification.tag_icon?.toLowerCase() == "math_icon"
+                          ? studentmathsgrey 
+                          :notification.tag_icon?.toLowerCase() == "physics_icon"
+                          ? studentphysicsgrey
+                          :notification.tag_icon?.toLowerCase() == "biology_icon"
+                          ? studentbiogrey
+                          :notification.tag_icon?.toLowerCase() == "chemistry_icon"
+                          ? studentchemistrygrey
+                          : notification.tag_icon?.toLowerCase() ==
                             "science_icon"
                           ? studentsciencegrey
-                          : notification.tag_icon?.toLowerCase() ===
+                          : notification.tag_icon?.toLowerCase() ==
                             "booster_icon"
                           ? studentlampgrey
                           : ""
