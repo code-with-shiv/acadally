@@ -17,11 +17,29 @@ pipelines:
           services:
             - docker
           script:
-            - export NODE_OPTIONS="--max-old-space-size=5096"
+            - export NODE_OPTIONS="--max-old-space-size=5096"Configure
+Documentation
+
+
+Change the template
+
+The templates allow you to configure your 
             - npm ci 
-            - export PATH=$PATH:/usr/bin
-            - which docker || echo "Docker not found"
-            - docker -v || echo "Docker version failed"
+            - sudo apt-get update
+            - sudo apt-get install -y \
+            ca-certificates \
+            curl \
+            gnupg \
+            lsb-release
+            - sudo mkdir -p /etc/apt/keyrings
+            - curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+            - echo \
+              "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \
+              $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+            - sudo apt-get update
+            - sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+            - sudo usermod -aG docker $(whoami)
+            - docker -v
             - docker build -t $ACR_REGISTRY/web-frontend:v2.0 .
             - docker login -u $ACR_USERNAME -p $ACR_PASSWORD $ACR_REGISTRY
             - docker push $ACR_REGISTRY/web-frontend:v2.0
