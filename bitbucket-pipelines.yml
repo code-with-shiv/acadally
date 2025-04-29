@@ -17,13 +17,7 @@ pipelines:
           services:
             - docker
           script:
-            - export NODE_OPTIONS="--max-old-space-size=5096"Configure
-Documentation
-
-
-Change the template
-
-The templates allow you to configure your 
+            - export NODE_OPTIONS="--max-old-space-size=5096"
             - npm ci 
             - sudo apt-get update
             - sudo apt-get install -y \
