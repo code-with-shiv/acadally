@@ -497,34 +497,15 @@ const BoosterRemedial = ({ homeId }) => {
       </div>
 
       <div className="btn-container" style={{ marginTop: "50px" }}>
-        {/* {paaData?.data?.review && (
-                <span
-                  onClick={paaData?.data?.review ? handleReview : null}
-                  style={{
-                    cursor: paaData?.data?.review ? "pointer" : "not-allowed",
-                    opacity: paaData?.data?.review ? 1 : 0.5,
-                  }}
-                >
-                  <Image
-                    src={BoosterRaiseTicketIcon}
-                    alt="plant"
-                    width={25}
-                    height={25}
-                  />
-                </span>
-              )}
-               */}
-        {/* {paaData?.data?.topic_bar?.label < 3 && (
-          <button className="btn-lft" onClick={handleJourney}>
-            Review My Attempt
-          </button>
-        )} */}
 
         {paaData?.data?.topic_bar?.label < 3 && (
           paaData?.data?.review ? (
-            <button className="btn-lft" onClick={paaData?.data?.review ? handleReview : null}>
+            <>
+            {(quizlength < 1 && paaData?.data?.version === 2) && <div></div>}
+            <button className="btn-lft" onClick={handleReview}>
               Review My Attempt
             </button>
+          </>
           ) : (
             <div></div>
           )
@@ -545,11 +526,12 @@ const BoosterRemedial = ({ homeId }) => {
           <button className="btn-rgt" onClick={handleBoostClick}>
             {paaData?.data?.version == 2 ? "Boost to Mastery" : "Boost"}
           </button>
-        ) : (
-          <button className="btn-rgt" onClick={handleBoostClickpopup}>
-            Boost
-          </button>
-        )}
+        ) : (!(quizlength < 1 && paaData?.data?.version === 2) && (
+            <button className="btn-rgt" onClick={handleBoostClickpopup}>
+              Boost
+            </button>
+          ))
+        }
       </div>
 
       {infoCoin && (
