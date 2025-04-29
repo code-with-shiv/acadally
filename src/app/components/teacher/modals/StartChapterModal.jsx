@@ -74,7 +74,7 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
             <div className="tch-modal-content" style={{ padding: '0px' }}>
                 {/* Modal Header */}
                 <div className="tch-modal-content-header">
-                    <h2>Are you sure you want to assign all the Topics to below chapter?</h2>
+                    <h2>Are you sure you want to assign all the topics below and start the chapter?</h2>
 
                       {isLoader ? <Loader /> : ""}
                     {isLoading ? (

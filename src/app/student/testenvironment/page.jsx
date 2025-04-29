@@ -32,6 +32,7 @@ import MasterIcon from "../../../../public/images/studentimg/MasterIcon.svg";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import WithoutQuestion from "../../../../public/images/studentimg/WithoutQuestion.svg";
+import Typewriter from 'typewriter-effect';
 
 const Quiz = () => {
   const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
@@ -1248,8 +1249,21 @@ const Quiz = () => {
                 />
               </div>
               <div className="progressPopupContent">
-                <h3>{feedbackData?.feedback_msg}</h3>
-
+                <h3>
+                  <Typewriter
+                    onInit={(typewriter) => {
+                      typewriter
+                        .typeString(feedbackData.feedback_msg)
+                        .start();
+                    }}
+                    options={{
+                      cursor: "",
+                      delay: 10,
+                      loop: false,
+                      autoStart: false,
+                    }}
+                  />
+                </h3>
                 <div className="progressConceptList">
                   {feedbackData?.lu_list?.length > 0 ? (
                     <>
@@ -1260,11 +1274,39 @@ const Quiz = () => {
                           width={30}
                           height={30}
                         />
-                        <p>Concepts that need practice:</p>
+                        <p>
+                          <Typewriter
+                            onInit={(typewriter) => {
+                              typewriter
+                                .typeString( "Concepts that need practice:")
+                                .start();
+                            }}
+                            options={{
+                              cursor: "",
+                              delay: 10,
+                              loop: false,
+                              autoStart: false,
+                            }}
+                          />
+                        </p>
                       </div>
 
                       {feedbackData?.lu_list?.map((item, index) => (
-                        <p key={index}>{item.lu_name}</p>
+                        <p key={index}>
+                          <Typewriter
+                            onInit={(typewriter) => {
+                              typewriter
+                                .typeString(item.lu_name)
+                                .start();
+                            }}
+                            options={{
+                              cursor: "",
+                              delay: 10,
+                              loop: false,
+                              autoStart: false,
+                            }}
+                          />
+                        </p>
                       ))}
                     </>
                   ) : null}
@@ -1370,7 +1412,22 @@ const Quiz = () => {
               </div>
 
               <div className="progressPopupContent" style={{ margin: "20px" }}>
-                <h3>{feedbackData?.feedback_msg}</h3>
+                {/* <h3>{feedbackData?.feedback_msg}</h3> */}
+                <h3>
+                  <Typewriter
+                    onInit={(typewriter) => {
+                      typewriter
+                        .typeString(feedbackData.feedback_msg)
+                        .start();
+                    }}
+                    options={{
+                      cursor: "",
+                      delay: 10,
+                      loop: false,
+                      autoStart: false,
+                    }}
+                  />
+                </h3>
 
                 <div className="progressConceptList">
                   {feedbackData?.lu_list?.length > 0 && (
@@ -1382,7 +1439,21 @@ const Quiz = () => {
                           width={20}
                           height={20}
                         />
-                        <p>Concepts that need practice:</p>
+                       <p>
+                        <Typewriter
+                          onInit={(typewriter) => {
+                            typewriter
+                              .typeString( "Concepts that need practice:")
+                              .start();
+                          }}
+                          options={{
+                            cursor: "",
+                            delay: 10,
+                            loop: false,
+                            autoStart: false,
+                          }}
+                        />
+                      </p>
                       </div>
                       {feedbackData?.lu_list?.map((item, index) => (
                         <div
@@ -1406,7 +1477,22 @@ const Quiz = () => {
                               alt="Progress Icon"
                             />
                           </div>
-                          <p>{item.lu_name}</p>
+                          {/* <p>{item.lu_name}</p> */}
+                          <p>
+                            <Typewriter
+                              onInit={(typewriter) => {
+                                typewriter
+                                  .typeString(item.lu_name)
+                                  .start();
+                              }}
+                              options={{
+                                cursor: "",
+                                delay: 10,
+                                loop: false,
+                                autoStart: false,
+                              }}
+                            />
+                          </p>
                         </div>
                       ))}
                     </>

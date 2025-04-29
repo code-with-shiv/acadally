@@ -6,7 +6,6 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Toolti
 import Image from 'next/image';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
-// import ProgressBar from '@ramonak/react-progress-bar';
 import ProgressBar from 'react-bootstrap/ProgressBar';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import CO1 from '../../../../public/images/teacher/CO1.svg';
@@ -21,16 +20,14 @@ import CLTIcon from '../../../../public/images/teacher/CLTIcon.svg';
 import DataAnalytics from '../../../../public/images/teacher/DataAnalyticsHover.svg';
 import UnlockIcon from '../../../../public/images/teacher/UnlockIcon.svg';
 import { Chart } from "react-google-charts";
-
-import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useTeacherClassOverview } from '../../hooks/teacher/useTeacherClassOverview';
 import { useChapterAssignTimeline } from '../../hooks/teacher/useChapterAssignTimeline';
 import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList';
-
 import Skeleton from '../../components/Skeleton';
 import { fetchQuickEndChapterData, QuickEndChapter } from '../../api/teacherAPI';
 import Loader from "../../components/teacher/Loader";
+
 const ClassOverview = () => {
 
   const router = useRouter();
@@ -41,7 +38,7 @@ const ClassOverview = () => {
   const [checkAssigned, setCheckAssigned] = useState(false);
   const [activeTab, setActiveTab] = useState("ongoing");
   const [isClient, setIsClient] = useState(false);
-  const [classData, setClassData] = useState(null);
+  // const [classData, setClassData] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [quickChapterData, setQuickChapterData] = useState([]);
   const [classNamePopup, setClassName] = useState(''); // Example course ID
@@ -779,7 +776,7 @@ const ClassOverview = () => {
 
               {quickChapterData?.data?.topics?.map((topic, index) => (
                 <div key={index} className="chapter-topics-line">
-                  <p>{topic.topic_name}</p>
+                  <p style={{width:'70%'}}>{topic.topic_name}</p>
 
                   {(topic.topic_assigned == true) ?
                     <div className="concept-reach" >

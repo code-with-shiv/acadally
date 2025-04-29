@@ -251,14 +251,14 @@ button.navLink {
 .notification-badge {
     position: absolute;
     top: 12px;
-    left: 45px;
+    left: 25px;
     background-color: red;
     color: white;
     font-size: 8px;
     font-weight: bold;
     /* width: 18px;
     height: 18px; */
-    padding: 1px 6px;
+    padding: 1px 4px;
     border-radius: 50%;
     display: flex;
     justify-content: center;
@@ -3348,7 +3348,11 @@ input[type=file] {
 }
 
 
-.loader-container {
+/* =================================== */
+/* -------------- LOADER ------------- */
+/* =================================== */
+
+.std-loader-container {
     position: fixed;
     top: 50%;
     left: 50%;
@@ -3363,7 +3367,7 @@ input[type=file] {
     background: rgba(0, 0, 0, 0.7);
 }
 
-.loader {
+.std-loader {
     width: 100px;
     height: 100px;
     border-radius: 50%;
@@ -3375,8 +3379,8 @@ input[type=file] {
     animation: rotation 1.5s linear infinite;
 }
 
-.loader::after,
-.loader::before {
+.std-loader::after,
+.std-loader::before {
     content: '';
     position: absolute;
     top: 0;
@@ -3389,14 +3393,14 @@ input[type=file] {
     box-sizing: border-box;
 }
 
-.loader::after {
+.std-loader::after {
     width: calc(100px - 15px);
     height: calc(100px - 15px);
     border-color: #9DCA45 #9DCA45 transparent transparent;
     animation: rotationBack 0.7s linear infinite;
 }
 
-.loader::before {
+.std-loader::before {
     width: calc(100px - 30px);
     height: calc(100px - 30px);
     border-color: #FFF #FFF transparent transparent;
@@ -5334,17 +5338,9 @@ input[type=file] {
     margin: 0px;
     text-align: left;
 }
-
-
-
-
-
-
-
-
-
-
-
+/* .mjx-stack .mjx-block {
+    display: block !important;
+} */
 
 
 
@@ -5549,9 +5545,9 @@ input[type=file] {
         border-radius: 5px;
     }
 
-    .std-toggle-sidebar {
+    /* .std-toggle-sidebar {
         right: -20px;
-    }
+    } */
 
     button.navLink {
         gap: 5px;
@@ -5569,6 +5565,35 @@ input[type=file] {
     }
     .progressChapterContent {
         top: 50px;
+    }
+    .new-label {
+        font-size: 8px;
+    }
+    .green {
+        width: 30px;
+        height: 30px;
+    }
+    .red {
+        width: 30px;
+        height: 30px;
+    }
+    .gray {
+        width: 30px;
+        height: 30px;
+    }
+    .progress-title {
+        font-size: 15px;
+    }
+    .progress-icon img {
+        width: 30px !important;
+        height: 30px !important;
+    }
+    .progresstitle {
+        font-size: 18px;
+    }
+
+    .notification-message {
+        margin-top: 0px;
     }
 
 }

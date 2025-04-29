@@ -1,29 +1,16 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import Image from 'next/image';
-import { useSearchParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import ProgressBar from 'react-bootstrap/ProgressBar';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
-import Issue from '../../../../public/images/teacher/Issue.svg';
-import StudentReportIcon from '../../../../public/images/teacher/StudentReportIcon.svg';
 import Left from '../../../../public/images/teacher/left.svg';
 import ReportSearch from '../../../../public/images/teacher/Graysearch.svg';
-import { RxCross2 } from "react-icons/rx";
-
-import ReportGrow from '../../../../public/images/teacher/ReportGrow.svg';
-import ReportVector from '../../../../public/images/teacher/ReportVector.svg';
-import ReportChapter from '../../../../public/images/teacher/ReportChapter.svg';
 import ReportFlag from '../../../../public/images/teacher/ReportFlag.svg';
 import ReportBtn from '../../../../public/images/teacher/ReportBtn.svg';
 import ReportBadge from '../../../../public/images/teacher/ReportBadge.svg';
-
-import ReportBoosterArrow1 from '../../../../public/images/teacher/ReportBoosterArrow1.png';
-import ReportBoosterArrow2 from '../../../../public/images/teacher/ReportBoosterArrow2.png';
-
-import { FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import ReportShot from '../../../../public/images/teacher/ReportShot.svg';
-
-import { getChapters, getStudents, getTeacherClassPerformance } from '../../api/teacherAPI';
+import { getChapters, getStudents } from '../../api/teacherAPI';
 import ClassDropdown from "./ClassDropdown";
 import Loader from "../../components/teacher/Loader";
 import Skeleton from '../../components/Skeleton';
@@ -34,28 +21,13 @@ const GradeSection = () => {
     const [selectedClass, setSelectedClass] = useState(null);
     const [chapters, setChapters] = useState([]);
     const [students, setStudents] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [isPopupOpen, setPopupOpen] = useState(false);
     const [isLoader, setIsLoader] = useState(false);
     const [class_id, setClassId] = useState(null);
     const [course_id, setCourseId] = useState(null);
     const [chaptersLoading, setChaptersLoading] = useState(true);
     const [studentsLoading, setStudentsLoading] = useState(true);
-
-    const studentsNeedingAttention = ["notAttempted", "critical", "developing"];
-    const studentsDoingWell = ["master", "proficient"];
-    // const studentsDoingWell = ["master", " proficiently"];
-
-    // Add a state to track if student tab has been viewed
     const [studentTabViewed, setStudentTabViewed] = useState(false);
-    
-    // Add a state to track if student data is ready
     const [studentDataReady, setStudentDataReady] = useState(false);
-
-    const handleClosePopup = () => {
-        setPopupOpen(false);
-    };
-    
     const [isTooltipVisible, setIsTooltipVisible] = useState(false);
     const [selectedOption, setSelectedOption] = useState(null);
 
@@ -79,9 +51,7 @@ const GradeSection = () => {
                 setIsTooltipVisible(false);
             }
         };
-
         document.addEventListener('mousedown', handleClickOutside);
-
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
         };
@@ -97,10 +67,6 @@ const GradeSection = () => {
             setCourseId(course_id2);
         }
     }, []);
-
-    const handleDropdownChange = (selectedOption) => {
-        setSelectedClass(selectedOption);
-    };
 
     useEffect(() => {
         // setIsLoader(true);
@@ -255,9 +221,6 @@ const GradeSection = () => {
             default:
                 break;
         }
-
-
-        console.log(option ,sortedStudentsList);
         // Update the sorted data only when necessary
         if (JSON.stringify(sortedChaptersList) !== JSON.stringify(filteredChapters)) {
             setFilteredChapters(sortedChaptersList);
@@ -277,11 +240,10 @@ const GradeSection = () => {
     };
     const handleGoBack = () => {
         setIsLoader(true);
-        // router.back();
         router.push(`/teacher/reports`);
     };
 
-    const isFirstRender = useRef(true);
+    // const isFirstRender = useRef(true);
 
     // useEffect(() => {
     //     if (filteredChapters?.length > 0 || filteredStudents?.length > 0) {
@@ -298,8 +260,8 @@ const GradeSection = () => {
     const renderSkeletonItem = () => (
         <div className="chart-section topic-title mb20">
             <div className="assignment" style={{ width: '30%' }}>
-                <div style={{ height: '50px', width: '50px' }}>
-                    <Skeleton width="50px" height="50px" borderRadius="50%" />
+                <div style={{ height: '40px', width: '40px' }}>
+                    <Skeleton width="40px" height="40px" />
                 </div>
                 <div className="df" style={{ gap: '2px', flexDirection: 'column' }}>
                     <Skeleton width="200px" height="20px" />
@@ -308,12 +270,9 @@ const GradeSection = () => {
             </div>
 
             <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
-                <div style={{ width: '20px', height: '20px' }}>
-                    <Skeleton width="20px" height="20px" />
-                </div>
-                <div style={{ width: '40px', height: '40px' }}>
-                    <Skeleton width="40px" height="40px" borderRadius="50%" />
-                </div>
+                <Skeleton width="20px" height="20px" />
+                <Skeleton width="60px" height="20px" />
+                <Skeleton width="40px" height="40px" borderRadius="50%" />
             </div>
 
             <div style={{
@@ -323,12 +282,13 @@ const GradeSection = () => {
                 margin: 'auto 10px'
             }}></div>
 
-            <div className="df" style={{ width: '30%' }}>
-                <Skeleton width="100%" height="20px" />
+            <div className="df" style={{ width: '30%' , gap: '2px', flexDirection: 'column' }}>
+                <Skeleton width="100px" height="15px" />
+                <Skeleton width="250px%" height="20px" />             
             </div>
 
-            <div style={{ width: '13%', marginTop: '25px' }}>
-                <Skeleton width="120px" height="35px" borderRadius="5px" />
+            <div style={{ width: '13%', marginTop: '20px' }}>
+                <Skeleton width="120px" height="30px" borderRadius="5px" />
             </div>
         </div>
     );
@@ -467,16 +427,14 @@ const GradeSection = () => {
                     <h2>{chapters[0]?.class_name} Reports</h2>
                 </div>
                 <div className='dfa' style={{ gap: '10px' }}>
-
                     <div className="dropdown-container">
                         <ClassDropdown onClassChange={handleClassSelect} />
                     </div>
                 </div>
-
             </div>
 
-            <div className='dfjs' style={{ marginBottom: '20px' }}>
-                <div className="toggle-buttons" style={{ borderRadius: '20px' }}>
+            <div className='dfjs' style={{ marginBottom: '30px' }}>
+                <div className="toggle-buttons" style={{ borderRadius: '20px' , marginBottom:'2px' }}>
                     <button
                         onClick={() => handleTabSwitch("chapters")}
                         className={`toggle-button ${activeTab === "chapters" ? "active" : ""}`}
@@ -489,11 +447,6 @@ const GradeSection = () => {
                         className={`toggle-button ${activeTab === "students" ? "active" : ""}`}
                         style={{ borderRadius: '20px', padding: '10px 45px' }}
                     > Student </button>
-                </div>
-                <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-
-
-
                 </div>
                 <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <div className="report-search-container">
@@ -548,7 +501,7 @@ const GradeSection = () => {
                     <div>
                         {chaptersLoading ? (
                             // Skeleton loading for chapters
-                            Array(3).fill(0).map((_, index) => (
+                            Array(4).fill(0).map((_, index) => (
                                 <div key={index}>
                                     {renderSkeletonItem()}
                                 </div>
@@ -672,7 +625,7 @@ const GradeSection = () => {
                     <div>
                         {studentsLoading ? (
                             // Skeleton loading for students
-                            Array(3).fill(0).map((_, index) => (
+                            Array(4).fill(0).map((_, index) => (
                                 <div key={index}>
                                     {renderSkeletonItem()}
                                 </div>

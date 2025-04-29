@@ -35,6 +35,8 @@ import axiosInstance from "../../auth";
 import InfoTooltip from "../../../../public/images/studentimg/InfoTooltip.svg";
 import NoIcon from "../../../../public/images/studentimg/NoIcon.svg";
 import JinnyLampbgImg from "../../../../public/images/studentimg/JinnyLampbgImg.svg";
+import Typewriter from 'typewriter-effect';
+
 
 const Progress = ({
   progressChapterData,
@@ -1203,7 +1205,22 @@ const Progress = ({
               />
             </div>
             <div className="progressPopupContent">
-              <h3>{feedbackData.feedback_msg}</h3>
+                <h3>
+                  <Typewriter
+                    onInit={(typewriter) => {
+                      typewriter
+                        .typeString(feedbackData.feedback_msg)
+                        .start();
+                    }}
+                    options={{
+                      cursor: "",
+                      delay: 10,
+                      loop: false,
+                      autoStart: false,
+                    }}
+                  />
+                </h3>
+              
               <div className="progressConceptList">
                 {feedbackData?.data?.lu_list.length > 0 && (
                   <>
@@ -1214,10 +1231,38 @@ const Progress = ({
                         width={20}
                         height={20}
                       />
-                      <p>Concepts that need practice:</p>
+                      <p>
+                        <Typewriter
+                          onInit={(typewriter) => {
+                            typewriter
+                              .typeString( "Concepts that need practice:")
+                              .start();
+                          }}
+                          options={{
+                            cursor: "",
+                            delay: 10,
+                            loop: false,
+                            autoStart: false,
+                          }}
+                        />
+                      </p>
                     </div>
                     {feedbackData.data?.lu_list.map((item, index) => (
-                      <p key={index}>{item.lu_name}</p>
+                      <p key={index}>
+                         <Typewriter
+                            onInit={(typewriter) => {
+                              typewriter
+                                .typeString(item.lu_name)
+                                .start();
+                            }}
+                            options={{
+                              cursor: "",
+                              delay: 10,
+                              loop: false,
+                              autoStart: false,
+                            }}
+                          />
+                      </p>
                     ))}
                   </>
                 )}
@@ -1316,7 +1361,22 @@ const Progress = ({
             </div>
 
             <div className="progressPopupContent" style={{ margin: "20px" }}>
-              <h3>{feedbackData.feedback_msg}</h3>
+              {/* <h3>{feedbackData.feedback_msg}</h3> */}
+              <h3>
+                  <Typewriter
+                    onInit={(typewriter) => {
+                      typewriter
+                        .typeString(feedbackData.feedback_msg)
+                        .start();
+                    }}
+                    options={{
+                      cursor: "",
+                      delay: 10,
+                      loop: false,
+                      autoStart: false,
+                    }}
+                  />
+                </h3>
 
               <div className="progressConceptList">
                 {feedbackData?.lu_list?.length > 0 && (
@@ -1328,7 +1388,21 @@ const Progress = ({
                         width={20}
                         height={20}
                       />
-                      <p>Concepts that need practice:</p>
+                      <p>
+                        <Typewriter
+                          onInit={(typewriter) => {
+                            typewriter
+                              .typeString( "Concepts that need practice:")
+                              .start();
+                          }}
+                          options={{
+                            cursor: "",
+                            delay: 10,
+                            loop: false,
+                            autoStart: false,
+                          }}
+                        />
+                      </p>
                     </div>
                     {feedbackData.lu_list.map((item, index) => (
                       <div className="dfjs" key={index} style={{ gap: "10px" }}>
@@ -1348,7 +1422,21 @@ const Progress = ({
                             alt="Progress Icon"
                           />
                         </div>
-                        <p>{item.lu_name}</p>
+                          <p>
+                            <Typewriter
+                              onInit={(typewriter) => {
+                                typewriter
+                                  .typeString(item.lu_name)
+                                  .start();
+                              }}
+                              options={{
+                                cursor: "",
+                                delay: 10,
+                                loop: false,
+                                autoStart: false,
+                              }}
+                            />
+                          </p>
                       </div>
                     ))}
                   </>

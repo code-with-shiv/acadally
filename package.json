@@ -49,6 +49,7 @@
     "react-toastify": "^10.0.6",
     "recharts": "^2.15.0",
     "sharp": "^0.33.5",
+    "typewriter-effect": "^2.21.0",
     "world-countries": "^5.0.0"
   },
   "devDependencies": {

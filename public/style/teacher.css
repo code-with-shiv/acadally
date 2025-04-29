@@ -1424,6 +1424,8 @@ input:checked+.slider:before {
   color: #535353;
   font-weight: 500;
 }
+
+.studentquestion span,
 .question span{
   font-family: 'Poppins', sans-serif !important;
   font-size: 14px;
@@ -1431,6 +1433,26 @@ input:checked+.slider:before {
 
 .question img{
   max-width: 290PX;
+  margin: 10px 0px;
+}
+
+.studentquestion img{
+  margin: 15px 0px;
+}
+
+.question li,
+.question ol{
+  margin-left: 15px;
+}
+
+.studentquestion li,
+.studentquestion ol{
+  margin-left: 10px;
+}
+
+.questionOption li,
+.questionOption ol{
+  margin-left: 10px;
 }
 
 .questionOption span{
@@ -1449,9 +1471,9 @@ input:checked+.slider:before {
 .questionOption br{
   display: none;
 }
-.question br{
+/* .question br{
   display: none;
-}
+} */
 .popup-footer {
   display: flex;
   justify-content: flex-end;
@@ -1556,6 +1578,7 @@ input:checked+.slider:before {
   width: 325px;
 }
 
+.studentquestion,
 .question {
   font-size: 14px;
   margin-bottom: 10px;
@@ -2944,7 +2967,7 @@ span.unassigned.fw {
   font-size: 30px;
   font-weight: 900;
   position: relative;
-  top: 5px;
+  top: 10px;
   left: 5px;
 }
 

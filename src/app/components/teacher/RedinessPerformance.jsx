@@ -1364,10 +1364,7 @@ const RedinessPerformance = () => {
                             <div key={index} className="progress-item">
                                 <div className="progress-info" style={{ width: '80%' }}>
                                     <div className='progress-infoimage'>
-                                        {/* if popuptype is subtopic then show subtopicicon  */}
-                                        <Image src={popuptype === "topic" ? Subtopicicon : ReportStudent} alt="book" width={50} height={50} />
-                                        {/* <Image src={Subtopicicon} alt="book" width={50} height={50} />
-                                        <Image src={ReportStudent} alt="book" width={50} height={50} /> */}
+                                    <Image src={popuptype === "topic" ? ReportStudent : Subtopicicon } alt="book" width={50} height={50} />
                                     </div>
                                     <span className="ReportPopupTitle" style={{ textAlign: 'left' }}>{item.student_name}</span>
                                 </div>

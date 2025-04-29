@@ -2,9 +2,8 @@
 import '../../../../public/style/teacher.css';
 import React, { useState, useEffect, use, useMemo } from "react";
 import Select from "react-select";
-import { FiChevronDown, FiChevronRight } from "react-icons/fi";
+import { FiChevronDown  } from "react-icons/fi";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import DOMPurify from "dompurify";
 import { RxCross2 } from "react-icons/rx";
 import Image from "next/image";
 import Left from "../../../../public/images/teacher/left.svg";
@@ -13,12 +12,10 @@ import VideoIcon from "../../../../public/images/teacher/Videos.svg";
 import Up from "../../../../public/images/teacher/up.svg";
 import Down from "../../../../public/images/teacher/Down.svg";
 import DataAnalytics from "../../../../public/images/teacher/DataAnalyticsHover.svg";
-import { useSearchParams, useRouter } from "next/navigation";
-import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList';
+import {useRouter } from "next/navigation";
 import { useChapterData } from "../../hooks/teacher/useChapterData";
 import { toast } from "react-toastify";
 import { startChapter } from "../../api/teacherAPI";
-import ClassDropdown from "./ClassDropdown";
 import { updateEndedChapter } from "../../api/teacherAPI";
 import { UpdateAssignChapter } from "../../api/teacherAPI";
 import { fetchQuestionList } from "../../api/teacherAPI";
@@ -31,7 +28,6 @@ import { MathJax, MathJaxContext } from "better-react-mathjax";
 const Mensuration = () => {
   const router = useRouter();
   const [selectedClass, setSelectedClass] = useState(null);
-
   const [dueDate, setDueDate] = useState("");
   const [dueDateTopic, setDueDateTopic] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -40,7 +36,6 @@ const Mensuration = () => {
   const { ChapterData, loading, error, fetchData } = useChapterData();
   const [isLoader, setIsLoader] = useState(false);
   const [selectedTopicIds, setSelectedTopicIds] = useState([]);
-
   const [chapterId, setChapterId] = useState(null);
   const [classId, setClassId] = useState(null);
   const [courseId, setCourseId] = useState(null);
@@ -54,7 +49,7 @@ const Mensuration = () => {
   const [isCLTChecked, setIsCLTChecked] = useState(false);
   const [isAllTopicsAssigned, setIsAllTopicsAssigned] = useState(true);
   const [selectAllChecked, setSelectAllChecked] = useState(false);
-  const[quizType,setQuizType] = useState('');
+  const [quizType,setQuizType] = useState('');
 
   useEffect(() => {
     if (ChapterData?.end_confirmation_disabled !== undefined) {
@@ -69,7 +64,6 @@ const Mensuration = () => {
     if (ChapterData?.clt?.is_assigned !== undefined) {
       setIsCLTChecked(ChapterData.clt.is_assigned);
     }
-
     if (ChapterData?.grade !== null && ChapterData?.grade !== '') {
       setGrade(ChapterData?.grade);
     }
@@ -147,10 +141,6 @@ const Mensuration = () => {
       setChapterId(chapterId);
       fetchData(newSectionId, newCourseId, chapterId);
     }
-  };
-
-  const toggleTopic = (index) => {
-    setExpandedTopic(index === expandedTopic ? null : index);
   };
 
   const handleStartChapter = async () => {
@@ -1235,8 +1225,8 @@ const Mensuration = () => {
                       {isMilestoneVisible
                         ? "end"
                         : ChapterData?.chapter_status === "ongoing"
-                          ? "assign topic in"
-                          : "Start & Assign"}{" "}
+                          ? "assign the selected topic(s) in"
+                          : "start this chapter and assign the topics"}{" "}
                       this chapter?
                     </h2>
                     <div className="modal-buttons" style={{ margin: '0px' }}>
@@ -1367,7 +1357,7 @@ const Mensuration = () => {
                           width: "100%",
                         }}
                       >
-                        <div className="question">
+                        <div className="studentquestion">
                           {dummyQuestions[currentQuestionIndex].isLatex ? (
                             <MathJax dangerouslySetInnerHTML={{ __html: dummyQuestions[currentQuestionIndex].question }}></MathJax>
                           ) : (

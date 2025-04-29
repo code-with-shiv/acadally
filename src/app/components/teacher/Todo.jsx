@@ -5,6 +5,8 @@ import Image from "next/image";
 import { HiFlag } from "react-icons/hi";
 import TodoImage1 from '../../../../public/images/teacher/todoImage1.svg';
 import TodoImage2 from '../../../../public/images/teacher/todoImage2.svg';
+
+import NoTodo from '../../../../public/images/teacher/noTodo.svg';
 import { fetchtodotaskslist } from "../../api/teacherAPI";
 import { TodoListUpdate } from "../../api/teacherAPI";
 import Loader from "../../components/teacher/Loader";
@@ -167,9 +169,6 @@ const Todo = () => {
     <div className="main-content">
       <div className="class-overview-header">
         <div className="classheading">
-          {/* <span>
-            <Image src={left} alt="Left Icon" width={20} height={20} />
-          </span> */}
           <h2>My Priority Tasks</h2>
         </div>
       </div>
@@ -199,71 +198,78 @@ const Todo = () => {
             setActiveType={setActiveType}
           />
         </div>
-        {filteredTasks.map((task, index) => (
 
-          task.header_condition == "appreciation_messages" ? (
-            <div key={index} className='chart-section mb20 mt20'>
-              <div className='dfjs'>
-                <div className='todocardtop medium-head'>
-                  <p>Appreciation</p>
-                </div>
-                <Image src={TodoImage1} alt="Student Icon" width={60} height={60} />
-              </div>
+        {/* Check if there are no tasks */}
+        {filteredTasks.length === 0 ? (
+          <div style={{ width: '100%', height: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Image src={NoTodo} alt="No Tasks" width={250} height={250} />
+          </div>
+        ) : (
+          filteredTasks.map((task, index) => (
 
-              <div className='dfjs '>
-                <div className='df'>
-                  <p className="chapter-name" style={{ fontSize: '16px', color: '#6166AE' }}>
-                    {task.notification_message.title}
-                  </p>
-                  <p className="subheading">{task.notification_message.message}</p>
+            task.header_condition == "appreciation_messages" ? (
+              <div key={index} className='chart-section mb20 mt20'>
+                <div className='dfjs'>
+                  <div className='todocardtop medium-head'>
+                    <p>Appreciation</p>
+                  </div>
+                  <Image src={TodoImage1} alt="Student Icon" width={60} height={60} />
                 </div>
-                <div className='df' style={{ gap: '10px', flexDirection: 'row' }}>
-                  <button className="modal-yes-button" onClick={() =>
-                    handleTodoList(
-                      0,
-                      task.section_id,
-                      task.course_id,
-                      task.chapter_id,
-                      task.school_id,
-                      task.header,
-                      task.case
-                    )
-                  }>Ok, Thank you</button>
-                </div>
-              </div>
-            </div>
-          ) : task.header_condition == "general_reminders" ? (
-            <div key={index} className='chart-section mb20 mt20'>
-              <div className='dfjs'>
-                <div className='todocardtop medium-head'>
-                  <p>General Reminder</p>
-                </div>
-                <Image src={TodoImage2} alt="Student Icon" width={60} height={60} />
-              </div>
 
-              <div className='dfjs '>
-                <div className='df'>
-                  <p className="chapter-name" style={{ fontSize: '16px', color: '#6166AE' }}>
-                    {task.notification_message.title}
-                  </p>
-                  <p className="subheading">{task.notification_message.message}</p>
-                </div>
-                <div className='df' style={{ gap: '10px', flexDirection: 'row' }}>
-                  <button className="modal-yes-button" onClick={() =>
-                    handleTodoList(
-                      0,
-                      task.section_id,
-                      task.course_id,
-                      task.chapter_id,
-                      task.school_id,
-                      task.header,
-                      task.case
-                    )
-                  }>Ok, Got it</button>
+                <div className='dfjs '>
+                  <div className='df'>
+                    <p className="chapter-name" style={{ fontSize: '16px', color: '#6166AE' }}>
+                      {task.notification_message.title}
+                    </p>
+                    <p className="subheading">{task.notification_message.message}</p>
+                  </div>
+                  <div className='df' style={{ gap: '10px', flexDirection: 'row' }}>
+                    <button className="modal-yes-button" onClick={() =>
+                      handleTodoList(
+                        0,
+                        task.section_id,
+                        task.course_id,
+                        task.chapter_id,
+                        task.school_id,
+                        task.header,
+                        task.case
+                      )
+                    }>Ok, Thank you</button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ) :
+            ) : task.header_condition == "general_reminders" ? (
+              <div key={index} className='chart-section mb20 mt20'>
+                <div className='dfjs'>
+                  <div className='todocardtop medium-head'>
+                    <p>General Reminder</p>
+                  </div>
+                  <Image src={TodoImage2} alt="Student Icon" width={60} height={60} />
+                </div>
+
+                <div className='dfjs '>
+                  <div className='df'>
+                    <p className="chapter-name" style={{ fontSize: '16px', color: '#6166AE' }}>
+                      {task.notification_message.title}
+                    </p>
+                    <p className="subheading">{task.notification_message.message}</p>
+                  </div>
+                  <div className='df' style={{ gap: '10px', flexDirection: 'row' }}>
+                    <button className="modal-yes-button" onClick={() =>
+                      handleTodoList(
+                        0,
+                        task.section_id,
+                        task.course_id,
+                        task.chapter_id,
+                        task.school_id,
+                        task.header,
+                        task.case
+                      )
+                    }>Ok, Got it</button>
+                  </div>
+                </div>
+              </div>
+            ) :
             <div
               key={index}
               className="chart-section mb20 mt20"
@@ -281,7 +287,7 @@ const Todo = () => {
                   task.priority === "low" ? "lowborder" : ""
                 }`}>
 
-                <div className="df ml10">
+                <div className="df ml10" style={{width:'65%'}}>
                   <p
                     className="chapter-name"
                     style={{ fontSize: "16px", color: "#6166AE" }}
@@ -458,7 +464,9 @@ const Todo = () => {
                 </div>
               </div>
             </div>
-        ))}
+          ))
+        )}
+
       </div>
       {isLoader ? <Loader /> : ""}
     </div>

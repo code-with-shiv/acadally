@@ -7,6 +7,7 @@ import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Diamond from "../../../../public/images/studentimg/Gems.svg";
 import Bell from "../../../../public/images/studentimg/bell.svg";
 import Help from "../../../../public/images/studentimg/help.svg";
+import FAQ from "../../../../public/images/studentimg/faq.svg";
 import "react-toastify/dist/ReactToastify.css";
 import Home from "../../../../public/images/studentimg/HomeWhite.svg";
 import BarChart from "../../../../public/images/studentimg/BarChartWhite.svg";
@@ -383,6 +384,10 @@ useEffect(() => {
           <Image src={Bell} alt="Help Icon" width={25} />
           <span className="notification-badge">{notificationCount}</span>
         </button>
+        {/* <button className="bottom-cards" onClick={handleRaiseTicket}>
+          {" "}
+          <Image src={FAQ} alt="Help Icon" width={25} />
+        </button> */}
         <button className="bottom-cards" onClick={handleRaiseTicket}>
           {" "}
           <Image src={Help} alt="Help Icon" width={25} />

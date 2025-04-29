@@ -35,8 +35,8 @@ const Students = () => {
         return classesList?.map((classData) => ({
             value: classData.class_name,
             label: classData.class_name,
-            sectionId: classData.section_id.toString(), // Ensure strings for comparison
-            courseId: classData.course_id.toString(),   // Ensure strings for comparison
+            sectionId: classData.section_id.toString(), 
+            courseId: classData.course_id.toString(),
         })) || [];
     }, [classesList]);
 
@@ -144,11 +144,10 @@ const Students = () => {
         router.push(`/teacher/class_overview?class_id=${class_id}&course_id=${course_id}`);
     };
 
-        // Handle row click
-        const handleRowClick = (student_id) => {
-            // Redirect to the student's profile page with query params
-            router.push(`/teacher/reports/studentdetails?class_id=${class_id}&course_id=${course_id}&student_id=${student_id}`);
-        };
+    // Handle row click
+    const handleRowClick = (student_id) => {
+        router.push(`/teacher/reports/studentdetails?class_id=${class_id}&course_id=${course_id}&student_id=${student_id}`);
+    };
 
     return (
         <div className="class-overview-container">

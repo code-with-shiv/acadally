@@ -2,9 +2,8 @@
 'use client';
 import '../../../../public/style/teacher.css';
 import React, { useEffect, useState, useRef } from 'react';
-import Select from 'react-select';
 import Image from 'next/image';
-import { useSearchParams, useRouter } from "next/navigation";
+import {useRouter } from "next/navigation";
 import ProgressBar from 'react-bootstrap/ProgressBar';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
@@ -17,26 +16,21 @@ import ReportBadge from '../../../../public/images/teacher/ReportBadge.svg';
 import ReportBtn from '../../../../public/images/teacher/ReportBtn.svg';
 import { Modal } from "react-bootstrap";
 import ReportVector from '../../../../public/images/teacher/ReportVector.svg';
-import ReportGrow from '../../../../public/images/teacher/ReportGrow.svg';
 import { student_performance, chapter_student_performance_breakdown } from '../../api/teacherAPI';
-import ReportStudent from '../../../../public/images/teacher/ReportStudent.svg';
-
-import ReportBoosterArrow1 from '../../../../public/images/teacher/ReportBoosterArrow1.png';
-import ReportBoosterArrow2 from '../../../../public/images/teacher/ReportBoosterArrow2.png';
 import BoosterUpArrow from '../../../../public/images/studentimg/BoosterUpArrow.svg';
 import BoosterUpBigArrow from '../../../../public/images/studentimg/BoosterUpBigArrow.svg';
 import Loader from "../../components/teacher/Loader";
 import ReportShot from '../../../../public/images/teacher/ReportShot.svg';
-import { FiChevronDown, FiChevronUp } from 'react-icons/fi'; // Chevron icons for toggle
-
+import { FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import { RxCross2 } from "react-icons/rx";
-
 import ReportBlurMan from '../../../../public/images/teacher/ReportBlurMan.svg';
 import ReportRedMan from '../../../../public/images/teacher/ReportRedMan.svg';
 import Skeleton from '../../components/Skeleton';
+
+
 const StudentPerformance = () => {
     const router = useRouter();
-    const [activeTab, setActiveTab] = useState("ongoing");
+    // const [activeTab, setActiveTab] = useState("ongoing");
     const [selectedClass, setSelectedClass] = useState(null);
     const [showPopup, setShowPopup] = useState(false);
     const [isStudentPopupOpen, setStudentPopupOpen] = useState(false);
@@ -44,7 +38,6 @@ const StudentPerformance = () => {
     const [course_id, setCourseId] = useState(null);
     const [student_id, setChapterId] = useState(null);
     const [isLoader, setIsLoader] = useState(false);
-
     const [isTooltipVisible, setIsTooltipVisible] = useState(false);
     const [selectedOption, setSelectedOption] = useState(null);
     const [TopicAccuracyPopup, setTopicAccuracyPopup] = useState(null);
@@ -55,7 +48,6 @@ const StudentPerformance = () => {
 
     // Options to display in the tooltip
     const options = [
-
         { id: 'badged-first', label: 'Badged first' },
         { id: 'flagged-first', label: 'Flagged first' },
         { id: 'proficiency-high-to-low', label: 'Proficiency - High to Low' },
@@ -138,9 +130,6 @@ const StudentPerformance = () => {
         };
     }, []);
 
-    const handleClosePopup = () => {
-        setStudentPopupOpen(false);
-    };
 
     useEffect(() => {
         const searchParams = new URLSearchParams(window.location.search);
@@ -154,11 +143,6 @@ const StudentPerformance = () => {
             setChapterId(student_id2);
         }
     }, []);
-
-    const handleDropdownChange = (selectedOption) => {
-        setSelectedClass(selectedOption);
-    };
-
 
     const [studentPerformance, setStudentPerformance] = useState(null);
 
@@ -200,7 +184,6 @@ const StudentPerformance = () => {
                         <span className="subtopic-line" style={{ height: '50px' }}></span>
                         <p className="df g5">
                             {title}
-                            {/* <span className={`status-badge ${status.toLowerCase()}`}>{status}</span> */}
                             <span className={`status-badge ${status.toLowerCase()}`}>
                                 {status.charAt(0).toUpperCase() + status.slice(1)}
                             </span>
@@ -211,7 +194,6 @@ const StudentPerformance = () => {
                     <div
                         className="subtopic-toggle-icon"
                         style={{ cursor: 'pointer', fontSize: '24px' }}
-
                     >
                         {activeSubtopicId === id ? <FiChevronUp /> : <FiChevronDown />}
                     </div>
@@ -605,7 +587,6 @@ const StudentPerformance = () => {
                                 <div className="tch_repo_tooltip-click" ref={tooltipRef}>
                                     <div
                                         className="chart-Legend"
-                                        // className="chapter-name"
                                         style={{
                                             display: 'flex',
                                             alignItems: 'flex-start',
@@ -637,7 +618,6 @@ const StudentPerformance = () => {
             <div>
                 {filteredChapters.length > 0 ? (
                     filteredChapters.map((chapter, index) => (
-                        // {studentPerformance?.chapters.map((chapter, index) => (
                         <div key={index} className="chart-section topic-title mb20" onClick={() => handleStudentClick(class_id, course_id, chapter.chapter_id, student_id)} style={{ cursor: 'pointer' }}>
                             <div className="assignment" style={{ width: '30%' }}>
                                 <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
@@ -750,6 +730,7 @@ const StudentPerformance = () => {
                     </div>
                 </div>
             </Modal>
+            
             {isStudentPopupOpen && (
                 <div className="triangle-popup-overlay">
                     <div className="triangle-popup-box">

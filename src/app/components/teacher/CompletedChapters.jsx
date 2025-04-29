@@ -1,13 +1,11 @@
 'use client';
 import '../../../../public/style/teacher.css';
 import React, { useState, useEffect } from 'react';
-import Select from 'react-select';
-import { FiChevronDown } from 'react-icons/fi';
 import Image from 'next/image';
 import Left from '../../../../public/images/teacher/left.svg';
 import Chapter from '../../../../public/images/teacher/Chapter.svg';
 import { useCompletedChapters } from '../../hooks/teacher/useCompletedChapters';
-import { useSearchParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import ClassDropdown from "./ClassDropdown";
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import ProgressBar from 'react-bootstrap/ProgressBar';
@@ -20,7 +18,6 @@ import Skeleton from '../../components/Skeleton';
 const CompletedChapters = () => {
     const router = useRouter();
     const [activeModal, setActiveModal] = useState(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedClass, setSelectedClass] = useState(null);
     const [classId, setClassId] = useState(null); // Class ID for fetching data
     const [courseId, setCourseId] = useState(null); // Course ID for fetching data
@@ -54,12 +51,6 @@ const CompletedChapters = () => {
     }));
 
     const chapters_count = CompletedChapters?.chapters_count;
-
-
-    // const handleStartChapterClick = (chapter) => {
-    //     setActiveModal('startChapter');
-    //     fetchData(classId, courseId, chapter.chapter_id, chapter.chapter_name);
-    // };
 
     const closeModal = () => {
         setActiveModal(null);
