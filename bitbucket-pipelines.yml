@@ -19,6 +19,11 @@ pipelines:
           script:
             - export NODE_OPTIONS="--max-old-space-size=5096"
             - npm ci 
+            - | 
+              echo "PATH is: $PATH"
+            - which docker || echo "Docker not found"
+            - docker -v || echo "Docker version failed"
+            - groups || echo "Cannot read groups"
             - docker build -t $ACR_REGISTRY/web-frontend:v2.0 .
             - docker login -u $ACR_USERNAME -p $ACR_PASSWORD $ACR_REGISTRY
             - docker push $ACR_REGISTRY/web-frontend:v2.0
