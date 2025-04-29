@@ -49,8 +49,8 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
     const data = {
       date_of_birth: dobEpoch,
       gender: gender,
-      first_name: firstName,
-      last_name: lastName,
+      // first_name: firstName,
+      // last_name: lastName,
     };
 
     try {
@@ -391,7 +391,13 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                     id="firstName"
                     name="firstName"
                     value={firstName}
-                    onChange={(e) => {const input = e.target.value.replace(/[^a-zA-Z\s]/g, "");setFirstName(input);}}
+                    style={{
+                      border: "1px solid #949494",
+                      backgroundColor: "#EDEDED",
+                      cursor: "no-drop",
+                    }}
+                    // onChange={(e) => {const input = e.target.value.replace(/[^a-zA-Z\s]/g, "");setFirstName(input);}}
+                    disabled
                   />
                 </div>
                 <div className="inputGroup">
@@ -400,12 +406,17 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                     type="text"
                     id="lastName"
                     name="lastName"
+                    style={{
+                      border: "1px solid #949494",
+                      backgroundColor: "#EDEDED",
+                      cursor: "no-drop",
+                    }}
                     value={lastName}
-                    // onChange={(e) => setLastName(e.target.value)}
-                    onChange={(e) => {
-                        const input = e.target.value.replace(/[^a-zA-Z\s]/g, ""); // Allow only letters & spaces
-                        setLastName(input);
-                      }}
+                    // onChange={(e) => {
+                    //     const input = e.target.value.replace(/[^a-zA-Z\s]/g, ""); // Allow only letters & spaces
+                    //     setLastName(input);
+                    //   }}
+                      disabled
                   
                   />
                 </div>
@@ -466,35 +477,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                   />
                 </div>
 
-                <div className="inputGroup">
-                  <label htmlFor="gender">Gender</label>
-                  <select
-                    id="gender"
-                    name="gender"
-                    value={gender}
-                    onChange={(e) => setGender(e.target.value)} // Handle selection
-                  >
-                    {/* <option value="">Select Gender</option> */}
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
-              </div>
 
-              {/* ====================== */}
-
-              <div className="profileInput">
-                <div className="inputGroup">
-                  <label htmlFor="dateOfBirth">Date of Birth</label>
-                  <input
-                    type="date"
-                    id="dateOfBirth"
-                    name="dateOfBirth"
-                    value={dob}
-                    onChange={(e) => setDob(e.target.value)}
-                  />
-                </div>
 
                 <div className="inputGroup">
                   <label htmlFor="mobileNumber">Mobile Number</label>
@@ -504,17 +487,23 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                       id="mobileNumber"
                       name="mobileNumber"
                       value={phoneNumber}
-                      onChange={(e) => { 
-                        const input = e.target.value.replace(/[^0-9]/g, ""); 
-                        setPhoneNumber(input);
-                        setPhoneVerfiy(false);
-                      {oldPhoneNumber == input ? setPhoneVerfiy(true) : setPhoneVerfiy(false)}}}
-                        // setPhoneNumber(input.slice(0, 10)); // Limit to 10 digits
+                      style={{
+                        border: "1px solid #949494",
+                        backgroundColor: "#EDEDED",
+                        cursor: "no-drop",
+                      }}
+                      disabled
+                      // onChange={(e) => { 
+                      //   const input = e.target.value.replace(/[^0-9]/g, ""); 
+                      //   setPhoneNumber(input);
+                      //   setPhoneVerfiy(false);
+                      // {oldPhoneNumber == input ? setPhoneVerfiy(true) : setPhoneVerfiy(false)}}}
+                      
 
-                      maxLength={10}
+                      // maxLength={10}
                     />
 
-                    {phoneVerfiy == true ? (
+                    {/* {phoneVerfiy == true ? (
                       <div className="verified-section">
                         <Image
                           src={GreenTick}
@@ -534,15 +523,52 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                       >
                         <span className="verified-text-Org">Verify</span>
                       </div>
-                    )}
+                    )} */}
                   </div>
+                  <span style={{ fontSize: "10px", color: "gray" }}>
+                  Note: This number will also be used for WhatsApp communications.
+                </span>
+
                 </div>
+
+                
               </div>
 
               {/* ====================== */}
 
               <div className="profileInput">
                 <div className="inputGroup">
+                  <label htmlFor="dateOfBirth">Date of Birth</label>
+                  <input
+                    type="date"
+                    id="dateOfBirth"
+                    name="dateOfBirth"
+                    value={dob}
+                    onChange={(e) => setDob(e.target.value)}
+                  />
+                </div>
+
+                <div className="inputGroup">
+                  <label htmlFor="gender">Gender</label>
+                  <select
+                    id="gender"
+                    name="gender"
+                    value={gender}
+                    onChange={(e) => setGender(e.target.value)} // Handle selection
+                  >
+                    {/* <option value="">Select Gender</option> */}
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                
+              </div>
+
+              {/* ====================== */}
+
+              <div className="profileInput">
+                {/* <div className="inputGroup">
                   <label htmlFor="emailId">Email ID</label>
                   <div className="edit-prof-input-wrapper">
                     <input
@@ -576,15 +602,16 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                       </div>
                     )}
                   </div>
-                </div>
+                </div> */}
+                <div></div>
                 <button
                   type="submit"
                   className="claim-btn"
                   style={{
                     width: "30%",
                     height: "50px",
-                    position: "relative",
-                    top: "20px",
+                    // position: "relative",
+                    // top: "20px",
                   }}
                 >
                   Update

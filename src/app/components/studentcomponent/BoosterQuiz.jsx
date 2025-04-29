@@ -16,6 +16,7 @@ import ProgressFruitTree from "../../../../public/images/studentimg/ProgressFrui
 import ProgressHalfPlant from "../../../../public/images/studentimg/ProgressHalfPlant.svg";
 import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
 import BoosterFlag from "../../../../public/images/studentimg/BoosterFlag.svg";
+import boosternoquestion from "../../../../public/images/studentimg/boosternoquestion.svg";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 const BoosterQuiz = ({ homeId }) => {
@@ -369,6 +370,23 @@ const BoosterQuiz = ({ homeId }) => {
     }
   };
 
+
+  const handleJourney = () => {
+    setIsloader(true);
+    if (homeId == 1) {
+      router.push(
+        `/student?chapterId=${paaData?.data?.topic_id}0&courseId=${paaData?.data?.course_id}`
+      );
+    } else if (homeId == 2) {
+      router.push(
+        `/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}`
+      );
+    } else {
+      router.push(`/student/`);
+    }
+  };
+
+
   return (
     <div id="mathjax-options-wrapper">
     <MathJaxContext config={mathJaxConfig}>
@@ -474,11 +492,13 @@ const BoosterQuiz = ({ homeId }) => {
           </div>
         </div>
 
-        {questions && (
+        { (questions && questions?.length > 0) ? (
+          // console.log('questionsquestions',questions.length),
+         
           <div className="question-section">
             <div className="question-box">
               <>
-                {questions[currentQuestionIndex]?.question.map(
+                {questions[currentQuestionIndex]?.question?.map(
                   (qItem, index) => (
                     <React.Fragment key={index}>
                       {qItem.type == "text" ? (
@@ -602,7 +622,27 @@ const BoosterQuiz = ({ homeId }) => {
               </button>
             </div>
           </div>
-        )}
+        ):( <>
+          <div style={{display:'flex',alignItems:'center',flexDirection:'column',gap:'20px'}}>
+              <Image src={boosternoquestion}
+                alt="Issue"
+                width={350}
+                height={350}
+              />
+              <div className="locktooltip-content">
+                <h5 style={{ fontSize: '24px', textAlign: 'center', marginBottom: '10px' }}>Hey Explorer</h5>
+                <p style={{ fontSize: '18px', textAlign: 'center', fontWeight: '600' }}>Quiz not ready, questions will be added soon! </p>
+              </div>
+        </div>
+        <div className="button-section" style={{ marginTop: "60px" }}>
+              <div></div>
+              <button className="btn-rgt" onClick={() => handleJourney()}
+              >
+                Go to Journey
+              </button>
+        </div>
+
+          </>)}
         {showSubmitPopup && (
           <div className="popup-overlay">
             <div className="quiz-popup-box">
