@@ -102,6 +102,7 @@ export default function AddChapter({ courseid }) {
 
     const [CurrentChapterIndex, setCurrentChapterIndex] = useState(-1);
     const [CurrentTopicIndex, setCurrentTopicIndex] = useState(-1);
+    const [templateId, setTemplateId] = useState(null);
 
     const fetchFromAPI = async (query) => {
 
@@ -200,6 +201,13 @@ export default function AddChapter({ courseid }) {
                             value: chapter.name,
                             label: chapter.name
                         }));
+
+                        
+                        // Store template_id if available in the response
+                        if (response.template_id) {
+                            setTemplateId(response.template_id);
+                            console.log('Template ID:', response.template_id);
+                        }
 
                         const chapterOptionsForSelect = response.chapters.map((chapter) => ({
                             value: chapter.id,
@@ -586,6 +594,7 @@ export default function AddChapter({ courseid }) {
         console.log('Submitting course data:', chapters);
 
         const formattedChaptersData = {
+            template_id: templateId,
             chapters: chapters.map((chapter, chapterIndex) => ({
                 name: chapter.name,
                 is_locked: false,

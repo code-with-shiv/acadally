@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import Header from "../../../components/Header";
 import Sidebar from "../../../components/Sidebar";
 import "../../../../../public/style/onboarding.css";
+import "../../../../../public/style/pagination.css";
 import StudentEdit from "../../../components/TeacherStudentList";
 import { useSearchParams } from "next/navigation";
 import axiosInstance from "../../../auth";
@@ -28,6 +29,8 @@ export default function StudentEditPage() {
   });
   const [sidebarActive, setSidebarActive] = useState("Schools");
   const [appliedFilters, setAppliedFilters] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const schoolNameParam = searchParams.get("schoolName");
   const schoolCodeParam = searchParams.get("schoolCode");
   const boardParam = searchParams.get("schoolBoard");
@@ -96,7 +99,7 @@ export default function StudentEditPage() {
         : null;
 
       let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
-      let apiUrl = `onboarding/teachers_students/list/?session_id=${API_SESSION_ID}&school_id=${schoolId}`;
+      let apiUrl = `onboarding/teachers_students/list/?session_id=${API_SESSION_ID}&school_id=${schoolId}&page=${currentPage}&page_size=${pageSize}`;
       if (sectionId > 0 && class_id) {
         apiUrl += `&class_id=${class_id}`;
       } else if (sectionId > 0) {
@@ -131,7 +134,7 @@ export default function StudentEditPage() {
     if (schoolId > 0) {
       fetchTeachersStudents();
     }
-  }, [schoolId, callApi, sectionId, appliedFilters]);
+  }, [schoolId, callApi, sectionId, appliedFilters, currentPage, pageSize]);
 
   return (
     <div className="container">
@@ -155,6 +158,10 @@ export default function StudentEditPage() {
             setOnboardingStatusApplied={setOnboardingStatusApplied}
             rolevalue={rolevalue}
             setSectionId={setSectionId}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            pageSize={pageSize}
+            setPageSize={setPageSize}
           />
         </main>
       </div>

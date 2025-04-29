@@ -1,54 +1,62 @@
 "use client"
 import { useState, useEffect, useCallback } from "react";
-import axiosInstance from "../auth.js";
-const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
-export const useFetchSchoolData = (appliedFilters,startAppliedFilters,endAppliedFilters,reqValue) => {
+import axiosInstance from "../auth";
 
-  const [schoolDatas, setSchoolData] = useState([]);
+export function useFetchSchoolData(
+  appliedFilters,
+  startAppliedFilters,
+  endAppliedFilters,
+  reqValue,
+  currentPage = 1,
+  pageSize = 10
+) {
+  const [schoolDatas, setSchoolDatas] = useState({});
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [loading, setLoading] = useState(false);
+
+  const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 
   const fetchSchoolData = useCallback(async () => {
     setLoading(true);
 
-    // `"${date}"`;
+    // Build the query params
+    let apiUrl = `onboarding/schools/?session_id=${API_SESSION_ID}`;
+    
+    // Add school IDs if available
     let school_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
-
-    let apiUrl = `onboarding/schools/?session_id=${API_SESSION_ID}`; 
     if (school_id) {
       apiUrl += `&schoolids=${school_id}`;
     }
-     if (startAppliedFilters) {
-      const formattedDate1= startAppliedFilters.replace(/\//g, "-");
-
+    
+    // Add date filters if available
+    if (startAppliedFilters) {
+      const formattedDate1 = startAppliedFilters.replace(/\//g, "-");
       apiUrl += `&start_date=${formattedDate1}`;
-    } 
+    }
+    
     if (endAppliedFilters) {
-      const formattedDate2= endAppliedFilters.replace(/\//g, "-");
+      const formattedDate2 = endAppliedFilters.replace(/\//g, "-");
       apiUrl += `&end_date=${formattedDate2}`;
     }
+    
+    // Add pagination parameters
+    apiUrl += `&page=${currentPage}&page_size=${pageSize}`;
 
-   console.log('apiUrl',apiUrl);
     try {
-      const response = await axiosInstance.get(`${apiUrl}`);
-      
-  
-      // console.log("response11",response);
-      // console.log('axiosInstance',response.config.url);
-      if (response.status == 200) {
-        setSchoolData(response);
+      const response = await axiosInstance.get(apiUrl);
+      if (response.status === 200) {
+        setSchoolDatas(response);
       }
     } catch (err) {
-      console.error("Error fetching school data:", err);
-      setError(err);
+      setError(err.message);
     } finally {
       setLoading(false);
     }
-  }, [reqValue]);  // Add reqValue to dependencies
+  }, [appliedFilters, startAppliedFilters, endAppliedFilters, reqValue, currentPage, pageSize, API_SESSION_ID]);
 
   useEffect(() => {
     fetchSchoolData();
   }, [fetchSchoolData]);
 
-  return { schoolDatas, loading, error};
-};
+  return { schoolDatas, loading, error };
+}

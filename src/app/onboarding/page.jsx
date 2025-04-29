@@ -7,6 +7,7 @@ import { useFetchSchoolData } from "../hooks/apiCall.js";
 import { parse } from "date-fns";
 import axiosInstance from "../auth";
 const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
+
 function Onboarding() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
@@ -17,17 +18,36 @@ function Onboarding() {
   const [startAppliedFilters, setStartAppliedFilters] = useState(null);
   const [endAppliedFilters, setEndAppliedFilters] = useState(null);
   const [classSection, setClassSection] = useState([]);
+  
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalItems, setTotalItems] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  
   let formattedData = [];
   const { schoolDatas, loading, error } = useFetchSchoolData(
     appliedFilters,
     startAppliedFilters,
     endAppliedFilters,
-    reqValue
+    reqValue,
+    currentPage,
+    pageSize
   );
 
   useEffect(() => {
     setIsLoader(loading);
   }, [loading]);
+
+  useEffect(() => {
+    if (schoolDatas.status == 200 && schoolDatas.data.status_code == 200) {
+      // Update pagination data from API response
+      if (schoolDatas.data.data && schoolDatas.data.data.pagination) {
+        setTotalItems(schoolDatas.data.data.pagination.total_items || 0);
+        setTotalPages(schoolDatas.data.data.pagination.total_pages || 0);
+      }
+    }
+  }, [schoolDatas]);
 
   if (schoolDatas.status == 200 && schoolDatas.data.status_code == 200) {
     const formatDate = (dateString) => {
@@ -38,9 +58,12 @@ function Onboarding() {
         year: "numeric",
       });
     };
-    // slice(0, 10)
-    if (schoolDatas.data.data.length > 0) {
-      formattedData = schoolDatas.data.data.map((item) => ({
+    
+    // Access the nested data array
+    const schoolsData = schoolDatas.data.data?.data || [];
+    
+    if (schoolsData.length > 0) {
+      formattedData = schoolsData.map((item) => ({
         id: item.public_id,
         name: item.school_name,
         school_shortcode: item.school_shortcode,
@@ -55,6 +78,20 @@ function Onboarding() {
       }));
     }
   }
+
+  // Handle page change
+  const handlePageChange = (newPage) => {
+    if (newPage > 0 && newPage <= totalPages) {
+      setCurrentPage(newPage);
+    }
+  };
+  
+  // Handle changes to page size
+  const handlePageSizeChange = (newSize) => {
+    setPageSize(newSize);
+    setCurrentPage(1); // Reset to first page when changing page size
+  };
+
   // Handle screen width change
   useEffect(() => {
     const handleResize = () => {
@@ -78,6 +115,7 @@ function Onboarding() {
       setIsCollapsed(!isCollapsed);
     }
   };
+  
   useEffect(() => {
     const apiCall = async () => {
       try {
@@ -136,6 +174,13 @@ function Onboarding() {
             setStartAppliedFilters={setStartAppliedFilters}
             endAppliedFilters={endAppliedFilters}
             setEndAppliedFilters={setEndAppliedFilters}
+            // Pagination props
+            currentPage={currentPage}
+            pageSize={pageSize}
+            totalItems={totalItems}
+            totalPages={totalPages}
+            handlePageChange={handlePageChange}
+            handlePageSizeChange={handlePageSizeChange}
           />
         </main>
       </div>

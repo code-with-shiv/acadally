@@ -16,17 +16,17 @@ import { useSearchParams } from 'next/navigation';
 import { toast } from 'react-toastify';
 import { ToastContainer } from 'react-toastify';
 import "react-toastify/dist/ReactToastify.css";
+import "../../../public/style/pagination.css";
+import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 
 const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 export default function Courses() {
   const searchParams = useSearchParams();
-  const [schoolId, setSchoolId] = useState(0);
   const [tableData, setTableData] = useState([]);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [boards, setBoards] = useState(['CBSE']); // To store the selected boards
-  const [selectedSections, setSelectedSections] = useState([]); // To store the selected sections
+  const [boards, setBoards] = useState(['CBSE']); // To store the available boards for filtering
 
   // States for filter data
   const [schools, setSchools] = useState([]);  // To store the list of schools from the API
@@ -44,7 +44,12 @@ export default function Courses() {
   const [showMoreSchools, setShowMoreSchools] = useState(false);
   const [showMoreClasses, setShowMoreClasses] = useState(false);
 
-
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalItems, setTotalItems] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [allData, setAllData] = useState([]);
 
   useEffect(() => {
     const fetchSchools = async () => {
@@ -66,9 +71,8 @@ export default function Courses() {
   useEffect(() => {
     const fetchClasses = async () => {
       try {
-        const url = schoolId
-          ? `onboarding/sections/?session_id=${API_SESSION_ID}&school_id=${schoolId}`
-          : `onboarding/sections/?session_id=${API_SESSION_ID}`; // If no schoolId, fetch all sections
+        // Fetch all sections initially, filtering happens client-side or potentially via API if needed differently
+        const url = `onboarding/sections/?session_id=${API_SESSION_ID}`;
 
         const response = await axiosInstance.get(url);
         if (response.status === 200) {
@@ -88,8 +92,7 @@ export default function Courses() {
     };
 
     fetchClasses();
-  }, [schoolId]);
-
+  }, []);
 
   const fetchCourses = async () => {
     setLoading(true);
@@ -99,11 +102,9 @@ export default function Courses() {
       let query = '';
 
       const schoolIdFromURL = searchParams.get("school_id");
-      console.log('schoolId:', schoolId);
       if (selectedSchools.length > 0) {
         query += `school_id=${selectedSchools.join(',')}&`; // Include selected schools
       } else if (schoolIdFromURL > 0) {
-        console.log('schoolIdFromURL - ', schoolIdFromURL);
         query += `school_id=${schoolIdFromURL}&`; // Include schoolId in query if available
       }
 
@@ -111,27 +112,27 @@ export default function Courses() {
         query += `board=${selectedBoards.join(',')}&`; // Include board(s) in query if available
       }
 
-      // if (selectedClasses.length > 0) {
-      //   query += `section_id=${selectedClasses.join(',')}&`; // Include section_id(s) in query if available
-      // }
-
       if (selectedClasses.length > 0) {
         // Join the selected classes and format them as a comma-separated string wrapped in double quotes
         const sectionNamesQuery = selectedClasses.map(className => `"${className}"`).join(',');
         query += `section_names=${sectionNamesQuery}&`; // Include section_names in query
-    }
-
+      }
+      
+      // Add pagination parameters for server-side pagination
+      query += `page=${currentPage}&page_size=${pageSize}&`;
 
       query = query.endsWith('&') ? query.slice(0, -1) : query;
 
-      console.log('Query:', query);
       const url = `onboarding/courseslist/?session_id=${API_SESSION_ID}&${query}`;
       const result = await axiosInstance.get(url);
 
       if (result.status === 200 && result.data?.data) {
-        const formattedData = result.data.data.map(course => ({
+        // Extract the actual data array and pagination info from the nested structure
+        const coursesData = result.data.data.data || [];
+        const paginationInfo = result.data.data.pagination;
+        
+        const formattedData = coursesData.map(course => ({
           id: course.course_id,
-          // short_code: course.short_code,
           courseName: course.course_name,
           schoolName: course.school_name,
           class: course.sections.map(section => section.section_name).join(', '),
@@ -140,37 +141,53 @@ export default function Courses() {
           updatedOn: course.updated_on,
           is_chapter_added: course.is_chapter_added,
         }));
-        setTableData(formattedData);
+        
+        // Store all data for client-side pagination
+        setAllData(formattedData);
+        
+        // Use server pagination info if available
+        if (paginationInfo) {
+          setTotalItems(paginationInfo.total_items || formattedData.length);
+          setTotalPages(paginationInfo.total_pages || Math.ceil(formattedData.length / pageSize));
+          setTableData(formattedData);
+        } else {
+          // Fallback to client-side pagination if server doesn't provide pagination info
+          setTotalItems(formattedData.length);
+          setTotalPages(Math.ceil(formattedData.length / pageSize));
+          
+          // Apply client-side pagination
+          const startIndex = (currentPage - 1) * pageSize;
+          const endIndex = startIndex + pageSize;
+          setTableData(formattedData.slice(startIndex, endIndex));
+        }
       } else {
         setError('Error fetching courses: Invalid response format');
         setTableData([]);
+        setTotalItems(0);
+        setTotalPages(0);
       }
     } catch (err) {
-      // setError('Error fetching courses: ' + err.message);
       setTableData([]);
+      setTotalItems(0);
+      setTotalPages(0);
     } finally {
-      setLoading(false); // End loading
+      setLoading(false);
     }
   };
+
   useEffect(() => {
     fetchCourses();
-  }, [selectedSchools, selectedBoards, selectedClasses]);
-
-  // useEffect(() => {
-  //   const schoolIdFromURL = searchParams.get("school_id");
-  //   if (schoolIdFromURL) {
-  //     setSchoolId(schoolIdFromURL);
-  //   }
-  // }, [searchParams]);
+  }, [selectedSchools, selectedBoards, selectedClasses, currentPage, pageSize]);
+  
+  // Handle page change
+  const handlePageChange = (newPage) => {
+    if (newPage > 0 && newPage <= totalPages) {
+      setCurrentPage(newPage);
+    }
+  };
 
   const applyFilters = () => {
-    console.log('Selected selectedClasses:', selectedClasses);
-    setSelectedBoards(selectedBoards);
-    setSelectedSchools(selectedSchools);
-    setSelectedClasses(selectedClasses);
-
-    fetchCourses();
-
+    setCurrentPage(1); // Reset to first page when filters are applied
     toggleFilter();
   };
 
@@ -182,10 +199,6 @@ export default function Courses() {
         accessor: 'id',
         disableSortBy: true,
       },
-      // {
-      //   Header: 'Short Code',
-      //   accessor: 'short_code',
-      // },
       {
         Header: 'Course Name',
         accessor: 'courseName',
@@ -266,6 +279,7 @@ export default function Courses() {
     setShowMoreSchools(false);
     setShowMoreClasses(false);
     setSelectedBoards([]);
+    setCurrentPage(1);
   };
 
   // Apply filters
@@ -277,11 +291,9 @@ export default function Courses() {
         <p>Courses</p>
         <div className="table_head_right">
           <button onClick={toggleFilter}><FiFilter /> Filter</button>
-          {/* <Link href="/coursecreation" className="link-button"><FaPlus /> Create Course</Link> */}
         </div>
       </div>
 
-      {/* {isFilterOpen && <FilterBox toggleFilter={toggleFilter} schoolId={schoolId} />} */}
       {isFilterOpen && (
         <div className="filter-box">
           <div className="filter-header">
@@ -337,7 +349,6 @@ export default function Courses() {
                           ? selectedSchools.filter(id => id !== school.public_id)
                           : [...selectedSchools, school.public_id];
                         setSelectedSchools(updatedSelected);
-                        // fetchClasses(school.public_id); // Fetch classes when school is selected
                       }}
                     />
                     {school.school_name}
@@ -456,7 +467,100 @@ export default function Courses() {
         </table>
       </div>
 
-      {/* {isLoader ? <Loader /> : ''} */}
+      {/* Pagination controls */}
+      {totalPages > 1 && (
+        <div className="pagination-container">
+          <div className="pagination-controls">
+            <button 
+              className="pagination-button"
+              onClick={() => handlePageChange(currentPage - 1)} 
+              disabled={currentPage === 1}
+            >
+              <FaChevronLeft />
+            </button>
+            
+            {(() => {
+              let pages = [];
+              const maxPagesToShow = 5;
+              
+              if (totalPages <= maxPagesToShow) {
+                pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+              } else {
+                pages.push(1);
+                
+                if (currentPage > 2) {
+                  pages.push(currentPage - 1);
+                }
+                
+                if (currentPage !== 1 && currentPage !== totalPages) {
+                  pages.push(currentPage);
+                }
+                
+                if (currentPage < totalPages - 1) {
+                  pages.push(currentPage + 1);
+                }
+                
+                pages.push(totalPages);
+                
+                pages = Array.from(new Set(pages)).sort((a, b) => a - b);
+                
+                const pagesWithEllipses = [];
+                for (let i = 0; i < pages.length; i++) {
+                  pagesWithEllipses.push(pages[i]);
+                  
+                  if (i < pages.length - 1 && pages[i + 1] - pages[i] > 1) {
+                    pagesWithEllipses.push('...');
+                  }
+                }
+                
+                pages = pagesWithEllipses;
+              }
+              
+              return pages.map((page, index) => 
+                page === '...' ? (
+                  <span key={`ellipsis-${index}`} className="pagination-ellipsis">...</span>
+                ) : (
+                  <button
+                    key={`page-${page}`}
+                    className={`pagination-number ${currentPage === page ? 'active' : ''}`}
+                    onClick={() => handlePageChange(page)}
+                  >
+                    {page}
+                  </button>
+                )
+              );
+            })()}
+            
+            <button 
+              className="pagination-button"
+              onClick={() => handlePageChange(currentPage + 1)} 
+              disabled={currentPage === totalPages}
+            >
+              <FaChevronRight />
+            </button>
+          </div>
+          
+          <div className="pagination-info">
+            <span>
+              Showing {tableData.length} of {totalItems} courses
+            </span>
+            <select 
+              value={pageSize} 
+              onChange={(e) => {
+                setPageSize(Number(e.target.value));
+                setCurrentPage(1);
+              }}
+              className="pagination-size-selector"
+            >
+              {[5, 10, 20, 50].map(size => (
+                <option key={`size-${size}`} value={size}>
+                  {size} per page
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -466,7 +570,6 @@ export default function Courses() {
 const ClassroomCell = ({ classroom }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const toggleExpand = () => setIsExpanded(!isExpanded);
-  // const classroomItems = classroom.split(', ');
   const classroomItems = classroom.includes(", ")
     ? classroom.split(", ")
     : [classroom];
@@ -528,7 +631,6 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
     try {
       // Assuming row contains the course ID and the API URL is dynamic
       const courseId = tableData[row.index].id; // Get the course ID from the current row
-      console.log('dfd', courseId);
 
       const response = await axiosInstance.delete(`onboarding/course/${courseId}/delete/`);
 
@@ -563,12 +665,10 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
       {/* added condition on row.original.is_chapter_added if true then show view course else show update */}
       {row.original.is_chapter_added ? (
         <Link href={`/onboarding/course/updatechapter/${row.original.id}?school_id=${schoolId_url}`} passHref>
-          {/* <Link href="/onboarding/course/" passHref> */}
           <button className='update-create-chapter create-class-btn' style={{width:'115px'}}>Update Course</button>
         </Link>
       ) : (
         <Link href={`/onboarding/course/addchapter/${row.original.id}?school_id=${schoolId_url}`} passHref>
-          {/* <Link href="/onboarding/course/addchapter/" passHref> */}
           <button className="update-create-chapter create-class-btn" style={{width:'115px', backgroundColor:'#ff8a00' , borderColor:'#ff8a00'}}>Create Now</button>
         </Link>
       )}
