@@ -18,7 +18,6 @@ import Loader from "../../components/teacher/Loader";
 
 
 const MainContent = () => {
-  // Router for navigation between pages
   const router = useRouter();
 
   // State to manage various conditions for the UI and data
