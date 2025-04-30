@@ -493,8 +493,6 @@ const BoosterQuiz = ({ homeId }) => {
         </div>
 
         { (questions && questions?.length > 0) ? (
-          // console.log('questionsquestions',questions.length),
-         
           <div className="question-section">
             <div className="question-box">
               <>
