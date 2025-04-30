@@ -523,7 +523,7 @@ const resetForm = () => {
             <div key={index} className="faq-item">
               <div className="faq-header dfjs" onClick={() => toggleFAQ(index)} style={{ cursor: "pointer" }}>
                 <div style={{ display: "flex", alignItems: "center" }}>
-                  <Image src={FAQ} alt="FAQ Icon" />
+                  <Image src={FAQ} alt="FAQ Icon" width={70} />
                   <span className="faq-title">{faq.question}</span>
                 </div>
                 <Image src={openIndex === index ? Up : Down} alt="Toggle Icon" width={20} height={20} />

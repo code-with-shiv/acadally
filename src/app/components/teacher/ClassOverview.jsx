@@ -492,18 +492,11 @@ const ClassOverview = () => {
           Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="class-card"
-              style={{
-                display: 'flex',
-                gap: '15px',
-                padding: '10px',
-                width: '300px',
-                cursor: 'default',
-              }}
+              className="summary-box"
             >
               <div className='dfjs g10'>
-                <div className="icon-container">
-                  <Skeleton width="30px" height="30px" borderRadius="50%" />
+                <div className="skeletonNone">
+                  <Skeleton width="40px" height="40px" />
                 </div>
                 <div className="class-cont" style={{ textAlign: 'left' }}>
                   <Skeleton width="100px" height="20px" />
@@ -516,19 +509,11 @@ const ClassOverview = () => {
           statsData.map((stat, index) => (
             <div
               key={index}
-              className="class-card"
+              className="summary-box"
               onClick={() => handleNavigation(stat.link)}
-              style={{
-                display: 'flex',
-                gap: '15px',
-                padding: '10px',
-                cursor: 'pointer',
-                width: '300px',
-                height: '70px',
-              }}
             >
               <div className='dfjs g10'>
-                <div>
+                <div className='summary-box-img'>
                   <Image src={stat.icon} alt={stat.title} width={50} height={50} />
                 </div>
                 <div className="class-cont" style={{ textAlign: 'left' }}>
@@ -569,7 +554,7 @@ const ClassOverview = () => {
       <div className="chapter-container">
         {classOverviewLoading ? (
           Array.from({ length: 3 }).map((_, index) => (
-            <div key={index} className="chapter-card" style={{ width: '45%' }}>
+            <div key={index} className="classoverview-chapter-card">
               <div  className='dfjs g10'>
                   <div className="icon-container">
                     <Skeleton width="30px" height="30px" borderRadius="50%" />
@@ -616,7 +601,7 @@ const ClassOverview = () => {
           </div>
         ) : (
           chapterData.map((chapter, index) => (
-            <div key={index} className="chapter-card" style={{ width: '40%' }}>
+            <div key={index} className="classoverview-chapter-card" >
               <div className='dfjs' style={{ width: '100%', alignItems: 'flex-start' }}>
                 <div style={{ display: 'flex', gap: '2px' }}>
                   <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
@@ -684,7 +669,7 @@ const ClassOverview = () => {
 
         {chapterData.length > 0 && (
 
-          <div className="chart-container chapter-card" style={{ width: '50%' }}>
+          <div className="classoverview-chart-container">
             {classOverviewLoading ? (
               <Skeleton height="170px" />
             ) : (
@@ -694,7 +679,7 @@ const ClassOverview = () => {
                   <h3 className="chart-title">
                     Student Attempts  ({activeTab === 'ongoing' ? 'Ongoing Chapter' : 'Last Ended Chapter'})
                   </h3>
-                  <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <div className="classoverview-chart-Legend">
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Attempted</p>
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FF8A00' }}></span> Not Attempted</p>
                   </div>
@@ -743,7 +728,7 @@ const ClassOverview = () => {
 
       {timelineData.length > 1 && (
         <div className="gantt-chart-container chapter-card" style={{ width: '100%', marginTop: '20px' }}>
-          <h3 style={{ marginBottom: '20px' }}>Chapter Assigning Timeline</h3>
+          <h3 className="gantt-chart-heading">Chapter Assigning Timeline</h3>
           {chapterTimelineLoading ? (
             <Skeleton height="130px" />
           ) : (

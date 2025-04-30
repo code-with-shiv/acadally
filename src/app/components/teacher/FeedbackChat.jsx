@@ -139,7 +139,7 @@ const FeedbackChat = () => {
                                     <div key={index} className="uploaded-file">
                                         {/* Check if attachment is an image */}
                                         {attachment.file_url.match(/\.(jpeg|jpg|gif|png|webp)$/i) ? (
-                                            <a href={attachment.file_url} target="_blank" rel="noopener noreferrer">
+                                            <a href={attachment.file_url} target="_blank" rel="noopener noreferrer" style={{width:'100%', height:'100%'}}>
                                                 <Image 
                                                     src={attachment.file_url}
                                                     alt="Attachment Preview"

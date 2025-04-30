@@ -259,8 +259,8 @@ const GradeSection = () => {
     // Render skeleton item for loading state
     const renderSkeletonItem = () => (
         <div className="chart-section topic-title mb20">
-            <div className="assignment" style={{ width: '30%' }}>
-                <div style={{ height: '40px', width: '40px' }}>
+            <div  className="assignment" style={{ width: '30%' }}>
+                <div className='textnone' style={{ height: '40px', width: '40px' }}>
                     <Skeleton width="40px" height="40px" />
                 </div>
                 <div className="df" style={{ gap: '2px', flexDirection: 'column' }}>
@@ -287,7 +287,7 @@ const GradeSection = () => {
                 <Skeleton width="250px%" height="20px" />             
             </div>
 
-            <div style={{ width: '13%', marginTop: '20px' }}>
+            <div className='textnone' style={{ width: '13%', marginTop: '20px' }}>
                 <Skeleton width="120px" height="30px" borderRadius="5px" />
             </div>
         </div>
@@ -334,11 +334,11 @@ const GradeSection = () => {
         return (
             <div key={index} className="chart-section topic-title mb20" onClick={() => handleStudentDetailsClick(class_id, course_id, student.student_id)} style={{cursor:'pointer'}}>
                 <div className="assignment" style={{ width: '30%' }}>
-                    <div style={{ height: '50px', width: '50px',}}>
+                    <div className='textnone' style={{ height: '50px', width: '50px',}}>
                         <Image src={student.icon} alt="Student Icon" width={50} height={50} />
                     </div>
                     <div className="df" style={{ gap: '2px' }}>
-                        <p className="chapter-name" style={{ fontSize: "16px", fontWeight: '500' }}>
+                        <p className="report-chapter-name">
                             {student.student_name}
                         </p>
                         <p className="subheading" style={{ fontSize: "12px" }}>
@@ -348,32 +348,35 @@ const GradeSection = () => {
                 </div>
 
                 <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
-                    {(student.flag || student.badge) ? (
-                        <>
-                            {student.flag && (
-                                <div className="tch_repo_tooltip-container">
-                                    <Image src={ReportFlag} alt="Flag" width={20} height={20} />
-                                    <div className="tch_repo_tooltip">
-                                        <h3>Flag</h3>
-                                        <p>Areas/Students needing improvement</p>
-                                    </div>
-                                </div>
-                            )}
-                            {student.badge && (
-                                <div className="tch_repo_tooltip-container">
-                                    <Image src={ReportBadge} alt="Badge" width={20} height={20} />
-                                    <div className="tch_repo_tooltip">
-                                        <h3>Badges</h3>
-                                        <p>Areas/Students with excellent completion and proficiency</p>
-                                    </div>
-                                </div>
-                            )}
-                        </>
-                    ) : (
-                        <div style={{ width: '20px', height: '20px' }} />
-                    )}
 
-                    <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
+                    <div className='textnone dfa' style={{ gap:'10px'}} >
+                        {(student.flag || student.badge) ? (
+                            <>
+                                {student.flag && (
+                                    <div className="tch_repo_tooltip-container">
+                                        <Image src={ReportFlag} alt="Flag" width={20} height={20} />
+                                        <div className="tch_repo_tooltip">
+                                            <h3>Flag</h3>
+                                            <p>Areas/Students needing improvement</p>
+                                        </div>
+                                    </div>
+                                )}
+                                {student.badge && (
+                                    <div className="tch_repo_tooltip-container">
+                                        <Image src={ReportBadge} alt="Badge" width={20} height={20} />
+                                        <div className="tch_repo_tooltip">
+                                            <h3>Badges</h3>
+                                            <p>Areas/Students with excellent completion and proficiency</p>
+                                        </div>
+                                    </div>
+                                )}
+                            </>
+                        ) : (
+                            <div style={{ width: '20px', height: '20px' }} />
+                        )}
+                        <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
+                    </div>
+
                     <div style={{ width: 40, height: 40 }}>
                         <CircularProgressbar
                             value={completionPercentage}
@@ -410,7 +413,7 @@ const GradeSection = () => {
                 <div style={{ width: '13%', marginTop: '25px' }}>
                     <button className='viewReportBtn' onClick={() => handleStudentDetailsClick(class_id, course_id, student.student_id)}>
                         View Reports
-                        <Image src={ReportBtn} alt="Report Button" width={20} height={20} />
+                        <Image className='textnone' src={ReportBtn} alt="Report Button" width={20} height={20} />
                     </button>
                 </div>
             </div>
@@ -433,7 +436,7 @@ const GradeSection = () => {
                 </div>
             </div>
 
-            <div className='dfjs' style={{ marginBottom: '30px' }}>
+            <div className='report-filters-tabs'>
                 <div className="toggle-buttons" style={{ borderRadius: '20px' , marginBottom:'2px' }}>
                     <button
                         onClick={() => handleTabSwitch("chapters")}
@@ -448,51 +451,58 @@ const GradeSection = () => {
                         style={{ borderRadius: '20px', padding: '10px 45px' }}
                     > Student </button>
                 </div>
-                <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <div className="report-search-container">
-                        <div className="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
-                        <input type="text" className="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
-                    </div>
-                    <div style={{ fontSize: '12px',cursor: 'pointer' }} 
-                                onClick={handleTooltipToggle}>
-                        <div className="tch_repo_tooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
-                            <Image src={ReportShot}
-                                alt="Issue"
-                                width={15}
-                                height={15}
-                            />
+                <div className='report-filters-tabs-right'>
 
-                            {isTooltipVisible && (
-                                <div className="tch_repo_tooltip-click" ref={tooltipRef}>
-                                    <div
-                                        className="chart-Legend"
-                                        style={{
-                                            display: 'flex',
-                                            alignItems: 'flex-start',
-                                            flexDirection: 'column',
-                                        }}
-                                    >
-                                        {options.map((option, index) => (
-                                            <p
-                                                key={index}
-                                                id={option.id}
-                                                className={selectedOption === option.id ? 'active' : ''}
-                                                style={{ fontSize: '13px', cursor: 'pointer', padding: '8px', width: '100%', margin: '0px' }}
-                                                onClick={() => handleSelectOption(option.id)}
-                                            >
-                                                {option.label}
-                                            </p>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
+                    <div className="Report-chart-Legend">
+                        <div className="report-search-container">
+                            <div className="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
+                            <input type="text" className="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                         </div>
-                        Sort by
+                        <div style={{ fontSize: '12px',cursor: 'pointer' }} 
+                                    onClick={handleTooltipToggle}>
+                            <div className="tch_repo_tooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
+                                <Image src={ReportShot}
+                                    alt="Issue"
+                                    width={15}
+                                    height={15}
+                                />
+
+                                {isTooltipVisible && (
+                                    <div className="tch_repo_tooltip-click" ref={tooltipRef}>
+                                        <div
+                                            className="chart-Legend"
+                                            style={{
+                                                display: 'flex',
+                                                alignItems: 'flex-start',
+                                                flexDirection: 'column',
+                                            }}
+                                        >
+                                            {options.map((option, index) => (
+                                                <p
+                                                    key={index}
+                                                    id={option.id}
+                                                    className={selectedOption === option.id ? 'active' : ''}
+                                                    style={{ fontSize: '13px', cursor: 'pointer', padding: '8px', width: '100%', margin: '0px' }}
+                                                    onClick={() => handleSelectOption(option.id)}
+                                                >
+                                                    {option.label}
+                                                </p>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                            Sort by
+                        </div>
                     </div>
-                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
-                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
-                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
-                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
+                    
+                    <div className="Report-chart-Legend">
+                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
+                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
+                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
+                    </div>
+                
                 </div>
             </div>
             <div>
@@ -510,11 +520,11 @@ const GradeSection = () => {
                             filteredChapters.map((chapter, index) => (
                                 <div key={index} className="chart-section topic-title mb20" onClick={() => handleChapterReportClick(chapter.section_id, chapter.course_id, chapter.chapter_id, chapter.grade)}  style={{cursor:'pointer'}}>
                                     <div className="assignment" style={{ width: '30%' }}>
-                                        <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
+                                        <div className='textnone' style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
                                             <Image src={chapter.icon} alt="Assignment Icon" width={50} height={50} />
                                         </div>
                                         <div className="df" style={{ gap: '2px' }}>
-                                            <p className="chapter-name" style={{ fontSize: "16px", fontWeight: '500' }}>
+                                            <p className="report-chapter-name">
                                                 {chapter.chapter_name}
                                             </p>
                                             <p className="subheading" style={{ fontSize: "12px" }}>
@@ -527,32 +537,36 @@ const GradeSection = () => {
                                     </div>
 
                                     <div className='dfjs' style={{ gap: '10px', width: '15%' }}>
-                                        {(chapter.flag || chapter.badge) ? (
-                                            <>
-                                                {chapter.flag && (
-                                                    <div className="tch_repo_tooltip-container">
-                                                        <Image src={ReportFlag} alt="Flag" width={20} height={20} />
-                                                        <div className="tch_repo_tooltip">
-                                                            <h3>Flag</h3>
-                                                            <p>Areas/Students needing improvement</p>
-                                                        </div>
-                                                    </div>
-                                                )}
-                                                {chapter.badge && (
-                                                    <div className="tch_repo_tooltip-container">
-                                                        <Image src={ReportBadge} alt="Badge" width={20} height={20} />
-                                                        <div className="tch_repo_tooltip">
-                                                            <h3>Badges</h3>
-                                                            <p>Areas/Students with excellent completion and proficiency</p>
-                                                        </div>
-                                                    </div>
-                                                )}
-                                            </>
-                                        ) : (
-                                            <div style={{ width: '20px', height: '20px' }} />
-                                        )}
 
-                                        <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
+                                        <div className='textnone dfa' style={{ gap: '10px'}} >
+                                            {(chapter.flag || chapter.badge) ? (
+                                                <>
+                                                    {chapter.flag && (
+                                                        <div className="tch_repo_tooltip-container">
+                                                            <Image src={ReportFlag} alt="Flag" width={20} height={20} />
+                                                            <div className="tch_repo_tooltip">
+                                                                <h3>Flag</h3>
+                                                                <p>Areas/Students needing improvement</p>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                    {chapter.badge && (
+                                                        <div className="tch_repo_tooltip-container">
+                                                            <Image src={ReportBadge} alt="Badge" width={20} height={20} />
+                                                            <div className="tch_repo_tooltip">
+                                                                <h3>Badges</h3>
+                                                                <p>Areas/Students with excellent completion and proficiency</p>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </>
+                                            ) : (
+                                                <div style={{ width: '20px', height: '20px' }} />
+                                            )}
+
+                                            <span className="subheading" style={{ fontSize: "12px" }}>Completion</span>
+                                        </div>
+
                                         <div style={{ width: 40, height: 40 }}>
                                             <CircularProgressbar
                                                 value={chapter.completion !== null ? Math.floor(chapter.completion * 100) : 0}
@@ -611,7 +625,7 @@ const GradeSection = () => {
                                     <div style={{ width: '13%', marginTop: '25px' }}>
                                         <button className='viewReportBtn' onClick={() => handleChapterReportClick(chapter.section_id, chapter.course_id, chapter.chapter_id, chapter.grade)}>
                                             View Reports
-                                            <Image src={ReportBtn} alt="Report Btn" width={20} height={20} />
+                                            <Image className='textnone' src={ReportBtn} alt="Report Btn" width={20} height={20} />
                                         </button>
                                     </div>
                                 </div>

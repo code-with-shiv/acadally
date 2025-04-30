@@ -175,7 +175,7 @@ const Todo = () => {
 
       <div className="my-classes-section">
         <p className="mb20 col4">Stay ahead by completing all tasks promptly</p>
-        <div className="classes-container" style={{ width: "75%" }}>
+        <div className="todo-head-container">
           <StatCard
             type="high"
             label="High"
@@ -282,12 +282,12 @@ const Todo = () => {
                 <p>{task.header}</p>
                 <span>{task.class_name}</span>
               </div>
-              <div className={`dfjs ${task.priority === "high" ? "highborder" :
+              <div className={`todocardContant ${task.priority === "high" ? "highborder" :
                 task.priority === "medium" ? "mediumborder" :
                   task.priority === "low" ? "lowborder" : ""
                 }`}>
 
-                <div className="df ml10" style={{width:'65%'}}>
+                <div className="todocardContantleft" >
                   <p
                     className="chapter-name"
                     style={{ fontSize: "16px", color: "#6166AE" }}
