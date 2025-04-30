@@ -95,7 +95,7 @@ const CompletedChapters = () => {
                     <thead>
                         <tr>
                             <th style={{ textAlign: 'left' }}>Chapter name</th>
-                            <th>Completion Rate (C.R.)</th>
+                            <th><span className='textnone'>Completion Rate</span> (C.R.)</th>
                             <th>Proficiency</th>
                             <th>Action</th>
                         </tr>
@@ -106,7 +106,7 @@ const CompletedChapters = () => {
                                 <tr key={index}>
                                     <td className="student-name">
                                         <div className="student-info">
-                                            <div className="icon-container">
+                                            <div className="chapter-list-icon-container">
                                                 <Skeleton width="30px" height="30px" borderRadius="50%" />
                                             </div>
                                             <Skeleton width="100px" height="20px" style={{ marginLeft: '10px' }} />
@@ -129,12 +129,12 @@ const CompletedChapters = () => {
                             <tr key={index}>
                                 <td className="student-name">
                                     <div className="student-info">
-                                        <div className="icon-container">
+                                        <div className="chapter-list-icon-container">
                                             <Image src={Chapter} alt="Chapter Icon" width={30} height={30} />
                                         </div>
                                         <div className="df" style={{ alignItems: 'flex-start' }}>
                                             <p className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</p>
-                                            <span className='subheading' style={{ fontSize: '14px' }}>{chapter.total_topic_count} Topics </span>
+                                            <span className='chapterdetailstopics' style={{ fontSize: '14px' }}>{chapter.total_topic_count} Topics </span>
                                         </div>
                                     </div>
                                 </td>

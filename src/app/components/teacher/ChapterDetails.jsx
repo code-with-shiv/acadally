@@ -621,7 +621,7 @@ const Mensuration = () => {
     <div className="class-overview-container">
       {loading ? (
         <>
-          <div className="class-overview-header">
+          <div className="chapterdetails-header">
             <div className="classheading">
               <Skeleton width={150} height={25} />
             </div>
@@ -668,7 +668,7 @@ const Mensuration = () => {
         </>
       ) : (
         <>
-          <div className="class-overview-header">
+          <div className="chapterdetails-header">
             <div className="classheading">
               <button  onClick={handleBackButtonClick}>
                 <Image src={Left} alt="Back Icon" width={20} height={20} />
@@ -725,8 +725,7 @@ const Mensuration = () => {
                         }}
                       >
                         <p
-                          className="chapter-name"
-                          style={{ fontSize: "18px", color: "#6166AE", cursor: "pointer" }}
+                          className="chapterdetails-Chapter-name-big"
                         >
                           {ChapterData?.crq?.name}
                         </p>
@@ -810,8 +809,7 @@ const Mensuration = () => {
                             style={{ cursor: "pointer" }}
                           />
                           <span
-                            className="chapter-name"
-                            style={{ fontSize: "16px", color: "#535353" }}
+                            className="chapterdetails-Chapter-name"
                           >
                             {topic.topic_name}
                           </span>
@@ -877,12 +875,7 @@ const Mensuration = () => {
                                   />
                                   <div className="df">
                                     <p
-                                      className="chapter-name"
-                                      style={{
-                                        fontSize: "18px",
-                                        color: "#6166AE",
-                                        cursor: "pointer",
-                                      }}
+                                      className="chapterdetails-Chapter-name-big"
                                       onClick={() => {
                                         handleQuestionData(
                                           ChapterData.class_id,
@@ -943,12 +936,7 @@ const Mensuration = () => {
                                     />
                                     <div className="df">
                                       <p
-                                        className="chapter-name"
-                                        style={{
-                                          fontSize: "18px",
-                                          color: "#6166AE",
-                                          cursor: "pointer",
-                                        }}
+                                        className="chapterdetails-Chapter-name-big"
                                         onClick={() =>
                                           setSelectedMedia({
                                             name: "Sample Video",
@@ -1010,7 +998,7 @@ const Mensuration = () => {
                 ChapterData?.clt.is_visible && (
                   <>
                     <h3 className="section-title">{ChapterData?.clt.name}</h3>
-                    <div className="chart-section topic-title mb20">
+                    <div className="chapterdetails-mileston-container">
                       <div className="assignment">
                         <div style={{height:'30px' , width:'50px' , marginLeft:'-5px' , marginTop:'-5px'}}>
                         <Image
@@ -1034,8 +1022,7 @@ const Mensuration = () => {
                           }}
                         >
                           <p
-                            className="chapter-name"
-                            style={{ fontSize: "18px", color: "#6166AE", cursor: "pointer" }}
+                            className="chapterdetails-Chapter-name-big"
                           >
                             {ChapterData?.clt.name}
                           </p>
@@ -1116,14 +1103,10 @@ const Mensuration = () => {
                                                         ? "" : */}
                 {!isAllTopicsAssigned &&
                   ChapterData?.chapter_status === "completed" ? <button
-                    className="modal-no-button"
+                    className="no-button"
                     style={
                       !isMilestoneVisible
-                        ? {
-                          marginTop: "25px",
-                          fontSize: "15px",
-                          padding: "10px 40px",
-                        }
+                        ? { }
                         : {}
                     }
                     onClick={() => handleChapterReportClick(ChapterData.class_id, ChapterData.course_id, ChapterData.chapter_id, ChapterData.grade)}
@@ -1174,15 +1157,11 @@ const Mensuration = () => {
                         className={
                           isMilestoneVisible
                             ? "modal-yes-button"
-                            : "modal-no-button"
+                            : "no-Button"
                         }
                         style={
                           !isMilestoneVisible
-                            ? {
-                              marginTop: "25px",
-                              fontSize: "15px",
-                              padding: "10px 40px",
-                            }
+                            ? {}
                             : {}
                         }
                       >
@@ -1196,14 +1175,10 @@ const Mensuration = () => {
                       </button>
                       {ChapterData?.chapter_status == "completed" ? (
                         <button
-                          className="modal-no-button"
+                          className="no-Button"
                           style={
                             !isMilestoneVisible
-                              ? {
-                                marginTop: "25px",
-                                fontSize: "15px",
-                                padding: "10px 40px",
-                              }
+                              ? {}
                               : {}
                           }
                           onClick={() => handleChapterReportClick(ChapterData.class_id, ChapterData.course_id, ChapterData.chapter_id, ChapterData.grade)}
@@ -1223,11 +1198,10 @@ const Mensuration = () => {
                     <h2 style={{ color: "#6166AE", fontSize: '24px', margin: '0px' }}>
                       Are you sure you want to{" "}
                       {isMilestoneVisible
-                        ? "end"
+                        ? "end this chapter and assign the milestone?"
                         : ChapterData?.chapter_status === "ongoing"
-                          ? "assign the selected topic(s) in"
-                          : "start this chapter and assign the topics"}{" "}
-                      this chapter?
+                          ? "assign the selected topic(s) in this chapter?"
+                          : "start this chapter and assign the selected topics?"}{" "}
                     </h2>
                     <div className="modal-buttons" style={{ margin: '0px' }}>
                       <button
@@ -1265,7 +1239,7 @@ const Mensuration = () => {
 
           {selectedAssignment && (
             <div className="tch-modal-overlay">
-              <div className="tch-modal-content" style={{ minWidth: "1035px" }}>
+              <div className="quize-tch-modal-content" >
                 <div className="dfjs ">
                   <h3 className=" ">{quizType}</h3>
                   <button

@@ -185,7 +185,6 @@ const Reports = () => {
     const handleGradeSelection = (grade) => {
         setSelectedGrade(grade);
         setSelectedClass('All')
-        setIsLoader(true);
     };
 
     const customStyles = {
@@ -241,9 +240,15 @@ const Reports = () => {
     };
 
 
-    const filteredData = selectedClass === 'All' ? chartData : chartData.filter(data => Object.keys(data).includes(selectedClass));
-    const colors = ['#6166AE', '#9DCA45', '#FF8A00']; // Define a consistent color array
+    // const filteredData = selectedClass === 'All' ? chartData : chartData.filter(data => Object.keys(data).includes(selectedClass));
+    const filteredData = selectedClass === 'All'
+    ? chartData
+    : chartData.map(chapter => ({
+      name: chapter.name,
+      [selectedClass]: chapter[selectedClass]
+    }));
 
+    const colors = ['#6166AE', '#9DCA45', '#FF8A00' , '#09814A', '#FCBA04' , '#3EA8FF' , '#950952' , '#94671F' , '#A837DD' , '#EA526F', '#6153CC' , '#717744'];
 
     const handleClassClick = (classId, courseId) => {
         setIsLoader(true);
@@ -267,11 +272,11 @@ const Reports = () => {
                 </div>
             </div>
 
-            <div className="classes-container">
+            <div className="reportpercent-main-container">
 
-                <div className="class-card" style={{ width: '50%' }}>
-                    <div className='dfa mb20' style={{ gap: '5px' }}>
-                        <span className='chapter-name' style={{ fontSize: '18px', color: '#535353' }}>Overall Proficiency Level</span>
+                <div className="reportpercentbg1" >
+                    <div className='metric-title-container'>
+                        <span className='metric-title'>Overall Proficiency Level</span>
                         <div className="tch_repo_tooltip-container">
                             <Image src={Issue} alt="Issue" width={20} height={20} />
                             <div className="tch_repo_tooltip" style={{left:'-80px', width:'250px'}}>
@@ -287,10 +292,8 @@ const Reports = () => {
                                 <p style={{fontSize:'11px'}}> <b>Note:</b> Proficiency may not total 100% due to rounding.</p>
                             </div>
                         </div>
-
                     </div>
                     <div style={{ width: '100%' }}>
-
                         {classesLoading ? (
                         <Skeleton width="100%" height="40px" />
                         ) : (
@@ -316,7 +319,7 @@ const Reports = () => {
                             </ProgressBar>
                         )}
                     </div>
-                    <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' , width:'100%' , justifyContent:'flex-end' }}>
+                    <div className="Report-chart-Legend">
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
@@ -324,11 +327,11 @@ const Reports = () => {
                     </div>
                 </div>
 
-                <div className="dfjs g20" style={{ width: '47%' }}>
+                <div className="reportpercent-two-container" >
 
-                    <div className="class-card reportpercentbg1" >
-                        <div className='dfa mb20' style={{ gap: '5px' }} >
-                            <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Completion</span>
+                    <div className="reportpercentbg2" >
+                        <div className='metric-title-container' >
+                            <span className='metric-title'>Completion</span>
 
                             <div className="tch_repo_tooltip-container">
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
@@ -345,7 +348,6 @@ const Reports = () => {
                                     <Skeleton width="60px" height="40px" />
                                     <Skeleton width="50px" height="45px"  borderRadius="50%" />
                                 </div>
-                            
                             ) : (
                                 <>
                                     <p style={{ color: '#3EA8FF' }}> {Math.floor(completion * 100) || '0'}%</p>
@@ -365,9 +367,9 @@ const Reports = () => {
                         </div>
                     </div>
 
-                    <div className="class-card reportpercentbg2" onClick={() => setShowPopup(true)}>
-                        <div className='dfa mb20' style={{ gap: '5px', cursor: 'pointer' }}>
-                            <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Accuracy</span>
+                    <div className="reportpercentbg3" onClick={() => setShowPopup(true)}>
+                        <div className='metric-title-container'>
+                            <span className='metric-title'>Accuracy</span>
 
                             <div className="tch_repo_tooltip-container">
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
@@ -398,7 +400,7 @@ const Reports = () => {
                 {/* Growth */}
                 {/* <div className="class-card reportpercentbg3">
                     <div className='dfa mb20' style={{ gap: '5px' }}>
-                        <span className='chapter-name' style={{ fontSize: '14px', color: '#535353' }}>Growth</span>
+                        <span cmetric-title>Growth</span>
                         <div className="tch_repo_tooltip-container">
                             <Image src={Issue} alt="Issue" width={20} height={20} />
                             <div className="tch_repo_tooltip">
@@ -510,7 +512,7 @@ const Reports = () => {
                     <ResponsiveContainer width="100%" height={450}>
                         <BarChart
                             data={filteredData}
-                            margin={{ top: 20, left: 20, right: 30, bottom: 60 }}
+                            margin={{ top: 20, left: 20, right: 30, bottom: 40 }}
                         >
                             <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
                             <XAxis
@@ -593,7 +595,7 @@ const Reports = () => {
                 )}
 
                 {/* Chart Legend */}
-                <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <div className="classoverview-chart-Legend ">
                 {classesLoading ? (
                         Array.from({ length: 3 }).map((_, index) => (
                             <div key={index} style={{margin:'2px'}}>
@@ -634,8 +636,8 @@ const Reports = () => {
                     {classesLoading ? (
                         // Shimmer effect for loading
                         Array.from({ length: 4 }).map((_, index) => (
-                            <div key={index} className="chapter-card" style={{ width: '150px' }}>
-                                <Skeleton width="40px" height="40px" />
+                            <div key={index} className="chapter-card dfa g5" style={{ flexDirection:'row', width: '150px' }}>
+                                <Skeleton width="35px" height="35px" />
                                 <Skeleton width="100px" height="20px" />
                             </div>
                         ))
@@ -660,7 +662,7 @@ const Reports = () => {
             </div>
 
 
-            <div className="toggle-buttons mt20 mb20">
+            <div className="toggle-buttons">
                 <button
                     className={`toggle-button ${activeTab === "ongoing" ? "active" : ""}`}
                     onClick={() => handleTabChange("ongoing")}
@@ -680,7 +682,7 @@ const Reports = () => {
                 {classesLoading ? (
                     // Shimmer effect for loading
                     Array.from({ length: 3 }).map((_, index) => (
-                        <div key={index} className="chapter-card" style={{ width: '32%' }}>
+                        <div key={index} className="chapter-card">
                             <div  className='dfjs g10'>
                                 <div className="icon-container">
                                     <Skeleton width="30px" height="30px" borderRadius="50%" />
@@ -735,7 +737,7 @@ const Reports = () => {
                                         <Image src={chapter.icon} alt="book" width={50} height={50} />
                                     </div>
                                     <div>
-                                        <h4 className="chapter-name">{chapter.name}</h4>
+                                        <h4 className="chapter-name" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '200px', display: 'inline-block' }}>{chapter.name}</h4>
                                         <p className="class-students">{chapter.class}</p>
                                     </div>
                                 </div>

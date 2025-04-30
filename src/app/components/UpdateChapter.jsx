@@ -1235,7 +1235,7 @@ export default function AddChapter({ courseid }) {
                                 <div className="topic-container">
                                     {/* {loading ? <Loader /> : ''} */}
                                     <div className="topic-title" >
-                                        <span style={{ color: '#FF8A00', display: 'flex', alignItems: 'center' }} >LU's ({popupLus.length})</span>
+                                        <span style={{ color: '#FF8A00', display: 'flex', alignItems: 'center' }} >LU&apos;s ({popupLus.length})</span>
                                         <div className="right-section lu-item">
                                             <input
                                                 type="checkbox"

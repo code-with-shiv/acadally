@@ -185,30 +185,30 @@ const Students = () => {
                             {/* <th>Action</th> */}
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody style={{width:'100%'}}>
 
                         {studentsLoading ? (
                             // Shimmer effect for loading state
                             Array(5).fill('').map((_, index) => (
-                                    <tr key={index}>
-                                    <td className="student-name">
-                                        <div className="student-info">
-                                            <div className="icon-container">
-                                                <Skeleton width="30px" height="30px" borderRadius="50%" />
+                                    <tr key={index} className='studentlist-skeleton'>
+                                        <td className="student-name">
+                                            <div className="student-info">
+                                                <div className="studentlist-icon-container">
+                                                    <Skeleton width="30px" height="30px" borderRadius="50%" />
+                                                </div>
+                                                <Skeleton width="100px" height="20px" style={{ marginLeft: '10px' }} />
                                             </div>
-                                            <Skeleton width="100px" height="20px" style={{ marginLeft: '10px' }} />
-                                        </div>
-                                    </td>
-                                    <td className="concept-reach">
-                                        <Skeleton width="50px" height="50px" borderRadius="50%" />
-                                    </td>
-                                    <td className="learning-index">
-                                        <Skeleton width="150px" height="20px"/>
-                                    </td>
-                                    <td className="learning-index">
-                                        <Skeleton width="150px" height="15px" />
-                                    </td>
-                                </tr>
+                                        </td>
+                                        <td className="concept-reach">
+                                            <Skeleton width="50px" height="50px" borderRadius="50%" />
+                                        </td>
+                                        <td className="skelet0n15020">
+                                            <Skeleton width="150px" height="20px"/>
+                                        </td>
+                                        <td className="skelet0n15020">
+                                            <Skeleton width="150px" height="15px" />
+                                        </td>
+                                    </tr>
                                 ))
                         ) : (
 
@@ -220,7 +220,7 @@ const Students = () => {
                                 >
                                     <td className="student-name">
                                         <div className="student-info">
-                                            <div className="icon-container">
+                                            <div className="studentlist-icon-container">
                                                 <Image src={User} alt="Student Icon" width={30} height={30} />
                                             </div>
                                             <span className="class-name">{student.name}</span>
