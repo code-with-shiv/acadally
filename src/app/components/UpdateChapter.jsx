@@ -976,7 +976,7 @@ export default function AddChapter({ courseid }) {
 
     const searchParams = useSearchParams();
     const schoolId_urlFromURL = searchParams.get("school_id");
-
+    // return  
     return (
         <DndProvider backend={HTML5Backend}>
             
