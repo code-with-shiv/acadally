@@ -423,6 +423,18 @@ button.navLink {
 
 /* ========================================== */
 
+.notassignedpopupimg{
+    width: 200px;
+    margin: 0 auto;
+}
+.notassignedpopupimg img{
+    width: 120px;
+    height: 120px;
+    margin: 0 auto;
+}
+
+
+
 .boostmainContent,
 .mainContent,
 .progress-container,
@@ -474,10 +486,14 @@ button.navLink {
     border-radius: 8px;
 }
 
+.quizhead-container,
 .progress-details {
     display: flex;
     justify-content: space-between;
     width: 100%;
+}
+.quizhead-container{
+    align-items: center;
 }
 
 .progress-info {
@@ -860,7 +876,20 @@ button.navLink {
 }
 
 
+.booster-flowerplant-box{
+    position: relative;
+    top: -4px;
+}
 
+.booster-plant-container{
+    position: relative;
+    top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex: 1;
+    top: 20px;
+}
 
 
 .plant-container {
@@ -1372,6 +1401,7 @@ button.navLink {
     flex-direction: column;
 }
 
+.progress-card-title,
 .progress-title {
     font-weight: 700;
     font-size: 18px;
@@ -1608,6 +1638,9 @@ button.navLink {
     justify-content: space-between;
     margin-bottom: 20px;
     gap: 10px;
+}
+.question-no-section{
+    width: 70%;
 }
 
 .question-section-report {
@@ -2182,6 +2215,7 @@ mjx-container {
     align-items: center;
 }
 
+.report-popup-box,
 .quiz-popup-box {
     overflow-y: auto;
     scrollbar-width: none;
@@ -2191,6 +2225,9 @@ mjx-container {
     border-radius: 8px;
     max-width: 500px;
     text-align: center;
+}
+.report-popup-box{
+    min-width: 500px;
 }
 
 .quiz-popup-red {
@@ -2211,6 +2248,23 @@ mjx-container {
     font-weight: 700;
 }
 
+.report-popup-box .reportheading {
+    color: #535353;
+    margin-bottom: 10px;
+    font-size: 22px;
+    font-weight: 700;
+    text-align: left
+}
+
+.report-popup-box .report-subheading {
+    color: #535353;
+    margin-bottom: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: left
+}
+
+
 /* .quiz-popup-box p {
     margin: 10px 0;
 } */
@@ -2220,6 +2274,7 @@ mjx-container {
     align-items: center;
     justify-content: space-between;
     margin-top: 20px;
+    gap: 20px;
 }
 
 .popup-middle {
@@ -2299,6 +2354,7 @@ mjx-container {
     color: #8A00FF;
 }
 
+.report-btn,
 .yes-btn,
 .cancel-btn,
 .continue-btn {
@@ -2313,6 +2369,11 @@ mjx-container {
     border: 1px solid #CC7700;
     border-bottom: 3px solid #CC7700;
     border-radius: 6px;
+}
+
+.report-btn{
+    width: 200px;
+    margin-top: 30px;
 }
 
 .cancel-btn {
@@ -2351,6 +2412,17 @@ mjx-container {
     position: absolute;
     top: 45px;
     width: 100%;
+}
+
+.progressChapterTreeBox{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: width 0.3s ease-in-out;
+    position: relative;
+    top: 20px;
+    z-index: 1;
+    min-height: 30px;
 }
 
 .progress-flowerbar-background {
@@ -2969,6 +3041,7 @@ mjx-container {
     margin-bottom: 20px;
 }
 
+.profile-update-btn,
 .claim-btn {
     background-color: #FF8A00;
     color: white;
@@ -2985,6 +3058,11 @@ mjx-container {
 
 .claim-btn:hover {
     background-color: #E68600;
+}
+
+.profile-update-btn{
+    width: 30%;
+    height: 50px;
 }
 
 .report-issue-options {
@@ -3013,6 +3091,12 @@ mjx-container {
     font-size: 14px;
     color: #94A3B8;
     resize: none;
+}
+
+.booster-report-textarea:focus,
+.report-textarea:focus {
+    /* box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.3); */
+    outline: none;
 }
 
 .booster-report-textarea {
@@ -3291,6 +3375,7 @@ input[type=file] {
     text-align: center;
 }
 
+.bosster-gini-popup-box,
 .popup-box {
     background: #fff;
     padding: 20px;
@@ -3303,6 +3388,10 @@ input[type=file] {
     display: flex;
     flex-direction: column;
     scrollbar-width: none;
+}
+.bosster-gini-popup-box{
+    min-width: 500px;
+    min-height: 500px;
 }
 
 .accuracy-card {
@@ -4345,7 +4434,6 @@ input[type=file] {
     width: 100%;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
     text-align: center;
-    /* background-image: url('../images/studentimg/popup-mod.png'); */
     background-size: cover;
     background-position: center;
     overflow-y: auto;
@@ -5603,10 +5691,349 @@ input[type=file] {
 
     /* For mobile phones: */
 
+    .student_container {
+        height: 110vh;
+    }
 
     .responsive-img1 {
         width: 10px;
         height: 10px;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: 0px;
+        flex-direction: row;
+        background-color: #FF8A00;
+        padding: 10px;
+        height: 100px;
+        width: 100%;
+        z-index: 1;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .navMenu {
+        display: flex;
+        position: fixed;
+        bottom: 0px;
+        background: #FF8A00;
+        flex-direction: row;
+        width: 100%;
+        left: 0px;
+        z-index: 2px;
+    }
+
+    .boostmainContent, .mainContent, .progress-container {
+        width: 100%;
+        top: 140px;
+        padding-bottom: 80px;
+    }
+
+    .main-right-container {
+        width: 100% ;
+        margin-left: 0%;
+        /* display: none; */
+        z-index: 0;
+        height: 110vh;
+    }
+
+    .notification-badge {
+        left: 20px;
+        top: 5px;
+    }
+
+
+    .gray_cardimg, 
+    .cardimg,
+    .new-label,
+    .line,
+    .gems-card,
+    .discovery-card,
+    .userInfo h3,
+    .userInfo p,
+    .std-toggle-sidebar{
+        display: none;
+    }
+
+
+    .side-top {
+        display: flex;
+        flex-grow: 0;
+        border-bottom: none;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+    }
+    .userInfo {
+        width: auto;
+        margin: 0;
+    }
+    .cod-1, .cod-2 {
+        flex-direction: row;
+        justify-content: center;
+        width: 90px;
+        height: 35px;
+    }
+
+    .bottom-icons {
+        width: auto;
+        padding-top: 0px;
+        font-size: 5px;
+        border-top: none;
+        gap: 10px;
+    }
+
+    button.navLink {
+        flex-direction: column;   
+        margin: 10px;
+    }
+
+    .boostrightSection, .rightSection, .progress-right {
+        height: 4px;
+        padding: 2px;
+        flex-direction: row;
+        gap: 5px;
+        width: 100%;
+        margin-top: 100px;
+        justify-content: space-between;
+    }
+    .std-card {
+        border-radius: 5px;
+        padding: 5px;
+        width: 100%;
+        height: 30px;
+        border-left: 3px solid #FF8A00;
+    }
+    .std-card.active {
+        border: 1px solid #FF8A00;
+        border-left: 4px solid #FF8A00;
+        font-weight: 700;
+    }
+    .card-content {
+        text-align: left;
+        margin-left: 1px;
+    }
+
+    .stage-icon1, .stage-icon2 {
+        width: 75px;
+        flex-direction: column;
+    }
+    .Booster-stage-icon1 p, .Booster-stage-icon2 p, .stage-icon1 p, .stage-icon2 p {
+        font-size: 12px;
+        margin-top: 1px;
+    }
+
+    .stage-icon1{
+        top: 25px;
+        left: 7%;
+    }
+
+    .stage-icon2 {
+        top: 5px;
+        left: 75%;
+    }
+
+    .raiseAticket, .profile-container, .achievements-container {
+        padding: 10px;
+        margin-top: 100px;
+    }
+    .profile-container {
+        padding-bottom: 100px;
+    }
+
+    .edit-modal {
+        padding: 10px;
+        overflow: auto;
+        max-height: 70vh;
+    }
+    .profile-pop-content {
+        flex-direction: column;
+        align-items: center;
+    }
+    .emojiGrid {
+        justify-content: space-around;
+    }
+
+    .progress-details {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .chapter-info {
+        flex-direction: row;
+        align-items: center;
+        gap: 4px;
+        justify-content: space-between;
+    }
+
+    .notification-item {
+        background-color: #fff;
+        padding: 10px;
+    }
+    .notification-course-name {
+        font-size: 12px;
+    }
+    .notification-message {
+        font-size: 10px;
+    }
+    .notification-time {
+        width: 25%;
+        font-size: 10px;
+    }
+    .feedback-content img {
+        width: 60px;
+        margin-right: 5px;
+    }
+    .report-btn{
+        width: 110px;
+        margin-top: 20px;
+        padding: 5px;
+        font-size: 10px;
+    }
+    .feedback-text {
+        gap: 1px;
+    }
+    .feedback-text h3 {
+        font-size: 16px;
+    }
+    .feedback-text p {
+        font-size: 12px;
+    }
+    .faq-title {
+        font-size: 14px;
+    }
+    .Feedback-modal-content {
+        max-height: 70vh;
+    }
+    .question-section-header {
+        margin-bottom: 15px;
+        gap: 5px;
+        flex-direction: column;
+    }
+    .question-no-section,
+    .question-section-report {
+        width: 100%;
+    }
+
+    .button-section {
+        gap: 10px;
+    }
+    .question-segment span {
+        font-size: 16px !important;
+    }
+    .booster-container {
+        padding: 20px;
+    }
+    .booster-question-segment span {
+        font-size: 16px !important;
+    }
+    .btn-lft, .btn-rgt {
+        width: 160px;
+        font-size: 12px;
+    }
+    .needspractice, .proficient {
+        width: 130px;
+        height: 30px;
+    }
+    .chapterTitle {
+        font-size: 14px;
+    }
+    .profile-content {
+        flex-direction: column;
+    }
+    .profile-card-container {
+        width: 100%;
+    }
+    .profile-badge-container {
+        width: 100%;
+    }
+    .achievements-content {
+        flex-direction: column;
+    }
+    .achievements-badge-list-container {
+        gap: 10px;
+        width: 100%;
+    }
+    .achievements-profile-right-container {
+        width: 100%;
+    }
+    
+    .boosterQuestion img, 
+    .question img{
+        max-width: 300px;
+    }
+
+    .report-popup-box {
+        min-width: 95%;
+    }
+    .booster-flowerplant-box {
+        top: 15px;
+    }
+    .bosster-gini-popup-box {
+        min-width: 400px;
+        min-height: 435px;
+    }
+
+    .booster-correctanswer::after ,
+    .booster-red-card::after {
+        display: none;
+    }
+    .question-video {
+        padding: 10px;
+    }
+    .progress-chapter-title {
+        font-size: 15px;
+    }
+    /* .progress-icon{
+        display: none;
+    } */
+    .progress-card {
+        padding: 5px;
+        height: 70px;
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .progress-chapter-container {
+        width: 100%;
+        top: 160px;
+        padding-bottom: 80px;
+    }
+    .progress-card-title{
+        display: none;
+    }
+    .progressChapterTreeBox{
+        top: 15px;
+    }
+    .std_repo_tooltip {
+        height: 400px;
+    }
+    .profile-back-arrow h4, 
+    .achievements-back-arrow h4 {
+        font-size: 21px;
+    }
+
+    .profile-back-arrow, 
+    .achievements-back-arrow {
+        gap: 10px
+    }
+    .profile-update-btn {
+        width: 45%;
+        height: 45px;
+        font-size: 12px;
+        margin-top: 20px;
+    }
+    .profile-back-arrow img {
+        width: 17px;
+    }
+
+    .profile-back-arrow span, .achievements-back-arrow span {
+        width: 30px;
+        height: 30px;
+    }
+    .responsive-img3 {
+        width: 190px;
+        height: 50px;
     }
 
 

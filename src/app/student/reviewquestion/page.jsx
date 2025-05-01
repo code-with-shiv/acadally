@@ -343,7 +343,7 @@ const ReviewQuestion = () => {
 
         <div className="question-section">
           <div className="question-section-header">
-            <div style={{width:'70%'}}>
+            <div className="question-no-section" >
               {responseData.map((response, index) => (
                 <button
                   key={index}
@@ -599,11 +599,11 @@ const ReviewQuestion = () => {
       </div>
       {showReportPopup && (
           <div className="popup-overlay">
-            <div className="quiz-popup-box" style={{ minWidth: "500px" }}>
-              <h3 style={{ fontSize: "22px", textAlign: "left" }}>
+            <div className="report-popup-box">
+              <h3 className="reportheading">
                 Report an issue in this question
               </h3>
-              <p style={{ fontSize: "18px", textAlign: "left" }}>
+              <p className="report-subheading">
                 What is the issue?
               </p>
               <div className="report-issue-options">

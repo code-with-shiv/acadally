@@ -806,7 +806,7 @@ const Quiz = () => {
         <div className="progress-head-icon">
           <Image src={QuizIcon} alt="Readiness" className="progress-show" />
         </div>
-        <div className="progress-details" style={{ alignItems: "center" }}>
+        <div className="quizhead-container">
           <div className="progress-info">
             <span>{popupType}</span>
             <p>{popupType == 'Quest' ? reviewTopicName : reviewTopicName}</p>
@@ -871,7 +871,7 @@ const Quiz = () => {
           <div className="progress-head-icon">
             <Image src={QuizIcon} alt="Readiness" className="progress-show" />
           </div>
-          <div className="progress-details" style={{ alignItems: "center" }}>
+          <div className="quizhead-container">
             <div className="progress-info">
               <span>{popupType}</span>
               <p>{quizTitle}</p>
@@ -1532,11 +1532,11 @@ const Quiz = () => {
 
         {showReportPopup && (
           <div className="popup-overlay">
-            <div className="quiz-popup-box" style={{ minWidth: "500px" }}>
-              <h3 style={{ fontSize: "22", textAlign: "left" }}>
+            <div className="report-popup-box">
+              <h3 className="reportheading">
                 Report an issue in this question
               </h3>
-              <p style={{ fontSize: "18", textAlign: "left" }}>
+              <p className="report-subheading">
                 What is the issue?
               </p>
               <div className="report-issue-options">

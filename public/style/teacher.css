@@ -4374,19 +4374,27 @@ mjx-mtd {
     flex-direction: column;
   }
   
+  .header-title {
+    font-size: 16px;
+    color: #fff;
+  }
+
   .sidebar {
     width: 100%;
     background-color: #6166AE;
     color: white;
-    height: 120px;
-    transition: width 0.3s ease;
+    height: 80px;
     display: flex;
     flex-direction: row;
+    z-index: 1;
+    top: auto;
+    bottom: 0px;
   }
 
   .main-content-wrapper {
     margin-left: 0px;
-    margin-top: 120px;
+    margin-bottom: 80px;
+    background-color: #f8f8f8;
   }
 
   .tch-navink span ,
@@ -4397,23 +4405,42 @@ mjx-mtd {
 
   .sidebar-content {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-evenly;
   }
 
   .sidebar-header {
     width: 140px;
+
+    display: none;
   }
   .tch-navink {
-    width: 55px;
+    width: 65px;
   }
 
   .header-right-section {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 5px;
   }
   .header {
     padding: 10px;
+    background-color: #6166AE;
+    z-index: 0;
+    position: fixed;
+    top: 0px;
+    width: 100%;
+    height: 65px;
+  }
+
+  .user-profile {
+    border-radius: 5px;
+    height: 40px;
+  }
+
+  .notification-icon{
+    border-radius: 5px;
+    width: 40px;
+    height: 40px;
   }
 
   .skeletonNone,
@@ -4424,8 +4451,11 @@ mjx-mtd {
   .unlock-box {
     width: 70%;
   }
+
+  .class-overview-container ,
   .main-content {
     padding: 10px;
+    margin-top: 65px;
   }
 
   .toggle-button{
@@ -4458,7 +4488,16 @@ mjx-mtd {
   }
   .dropdown-container {
     width: 180px;
+    z-index: -1;
   }
+  .summary {
+    width: 80%;
+  }
+  .hover-image1, .hover-image2, .hover-image3, .hover-image4 {
+    width: 30px;
+    height: 30px;
+}
+
 
   .chapterdetails-header{
     flex-direction: column;
@@ -4542,9 +4581,6 @@ mjx-mtd {
 
   .chapterdetails-header h2, .class-overview-header h2 {
     font-size: 16px;
-  }
-  .class-overview-container {
-    padding: 5px;
   }
   .mt30 {
     margin-top: 20px;

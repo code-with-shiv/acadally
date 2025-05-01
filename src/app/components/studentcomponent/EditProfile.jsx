@@ -606,16 +606,9 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                 <div></div>
                 <button
                   type="submit"
-                  className="claim-btn"
-                  style={{
-                    width: "30%",
-                    height: "50px",
-                    // position: "relative",
-                    // top: "20px",
-                  }}
+                  className="profile-update-btn"
                 >
                   Update
-                 
                 </button>
 
                

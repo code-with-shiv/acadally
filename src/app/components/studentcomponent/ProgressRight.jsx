@@ -59,7 +59,7 @@ const ProgressRight = ({
         style={{cursor: 'pointer'}}
       >
         <div className="progress-content">
-          <span className="progress-title">Not Attempted</span>
+          <span className="progress-card-title">Not Attempted</span>
           <span className="progress-count">{no_attempt_count}</span>
         </div>
         <div className="progress-icon">
@@ -73,7 +73,7 @@ const ProgressRight = ({
         style={{cursor: 'pointer'}}
       >
         <div className="progress-content">
-          <span className="progress-title">Beginner</span>
+          <span className="progress-card-title">Beginner</span>
           <span className="progress-count">{beginner_count}</span>
         </div>
         <div className="progress-icon">
@@ -86,7 +86,7 @@ const ProgressRight = ({
         style={{cursor: 'pointer'}}
       >
         <div className="progress-content">
-          <span className="progress-title">Developing</span>
+          <span className="progress-card-title">Developing</span>
           <span className="progress-count">{developing_count}</span>
         </div>
         <div className="progress-icon">
@@ -99,7 +99,7 @@ const ProgressRight = ({
         style={{cursor: 'pointer'}}
       >
         <div className="progress-content">
-          <span className="progress-title">Proficient</span>
+          <span className="progress-card-title">Proficient</span>
           <span className="progress-count">{proficient_count}</span>
         </div>
         <div className="progress-icon">
@@ -112,7 +112,7 @@ const ProgressRight = ({
         style={{cursor: 'pointer'}}
       >
         <div className="progress-content">
-          <span className="progress-title">Master</span>
+          <span className="progress-card-title">Master</span>
           <span className="progress-count">{master_count}</span>
         </div>
         <div className="progress-icon">
