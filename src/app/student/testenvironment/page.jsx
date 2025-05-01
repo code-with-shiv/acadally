@@ -338,6 +338,7 @@ const Quiz = () => {
     // }
 
     const fetchData = async () => {
+      
       const apiParams = {
         test_type:
           popupType === "Quest"
@@ -354,16 +355,14 @@ const Quiz = () => {
         topic_id: parseInt(topicId, 10),
         required_gems: parseInt(startGems, 10),
       };
-
+      setIsLoader(true);
       try {
         const response = await axiosInstance.get(
           `studentapis/gen_or_get_save_data`,
           { params: apiParams }
         );
         if(response?.data?.status == "Success"){
-          // setQuestionLengthCheck(true);
-
-          if (!Array.isArray(response?.data?.data) || response?.data?.data?.length < 1) {
+          if (response?.data?.data?.question_data.length < 1) {
             setQuestionLengthCheck(true);
           }
 
@@ -439,7 +438,9 @@ const Quiz = () => {
 
         setQuestion(questionsdata);
         setTestData(response.data);
+        setIsLoader(false);
       } catch (err) {
+        setIsLoader(false);
         console.error("Error fetching test data:", err);
         setError(err.message);
       }
@@ -796,7 +797,9 @@ const Quiz = () => {
     // Report
   };
 
-  if (questions.length < 1) {
+  if (questions.length < 1 || !localStorage.getItem(`quizResponses_${quizKey}`)) {
+
+
     if (questionLengthCheck == true) {
       return <div className="quiz-container">
       <div className="progress-head">
@@ -831,13 +834,14 @@ const Quiz = () => {
               </div>
             </div>
           </div>
-      
       </div>;
     }
 
     return <Loader />;
   }
 
+  
+  
   const mathJaxConfig = {
     tex: {
       inlineMath: [
