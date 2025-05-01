@@ -521,7 +521,7 @@ const Feedback = ({ studentId }) => {
           </div>
           <div>
             <button
-              className="yes-btn"
+              className="report-btn"
               onClick={() => {
                 setSelectedIssueType([]);
                 setSelectedSubject([]);
@@ -532,7 +532,6 @@ const Feedback = ({ studentId }) => {
                 setUploadedFiles([]);
                 setIsModalOpen(true);
               }}
-              style={{ width: "200px", marginTop: "30px" }}
             >
               Raise a Ticket
             </button>
@@ -714,7 +713,7 @@ const Feedback = ({ studentId }) => {
             <div key={index} className="faq-item">
               <div className="faq-header dfjs" onClick={() => toggleFAQ(index)}>
                 <div style={{ display: "flex", alignItems: "center" }}>
-                  <Image src={FAQ} alt="FAQ Icon" />
+                  <Image src={FAQ} alt="FAQ Icon" width={60}/>
                   <span className="faq-title">{faq.question}</span>
                 </div>
                 <Image

@@ -122,7 +122,7 @@ const Header = ({ toggleSidebar }) => {
               </div>
               <div style={{ position: 'relative' }}>
                 <FaChevronDown
-                  style={{ cursor: "pointer", marginLeft: "5px" }}
+                  style={{ cursor: "pointer", marginLeft: "5px", color:'#6166AE' }}
                 />
                 {dropdownOpen && (
                   <div className="log-dropdown">

@@ -132,17 +132,8 @@ const BoosterRemedial = ({ homeId }) => {
           </div>
         </div>
 
-        <div style={{ position: "relative", top: "-4px" }}>
-          <div
-            className="plant-container"
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flex: 1,
-              top: "20px",
-            }}
-          >
+        <div className="booster-flowerplant-box">
+          <div className="booster-plant-container">
             <Image src={ProgressNewPlant} alt="plant" width={35} height={35} />
 
             <Image
@@ -537,11 +528,7 @@ const BoosterRemedial = ({ homeId }) => {
       {infoCoin && (
         <div className="popup-overlay" onClick={() => setInfoCoin(false)}>
           <div
-            className="popup-box bg-gradian backgroundImage4"
-            style={{
-              minHeight: "500px",
-              minWidth: "500px",
-            }}
+            className=" bosster-gini-popup-box bg-gradian backgroundImage4"
           >
             <div
               className="popup-header"

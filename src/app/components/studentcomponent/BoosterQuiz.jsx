@@ -441,17 +441,8 @@ const BoosterQuiz = ({ homeId }) => {
               </div>
             </div>
           </div>
-          <div style={{ position: "relative", top: "-4px" }}>
-            <div
-              className="plant-container"
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flex: 1,
-                top: "20px",
-              }}
-            >
+          <div className="booster-flowerplant-box">
+            <div className="booster-plant-container">
               <Image
                 src={ProgressNewPlant}
                 alt="plant"
@@ -758,11 +749,11 @@ const BoosterQuiz = ({ homeId }) => {
         )}
         {showReportPopup && (
           <div className="popup-overlay">
-            <div className="quiz-popup-box" style={{ minWidth: "500px" }}>
-              <h3 style={{ fontSize: "22", textAlign: "left" }}>
+            <div className="report-popup-box">
+              <h3 className="reportheading">
                 Report an issue in this question
               </h3>
-              <p style={{ fontSize: "18", textAlign: "left" }}>
+              <p className="report-subheading">
                 What is the issue?
               </p>
               <div className="report-issue-options boosterCheckbox">

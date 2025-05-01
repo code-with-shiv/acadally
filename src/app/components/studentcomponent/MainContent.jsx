@@ -56,11 +56,11 @@ const MainContent = () => {
     if (popupType === "readiness") {
       nextPopupType = "quest";
     } else if (popupType === "quest") {
-      nextPopupType = "milestone";
-    } else if (popupType === "milestone") {
       nextPopupType = "magicLamp";
     } else if (popupType === "magicLamp") {
-      nextPopupType = null; // Close all popups
+      nextPopupType = "milestone";
+    } else if (popupType === "milestone") {
+      nextPopupType = null;
     }
 
     // Sequential flow for Sapling, Plant, Tree
@@ -146,14 +146,16 @@ const MainContent = () => {
             alt="Bottom Svg"
             className="progress-show responsive-svg"
           />
-          <Image
-            src={MagicLamp}
-            alt="Magic Lamp"
-            style={{ position: "relative", left: "-35%", top: "-15px" }}
-            onClick={() => handleIconClick("magicLamp")}
-            width={200}
-            height={70}
-          />
+          <div>
+            <Image
+              src={MagicLamp}
+              alt="Magic Lamp"
+              style={{ position: "relative", left: "-35%", top: "-15px" , cursor:'pointer' }}
+              onClick={() => handleIconClick("magicLamp")}
+              width={200}
+              height={70}
+            />
+          </div>
         </div>
         <div className="topic-name-container">
           <div className="topicline"></div>
@@ -307,9 +309,9 @@ const ReadinessPopupBox = ({ handleClosePopup }) => (
           <RxCross2 />{" "}
         </button>
       </div>
-      <div className="dfa">
+      <div className="notassignedpopupimg">
         <Image
-          src={ReadinessPopup}
+          src={Readiness}
           alt="ReadinessPopup"
           className="progress-popup-icon"
         />
@@ -354,9 +356,9 @@ const QuestPopupBox = ({ handleClosePopup }) => (
           <RxCross2 />{" "}
         </button>
       </div>
-      <div className="dfa">
+      <div className="notassignedpopupimg">
         <Image
-          src={QuestPopup}
+          src={Quest}
           alt="QuestPopup"
           className="progress-popup-icon"
         />
@@ -398,9 +400,9 @@ const MilestonePopupBox = ({ handleClosePopup }) => (
           <RxCross2 />{" "}
         </button>
       </div>
-      <div className="dfa">
+      <div className="notassignedpopupimg">
         <Image
-          src={MilestonePopup}
+          src={Milestone}
           alt="MilestonePopup"
           className="progress-popup-icon"
         />
@@ -457,7 +459,7 @@ const MagicLampPopupBox = ({ handleClosePopup }) => (
           src={BoosterPopup}
           alt="BoosterPopup"
           className="progress-popup-icon"
-          width={300}
+          width={250}
         />
       </div>
 
@@ -505,7 +507,7 @@ const SaplingPopupBox = ({ handleClosePopup }) => (
           <RxCross2 />{" "}
         </button>
       </div>
-      <div className="dfa">
+      <div className="notassignedpopupimg">
         <Image
           src={SaplingPopup}
           alt="SaplingPopup"
@@ -555,7 +557,7 @@ const PlantPopupBox = ({ handleClosePopup }) => (
           <RxCross2 />{" "}
         </button>
       </div>
-      <div className="dfa">
+      <div className="notassignedpopupimg">
         <Image
           src={PlantPopup}
           alt="PlantPopup"
@@ -605,7 +607,7 @@ const TreePopupBox = ({ handleClosePopup }) => (
           <RxCross2 />{" "}
         </button>
       </div>
-      <div className="dfa">
+      <div className="notassignedpopupimg">
         {" "}
         <Image
           src={TreePopup}
@@ -655,7 +657,7 @@ const MasterPopupBox = ({ handleClosePopup }) => (
           <RxCross2 />{" "}
         </button>
       </div>
-      <div className="dfa">
+      <div className="notassignedpopupimg">
         {" "}
         <Image
           src={MasterPopup}

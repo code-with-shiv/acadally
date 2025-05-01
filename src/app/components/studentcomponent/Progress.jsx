@@ -243,16 +243,9 @@ const Progress = ({
                   <div className="progressChapterContent">
                     {validSequence.length > 0 ? (
                       <div
+                        className="progressChapterTreeBox"
                         style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          width: `${progressPercentage}%`, // Set the width dynamically based on the progress
-                          transition: "width 0.3s ease-in-out",
-                          position: "relative",
-                          top: "20px",
-                          zIndex: "10",
-                          minHeight: "30px",
+                          width: `${progressPercentage}%`
                         }}
                       >
                         {validSequence.map((num, i) => (
