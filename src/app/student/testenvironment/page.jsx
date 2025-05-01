@@ -310,16 +310,22 @@ const Quiz = () => {
     popupType,
   ]);
 
+  // useEffect(() => {
+  //   let userid = localStorage.getItem("user_id");
+  //   if (topicId > 0) {
+  //     let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
+  //     setQuizKey(key);
+  //   } else {
+  //     let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
+  //     setQuizKey(key);
+  //   }
+  // }, [schoolId, topicId, chapterId]);
   useEffect(() => {
-    let userid = localStorage.getItem("user_id");
-    if (topicId > 0) {
-      let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
-      setQuizKey(key);
-    } else {
-      let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
-      setQuizKey(key);
-    }
-  }, [schoolId, topicId, chapterId]);
+    const userid = localStorage.getItem("user_id");
+    const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
+    setQuizKey(key);
+  }, [schoolId, topicId, chapterId, popupType]);
+
   if (typeof window !== "undefined") {
     const point = localStorage.getItem("reward_awarded");
   }
