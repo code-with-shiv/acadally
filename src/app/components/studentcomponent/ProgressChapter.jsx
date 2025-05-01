@@ -194,6 +194,12 @@ const Progress = ({
     subjectName
   ) => {
     // setIsloader(true);
+
+
+    const userid = localStorage.getItem("user_id");
+    const key = `${userid}_${schoolId}_${chapterId}_${topicId}_Quest`;
+    localStorage.removeItem(`quizResponses_${key}`);
+
     localStorage.setItem("reward_awarded", rewardAwarded);
     setIsSave(is_topic_saved);
     setRewardPoint(rewardAwarded);
@@ -256,6 +262,13 @@ const Progress = ({
     chapterName,
     subjectName
   ) => {
+
+    
+
+    const userid = localStorage.getItem("user_id");
+    const key = `${userid}_${schoolId}_${chapterId}_${topicId}_Readiness`;
+    localStorage.removeItem(`quizResponses_${key}`);
+
     setPopType(0);
     setSchoolIdFeedback(schoolId);
     localStorage.setItem("reward_awarded", rewardAwarded);
@@ -331,6 +344,12 @@ const Progress = ({
     chapterName,
     subjectName
   ) => {
+
+
+    const userid = localStorage.getItem("user_id");
+    const key = `${userid}_${schoolId}_${chapterId}_${topicId}_Milestone`;
+    localStorage.removeItem(`quizResponses_${key}`);
+
     setPopType(1);
     setSchoolIdFeedback(schoolId);
     localStorage.setItem("reward_awarded", rewardAwarded);
