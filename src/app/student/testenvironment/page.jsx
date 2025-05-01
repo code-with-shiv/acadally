@@ -362,7 +362,8 @@ const Quiz = () => {
           { params: apiParams }
         );
         if(response?.data?.status == "Success"){
-          if (response?.data?.data?.question_data.length < 1) {
+          console.log("Success",response?.data?.data);
+          if (response?.data?.data == null) {
             setQuestionLengthCheck(true);
           }
 
