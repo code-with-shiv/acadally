@@ -1202,13 +1202,13 @@ const Progress = ({
             <div className="button-icon">
               <Image
                 src={
-                  feedbackData.icon_state == "developing"
+                  feedbackData.icon_tag == "developing"
                     ? feedback2
-                    : feedbackData.icon_state == "proficient"
+                    : feedbackData.icon_tag == "proficient"
                     ? feedback3
-                    : feedbackData.icon_state == "beginner"
+                    : feedbackData.icon_tag == "beginner"
                     ? feedback1
-                    : feedbackData.icon_state == "master"
+                    : feedbackData.icon_tag == "master"
                     ? feedback4
                     : feedback1 // Default fallback
                 }
@@ -1235,7 +1235,7 @@ const Progress = ({
                 </h3>
               
               <div className="progressConceptList">
-                {feedbackData?.data?.lu_list.length > 0 && (
+                {feedbackData?.lu_list?.length > 0 && (
                   <>
                     <div className="progressConceptBox">
                       <Image
@@ -1260,7 +1260,7 @@ const Progress = ({
                         />
                       </p>
                     </div>
-                    {feedbackData.data?.lu_list.map((item, index) => (
+                    {feedbackData?.lu_list?.map((item, index) => (
                       <p key={index}>
                          <Typewriter
                             onInit={(typewriter) => {

@@ -214,6 +214,7 @@ export default function StudentWeb() {
   return (
     <div className="student_container">
       <Sidebar
+      keyvalue={balanceData?.data?.cur_coins}
         isCollapsed={isSidebarCollapsed}
         activeTab={activeTab}
         setActiveTab={setActiveTab}

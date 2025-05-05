@@ -10,6 +10,7 @@ import info from "../../../../public/images/studentimg/info.svg";
 import { useRouter } from "next/navigation";
 
 const RightSection = ({
+  key,
   activeTab,
   balanceData,
   subjectData,
@@ -88,16 +89,40 @@ const RightSection = ({
       if (review_coin > 0) {
         setCurCoins(balanceData?.data?.cur_coins - review_coin); // Set curCoins to balanceData value only once
         setinitialCoin(balanceData?.data?.cur_coins - review_coin);
-      } else {
+        setCurGems(balanceData?.data?.cur_gems); // Set curGems to balanceData value only once
+       setinitialGems(balanceData?.data?.cur_gems);
+      } else if(localStorage.getItem("loginfirstTime")){
+        const calculatedCoins = Math.max(0, balanceData?.data?.cur_coins - 50);
+        setCurCoins(calculatedCoins); // Set curCoins to balanceData value only once
+        setinitialCoin(calculatedCoins);
+
+        const calculatedgems = Math.max(0, balanceData?.data?.cur_gems - 50);
+        setCurGems(calculatedgems); // Set curGems to balanceData value only once
+        setinitialGems(calculatedgems);
+        
+      }else if(localStorage.getItem("logintodayLogin")){
+        const calculatedCoins = Math.max(0, balanceData?.data?.cur_coins - 10);
+        setCurCoins(calculatedCoins); // Set curCoins to balanceData value only once
+        setinitialCoin(calculatedCoins);
+
+        setCurGems(balanceData?.data?.cur_gems); // Set curGems to balanceData value only once
+        setinitialGems(balanceData?.data?.cur_gems);
+        
+      }else {
         setCurCoins(balanceData?.data?.cur_coins); // Set curCoins to balanceData value only once
         setinitialCoin(balanceData?.data?.cur_coins);
+        setCurGems(balanceData?.data?.cur_gems); // Set curGems to balanceData value only once
+       setinitialGems(balanceData?.data?.cur_gems);
       }
+
+      // localStorage.removeItem("logintodayLogin")
+      // localStorage.removeItem("loginfirstTime")
     }
 
-    if (balanceData?.data?.cur_gems !== undefined && curGems === null) {
-      setCurGems(balanceData?.data?.cur_gems); // Set curGems to balanceData value only once
-      setinitialGems(balanceData?.data?.cur_gems);
-    }
+    // if (balanceData?.data?.cur_gems !== undefined && curGems === null) {
+    //   setCurGems(balanceData?.data?.cur_gems); // Set curGems to balanceData value only once
+    //   setinitialGems(balanceData?.data?.cur_gems);
+    // }
   }, [shouldFetchBalance, balanceData, curCoins, curGems]);
 
   // Auto-increment curCoins only if increase is true and curCoins is less than 100

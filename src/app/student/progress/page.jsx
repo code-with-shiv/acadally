@@ -274,6 +274,7 @@ export default function StudentWeb() {
   return (
     <div className="student_container">
       <Sidebar
+      keyvalue={balanceData?.data?.cur_coins}
         isCollapsed={isSidebarCollapsed}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -318,6 +319,7 @@ export default function StudentWeb() {
         )}
         {subjectData.status == "Success" && (
           <RightSection
+          keyvalue={balanceData?.data?.cur_coins}
             activeTab={activeTab}
             balanceData={balanceData}
             subjectData={subjectData}
