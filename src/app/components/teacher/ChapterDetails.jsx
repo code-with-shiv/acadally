@@ -351,11 +351,11 @@ const Mensuration = () => {
     );
 
     let timestamp = null;
-    if (dueDate && dueDate !== "") {
-      const date = new Date(dueDate);
+    if (dueDateTopic && dueDateTopic !== "") {
+      const date = new Date(dueDateTopic);
       timestamp = Math.floor(date.getTime() / 1000);
     }
-
+    // console.log(timestamp, "timestamp");
     try {
       const response = await updateEndedChapter(
         chapterId,
@@ -1053,7 +1053,7 @@ const Mensuration = () => {
                               type="date"
                               id="due-date"
                               value={dueDateTopic}
-                              onChange={(e) => setDueDate(e.target.value)}
+                              onChange={(e) => setDueDateTopic(e.target.value)}
                               min={
                                 startDate && !isNaN(startDate)
                                   ? new Date(startDate * 1000).toISOString().split("T")[0]
