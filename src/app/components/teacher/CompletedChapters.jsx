@@ -81,11 +81,7 @@ const CompletedChapters = () => {
                     <h2>Completed Chapters ({chapters_count})</h2>
                 </div>
                 <div className="dropdown-container">
-                    {chaptersLoading ? (
-                        <Skeleton width="250px" height="40px" />
-                    ) : (
-                        <ClassDropdown onClassChange={handleClassSelect} />
-                    )}  
+                    <ClassDropdown onClassChange={handleClassSelect} />
                 </div>
             </div>
 

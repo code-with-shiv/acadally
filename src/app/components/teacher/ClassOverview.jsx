@@ -511,6 +511,7 @@ const ClassOverview = () => {
               key={index}
               className="summary-box"
               onClick={() => handleNavigation(stat.link)}
+              style={{ cursor: 'pointer' }}
             >
               <div className='dfjs g10'>
                 <div className='summary-box-img'>
@@ -612,9 +613,7 @@ const ClassOverview = () => {
                     <p className="class-students">{chapter.class}</p>
                   </div>
                 </div>
-                <div className='cp' style={{ position: 'relative', right: '0px' }} >
-                  <Image src={ReportIcon} alt="Assignment Icon" width={40} height={40} onClick={() => handleChapterReportClick(classId, courseId, chapter.chapterId, chapter.grade)} />
-                </div>
+                  <Image src={ReportIcon} className='cp' alt="Assignment Icon" width={40} height={40} onClick={() => handleChapterReportClick(classId, courseId, chapter.chapterId, chapter.grade)} />
               </div>
               <p className="class-chapters">
                 <Image src={BookAlt} alt="book" width={15} height={15} /> Assigned Topics: {chapter.assignedTopics}

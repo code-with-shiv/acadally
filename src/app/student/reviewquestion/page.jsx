@@ -327,7 +327,7 @@ const ReviewQuestion = () => {
           <div className="progress-head-icon">
             <Image src={QuizIcon} alt="Readiness" className="progress-show" />
           </div>
-          <div className="progress-details" style={{ alignItems: "center" }}>
+          <div className="quizhead-container">
             <span>{topicName}</span>
             <div className="progress-info">
               {/* <span>Quest</span>

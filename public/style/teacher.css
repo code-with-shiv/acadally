@@ -443,7 +443,7 @@
 
 .classes-container {
   display: flex;
-  gap: 20px;
+  gap: 15px;
   flex-wrap: wrap;
 }
 .todo-head-container{
@@ -539,7 +539,7 @@
 /* Chapter Card Styles */
 .chapter-cards {
   display: flex;
-  gap: 20px;
+  gap: 15px;
   /* gap: 12px; */
   flex-wrap: wrap;
   margin-bottom: 20px;
@@ -4425,7 +4425,7 @@ mjx-mtd {
   .header {
     padding: 10px;
     background-color: #6166AE;
-    z-index: 0;
+    z-index: 1;
     position: fixed;
     top: 0px;
     width: 100%;
@@ -4488,7 +4488,7 @@ mjx-mtd {
   }
   .dropdown-container {
     width: 180px;
-    z-index: -1;
+    z-index: 0;
   }
   .summary {
     width: 80%;
@@ -4662,6 +4662,7 @@ mjx-mtd {
   }
   .chapterdetails-mileston-container{
     flex-direction: column;
+    align-items: flex-start;
     gap: 13px;
   }
 
