@@ -223,12 +223,42 @@ export default function StudentWeb() {
     } // Call the API when the component mounts
   }, [courseId, newChapterId, chapterStatus, newCourseId, key]);
 
+
+  
+  // API call to get balance
+  useEffect(() => {
+    const fetchBadge = async () => {
+      setLoading(true); // Set loading state
+      try {
+        const response = await axiosInstance.get(`studentapis/badge_flag`);
+
+        if (response.status == 200) {
+          setBadgesData(response.data);
+        }
+      } catch (err) {
+        console.error("API call failed:", err); // Log the error
+      } finally {
+        setLoading(false); // Reset loading state
+      }
+    };
+
+    fetchBadge(); // Invoke the function to fetch data
+  }, []);
+
+  useEffect(() => {
+    if (badgesData?.status == "Success") {
+      // Get all badges with flag: true
+      setVisibleBadges(badgesData.data.filter((badge) => badge.flag));
+    }
+  }, [badgesData]);
+
   useEffect(() => {
     // Function to fetch balance data
     const fetchBalance = async () => {
       setBalanceLoading(true); // Start loading
       setBalanceError(null); // Reset error
       try {
+        await new Promise(resolve => setTimeout(resolve, 300));
         const response = await axiosInstance.get(`studentapis/get_balance`);
         setBalanceData(response.data); // Update with API data
       } catch (error) {
@@ -469,32 +499,6 @@ export default function StudentWeb() {
     setReCall((prevState) => (prevState === 0 ? 1 : 0));
   };
 
-  // API call to get balance
-  useEffect(() => {
-    const fetchBadge = async () => {
-      setLoading(true); // Set loading state
-      try {
-        const response = await axiosInstance.get(`studentapis/badge_flag`);
-
-        if (response.status == 200) {
-          setBadgesData(response.data);
-        }
-      } catch (err) {
-        console.error("API call failed:", err); // Log the error
-      } finally {
-        setLoading(false); // Reset loading state
-      }
-    };
-
-    fetchBadge(); // Invoke the function to fetch data
-  }, []);
-
-  useEffect(() => {
-    if (badgesData?.status == "Success") {
-      // Get all badges with flag: true
-      setVisibleBadges(badgesData.data.filter((badge) => badge.flag));
-    }
-  }, [badgesData]);
 
   // Handle Claim button click (hide the popup)
   const handleClaim = async (
