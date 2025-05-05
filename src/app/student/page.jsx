@@ -81,23 +81,87 @@ export default function StudentWeb() {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
 
+
+//   useEffect(() => {
+//     localStorage.removeItem("logintodayLogin");
+//       localStorage.removeItem("loginfirstTime");
+//   const fetchData = async () => {      
+//     setLoading(true);
+//     try {
+//       // First API call - gaming_login
+//       const response = await axiosInstance.get(`studentapis/gamification_login`);
+      
+//       if (response.status === 201) {
+//         setUserLoginvalue(response.data);
+        
+//         // After successful login, fetch balance
+//         setBalanceLoading(true);
+//         try {
+//           const balanceResponse = await axiosInstance.get(`studentapis/get_balance`);
+//           setBalanceData(balanceResponse.data);
+//         } catch (error) {
+//           setBalanceError(error);
+//         } finally {
+//           setBalanceLoading(false);
+//         }
+//       }
+
+//       // Handle login flags
+//       if (response.data.data && 
+//          (response.data.data.today_login_flag === true || 
+//           response.data.data.first_time === true)) {
+//         localStorage.setItem("UserLoginvaluedata", JSON.stringify(response.data));
+//       }
+//     } catch (err) {
+//       console.error("API call failed:", err);
+//     } finally {
+//       setLoading(false);
+//       // setBalanceDataFetch(prev => prev === 0 ? 1 : 0);
+//       setLoginCall(prev => prev === 0 ? 1 : 0);
+//     }
+//   };
+
+//   fetchData();
+// }, []); // Empty dependency array since this should only run once on mount
+
   useEffect(() => {
-    // Function to fetch balance data
-    const fetchBalance = async () => {
-      setBalanceLoading(true); // Start loading
-      setBalanceError(null); // Reset error
+    localStorage.removeItem("logintodayLogin");
+      localStorage.removeItem("loginfirstTime");
+    const fetchData = async () => {      
+      setLoading(true); // Set loading state
       try {
-        const response = await axiosInstance.get(`studentapis/get_balance`);
-        setBalanceData(response.data); // Update with API data
-      } catch (error) {
-        setBalanceError(error); // Capture error
+        const response = await axiosInstance.get(
+          `studentapis/gamification_login`
+        );
+        const storedLoginData = JSON.parse(
+          localStorage.getItem("UserLoginvaluedata")
+        );
+
+        if (response.status == 201) {
+          setUserLoginvalue(response.data);
+        }
+        if (
+          response.data.data &&
+          (response.data.data.today_login_flag == true ||
+            response.data.data.first_time == true)
+        ) {
+          localStorage.setItem(
+            "UserLoginvaluedata",
+            JSON.stringify(response.data)
+          );
+        } // Store the API response data
+      } catch (err) {
+        console.error("API call failed:", err); // Log the error
       } finally {
-        setBalanceLoading(false); // Stop loading
-        // setIsLoader(false);
+        setLoading(false); // Reset loading state
+        setBalanceDataFetch((prevState) => (prevState === 0 ? 1 : 0));
+        setLoginCall((prevState) => (prevState === 0 ? 1 : 0));
       }
     };
-    fetchBalance(); // Call the API when the component mounts
-  }, [shouldFetchBalance]);
+    fetchData(); // Invoke the function to fetch data
+  }, []);
+
+  
 
   useEffect(() => {
     const fetchSubjectCard = async () => {
@@ -159,40 +223,23 @@ export default function StudentWeb() {
     } // Call the API when the component mounts
   }, [courseId, newChapterId, chapterStatus, newCourseId, key]);
 
-  // API call to get balance
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true); // Set loading state
+    // Function to fetch balance data
+    const fetchBalance = async () => {
+      setBalanceLoading(true); // Start loading
+      setBalanceError(null); // Reset error
       try {
-        const response = await axiosInstance.get(
-          `studentapis/gamification_login`
-        );
-        const storedLoginData = JSON.parse(
-          localStorage.getItem("UserLoginvaluedata")
-        );
-
-        if (response.status == 201) {
-          setUserLoginvalue(response.data);
-        }
-        if (
-          response.data.data &&
-          (response.data.data.today_login_flag == true ||
-            response.data.data.first_time == true)
-        ) {
-          localStorage.setItem(
-            "UserLoginvaluedata",
-            JSON.stringify(response.data)
-          );
-        } // Store the API response data
-      } catch (err) {
-        console.error("API call failed:", err); // Log the error
+        const response = await axiosInstance.get(`studentapis/get_balance`);
+        setBalanceData(response.data); // Update with API data
+      } catch (error) {
+        setBalanceError(error); // Capture error
       } finally {
-        setLoading(false); // Reset loading state
-        setLoginCall((prevState) => (prevState === 0 ? 1 : 0));
+        setBalanceLoading(false); // Stop loading
+        // setIsLoader(false);
       }
     };
-    fetchData(); // Invoke the function to fetch data
-  }, []);
+    fetchBalance(); // Call the API when the component mounts
+  }, [shouldFetchBalance]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -358,8 +405,8 @@ export default function StudentWeb() {
       setDiscoveryGemsPopup(false);
       setInfoCoin(false);
       setInfoGems(false);
-      setWelcomeBackPopup(false);
-      setWelcomePopup(false);
+      // setWelcomeBackPopup(false);
+      // setWelcomePopup(false);
 
       // For badge popups, we need to handle them differently
       // Instead of closing all badges at once, we'll only close the one that was clicked
@@ -398,11 +445,17 @@ export default function StudentWeb() {
         firstTime = storedDatauserLoginData.data?.first_time;
         todayLogin = storedDatauserLoginData.data?.today_login_flag;
       }
+
       if (firstTime == true) {
+        const loginfirstTime = localStorage.setItem("loginfirstTime",firstTime);
+        console.log("firstTime", '1111');
         setWelcomePopup(true);
       } else if (todayLogin == true) {
+        console.log("firstTime", '22222');
+        const logintodayLogin = localStorage.setItem("logintodayLogin",todayLogin);
         setWelcomeBackPopup(true);
       } else {
+        console.log("No login data found in localStorage.");
       }
     }
   }, [loginCall]);
@@ -485,6 +538,7 @@ export default function StudentWeb() {
   return (
     <div className="student_container">
       <Sidebar
+      keyvalue={balanceData?.data?.cur_coins}
         isCollapsed={isSidebarCollapsed}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -525,7 +579,7 @@ export default function StudentWeb() {
           {data && data.status == "Success" && data.data.default == true ? (
             <MainContent />
           ) : (
-            <HomeAssignedChapter
+            <HomeAssignedChapter            
               chapterData={data}
               balanceData={balanceData}
               userLoginData={UserLoginvalue}
@@ -545,6 +599,7 @@ export default function StudentWeb() {
 
           {subjectData.status == "Success" && (
             <RightSection
+            keyvalue={balanceData?.data?.cur_coins}
               activeTab={activeTab}
               balanceData={balanceData}
               subjectData={subjectData}
@@ -576,7 +631,7 @@ export default function StudentWeb() {
               newCourseId={newCourseId}
               newChapterId={newChapterId}
             />
-          )}
+           )} 
         </>
       </div>
 
@@ -831,6 +886,8 @@ export default function StudentWeb() {
                 onClick={() => {
                   handleLoginClick("todaylogin");
                   setWelcomeBackPopup(false);
+                  localStorage.removeItem("logintodayLogin");
+                  localStorage.removeItem("loginfirstTime");
                 }}
               >
                 <Image src={Right} alt="Coins Icon" width={40} height={40} />
@@ -869,6 +926,8 @@ export default function StudentWeb() {
                 onClick={() => {
                   setWelcomePopup(false);
                   setDiscoveryCoinsPopup(true);
+                  localStorage.removeItem("logintodayLogin");
+                  localStorage.removeItem("loginfirstTime");
                 }}
                 className="understood-btn"
               >
