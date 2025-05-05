@@ -23,8 +23,7 @@ const UpcomingChapter = () => {
     const [classId, setClassId] = useState(null); // Class ID for fetching data
     const [courseId, setCourseId] = useState(null); // Course ID for fetching data
     const [isLoader, setIsLoader] = useState(false);
-
-    useEffect(() => {
+     useEffect(() => {
         setIsLoader(true);
         const searchParams = new URLSearchParams(window.location.search);
         const class_id = parseInt(searchParams.get('class_id'), 10);
@@ -88,11 +87,7 @@ const UpcomingChapter = () => {
                     <h2>Upcoming Chapters ({upcoming_chapters_count})</h2>
                 </div>
                 <div className="dropdown-container">
-                {UpcomingChapterLoading ? (
-                    <Skeleton width="250px" height="40px" />
-                ) : (
                     <ClassDropdown onClassChange={handleClassSelect} />
-                )}  
                 </div>
             </div>
 

@@ -415,7 +415,7 @@ const Quiz = () => {
           <div className="progress-head-icon">
             <Image src={QuizIcon} alt="Readiness" className="progress-show" />
           </div>
-          <div className="progress-details" style={{ alignItems: "center" }}>
+          <div className="quizhead-container">
             <div className="progress-info">
               <span>
                 {data.data.test.quiz_type === "PE"

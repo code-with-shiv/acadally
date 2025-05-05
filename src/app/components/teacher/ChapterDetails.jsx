@@ -541,7 +541,7 @@ const Mensuration = () => {
         course_id: courseId,
         section_id: classId,
         topic_ids,
-        ...(isCLTChecked && { is_CLT_available: true }),
+        // ...(isCLTChecked && { is_CLT_available: true }),
       };
 
       const response = await updateEndedChapterTopic(payload);
@@ -1103,7 +1103,7 @@ const Mensuration = () => {
                                                         ? "" : */}
                 {!isAllTopicsAssigned &&
                   ChapterData?.chapter_status === "completed" ? <button
-                    className="no-button"
+                    className="no-Button"
                     style={
                       !isMilestoneVisible
                         ? { }

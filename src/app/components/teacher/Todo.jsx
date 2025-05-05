@@ -167,32 +167,26 @@ const Todo = () => {
   };
   return (
     <div className="main-content">
-      <div className="class-overview-header">
-        <div className="classheading">
-          <h2>My Priority Tasks</h2>
-        </div>
-      </div>
 
       <div className="my-classes-section">
-        <p className="mb20 col4">Stay ahead by completing all tasks promptly</p>
         <div className="todo-head-container">
           <StatCard
             type="high"
-            label="High"
+            label="High Priority Tasks"
             count={highCount}
             activeType={activeType}
             setActiveType={setActiveType}
           />
           <StatCard
             type="medium"
-            label="Medium"
+            label="Medium Priority Tasks"
             count={midCount}
             activeType={activeType}
             setActiveType={setActiveType}
           />
           <StatCard
             type="low"
-            label="Low"
+            label="Low Priority Tasks"
             count={lowCount}
             activeType={activeType}
             setActiveType={setActiveType}

@@ -308,9 +308,7 @@ const MainContent = () => {
                       <p className="class-students">{chapter.class}</p>
                     </div>
                   </div>
-                  <div className='cp' style={{ position: 'relative', right: '0px' }} >
-                    <Image src={ReportIcon} alt="Assignment Icon" width={40} height={40} onClick={() => handleChapterReportClick(chapter.classId, chapter.courseId, chapter.id, chapter.grade)} />
-                  </div>
+                    <Image src={ReportIcon} className='cp' alt="Assignment Icon" width={40} height={40} onClick={() => handleChapterReportClick(chapter.classId, chapter.courseId, chapter.id, chapter.grade)} />
                 </div>
                 <div className="chapter-details">
                   <p className="class-chapters">

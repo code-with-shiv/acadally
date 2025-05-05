@@ -604,7 +604,14 @@ button.navLink {
     font-weight: 700;
     color: #383838;
     white-space: nowrap;
+
+    width: 400px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+    text-align: center;
 }
+
 
 
 
@@ -5592,9 +5599,6 @@ input[type=file] {
         margin-left: 0px;
     }
 
-    .topic-name-box {
-        font-size: 12px;
-    }
 
     .sidebar {
         padding: 10px;
@@ -5816,12 +5820,12 @@ input[type=file] {
     }
 
     .stage-icon1, .stage-icon2 {
-        width: 75px;
+        width: 100px;
         flex-direction: column;
     }
     .Booster-stage-icon1 p, .Booster-stage-icon2 p, .stage-icon1 p, .stage-icon2 p {
         font-size: 12px;
-        margin-top: 1px;
+        margin: 0px;
     }
 
     .stage-icon1{
@@ -5958,6 +5962,7 @@ input[type=file] {
         width: 100%;
     }
     
+    .question-video img,
     .boosterQuestion img, 
     .question img{
         max-width: 300px;
@@ -5973,7 +5978,8 @@ input[type=file] {
         min-width: 400px;
         min-height: 435px;
     }
-
+    .red-card::after,
+    .correctanswer::after,
     .booster-correctanswer::after ,
     .booster-red-card::after {
         display: none;
@@ -6035,6 +6041,43 @@ input[type=file] {
         width: 190px;
         height: 50px;
     }
+    .student-login .login-box button {
+        margin-bottom: 15px;
+    }
 
+    .prev-btn,
+    .selected-btn {
+        width: 150px;
+        font-size: 11px;
+    }
+
+    .prev-btn, .feedback-btn-rgt, .feedback-btn-lft, .next-btn {
+        width: 150px;
+        font-size: 11px;
+    }
+    .nav-btn, .orange, .light-orange {
+        width: 35px;
+        height: 35px;
+    }
+    .topic-name-box {
+        font-size: 12px;
+        width: 200px;
+    }
+
+    .chat-container,
+    .FeedChat-chapter-card ,
+    .feedback-card {
+        width: 100%;
+    }
+
+    .Feedback-Card-Boxes {
+        gap: 20px;
+        flex-direction: column;
+    }
+    .raise-ticket-btn {
+        padding: 7px 10px;
+        font-size: 10px;
+    }
+    
 
 }

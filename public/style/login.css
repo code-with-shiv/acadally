@@ -1250,11 +1250,22 @@ div#slide-bg {
   }
 
   .box2 {
-    gap: 15px;
+    gap: 10px;
+  }
+
+  
+  .box2 a{
+    width: 45%;
   }
 
   .box h1 {
     text-align: center;
+    font-size: 35px;
+    line-height: 40px;
+  }
+  .box h1 span {
+    font-size: 26px;
+    line-height: 30px;
   }
 
 }

@@ -54,4 +54,4 @@ export default function TimelineChart() {
   }, [chapterTimeline, chapterTimelineLoading, chapterTimelineError]);
 
   return <div id="example3.1" style={{ height: '200px' }}></div>;
-}
+}  
