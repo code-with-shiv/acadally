@@ -10,7 +10,7 @@ import info from "../../../../public/images/studentimg/info.svg";
 import { useRouter } from "next/navigation";
 
 const RightSection = ({
-  key,
+  keyvalue,
   activeTab,
   balanceData,
   subjectData,
