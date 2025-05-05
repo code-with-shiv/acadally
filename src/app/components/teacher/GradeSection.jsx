@@ -26,6 +26,8 @@ const GradeSection = () => {
     const [course_id, setCourseId] = useState(null);
     const [chaptersLoading, setChaptersLoading] = useState(true);
     const [studentsLoading, setStudentsLoading] = useState(true);
+    const [chaptersSorted, setChaptersSorted] = useState(false);
+    const [studentsSorted, setStudentsSorted] = useState(false);
     const [studentTabViewed, setStudentTabViewed] = useState(false);
     const [studentDataReady, setStudentDataReady] = useState(false);
     const [isTooltipVisible, setIsTooltipVisible] = useState(false);
@@ -82,8 +84,8 @@ const GradeSection = () => {
                 setChapters(response.data.chapters || []);
             } catch (error) {
                 console.error('Error fetching chapters:', error);
-            } finally {
                 setChaptersLoading(false);
+            } finally {
                 setIsLoader(false);
             }
         };
@@ -95,8 +97,8 @@ const GradeSection = () => {
                 setStudents(response.data.students || []);
             } catch (error) {
                 console.error('Error fetching students:', error);
-            } finally {
                 setStudentsLoading(false);
+            } finally {
                 setIsLoader(false);
             }
         };
@@ -166,11 +168,11 @@ const GradeSection = () => {
     ];
 
     const sortData = (option) => {
-
-        console.log(option  ,filteredStudents);
+        console.log(option, filteredStudents);
         let sortedChaptersList = [...filteredChapters];
         let sortedStudentsList = [...filteredStudents];
 
+        // Perform the sorting based on option
         switch (option) {
             case 'badged-first':
                 sortedChaptersList.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
@@ -221,6 +223,7 @@ const GradeSection = () => {
             default:
                 break;
         }
+
         // Update the sorted data only when necessary
         if (JSON.stringify(sortedChaptersList) !== JSON.stringify(filteredChapters)) {
             setFilteredChapters(sortedChaptersList);
@@ -228,6 +231,12 @@ const GradeSection = () => {
         if (JSON.stringify(sortedStudentsList) !== JSON.stringify(filteredStudents)) {
             setFilteredStudents(sortedStudentsList);
         }
+
+        // Mark sorting as complete and turn off loading states
+        setChaptersSorted(true);
+        setStudentsSorted(true);
+        setChaptersLoading(false);
+        setStudentsLoading(false);
     };
 
     const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
@@ -420,6 +429,14 @@ const GradeSection = () => {
         );
     };
 
+    // Add a useEffect to reset the sorted states when class_id or course_id changes
+    useEffect(() => {
+        if (class_id && course_id) {
+            setChaptersSorted(false);
+            setStudentsSorted(false);
+        }
+    }, [class_id, course_id]);
+
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
@@ -509,8 +526,8 @@ const GradeSection = () => {
                 {/* Render Chapters Tab */}
                 {activeTab === "chapters" && (
                     <div>
-                        {chaptersLoading ? (
-                            // Skeleton loading for chapters
+                        {chaptersLoading || !chaptersSorted ? (
+                            // Skeleton loading for chapters - show until chapters are loaded AND sorted
                             Array(4).fill(0).map((_, index) => (
                                 <div key={index}>
                                     {renderSkeletonItem()}
@@ -637,8 +654,8 @@ const GradeSection = () => {
                 {/* Render Students Tab */}
                 {activeTab === "students" && (
                     <div>
-                        {studentsLoading ? (
-                            // Skeleton loading for students
+                        {studentsLoading || !studentsSorted ? (
+                            // Skeleton loading for students - show until students are loaded AND sorted
                             Array(4).fill(0).map((_, index) => (
                                 <div key={index}>
                                     {renderSkeletonItem()}
