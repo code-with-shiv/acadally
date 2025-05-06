@@ -487,7 +487,7 @@ export default function TeacherStudentList({
       // Remove duplicates and sort
       pages = Array.from(new Set(pages)).sort((a, b) => a - b);
       
-      // Add ellipses where there are gaps
+      // Add ellipses where there are gaps 
       const pagesWithEllipses = [];
       for (let i = 0; i < pages.length; i++) {
         pagesWithEllipses.push(pages[i]);
