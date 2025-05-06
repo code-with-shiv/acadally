@@ -1035,7 +1035,7 @@ export default function AddChapter({ courseid }) {
                                                 <Image src="/images/drag.svg" alt="Drag Chapter" width={30} height={30} />
                                             </div>
                                             
-                                            {chapter.is_locked === false && (
+                                            {!chapter.is_locked && (
                                                 <div style={{ display: 'flex',alignItems:'center' , gap: '10px' }}>
                                                     {editChapterIndex === chapterIndex ? (
                                                         <button onClick={() => handleSaveClick(chapterIndex)} className='edit-save-btn-orange'>Save</button>
@@ -1069,11 +1069,18 @@ export default function AddChapter({ courseid }) {
                                                     </button>
                                                 </div>
                                             )}
+                                            {chapter.is_locked && (
+                                                <span style={{ 
+                                                    backgroundColor: '#FDE5CA',
+                                                    color: '#FF8A00',
+                                                    padding: '5px 10px',
+                                                    borderRadius: '4px',
+                                                    fontSize: '14px'
+                                                }}>
+                                                    Chapter in progress
+                                                </span>
+                                            )}
                                         </div>
-
-
-
-
 
                                         {visibleChapters[chapterIndex] && chapter.topics.map((topic, topicIndex) => (
                                             <DraggableItem
@@ -1095,6 +1102,7 @@ export default function AddChapter({ courseid }) {
 
                                                     <div className={`learning-unit chapter-${chapterIndex}-topic-${topicIndex}`}>
                                                         <div className="topic-title">
+                                                            
                                                             {editTopic.chapterIndex === chapterIndex && editTopic.topicIndex === topicIndex ? (
                                                                 <input
                                                                     type="text"
@@ -1106,6 +1114,8 @@ export default function AddChapter({ courseid }) {
                                                             ) : (
                                                                 <span>{topic.title}</span>
                                                             )}
+
+                                                            {chapter.is_locked === false && (    
                                                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                                                 <span className="add-lu-btn" onClick={() => lumodal(chapterIndex, topicIndex)}>Add NEW LU</span>
                                                                 {editTopic.chapterIndex === chapterIndex && editTopic.topicIndex === topicIndex ? (
@@ -1119,16 +1129,19 @@ export default function AddChapter({ courseid }) {
                                                                 )}
                                                                 <FiTrash2 className="delete-icon" style={{ color: '#6166AE' }} onClick={() => handleDeleteTopic(chapterIndex, topicIndex)} />
                                                             </div>
+                                                            )}
                                                         </div>
                                                         {topic.learning_units.map((unit, unitIndex) => (
                                                             <DraggableItem key={unitIndex} index={unitIndex} moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'LU', chapterIndex, topicIndex)} type="LU">
                                                                 <div className="lu-item">
                                                                     <span style={{ display: 'flex' }}>
+                                                                    {chapter.is_locked === false && (  
                                                                         <input
                                                                             type="checkbox"
                                                                             checked={unit.checked !== false} // Defaults to checked
                                                                             onChange={() => handleCheckboxChange(chapterIndex, topicIndex, unitIndex)}
                                                                         />
+                                                                        )}
                                                                         {unit.name}
                                                                     </span>
                                                                 </div>
@@ -1138,13 +1151,14 @@ export default function AddChapter({ courseid }) {
                                                 </div>
                                             </DraggableItem>
                                         ))}
-
+                                    {chapter.is_locked === false && (
                                         <div className="buttonGroup">
                                             <div className="right" style={{ display: 'flex', alignItems: 'center', marginTop: '20px' }}>
                                                 <button className="saveButton" onClick={() => topicmodal(chapterIndex)} >Add Existing Topic</button>
                                                 <button className="create-topic-btn" onClick={() => handleAddNewTopic(chapterIndex)}>Create New Topic</button>
                                             </div>
                                         </div>
+                                    )}
                                     </div>
                                 </DraggableItem>
                             )) : (
