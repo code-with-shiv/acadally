@@ -944,7 +944,7 @@ export default function AddChapter({ courseid }) {
 
     const [uncheckedUnitIds, setUncheckedUnitIds] = useState([]);
 
-    // Add a handler for checkbox change
+    // Add a handler for checkbox change 
     const handleCheckboxChange = (chapterIndex, topicIndex, unitIndex) => {
         setChapters((prevChapters) => {
             const updatedChapters = [...prevChapters];
