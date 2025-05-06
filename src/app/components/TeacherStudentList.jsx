@@ -3,7 +3,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import { useTable, useSortBy, useRowSelect } from "react-table";
 import { FiFilter } from "react-icons/fi";
 import { IoSearchOutline } from "react-icons/io5";
-import { FaArrowLeft, FaCaretDown, FaCaretUp } from "react-icons/fa";
+import { FaArrowLeft, FaCaretDown, FaCaretUp, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { IoAddSharp } from "react-icons/io5";
 import { MdOutlineFileDownload } from "react-icons/md";
 import { PiShuffleBold } from "react-icons/pi";
@@ -19,6 +19,7 @@ import { saveAs } from "file-saver";
 import { parse } from "json2csv";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import "../../../public/style/pagination.css";
 
 const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 
@@ -37,7 +38,11 @@ export default function TeacherStudentList({
   onboardingStatusApplied,
   setOnboardingStatusApplied,
   rolevalue,
-  setSectionId
+  setSectionId,
+  currentPage,
+  setCurrentPage,
+  pageSize,
+  setPageSize
 }) {
   const teacherCount = allData.total_teacher_count;
   const studentCount = allData.total_students_count;
@@ -413,6 +418,142 @@ export default function TeacherStudentList({
       setCallApi((prev) => (prev === 0 ? 1 : 0));
     }, 4000); // 4000 milliseconds = 4 seconds
   };
+
+  const totalPages = useMemo(() => {
+    if (allData && allData.pagination && allData.pagination.total_pages) {
+      return isTeacherView 
+        ? allData.pagination.total_pages.teachers || 1 
+        : allData.pagination.total_pages.students || 1;
+    }
+    return 1;
+  }, [allData, isTeacherView]);
+
+  const totalItems = useMemo(() => {
+    return isTeacherView ? totalTeacher : totalStudent;
+  }, [isTeacherView, totalTeacher, totalStudent]);
+
+  // Handle page change
+  const handlePageChange = (newPage) => {
+    if (newPage >= 1 && newPage <= totalPages) {
+      setIsLoader(true);
+      setCurrentPage(newPage);
+    }
+  };
+
+  // Handle page size change
+  const handlePageSizeChange = (e) => {
+    let newSize;
+    // Check if e is an event object or a direct number value
+    if (e && e.target && e.target.value) {
+      newSize = parseInt(e.target.value);
+    } else if (typeof e === 'number') {
+      newSize = e;
+    } else {
+      newSize = 10; // Default fallback value
+    }
+    
+    setIsLoader(true);
+    setPageSize(newSize);
+    setCurrentPage(1); // Reset to first page when changing page size
+  };
+
+  // Render the pagination UI
+  const renderPagination = () => {
+    if (!allData || !allData.pagination) return null;
+    if (totalPages <= 1 && totalItems <= pageSize) return null;
+    
+    let pages = [];
+    const maxPagesToShow = 5;
+    
+    if (totalPages <= maxPagesToShow) {
+      pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+    } else {
+      pages.push(1);
+      
+      if (currentPage > 2) {
+        pages.push(currentPage - 1);
+      }
+      
+      if (currentPage !== 1 && currentPage !== totalPages) {
+        pages.push(currentPage);
+      }
+      
+      if (currentPage < totalPages - 1) {
+        pages.push(currentPage + 1);
+      }
+      
+      pages.push(totalPages);
+      
+      // Remove duplicates and sort
+      pages = Array.from(new Set(pages)).sort((a, b) => a - b);
+      
+      // Add ellipses where there are gaps 
+      const pagesWithEllipses = [];
+      for (let i = 0; i < pages.length; i++) {
+        pagesWithEllipses.push(pages[i]);
+        
+        if (i < pages.length - 1 && pages[i + 1] - pages[i] > 1) {
+          pagesWithEllipses.push('...');
+        }
+      }
+      
+      pages = pagesWithEllipses;
+    }
+    
+    return (
+      <div className="pagination-container">
+        <div className="pagination-controls">
+          <button 
+            className="pagination-button"
+            onClick={() => handlePageChange(currentPage - 1)}
+            disabled={currentPage === 1}
+          >
+            <FaChevronLeft />
+          </button>
+          
+          {pages.map((page, index) => 
+            page === '...' ? (
+              <span key={`ellipsis-${index}`} className="pagination-ellipsis">...</span>
+            ) : (
+              <button
+                key={`page-${page}`}
+                className={`pagination-number ${currentPage === page ? 'active' : ''}`}
+                onClick={() => handlePageChange(page)}
+              >
+                {page}
+              </button>
+            )
+          )}
+          
+          <button 
+            className="pagination-button"
+            onClick={() => handlePageChange(currentPage + 1)}
+            disabled={currentPage === totalPages}
+          >
+            <FaChevronRight />
+          </button>
+        </div>
+        
+        <div className="pagination-info">
+          <span>
+            Showing {isTeacherView ? allTeacherData.length : allStudentData.length} of {totalItems} {isTeacherView ? 'teachers' : 'students'}
+          </span>
+          <select 
+            value={pageSize}
+            onChange={handlePageSizeChange}
+            className="pagination-size-selector"
+          >
+            {[5, 10, 20, 50].map(size => (
+              <option key={`size-${size}`} value={size}>
+                {size} per page
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="right_content">
       {/* Header for switching between Student and Teacher View */}
@@ -453,6 +594,7 @@ export default function TeacherStudentList({
           onboardingStatusApplied={onboardingStatusApplied}
           setOnboardingStatusApplied={setOnboardingStatusApplied}
           setSectionId={setSectionId}
+          setCurrentPage={setCurrentPage}
         />
       )}
 
@@ -643,14 +785,17 @@ export default function TeacherStudentList({
           </table>
         </div>
 
+        {/* Add Pagination Controls here */}
+        {renderPagination()}
+
         {Object.keys(selectedRowIds).length > 0 && (
           <div
             style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}
           >
-            <button
+            <button 
               onClick={() => setShowDeleteModal(true)}
               className="saveButton"
-              style={{
+              style={{ 
                 display: "flex",
                 gap: "10px",
                 marginLeft: "10px",
@@ -668,7 +813,7 @@ export default function TeacherStudentList({
               />
               Delete Selected
             </button>
-            <button
+            <button 
               onClick={() => handleOnboardingMessage()}
               className="nextButton"
               style={{ width: "250px" }}
@@ -695,7 +840,7 @@ export default function TeacherStudentList({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <h2
-                    style={{
+              style={{ 
                       width: "300px",
                       margin: "30px auto",
                       textAlign: "center",
@@ -717,8 +862,8 @@ export default function TeacherStudentList({
                     >
                       {" "}
                       Delete{" "}
-                    </button>
-                    <button
+            </button>
+            <button 
                       className="confirm-btn"
                       style={{ borderRadius: "5px", margin: "5px" }}
                       onClick={() => {
@@ -780,7 +925,7 @@ export default function TeacherStudentList({
                       onChange={(e) => setConfirmTextAll(e.target.value)}
                       placeholder="Type above message"
                       className="confirm-input"
-                      style={{
+              style={{ 
                         margin: "0px",
                         borderColor: errorConfirmAll == 1 ? "red" : "",
                       }}
@@ -798,7 +943,7 @@ export default function TeacherStudentList({
                     >
                       <button onClick={handleModalClose} className="cancel-btn">
                         Cancel
-                      </button>
+            </button>
                       <button onClick={handleDeleteAll} className="confirm-btn">
 
                       {typeDeleteAll == 'Suspend' ? 'Suspend' : typeDeleteAll == 'Reactivate' ? 'Reactivate' : 'Delete'}
@@ -997,6 +1142,7 @@ const FilterBox = ({
   onboardingStatusApplied,
   setOnboardingStatusApplied,
   setSectionId,
+  setCurrentPage
 }) => {
 
 
@@ -1044,6 +1190,7 @@ const FilterBox = ({
     setSectionId(0);
     setAppliedFilters([...selectedClasses]); // Persist the selection
     setOnboardingStatusApplied(onboardingStatus);
+    setCurrentPage(1); // Reset to first page when applying filters
     toggleFilter(); // Close the modal
   };
 
@@ -1056,6 +1203,7 @@ const FilterBox = ({
     setOnboardingStatusApplied({ sent: false, notSent: false }); // Reset onboarding status
     setOnboardingStatus({ sent: false, notSent: false });
     setSectionId(0);
+    setCurrentPage(1); // Reset to first page when resetting filters
   };
 
   return (
@@ -1118,7 +1266,7 @@ const FilterBox = ({
             ))}
           {filteredClasses.length > 5 && ( // Only show the button if there are more than 5 items
             <div className="show-more-container">
-              <button
+            <button 
                 className="show-more-btn"
                 onClick={() => setShowMoreClasses(!showMoreClasses)}
               >
@@ -1266,7 +1414,7 @@ const ActionMenu = ({
             onClick={(e) => e.stopPropagation()}
           >
             <h2
-              style={{
+              style={{ 
                 width: "300px",
                 margin: "30px auto",
                 textAlign: "center",
@@ -1299,9 +1447,9 @@ const ActionMenu = ({
               >
                 {" "}
                 Reactivate{" "}
-              </button>
-            </div>
+            </button>
           </div>
+        </div>
         </div>
       )}
       {showModal && (
@@ -1312,27 +1460,28 @@ const ActionMenu = ({
               style={{ width: "400px" }}
               onClick={(e) => e.stopPropagation()}
             >
-              <h2>{`${typeDelete} ${role} ?`}</h2>
+              <h2>{`${typeDelete} User ? `}</h2>
               {/* <p>
-                {`Your ${role} will be permanently deleted with no chance of recovery. this cannot be undone.`}
+                Your User will be permanently deleted with no chance of
+                recovery. this cannot be undone.
               </p> */}
 
 {typeDelete == 'Suspend' ? (
   <p>
-   {`This ${role} will be removed from all the classes they are currently assigned to.`}
+   {`Your User will be removed from all the classes they are currently assigned to.`}
   </p>
 ) : typeDelete == 'Reactivate' ? (
   <p>
-    {`To reactivate this ${role}, you must assign them to at least one class.`}
+    {`To reactivate this User, you must assign them to at least one class.`}
   </p>
 ) : (
   <p>
-    {`Your ${role} will be permanently deleted with no chance of recovery. This cannot be undone.`}
+    {`Your User will be permanently deleted with no chance of recovery. This cannot be undone.`}
   </p>
 )}
-
               <p>
-                Type <strong>{`${typeDelete} ${username}`}</strong> to confirm:
+                Type <strong>{`${typeDelete} ${username}`}</strong>{" "}
+                to confirm:
               </p>
 
               <input
@@ -1341,7 +1490,7 @@ const ActionMenu = ({
                 onChange={(e) => setConfirmText(e.target.value)}
                 placeholder="Type above message"
                 className="confirm-input"
-                style={{
+        style={{ 
                   margin: "0px",
                   borderColor: errorconfirm == 1 ? "red" : "",
                 }}
@@ -1349,15 +1498,19 @@ const ActionMenu = ({
 
               {errorconfirm == 1 && (
                 <div style={{ textAlign: "right", color: "red" }}>
-                  Username not correct
+                  Username does not match
                 </div>
               )}
 
-              <div className="modal-actions" style={{ marginTop: "10px" }}>
+              <div
+                className="modal-actions"
+                style={{ marginTop: "10px" }}
+              >
                 <button onClick={handleModalClose} className="cancel-btn">
                   Cancel
-                </button>
+        </button>
                 <button onClick={handleDelete} className="confirm-btn">
+
                 {typeDelete == 'Suspend' ? 'Suspend' : typeDelete == 'Reactivate' ? 'Reactivate' : 'Delete'}
                 </button>
               </div>
