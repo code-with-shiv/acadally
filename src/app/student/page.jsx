@@ -540,6 +540,21 @@ export default function StudentWeb() {
     }
   };
 
+  const handleWelcomeBackLogin = () => {
+    handleLoginClick("todaylogin");
+    setWelcomeBackPopup(false);
+    localStorage.removeItem("logintodayLogin");
+    localStorage.removeItem("loginfirstTime");
+    localStorage.removeItem("UserLoginvaluedata");
+  };
+  const handleWelcomeLogin = () => {
+      setWelcomePopup(false);
+      setDiscoveryCoinsPopup(true);
+      localStorage.removeItem("logintodayLogin");
+      localStorage.removeItem("loginfirstTime");
+      localStorage.removeItem("UserLoginvaluedata");
+  };
+  
   return (
     <div className="student_container">
       <Sidebar
@@ -888,13 +903,8 @@ export default function StudentWeb() {
             <div className="popup-footer">
               <button
                 className="circular-button-coin"
-                onClick={() => {
-                  handleLoginClick("todaylogin");
-                  setWelcomeBackPopup(false);
-                  localStorage.removeItem("logintodayLogin");
-                  localStorage.removeItem("loginfirstTime");
-                  localStorage.removeItem("UserLoginvaluedata");
-                }}
+                onClick={() => handleWelcomeBackLogin()}
+
               >
                 <Image src={Right} alt="Coins Icon" width={40} height={40} />
               </button>
@@ -929,13 +939,8 @@ export default function StudentWeb() {
             </div>
             <div className="popup-footer">
               <button
-                onClick={() => {
-                  setWelcomePopup(false);
-                  setDiscoveryCoinsPopup(true);
-                  localStorage.removeItem("logintodayLogin");
-                  localStorage.removeItem("loginfirstTime");
-                  localStorage.removeItem("UserLoginvaluedata");
-                }}
+              onClick={() => handleWelcomeLogin()}
+                
                 className="understood-btn"
               >
                 Start
