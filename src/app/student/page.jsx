@@ -127,6 +127,7 @@ export default function StudentWeb() {
   useEffect(() => {
     localStorage.removeItem("logintodayLogin");
       localStorage.removeItem("loginfirstTime");
+      localStorage.removeItem("UserLoginvaluedata");
     const fetchData = async () => {      
       setLoading(true); // Set loading state
       try {
@@ -892,6 +893,7 @@ export default function StudentWeb() {
                   setWelcomeBackPopup(false);
                   localStorage.removeItem("logintodayLogin");
                   localStorage.removeItem("loginfirstTime");
+                  localStorage.removeItem("UserLoginvaluedata");
                 }}
               >
                 <Image src={Right} alt="Coins Icon" width={40} height={40} />
@@ -932,6 +934,7 @@ export default function StudentWeb() {
                   setDiscoveryCoinsPopup(true);
                   localStorage.removeItem("logintodayLogin");
                   localStorage.removeItem("loginfirstTime");
+                  localStorage.removeItem("UserLoginvaluedata");
                 }}
                 className="understood-btn"
               >

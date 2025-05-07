@@ -201,7 +201,7 @@ useEffect(() => {
     localStorage.removeItem("firstTime");
     localStorage.removeItem("todayLogin");
     localStorage.removeItem("storedReviewclaim");
-    localStorage.removeItem("UserLoginvaluedata");
+    // localStorage.removeItem("UserLoginvaluedata");
     if (increase && curCoins < initialCoin + Number(increase)) {
       timer = setInterval(() => {
         setCurCoins((prevCoins) => Math.min(prevCoins + 1)); 
