@@ -743,14 +743,21 @@ export default function AddChapter({ courseid }) {
                     id: newChapter.chapter_id,
                     name: newChapter.chapter_name,
                     is_locked: newChapter.is_locked,
-                    topics: newChapter.topics.map(topic => ({
-                        id: topic.topic_id,
-                        title: topic.name,
-                        learning_units: topic.learning_unit_ids.map(luId => ({
-                            id: luId,
-                            name: luId // You might want to fetch the actual LU names here
-                        }))
-                    }))
+                    topics: newChapter.topics.map(topic => {
+                        // Find the topic in PopupTopicLu
+                        const topicData = PopupTopicLu.find(t => t.id === topic.topic_id || t.id === topic.id);
+                        return {
+                            id: topic.topic_id,
+                            title: topic.name,
+                            learning_units: topic.learning_unit_ids.map(luId => {
+                                const luData = topicData?.learning_units?.find(lu => lu.id === luId);
+                                return {
+                                    id: luId,
+                                    name: luData ? luData.name : luId
+                                };
+                            })
+                        };
+                    })
                 }]);
                 
                 toast.success(`Chapter "${newChapter.chapter_name}" added successfully!`);
