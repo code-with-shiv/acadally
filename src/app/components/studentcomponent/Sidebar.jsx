@@ -177,17 +177,23 @@ useEffect(() => {
   
       // Calculate new values based on conditions with exact values
       if (review_coin > 0) {
+        console.log("A");
         // For review coins, subtract exact review amount
         newCoins = Math.max(0, Number(balanceData.data.cur_coins) - review_coin);
       } else if(firstTimeLogin) {
+        console.log("B");
         // For first time login, subtract exactly 50
         let valuecheck = Number(balanceData.data.cur_coins) - 50;
         newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 50);
         newGems = Math.max(0, Number(balanceData.data.cur_gems) - 50);
       } else if(todayLogin) {
         // For today's login, subtract exactly 10
+        console.log("C");
         newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 10);
+      }else{
+        console.log("D",newCoins);
       }
+      
       // Set the calculated values
       setCurCoins(newCoins);
       setinitialCoin(newCoins);
