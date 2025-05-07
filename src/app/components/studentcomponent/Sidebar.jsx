@@ -45,6 +45,7 @@ const Sidebar = ({
   setStudentid,
   courseIdActive
 }) => {
+
   const [curGems, setCurGems] = useState(null);
   const [curCoins, setCurCoins] = useState(null); // Initially set to null
   const [increase, setIncrease] = useState(false); // State to control the increment
@@ -163,67 +164,58 @@ useEffect(() => {
     increaseGemsValue,
     decreaseGemsValue,
   ]);
-  const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
-  // Set curCoins and curGems to balanceData values only if they haven't been set yet
+ 
   useEffect(() => {
-    if (balanceData?.data?.cur_coins !== undefined && curCoins === null) {
-      const review_coin = localStorage.getItem("review");
+    if (balanceData?.data?.cur_coins !== undefined) {
+      const review_coin = Number(localStorage.getItem("review"));
+      const firstTimeLogin = localStorage.getItem("loginfirstTime");
+      const todayLogin = localStorage.getItem("logintodayLogin");
+
+      // Start with initial values from balanceData
+      let newCoins = Number(balanceData.data.cur_coins);
+      let newGems = Number(balanceData.data.cur_gems);
+  
+      // Calculate new values based on conditions with exact values
       if (review_coin > 0) {
-        setCurCoins(balanceData?.data?.cur_coins - review_coin); // Set curCoins to balanceData value only once
-        setinitialCoin(balanceData?.data?.cur_coins - review_coin);
-        setCurGems(balanceData?.data?.cur_gems); // Set curGems to balanceData value only once
-        setinitialGems(balanceData?.data?.cur_gems);
-      } else if(localStorage.getItem("loginfirstTime")){
-        const calculatedCoins = Math.max(0, balanceData?.data?.cur_coins - 50);
-        setCurCoins(calculatedCoins); // Set curCoins to balanceData value only once
-        setinitialCoin(calculatedCoins);
-
-        const calculatedgems = Math.max(0, balanceData?.data?.cur_gems - 50);
-        setCurGems(calculatedgems); // Set curGems to balanceData value only once
-        setinitialGems(calculatedgems);
-      }else if(localStorage.getItem("logintodayLogin")){
-        const calculatedCoins = Math.max(0, balanceData?.data?.cur_coins - 10);
-        setCurCoins(calculatedCoins); // Set curCoins to balanceData value only once
-        setinitialCoin(calculatedCoins);
-
-        setCurGems(balanceData?.data?.cur_gems); // Set curGems to balanceData value only once
-        setinitialGems(balanceData?.data?.cur_gems);
-      }else {
-        setCurCoins(balanceData?.data?.cur_coins); // Set curCoins to balanceData value only once
-        setinitialCoin(balanceData?.data?.cur_coins);
-        setCurGems(balanceData?.data?.cur_gems); // Set curGems to balanceData value only once
-       setinitialGems(balanceData?.data?.cur_gems);
+        // For review coins, subtract exact review amount
+        newCoins = Math.max(0, Number(balanceData.data.cur_coins) - review_coin);
+      } else if(firstTimeLogin) {
+        // For first time login, subtract exactly 50
+        let valuecheck = Number(balanceData.data.cur_coins) - 50;
+        newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 50);
+        newGems = Math.max(0, Number(balanceData.data.cur_gems) - 50);
+      } else if(todayLogin) {
+        // For today's login, subtract exactly 10
+        newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 10);
       }
+      // Set the calculated values
+      setCurCoins(newCoins);
+      setinitialCoin(newCoins);
+      setCurGems(newGems);
+      setinitialGems(newGems);
     }
-    // if (balanceData?.data?.cur_gems !== undefined && curGems === null) {
-    //   setCurGems(balanceData?.data?.cur_gems); // Set curGems to balanceData value only once
-    //   setinitialGems(balanceData?.data?.cur_gems);
-    // }
-  }, [shouldFetchBalance, balanceData, curCoins, curGems]);
+  }, [balanceData]); // Only depend on balanceData changes
 
-  // Auto-increment curCoins only if increase is true and curCoins is less than 100
   useEffect(() => {
+    let timer;
     localStorage.removeItem("firstTime");
     localStorage.removeItem("todayLogin");
     localStorage.removeItem("storedReviewclaim");
-    let timer;
-    if (
-      increase &&
-      curCoins !== null &&
-      curCoins < initialCoin + Number(increase)
-    ) {
+    localStorage.removeItem("UserLoginvaluedata");
+    if (increase && curCoins < initialCoin + Number(increase)) {
       timer = setInterval(() => {
-        setCurCoins((prevCoins) => Math.min(prevCoins + 1)); // Increment by 1 but not above 100
-      }, 10); // Adjust interval as needed (100ms here)
+        setCurCoins((prevCoins) => Math.min(prevCoins + 1)); 
+      }, 10);
     } else {
       clearInterval(timer);
       if (increase) {
+        setinitialCoin(initialCoin + Number(increase));
         setIncrease(false);
       }
     }
-
-    return () => clearInterval(timer); // Cleanup interval on component unmount
-  }, [curCoins, increase]); // Only run when curCoins or increase changes
+  
+    return () => clearInterval(timer);
+  }, [curCoins, increase, initialCoin]);
 
   useEffect(() => {
     let timer;
