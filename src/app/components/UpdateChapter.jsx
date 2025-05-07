@@ -762,7 +762,7 @@ export default function AddChapter({ courseid }) {
                 
                 toast.success(`Chapter "${newChapter.chapter_name}" added successfully!`);
                 
-                // Reset states
+                // Reset states 
                 setPopupTopicLu([]);
                 setPopupChapter(null);
                 setPopupTopicOptions([]);
