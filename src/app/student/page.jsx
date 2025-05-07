@@ -604,7 +604,7 @@ export default function StudentWeb() {
 
           {subjectData.status == "Success" && (
             <RightSection
-              keyvalue={balanceData.data.cur_coins}
+              keyvalue={balanceData?.data?.cur_coins}
               activeTab={activeTab}
               balanceData={balanceData}
               subjectData={subjectData}
