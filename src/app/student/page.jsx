@@ -258,7 +258,7 @@ export default function StudentWeb() {
       setBalanceLoading(true); // Start loading
       setBalanceError(null); // Reset error
       try {
-        await new Promise(resolve => setTimeout(resolve, 300));
+        // await new Promise(resolve => setTimeout(resolve, 300));
         const response = await axiosInstance.get(`studentapis/get_balance`);
         setBalanceData(response.data); // Update with API data
       } catch (error) {
@@ -281,7 +281,7 @@ export default function StudentWeb() {
       if (storedFirstTime || storedTodayLogin || storedReview) {
         setCoin(true);
         setDecrease(false);
-        setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+        // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
         if (storedFirstTime) {
           setIncrease(50);
         } else if (storedTodayLogin) {
@@ -306,7 +306,7 @@ export default function StudentWeb() {
         setDecrease(0);
         setIncreaseGems(0);
         setDecreaseGems(0);
-        setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+        // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       }
     }
   }, [reCall]); // This effect should run only once on mount (when the component is loaded)
@@ -603,7 +603,7 @@ export default function StudentWeb() {
 
           {subjectData.status == "Success" && (
             <RightSection
-            keyvalue={balanceData?.data?.cur_coins}
+              keyvalue={balanceData.data.cur_coins}
               activeTab={activeTab}
               balanceData={balanceData}
               subjectData={subjectData}
