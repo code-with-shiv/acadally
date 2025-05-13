@@ -69,6 +69,7 @@ export default function StudentWeb() {
   const courseIdparam = searchParams.get("courseId");
   const statusparam = searchParams.get("status");
   const [key, setKey] = useState(0);
+  const [loginCompleted, setLoginCompleted] = useState(false);
 
   useEffect(() => {
     chapterIdparam ? setNewChapterId(chapterIdparam) : 0;
@@ -130,14 +131,19 @@ export default function StudentWeb() {
       localStorage.removeItem("UserLoginvaluedata");
     const fetchData = async () => {      
       setLoading(true); // Set loading state
+      // console.time('gamification_login API');
+    //   const startTime = new Date();
+    // console.log('gamification_login started at:', startTime.toISOString());
+    
       try {
         const response = await axiosInstance.get(
           `studentapis/gamification_login`
         );
+        console.timeEnd('gamification_login API');
         const storedLoginData = JSON.parse(
           localStorage.getItem("UserLoginvaluedata")
         );
-
+        setLoginCompleted(true);
         if (response.status == 201) {
           setUserLoginvalue(response.data);
         }
@@ -254,13 +260,21 @@ export default function StudentWeb() {
   }, [badgesData]);
 
   useEffect(() => {
+    if (loginCompleted) {
     // Function to fetch balance data
     const fetchBalance = async () => {
       setBalanceLoading(true); // Start loading
       setBalanceError(null); // Reset error
+      // console.time('get_balance API');
+    
+      
       try {
         // await new Promise(resolve => setTimeout(resolve, 300));
+        // await new Promise(resolve => setTimeout(resolve, 2000));
+        // const startTime = new Date();
+        // console.log('get_balance started at:', startTime.toISOString());
         const response = await axiosInstance.get(`studentapis/get_balance`);
+        // console.timeEnd('get_balance API');
         setBalanceData(response.data); // Update with API data
       } catch (error) {
         setBalanceError(error); // Capture error
@@ -270,7 +284,8 @@ export default function StudentWeb() {
       }
     };
     fetchBalance(); // Call the API when the component mounts
-  }, [shouldFetchBalance]);
+  }
+  }, [loginCompleted,shouldFetchBalance]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
