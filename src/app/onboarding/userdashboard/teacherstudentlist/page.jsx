@@ -27,6 +27,10 @@ export default function StudentEditPage() {
     sent: false,
     notSent: false,
   });
+  const [emailOnboardingStatusApplied, setemailOnboardingStatusApplied] = useState({
+    sent: false,
+    notSent: false,
+  });
   const [sidebarActive, setSidebarActive] = useState("Schools");
   const [appliedFilters, setAppliedFilters] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -98,6 +102,19 @@ export default function StudentEditPage() {
         ? false
         : null;
 
+
+
+        let email_status =
+        emailOnboardingStatusApplied.sent && emailOnboardingStatusApplied.notSent
+          ? false
+          : emailOnboardingStatusApplied.sent || emailOnboardingStatusApplied.notSent;
+
+      let email_onboarding_state = emailOnboardingStatusApplied.sent
+        ? true
+        : emailOnboardingStatusApplied.notSent
+        ? false
+        : null;
+
       let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
       let apiUrl = `onboarding/teachers_students/list/?session_id=${API_SESSION_ID}&school_id=${schoolId}&page=${currentPage}&page_size=${pageSize}`;
       if (sectionId > 0 && class_id) {
@@ -109,7 +126,10 @@ export default function StudentEditPage() {
       }
 
       if (status) {
-        apiUrl += `&onboarding_state=${onboarding_state}`;
+        apiUrl += `&sms_onboarding_state=${onboarding_state}`;
+      }
+      if (email_status) {
+        apiUrl += `&email_onboarding_state=${email_onboarding_state}`;
       }
       
       setIsLoader(true);
@@ -156,6 +176,8 @@ export default function StudentEditPage() {
             sectionId={sectionId}
             onboardingStatusApplied={onboardingStatusApplied}
             setOnboardingStatusApplied={setOnboardingStatusApplied}
+            emailOnboardingStatusApplied={emailOnboardingStatusApplied}
+            setemailOnboardingStatusApplied={setemailOnboardingStatusApplied}
             rolevalue={rolevalue}
             setSectionId={setSectionId}
             currentPage={currentPage}

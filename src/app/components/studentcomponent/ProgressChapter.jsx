@@ -759,7 +759,7 @@ const Progress = ({
                   progressChapterDataTab?.data?.school_id,
                   progressChapterDataTab?.data?.section_id,
                   progressChapterDataTab?.data?.is_crq_submit,
-                  progressChapterDataTab?.data?.is_crq_saved,
+                  progressChapterDataTab?.data?.is_crq_open,
                   progressChapterDataTab?.data?.is_crq_available,
                   progressChapterDataTab?.data?.chapter_name,
                   progressChapterDataTab?.data?.subject_name
@@ -783,7 +783,7 @@ const Progress = ({
                   progressChapterDataTab?.data?.school_id,
                   progressChapterDataTab?.data?.section_id,
                   progressChapterDataTab?.data?.is_clt_submit,
-                  progressChapterDataTab?.data?.is_clt_saved,
+                  progressChapterDataTab?.data?.is_clt_open,
                   progressChapterDataTab?.data?.is_clt_available,
                   progressChapterDataTab?.data?.chapter_name,
                   progressChapterDataTab?.data?.subject_name
@@ -901,13 +901,13 @@ const Progress = ({
                                   progressChapterDataTab.data.school_id,
                                   progressChapterDataTab.data.section_id,
                                   item.is_topic_submit,
-                                  item.is_topic_saved,
+                                  item.is_topic_open,
                                   progressChapterDataTab?.data?.chapter_name,
                                   progressChapterDataTab?.data?.subject_name
                                 )
                               }
                             >
-                              {item.is_topic_saved
+                              {item.is_topic_open
                                 ? "Resume Quest"
                                 : "Attempt Quest"}
                             </button>

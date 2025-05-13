@@ -37,6 +37,8 @@ export default function TeacherStudentList({
   sectionId,
   onboardingStatusApplied,
   setOnboardingStatusApplied,
+  emailOnboardingStatusApplied,
+  setemailOnboardingStatusApplied,
   rolevalue,
   setSectionId,
   currentPage,
@@ -56,6 +58,11 @@ export default function TeacherStudentList({
   const [confirmTextAll, setConfirmTextAll] = useState("");
   const [typeDeleteAll, setTypeDeleteAll] = useState("");
   const [errorConfirmAll, setErrorConfirmAll] = useState(0);
+  // Add these state variables at the top of your component
+const [messageOptions, setMessageOptions] = useState({
+  sms: true,
+  email: true
+});
   const teacherDatas = allData.teachers;
   const studentDatas = allData.students;
 
@@ -127,7 +134,9 @@ export default function TeacherStudentList({
             : "",
         mobilenumber: teacher.user_id.phone_number, // Assuming Indian phone numbers
         email: teacher.user_id.email,
-        onboardingstatus: teacher.onboarding_state ? "Sent" : "Not Sent",
+        // onboardingstatus: teacher.onboarding_state ? "Sent" : "Not Sent",
+        smsstatus : teacher.sms_state ? "Sent" : "Not Sent",
+        emailstatus : teacher.email_state ? "Sent" : "Not Sent",
         roles: teacher.user_id.roles,
       }));
       setAllTeacherData(transformedDataTeacher);
@@ -143,7 +152,9 @@ export default function TeacherStudentList({
         mobilenumber: student.user_id.phone_number,
         email: student.user_id.email,
         admissionid: student.admission_number,
-        onboardingstatus: student.onboarding_state ? "Sent" : "Not Sent",
+        // onboardingstatus: student.onboarding_state ? "Sent" : "Not Sent",
+        smsstatus : student.sms_state ? "Sent" : "Not Sent",
+        emailstatus : student.email_state ? "Sent" : "Not Sent",
         roles: student.user_id.roles,
       }));
 
@@ -308,7 +319,17 @@ export default function TeacherStudentList({
     );
   };
 
-
+// Modify the messageOptions state handler
+const handleMessageOptionChange = (type) => {
+  setMessageOptions(prev => {
+    const newState = { ...prev, [type]: !prev[type] };
+    // Prevent both being unchecked
+    if (!newState.sms && !newState.email) {
+      return prev; // Keep previous state if attempting to uncheck both
+    }
+    return newState;
+  });
+};
   const handleExport = async () => {
 
     // setAppliedFilters([...selectedClasses]); // Persist the selection
@@ -331,6 +352,18 @@ export default function TeacherStudentList({
         ? false
         : null;
 
+
+        let email_status =
+        emailOnboardingStatusApplied.sent && emailOnboardingStatusApplied.notSent
+          ? false
+          : emailOnboardingStatusApplied.sent || emailOnboardingStatusApplied.notSent;
+
+      let email_onboarding_state = emailOnboardingStatusApplied.sent
+        ? true
+        : emailOnboardingStatusApplied.notSent
+        ? false
+        : null;
+
     let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
     let apiUrl = `/onboarding/export/users/?session_id=${API_SESSION_ID}&dumy_users=false&school_id=${schoolId}&user_role=${user_role}`;
 
@@ -346,6 +379,10 @@ export default function TeacherStudentList({
 
     if (status) {
       apiUrl += `&onboarding_state=${onboarding_state}`;
+    }
+
+    if (email_status) {
+      apiUrl += `&email_onboarding_state=${email_onboarding_state}`;
     }
     try {
       // Make API call to get user data in JSON format
@@ -370,16 +407,35 @@ export default function TeacherStudentList({
   const handleOnboardingMessage = async () => {
     setIsLoader(true);
     let user_role = isTeacherView ? "teacher" : "student";
-    let users_id = selectedUserIds.length > 0 ? selectedUserIds.join(",") : "";
-
+    // let users_id = selectedUserIds.length > 0 ? selectedUserIds.join(",") : "";
+// Convert selectedUserIds to array if it isn't already
+let user_ids = Array.isArray(selectedUserIds) ? selectedUserIds : selectedUserIds.map(id => Number(id));
     try {
       // Make API call to get user data in JSON format
+      // const response = await axiosInstance.post(
+      //   `onboarding/send-onboarding-message/?user_ids=${users_id}&user_role=${user_role}`
+      // );
       const response = await axiosInstance.post(
-        `onboarding/send-onboarding-message/?user_ids=${users_id}&user_role=${user_role}`
+        'onboarding/send-onboarding-message/',
+        {
+          user_ids: user_ids,
+          user_role: user_role,
+          send_sms: messageOptions.sms,
+          send_email: messageOptions.email
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
       );
       // Check if response is successful
       if (response.status == 200) {
         // Convert JSON data to CSV
+        console.log("Response data:", response?.data?.data?.cache_id);
+        let cache_id = response?.data?.data?.cache_id;
+
+        
         setIsLoader(false);
         toast.success(response.data.message, {
           position: "bottom-center",
@@ -392,6 +448,97 @@ export default function TeacherStudentList({
           theme: "colored",
           onClose: () => { },
         });
+
+        if(cache_id) {
+          const interval = setInterval(() => {
+            axiosInstance
+              .get(`/onboarding/onboarding-message-status/?cache_task_id=${cache_id}`)
+              .then((response) => {
+                console.log('API Response:', response.data);
+
+
+                if (response.data?.data) {
+                  const { sms, mail,is_api_polling } = response.data.data;
+                    console.log('SMS:', sms);
+                    console.log('Mail:', mail);
+                    console.log('is_api_polling:', is_api_polling);
+
+                    if (isTeacherView) {
+    setAllTeacherData(prevData => 
+      prevData.map(user => {
+        const userId = Number(user.userid);
+        return {
+          ...user,
+          smsstatus: sms.sent.includes(userId) ? "Sent" : 
+                     sms.not_sent.includes(userId) ? "Not Sent" : "Not Sent",
+          emailstatus: mail.sent.includes(userId) ? "Sent" : 
+                      mail.not_sent.includes(userId) ? "Not Sent" : "Not Sent"
+        };
+      })
+    );
+  } else {
+    // Update student data
+    setAllStudentData(prevData => 
+      prevData.map(user => {
+        const userId = Number(user.userid);
+        return {
+          ...user,
+          smsstatus: sms.sent.includes(userId) ? "Sent" : 
+                     sms.not_sent.includes(userId) ? "Not Sent" : "Not Sent",
+          emailstatus: mail.sent.includes(userId) ? "Sent" : 
+                      mail.not_sent.includes(userId) ? "Not Sent" : "Not Sent"
+        };
+      })
+    );
+  }
+                  // setAllTeacherData(prevData => 
+                  //   prevData.map(user => {
+                  //     const userId = Number(user.userid);
+                  //     return {
+                  //       ...user,
+                  //       smsstatus: sms.sent.includes(userId) ? "jjjjSent" : 
+                  //                 sms.not_sent.includes(userId) ? "Sent" : "ssssss",
+                  //       emailstatus: mail.sent.includes(userId) ? "llkkkSent" : 
+                  //                  mail.not_sent.includes(userId) ? "Sent" : "pppppppp"
+                  //     };
+                  //   })
+                  // );
+        
+                  // setAllStudentData(prevData => 
+                  //   prevData.map(user => {
+                  //     const userId = Number(user.userid);
+                  //     return {
+                  //       ...user,
+                  //       smsstatus: sms.sent.includes(userId) ? "Sent" : 
+                  //                 sms.not_sent.includes(userId) ? "Not Sent" : user.smsstatus,
+                  //       emailstatus: mail.sent.includes(userId) ? "Sent" : 
+                  //                  mail.not_sent.includes(userId) ? "Not Sent" : user.emailstatus
+                  //     };
+                  //   })
+                  // );
+                  // Stop polling when is_api_polling is false
+          if (!is_api_polling) {
+            clearInterval(interval);
+            setIsLoader(false);
+            // setCallApi(prev => prev === 0 ? 1 : 0);
+          }
+                }
+              })
+              .catch((error) => {
+                console.error('API Error:', error.message);
+                clearInterval(interval);
+                setIsLoader(false);
+              });
+          }, 3000); // Call every 3 seconds
+
+          // setTimeout(() => {
+          //   clearInterval(interval);
+          //   // setIsLoader(false);
+          //   // setCallApi(prev => prev === 0 ? 1 : 0);
+          // }, 10000);
+          return () => clearInterval(interval); // Cleanup on unmount
+
+        }
       } else {
         console.error("Error fetching data:", response.status);
       }
@@ -414,9 +561,9 @@ export default function TeacherStudentList({
       });
       console.error("Error during API call:", error);
     }
-    setTimeout(() => {
-      setCallApi((prev) => (prev === 0 ? 1 : 0));
-    }, 4000); // 4000 milliseconds = 4 seconds
+    // setTimeout(() => {
+    //   setCallApi((prev) => (prev === 0 ? 1 : 0));
+    // }, 4000); // 4000 milliseconds = 4 seconds
   };
 
   const totalPages = useMemo(() => {
@@ -440,6 +587,7 @@ export default function TeacherStudentList({
     }
   };
 
+  console.log("currentPage", allStudentData);
   // Handle page size change
   const handlePageSizeChange = (e) => {
     let newSize;
@@ -543,9 +691,9 @@ export default function TeacherStudentList({
             onChange={handlePageSizeChange}
             className="pagination-size-selector"
           >
-            {[5, 10, 20, 50].map(size => (
+            {[5, 10, 20, 50,100,500,1000,2000,3000].map(size => (
               <option key={`size-${size}`} value={size}>
-                {size} per page
+                {size}
               </option>
             ))}
           </select>
@@ -593,6 +741,8 @@ export default function TeacherStudentList({
           sectionId={sectionId}
           onboardingStatusApplied={onboardingStatusApplied}
           setOnboardingStatusApplied={setOnboardingStatusApplied}
+          emailOnboardingStatusApplied={emailOnboardingStatusApplied}
+          setemailOnboardingStatusApplied={setemailOnboardingStatusApplied}
           setSectionId={setSectionId}
           setCurrentPage={setCurrentPage}
         />
@@ -813,6 +963,26 @@ export default function TeacherStudentList({
               />
               Delete Selected
             </button>
+            
+            <label style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+    <input
+      type="checkbox"
+      checked={messageOptions.sms}
+      onChange={() => handleMessageOptionChange('sms')}
+      disabled={!messageOptions.email} // Disable if it's the only one checked
+    />
+    Send SMS
+  </label>
+  <label style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+    <input
+      type="checkbox"
+      checked={messageOptions.email}
+      onChange={() => handleMessageOptionChange('email')}
+      disabled={!messageOptions.sms} // Disable if it's the only one checked
+    />
+    Send Email
+  </label>
+
             <button 
               onClick={() => handleOnboardingMessage()}
               className="nextButton"
@@ -1002,13 +1172,75 @@ const studentColumns = (
       Header: "Admission ID",
       accessor: "admissionid",
     },
+    // {
+    //   Header: "Onboarding Status",
+    //   accessor: "onboardingstatus",
+
+    //   Cell: ({ row }) => {
+    //     // Access the 'created' value from the row's original data
+    //     const isCreated = row.original.onboardingstatus == "Sent" ? true : false;
+    //     // Return the JSX based on the condition
+    //     return (
+    //       <div>
+    //         {isCreated ? (
+    //           <div>
+    //             <span
+    //               className="status-dot"
+    //               style={{ backgroundColor: "#6FCF97", marginRight: "10px" }}
+    //             ></span>
+    //             Sent
+    //           </div>
+    //         ) : (
+    //           <div>
+    //             <span
+    //               className="status-dot"
+    //               style={{ backgroundColor: "#DC1500", marginRight: "10px" }}
+    //             ></span>
+    //             Not Sent
+    //           </div>
+    //         )}
+    //       </div>
+    //     );
+    //   },
+    // },
     {
-      Header: "Onboarding Status",
-      accessor: "onboardingstatus",
+      Header: "Sms Status",
+      accessor: "smsstatus",
 
       Cell: ({ row }) => {
         // Access the 'created' value from the row's original data
-        const isCreated = row.original.onboardingstatus == "Sent" ? true : false;
+        const isCreated = row.original.smsstatus == "Sent" ? true : false;
+        // Return the JSX based on the condition
+        return (
+          <div>
+            {isCreated ? (
+              <div>
+                <span
+                  className="status-dot"
+                  style={{ backgroundColor: "#6FCF97", marginRight: "10px" }}
+                ></span>
+                Sent
+              </div>
+            ) : (
+              <div>
+                <span
+                  className="status-dot"
+                  style={{ backgroundColor: "#DC1500", marginRight: "10px" }}
+                ></span>
+                Not Sent
+              </div>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      Header: "Email Status",
+      accessor: "emailstatus",
+
+      Cell: ({ row }) => {
+        // Access the 'created' value from the row's original data
+        const isCreated = row.original.emailstatus == "Sent" ? true : false;;
         // Return the JSX based on the condition
         return (
           <div>
@@ -1085,12 +1317,75 @@ const teacherColumns = (
       Header: "Email ID",
       accessor: "email",
     },
+    // {
+    //   Header: "Onboarding Status",
+    //   accessor: "onboardingstatus",
+
+    //   Cell: ({ row }) => {
+    //     const isCreated = row.original.onboardingstatus == "Sent" ? true : false;
+    //     // Return the JSX based on the condition
+    //     return (
+    //       <div>
+    //         {isCreated ? (
+    //           <div>
+    //             <span
+    //               className="status-dot"
+    //               style={{ backgroundColor: "#6FCF97", marginRight: "10px" }}
+    //             ></span>
+    //             Sent
+    //           </div>
+    //         ) : (
+    //           <div>
+    //             <span
+    //               className="status-dot"
+    //               style={{ backgroundColor: "#DC1500", marginRight: "10px" }}
+    //             ></span>
+    //             Not Sent
+    //           </div>
+    //         )}
+    //       </div>
+    //     );
+    //   },
+    // },
+
     {
-      Header: "Onboarding Status",
-      accessor: "onboardingstatus",
+      Header: "Sms Status",
+      accessor: "smsstatus",
 
       Cell: ({ row }) => {
-        const isCreated = row.original.onboardingstatus == "Sent" ? true : false;
+        // Access the 'created' value from the row's original data
+        const isCreated = row.original.smsstatus == "Sent" ? true : false;
+        // Return the JSX based on the condition
+        return (
+          <div>
+            {isCreated ? (
+              <div>
+                <span
+                  className="status-dot"
+                  style={{ backgroundColor: "#6FCF97", marginRight: "10px" }}
+                ></span>
+                Sent
+              </div>
+            ) : (
+              <div>
+                <span
+                  className="status-dot"
+                  style={{ backgroundColor: "#DC1500", marginRight: "10px" }}
+                ></span>
+                Not Sent
+              </div>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      Header: "Email Status",
+      accessor: "emailstatus",
+
+      Cell: ({ row }) => {
+        // Access the 'created' value from the row's original data
+        const isCreated = row.original.emailstatus == "Sent" ? true : false;;
         // Return the JSX based on the condition
         return (
           <div>
@@ -1141,6 +1436,8 @@ const FilterBox = ({
   sectionId,
   onboardingStatusApplied,
   setOnboardingStatusApplied,
+  emailOnboardingStatusApplied,
+  setemailOnboardingStatusApplied,
   setSectionId,
   setCurrentPage
 }) => {
@@ -1152,6 +1449,11 @@ const FilterBox = ({
     notSent: onboardingStatusApplied?.notSent || false,
   });
 
+  const [emailOnboardingStatus, setEmailOnboardingStatus] = useState({
+    sent: emailOnboardingStatusApplied?.sent || false,
+    notSent: emailOnboardingStatusApplied?.notSent || false,
+  });
+  
   const [searchTerm, setSearchTerm] = useState("");
   let sectionDefault = sectionId ? [parseInt(sectionId)] : [];
   // Initialize the selectedClasses with appliedFilters or default to [31]
@@ -1181,7 +1483,13 @@ const FilterBox = ({
       [status]: !prevStatus[status],
     }));
   };
-
+  const handleEmailStatusChange = (status) => {
+    setEmailOnboardingStatus((prevStatus) => ({
+      ...prevStatus,
+      [status]: !prevStatus[status],
+    }));
+  };
+  // setEmailOnboardingStatus
   // Handle Apply
   const handleApply = () => {
     if ([...selectedClasses].length > 0) {
@@ -1190,6 +1498,7 @@ const FilterBox = ({
     setSectionId(0);
     setAppliedFilters([...selectedClasses]); // Persist the selection
     setOnboardingStatusApplied(onboardingStatus);
+    setemailOnboardingStatusApplied(emailOnboardingStatus); // Persist email onboarding status
     setCurrentPage(1); // Reset to first page when applying filters
     toggleFilter(); // Close the modal
   };
@@ -1201,7 +1510,9 @@ const FilterBox = ({
     setAppliedFilters([]);
     setSelectedClasses([]); // Reset to default selection (Class 6B)
     setOnboardingStatusApplied({ sent: false, notSent: false }); // Reset onboarding status
+    setemailOnboardingStatusApplied({ sent: false, notSent: false }); // Reset email onboarding status
     setOnboardingStatus({ sent: false, notSent: false });
+    setEmailOnboardingStatus({ sent: false, notSent: false }); // Reset email onboarding status
     setSectionId(0);
     setCurrentPage(1); // Reset to first page when resetting filters
   };
@@ -1216,7 +1527,7 @@ const FilterBox = ({
       </div>
 
       <div className="filter-body-1">
-        <label>Onboarding Status </label>
+        <label>Sms Onboarding Status </label>
         <div className="filter-options">
           <label>
             <input
@@ -1231,6 +1542,28 @@ const FilterBox = ({
               type="checkbox"
               checked={onboardingStatus.notSent}
               onChange={() => handleStatusChange("notSent")}
+            />
+            Not Sent
+          </label>
+        </div>
+      </div>
+
+      <div className="filter-body-1">
+        <label>Email Onboarding Status </label>
+        <div className="filter-options">
+          <label>
+            <input
+              type="checkbox"
+              checked={emailOnboardingStatus.sent}
+              onChange={() => handleEmailStatusChange("sent")}
+            />
+            Sent
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={emailOnboardingStatus.notSent}
+              onChange={() => handleEmailStatusChange("notSent")}
             />
             Not Sent
           </label>
