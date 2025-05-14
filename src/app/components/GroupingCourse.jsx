@@ -667,8 +667,10 @@ export default function ClassGrouping({
             },
           }
         );
+
         if (response.status == 200) {
-          const extractedData = response.data.data.map((item) => {
+          // console.log("API response:", response.data.data);
+          const extractedData = response?.data?.data?.data?.map((item) => {
             return {
               courseId: item.course_id,
               courseCode: item.short_code,
