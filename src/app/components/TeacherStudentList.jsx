@@ -449,96 +449,300 @@ let user_ids = Array.isArray(selectedUserIds) ? selectedUserIds : selectedUserId
           onClose: () => { },
         });
 
-        if(cache_id) {
-          const interval = setInterval(() => {
-            axiosInstance
-              .get(`/onboarding/onboarding-message-status/?cache_task_id=${cache_id}`)
-              .then((response) => {
-                console.log('API Response:', response.data);
+  //       if(cache_id) {
+  //         const interval = setInterval(() => {
+  //           axiosInstance
+  //             .get(`/onboarding/onboarding-message-status/?cache_task_id=${cache_id}`)
+  //             .then((response) => {
+  //               console.log('API Response:', response.data);
 
 
-                if (response.data?.data) {
-                  const { sms, mail,is_api_polling } = response.data.data;
-                    console.log('SMS:', sms);
-                    console.log('Mail:', mail);
-                    console.log('is_api_polling:', is_api_polling);
+  //               if (response.data?.data) {
+  //                 const { sms, mail,is_api_polling } = response.data.data;
+  //                   console.log('SMS:', sms);
+  //                   console.log('Mail:', mail);
+  //                   console.log('is_api_polling:', is_api_polling);
 
-                    if (isTeacherView) {
-    setAllTeacherData(prevData => 
-      prevData.map(user => {
-        const userId = Number(user.userid);
-        return {
-          ...user,
-          smsstatus: sms.sent.includes(userId) ? "Sent" : 
-                     sms.not_sent.includes(userId) ? "Not Sent" : "Not Sent",
-          emailstatus: mail.sent.includes(userId) ? "Sent" : 
-                      mail.not_sent.includes(userId) ? "Not Sent" : "Not Sent"
-        };
-      })
-    );
-  } else {
-    // Update student data
-    setAllStudentData(prevData => 
-      prevData.map(user => {
-        const userId = Number(user.userid);
-        return {
-          ...user,
-          smsstatus: sms.sent.includes(userId) ? "Sent" : 
-                     sms.not_sent.includes(userId) ? "Not Sent" : "Not Sent",
-          emailstatus: mail.sent.includes(userId) ? "Sent" : 
-                      mail.not_sent.includes(userId) ? "Not Sent" : "Not Sent"
-        };
-      })
-    );
-  }
-                  // setAllTeacherData(prevData => 
-                  //   prevData.map(user => {
-                  //     const userId = Number(user.userid);
-                  //     return {
-                  //       ...user,
-                  //       smsstatus: sms.sent.includes(userId) ? "jjjjSent" : 
-                  //                 sms.not_sent.includes(userId) ? "Sent" : "ssssss",
-                  //       emailstatus: mail.sent.includes(userId) ? "llkkkSent" : 
-                  //                  mail.not_sent.includes(userId) ? "Sent" : "pppppppp"
-                  //     };
-                  //   })
-                  // );
-        
-                  // setAllStudentData(prevData => 
-                  //   prevData.map(user => {
-                  //     const userId = Number(user.userid);
-                  //     return {
-                  //       ...user,
-                  //       smsstatus: sms.sent.includes(userId) ? "Sent" : 
-                  //                 sms.not_sent.includes(userId) ? "Not Sent" : user.smsstatus,
-                  //       emailstatus: mail.sent.includes(userId) ? "Sent" : 
-                  //                  mail.not_sent.includes(userId) ? "Not Sent" : user.emailstatus
-                  //     };
-                  //   })
-                  // );
-                  // Stop polling when is_api_polling is false
+  //                   if (isTeacherView) {
+  //         setAllTeacherData(prevData => 
+  //           prevData.map(user => {
+  //             const userId = Number(user.userid);
+  //             return {
+  //               ...user,
+  //               smsstatus: sms.sent.includes(userId) ? "Sent" : 
+  //                         sms.not_sent.includes(userId) ? "Not Sent" : "Not Sent",
+  //               emailstatus: mail.sent.includes(userId) ? "Sent" : 
+  //                           mail.not_sent.includes(userId) ? "Not Sent" : "Not Sent"
+  //             };
+  //           })
+  //         );
+  //       } else {
+  //   // Update student data
+  //   setAllStudentData(prevData => 
+  //     prevData.map(user => {
+  //       const userId = Number(user.userid);
+  //       return {
+  //         ...user,
+  //         smsstatus: sms.sent.includes(userId) ? "Sent" : 
+  //                    sms.not_sent.includes(userId) ? "Not Sent" : "Not Sent",
+  //         emailstatus: mail.sent.includes(userId) ? "Sent" : 
+  //                     mail.not_sent.includes(userId) ? "Not Sent" : "Not Sent"
+  //       };
+  //     })
+  //   );
+  // }
+
+  //                 // Stop polling when is_api_polling is false
+  //         if (!is_api_polling) {
+  //           clearInterval(interval);
+  //           setIsLoader(false);
+  //           // setCallApi(prev => prev === 0 ? 1 : 0);
+  //         }
+  //               }
+  //             })
+  //             .catch((error) => {
+  //               console.error('API Error:', error.message);
+  //               clearInterval(interval);
+  //               setIsLoader(false);
+  //             });
+  //         }, 3000); // Call every 3 seconds
+
+  //         // setTimeout(() => {
+  //         //   clearInterval(interval);
+  //         //   // setIsLoader(false);
+  //         //   // setCallApi(prev => prev === 0 ? 1 : 0);
+  //         // }, 10000);
+  //         return () => clearInterval(interval); // Cleanup on unmount
+
+  //       }
+  // Inside your polling function, update the response handling:
+if(cache_id) {
+  let toastCount = 0;
+  const interval = setInterval(() => {
+    axiosInstance
+      .get(`/onboarding/onboarding-message-status/?cache_task_id=${cache_id}`)
+      .then((response) => {
+        console.log('API Response:', response.data);
+
+        if (response.data?.data) {
+          const { sms, mail, is_api_polling } = response.data.data;
+          toastCount++;
+          const currentTime = new Date().getTime();
+
+          // Process SMS notifications
+          if (sms?.sent?.length > 0) {
+            const successUsers = isTeacherView ? 
+              allTeacherData.filter(user => sms.sent.includes(Number(user.userid))).map(u => u.username) :
+              allStudentData.filter(user => sms.sent.includes(Number(user.userid))).map(u => u.username);
+
+            if (successUsers.length > 0) {
+              toast.dismiss(`sms-success-${cache_id}`);
+              toast.success(`SMS sent successfully to: ${successUsers.join(", ")}`, {
+                position: "top-right",
+                autoClose: 2000,
+                toastId: `sms-success-${cache_id}-${currentTime}`
+              });
+            }
+          }
+
+          if (sms?.not_sent?.length > 0) {
+            const failedUsers = isTeacherView ?
+              allTeacherData.filter(user => sms.not_sent.includes(Number(user.userid))).map(u => u.username) :
+              allStudentData.filter(user => sms.not_sent.includes(Number(user.userid))).map(u => u.username);
+
+            if (failedUsers.length > 0) {
+              toast.dismiss(`sms-error-${cache_id}`);
+              toast.info(`Processing to send SMS to: ${failedUsers.join(", ")}`, {
+                position: "bottom-center",
+                autoClose: 2000,
+                toastId: `sms-error-${cache_id}-${currentTime}`,  // Added missing comma
+                className: 'custom-toast',
+                style: {
+                  marginLeft: '400px',
+                  width: 'auto',
+                  minWidth: '300px',
+                  maxWidth: '600px',
+                  // backgroundColor: '#fff',
+                  // color: '#333',
+                  // boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                  // borderRadius: '8px',
+                  // padding: '12px 20px'
+                }
+              });
+            }
+          }
+
+          // Process Email notifications
+          if (mail?.sent?.length > 0) {
+            const successUsers = isTeacherView ?
+              allTeacherData.filter(user => mail.sent.includes(Number(user.userid))).map(u => u.username) :
+              allStudentData.filter(user => mail.sent.includes(Number(user.userid))).map(u => u.username);
+
+            if (successUsers.length > 0) {
+              toast.dismiss(`email-success-${cache_id}`);
+              toast.success(`Email sent successfully to: ${successUsers.join(", ")}`, {
+                position: "top-right",
+                autoClose: 2000,
+                toastId: `email-success-${cache_id}-${currentTime}`
+              });
+            }
+          }
+
+          if (mail?.not_sent?.length > 0) {
+            const failedUsers = isTeacherView ?
+              allTeacherData.filter(user => mail.not_sent.includes(Number(user.userid))).map(u => u.username) :
+              allStudentData.filter(user => mail.not_sent.includes(Number(user.userid))).map(u => u.username);
+
+            if (failedUsers.length > 0) {
+              toast.dismiss(`email-error-${cache_id}`);
+              toast.info(`Processing to send Email to: ${failedUsers.join(", ")}`, {
+                position: "bottom-center",
+                autoClose: 2000,
+                toastId: `email-error-${cache_id}-${currentTime}`
+              });
+            }
+          }
+
+           // Combine SMS and Email results
+          //  const successMessages = [];
+          //  const failedMessages = [];
+ 
+          //  // Process SMS results
+          //  if (sms?.sent?.length > 0) {
+          //    const successSMSUsers = isTeacherView ? 
+          //      allTeacherData.filter(user => sms.sent.includes(Number(user.userid))).map(u => u.username) :
+          //      allStudentData.filter(user => sms.sent.includes(Number(user.userid))).map(u => u.username);
+          //    if (successSMSUsers.length > 0) {
+          //      successMessages.push(`SMS sent to: ${successSMSUsers.join(", ")}`);
+          //    }
+          //  }
+ 
+          //  if (sms?.not_sent?.length > 0) {
+          //    const failedSMSUsers = isTeacherView ?
+          //      allTeacherData.filter(user => sms.not_sent.includes(Number(user.userid))).map(u => u.username) :
+          //      allStudentData.filter(user => sms.not_sent.includes(Number(user.userid))).map(u => u.username);
+          //    if (failedSMSUsers.length > 0) {
+          //      failedMessages.push(`SMS failed for: ${failedSMSUsers.join(", ")}`);
+          //    }
+          //  }
+ 
+          //  // Process Email results
+          //  if (mail?.sent?.length > 0) {
+          //    const successEmailUsers = isTeacherView ?
+          //      allTeacherData.filter(user => mail.sent.includes(Number(user.userid))).map(u => u.username) :
+          //      allStudentData.filter(user => mail.sent.includes(Number(user.userid))).map(u => u.username);
+          //    if (successEmailUsers.length > 0) {
+          //      successMessages.push(`Email sent to: ${successEmailUsers.join(", ")}`);
+          //    }
+          //  }
+ 
+          //  if (mail?.not_sent?.length > 0) {
+          //    const failedEmailUsers = isTeacherView ?
+          //      allTeacherData.filter(user => mail.not_sent.includes(Number(user.userid))).map(u => u.username) :
+          //      allStudentData.filter(user => mail.not_sent.includes(Number(user.userid))).map(u => u.username);
+          //    if (failedEmailUsers.length > 0) {
+          //      failedMessages.push(`Email failed for: ${failedEmailUsers.join(", ")}`);
+          //    }
+          //  }
+ 
+          //  // Show combined success message
+          //  if (successMessages.length > 0) {
+          //    toast.dismiss(`success-${cache_id}`);
+          //    toast.success(successMessages.join("\n"), {
+          //      position: "top-rigth",
+          //      autoClose: 2000,
+          //      toastId: `success-${cache_id}-${currentTime}`
+          //    });
+          //  }
+ 
+          //  // Show combined error message
+          //  if (failedMessages.length > 0) {
+          //    toast.dismiss(`error-${cache_id}`);
+          //    toast.error(failedMessages.join("\n"), {
+          //      position: "bottom-center", 
+          //      autoClose: 2000,
+          //      toastId: `error-${cache_id}-${currentTime}`
+          //    });
+          //  }
+          // console.log("abcd", successSMS);
+          // Update table data
+          if (isTeacherView) {
+            // setAllTeacherData(prevData => 
+            //   prevData.map(user => {
+            //     const userId = Number(user.userid);
+            //     return {
+            //       ...user,
+            //       smsstatus: sms.sent.includes(userId) ? "Sent" : 
+            //                 sms.not_sent.includes(userId) ? "Not Sent" : "Not Sent",
+            //       emailstatus: mail.sent.includes(userId) ? "Sent" : 
+            //                   mail.not_sent.includes(userId) ? "Not Sent" : "Not Sent"
+            //     };
+            //   })
+            // );
+            setAllTeacherData(prevData => 
+              prevData.map(user => {
+                const userId = Number(user.userid);
+                return {
+                  ...user,
+                  // Only update to "Not Sent" if user wasn't previously "Sent"
+                  smsstatus: sms.sent?.includes(userId) ? "Sent" : 
+                            user.smsstatus === "Sent" ? "Sent" :
+                            sms.not_sent?.includes(userId) ? "Not Sent" : user.smsstatus,
+                  emailstatus: mail.sent?.includes(userId) ? "Sent" : 
+                              user.emailstatus === "Sent" ? "Sent" :
+                              mail.not_sent?.includes(userId) ? "Not Sent" : user.emailstatus
+                };
+              })
+            );
+          } else {
+            // setAllStudentData(prevData => 
+            //   prevData.map(user => {
+            //     const userId = Number(user.userid);
+            //     return {
+            //       ...user,
+            //       smsstatus: sms.sent.includes(userId) ? "Sent" : 
+            //                 sms.not_sent.includes(userId) ? "Not Sent" : "Not Sent",
+            //       emailstatus: mail.sent.includes(userId) ? "Sent" : 
+            //                   mail.not_sent.includes(userId) ? "Not Sent" : "Not Sent"
+            //     };
+            //   })
+            // );
+            setAllStudentData(prevData => 
+              prevData.map(user => {
+                const userId = Number(user.userid);
+                return {
+                  ...user,
+                  // Only update to "Not Sent" if user wasn't previously "Sent"
+                  smsstatus: sms.sent?.includes(userId) ? "Sent" : 
+                            user.smsstatus === "Sent" ? "Sent" :
+                            sms.not_sent?.includes(userId) ? "Not Sent" : user.smsstatus,
+                  emailstatus: mail.sent?.includes(userId) ? "Sent" : 
+                              user.emailstatus === "Sent" ? "Sent" :
+                              mail.not_sent?.includes(userId) ? "Not Sent" : user.emailstatus
+                };
+              })
+            );
+          }
+
           if (!is_api_polling) {
             clearInterval(interval);
             setIsLoader(false);
-            // setCallApi(prev => prev === 0 ? 1 : 0);
           }
-                }
-              })
-              .catch((error) => {
-                console.error('API Error:', error.message);
-                clearInterval(interval);
-                setIsLoader(false);
-              });
-          }, 3000); // Call every 3 seconds
-
-          // setTimeout(() => {
-          //   clearInterval(interval);
-          //   // setIsLoader(false);
-          //   // setCallApi(prev => prev === 0 ? 1 : 0);
-          // }, 10000);
-          return () => clearInterval(interval); // Cleanup on unmount
-
         }
+      })
+      .catch((error) => {
+        console.error('API Error:', error.message);
+        toast.error(`API Error: ${error.message}`, {
+          position: "bottom-center",
+          autoClose: 5000
+        });
+        clearInterval(interval);
+        setIsLoader(false);
+      });
+  }, 3000);
+
+  return () => clearInterval(interval);
+}
       } else {
         console.error("Error fetching data:", response.status);
       }
@@ -938,6 +1142,19 @@ let user_ids = Array.isArray(selectedUserIds) ? selectedUserIds : selectedUserId
         {/* Add Pagination Controls here */}
         {renderPagination()}
 
+        <ToastContainer
+              position="bottom-center"
+              autoClose={5000}
+              hideProgressBar={false}
+              newestOnTop={false}
+              closeOnClick
+              rtl={false}
+              pauseOnFocusLoss
+              draggable
+              pauseOnHover
+              theme="colored"
+            />
+            
         {Object.keys(selectedRowIds).length > 0 && (
           <div
             style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}
@@ -990,7 +1207,7 @@ let user_ids = Array.isArray(selectedUserIds) ? selectedUserIds : selectedUserId
             >
               Send Onboarding Message
             </button>
-            <ToastContainer
+            {/* <ToastContainer
               position="bottom-center"
               autoClose={5000}
               hideProgressBar={false}
@@ -1001,7 +1218,7 @@ let user_ids = Array.isArray(selectedUserIds) ? selectedUserIds : selectedUserId
               draggable
               pauseOnHover
               theme="colored"
-            />
+            /> */}
             {showDeleteModal && (
               <div className="modal-overlay" onClick={handleModalClose}>
                 <div
