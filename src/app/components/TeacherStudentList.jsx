@@ -861,6 +861,34 @@ if(cache_id) {
           if (!is_api_polling) {
             clearInterval(interval);
             setIsLoader(false);
+
+            // Calculate total success/failure counts
+    const totalSMSSent = sms?.sent?.length || 0;
+    const totalEmailSent = mail?.sent?.length || 0;
+    const totalSelected = selectedUserIds.length;
+
+    // Show final status message
+    toast.success(
+      `Completed!\n${totalSMSSent} SMS and ${totalEmailSent} Emails sent successfully out of ${totalSelected} selected users`, 
+      {
+        position: "bottom-center",
+        autoClose: 2000,
+        toastId: `completion-${currentTime}`,
+        className: 'full-width-toast',
+        style: {
+          width: '100%',           // Make toast full width
+          maxWidth: '100%',        // Remove max width restriction
+          minWidth: '100%',        // Set minimum width to 100%
+          maxHeight: '200px',      // Keep max height
+          overflowY: 'auto',       // Keep scrolling
+          margin: '0',             // Remove margins
+          borderRadius: '0',       // Remove border radius for full width
+          whiteSpace: 'pre-wrap',  // Preserve line breaks
+          wordBreak: 'break-word', // Handle long words
+          padding: '16px 24px',    // Add some padding
+        },
+      }
+    );
           }
         }
       })
