@@ -527,81 +527,215 @@ if(cache_id) {
         if (response.data?.data) {
           const { sms, mail, is_api_polling } = response.data.data;
           toastCount++;
+
+          // Log SMS counts
+  console.log('SMS Status:', {
+    sent: sms?.sent?.length || 0,
+    notSent: sms?.not_sent?.length || 0,
+    total: selectedUserIds.length
+  });
+
+  // Log Email counts  
+  console.log('Email Status:', {
+    sent: mail?.sent?.length || 0,
+    notSent: mail?.not_sent?.length || 0,
+    total: selectedUserIds.length
+  });
           const currentTime = new Date().getTime();
 
+           // Show SMS progress
+           const total = selectedUserIds.length;
+           const smsSent = sms?.sent?.length || 0;
+          //  const smsNotSent = sms?.not_sent?.length || 0;
+           
+          //  const emailTotal = selectedUserIds.length;
+           const emailSent = mail?.sent?.length || 0;
+          //  const emailNotSent = mail?.not_sent?.length || 0;
+
+            // Show combined progress in single toast
+          toast.info(
+            `Progress:\nSMS: ${smsSent} out of ${total} sent\nEmail: ${emailSent} out of ${total} sent`, 
+            {
+              position: "bottom-center",
+              autoClose: 2000,
+              toastId: `progress-${currentTime}`,
+              className: 'full-width-toast',
+              style: {
+                width: '100%',           // Make toast full width
+                maxWidth: '100%',        // Remove max width restriction
+                minWidth: '100%',        // Set minimum width to 100%
+                maxHeight: '200px',      // Keep max height
+                overflowY: 'auto',       // Keep scrolling
+                margin: '0',             // Remove margins
+                borderRadius: '0',       // Remove border radius for full width
+                whiteSpace: 'pre-wrap',  // Preserve line breaks
+                wordBreak: 'break-word', // Handle long words
+                padding: '16px 24px',    // Add some padding
+              },
+            }
+          );
+
+          //  toast.info(`SMS Progress: ${smsSent} out of ${smsTotal} sent`, {
+          //    position: "bottom-center",
+          //    autoClose: 2000,
+          //    toastId: `sms-progress-${currentTime}`,
+          //    className: 'full-width-toast',
+          //    style: {
+          //     width: '100%',           // Make toast full width
+          //     maxWidth: '100%',        // Remove max width restriction
+          //     minWidth: '100%',        // Set minimum width to 100%
+          //     maxHeight: '200px',      // Keep max height
+          //     overflowY: 'auto',       // Keep scrolling
+          //     margin: '0',             // Remove margins
+          //     borderRadius: '0',       // Remove border radius for full width
+          //     whiteSpace: 'pre-wrap',  // Preserve line breaks
+          //     wordBreak: 'break-word', // Handle long words
+          //     padding: '16px 24px',    // Add some padding
+          //   },
+          //  });
+ 
+           // Show Email progress
+           
+ 
+          //  toast.info(`Email Progress: ${emailSent} out of ${emailTotal} sent`, {
+          //    position: "bottom-center",
+          //    autoClose: 2000,
+          //    toastId: `email-progress-${currentTime}`,
+          //    className: 'full-width-toast',
+          //    style: {
+          //     width: '100%',           // Make toast full width
+          //     maxWidth: '100%',        // Remove max width restriction
+          //     minWidth: '100%',        // Set minimum width to 100%
+          //     maxHeight: '200px',      // Keep max height
+          //     overflowY: 'auto',       // Keep scrolling
+          //     margin: '0',             // Remove margins
+          //     borderRadius: '0',       // Remove border radius for full width
+          //     whiteSpace: 'pre-wrap',  // Preserve line breaks
+          //     wordBreak: 'break-word', // Handle long words
+          //     padding: '16px 24px',    // Add some padding
+          //   },
+          //  });
           // Process SMS notifications
-          if (sms?.sent?.length > 0) {
-            const successUsers = isTeacherView ? 
-              allTeacherData.filter(user => sms.sent.includes(Number(user.userid))).map(u => u.username) :
-              allStudentData.filter(user => sms.sent.includes(Number(user.userid))).map(u => u.username);
+  //         if (sms?.sent?.length > 0) {
+  //           const successUsers = isTeacherView ? 
+  //             allTeacherData.filter(user => sms.sent.includes(Number(user.userid))).map(u => u.username) :
+  //             allStudentData.filter(user => sms.sent.includes(Number(user.userid))).map(u => u.username);
 
-            if (successUsers.length > 0) {
-              toast.dismiss(`sms-success-${cache_id}`);
-              toast.success(`SMS sent successfully to: ${successUsers.join(", ")}`, {
-                position: "top-right",
-                autoClose: 2000,
-                toastId: `sms-success-${cache_id}-${currentTime}`
-              });
-            }
-          }
+  //           if (successUsers.length > 0) {
+  //             toast.dismiss(`sms-success-${cache_id}`);
+  //             toast.success(`SMS sent successfully to: ${successUsers.join(", ")}`, {
+  //               position: "bottom-left",
+  //               autoClose: 2000,
+  //               toastId: `sms-success-${cache_id}-${currentTime}`,
+  //               className: 'full-width-toast', // Add custom class
+  // style: {
+  //   width: '100vw',              // Use viewport width
+  //   maxWidth: '100vw',           // Force full width
+  //   minWidth: '100vw',           // Force full width
+  //   maxHeight: '200px',
+  //   margin: '0',
+  //   padding: '16px 24px',
+  //   borderRadius: '0',
+  //   whiteSpace: 'pre-wrap',
+  //   wordBreak: 'break-word',
+  //   left: '0',                   // Align to left edge
+  //   right: '0',                  // Align to right edge
+  //   transform: 'none',           // Prevent centering transform
+  // }
+  //             });
+  //           }
+  //         }
 
-          if (sms?.not_sent?.length > 0) {
-            const failedUsers = isTeacherView ?
-              allTeacherData.filter(user => sms.not_sent.includes(Number(user.userid))).map(u => u.username) :
-              allStudentData.filter(user => sms.not_sent.includes(Number(user.userid))).map(u => u.username);
+  //         if (sms?.not_sent?.length > 0) {
+  //           const failedUsers = isTeacherView ?
+  //             allTeacherData.filter(user => sms.not_sent.includes(Number(user.userid))).map(u => u.username) :
+  //             allStudentData.filter(user => sms.not_sent.includes(Number(user.userid))).map(u => u.username);
 
-            if (failedUsers.length > 0) {
-              toast.dismiss(`sms-error-${cache_id}`);
-              toast.info(`Processing to send SMS to: ${failedUsers.join(", ")}`, {
-                position: "bottom-center",
-                autoClose: 2000,
-                toastId: `sms-error-${cache_id}-${currentTime}`,  // Added missing comma
-                className: 'custom-toast',
-                style: {
-                  marginLeft: '400px',
-                  width: 'auto',
-                  minWidth: '300px',
-                  maxWidth: '600px',
-                  // backgroundColor: '#fff',
-                  // color: '#333',
-                  // boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-                  // borderRadius: '8px',
-                  // padding: '12px 20px'
-                }
-              });
-            }
-          }
+  //           if (failedUsers.length > 0) {
+  //             toast.dismiss(`sms-error-${cache_id}`);
+  //             toast.info(`Processing to send SMS to: ${failedUsers.join(", ")}`, {
+  //               position: "bottom-left",
+  //               autoClose: 2000,
+  //               toastId: `sms-error-${cache_id}-${currentTime}`,  // Added missing comma
+  //               className: 'full-width-toast', // Add custom class
+  // style: {
+  //   width: '100vw',              // Use viewport width
+  //   maxWidth: '100vw',           // Force full width
+  //   minWidth: '100vw',           // Force full width
+  //   maxHeight: '200px',
+  //   margin: '0',
+  //   padding: '16px 24px',
+  //   borderRadius: '0',
+  //   whiteSpace: 'pre-wrap',
+  //   wordBreak: 'break-word',
+  //   left: '0',                   // Align to left edge
+  //   right: '0',                  // Align to right edge
+  //   transform: 'none',           // Prevent centering transform
+  // }
+  //             });
+  //           }
+  //         }
 
-          // Process Email notifications
-          if (mail?.sent?.length > 0) {
-            const successUsers = isTeacherView ?
-              allTeacherData.filter(user => mail.sent.includes(Number(user.userid))).map(u => u.username) :
-              allStudentData.filter(user => mail.sent.includes(Number(user.userid))).map(u => u.username);
+  //         // Process Email notifications
+  //         if (mail?.sent?.length > 0) {
+  //           const successUsers = isTeacherView ?
+  //             allTeacherData.filter(user => mail.sent.includes(Number(user.userid))).map(u => u.username) :
+  //             allStudentData.filter(user => mail.sent.includes(Number(user.userid))).map(u => u.username);
 
-            if (successUsers.length > 0) {
-              toast.dismiss(`email-success-${cache_id}`);
-              toast.success(`Email sent successfully to: ${successUsers.join(", ")}`, {
-                position: "top-right",
-                autoClose: 2000,
-                toastId: `email-success-${cache_id}-${currentTime}`
-              });
-            }
-          }
+  //           if (successUsers.length > 0) {
+  //             toast.dismiss(`email-success-${cache_id}`);
+  //             toast.success(`Email sent successfully to: ${successUsers.join(", ")}`, {
+  //               position: "bottom-left",
+  //               autoClose: 2000,
+  //               toastId: `email-success-${cache_id}-${currentTime}`,
+  //               className: 'full-width-toast', // Add custom class
+  // style: {
+  //   width: '100vw',              // Use viewport width
+  //   maxWidth: '100vw',           // Force full width
+  //   minWidth: '100vw',           // Force full width
+  //   maxHeight: '200px',
+  //   margin: '0',
+  //   padding: '16px 24px',
+  //   borderRadius: '0',
+  //   whiteSpace: 'pre-wrap',
+  //   wordBreak: 'break-word',
+  //   left: '0',                   // Align to left edge
+  //   right: '0',                  // Align to right edge
+  //   transform: 'none',           // Prevent centering transform
+  // }
+  //             });
+  //           }
+  //         }
 
-          if (mail?.not_sent?.length > 0) {
-            const failedUsers = isTeacherView ?
-              allTeacherData.filter(user => mail.not_sent.includes(Number(user.userid))).map(u => u.username) :
-              allStudentData.filter(user => mail.not_sent.includes(Number(user.userid))).map(u => u.username);
+  //         if (mail?.not_sent?.length > 0) {
+  //           const failedUsers = isTeacherView ?
+  //             allTeacherData.filter(user => mail.not_sent.includes(Number(user.userid))).map(u => u.username) :
+  //             allStudentData.filter(user => mail.not_sent.includes(Number(user.userid))).map(u => u.username);
 
-            if (failedUsers.length > 0) {
-              toast.dismiss(`email-error-${cache_id}`);
-              toast.info(`Processing to send Email to: ${failedUsers.join(", ")}`, {
-                position: "bottom-center",
-                autoClose: 2000,
-                toastId: `email-error-${cache_id}-${currentTime}`
-              });
-            }
-          }
+  //           if (failedUsers.length > 0) {
+  //             toast.dismiss(`email-error-${cache_id}`);
+  //             toast.info(`Processing to send Email to: ${failedUsers.join(", ")}`, {
+  //               position: "bottom-left",
+  //               autoClose: 2000,
+  //               toastId: `email-error-${cache_id}-${currentTime}`,
+  //               className: 'full-width-toast', // Add custom class
+  // style: {
+  //   width: '100vw',              // Use viewport width
+  //   maxWidth: '100vw',           // Force full width
+  //   minWidth: '100vw',           // Force full width
+  //   maxHeight: '200px',
+  //   margin: '0',
+  //   padding: '16px 24px',
+  //   borderRadius: '0',
+  //   whiteSpace: 'pre-wrap',
+  //   wordBreak: 'break-word',
+  //   left: '0',                   // Align to left edge
+  //   right: '0',                  // Align to right edge
+  //   transform: 'none',           // Prevent centering transform
+  // }
+  //             });
+  //           }
+  //         }
 
            // Combine SMS and Email results
           //  const successMessages = [];
