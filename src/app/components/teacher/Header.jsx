@@ -141,7 +141,10 @@ const Header = ({ toggleSidebar }) => {
               </div>
               <div className="user-info" style={{ marginLeft: '5px' }}>
                 <Skeleton width="80px" height="20px" />
-                <Skeleton width="150px" height="15px" style={{ marginTop: '5px' }} />
+                <div className="user-email">
+                  <Skeleton width="150px" height="15px" style={{ marginTop: '5px' }} />
+                </div>
+                
               </div>
             </>
           )}

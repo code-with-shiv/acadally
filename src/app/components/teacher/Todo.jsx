@@ -122,12 +122,23 @@ const Todo = () => {
     );
   };
 
-  const filteredTasks =
-    activeType === null
-      ? todoTasksListData?.message?.data?.notification || []
-      : todoTasksListData?.message?.data?.notification?.filter(
-        (task) => task.priority === activeType
-      ) || [];
+  // const filteredTasks =
+  //   activeType === null
+  //     ? todoTasksListData?.message?.data?.notification || []
+  //     : todoTasksListData?.message?.data?.notification?.filter(
+  //       (task) => task.priority === activeType
+  //     ) || [];
+
+  const filteredTasks = activeType === null
+  ? [...todoTasksListData?.message?.data?.notification || []]
+      .sort((a, b) => {
+        // Sorting tasks by priority: high > medium > low
+        const priorityOrder = { high: 0, medium: 1, low: 2 };
+        return priorityOrder[a.priority] - priorityOrder[b.priority];
+      })
+  : todoTasksListData?.message?.data?.notification?.filter(
+      (task) => task.priority === activeType
+    ) || [];
 
 
   const handleChapterReportClick = async (type, class_id, course_id, chapter_id, grade, school_id, header, case_message) => {

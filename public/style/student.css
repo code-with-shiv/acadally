@@ -5454,11 +5454,20 @@ input[type=file] {
     height: 70px;
 }
 
+/* .responsive-img3 {
+    width: 200px;
+    height: 70px;
+} */
+
+
 .responsive-img3 {
     width: 200px;
     height: 70px;
+    position: relative;
+    /* position: absolute; */
+    left: -50px;
+    top: -40px;
 }
-
 .bigPlantBar {
     display: flex;
     justify-content: space-between;
@@ -5936,7 +5945,7 @@ input[type=file] {
         font-size: 12px;
     }
     .needspractice, .proficient {
-        width: 130px;
+        width: 160px;
         height: 30px;
     }
     .chapterTitle {
@@ -5952,11 +5961,14 @@ input[type=file] {
         width: 100%;
     }
     .achievements-content {
-        flex-direction: column;
+        flex-direction: column-reverse;
+        margin-bottom: 40px;
     }
     .achievements-badge-list-container {
         gap: 10px;
         width: 100%;
+        position: relative;
+        top: -60px;
     }
     .achievements-profile-right-container {
         width: 100%;
@@ -5965,7 +5977,7 @@ input[type=file] {
     .question-video img,
     .boosterQuestion img, 
     .question img{
-        max-width: 300px;
+        max-width: 250px;
     }
 
     .report-popup-box {
@@ -6037,10 +6049,17 @@ input[type=file] {
         width: 30px;
         height: 30px;
     }
+    /* .responsive-img3 {
+        width: 190px;
+        height: 50px;
+    } */
     .responsive-img3 {
         width: 190px;
         height: 50px;
+        left: -22px;
+        top: 10px;
     }
+
     .student-login .login-box button {
         margin-bottom: 15px;
     }
@@ -6077,6 +6096,9 @@ input[type=file] {
     .raise-ticket-btn {
         padding: 7px 10px;
         font-size: 10px;
+    }
+    .edit-prof-input-wrapper input {
+        padding-right: 10px;
     }
     
 
