@@ -419,7 +419,7 @@ export default function ProgressChpt() {
         ) : (
           <Loader />
         )}
-        <ProgressRight
+        {/* <ProgressRight
           progressChapterData={progressChapterData}
           progressChapterDataTab={progressChapterDataTab}
           progressChapterRight={progressChapterRight}
@@ -434,7 +434,7 @@ export default function ProgressChpt() {
           setShowList={setShowList}
           showKey={showKey}
           setShowKey={setShowKey}
-        />
+        /> */}
 
         {(isPopupOpenBuy || callBuyHome) && (
           <div className="popup-overlay" onClick={handleOverlayClick}>

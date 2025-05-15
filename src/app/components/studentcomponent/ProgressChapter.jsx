@@ -34,6 +34,9 @@ import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import axiosInstance from "../../auth";
 import InfoTooltip from "../../../../public/images/studentimg/InfoTooltip.svg";
 import NoIcon from "../../../../public/images/studentimg/NoIcon.svg";
+import ProgressNewReadiness from "../../../../public/images/studentimg/ProgressNewReadiness.svg";
+import ProgressNewMilestone from "../../../../public/images/studentimg/ProgressNewMilestone.svg";
+import ProgressChapterStaticImg from "../../../../public/images/studentimg/ProgressChapterStaticImg.svg";
 import JinnyLampbgImg from "../../../../public/images/studentimg/JinnyLampbgImg.svg";
 import Typewriter from 'typewriter-effect';
 
@@ -624,664 +627,479 @@ const Progress = ({
     };
 
   return (
-    <div className="progress-chapter-container">
-      {/* Header Section */}
-      <div className="profile-back-arrow">
-        <span onClick={handleGoBack} style={{ cursor: "pointer" }}>
-          <Image src={backArrowImg} alt="Back" />
-        </span>
-        <h2 className="progresstitle" style={{ margin: "0px" }}>
-          {progressChapterDataTab?.data
-            ? progressChapterDataTab?.data?.chapter_name
-            : ""}
 
-     <div className="std_repo_tooltip-container">
-          <button
-            onClick={() => setIsPopupOpenTooltip(true)}
-            style={{ background: "none", border: "none", cursor: "pointer" }}
-          >
-            <Image src={InfoTooltip} alt="Info" width={20} height={20} />
-          </button>
-          {isPopupOpenTooltip && (
-            <div className="popup-overlay">
-              <div ref={popupRef} className="quiz-popup-box std_repo_tooltip" style={{ width: "450px" }}>
-                <div className='tooltiphead'>
-                  <h3>The chapter progress bar shows your performance across topics and how far you’ve progressed in each topic.</h3>
-                </div>
 
-                <div className="chart-Legend" style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '10px',
-                  padding: '5px 0px',
-                  maxHeight: '400px',
-                  overflowY: 'auto'
-                }}>
-                  {[
-                    { icon: NoIcon, title: "Unattempted", desc: "This topic hasn’t been attempted yet." },
-                    { icon: BeginnerIcon, title: "Sapling - Beginner", desc: "You need more practice to understand the basics of this topic." },
-                    { icon: DevelopingIcon, title: "Plant - Developing", desc: "You understand the basics and are making progress." },
-                    { icon: ProficientIcon, title: "Tree - Proficient", desc: "You have a solid grasp and understanding of this topic." },
-                    { icon: MasterIcon, title: "Tree with fruits - Master", desc: "You’ve mastered this topic and can tackle advanced questions." }
-                  ].map((item, i) => (
-                    <div
-                      key={i}
-                      className="dfa"
-                      style={{
-                        display: "flex",
-                        alignItems: "flex-start",
-                        gap: "10px",
-                        borderBottom: '1px solid #D1D1D1',
-                        // padding: '10px 0'
-                        justifyContent:'flex-start'
-                      }}
-                    >
-                      <div className="progress-icon">
-                        <Image src={item.icon} alt={item.title} />
+    <div className="progress-chapter-main-container">
+
+        <div className="progress-chapter-left-container">
+        {/* Header Section */}
+        <div className="profile-back-arrow">
+          <span onClick={handleGoBack} style={{ cursor: "pointer" }}>
+            <Image src={backArrowImg} alt="Back" />
+          </span>
+          <h2 className="progresstitle" style={{ margin: "0px" }}>
+            {progressChapterDataTab?.data
+              ? progressChapterDataTab?.data?.chapter_name
+              : ""}
+
+      <div className="std_repo_tooltip-container">
+            <button
+              onClick={() => setIsPopupOpenTooltip(true)}
+              style={{ background: "none", border: "none", cursor: "pointer" }}
+            >
+              <Image src={InfoTooltip} alt="Info" width={20} height={20} />
+            </button>
+            {isPopupOpenTooltip && (
+              <div className="popup-overlay">
+                <div ref={popupRef} className="quiz-popup-box std_repo_tooltip" style={{ width: "450px" }}>
+                  <div className='tooltiphead'>
+                    <h3>The chapter progress bar shows your performance across topics and how far you’ve progressed in each topic.</h3>
+                  </div>
+
+                  <div className="chart-Legend" style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                    padding: '5px 0px',
+                    maxHeight: '400px',
+                    overflowY: 'auto'
+                  }}>
+                    {[
+                      { icon: NoIcon, title: "Unattempted", desc: "This topic hasn’t been attempted yet." },
+                      { icon: BeginnerIcon, title: "Sapling - Beginner", desc: "You need more practice to understand the basics of this topic." },
+                      { icon: DevelopingIcon, title: "Plant - Developing", desc: "You understand the basics and are making progress." },
+                      { icon: ProficientIcon, title: "Tree - Proficient", desc: "You have a solid grasp and understanding of this topic." },
+                      { icon: MasterIcon, title: "Tree with fruits - Master", desc: "You’ve mastered this topic and can tackle advanced questions." }
+                    ].map((item, i) => (
+                      <div
+                        key={i}
+                        className="dfa"
+                        style={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          gap: "10px",
+                          borderBottom: '1px solid #D1D1D1',
+                          // padding: '10px 0'
+                          justifyContent:'flex-start'
+                        }}
+                      >
+                        <div className="progress-icon">
+                          <Image src={item.icon} alt={item.title} />
+                        </div>
+                        <div className='df tootltipContentText' style={{ alignItems: "flex-start",}}>
+                          <h5>{item.title}</h5>
+                          <p>{item.desc}</p>
+                        </div>
                       </div>
-                      <div className='df tootltipContentText' style={{ alignItems: "flex-start",}}>
-                        <h5>{item.title}</h5>
-                        <p>{item.desc}</p>
-                      </div>
-                    </div>
-                  ))}
-                  {/* Tooltip Items End */}
+                    ))}
+                    {/* Tooltip Items End */}
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
-        </div>
-        </h2>
-      </div>
-      <div className="progressCard" style={{ marginBottom: "20px" }}>
-        <div style={{ position: "relative", top: "40px" }}>
-          {validSequence.length > 0 ? (
-            <div
-              className="progressChapterTreeBox"
-              style={{
-                width: `${progressPercentage}%`
-              }}
-            >
-              {validSequence.map(
-                (num, i) => (
-                  (
-                    <div
-                      key={i}
-                      style={{
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                        flex: 1,
-                      }}
-                    >
-                      <Image
-                        src={imageMap[num]}
-                        alt="progress stage"
-                        width={35}
-                        height={35}
-                      />
-                    </div>
-                  )
-                )
-              )}
-            </div>
-          ) : (
-            <div style={{ minHeight: "35px" }}></div>
-          )}
-          <div className="progress-flowerbar-background">
-            <div
-              className="progress-flowerbar-fill"
-              style={{ width: `${progressPercentage}%` }}
-            ></div>
+            )}
           </div>
-
-          <div className="progress-bar">
-            <div
-              className="progress-fill"
-              style={{ width: `${progressPercentage}%` }}
-            ></div>
-          </div>
+          </h2>
         </div>
-      </div>
-      <div className="tabs">
-      {(progressChapterDataTab?.data?.crq_test_id == 0 || progressChapterDataTab?.data?.clt_test_id == 0 ) && (
-        <div className="swift-tab">
-          {progressChapterDataTab?.data?.crq_test_id == 0 && (
-            <button
-              className={`tab ${activeTab === "readiness" ? "active" : ""}`}
-              onClick={() => {
-                setActiveTab("readiness");
-                handleCrq(
-                  0,
-                  progressChapterDataTab?.data?.crq_required_gem,
-                  progressChapterDataTab?.data?.crq_reward_awarded,
-                  progressChapterDataTab?.data?.chapter_name,
-                  progressChapterDataTab?.data?.school_id,
-                  progressChapterDataTab?.data?.section_id,
-                  progressChapterDataTab?.data?.is_crq_submit,
-                  progressChapterDataTab?.data?.is_crq_open,
-                  progressChapterDataTab?.data?.is_crq_available,
-                  progressChapterDataTab?.data?.chapter_name,
-                  progressChapterDataTab?.data?.subject_name
-                );
-              }}
-            >
-              Readiness
-            </button>
-          )}
-          {progressChapterDataTab?.data?.clt_test_id == 0 && (
-            <button
-              className={`tab ${activeTab === "performance" ? "active" : ""}`}
-              onClick={() => {
-                setActiveTab("performance");
-
-                handleClt(
-                  0,
-                  progressChapterDataTab?.data?.clt_required_gem,
-                  progressChapterDataTab?.data?.clt_reward_awarded,
-                  progressChapterDataTab?.data?.chapter_name,
-                  progressChapterDataTab?.data?.school_id,
-                  progressChapterDataTab?.data?.section_id,
-                  progressChapterDataTab?.data?.is_clt_submit,
-                  progressChapterDataTab?.data?.is_clt_open,
-                  progressChapterDataTab?.data?.is_clt_available,
-                  progressChapterDataTab?.data?.chapter_name,
-                  progressChapterDataTab?.data?.subject_name
-                );
-              }}
-            >
-              Milestone
-            </button>
-          )}
-        </div>
-)}
-      </div>
-      {/* Content Section */}
-      <div className="content">
-        {progressChapterDataTab?.data?.data?.topics
-          ?.filter(
-            (item) =>
-              showFilterDiv == "" ||
-              (item.topic_state && item.topic_state == showFilterDiv)
-          ) // Fix: Allow all topics if showfilterdiv is empty
-          .map((item, index) => (
-            <div
-              key={index}
-              className="progress-chapter-content"
-              filter={item.topic_state}
-            >
+        <div className="progressCard" style={{ marginBottom: "20px" }}>
+          <div style={{ position: "relative", top: "40px" }}>
+            {validSequence.length > 0 ? (
               <div
-  style={{
-    background: item.topic_state === "no_attempt"
-      ? "transparent"
-      : "linear-gradient(to right, #90CEFF, #FFFFFF)",
-    cursor: item.topic_state === "master" ? "pointer" : "default",
-  }}
-
-  onClick={
-    item.topic_state == "master"
-      ? () =>
-          handleBoost(
-            item.topic_id,
-            progressChapterDataTab.data.section_id,
-            item.lu_ids_on_that_topic,
-            progressChapterDataTab?.data?.chapter_name,
-            progressChapterDataTab?.data?.subject_name,
-            item.topic_name
-          )
-      : undefined // If topic_state is not 'master', no click event
-  }
->
-                <Image
-                  src={
-                    item.topic_state === "no_attempt"
-                      ? ProgressChapter5
-                      : item.topic_state === "developing"
-                      ? ProgressChapter4
-                      : item.topic_state === "proficient"
-                      ? ProgressChapter3
-                      : item.topic_state === "beginner"
-                      ? ProgressChapter2
-                      : item.topic_state === "master"
-                      ? ProgressChapter1
-                      : ProgressChapter1 // Default fallback
-                  }
-                  alt="Tree"
-                  width={100}
-                  height={100}
-                  className="progress-chapter-tree"
-                />
+                className="progressChapterTreeBox"
+                style={{
+                  width: `${progressPercentage}%`
+                }}
+              >
+                {validSequence.map(
+                  (num, i) => (
+                    (
+                      <div
+                        key={i}
+                        style={{
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          flex: 1,
+                        }}
+                      >
+                        <Image
+                          src={imageMap[num]}
+                          alt="progress stage"
+                          width={35}
+                          height={35}
+                        />
+                      </div>
+                    )
+                  )
+                )}
               </div>
-              {/* Chapter Title */}
-              <div style={{ padding: "15px", width: "100%" }}>
-                <div className="progress-chapter-details">
-                  <h3 className="progress-chapter-title">{item.topic_name}</h3>
-                  {item.review_test && (
-                    <button
-                      onClick={() =>
-                        handleReviewQuestQuiz(
-                          item.topic_id,
-                          item.topic_name,
-                          progressChapterDataTab.data.school_id,
-                          progressChapterDataTab.data.section_id,
-                          item.lu_ids_on_that_topic,
-                          progressChapterDataTab?.data?.chapter_name,
-                          progressChapterDataTab?.data?.subject_name
-                        )
-                      }
-                      style={{ cursor: "pointer" }}
-                    >
-                      <Image
-                        src={ProgressAttempt}
-                        alt="Tree"
-                        width={30}
-                        height={30}
-                      />
-                    </button>
-                  )}
-                </div>
-
-                {(item.having_PE ||
-                  item.having_PAA ||
-                  item.having_practice ||
-                  item.review_test) && (
-                  (
-                    <>
-                      {(() => {
-                        if (item.having_PE) {
-                          return (
-                            <button
-                              className="progress-chapter-action progressAtempted"
-                              onClick={() =>
-                                handleQuestQuiz(
-                                  item.topic_id,
-                                  item.required_gem,
-                                  item.reward_awarded,
-                                  item.topic_name,
-                                  progressChapterDataTab.data.school_id,
-                                  progressChapterDataTab.data.section_id,
-                                  item.is_topic_submit,
-                                  item.is_topic_open,
-                                  progressChapterDataTab?.data?.chapter_name,
-                                  progressChapterDataTab?.data?.subject_name
-                                )
-                              }
-                            >
-                              {item.is_topic_open
-                                ? "Resume Quest"
-                                : "Attempt Quest"}
-                            </button>
-                          );
-                        } else if (
-                          item.having_PAA &&
-                          item.topic_state !== "master"
-                        ) {
-                          return (
-                            <button
-                              className="progress-chapter-action progressAtempted progressBooster"
-                              onClick={() =>
-                                handleBoost(
-                                  item.topic_id,
-                                  progressChapterDataTab.data.section_id,
-                                  item.lu_ids_on_that_topic,
-                                  progressChapterDataTab?.data?.chapter_name,
-                                  progressChapterDataTab?.data?.subject_name,
-                                  item.topic_name
-                                )
-                              }
-                            >
-                              Boost
-                              <Image
-                                src={ProgressLamp}
-                                alt="Boost Icon"
-                                width={20}
-                                height={20}
-                                className="button-icon"
-                              />
-                            </button>
-                          );
-                        }
-                      })()}
-                    </>
-                  ))}
-              </div>
+            ) : (
+              <div style={{ minHeight: "35px" }}></div>
+            )}
+            <div className="progress-flowerbar-background">
+              <div
+                className="progress-flowerbar-fill"
+                style={{ width: `${progressPercentage}%` }}
+              ></div>
             </div>
-          ))}
-      </div>
-      {isPopupOpen && (
-        <div className="modal-overlay">
-          <div className="progress-modal-content" ref={modalRef} onClick={(e) => e.stopPropagation()}>
-            <h2>Comparison of Large Numbers</h2>
-            <div className="button-icon">
+
+            <div className="progress-bar">
+              <div
+                className="progress-fill"
+                style={{ width: `${progressPercentage}%` }}
+              ></div>
+            </div>
+          </div>
+        </div>
+
+
+
+
+        {/* <div className="tabs">
+        {(progressChapterDataTab?.data?.crq_test_id == 0 || progressChapterDataTab?.data?.clt_test_id == 0 ) && (
+          <div className="swift-tab">
+            {progressChapterDataTab?.data?.crq_test_id == 0 && (
+              <button
+                className={`tab ${activeTab === "readiness" ? "active" : ""}`}
+                onClick={() => {
+                  setActiveTab("readiness");
+                  handleCrq(
+                    0,
+                    progressChapterDataTab?.data?.crq_required_gem,
+                    progressChapterDataTab?.data?.crq_reward_awarded,
+                    progressChapterDataTab?.data?.chapter_name,
+                    progressChapterDataTab?.data?.school_id,
+                    progressChapterDataTab?.data?.section_id,
+                    progressChapterDataTab?.data?.is_crq_submit,
+                    progressChapterDataTab?.data?.is_crq_open,
+                    progressChapterDataTab?.data?.is_crq_available,
+                    progressChapterDataTab?.data?.chapter_name,
+                    progressChapterDataTab?.data?.subject_name
+                  );
+                }}
+              >
+                Readiness
+              </button>
+            )}
+            {progressChapterDataTab?.data?.clt_test_id == 0 && (
+              <button
+                className={`tab ${activeTab === "performance" ? "active" : ""}`}
+                onClick={() => {
+                  setActiveTab("performance");
+
+                  handleClt(
+                    0,
+                    progressChapterDataTab?.data?.clt_required_gem,
+                    progressChapterDataTab?.data?.clt_reward_awarded,
+                    progressChapterDataTab?.data?.chapter_name,
+                    progressChapterDataTab?.data?.school_id,
+                    progressChapterDataTab?.data?.section_id,
+                    progressChapterDataTab?.data?.is_clt_submit,
+                    progressChapterDataTab?.data?.is_clt_open,
+                    progressChapterDataTab?.data?.is_clt_available,
+                    progressChapterDataTab?.data?.chapter_name,
+                    progressChapterDataTab?.data?.subject_name
+                  );
+                }}
+              >
+                Milestone
+              </button>
+            )}
+          </div>
+  )}
+        </div> */}
+
+
+
+
+
+        <div className="lu-card-container">
+
+
+              <div
+                className={showKey == 1 ? "progress-card-report" : "progress-card"}
+                onClick={() => handleshow(1)}
+                style={{cursor: 'pointer'}}
+              >
+                <div className="progress-icon">
+                  <Image src={NoIcon} alt="Developing Icon" />
+                </div>
+                <div className="progress-content">
+                  <span className="progress-card-title">Not Attempted</span>
+                  {/* <span className="progress-count">{no_attempt_count}</span> */}
+                  <span className="progress-count">20</span>
+                </div>
+              </div>
+
+              <div
+                className={showKey == 2 ? "progress-card-report" : "progress-card"}
+                onClick={() => handleshow(2)}
+                style={{cursor: 'pointer'}}
+              >
+                <div className="progress-icon">
+                  <Image src={BeginnerIcon} alt="Beginner Icon" />
+                </div>
+                <div className="progress-content">
+                  <span className="progress-card-title">Beginner</span>
+                  {/* <span className="progress-count">{beginner_count}</span> */}
+                  <span className="progress-count">10</span>
+                </div>
+              </div>
+              <div
+                className={showKey == 3 ? "progress-card-report" : "progress-card"}
+                onClick={() => handleshow(3)}
+                style={{cursor: 'pointer'}}
+              >
+                <div className="progress-icon">
+                  <Image src={DevelopingIcon} alt="Developing Icon" />
+                </div>
+                <div className="progress-content">
+                  <span className="progress-card-title">Developing</span>
+                  {/* <span className="progress-count">{developing_count}</span> */}
+                  <span className="progress-count">5</span>
+                </div>
+              </div>
+              <div
+                className={showKey == 4 ? "progress-card-report" : "progress-card"}
+                onClick={() => handleshow(4)}
+                style={{cursor: 'pointer'}}
+              >
+                <div className="progress-icon">
+                  <Image src={ProficientIcon} alt="Proficient Icon" />
+                </div>
+                <div className="progress-content">
+                  <span className="progress-card-title">Proficient</span>
+                  {/* <span className="progress-count">{proficient_count}</span> */}
+                  <span className="progress-count">5</span>
+                </div>
+              </div>
+              <div
+                className={showKey == 5 ? "progress-card-report" : "progress-card"}
+                onClick={() => handleshow(5)}
+                style={{cursor: 'pointer'}}
+              >
+                <div className="progress-icon">
+                  <Image src={MasterIcon} alt="Developing Icon" />
+                </div>
+                <div className="progress-content">
+                  <span className="progress-card-title">Master</span>
+                  {/* <span className="progress-count">{master_count}</span> */}
+                  <span className="progress-count">5</span>
+                </div>
+              </div>
+        </div>
+
+
+
+        {/* Content Section */}
+        
+        <div className="content" style={{ display:"none"}}>
+          {progressChapterDataTab?.data?.data?.topics
+            ?.filter(
+              (item) =>
+                showFilterDiv == "" ||
+                (item.topic_state && item.topic_state == showFilterDiv)
+            ) // Fix: Allow all topics if showfilterdiv is empty
+            .map((item, index) => (
+              <div
+                key={index}
+                className="progress-chapter-content"
+                filter={item.topic_state}
+              >
+                <div
+    style={{
+      background: item.topic_state === "no_attempt"
+        ? "transparent"
+        : "linear-gradient(to right, #90CEFF, #FFFFFF)",
+      cursor: item.topic_state === "master" ? "pointer" : "default",
+    }}
+
+    onClick={
+      item.topic_state == "master"
+        ? () =>
+            handleBoost(
+              item.topic_id,
+              progressChapterDataTab.data.section_id,
+              item.lu_ids_on_that_topic,
+              progressChapterDataTab?.data?.chapter_name,
+              progressChapterDataTab?.data?.subject_name,
+              item.topic_name
+            )
+        : undefined // If topic_state is not 'master', no click event
+    }
+  >
+                  <Image
+                    src={
+                      item.topic_state === "no_attempt"
+                        ? ProgressChapter5
+                        : item.topic_state === "developing"
+                        ? ProgressChapter4
+                        : item.topic_state === "proficient"
+                        ? ProgressChapter3
+                        : item.topic_state === "beginner"
+                        ? ProgressChapter2
+                        : item.topic_state === "master"
+                        ? ProgressChapter1
+                        : ProgressChapter1 // Default fallback
+                    }
+                    alt="Tree"
+                    width={100}
+                    height={100}
+                    className="progress-chapter-tree"
+                  />
+                </div>
+                {/* Chapter Title */}
+                <div style={{ padding: "15px", width: "100%" }}>
+                  <div className="progress-chapter-details">
+                    <h3 className="progress-chapter-title">{item.topic_name}</h3>
+                    {item.review_test && (
+                      <button
+                        onClick={() =>
+                          handleReviewQuestQuiz(
+                            item.topic_id,
+                            item.topic_name,
+                            progressChapterDataTab.data.school_id,
+                            progressChapterDataTab.data.section_id,
+                            item.lu_ids_on_that_topic,
+                            progressChapterDataTab?.data?.chapter_name,
+                            progressChapterDataTab?.data?.subject_name
+                          )
+                        }
+                        style={{ cursor: "pointer" }}
+                      >
+                        <Image
+                          src={ProgressAttempt}
+                          alt="Tree"
+                          width={30}
+                          height={30}
+                        />
+                      </button>
+                    )}
+                  </div>
+
+                  {(item.having_PE ||
+                    item.having_PAA ||
+                    item.having_practice ||
+                    item.review_test) && (
+                    (
+                      <>
+                        {(() => {
+                          if (item.having_PE) {
+                            return (
+                              <button
+                                className="progress-chapter-action progressAtempted"
+                                onClick={() =>
+                                  handleQuestQuiz(
+                                    item.topic_id,
+                                    item.required_gem,
+                                    item.reward_awarded,
+                                    item.topic_name,
+                                    progressChapterDataTab.data.school_id,
+                                    progressChapterDataTab.data.section_id,
+                                    item.is_topic_submit,
+                                    item.is_topic_open,
+                                    progressChapterDataTab?.data?.chapter_name,
+                                    progressChapterDataTab?.data?.subject_name
+                                  )
+                                }
+                              >
+                                {item.is_topic_open
+                                  ? "Resume Quest"
+                                  : "Attempt Quest"}
+                              </button>
+                            );
+                          } else if (
+                            item.having_PAA &&
+                            item.topic_state !== "master"
+                          ) {
+                            return (
+                              <button
+                                className="progress-chapter-action progressAtempted progressBooster"
+                                onClick={() =>
+                                  handleBoost(
+                                    item.topic_id,
+                                    progressChapterDataTab.data.section_id,
+                                    item.lu_ids_on_that_topic,
+                                    progressChapterDataTab?.data?.chapter_name,
+                                    progressChapterDataTab?.data?.subject_name,
+                                    item.topic_name
+                                  )
+                                }
+                              >
+                                Boost
+                                <Image
+                                  src={ProgressLamp}
+                                  alt="Boost Icon"
+                                  width={20}
+                                  height={20}
+                                  className="button-icon"
+                                />
+                              </button>
+                            );
+                          }
+                        })()}
+                      </>
+                    ))}
+                </div>
+              </div>
+            ))}
+        </div>
+
+        <div className="progress-chapter-static">
+          <div className="popup-center">
               <Image
-                src={ProgressPopupTree}
-                alt="Boost Icon"
-                width={180}
-                height={180}
+                src={ProgressChapterStaticImg}
+                alt="Readiness Pink"
+                className="progress-popup-icon"
+                width={250}
+                height={250}
               />
             </div>
-            <div className="progressPopupContent">
-              <h3>You are almost ready for the chapter.</h3>
-              <div className="progressConceptBox">
+
+            <div className="progress-chapter-static-content">
+              <h3>Hey Explorer!</h3>
+              <p>Looks like none of your topics are at the &quot;Beginner&quot; level right now.</p>
+            </div>
+
+        </div>
+
+
+        {isPopupOpen && (
+          <div className="modal-overlay">
+            <div className="progress-modal-content" ref={modalRef} onClick={(e) => e.stopPropagation()}>
+              <h2>Comparison of Large Numbers</h2>
+              <div className="button-icon">
                 <Image
-                  src={ProgressConcept}
+                  src={ProgressPopupTree}
                   alt="Boost Icon"
-                  width={20}
-                  height={20}
+                  width={180}
+                  height={180}
                 />
-                <p>Concepts that need practice:</p>
               </div>
-              <div className="progressConceptList">
-                <p>
-                  Rule of difference between three digit number and number
-                  obtained by reversing
-                </p>
-                <p>
-                  Rule of difference between three digit number and number
-                  obtained by reversing
-                </p>
-                <p>
-                  Rule of difference between three digit number and number
-                  obtained by reversing
-                </p>
-              </div>
-              <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                <button className="progressBooster">
-                  Boost
+              <div className="progressPopupContent">
+                <h3>You are almost ready for the chapter.</h3>
+                <div className="progressConceptBox">
                   <Image
-                    src={ProgressLamp}
+                    src={ProgressConcept}
                     alt="Boost Icon"
                     width={20}
                     height={20}
-                    className="button-icon"
                   />
-                </button>
-              </div>
-            </div>
-            <div className="quiz-popup-btn">
-              <button className="cancel-btn">Cancel</button>
-              <button className="yes-btn">Yes</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {questPopShow && (
-        <div className="popup-overlay">
-          <div className="popup-box" ref={questPopupRef}>
-            <div
-              className="popup-header"
-              style={{ justifyContent: "space-between" }}
-            >
-              <div className="popup-header-left">
-                <h2>Quest</h2>
-                <span>{topicName}</span>
-              </div>
-              <button
-                className="close-btn"
-                onClick={() => handleClosePopup()}
-                style={{ position: "relative" }}
-              >
-                {" "}
-                <RxCross2 />
-              </button>
-            </div>
-            <div className="popup-center">
-              <span>
-                <Image
-                  src={Coin}
-                  alt="Discovery Coins"
-                  width={25}
-                  height={25}
-                />
-                +{/* {rewardawarded} */}
-                {rewardPoint}
-              </span>
-              <Image
-                src={ReadinessPink}
-                alt="Readiness Pink"
-                className="progress-popup-icon"
-              />
-            </div>
-            <div className="popup-content" style={{ marginTop: "0px" }}>
-              <h3>{heading}</h3>
-              <p>{subHeading}</p>
-            </div>
-            <div className="popup-footer">
-            {/* href={testUrl} */}
-              <button  onClick={() => {
-                  handleQuestionRedirect();
-                }} className="understood-btn gem-btn">
-                {isSave ? (
-                  "Resume"
-                ) : (
-                  <>
-                    Start (Use {gems}{" "}
-                    <Image
-                      src={Gems}
-                      alt="Discovery Coins"
-                      width={20}
-                      height={20}
-                    />
-                    )
-                  </>
-                )}
-              </button>
-              <div className="three-dots">
-                <span
-                  style={{
-                    color: "#FD6845",
-                    fontWeight: "700",
-                    fontSize: "14",
-                  }}
-                >
-                  {" "}
-                  P.S. You can submit this quiz only once.
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {crqPopShow && (
-        <div className="popup-overlay">
-          <div className="popup-box" ref={crqPopupRef}>
-            <div
-              className="popup-header"
-              style={{ justifyContent: "space-between" }}
-            >
-              <div className="popup-header-left">
-                <h2>{poptype == 0 ? "Readiness" : "Milestone"}</h2>
-                <span>{topicName}</span>
-              </div>
-              <button
-                className="close-btn"
-                onClick={() => setcrqPopShow(false)}
-                style={{ position: "relative" }}
-              >
-                {" "}
-                <RxCross2 />
-              </button>
-            </div>
-            <div className="popup-center">
-              <span>
-                <Image
-                  src={Coin}
-                  alt="Discovery Coins"
-                  width={25}
-                  height={25}
-                />
-                +{/* {rewardawarded} */}
-                {rewardPoint}
-              </span>
-              <Image
-                src={ReadinessPink}
-                alt="Readiness Pink"
-                className="progress-popup-icon"
-              />
-            </div>
-            <div className="popup-content" style={{ marginTop: "0px" }}>
-              <h3>{heading}</h3>
-              <p>{subHeading}</p>
-            </div>
-            <div className="popup-footer">
-              <button onClick={() => {
-                  handleQuestionRedirect();
-                }} className="understood-btn gem-btn">
-                {isSave ? (
-                  "Resume"
-                ) : (
-                  <>
-                    Start (Use {gems}{" "}
-                    <Image
-                      src={Gems}
-                      alt="Discovery Coins"
-                      width={20}
-                      height={20}
-                    />
-                    )
-                  </>
-                )}
-              </button>
-              <div className="three-dots">
-                <span
-                  style={{
-                    color: "#FD6845",
-                    fontWeight: "700",
-                    fontSize: "14",
-                  }}
-                >
-                  {" "}
-                  P.S. You can submit this quiz only once.
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {oopspopShow && (
-        <div className="popup-overlay">
-          <div className="popup-box oops-popup" ref={oopsPopupRef}>
-            <div className="dfa">
-              <Image
-                src={Oops}
-                alt="Icon"
-                className="background-icon"
-                style={{ marginLeft: "10%" }}
-              />
-            </div>
-            <div className="popup-content">
-              <h3 style={{ color: "#5E5E5E", marginBottom: "12px" }}>
-                You need 1 gems to attempt this quiz. Buy them using discovery
-                coins.
-              </h3>
-            </div>
-            <div className="popup-footer">
-              <button
-                onClick={() => {
-                  handleBuyGem();
-                  setOopspopShow(false);
-                  setCallBuyHome(true);
-                }}
-                className="understood-btn"
-              >
-                Buy Now
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {isPopupOpenFeedback && (
-        <div className="modal-overlay">
-          <div className="progress-modal-content" ref={feedbackPopupRef} onClick={(e) => e.stopPropagation()}>
-            {/* FeedbackData */}
-            <h2>{popupTitle}</h2>
-            <div className="button-icon">
-              <Image
-                src={
-                  feedbackData.icon_tag == "developing"
-                    ? feedback2
-                    : feedbackData.icon_tag == "proficient"
-                    ? feedback3
-                    : feedbackData.icon_tag == "beginner"
-                    ? feedback1
-                    : feedbackData.icon_tag == "master"
-                    ? feedback4
-                    : feedback1 // Default fallback
-                }
-                alt="Boost Icon"
-                width={180}
-                height={180}
-              />
-            </div>
-            <div className="progressPopupContent">
-                <h3>
-                  <Typewriter
-                    onInit={(typewriter) => {
-                      typewriter
-                        .typeString(feedbackData.feedback_msg)
-                        .start();
-                    }}
-                    options={{
-                      cursor: "",
-                      delay: 10,
-                      loop: false,
-                      autoStart: false,
-                    }}
-                  />
-                </h3>
-              
-              <div className="progressConceptList">
-                {feedbackData?.lu_list?.length > 0 && (
-                  <>
-                    <div className="progressConceptBox">
-                      <Image
-                        src={ProgressConcept}
-                        alt="Boost Icon"
-                        width={20}
-                        height={20}
-                      />
-                      <p>
-                        <Typewriter
-                          onInit={(typewriter) => {
-                            typewriter
-                              .typeString( "Concepts that need practice:")
-                              .start();
-                          }}
-                          options={{
-                            cursor: "",
-                            delay: 10,
-                            loop: false,
-                            autoStart: false,
-                          }}
-                        />
-                      </p>
-                    </div>
-                    {feedbackData?.lu_list?.map((item, index) => (
-                      <p key={index}>
-                         <Typewriter
-                            onInit={(typewriter) => {
-                              typewriter
-                                .typeString(item.lu_name)
-                                .start();
-                            }}
-                            options={{
-                              cursor: "",
-                              delay: 10,
-                              loop: false,
-                              autoStart: false,
-                            }}
-                          />
-                      </p>
-                    ))}
-                  </>
-                )}
-              </div>
-
-              {feedbackData?.quiz_type === "PE" && (
+                  <p>Concepts that need practice:</p>
+                </div>
+                <div className="progressConceptList">
+                  <p>
+                    Rule of difference between three digit number and number
+                    obtained by reversing
+                  </p>
+                  <p>
+                    Rule of difference between three digit number and number
+                    obtained by reversing
+                  </p>
+                  <p>
+                    Rule of difference between three digit number and number
+                    obtained by reversing
+                  </p>
+                </div>
                 <div style={{ display: "flex", justifyContent: "flex-end" }}>
                   <button className="progressBooster">
                     Boost
@@ -1294,149 +1112,272 @@ const Progress = ({
                     />
                   </button>
                 </div>
-              )}
-            </div>
-            <div className="quiz-popup-btn">
-              <button className="cancel-btn" onClick={handleGoHomeCRQ}>
-                Go to journey
-              </button>
-              <button className="yes-btn" onClick={handlereviewCRQ}>
-                Review my attempt
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {isPopupOpenFeedbackClt && (
-        <div className="modal-overlay">
-          <div className="progress-modal-content-progressbar" ref={feedbackCltPopupRef} onClick={(e) => e.stopPropagation()} style={{ padding: "0px" }}>
-            <div className="progress-modal-progressbar">
-              <h2 style={{ padding: "20px", marginBottom: "10px" }}>
-                {popupTitle}
-              </h2>
-
-              <div style={{ position: "relative", top: "10px" }}>
-                {validSequenceClt.length > 0 ? (
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      width: `${progressClt}%`,
-                      transition: "width 0.3s ease-in-out",
-                      position: "relative",
-                      top: "20px",
-                      zIndex: "10",
-                      minHeight: "30px",
-                    }}
-                  >
-                    {validSequenceClt.map(
-                      (num, i) => (
-                        (
-                          <div
-                            key={i}
-                            style={{
-                              display: "flex",
-                              justifyContent: "center",
-                              alignItems: "center",
-                              flex: 1,
-                            }}
-                          >
-                            <Image
-                              src={imageMap[num]}
-                              alt="progress stage"
-                              width={35}
-                              height={35}
-                            />
-                          </div>
-                        )
-                      )
-                    )}
-                  </div>
-                ) : (
-                  <div style={{ minHeight: "35px" }}></div>
-                )}
-
-                <div className="progress-flowerbar-background">
-                  <div
-                    className="progress-flowerbar-fill"
-                    style={{ width: `${progressClt}%` }}
-                  ></div>
-                </div>
-                <div className="progress-bar">
-                  <div
-                    className="progress-fill"
-                    style={{ width: `${progressClt}%` }}
-                  ></div>
-                </div>
+              </div>
+              <div className="quiz-popup-btn">
+                <button className="cancel-btn">Cancel</button>
+                <button className="yes-btn">Yes</button>
               </div>
             </div>
+          </div>
+        )}
 
-            <div className="progressPopupContent" style={{ margin: "20px" }}>
-              {/* <h3>{feedbackData.feedback_msg}</h3> */}
-              <h3>
-                  <Typewriter
-                    onInit={(typewriter) => {
-                      typewriter
-                        .typeString(feedbackData.feedback_msg)
-                        .start();
-                    }}
-                    options={{
-                      cursor: "",
-                      delay: 10,
-                      loop: false,
-                      autoStart: false,
-                    }}
+        {questPopShow && (
+          <div className="popup-overlay">
+            <div className="popup-box" ref={questPopupRef}>
+              <div
+                className="popup-header"
+                style={{ justifyContent: "space-between" }}
+              >
+                <div className="popup-header-left">
+                  <h2>Quest</h2>
+                  <span>{topicName}</span>
+                </div>
+                <button
+                  className="close-btn"
+                  onClick={() => handleClosePopup()}
+                  style={{ position: "relative" }}
+                >
+                  {" "}
+                  <RxCross2 />
+                </button>
+              </div>
+              <div className="popup-center">
+                <span>
+                  <Image
+                    src={Coin}
+                    alt="Discovery Coins"
+                    width={25}
+                    height={25}
                   />
-                </h3>
-
-              <div className="progressConceptList">
-                {feedbackData?.lu_list?.length > 0 && (
-                  <>
-                    <div className="progressConceptBox">
+                  +{/* {rewardawarded} */}
+                  {rewardPoint}
+                </span>
+                <Image
+                  src={ReadinessPink}
+                  alt="Readiness Pink"
+                  className="progress-popup-icon"
+                />
+              </div>
+              <div className="popup-content" style={{ marginTop: "0px" }}>
+                <h3>{heading}</h3>
+                <p>{subHeading}</p>
+              </div>
+              <div className="popup-footer">
+              {/* href={testUrl} */}
+                <button  onClick={() => {
+                    handleQuestionRedirect();
+                  }} className="understood-btn gem-btn">
+                  {isSave ? (
+                    "Resume"
+                  ) : (
+                    <>
+                      Start (Use {gems}{" "}
                       <Image
-                        src={ProgressConcept}
-                        alt="Boost Icon"
+                        src={Gems}
+                        alt="Discovery Coins"
                         width={20}
                         height={20}
                       />
-                      <p>
-                        <Typewriter
-                          onInit={(typewriter) => {
-                            typewriter
-                              .typeString( "Concepts that need practice:")
-                              .start();
-                          }}
-                          options={{
-                            cursor: "",
-                            delay: 10,
-                            loop: false,
-                            autoStart: false,
-                          }}
+                      )
+                    </>
+                  )}
+                </button>
+                <div className="three-dots">
+                  <span
+                    style={{
+                      color: "#FD6845",
+                      fontWeight: "700",
+                      fontSize: "14",
+                    }}
+                  >
+                    {" "}
+                    P.S. You can submit this quiz only once.
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {crqPopShow && (
+          <div className="popup-overlay">
+            <div className="popup-box" ref={crqPopupRef}>
+              <div
+                className="popup-header"
+                style={{ justifyContent: "space-between" }}
+              >
+                <div className="popup-header-left">
+                  <h2>{poptype == 0 ? "Readiness" : "Milestone"}</h2>
+                  <span>{topicName}</span>
+                </div>
+                <button
+                  className="close-btn"
+                  onClick={() => setcrqPopShow(false)}
+                  style={{ position: "relative" }}
+                >
+                  {" "}
+                  <RxCross2 />
+                </button>
+              </div>
+              <div className="popup-center">
+                <span>
+                  <Image
+                    src={Coin}
+                    alt="Discovery Coins"
+                    width={25}
+                    height={25}
+                  />
+                  +{/* {rewardawarded} */}
+                  {rewardPoint}
+                </span>
+                <Image
+                  src={ReadinessPink}
+                  alt="Readiness Pink"
+                  className="progress-popup-icon"
+                />
+              </div>
+              <div className="popup-content" style={{ marginTop: "0px" }}>
+                <h3>{heading}</h3>
+                <p>{subHeading}</p>
+              </div>
+              <div className="popup-footer">
+                <button onClick={() => {
+                    handleQuestionRedirect();
+                  }} className="understood-btn gem-btn">
+                  {isSave ? (
+                    "Resume"
+                  ) : (
+                    <>
+                      Start (Use {gems}{" "}
+                      <Image
+                        src={Gems}
+                        alt="Discovery Coins"
+                        width={20}
+                        height={20}
+                      />
+                      )
+                    </>
+                  )}
+                </button>
+                <div className="three-dots">
+                  <span
+                    style={{
+                      color: "#FD6845",
+                      fontWeight: "700",
+                      fontSize: "14",
+                    }}
+                  >
+                    {" "}
+                    P.S. You can submit this quiz only once.
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {oopspopShow && (
+          <div className="popup-overlay">
+            <div className="popup-box oops-popup" ref={oopsPopupRef}>
+              <div className="dfa">
+                <Image
+                  src={Oops}
+                  alt="Icon"
+                  className="background-icon"
+                  style={{ marginLeft: "10%" }}
+                />
+              </div>
+              <div className="popup-content">
+                <h3 style={{ color: "#5E5E5E", marginBottom: "12px" }}>
+                  You need 1 gems to attempt this quiz. Buy them using discovery
+                  coins.
+                </h3>
+              </div>
+              <div className="popup-footer">
+                <button
+                  onClick={() => {
+                    handleBuyGem();
+                    setOopspopShow(false);
+                    setCallBuyHome(true);
+                  }}
+                  className="understood-btn"
+                >
+                  Buy Now
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {isPopupOpenFeedback && (
+          <div className="modal-overlay">
+            <div className="progress-modal-content" ref={feedbackPopupRef} onClick={(e) => e.stopPropagation()}>
+              {/* FeedbackData */}
+              <h2>{popupTitle}</h2>
+              <div className="button-icon">
+                <Image
+                  src={
+                    feedbackData.icon_tag == "developing"
+                      ? feedback2
+                      : feedbackData.icon_tag == "proficient"
+                      ? feedback3
+                      : feedbackData.icon_tag == "beginner"
+                      ? feedback1
+                      : feedbackData.icon_tag == "master"
+                      ? feedback4
+                      : feedback1 // Default fallback
+                  }
+                  alt="Boost Icon"
+                  width={180}
+                  height={180}
+                />
+              </div>
+              <div className="progressPopupContent">
+                  <h3>
+                    <Typewriter
+                      onInit={(typewriter) => {
+                        typewriter
+                          .typeString(feedbackData.feedback_msg)
+                          .start();
+                      }}
+                      options={{
+                        cursor: "",
+                        delay: 10,
+                        loop: false,
+                        autoStart: false,
+                      }}
+                    />
+                  </h3>
+                
+                <div className="progressConceptList">
+                  {feedbackData?.lu_list?.length > 0 && (
+                    <>
+                      <div className="progressConceptBox">
+                        <Image
+                          src={ProgressConcept}
+                          alt="Boost Icon"
+                          width={20}
+                          height={20}
                         />
-                      </p>
-                    </div>
-                    {feedbackData.lu_list.map((item, index) => (
-                      <div className="dfjs" key={index} style={{ gap: "10px" }}>
-                        <div className="progress-icon">
-                          <Image
-                            src={
-                              item.lu_status === "developing"
-                                ? DevelopingIcon
-                                : item.lu_status === "proficient"
-                                ? ProficientIcon
-                                : item.lu_status === "beginner"
-                                ? BeginnerIcon
-                                : item.lu_status === "master"
-                                ? MasterIcon
-                                : BeginnerIcon // Default fallback
-                            }
-                            alt="Progress Icon"
+                        <p>
+                          <Typewriter
+                            onInit={(typewriter) => {
+                              typewriter
+                                .typeString( "Concepts that need practice:")
+                                .start();
+                            }}
+                            options={{
+                              cursor: "",
+                              delay: 10,
+                              loop: false,
+                              autoStart: false,
+                            }}
                           />
-                        </div>
-                          <p>
-                            <Typewriter
+                        </p>
+                      </div>
+                      {feedbackData?.lu_list?.map((item, index) => (
+                        <p key={index}>
+                          <Typewriter
                               onInit={(typewriter) => {
                                 typewriter
                                   .typeString(item.lu_name)
@@ -1449,109 +1390,353 @@ const Progress = ({
                                 autoStart: false,
                               }}
                             />
-                          </p>
-                      </div>
-                    ))}
-                  </>
+                        </p>
+                      ))}
+                    </>
+                  )}
+                </div>
+
+                {feedbackData?.quiz_type === "PE" && (
+                  <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                    <button className="progressBooster">
+                      Boost
+                      <Image
+                        src={ProgressLamp}
+                        alt="Boost Icon"
+                        width={20}
+                        height={20}
+                        className="button-icon"
+                      />
+                    </button>
+                  </div>
                 )}
               </div>
-            </div>
-            <div className="quiz-popup-btn" style={{ margin: "20px" }}>
-              <button className="cancel-btn" onClick={handleGoHomeCLT}>
-                Go to journey
-              </button>
-              <button className="yes-btn" onClick={handlereviewCLT}>
-                Review my attempt
-              </button>
+              <div className="quiz-popup-btn">
+                <button className="cancel-btn" onClick={handleGoHomeCRQ}>
+                  Go to journey
+                </button>
+                <button className="yes-btn" onClick={handlereviewCRQ}>
+                  Review my attempt
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-      {/* {isBoosterPopupOpen && (
-        <div className="popup-overlay">
-          <div className="quiz-popup-box" ref={boosterPopupRef} style={{ width: "450px" }}>
-            <h3 style={{ marginBottom: "20px" }}>
-              Hey Explorer, we are loading your progress for this topic:
-            </h3>
-            <p>{topicNameBoost}</p>
-            <div className="quiz-popup-btn" style={{ marginTop: "30px" }}>
-              <div className=" customProgressWrapper">
-                <div
-                  className="customProgressBar"
-                  style={{
-                    width: `${progress}%`,
-                  }}
-                >
+        )}
+
+        {isPopupOpenFeedbackClt && (
+          <div className="modal-overlay">
+            <div className="progress-modal-content-progressbar" ref={feedbackCltPopupRef} onClick={(e) => e.stopPropagation()} style={{ padding: "0px" }}>
+              <div className="progress-modal-progressbar">
+                <h2 style={{ padding: "20px", marginBottom: "10px" }}>
+                  {popupTitle}
+                </h2>
+
+                <div style={{ position: "relative", top: "10px" }}>
+                  {validSequenceClt.length > 0 ? (
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        width: `${progressClt}%`,
+                        transition: "width 0.3s ease-in-out",
+                        position: "relative",
+                        top: "20px",
+                        zIndex: "10",
+                        minHeight: "30px",
+                      }}
+                    >
+                      {validSequenceClt.map(
+                        (num, i) => (
+                          (
+                            <div
+                              key={i}
+                              style={{
+                                display: "flex",
+                                justifyContent: "center",
+                                alignItems: "center",
+                                flex: 1,
+                              }}
+                            >
+                              <Image
+                                src={imageMap[num]}
+                                alt="progress stage"
+                                width={35}
+                                height={35}
+                              />
+                            </div>
+                          )
+                        )
+                      )}
+                    </div>
+                  ) : (
+                    <div style={{ minHeight: "35px" }}></div>
+                  )}
+
+                  <div className="progress-flowerbar-background">
+                    <div
+                      className="progress-flowerbar-fill"
+                      style={{ width: `${progressClt}%` }}
+                    ></div>
+                  </div>
+                  <div className="progress-bar">
+                    <div
+                      className="progress-fill"
+                      style={{ width: `${progressClt}%` }}
+                    ></div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="progressPopupContent" style={{ margin: "20px" }}>
+                {/* <h3>{feedbackData.feedback_msg}</h3> */}
+                <h3>
+                    <Typewriter
+                      onInit={(typewriter) => {
+                        typewriter
+                          .typeString(feedbackData.feedback_msg)
+                          .start();
+                      }}
+                      options={{
+                        cursor: "",
+                        delay: 10,
+                        loop: false,
+                        autoStart: false,
+                      }}
+                    />
+                  </h3>
+
+                <div className="progressConceptList">
+                  {feedbackData?.lu_list?.length > 0 && (
+                    <>
+                      <div className="progressConceptBox">
+                        <Image
+                          src={ProgressConcept}
+                          alt="Boost Icon"
+                          width={20}
+                          height={20}
+                        />
+                        <p>
+                          <Typewriter
+                            onInit={(typewriter) => {
+                              typewriter
+                                .typeString( "Concepts that need practice:")
+                                .start();
+                            }}
+                            options={{
+                              cursor: "",
+                              delay: 10,
+                              loop: false,
+                              autoStart: false,
+                            }}
+                          />
+                        </p>
+                      </div>
+                      {feedbackData.lu_list.map((item, index) => (
+                        <div className="dfjs" key={index} style={{ gap: "10px" }}>
+                          <div className="progress-icon">
+                            <Image
+                              src={
+                                item.lu_status === "developing"
+                                  ? DevelopingIcon
+                                  : item.lu_status === "proficient"
+                                  ? ProficientIcon
+                                  : item.lu_status === "beginner"
+                                  ? BeginnerIcon
+                                  : item.lu_status === "master"
+                                  ? MasterIcon
+                                  : BeginnerIcon // Default fallback
+                              }
+                              alt="Progress Icon"
+                            />
+                          </div>
+                            <p>
+                              <Typewriter
+                                onInit={(typewriter) => {
+                                  typewriter
+                                    .typeString(item.lu_name)
+                                    .start();
+                                }}
+                                options={{
+                                  cursor: "",
+                                  delay: 10,
+                                  loop: false,
+                                  autoStart: false,
+                                }}
+                              />
+                            </p>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                </div>
+              </div>
+              <div className="quiz-popup-btn" style={{ margin: "20px" }}>
+                <button className="cancel-btn" onClick={handleGoHomeCLT}>
+                  Go to journey
+                </button>
+                <button className="yes-btn" onClick={handlereviewCLT}>
+                  Review my attempt
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        {/* {isBoosterPopupOpen && (
+          <div className="popup-overlay">
+            <div className="quiz-popup-box" ref={boosterPopupRef} style={{ width: "450px" }}>
+              <h3 style={{ marginBottom: "20px" }}>
+                Hey Explorer, we are loading your progress for this topic:
+              </h3>
+              <p>{topicNameBoost}</p>
+              <div className="quiz-popup-btn" style={{ marginTop: "30px" }}>
+                <div className=" customProgressWrapper">
+                  <div
+                    className="customProgressBar"
+                    style={{
+                      width: `${progress}%`,
+                    }}
+                  >
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      )} */}
+        )} */}
 
-      {isBoosterPopupOpen && (
-        <div className="popup-overlay">
-          <div
-            className="booster-popup-box"
-            ref={boosterPopupRef}
-            style={{
-              backgroundImage: `url('../images/studentimg/booster-gini-bg.png')`,
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "center",
-              backgroundSize: "cover",
-              minWidth:'500',
-              minHeight:'450px'
-            }}
-          >
-                  <Image
-                    src={JinnyLampbgImg}
-                    alt="Accuracy"
-                    width={200}
-                    height={200}
-                  />
-                  <div style={{width:'80%' , margin:'0 auto'}}>
-                    <h5 style={{ marginBottom: "20px" }}>
-                        Launching your personalized journey to boost mastery of the topic
-                    </h5>
-                    <p>{isBoosterheading}</p>
-                    <div className="popup-footer">
-                      <button className="understood-btn" onClick={() => handleBoosterRedirect()}
-                      >
-                      Let’s Go
-                      </button>
+        {isBoosterPopupOpen && (
+          <div className="popup-overlay">
+            <div
+              className="booster-popup-box"
+              ref={boosterPopupRef}
+              style={{
+                backgroundImage: `url('../images/studentimg/booster-gini-bg.png')`,
+                backgroundRepeat: "no-repeat",
+                backgroundPosition: "center",
+                backgroundSize: "cover",
+                minWidth:'500',
+                minHeight:'450px'
+              }}
+            >
+                    <Image
+                      src={JinnyLampbgImg}
+                      alt="Accuracy"
+                      width={200}
+                      height={200}
+                    />
+                    <div style={{width:'80%' , margin:'0 auto'}}>
+                      <h5 style={{ marginBottom: "20px" }}>
+                          Launching your personalized journey to boost mastery of the topic
+                      </h5>
+                      <p>{isBoosterheading}</p>
+                      <div className="popup-footer">
+                        <button className="understood-btn" onClick={() => handleBoosterRedirect()}
+                        >
+                        Let’s Go
+                        </button>
+                      </div>
                     </div>
-                  </div>
-          </div>
-        </div>
-      )}
-      {reviewPopClaimShow && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <div className="modal-body">
-              <h2>Congratulations!</h2>
-              <Image src={popupImg} alt="Badge Popup" className="popup-img" />
-              <h3 className="modal-badge-title">
-                <span>
-                  <Image
-                    src={Coin}
-                    alt="Discovery Coins"
-                    width={25}
-                    height={25}
-                  />
-                  +{localStorage.getItem("review")}
-                </span>
-              </h3>
-              <p className="modal-badge-description">
-                You have earned {localStorage.getItem("review")} discovery coins
-                for reviewing your attempt.
-              </p>
-              <button className="claim-btn" onClick={handleCloseClaimShow}>
-                Claim
-              </button>
             </div>
           </div>
+        )}
+        {reviewPopClaimShow && (
+          <div className="modal-overlay">
+            <div className="modal-content">
+              <div className="modal-body">
+                <h2>Congratulations!</h2>
+                <Image src={popupImg} alt="Badge Popup" className="popup-img" />
+                <h3 className="modal-badge-title">
+                  <span>
+                    <Image
+                      src={Coin}
+                      alt="Discovery Coins"
+                      width={25}
+                      height={25}
+                    />
+                    +{localStorage.getItem("review")}
+                  </span>
+                </h3>
+                <p className="modal-badge-description">
+                  You have earned {localStorage.getItem("review")} discovery coins
+                  for reviewing your attempt.
+                </p>
+                <button className="claim-btn" onClick={handleCloseClaimShow}>
+                  Claim
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         </div>
-      )}
+
+        <div className="progress-chapter-right-container">
+
+            {progressChapterDataTab?.data?.crq_test_id == 0 && (
+            <div className="progress-card-report" onClick={() => {
+                  setActiveTab("readiness");
+                  handleCrq(
+                    0,
+                    progressChapterDataTab?.data?.crq_required_gem,
+                    progressChapterDataTab?.data?.crq_reward_awarded,
+                    progressChapterDataTab?.data?.chapter_name,
+                    progressChapterDataTab?.data?.school_id,
+                    progressChapterDataTab?.data?.section_id,
+                    progressChapterDataTab?.data?.is_crq_submit,
+                    progressChapterDataTab?.data?.is_crq_open,
+                    progressChapterDataTab?.data?.is_crq_available,
+                    progressChapterDataTab?.data?.chapter_name,
+                    progressChapterDataTab?.data?.subject_name
+                  );
+                }}>
+              <div className="cardimg">
+                <Image
+                  src={ProgressNewReadiness}
+                  alt="Developing Icon"
+                  width={30}
+                  height={30}
+                  className="responsive-img1"
+                />
+              </div>
+              <div className="progress-content">
+                <span className="progressRightText">Readiness </span>
+              </div>
+            </div>
+            )}
+            {progressChapterDataTab?.data?.clt_test_id == 0 && (
+            <div className="progress-card-report" onClick={() => {
+                  setActiveTab("performance");
+
+                  handleClt(
+                    0,
+                    progressChapterDataTab?.data?.clt_required_gem,
+                    progressChapterDataTab?.data?.clt_reward_awarded,
+                    progressChapterDataTab?.data?.chapter_name,
+                    progressChapterDataTab?.data?.school_id,
+                    progressChapterDataTab?.data?.section_id,
+                    progressChapterDataTab?.data?.is_clt_submit,
+                    progressChapterDataTab?.data?.is_clt_open,
+                    progressChapterDataTab?.data?.is_clt_available,
+                    progressChapterDataTab?.data?.chapter_name,
+                    progressChapterDataTab?.data?.subject_name
+                  );
+                }}>
+              <div className="cardimg">
+                <Image
+                  src={ProgressNewMilestone}
+                  alt="Developing Icon"
+                  width={30}
+                  height={30}
+                  className="responsive-img1"
+                />
+              </div>
+              <div className="progress-content">
+                <span className="progressRightText">Milestone </span>
+              </div>
+            </div>
+            )}
+        
+        </div>
 
       {isLoader ? <Loader /> : ""}
     </div>
