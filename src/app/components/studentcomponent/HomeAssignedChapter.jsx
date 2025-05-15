@@ -792,10 +792,6 @@ const handleTooltipToggle = (tooltipId) => {
                                     height={70}
                                     className="progress-icon responsive-img3"
                                     alt="Image"
-                                    style={{
-                                      left: "-40px",
-                                      position: "relative",
-                                    }}
                                   />
                                 )}
                               </span>

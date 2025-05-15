@@ -474,6 +474,10 @@ const Mensuration = () => {
     setShowAnswer(!showAnswer);
   };
 
+  useEffect(() => {
+    setShowAnswer(false);
+  }, [selectedAssignment]);
+
   const handleQuestionData = async (class_id, chapter_id, course_id, topic_id, type) => {
     setIsLoader(true);
     setView('teacher');
@@ -1079,9 +1083,9 @@ const Mensuration = () => {
                   </>
                 )}
               <div className="action-section topic-title mt30">
-                <div className="due-date df">
+                <>
                   {isMilestoneVisible ? null : (
-                    <>
+                    <div className="due-date df">
                       <label htmlFor="due-date">Due Date</label>
                       <input
                         type="date"
@@ -1095,59 +1099,67 @@ const Mensuration = () => {
                             : new Date().toISOString().split("T")[0]
                         }
                       />
-                    </>
+                    </div>
                   )}
-                </div>
+                </>
 
-                {/* isAllTopicsAssigned == false && ChapterData?.chapter_status === "completed"
-                                                        ? "" : */}
+                {/* isAllTopicsAssigned == false && ChapterData?.chapter_status === "completed" ? "" : */}
                 {!isAllTopicsAssigned &&
-                  ChapterData?.chapter_status === "completed" ? <button
-                    className="no-Button"
-                    style={
-                      !isMilestoneVisible
-                        ? { }
-                        : {}
-                    }
-                    onClick={() => handleChapterReportClick(ChapterData.class_id, ChapterData.course_id, ChapterData.chapter_id, ChapterData.grade)}
-                  >
-                  View Reports
-                </button> : (
+                  ChapterData?.chapter_status === "completed" ? 
+                  <div className="complition-assign">
+                    <div>
 
-                  <>
+                    </div>
+                    <button
+                      className="no-Button"
+                      style={
+                        !isMilestoneVisible
+                          ? {}
+                          : {}
+                      }
+                      onClick={() => handleChapterReportClick(ChapterData.class_id, ChapterData.course_id, ChapterData.chapter_id, ChapterData.grade)}
+                    >
+                    View Reports
+                    </button>
+                  </div>
 
-                    {
-                      ChapterData?.chapter_status === "completed" ? (
-                        <div className="dfa" style={{ gap: "10px" }}>
-                          <div className="due-date df" style={{ gap: "5px" }}>
-                            <label htmlFor="due-date">Start Date</label>
-                            <input
-                              type="date"
-                              id="due-date"
-                              value={startDate}
-                              onChange={(e) => setStartDate(e.target.value)}
-                              disabled
-                            />
+                   : (
+
+                  <div className="complition-assign">
+                    <div> 
+                        {
+                        ChapterData?.chapter_status === "completed" ? (
+                          <div className="dfa" style={{ gap: "10px" }}>
+                            <div className="due-date df" style={{ gap: "5px" }}>
+                              <label htmlFor="due-date">Start Date</label>
+                              <input
+                                type="date"
+                                id="due-date"
+                                value={startDate}
+                                onChange={(e) => setStartDate(e.target.value)}
+                                disabled
+                              />
+                            </div>
+
+                            <div className="due-date df" style={{ gap: "5px" }}>
+                              <label htmlFor="due-date">Due Date</label>
+                              <input
+                                type="date"
+                                id="due-date"
+                                value={dueDateTopic}
+                                onChange={(e) => setDueDateTopic(e.target.value)}
+                                min={
+                                  startDate && !isNaN(startDate)
+                                    ? new Date(startDate * 1000).toISOString().split("T")[0]
+                                    : new Date().toISOString().split("T")[0]
+                                }
+                              />
+                            </div>
                           </div>
+                        ) : null}
+                    </div>
 
-                          <div className="due-date df" style={{ gap: "5px" }}>
-                            <label htmlFor="due-date">Due Date</label>
-                            <input
-                              type="date"
-                              id="due-date"
-                              value={dueDateTopic}
-                              onChange={(e) => setDueDateTopic(e.target.value)}
-                              min={
-                                startDate && !isNaN(startDate)
-                                  ? new Date(startDate * 1000).toISOString().split("T")[0]
-                                  : new Date().toISOString().split("T")[0]
-                              }
-                            />
-                          </div>
-                        </div>
-                      ) : null}
-
-                    <div className='mt30 dfa' style={{ gap: "10px" }}>
+                    <div className='mt20 dfa' style={{ gap: "10px" }}>
                       <button
                         onClick={() =>
                           ChapterData?.chapter_status === "completed"
@@ -1189,9 +1201,14 @@ const Mensuration = () => {
 
                       ) : null}
                     </div>
-                  </>
+                  </div>
                 )}
               </div>
+
+
+
+
+
               {isAssignModalOpen && (
                 <div className="tch-modal-overlay ">
                   <div className="tch-modal-content">

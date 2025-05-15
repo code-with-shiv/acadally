@@ -145,7 +145,65 @@ export default function TotalUser({
     router.push(
       `/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`
     );
+    
   };
+
+
+
+
+
+  // const handleUserList = () => {
+  //   setIsLoader(true);
+    
+  //   // Construct the URL
+  //   const url = `/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`;
+    
+  //   // Open the URL in a new window or tab
+  //   window.open(url, "_blank");
+  // };
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+  // const handleUserList = () => {
+  //   setIsLoader(true);
+    
+  //   // Open the new window
+  //   const url = `/onboarding/userdashboard/teacherstudentlist?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}`;
+  //   const newWindow = window.open(url, "_blank");
+    
+  //   // Close the loader after opening the new window
+  //   setIsLoader(false);
+  
+  //   // If you want to wait for the new window to finish loading, you can add an event listener to it.
+  //   // Here's an optional approach if you'd like to monitor if the new window is closed:
+  //   if (newWindow) {
+  //     newWindow.onload = () => {
+  //       // This will be triggered when the new window has finished loading.
+  //       setIsLoader(false);
+  //     };
+  
+  //     // You can also add a check to close the loader if the window is closed manually by the user.
+  //     const checkWindowClosed = setInterval(() => {
+  //       if (newWindow.closed) {
+  //         setIsLoader(false);
+  //         clearInterval(checkWindowClosed); // Clear the interval when the window is closed.
+  //       }
+  //     }, 500);
+  //   }
+  // };
+
+  
 
   return (
     <div className="right_content">

@@ -129,7 +129,7 @@ const CompletedChapters = () => {
                                             <Image src={Chapter} alt="Chapter Icon" width={30} height={30} />
                                         </div>
                                         <div className="df" style={{ alignItems: 'flex-start' }}>
-                                            <p className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</p>
+                                            <p className="class-name" style={{ cursor: 'pointer' , textAlign:'left'}} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</p>
                                             <span className='chapterdetailstopics' style={{ fontSize: '14px' }}>{chapter.total_topic_count} Topics </span>
                                         </div>
                                     </div>

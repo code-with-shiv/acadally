@@ -26,10 +26,6 @@ import Subtopicicon from '../../../../public/images/teacher/Subtopicicon.svg';
 import StudentNotAttempt from '../../../../public/images/teacher/StudentNotAttempt.svg';
 import ReportBlurMan from '../../../../public/images/teacher/ReportBlurMan.svg';
 import ReportRedMan from '../../../../public/images/teacher/ReportRedMan.svg';
-
-
-import ReportBoosterArrow1 from '../../../../public/images/teacher/ReportBoosterArrow1.png';
-import ReportBoosterArrow2 from '../../../../public/images/teacher/ReportBoosterArrow2.png';
 import BoosterUpArrow from '../../../../public/images/studentimg/BoosterUpArrow.svg';
 import BoosterUpBigArrow from '../../../../public/images/studentimg/BoosterUpBigArrow.svg';
 import Loader from "../../components/teacher/Loader";
@@ -37,7 +33,6 @@ import ReportShot from '../../../../public/images/teacher/ReportShot.svg';
 import { FiChevronUp } from 'react-icons/fi';
 import { getChapter_Crq_Performance, getChapterPerformance, getChapterPerformanceBreakdown, getChapterTopicPerformance, chapter_subtopic_student_attempts, chapter_student_performance_breakdown } from '../../api/teacherAPI';
 import ClassDropdown from "./ClassDropdown";
-import { set } from 'date-fns';
 
 
 const RedinessPerformance = () => {
@@ -125,105 +120,6 @@ const RedinessPerformance = () => {
             setGrade(grade2);
         }
     }, []);
-
-    const assignments = [
-        {
-            title: "Area of General Quadrilaterals, trapezium and rhombus",
-            assignedTopics: "4/8",
-            completion: 24,
-            proficiency: [32, 32, 32, 32]
-        },
-        {
-            title: "Basic Geometry",
-            assignedTopics: "5/8",
-            completion: 40,
-            proficiency: [20, 30, 25, 25]
-        },
-        {
-            title: "Algebra Basics",
-            assignedTopics: "6/8",
-            completion: 50,
-            proficiency: [35, 25, 20, 20]
-        },
-        {
-            title: "Understanding Elementary Shapes ",
-            assignedTopics: "4/8",
-            completion: 24,
-            proficiency: [32, 32, 32, 32]
-        },
-        {
-            title: "Basic Geometry",
-            assignedTopics: "5/8",
-            completion: 40,
-            proficiency: [20, 30, 25, 25]
-        },
-        {
-            title: "Algebra Basics",
-            assignedTopics: "6/8",
-            completion: 50,
-            proficiency: [35, 25, 20, 20]
-        },
-    ];
-
-
-    const customStyles = {
-        control: (base) => ({
-            ...base,
-            border: '1px solid #6166AE',
-            boxShadow: '0px 2px 5px rgba(0, 0, 0, 0.1)',
-            borderRadius: '8px',
-            padding: '5px',
-            cursor: 'pointer',
-            '&:hover': {
-                borderColor: '#6166AE',
-            },
-        }),
-
-        valueContainer: (base) => ({
-            ...base,
-            padding: '5px 15px',
-        }),
-        placeholder: (base) => ({
-            ...base,
-            color: '#949494',
-            fontSize: '16px',
-            overflow: "hidden",
-            whiteSpace: "nowrap",
-            textOverflow: "ellipsis",
-        }),
-        singleValue: (base) => ({
-            ...base,
-            color: '#3B3B3B',
-            fontSize: '16px',
-        }),
-        dropdownIndicator: (base) => ({
-            ...base,
-            color: '#6166AE',
-        }),
-        indicatorSeparator: () => ({
-            display: 'none',
-        }),
-
-        option: (styles, { isSelected, isFocused }) => ({
-            ...styles,
-            backgroundColor: isSelected
-                ? '#6166AE26'
-                : isFocused
-                    ? 'rgba(246, 246, 246, 1)'
-                    : 'white',
-            color: isSelected ? '#6166AE' : '#000',
-            cursor: 'pointer',
-            ':hover': {
-                backgroundColor: '#6166AE26',
-                color: '#6166AE',
-            },
-        }),
-
-    };
-    const handleDropdownChange = (selectedOption) => {
-        setSelectedClass(selectedOption);
-    };
-
 
     const [selectedChapter, setSelectedChapter] = useState("readiness");
     const handleChapterSelection = (chapter) => {
@@ -730,59 +626,6 @@ const RedinessPerformance = () => {
 
 
 
-    const subtopics = [
-        { title: "Numerical expansion of whole numbers", status: "Developing" },
-        { title: "Understanding fractions", status: "Critical" },
-        { title: "Basic Algebra", status: "Mastery" },
-        { title: "Advanced Equations", status: "Proficient" }
-    ];
-
-
-
-    const feedback = [
-        {
-            lu_id: "LU000971",
-            lu_name: "Child 1",
-            tag: null,
-            child: [
-                {
-                    lu_id: "CH0015",
-                    lu_name: "  Child 1 1",
-                    tag: null,
-                    level: 1,
-                    child: []
-                },
-                {
-                    lu_id: "CH001",
-                    lu_name: "Child 1 2",
-                    tag: null,
-                    child: [
-                        {
-                            lu_id: "CH0015",
-                            lu_name: " Child 1 2 1",
-                            tag: null,
-                            level: 1,
-                        },
-                        {
-                            lu_id: "CH0015",
-                            lu_name: "Child 1 2 2",
-                            tag: null,
-                            level: 1,
-                            child: [
-                                {
-                                    lu_id: "CH0015",
-                                    lu_name: " Child 1 2 2 1",
-                                    tag: null,
-                                    level: 1,
-                                },
-                            ]
-                        },
-                    ],
-                }
-            ],
-        },
-    ];
-
     // Search State
     const [searchQuery, setSearchQuery] = useState('');
     const [filteredDisplayedTopics, setFilteredDisplayedTopics] = useState(displayedTopics);
@@ -902,11 +745,10 @@ const RedinessPerformance = () => {
             if (filteredDisplayedTopics && filteredDisplayedTopics.length > 0 && filteredStudents && filteredStudents.length > 0) {
                 sortData('completion-high-to-low');
                 setSelectedOption('completion-high-to-low');
-                isFirstRender.current = false; // Set to false after the first render
+                isFirstRender.current = false;
             }
         }
     }, [filteredDisplayedTopics, filteredStudents]);
-    
     
     const searchParams = useSearchParams();
     const handleGoBack = () => {
@@ -1011,7 +853,7 @@ const RedinessPerformance = () => {
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
                                 <div className="tch_repo_tooltip">
                                     <h3>Completion</h3>
-                                    <p>% of students who attempted the quiz out of total assigned students</p>
+                                    <p>% of units completed out of total assigned units</p>
                                 </div>
                             </div>
                         </div>
@@ -1036,12 +878,13 @@ const RedinessPerformance = () => {
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
                                 <div className="tch_repo_tooltip">
                                     <h3>Accuracy</h3>
-                                    {selectedChapter === "readiness" && (
+                                    <p>% of correct topic attempts out of total attempts in it</p>
+                                    {/* {selectedChapter === "readiness" && (
                                         <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
                                     )}
                                     {selectedChapter === "performance" && (
                                         <p>% of correct topic attempts out of total attempts</p>
-                                    )}
+                                    )} */}
                                 </div>
                             </div>
                         </div>
@@ -1518,8 +1361,8 @@ const RedinessPerformance = () => {
                         {/* Students Needing Attention */}
                         <div className="triangle-student-category">
                             <div style={{display:'flex' , }}>
-                                <h3 className="triangle-popup-heading" style={{ fontSize: '20px', marginBottom: '10px' , width:'61%' }}>Students Needing Attention</h3>
-                                <h3 className="triangle-popup-heading" style={{ fontSize: '20px', marginBottom: '10px' }}>Students Doing Well</h3>
+                                <h3 className="student-need-doing" style={{  width:'61%' }}>Students Needing Attention</h3>
+                                <h3 className="student-need-doing">Students Doing Well</h3>
                             </div>
                             <div className="triangle-student-group">
                                 <>
@@ -1621,7 +1464,7 @@ const RedinessPerformance = () => {
 
                                         <div style={{ margin: '5px 0px' }}>
                                             <h3 style={{ margin: '0px' }}>Completion</h3>
-                                            <p>% of students who attempted the quiz out of total assigned students</p>
+                                            <p>% of units completed out of total assigned units </p>
                                         </div>
                                         <div style={{ margin: '5px 0px' }}>
                                             <h3 style={{ margin: '0px' }}>Accuracy</h3>
