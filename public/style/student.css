@@ -40,9 +40,13 @@
     margin-left: 8%;
 }
 
-.main-right-container.collapsed .mainContent,
+/* .main-right-container.collapsed .mainContent,
 .main-right-container.collapsed .progress-container,
 .main-right-container.collapsed .progress-chapter-container {
+    width: 69%;
+} */
+.main-right-container.collapsed .mainContent,
+.main-right-container.collapsed .progress-container{
     width: 69%;
 }
 
@@ -285,7 +289,7 @@ button.navLink {
 
 .boostrightSection,
 .rightSection,
-.progress-right {
+.progress-chapter-right-container{
     position: fixed;
     right: 0px;
     top: 0;
@@ -438,7 +442,7 @@ button.navLink {
 .boostmainContent,
 .mainContent,
 .progress-container,
-.progress-chapter-container {
+.progress-chapter-left-container {
     padding: 20px;
     position: absolute;
     scrollbar-width: none;
@@ -786,12 +790,14 @@ button.navLink {
     margin-top: 40px;
 }
 
+.progress-chapter-static-content h3,
 .popup-content h3 {
     font-size: 18px;
     font-weight: 700;
     color: #5E5E5E;
 }
 
+.progress-chapter-static-content p,
 .popup-content p {
     font-size: 18px;
     font-weight: 500;
@@ -1368,17 +1374,29 @@ button.navLink {
     opacity: 0.9;
 }
 
+.lu-card-container{
+    display: flex;
+    margin: 10px 0px 20px;
+    justify-content: space-between;
+}
 
+.progress-card-active,
 .progress-card {
+    width: 19%;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 5px;
+    /* justify-content: space-between; */
     background-color: #FFFFFF;
-    padding: 10px 15px;
+    padding: 5px;
     border-radius: 7px;
     border: 1px solid #D9D9D9;
     border-bottom: 4px solid #D9D9D9;
     transition: box-shadow 0.3s ease;
+}
+.progress-card-active {
+    border: 1px solid #FF8A00;
+    border-bottom: 4px solid #FF8A00;
 }
 
 .progress-card:active {
@@ -1391,17 +1409,34 @@ button.navLink {
 .progress-card-report {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    /* justify-content: space-between; */
     background-color: #FFFFFF;
+    gap: 10px;
     padding: 10px 15px;
     border-radius: 7px;
-    border: 1px solid #D9D9D9;
-    border-bottom: 4px solid #D9D9D9;
+    /* border: 1px solid #D9D9D9; */
+    /* border-bottom: 4px solid #D9D9D9; */
     border: 1px solid #FF8A00;
-    border-bottom: 4px solid #FF8A00;
+    /* border-bottom: 4px solid #FF8A00; */
     transition: box-shadow 0.3s ease;
+    cursor: pointer;
 }
 
+.progress-chapter-static-content{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    text-align: center;
+}
+
+
+.progress-chapter-static{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 50px;
+}
 
 .progress-content {
     display: flex;
@@ -1411,19 +1446,24 @@ button.navLink {
 .progress-card-title,
 .progress-title {
     font-weight: 700;
-    font-size: 18px;
+    font-size: 12px;
     color: #535353;
+}
+.progressRightText{
+    font-weight: 700;
+    font-size: 16px;
+    color: #ff8A00;
 }
 
 .progress-count {
     font-weight: 700;
-    font-size: 22px;
+    font-size: 18px;
     color: #60A917;
 }
 
 .progress-icon img {
-    width: 40px !important;
-    height: 40px !important;
+    width: 35px !important;
+    height: 35px !important;
     padding: 5px;
     /* width: 35px;
     height: 35px; 

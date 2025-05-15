@@ -53,7 +53,7 @@ const ProgressRight = ({
 
   return (
     <div className="progress-right">
-    <div
+      <div
         className={showKey == 1 ? "progress-card-report" : "progress-card"}
         onClick={() => handleshow(1)}
         style={{cursor: 'pointer'}}

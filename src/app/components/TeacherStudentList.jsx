@@ -420,8 +420,8 @@ let user_ids = Array.isArray(selectedUserIds) ? selectedUserIds : selectedUserId
         {
           user_ids: user_ids,
           user_role: user_role,
-          send_sms: messageOptions.sms,
-          send_email: messageOptions.email
+          sms: messageOptions.sms,
+          email: messageOptions.email
         },
         {
           headers: {
@@ -526,54 +526,86 @@ if(cache_id) {
 
         if (response.data?.data) {
           const { sms, mail, is_api_polling } = response.data.data;
-          toastCount++;
+  //         toastCount++;
 
-          // Log SMS counts
-  console.log('SMS Status:', {
-    sent: sms?.sent?.length || 0,
-    notSent: sms?.not_sent?.length || 0,
-    total: selectedUserIds.length
-  });
+  //         // Log SMS counts
+  // console.log('SMS Status:', {
+  //   sent: sms?.sent?.length || 0,
+  //   notSent: sms?.not_sent?.length || 0,
+  //   total: selectedUserIds.length
+  // });
 
-  // Log Email counts  
-  console.log('Email Status:', {
-    sent: mail?.sent?.length || 0,
-    notSent: mail?.not_sent?.length || 0,
-    total: selectedUserIds.length
-  });
+  // // Log Email counts  
+  // console.log('Email Status:', {
+  //   sent: mail?.sent?.length || 0,
+  //   notSent: mail?.not_sent?.length || 0,
+  //   total: selectedUserIds.length
+  // });
           const currentTime = new Date().getTime();
 
            // Show SMS progress
-           const total = selectedUserIds.length;
-           const smsSent = sms?.sent?.length || 0;
-          //  const smsNotSent = sms?.not_sent?.length || 0;
+          //  const total = selectedUserIds.length;
+          //  const smsSent = sms?.sent?.length || 0;
+          // //  const smsNotSent = sms?.not_sent?.length || 0;
            
-          //  const emailTotal = selectedUserIds.length;
-           const emailSent = mail?.sent?.length || 0;
+          // //  const emailTotal = selectedUserIds.length;
+          //  const emailSent = mail?.sent?.length || 0;
           //  const emailNotSent = mail?.not_sent?.length || 0;
 
             // Show combined progress in single toast
-          toast.info(
-            `Progress:\nSMS: ${smsSent} out of ${total} sent\nEmail: ${emailSent} out of ${total} sent`, 
-            {
-              position: "bottom-center",
-              autoClose: 2000,
-              toastId: `progress-${currentTime}`,
-              className: 'full-width-toast',
-              style: {
-                width: '100%',           // Make toast full width
-                maxWidth: '100%',        // Remove max width restriction
-                minWidth: '100%',        // Set minimum width to 100%
-                maxHeight: '200px',      // Keep max height
-                overflowY: 'auto',       // Keep scrolling
-                margin: '0',             // Remove margins
-                borderRadius: '0',       // Remove border radius for full width
-                whiteSpace: 'pre-wrap',  // Preserve line breaks
-                wordBreak: 'break-word', // Handle long words
-                padding: '16px 24px',    // Add some padding
-              },
-            }
-          );
+          // toast.info( `Progress: \nSMS: ${smsSent} out of ${total} sent \nEmail: ${emailSent} out of ${total} sent`,
+          //   {
+          //     position: "bottom-center",
+          //     autoClose: 2000,
+          //     toastId: `progress-${currentTime}`,
+          //     className: 'full-width-toast',
+          //     style: {
+          //       width: '100%',           // Make toast full width
+          //       maxWidth: '100%',        // Remove max width restriction
+          //       minWidth: '100%',        // Set minimum width to 100%
+          //       maxHeight: '200px',      // Keep max height
+          //       overflowY: 'auto',       // Keep scrolling
+          //       margin: '0',             // Remove margins
+          //       borderRadius: '0',       // Remove border radius for full width
+          //       whiteSpace: 'pre-wrap',  // Preserve line breaks
+          //       wordBreak: 'break-word', // Handle long words
+          //       padding: '16px 24px',    // Add some padding
+          //     },
+          //   }
+          // );
+
+           // Create progress message based on selected options
+           const total = selectedUserIds.length;
+  let progressMessage = 'Progress:\n';
+  if (messageOptions.sms) {
+    const smsSent = sms?.sent?.length || 0;
+    progressMessage += `SMS: ${smsSent} out of ${total} sent`;
+  }
+  if (messageOptions.email) {
+    if (messageOptions.sms) progressMessage += '\n'; // Add line break if both options selected
+    const emailSent = mail?.sent?.length || 0;
+    progressMessage += `Email: ${emailSent} out of ${total} sent`;
+  }
+
+  // Show progress toast
+  toast.info(progressMessage, {
+    position: "bottom-center",
+    autoClose: 2000,
+    toastId: `progress-${currentTime}`,
+    className: 'full-width-toast',
+    style: {
+            width: '100%',           // Make toast full width
+            maxWidth: '100%',        // Remove max width restriction
+            minWidth: '100%',        // Set minimum width to 100%
+            maxHeight: '200px',      // Keep max height
+            overflowY: 'auto',       // Keep scrolling
+            margin: '0',             // Remove margins
+            borderRadius: '0',       // Remove border radius for full width
+            whiteSpace: 'pre-wrap',  // Preserve line breaks
+            wordBreak: 'break-word', // Handle long words
+            padding: '16px 24px',    // Add some padding
+          },
+  });
 
           //  toast.info(`SMS Progress: ${smsSent} out of ${smsTotal} sent`, {
           //    position: "bottom-center",
@@ -862,14 +894,27 @@ if(cache_id) {
             clearInterval(interval);
             setIsLoader(false);
 
-            // Calculate total success/failure counts
-    const totalSMSSent = sms?.sent?.length || 0;
-    const totalEmailSent = mail?.sent?.length || 0;
-    const totalSelected = selectedUserIds.length;
+    //         // Calculate total success/failure counts
+    // const totalSMSSent = sms?.sent?.length || 0;
+    // const totalEmailSent = mail?.sent?.length || 0;
+    // const totalSelected = selectedUserIds.length;
+
+    // Calculate total success/failure counts
+  const totalSMSSent = messageOptions.sms ? (sms?.sent?.length || 0) : 0;
+  const totalEmailSent = messageOptions.email ? (mail?.sent?.length || 0) : 0;
+  const totalSelected = selectedUserIds.length;
+
+  // Create success message based on selected options
+  let successMessage = 'Completed!\n';
+  if (messageOptions.sms) {
+    successMessage += `SMS: ${totalSMSSent} out of ${totalSelected} sent successfully\n`;
+  }
+  if (messageOptions.email) {
+    successMessage += `Email: ${totalEmailSent} out of ${totalSelected} sent successfully`;
+  }
 
     // Show final status message
-    toast.success(
-      `Completed!\n${totalSMSSent} SMS and ${totalEmailSent} Emails sent successfully out of ${totalSelected} selected users`, 
+    toast.success(successMessage, 
       {
         position: "bottom-center",
         autoClose: 2000,
