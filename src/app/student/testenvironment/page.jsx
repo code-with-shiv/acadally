@@ -613,9 +613,7 @@ const Quiz = () => {
         setIsPopupOpenFeedback(false);
         setIsLoader(false);
         setCoinValue(response.data.data.balance.total_coins);
-        setTargetCoins(
-          response.data.data.balance.total_coins + response.data.data.coins
-        );
+        setTargetCoins(response.data.data.balance.total_coins + response.data.data.coins);
       } else {
         setShowResultPopup(false);
         setIsLoader(true);

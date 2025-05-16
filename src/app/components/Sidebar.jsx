@@ -20,10 +20,9 @@ export default function Sidebar({ isCollapsed, sidebarActive }) {
       router.push("/onboarding/course/list");
     } else if (section === "Schools") {
       router.push("/onboarding");
-    } 
-    // else if (section === "Master") {
-    //   router.push("/onboarding/masterconfig");
-    // }
+    } else if (section === "questionlist") {
+      router.push("/onboarding/questionlist");
+    }
   };
 
   return (
@@ -60,13 +59,13 @@ export default function Sidebar({ isCollapsed, sidebarActive }) {
           <p>Courses</p>
         </button>
 
-        {/* <button
-          className={`sidenav_top ${sidebarActive === "Master" ? "active" : ""}`}
-          onClick={() => handleClick("Master")}
+        <button
+          className={`sidenav_top ${sidebarActive === "questionlist" ? "active" : ""}`}
+          onClick={() => handleClick("questionlist")}
         >
-          <Image src={Users} alt="Master Config Icon" className="hover-img3" />
-          <p>Master Config</p>
-        </button> */}
+          <Image src={Users} alt="questionlist Config Icon" className="hover-img3" />
+          <p>Questions View</p>
+        </button>
       </nav>
     </div>
   );
