@@ -15,6 +15,7 @@ import ProgressChapter3 from "../../../../public/images/studentimg/ProgressChapt
 import ProgressChapter4 from "../../../../public/images/studentimg/ProgressChapter4.svg";
 import ProgressChapter5 from "../../../../public/images/studentimg/ProgressChapter5.svg";
 import ProgressAttempt from "../../../../public/images/studentimg/ProgressAttempt.svg";
+import Resourcebox from "../../../../public/images/studentimg/resourcebox.svg";
 import ProgressLamp from "../../../../public/images/studentimg/ProgressLamp.svg";
 import ProgressPopupTree from "../../../../public/images/studentimg/ProgressPopupTree.svg";
 import ProgressConcept from "../../../../public/images/studentimg/ProgressConcept.svg";
@@ -941,7 +942,7 @@ const Progress = ({
                         style={{ cursor: "pointer" }}
                       >
                         <Image
-                          src={ProgressAttempt}
+                          src={Resourcebox}
                           alt="Tree"
                           width={30}
                           height={30}

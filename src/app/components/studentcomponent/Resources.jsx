@@ -1,58 +1,138 @@
-'use client';
-import Link from 'next/link';
-import Image from 'next/image';
-import React from 'react';
+"use client";
+import React, { useState} from "react";
+import Image from "next/image";
+import backArrowImg from "../../../../public/images/studentimg/left.svg";
+import Loader from "../../components/studentcomponent/Loader";
+import { FiChevronRight } from "react-icons/fi";
+import resourceIcon from "../../../../public/images/studentimg/resourceTreasure.svg";
+import noResources from "../../../../public/images/studentimg/noResources.svg";
 
-import OngoingMaths from '../../../../public/images/studentimg/OngoingMaths.svg';
 
 const Resources = () => {
-    return (
-        <div className="progress-container">
-            <h2 className="progresstitle">Resources</h2>
-            <div className="chapterList">
-                {chapters.map((chapter, index) => (
-                    <Link href={"progresschapter"} key={index} style={{ textDecoration: 'none' }}>
-                        <div className="chapterCard">
-                            <div className="chapterInfo">
-                                <div className="progress-p-icon previous-icon">
-                                    <Image src={OngoingMaths} alt="Chapter Icon" className="avatar" />
-                                </div>
+  const [isLoader, setIsloader] = useState(false);
 
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                                    <span className="chapterTitle">{chapter.name}</span>
-                                    {chapter.status === 'Assigned' && (
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                            <div className="statusOngoing">
-                                                {chapter.status}
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    </Link>
-                ))}
+  // Example resource data (replace with API data if needed)
+  const resources = [
+    {
+      id: 1,
+      title: "Classification of triangles (based on sides)",
+      count: 1,
+    },
+    {
+      id: 2,
+      title: "Classification of triangles (based on sides)",
+      count: 4,
+    },
+    {
+      id: 3,
+      title: "Classification of triangles (based on sides)",
+      count: 3,
+    },
+    {
+      id: 4,
+      title: "Classification of triangles (based on sides)",
+      count: 4,
+    },
+    ,
+    {
+      id: 5,
+      title: "Classification of triangles (based on sides)",
+      count: 4,
+    },
+    {
+      id: 6,
+      title: "Classification of triangles (based on sides)",
+      count: 3,
+    },
+    {
+      id: 7,
+      title: "Classification of triangles (based on sides)",
+      count: 4,
+    },
+  ];
+
+  const handleGoBack = () => {
+    setIsloader(true);
+    if (redirectValue == 1) {
+      router.push(`/student/achievements?type_of_badge=${typeBadgeValue}`);
+    } else {
+      router.push(`/student/progress?courseid=${courseId}`);
+    }
+  };
+
+  return (
+    <div className="profile-container">
+      <div className="profile-back-arrow">
+        <span onClick={handleGoBack} style={{ cursor: "pointer" }}>
+          <Image src={backArrowImg} alt="Back" />
+        </span>
+        <h2 className="progresstitle" style={{ margin: "0px" }}>
+          Importance of Nutrients (Chapter Name)
+        </h2>
+      </div>
+
+      <div>
+        <div className="resourcesHeader">Topic’s Resources</div>
+        <div>
+          {resources.map((resource) => (
+            <div className="resourceCard" key={resource.id}>
+              <div className="resourceTitle">{resource.title}</div>
+
+              <div className="resourceDescription">
+                <div className="resourceDescriptionText">
+                  <Image
+                    src={resourceIcon}
+                    alt="icon"
+                    width={20}
+                    height={20}
+                    style={{ marginRight: 5 }}
+                  />
+                  <p> Resources - {resource.count}</p>
+                </div>
+
+                <button className="viewResourceButton">
+                  <span>
+                    View Resources
+                    <FiChevronRight
+                      style={{ color: "#FF8A00", fontSize: 18 }}
+                    />
+                  </span>
+                </button>
+              </div>
             </div>
+          ))}
         </div>
-    );
-};
+      </div>
 
-const chapters = [
-    { name: "Playing with Numbers", status: "Assigned" },
-    { name: "Understanding Elementary Shapes", status: "Assigned" },
-    { name: "Understanding Elementary Shapes", status: "Not Assigned" },
-    { name: "Fractions and Decimals", status: "Not Assigned" },
-    { name: "Basic Geometrical Shapes", status: "Not Assigned" },
-    { name: "Visualising Solid Shapes", status: "Assigned" },
-    { name: "Understanding Elementary Shapes", status: "Not Assigned" },
-    { name: "Fractions and Decimals", status: "Not Assigned" },
-    { name: "Basic Geometrical Shapes", status: "Not Assigned" },
-    { name: "Whole Numbers", status: "Assigned" },
-    { name: "Knowing Our Numbers", status: "Assigned" },
-    { name: "Integers", status: "Assigned" },
-    { name: "Understanding Elementary Shapes", status: "Not Assigned" },
-    { name: "Fractions and Decimals", status: "Not Assigned" },
-    { name: "Basic Geometrical Shapes", status: "Not Assigned" },
-];
+      {/* <div className="noResourceContainer">
+        <div className="popup-center">
+          <Image
+            src={noResources}
+            alt="Readiness Pink"
+            className="progress-popup-icon"
+            width={250}
+            height={250}
+          />
+        </div>
+
+        <div className="progress-chapter-static-content" width="40%">
+          <h3>Hey Explorer!</h3>
+          <p>
+            We&apos;re still gathering resources for this topic. Check back soon
+            - we&apos;re on it!
+          </p>
+        </div>
+      </div> */}
+
+      
+
+
+
+
+
+      {isLoader ? <Loader /> : ""}
+    </div>
+  );
+};
 
 export default Resources;

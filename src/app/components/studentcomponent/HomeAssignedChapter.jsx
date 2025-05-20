@@ -22,6 +22,10 @@ import Loader from "../../components/studentcomponent/Loader";
 import axiosInstance from "../../auth";
 import JinnyLampbgImg from "../../../../public/images/studentimg/JinnyLampbgImg.svg";
 import TooltipLock from "../../../../public/images/studentimg/TooltipLock.svg";
+import Resourcebox from "../../../../public/images/studentimg/resourcebox.svg";
+
+
+
 const HomeAssignedChapter = ({
   chapterData,
   balanceData,
@@ -514,55 +518,71 @@ const handleTooltipToggle = (tooltipId) => {
                         : chapter.chapter_dec}
                     </p>
                   </div>
-                  <div className="chapter-info">
-                    <button className="previous-chapter-btn">
-                      {chapter.status.charAt(0).toUpperCase() +
-                        chapter.status.slice(1) ==
-                      "Completed"
-                        ? "Previous"
-                        : chapter.status.charAt(0).toUpperCase() +
-                            chapter.status.slice(1) ==
-                          "Upcoming"
-                        ? "Upcoming"
-                        : "Ongoing"}
-                    </button>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "10px",
-                      }}
-                    >
-                      {chapter.chapter_id > 0 && (
-                        <div>
-                          <p>
-                            <span
-                              style={{ color: "#FF8A00", fontSize: "12px" }}
-                            >
-                              {chapter.total_activity_completion}/
-                              {chapter.total_activity}
-                            </span>{" "}
-                            Quizzes
-                          </p>
-                        </div>
-                      )}
 
-                      {chapter.chapter_id > 0 && (
-                        <div className="progress-bar-background">
-                          <div
-                            className="progress-bar-fill"
-                            style={{
-                              width: `${
-                                (chapter.total_activity_completion /
-                                  chapter.total_activity) *
-                                100
-                              }%`,
-                            }}
-                          ></div>
-                        </div>
-                      )}
+
+                  <div style={{ display: "flex", gap: "10px" }}>
+
+                    <div className="chapter-info">
+                      <button className="previous-chapter-btn">
+                        {chapter.status.charAt(0).toUpperCase() +
+                          chapter.status.slice(1) ==
+                        "Completed"
+                          ? "Previous"
+                          : chapter.status.charAt(0).toUpperCase() +
+                              chapter.status.slice(1) ==
+                            "Upcoming"
+                          ? "Upcoming"
+                          : "Ongoing"}
+                      </button>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "10px",
+                        }}
+                      >
+                        {chapter.chapter_id > 0 && (
+                          <div>
+                            <p>
+                              <span
+                                style={{ color: "#FF8A00", fontSize: "12px" }}
+                              >
+                                {chapter.total_activity_completion}/
+                                {chapter.total_activity}
+                              </span>{" "}
+                              Quizzes
+                            </p>
+                          </div>
+                        )}
+
+                        {chapter.chapter_id > 0 && (
+                          <div className="progress-bar-background">
+                            <div
+                              className="progress-bar-fill"
+                              style={{
+                                width: `${
+                                  (chapter.total_activity_completion /
+                                    chapter.total_activity) *
+                                  100
+                                }%`,
+                              }}
+                            ></div>
+                          </div>
+                        )}
+                      </div>
                     </div>
+
+                    <button className="resource-btn" >
+                      <Image
+                        src={Resourcebox}
+                        width={40}
+                        height={40}
+                        alt="Image"
+                      />
+                    </button>
+              
                   </div>
+               
                 </div>
               </div>
             </div>
