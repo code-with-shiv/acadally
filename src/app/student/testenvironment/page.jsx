@@ -939,35 +939,25 @@ const Quiz = () => {
 
           <div className="question-box">
             <>
+            <div
+                          className="question"
+                          // key={index}
+                          style={{ marginBottom: "30px" }}
+                        >
               {questions[currentQuestionIndex].question.map((qItem, index) => (
                 <React.Fragment key={index}>
+                  
+                        
                   {qItem.type == "text" ? (
                     questions[currentQuestionIndex].is_latex ? (
-                      <div
-                        style={{
-                          maxWidth: "100%",
-                          overflow: "hidden",
-                          whiteSpace: "normal",
-                          wordBreak: "break-word",
-                          display: "block",
-                          lineHeight: "1.5",
-                          padding: "5px",
-                          textAlign: "left",
-                        }}
-                      >
-                        <div
-                          className="question"
-                          key={index}
-                          style={{ marginBottom: "5px" }}
-                        >
+                      
                           <MathJax
                             dangerouslySetInnerHTML={{ __html: qItem.content }}
                           ></MathJax>
-                        </div>
-                      </div>
+                       
                     ) : (
                       <p
-                        className="question"
+                        // className="question"
                         dangerouslySetInnerHTML={{
                           __html: DOMPurify.sanitize(qItem.content),
                         }}
@@ -978,11 +968,14 @@ const Quiz = () => {
                       src={qItem.content}
                       width={200}
                       height={200}
+                      style={{marginTop: "20px"}}
                       alt="Question Image"
                     />
                   ) : null}
+                   
                 </React.Fragment>
               ))}
+              </div>
             </>
             <div className="options">
               {questions[currentQuestionIndex].options.map((option, index) => (
