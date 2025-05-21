@@ -486,13 +486,55 @@ const BoosterQuiz = ({ homeId }) => {
         { (questions && questions?.length > 0) ? (
           <div className="question-section">
             <div className="question-box">
-              <>
-                {questions[currentQuestionIndex]?.question?.map(
-                  (qItem, index) => (
-                    <React.Fragment key={index}>
-                      {qItem.type == "text" ? (
-                        questions[currentQuestionIndex].is_latex ? (
+
+
+
+
+
+
+              {/* <>
                           <div
+                                        className="question"
+                                        // key={index}
+                                        style={{ marginBottom: "30px" }}
+                                      >
+                            {questions[currentQuestionIndex].question.map((qItem, index) => (
+                              <React.Fragment key={index}>
+                                
+                                      
+                                {qItem.type == "text" ? (
+                                  questions[currentQuestionIndex].is_latex ? (
+                                    
+                                        <MathJax
+                                          dangerouslySetInnerHTML={{ __html: qItem.content }}
+                                        ></MathJax>
+                                     
+                                  ) : (
+                                    <p
+                                      // className="question"
+                                      dangerouslySetInnerHTML={{
+                                        __html: DOMPurify.sanitize(qItem.content),
+                                      }}
+                                    ></p>
+                                  )
+                                ) : qItem.type == "image" && qItem.content ? (
+                                  <Image
+                                    src={qItem.content}
+                                    width={200}
+                                    height={200}
+                                    style={{marginTop: "20px"}}
+                                    alt="Question Image"
+                                  />
+                                ) : null}
+                                 
+                              </React.Fragment>
+                            ))}
+                            </div>
+                          </> */}
+
+              {/* <> */}
+
+              {/* <div
                             style={{
                               maxWidth: "100%",
                               overflow: "hidden",
@@ -508,14 +550,19 @@ const BoosterQuiz = ({ homeId }) => {
                               className="boosterQuestion"
                               key={index}
                               style={{ marginBottom: "5px" }}
-                            >
+                            ></div>
+                {questions[currentQuestionIndex]?.question?.map(
+                  (qItem, index) => (
+                    <React.Fragment key={index}>
+                      {qItem.type == "text" ? (
+                        questions[currentQuestionIndex].is_latex ? (
+                          
                               <MathJax
                                 dangerouslySetInnerHTML={{
                                   __html: qItem.content,
                                 }}
                               ></MathJax>
-                            </div>
-                          </div>
+                           
                         ) : (
                           <p
                             className="boosterQuestion"
@@ -535,7 +582,57 @@ const BoosterQuiz = ({ homeId }) => {
                     </React.Fragment>
                   )
                 )}
-              </>
+                 </div>
+                 </div>
+              </> */}
+
+<>
+  <div
+    style={{
+      maxWidth: "100%",
+      overflow: "hidden",
+      whiteSpace: "normal",
+      wordBreak: "break-word",
+      display: "block",
+      lineHeight: "1.5",
+      padding: "5px",
+      textAlign: "left",
+    }}
+  >
+    <div 
+      className="boosterQuestion"
+      style={{ marginBottom: "30px" }}
+    >
+      {questions[currentQuestionIndex]?.question?.map((qItem, index) => (
+        <React.Fragment key={index}>
+          {qItem.type === "text" ? (
+            questions[currentQuestionIndex].is_latex ? (
+              <MathJax
+                dangerouslySetInnerHTML={{
+                  __html: qItem.content,
+                }}
+              ></MathJax>
+            ) : (
+              <p
+                className="boosterQuestion"
+                dangerouslySetInnerHTML={{
+                  __html: DOMPurify.sanitize(qItem.content),
+                }}
+              ></p>
+            )
+          ) : qItem.type === "image" && qItem.content ? (
+            <Image
+              src={qItem.content}
+              width={200}
+              height={200}
+              alt="Question Image"
+            />
+          ) : null}
+        </React.Fragment>
+      ))}
+    </div>
+  </div>
+</>
               <div className="options">
                 {questions[currentQuestionIndex]?.options?.map(
                   (option, index) => (

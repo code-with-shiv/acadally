@@ -80,7 +80,7 @@ export default function ProgressChpt() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
-  const [activeTab, setActiveTab] = useState("progress");
+  const [activeTab, setActiveTab] = useState("");
   const [recallUserApi, setRecallUserApi] = useState(0);
   const [studentId, setStudentid] = useState(0);
   const [reCall, setReCall] = useState(0);
@@ -109,51 +109,40 @@ export default function ProgressChpt() {
   const [gemCount, setGemCount] = useState(1);
   const [callBuyHome, setCallBuyHome] = useState(false);
   const [key, setKey] = useState(0);
-  const [showBeginner, setShowBeginner] = useState(true);
-  const [showProficient, setShowProficient] = useState(true);
-  const [showDeveloping, setShowDeveloping] = useState(true);
-  const [showList, setShowList] = useState(false);
-  const [showKey, setShowKey] = useState(0);
   const [isLoader, setIsLoader] = useState(false);
   const [visibleBadges, setVisibleBadges] = useState([]);
   const [userName, setUserName] = useState("");
+  const [chapterName, setChapterName] = useState(0);
   const [tabValue, setTabValue] = useState("readiness");
   const [redirectValue, setRedirectValue] = useState(0);
   const [typeBadgeValue, setTypeBadgeValue] = useState("");
-  const [badges, setBadges] = useState(false);
   const [badgesData, setBadgesData] = useState([]);
   const [chapterStatus, setChapterStatus] = useState(0);
   const chapterIdparam = searchParams.get("chapterid");
   const courseIdparam = searchParams.get("courseid");
-  const testTypeparam = searchParams.get("test_type");
-  const tabTypeparam = searchParams.get("tab");
-  const redirectstatusparam = searchParams.get("redirectstatus");
-  const typeBadgeparam = searchParams.get("typeBadge");
+  const sectionIdparam = searchParams.get("sectionid");
+  const homeparam = searchParams.get("home");
+  const chapternameparam = searchParams.get("chaptername");
+  const [sectionId, setSectionId] = useState(0);
+  const [home, setHome] = useState(0);
+// Add this near your other state declarations
+const [resourceData, setResourceData] = useState(null);
+
   useEffect(() => {
     // Set state based on query parameters
     chapterIdparam ? setChapterId(chapterIdparam) : 0;
     courseIdparam ? setCourseId(courseIdparam) : 0;
-    testTypeparam ? setTestType(testTypeparam) : "";
-    tabTypeparam ? setTabValue(tabTypeparam) : "readiness";
-    redirectstatusparam ? setRedirectValue(redirectstatusparam) : 0;
-    typeBadgeparam ? setTypeBadgeValue(typeBadgeparam) : "";
+    sectionIdparam ? setSectionId(sectionIdparam) : 0;
+    homeparam ? setHome(homeparam) : 1;
+    chapternameparam ? setChapterName(chapternameparam) : 0;
   }, [
     chapterIdparam,
     courseIdparam,
-    testTypeparam,
-    tabTypeparam,
-    redirectstatusparam,
-    typeBadgeparam,
+    sectionIdparam,
+    homeparam,
+    chapternameparam
   ]);
 
-  useEffect(() => {
-    // Set state based on query parameters
-    if (tabTypeparam == "performance") {
-      setProgressChapterRight(false);
-    } else {
-      setProgressChapterRight(true);
-    }
-  }, [tabTypeparam]);
 
   // setProgressChapterRight
   const toggleSidebar = () => {
@@ -259,6 +248,7 @@ export default function ProgressChpt() {
         }
         return moreGems;
       };
+
       // Example usage:
       const gemCost = 50; // Cost of 1 gem in coins
       const studentBalance = balanceDataFetch; // Example student balance
@@ -368,6 +358,30 @@ export default function ProgressChpt() {
     }
   };
 
+  
+// Add this useEffect
+useEffect(() => {
+  const fetchResources = async () => {
+    setIsLoader(true);
+    try {
+      const response = await axiosInstance.get(`/studentapis/get_resource?course_id=${courseId}&chapter_id=${chapterId}&section_id=${sectionId}`);
+      if (response.status == 200) {
+        setResourceData(response.data);
+        console.log("Resource Data:", response.data);
+      }
+    } catch (error) {
+      console.error("Error fetching resources:", error);
+    } finally {
+      setIsLoader(false);
+    }
+  };
+
+  // Only fetch if we have all required IDs
+  if (courseId && chapterId && sectionId) {
+    fetchResources();
+  }
+}, [courseId, chapterId, sectionId]); // Dependencies array
+
   useEffect(() => {
     if (typeof window !== "undefined") {
       const storedFirstTime = localStorage.getItem("firstTime"); // Store the result as a boolean
@@ -448,13 +462,15 @@ export default function ProgressChpt() {
           isSidebarCollapsed ? "collapsed" : ""
         }`}
       >
-        
+{resourceData?.status == "SUCCESS" ?
+<Resources resourceData={resourceData} chapterName={chapterName}/>
+  : <Loader />} 
 
-{/* <Resources/> */}
 
 
 
-<ResourceList/>
+
+{/* <ResourceList/> */}
 
 
 
