@@ -577,14 +577,32 @@ const handleTooltipToggle = (tooltipId) => {
                       </div>
                     </div>
 
-                    <button className="resource-btn" onClick={() => handleChapterRedirect(chapter.chapter_id,chapter.section_id,chapter.course_id,chapter.chapter_name)}>
+                    {chapter.status.toLowerCase() !== "upcoming" && (
+  <button 
+    className="resource-btn" 
+    onClick={() => handleChapterRedirect(
+      chapter.chapter_id,
+      chapter.section_id,
+      chapter.course_id,
+      chapter.chapter_name
+    )}
+  >
+    <Image
+      src={Resourcebox}
+      width={40}
+      height={40}
+      alt="Resource Icon"
+    />
+  </button>
+)}
+                    {/* <button className="resource-btn" onClick={() => handleChapterRedirect(chapter.chapter_id,chapter.section_id,chapter.course_id,chapter.chapter_name)}>
                       <Image
                         src={Resourcebox}
                         width={40}
                         height={40}
                         alt="Image"
                       />
-                    </button>
+                    </button> */}
               
                   </div>
                

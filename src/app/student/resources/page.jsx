@@ -463,7 +463,7 @@ useEffect(() => {
         }`}
       >
 {resourceData?.status == "SUCCESS" ?
-<Resources resourceData={resourceData} chapterName={chapterName}/>
+<Resources resourceData={resourceData} chapterName={chapterName} chapterId={chapterId} courseId={courseId} sectionId={sectionId} home={home}/>
   : <Loader />} 
 
 
