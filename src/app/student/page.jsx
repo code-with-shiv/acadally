@@ -614,7 +614,7 @@ export default function StudentWeb() {
           {data && data.status == "Success" && data.data.default == true ? (
             <MainContent />
           ) : (
-            <HomeAssignedChapter            
+            <HomeAssignedChapter
               chapterData={data}
               balanceData={balanceData}
               userLoginData={UserLoginvalue}

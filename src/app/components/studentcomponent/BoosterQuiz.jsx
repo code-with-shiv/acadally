@@ -614,7 +614,7 @@ const BoosterQuiz = ({ homeId }) => {
               ></MathJax>
             ) : (
               <p
-                className="boosterQuestion"
+                // className="boosterQuestion"
                 dangerouslySetInnerHTML={{
                   __html: DOMPurify.sanitize(qItem.content),
                 }}

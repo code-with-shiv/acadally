@@ -6,9 +6,11 @@ import Loader from "../../components/studentcomponent/Loader";
 import { FiChevronRight } from "react-icons/fi";
 import resourceIcon from "../../../../public/images/studentimg/resourceTreasure.svg";
 import noResources from "../../../../public/images/studentimg/noResources.svg";
+import { useRouter } from "next/navigation";
 
 
-const Resources = ({resourceData,chapterName}) => {
+const Resources = ({resourceData,chapterName,chapterId,courseId,sectionId,home}) => {
+  const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
 
   // Example resource data (replace with API data if needed)
@@ -53,11 +55,47 @@ const Resources = ({resourceData,chapterName}) => {
 
   const handleGoBack = () => {
     setIsloader(true);
-    if (redirectValue == 1) {
-      router.push(`/student/achievements?type_of_badge=${typeBadgeValue}`);
-    } else {
-      router.push(`/student/progress?courseid=${courseId}`);
-    }
+    // if (redirectValue == 1) {
+    //   router.push(`/student/achievements?type_of_badge=${typeBadgeValue}`);
+    // } else {
+    //   router.push(`/student/progress?home=${courseId}`);
+    // }
+
+
+
+    
+      // setIsLoader(true);
+      // let quiz_type =
+      //   popupType == "Quest"
+      //     ? "PE"
+      //     : popupType == "Milestone"
+      //     ? "CLT"
+      //     : popupType == "Readiness"
+      //     ? "CRQ"
+      //     : "";
+  
+      // let redirectValue;/
+      // if (quiz_type == "CRQ") {
+       
+      // } else if (quiz_type == "CLT") {
+      //   redirectValue = `${chapterId}0`;
+      // } else {
+      //   redirectValue = `${topicId}1`;
+      // }
+      const  redirectValue = `${chapterId}1`;
+      if (home == 1) {
+        router.push(
+          `/student?courseId=${courseId}&chapterId=${redirectValue}`
+        );
+      } else if (home == 2) {
+        router.push(
+          `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`
+        );
+      } else {
+        router.push(
+          `/student?courseId=${courseId}&chapterId=${redirectValue}`
+        );
+      }
   };
 
   const getTotalResources = (resource) => {
@@ -70,8 +108,9 @@ const Resources = ({resourceData,chapterName}) => {
   };
 
 
-  const handleTopicRedirect = (chapterid,sectionid,courseid,chaptername) => {
-    router.push(`/student/resources?chapterid=${chapterid}&sectionid=${sectionid}&courseid=${courseid}&chaptername=${chaptername}&home=1`);
+  const handleTopicRedirect = (topicid,topicname) => {
+    // chapterId,courseId,sectionId,home
+    router.push(`/student/resourcelist?chapterid=${chapterId}&sectionid=${sectionId}&courseid=${courseId}&topicid=${topicid}&topicname=${topicname}&home=${home}`);
   };
 
   return (
@@ -105,7 +144,7 @@ const Resources = ({resourceData,chapterName}) => {
                   <p> Resources - {getTotalResources(resource)}</p>
                 </div>
 
-                <button className="viewResourceButton" onClick={() => handleTopicRedirect(resource.chapter_id,resource.section_id,resource.course_id,resource.topic_name)}>
+                <button className="viewResourceButton" onClick={() => handleTopicRedirect(resource.topic_id,resource.topic_name)}>
                   <span>
                     View Resources
                     <FiChevronRight
