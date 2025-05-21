@@ -490,10 +490,15 @@ const handleTooltipToggle = (tooltipId) => {
     visibleTooltipId
   ]);
 
+  const handleChapterRedirect = (chapterid,sectionid,courseid,chaptername) => {
+    router.push(`/student/resources?chapterid=${chapterid}&sectionid=${sectionid}&courseid=${courseid}&chaptername=${chaptername}&home=1`);
+  };
+
   return (
     <div className="mainContent">
       {chapterData && chapterData.data && chapterData.data.chapter_data ? (
         chapterData.data.chapter_data.map((chapter) => (
+          console.log("chapter", chapter),
           <div key={chapter.chapter_id}>
             <div className="sticky" id={chapter.chapter_id}>
               <div className="progress-head">
@@ -572,7 +577,7 @@ const handleTooltipToggle = (tooltipId) => {
                       </div>
                     </div>
 
-                    <button className="resource-btn" >
+                    <button className="resource-btn" onClick={() => handleChapterRedirect(chapter.chapter_id,chapter.section_id,chapter.course_id,chapter.chapter_name)}>
                       <Image
                         src={Resourcebox}
                         width={40}
