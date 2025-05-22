@@ -469,11 +469,8 @@ useEffect(() => {
 
 
 
-<<<<<<< Updated upstream
 
 
-=======
->>>>>>> Stashed changes
 {/* <ResourceList/> */}
 
 <ResourcesVideo/>
