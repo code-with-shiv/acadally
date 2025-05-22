@@ -25,7 +25,6 @@ import TooltipLock from "../../../../public/images/studentimg/TooltipLock.svg";
 import Resourcebox from "../../../../public/images/studentimg/resourcebox.svg";
 
 
-
 const HomeAssignedChapter = ({
   chapterData,
   balanceData,
@@ -1288,22 +1287,26 @@ const ReadinessPopupBox = ({
       <p>{subHeading}</p>
     </div>
     <div className="popup-footer">
-      {/* href={testUrl} */}
-      <button
-        onClick={() => {
-          handleQuestionRedirect();
-        }}
-        className="understood-btn gem-btn"
-      >
-        {requiredgem == false ? (
-          <>
-            Start (Use {startGems}{" "}
-            <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> )
-          </>
-        ) : (
-          "Resume"
-        )}
-      </button>
+      <div style={{display:'flex', gap:'10px' , width:'100%'}}>
+        <button className="next-btn" style={{width:'70px'}}>
+          <Image src={Resourcebox} alt="Discovery Coins" width={30} height={30} />
+        </button>
+        <button
+          onClick={() => {
+            handleQuestionRedirect();
+          }}
+          className="understood-btn gem-btn"
+        >
+          {requiredgem == false ? (
+            <>
+              Start (Use {startGems}{" "}
+              <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> )
+            </>
+          ) : (
+            "Resume"
+          )}
+        </button>
+      </div>
       <div className="three-dots">
         <span style={{ color: "#FD6845", fontWeight: "700", fontSize: "14" }}>
           {" "}

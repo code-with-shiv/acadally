@@ -62,6 +62,7 @@ import "../../../../public/style/student.css";
 
 import Resources from "../../components/studentcomponent/Resources";
 import ResourceList from "../../components/studentcomponent/ResourceList";
+import ResourcesVideo from "../../components/studentcomponent/ResourcesVideo";
 // import ProgressChapter from "../../components/studentcomponent/ProgressChapter";
 import ProgressRight from "../../components/studentcomponent/ProgressRight";
 import axiosInstance from "../../auth";
@@ -468,10 +469,14 @@ useEffect(() => {
 
 
 
+<<<<<<< Updated upstream
 
 
+=======
+>>>>>>> Stashed changes
 {/* <ResourceList/> */}
 
+<ResourcesVideo/>
 
 
         {(isPopupOpenBuy || callBuyHome) && (
