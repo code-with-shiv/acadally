@@ -115,6 +115,8 @@ const Resources = ({resourceData,chapterName,chapterId,courseId,sectionId,home})
 
   return (
     <div className="profile-container">
+
+      
       <div className="profile-back-arrow">
         <span onClick={handleGoBack} style={{ cursor: "pointer" }}>
           <Image src={backArrowImg} alt="Back" />
