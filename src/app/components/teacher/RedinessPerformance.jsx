@@ -741,14 +741,79 @@ const RedinessPerformance = () => {
 
     const isFirstRender = useRef(true);
     useEffect(() => {
-        if (isFirstRender.current) {
-            if (filteredDisplayedTopics && filteredDisplayedTopics.length > 0 && filteredStudents && filteredStudents.length > 0) {
-                sortData('completion-high-to-low');
-                setSelectedOption('completion-high-to-low');
-                isFirstRender.current = false;
+        if (filteredDisplayedTopics && filteredDisplayedTopics.length > 0 && filteredStudents && filteredStudents.length > 0) {
+            const currentSort = isFirstRender.current ? 'completion-high-to-low' : selectedOption;
+            
+            if (currentSort) {
+                let sortedTopics = [...filteredDisplayedTopics];
+                let sortedStudentsList = [...filteredStudents];
+
+                switch (currentSort) {
+                    case 'badged-first':
+                        sortedTopics.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
+                        sortedStudentsList.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
+                        break;
+
+                    case 'flagged-first':
+                        sortedTopics.sort((a, b) => (b.flag ? 1 : 0) - (a.flag ? 1 : 0));
+                        sortedStudentsList.sort((a, b) => (b.flag ? 1 : 0) - (a.flag ? 1 : 0));
+                        break;
+
+                    case 'proficiency-high-to-low':
+                        sortedTopics.sort((a, b) => {
+                            const levelA = selectedChapter === "readiness" ? a.subtopic_proficiency_level : a.topic_proficiency_level;
+                            const levelB = selectedChapter === "readiness" ? b.subtopic_proficiency_level : b.topic_proficiency_level;
+                            return (levelB.proficiency || 0) - (levelA.proficiency || 0);
+                        });
+                        sortedStudentsList.sort((a, b) => {
+                            const levelA = a.student_proficiency_level;
+                            const levelB = b.student_proficiency_level;
+                            return (levelB.proficiency || 0) - (levelA.proficiency || 0);
+                        });
+                        break;
+
+                    case 'proficiency-low-to-high':
+                        sortedTopics.sort((a, b) => {
+                            const levelA = selectedChapter === "readiness" ? a.subtopic_proficiency_level : a.topic_proficiency_level;
+                            const levelB = selectedChapter === "readiness" ? b.subtopic_proficiency_level : b.topic_proficiency_level;
+                            return (levelA.proficiency || 0) - (levelB.proficiency || 0);
+                        });
+                        sortedStudentsList.sort((a, b) => {
+                            const levelA = a.student_proficiency_level;
+                            const levelB = b.student_proficiency_level;
+                            return (levelA.proficiency || 0) - (levelB.proficiency || 0);
+                        });
+                        break;
+
+                    case 'completion-high-to-low':
+                        sortedTopics.sort((a, b) => (b.completion || 0) - (a.completion || 0));
+                        sortedStudentsList.sort((a, b) => (b.completion || 0) - (a.completion || 0));
+                        break;
+
+                    case 'completion-low-to-high':
+                        sortedTopics.sort((a, b) => (a.completion || 0) - (b.completion || 0));
+                        sortedStudentsList.sort((a, b) => (a.completion || 0) - (b.completion || 0));
+                        break;
+
+                    default:
+                        break;
+                }
+
+                // Only update state if the sorted arrays are different from current state
+                if (JSON.stringify(sortedTopics) !== JSON.stringify(filteredDisplayedTopics)) {
+                    setFilteredDisplayedTopics(sortedTopics);
+                }
+                if (JSON.stringify(sortedStudentsList) !== JSON.stringify(filteredStudents)) {
+                    setFilteredStudents(sortedStudentsList);
+                }
+
+                if (isFirstRender.current) {
+                    setSelectedOption('completion-high-to-low');
+                    isFirstRender.current = false;
+                }
             }
         }
-    }, [filteredDisplayedTopics, filteredStudents]);
+    }, [filteredDisplayedTopics, filteredStudents, activeTab, selectedOption, selectedChapter]);
     
     const searchParams = useSearchParams();
     const handleGoBack = () => {
