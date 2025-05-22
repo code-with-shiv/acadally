@@ -48,7 +48,7 @@ const Quiz = () => {
   const [reviewChapterName, setReviewChapterName] = useState("");
   const [reviewTopicName, setReviewTopicName] = useState("");
   const [reviewSubjectName, setReviewSubjectName] = useState("");
-
+ const [resourceValue, setResourceValue] = useState(0);
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
   const sectionIdparam = searchParams.get("section_id");
@@ -60,7 +60,7 @@ const Quiz = () => {
   const chapterNameParam = searchParams.get("chapterName");
   const Topicparam = searchParams.get("topic");
   const Subjectparam = searchParams.get("subject");
-
+  const resourceValueparam = searchParams.get("resourceValue");
   // Hook for setting state from search params
   useEffect(() => {
     schoolIdparam && setSchoolId(schoolIdparam);
@@ -74,6 +74,7 @@ const Quiz = () => {
     chapterNameParam && setReviewChapterName(chapterNameParam);
     Topicparam && setReviewTopicName(Topicparam);
     Subjectparam && setReviewSubjectName(Subjectparam);
+    resourceValueparam && setResourceValue(resourceValueparam);
   }, [
     chapterIdparam,
     courseIdparam,
@@ -86,6 +87,7 @@ const Quiz = () => {
     chapterNameParam,
     Topicparam,
     Subjectparam,
+    resourceValueparam
   ]);
 
   const [videoUrl, setVideoUrl] = useState("");
@@ -233,7 +235,14 @@ const Quiz = () => {
         router.push(
           `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&status=${status}`
         );
-      } else {
+      } else if (homeId == 3) {
+
+
+        router.push(
+          `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${reviewTopicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
+        )
+        
+      }else {
         router.push(
           `/student?courseId=${courseId}&chapterId=${redirectValue}&status=${status}`
         );
@@ -281,7 +290,13 @@ const Quiz = () => {
       router.push(
         `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`
       );
-    } else {
+    } else if (homeId == 3) {
+
+
+      router.push(
+        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${reviewTopicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
+      )
+    }else {
       router.back();
     }
   };

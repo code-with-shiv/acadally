@@ -39,6 +39,8 @@ const ReviewQuestion = () => {
   const [reviewSubjectName, setReviewSubjectName] = useState("");
   const [schoolId, setSchoolId] = useState(0);
   const [luIds, setLuIds] = useState("");
+  const [homeId, setHomeId] = useState(0);
+  const [resourceValue, setResourceValue] = useState(0);
   const [checkboxValues, setCheckboxValues] = useState({
     typo_in_question: false,
     wrong_answer: false,
@@ -56,6 +58,8 @@ const ReviewQuestion = () => {
   const topicNameparam = searchParams.get("topicname");
   const chapterNameParam = searchParams.get("chapterName");
   const Subjectparam = searchParams.get("subject");
+  const resourceValueparam = searchParams.get("resourceValue");
+  const homeIdparam = searchParams.get("home");
   useEffect(() => {
     // Set state based on query parameters
     schoolIdparam ? setSchoolId(schoolIdparam) : 0;
@@ -67,8 +71,12 @@ const ReviewQuestion = () => {
     topicNameparam ? setTopicName(topicNameparam) : "";
     chapterNameParam && setReviewChapterName(chapterNameParam);
     Subjectparam && setReviewSubjectName(Subjectparam);
+    homeIdparam ? setHomeId(homeIdparam) : 0;
+    resourceValueparam ? setResourceValue(resourceValueparam) : 0;
   }, [
     Subjectparam,
+    resourceValueparam,
+    homeIdparam,
     chapterNameParam,
     chapterIdparam,
     courseIdparam,
@@ -244,9 +252,14 @@ const ReviewQuestion = () => {
       setSelectedOptionIndex(null);
     } else {
       setIsLoader(true);
+
       router.push(
-        `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
-      );
+        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
+      )
+
+      // router.push(
+      //   `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
+      // );
     }
   };
 
@@ -277,9 +290,12 @@ const ReviewQuestion = () => {
 
   const handleGoHome = () => {
     setIsLoader(true);
+    // router.push(
+    //   `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
+    // );
     router.push(
-      `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
-    );
+      `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
+    )
   };
 
   const handleReportClick = () => {

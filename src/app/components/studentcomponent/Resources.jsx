@@ -9,7 +9,7 @@ import noResources from "../../../../public/images/studentimg/noResources.svg";
 import { useRouter } from "next/navigation";
 
 
-const Resources = ({resourceData,chapterName,chapterId,courseId,sectionId,home}) => {
+const Resources = ({resourceData,chapterName,chapterId,courseId,sectionId,home,subjectName,schoolId}) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
 
@@ -103,14 +103,16 @@ const Resources = ({resourceData,chapterName,chapterId,courseId,sectionId,home})
     return (
       (resource.active_lu_count || 0) +
       (resource.review_card?.length || 0) +
-      (resource.video_urls?.length || 0)
+      (resource.video_count || 0)
     );
   };
 
 
   const handleTopicRedirect = (topicid,topicname) => {
     // chapterId,courseId,sectionId,home
-    router.push(`/student/resourcelist?chapterid=${chapterId}&sectionid=${sectionId}&courseid=${courseId}&topicid=${topicid}&topicname=${topicname}&home=${home}`);
+   setIsloader(true);
+   let resourceValue = (home == 1) ? 1 : 2;
+    router.push(`/student/resourcelist?chapterid=${chapterId}&sectionid=${sectionId}&courseid=${courseId}&topicid=${topicid}&topicname=${topicname}&home=${home}&resourceValue=${resourceValue}&chaptername=${chapterName}&subjectname=${subjectName}&schoolid=${schoolId}`);
   };
 
   return (
