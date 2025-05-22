@@ -23,7 +23,7 @@ import DOMPurify from "dompurify";
 import boosterLUicon from "../../../../public/images/studentimg/boosterLUicon.svg";
 
 // Component for rendering the question and handling quiz logic
-const BoosterReview = ({ homeId }) => {
+const BoosterReview = ({ homeId,resourceValue }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -40,6 +40,7 @@ const BoosterReview = ({ homeId }) => {
   const [progressLevel, setProgressLevel] = useState(0);
   const [studentData, setStudentData] = useState([]);
   const [topicName, setTopicName] = useState("");
+  const [schoolId, setSchoolId] = useState(0);
   const [chapterName, setChapterName] = useState("");
   const [subjectName, setSubjectName] = useState("");
   const [luList, setLuList] = useState([]);
@@ -54,44 +55,83 @@ const BoosterReview = ({ homeId }) => {
   const router = useRouter();
   // Store in state
   const [params, setParams] = useState({});
-  useEffect(() => {
-    if (
-      !chapterId ||
-      !sectionId ||
-      !courseId ||
-      !topicId ||
-      !version ||
-      !boosterKey
-    )
-      return;
+  // useEffect(() => {
+  //   if (
+  //     !chapterId ||
+  //     !sectionId ||
+  //     !courseId ||
+  //     !topicId ||
+  //     !version ||
+  //     !boosterKey
+  //   )
+  //     return;
 
-    if (onlytopic == 1) {
-      setParams({
-        chapter_id: chapterId,
-        section_id: sectionId,
-        course_id: courseId,
-        topic_id: topicId,
+  //   if (onlytopic == 1) {
+  //     setParams({
+  //       chapter_id: chapterId,
+  //       section_id: sectionId,
+  //       course_id: courseId,
+  //       topic_id: topicId,
+  //       version: version,
+  //       booster_key: boosterKey,
+  //       only_topic: false,
+  //     });
+  //   } else {
+  //     setParams({
+  //       chapter_id: chapterId,
+  //       section_id: sectionId,
+  //       course_id: courseId,
+  //       topic_id: topicId,
+  //       version: version,
+  //       booster_key: boosterKey,
+  //     });
+  //   }
+  // }, [chapterId, sectionId, courseId, topicId, version, boosterKey, onlytopic]);
+
+  useEffect(() => {
+    if (!chapterId || !sectionId || !courseId || !topicId) return;
+  
+    let baseParams = {
+      chapter_id: chapterId,
+      section_id: sectionId,
+      course_id: courseId,
+      topic_id: topicId,
+    };
+  
+    // Only add version and boosterKey if homeId is not 3
+    if (homeId !== 3) {
+      if (version || boosterKey){
+      baseParams = {
+        ...baseParams,
         version: version,
         booster_key: boosterKey,
+      };
+    }
+    }
+  
+    // Add only_topic parameter if needed
+    if (onlytopic == 1) {
+      setParams({
+        ...baseParams,
         only_topic: false,
       });
     } else {
-      setParams({
-        chapter_id: chapterId,
-        section_id: sectionId,
-        course_id: courseId,
-        topic_id: topicId,
-        version: version,
-        booster_key: boosterKey,
-      });
+      setParams(baseParams);
     }
-  }, [chapterId, sectionId, courseId, topicId, version, boosterKey, onlytopic]);
-
+    
+  }, [chapterId, sectionId, courseId, topicId, version, boosterKey, onlytopic, homeId]);
+  console.log("paramshomeIdhomeIdhomeIdhomeId", homeId);
   useEffect(() => {
     const fetchData = async () => {
       setIsloader(true);
       try {
-        const response = await axiosInstance.get("/studentapis/paa_review", {
+        let apiUrl;
+        if(homeId == 3){
+          apiUrl = "/studentapis/paa_review_2";
+        }else{
+          apiUrl = "/studentapis/paa_review";
+        }
+        const response = await axiosInstance.get(apiUrl, {
           params: params, // Use `params` directly
         });
 
@@ -101,6 +141,7 @@ const BoosterReview = ({ homeId }) => {
           setTopicName(response?.data?.data?.topic_name);
           setChapterName(response?.data?.data?.chapter_name);
           setSubjectName(response?.data?.data?.subject_name);
+          setSchoolId(response?.data?.data?.school_id);
           setProgressPercentage(progress);
           setProgressLevel(response.data.data.topic_bar.label);
           setLuList(response.data.data.lu_list);
@@ -131,10 +172,11 @@ const BoosterReview = ({ homeId }) => {
         console.error("Error fetching data:", err.message);
       }
     };
+    console.log("params", params);
     if (params.section_id > 0) {
       fetchData();
     }
-  }, [params]); // Depend on `params`
+  }, [params,homeId]); // Depend on `params`
 
   const handleShowVideoClick = () => {
     const currentQuestion = questions[currentQuestionIndex]?.url;
@@ -160,7 +202,14 @@ const BoosterReview = ({ homeId }) => {
   };
   const handleQuitReview = async () => {
     // setRecallLatex(prev => prev + 1);
+
     setIsloader(true);
+    if (homeId == 3) {
+
+      router.push(
+        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${chapterName}&subjectname=${subjectName}&schoolid=${schoolId}`
+      )
+    }else{
     try {
       const response = await axiosInstance.post("/test_generator/start_paa", {
         section_id: params.section_id,
@@ -183,6 +232,7 @@ const BoosterReview = ({ homeId }) => {
       setIsloader(false);
       console.error("Error starting PAA test:", error);
     }
+  }
   };
   // recallLatex
   useEffect(() => {

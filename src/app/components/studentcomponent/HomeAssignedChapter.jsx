@@ -489,8 +489,8 @@ const handleTooltipToggle = (tooltipId) => {
     visibleTooltipId
   ]);
 
-  const handleChapterRedirect = (chapterid,sectionid,courseid,chaptername) => {
-    router.push(`/student/resources?chapterid=${chapterid}&sectionid=${sectionid}&courseid=${courseid}&chaptername=${chaptername}&home=1`);
+  const handleChapterRedirect = (chapterid,sectionid,courseid,chaptername,schoolid,subjectname) => {
+    router.push(`/student/resources?chapterid=${chapterid}&sectionid=${sectionid}&courseid=${courseid}&chaptername=${chaptername}&home=1&schoolid=${schoolid}&subjectname=${subjectname}`);
   };
 
   return (
@@ -583,7 +583,10 @@ const handleTooltipToggle = (tooltipId) => {
       chapter.chapter_id,
       chapter.section_id,
       chapter.course_id,
-      chapter.chapter_name
+      chapter.chapter_name,
+      chapter.school_id,
+      chapter.subject_name,
+
     )}
   >
     <Image

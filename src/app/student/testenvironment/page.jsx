@@ -79,6 +79,7 @@ const Quiz = () => {
   const popupTypeparam = searchParams.get("popupType");
   const schoolIdparam = searchParams.get("schoolId");
   const homeIdparam = searchParams.get("home");
+  const resourceValueparam = searchParams.get("resourceValue");
   const statusIdparam = searchParams.get("status");
   const startGemsparam = searchParams.get("startGems");
   const chapterNameParam = searchParams.get("chapterName");
@@ -98,7 +99,7 @@ const Quiz = () => {
   const router = useRouter();
   const [validSequenceClt, setValidSequenceClt] = useState([]);
   const [progressClt, setProgressClt] = useState(0);
-
+  const [resourceValue, setResourceValue] = useState(0);
   const imageMap = {
     0: ProgressPlant,
     1: ProgressHalfPlant,
@@ -294,6 +295,7 @@ const Quiz = () => {
     chapterNameParam ? setReviewChapterName(chapterNameParam) : "";
     Topicparam ? setReviewTopicName(Topicparam) : "";
     Subjectparam ? setReviewSubjectName(Subjectparam) : "";
+    resourceValueparam ? setResourceValue(resourceValueparam) : 0;
   }, [
     chapterIdparam,
     courseIdparam,
@@ -308,6 +310,7 @@ const Quiz = () => {
     Topicparam,
     Subjectparam,
     popupType,
+    resourceValueparam
   ]);
 
   // useEffect(() => {
@@ -385,6 +388,10 @@ const Quiz = () => {
           } else if (homeId == 2) {
             router.push(
               `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`
+            );
+          }else if (homeId == 3 ) {            
+            router.push(
+              `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&chapterName=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
             );
           } else {
             router.push(
@@ -632,6 +639,10 @@ const Quiz = () => {
           router.push(
             `/student/progresschapter?courseid=${course_id}&chapterid=${chapter_id}`
           );
+        }else if (homeId == 3) {            
+          router.push(
+            `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&chapterName=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
+          );
         } else {
           router.push(
             `/student/progresschapter?courseid=${course_id}&chapterid=${chapter_id}&tab=performance`
@@ -781,6 +792,10 @@ const Quiz = () => {
     } else if (homeId == 2) {
       router.push(
         `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`
+      );
+    }else if (homeId == 3) {
+      router.push(
+        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&chapterName=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
       );
     } else {
       router.push(

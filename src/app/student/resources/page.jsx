@@ -124,24 +124,30 @@ export default function ProgressChpt() {
   const sectionIdparam = searchParams.get("sectionid");
   const homeparam = searchParams.get("home");
   const chapternameparam = searchParams.get("chaptername");
+  const schoolidparam = searchParams.get("schoolid");
+  const subjectnameparam = searchParams.get("subjectname");
   const [sectionId, setSectionId] = useState(0);
   const [home, setHome] = useState(0);
-// Add this near your other state declarations
 const [resourceData, setResourceData] = useState(null);
-
+const [subjectName, setSubjectName] = useState('');
+const [schoolId, setSchoolId] = useState(0);
   useEffect(() => {
     // Set state based on query parameters
     chapterIdparam ? setChapterId(chapterIdparam) : 0;
     courseIdparam ? setCourseId(courseIdparam) : 0;
     sectionIdparam ? setSectionId(sectionIdparam) : 0;
     homeparam ? setHome(homeparam) : 1;
-    chapternameparam ? setChapterName(chapternameparam) : 0;
+    chapternameparam ? setChapterName(chapternameparam) : '';
+    subjectnameparam ? setSubjectName(subjectnameparam) : '';
+    schoolidparam ? setSchoolId(schoolidparam) : 0;
   }, [
     chapterIdparam,
     courseIdparam,
     sectionIdparam,
     homeparam,
-    chapternameparam
+    chapternameparam,
+    subjectnameparam,
+    schoolidparam
   ]);
 
 
@@ -464,7 +470,7 @@ useEffect(() => {
         }`}
       >
 {resourceData?.status == "SUCCESS" ?
-<Resources resourceData={resourceData} chapterName={chapterName} chapterId={chapterId} courseId={courseId} sectionId={sectionId} home={home}/>
+<Resources resourceData={resourceData} chapterName={chapterName} chapterId={chapterId} courseId={courseId} sectionId={sectionId} home={home} subjectName={subjectName} schoolId={schoolId}/>
   : <Loader />} 
 
 
@@ -473,7 +479,7 @@ useEffect(() => {
 
 {/* <ResourceList/> */}
 
-<ResourcesVideo/>
+{/* <ResourcesVideo/> */}
 
 
         {(isPopupOpenBuy || callBuyHome) && (

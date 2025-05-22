@@ -18,7 +18,7 @@ import GiniPopupBG from "../../../../public/images/studentimg/GiniPopupBG.png";
 import { version } from "os";
 import { FiArrowLeft } from "react-icons/fi";
 // Component for rendering the question and handling quiz logic
-const BoosterRemedial = ({ homeId }) => {
+const BoosterRemedial = ({ homeId,resourceValue }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -68,7 +68,11 @@ const BoosterRemedial = ({ homeId }) => {
       router.push(
         `/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}`
       );
-    } else {
+    } else if (homeId == 3) {
+      router.push(
+        `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topicid}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chapterName=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}`
+      )
+    }else {
       router.push(`/student/`);
     }
   };

@@ -56,7 +56,7 @@ export default function ProgressChpt() {
   const [isLoader, setIsLoader] = useState(false);
   const [visibleBadges, setVisibleBadges] = useState([]);
   const [userName, setUserName] = useState("");
-  const [chapterName, setChapterName] = useState(0);
+  const [topicName, setTopicName] = useState(0);
   const [tabValue, setTabValue] = useState("readiness");
   const [redirectValue, setRedirectValue] = useState(0);
   const [typeBadgeValue, setTypeBadgeValue] = useState("");
@@ -66,31 +66,52 @@ export default function ProgressChpt() {
   const courseIdparam = searchParams.get("courseid");
   const sectionIdparam = searchParams.get("sectionid");
   const homeparam = searchParams.get("home");
+  const topicnameparam = searchParams.get("topicname");
   const chapternameparam = searchParams.get("chaptername");
   const topicIdparam = searchParams.get("topicid");
+  const schoolidparam = searchParams.get("schoolid");
+  const subjectnameparam = searchParams.get("subjectname");
+  const [resourceValue, setResourceValue] = useState(0);
+  const resourceValueparam = searchParams.get("resourceValue");
   const [sectionId, setSectionId] = useState(0);
+  const [chapterName, setChapterName] = useState('');
   const [home, setHome] = useState(0);
 // Add this near your other state declarations
 const [resourceData, setResourceData] = useState(null);
-
+const [subjectName, setSubjectName] = useState('');
+const [schoolId, setSchoolId] = useState(0);
   useEffect(() => {
     // Set state based on query parameters
     chapterIdparam ? setChapterId(chapterIdparam) : 0;
     courseIdparam ? setCourseId(courseIdparam) : 0;
     sectionIdparam ? setSectionId(sectionIdparam) : 0;
     homeparam ? setHome(homeparam) : 1;
-    chapternameparam ? setChapterName(chapternameparam) : 0;
+    topicnameparam ? setTopicName(topicnameparam) : '';
     topicIdparam ? settTopicId(topicIdparam) : 0;
+    chapternameparam ? setChapterName(chapternameparam) : 0;
+    subjectnameparam ? setSubjectName(subjectnameparam) : '';
+    schoolidparam ? setSchoolId(schoolidparam) : 0;
+    resourceValueparam ? setResourceValue(resourceValueparam) : 0;
   }, [
     chapterIdparam,
     courseIdparam,
     sectionIdparam,
     homeparam,
+    topicnameparam,
+    topicIdparam,
     chapternameparam,
-    topicIdparam
+    schoolidparam,
+    subjectnameparam,
+    resourceValueparam
   ]);
 
-
+console.log("courseId", courseId);
+console.log("chapterId", chapterId); 
+console.log("sectionId", sectionId);
+console.log("topicId", topicId);
+console.log("home", home);
+console.log("topicname", topicName);
+console.log("chaptername", chapterName);
   // setProgressChapterRight
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -409,15 +430,12 @@ useEffect(() => {
           isSidebarCollapsed ? "collapsed" : ""
         }`}
       >
-{/* {resourceData?.status == "SUCCESS" ?
-<Resources resourceData={resourceData} chapterName={chapterName}/>
-  : <Loader />}  */}
+{resourceData?.status == "SUCCESS" ?
+  <ResourceList resourceData={resourceData} topicName={topicName} chapterId={chapterId} courseId={courseId} sectionId={sectionId} home={home} topicId={topicId} chapterName={chapterName} schoolId={schoolId} subjectName={subjectName} balanceData={balanceData} setCallBuyHome={setCallBuyHome} handleBuyGem={handleBuyGem} resourceValue={resourceValue}/>
+  : <Loader />} 
 
 
-
-
-
-<ResourceList/>
+{/* <ResourcesVideo /> */}
 
 
 

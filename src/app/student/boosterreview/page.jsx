@@ -8,15 +8,19 @@ export default function Review() {
 
   const searchParams = useSearchParams();
   const idparam = searchParams.get("home");
+  const resourceValueparam = searchParams.get("resourceValue");
+  const [resourceValue, setResourceValue] = useState(0);
+
   const[homeId,setHomeId]= useState(1);
 
 useEffect(() => {
   // Set state based on query parameters
   idparam ? setHomeId(idparam) : 0;
-}, [idparam]);
+  resourceValueparam ? setResourceValue(resourceValueparam) : 0;
+}, [idparam,resourceValueparam]);
   return (
     <div >
-      <BoosterReview homeId={homeId}/>
+      <BoosterReview homeId={homeId} resourceValue={resourceValue}/>
   </div>
   );
 }
