@@ -6,9 +6,9 @@ import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import VideoTime from "../../../../public/images/studentimg/videoTime.svg";
 import Gems from "../../../../public/images/studentimg/Gems.svg";
 
-import ReviewQuest from "../../../../public/images/studentimg/ReviewQuest.svg";
-import ReviewBooster from "../../../../public/images/studentimg/ReviewBooster.svg";
-import ReviewMilestone from "../../../../public/images/studentimg/ReviewMilestone.svg";
+// import ReviewQuest from "../../../../public/images/studentimg/ReviewQuest.svg";
+// import ReviewBooster from "../../../../public/images/studentimg/ReviewBooster.svg";
+// import ReviewMilestone from "../../../../public/images/studentimg/ReviewMilestone.svg";
 
 
 import UnlockVideo from "../../../../public/images/studentimg/UnlockVideo.svg";
