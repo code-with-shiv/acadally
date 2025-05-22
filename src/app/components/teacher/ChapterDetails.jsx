@@ -489,15 +489,15 @@ const Mensuration = () => {
       }
 
       return apiResponse.data.questions.map((q) => ({
-        solution: q.correct_solution.map((sol) => sol.content).join(' '), // Combine solution content
-        question: q.questiontext.map((text) => text.content).join(' '), // Combine question content
+        solution: q.correct_solution, // Keep as array of {type, content}
+        question: q.questiontext, // Keep as array of {type, content}
         options: q.options.map((opt) => ({
-          optiontext: opt.optiontext.map((text) => text.content).join(' '), // Combine option text content
+          optiontext: opt.optiontext, // Keep as array of {type, content}
           option: opt.options,
         })),
-        correct: q.options.find((opt) => opt.options === q.correctoption)?.optiontext.map((text) => text.content).join(' ') || "",
+        correct: q.correctoption,
         isLatex: q.is_latex, // Include latex flag
-        correct_option : q.correctoption
+        correct_option: q.correctoption
       }));
     };
 
@@ -1295,42 +1295,50 @@ const Mensuration = () => {
                         key={index}
                         style={{
                           display: "flex",
-                          // justifyContent: "space-between",
-                          gap:'20px',
+                          gap: '20px',
                           flexDirection: "column",
                         }}
                       >
-                          <div className="question">
-                            {q.isLatex ? (
-                              <div>
-                                <MathJax dangerouslySetInnerHTML={{ __html: q.question }}></MathJax>
-                              </div>
-                            ) : (
-                              <div dangerouslySetInnerHTML={{__html:q.question}}></div>
-                            )}
-                          </div>
-
-                          <div>
-                            {q.options.map((option, idx) => (
-                              <div key={idx} className="option">
-                                <span
-                                  className={`option-label ${option.optiontext === q.correct ? "highlight-answer" : ""}`}
-                                >
-                                  {String.fromCharCode(65 + idx)}
-                                </span>
-                                <div className="questionOption">
-                                {q.isLatex ? (
-                                    <div>
-                                      <MathJax>{option.optiontext}</MathJax>
-                                    </div>
-                                  ) : (
-                                  <div dangerouslySetInnerHTML={{ __html: option.optiontext}}></div>
+                        <div className="question">
+                          {q.question.map((item, idx) =>
+                            item.type === "text" ? (
+                              q.isLatex ? (
+                                <MathJax key={idx} dangerouslySetInnerHTML={{ __html: item.content }} />
+                              ) : (
+                                <span key={idx} dangerouslySetInnerHTML={{ __html: item.content }} />
+                              )
+                            ) : item.type === "image" ? (
+                              <React.Fragment key={idx}>
+                                <br />
+                                <img src={item.content} alt="question" style={{ width: "100px", height: "100px" }} />
+                              </React.Fragment>
+                            ) : null
+                          )}
+                        </div>
+                        <div>
+                          {q.options.map((option, idx) => (
+                            <div key={idx} className="option">
+                              <span
+                                className={`option-label ${option.option === q.correct ? "highlight-answer" : ""}`}
+                              >
+                                {String.fromCharCode(65 + idx)}
+                              </span>
+                              <div className="questionOption">
+                                {option.optiontext.map((item, i) =>
+                                  item.type === "text" ? (
+                                    q.isLatex ? (
+                                      <MathJax key={i} dangerouslySetInnerHTML={{ __html: item.content }} />
+                                    ) : (
+                                      <span key={i} dangerouslySetInnerHTML={{ __html: item.content }} />
+                                    )
+                                  ) : item.type === "image" ? (
+                                    <img key={i} src={item.content} alt="option" style={{ width: "100px", height: "100px" }} />
+                                  ) : null
                                 )}
-                                </div>
                               </div>
-                            ))}
-                          </div>
-
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -1349,10 +1357,19 @@ const Mensuration = () => {
                         }}
                       >
                         <div className="studentquestion">
-                          {dummyQuestions[currentQuestionIndex].isLatex ? (
-                            <MathJax dangerouslySetInnerHTML={{ __html: dummyQuestions[currentQuestionIndex].question }}></MathJax>
-                          ) : (
-                            <div dangerouslySetInnerHTML={{__html:dummyQuestions[currentQuestionIndex].question}}></div>
+                          {dummyQuestions[currentQuestionIndex].question.map((item, idx) =>
+                            item.type === "text" ? (
+                              dummyQuestions[currentQuestionIndex].isLatex ? (
+                                <MathJax key={idx} dangerouslySetInnerHTML={{ __html: item.content }} />
+                              ) : (
+                                <span key={idx} dangerouslySetInnerHTML={{ __html: item.content }} />
+                              )
+                            ) : item.type === "image" ? (
+                              <React.Fragment key={idx}>
+                                <br />
+                                <img src={item.content} alt="question" style={{ width: "100px", height: "100px" }} />
+                              </React.Fragment>
+                            ) : null
                           )}
                         </div>
 
@@ -1362,7 +1379,17 @@ const Mensuration = () => {
                               <input type="radio" name="answer" />
                               <span className="option-label">{String.fromCharCode(65 + idx)}</span>
                               <div className="questionOption">
-                                <MathJax dangerouslySetInnerHTML={{ __html: dummyQuestions[currentQuestionIndex].isLatex ? option.optiontext : option.optiontext }} />
+                                {option.optiontext.map((item, i) =>
+                                  item.type === "text" ? (
+                                    dummyQuestions[currentQuestionIndex].isLatex ? (
+                                      <MathJax key={i} dangerouslySetInnerHTML={{ __html: item.content }} />
+                                    ) : (
+                                      <span key={i} dangerouslySetInnerHTML={{ __html: item.content }} />
+                                    )
+                                  ) : item.type === "image" ? (
+                                    <img key={i} src={item.content} alt="option" style={{ width: "100px", height: "100px" }} />
+                                  ) : null
+                                )}
                               </div>
                             </label>
                           ))}
@@ -1379,9 +1406,20 @@ const Mensuration = () => {
                           </p>
                           <h4>Solution</h4>
                           <div className="solution-content">
-                            <MathJax>
-                              <div dangerouslySetInnerHTML={{ __html:(dummyQuestions[currentQuestionIndex].solution) }} />
-                            </MathJax>
+                            {dummyQuestions[currentQuestionIndex].solution.map((item, idx) =>
+                              item.type === "text" ? (
+                                dummyQuestions[currentQuestionIndex].isLatex ? (
+                                  <MathJax key={idx} dangerouslySetInnerHTML={{ __html: item.content }} />
+                                ) : (
+                                  <span key={idx} dangerouslySetInnerHTML={{ __html: item.content }} />
+                                )
+                              ) : item.type === "image" ? (
+                                <React.Fragment key={idx}>
+                                  <br />
+                                  <img src={item.content} alt="solution" style={{ width: "100px", height: "100px" }} />
+                                </React.Fragment>
+                              ) : null
+                            )}
                           </div>
                         </div>
                       )}

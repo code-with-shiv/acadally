@@ -744,7 +744,8 @@ const StudentPerformance = () => {
                         <div >
                             <div className="dfjs " style={{ marginBottom: '30px' }}>
                                 <h3 className="dfa triangle-popup-heading">
-                                    {studentData.student_name}
+                                    {/* add chapter name here */}
+                                    {studentData.chapter_name}
                                     {/* <b>{studentData.student_name} </b> &nbsp; | {studentData.chapter_name} */}
                                     <div className="tch_repo_tooltip-container" style={{ marginLeft: '10px' }}>
                                         <Image src={Issue} alt="Issue" width={20} height={20} />
