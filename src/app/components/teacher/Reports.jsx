@@ -298,6 +298,13 @@ const Reports = () => {
                         <Skeleton width="100%" height="40px" />
                         ) : (
                             <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
+
+                                <ProgressBar
+                                    now={teacher_proficiency_level?.master * 100}
+                                    key={1}
+                                    style={{ backgroundColor: '#24AD60' }}
+                                    label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(teacher_proficiency_level?.master * 100) || 0}%</span>}
+                                />
                                 <ProgressBar
                                     now={teacher_proficiency_level?.proficiency * 100 || 0}
                                     key={1}
