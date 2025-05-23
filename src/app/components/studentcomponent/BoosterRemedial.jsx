@@ -78,6 +78,13 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
     }
   };
 
+  const handletopicressourcesback = () => {
+    setIsloader(true);
+    router.push(
+      `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}&pagestatus=booster`
+    )
+  };
+
   const handleReview = () => {
     setIsloader(true);
     router.push(
@@ -119,7 +126,7 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
 
               {/* {paaData?.data?.review && ( */}
                 <span
-                  onClick={handleReview }
+                  onClick={ () =>handletopicressourcesback() }
                   style={{ cursor:  "pointer"
                   }}
                 >
