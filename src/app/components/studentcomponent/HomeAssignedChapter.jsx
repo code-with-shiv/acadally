@@ -1292,9 +1292,9 @@ const ReadinessPopupBox = ({
     </div>
     <div className="popup-footer">
       <div style={{display:'flex', gap:'10px' , width:'100%'}}>
-        <button className="next-btn" style={{width:'70px'}}>
+        {/* <button className="next-btn" style={{width:'70px'}}>
           <Image src={Resourcebox} alt="Discovery Coins" width={30} height={30} />
-        </button>
+        </button> */}
         <button
           onClick={() => {
             handleQuestionRedirect();
