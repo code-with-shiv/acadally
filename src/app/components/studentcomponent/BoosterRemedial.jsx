@@ -9,6 +9,7 @@ import ProgressNewPlant from "../../../../public/images/studentimg/ProgressNewPl
 import ProgressFruitTree from "../../../../public/images/studentimg/ProgressFruitTree.svg";
 import ProgressHalfPlant from "../../../../public/images/studentimg/ProgressHalfPlant.svg";
 import BoosterRaiseTicketIcon from "../../../../public/images/studentimg/BoosterRaiseTicketIcon.svg";
+import Resourcebox from "../../../../public/images/studentimg/resourcebox.svg";
 import opacitytree1 from "../../../../public/images/studentimg/opacitytree1.svg";
 import opacitytree2 from "../../../../public/images/studentimg/opacitytree2.svg";
 import opacitytree3 from "../../../../public/images/studentimg/opacitytree3.svg";
@@ -116,7 +117,7 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                 {paaData?.data?.topic_name}
               </span>
 
-              {/* {paaData?.data?.review && (
+              {paaData?.data?.review && (
                 <span
                   onClick={paaData?.data?.review ? handleReview : null}
                   style={{
@@ -125,13 +126,13 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                   }}
                 >
                   <Image
-                    src={BoosterRaiseTicketIcon}
+                    src={Resourcebox}
                     alt="plant"
                     width={25}
                     height={25}
                   />
                 </span>
-              )} */}
+              )}
             </div>
           </div>
         </div>
