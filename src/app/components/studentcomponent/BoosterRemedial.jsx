@@ -118,7 +118,7 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
               </span>
 
               {/* {paaData?.data?.review && ( */}
-                {/* <span
+                <span
                   onClick={handleReview }
                   style={{ cursor:  "pointer"
                   }}
@@ -129,7 +129,7 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                     width={25}
                     height={25}
                   />
-                </span> */}
+                </span>
               {/* )} */}
             </div>
           </div>

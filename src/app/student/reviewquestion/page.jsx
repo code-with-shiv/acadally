@@ -253,13 +253,13 @@ const ReviewQuestion = () => {
     } else {
       setIsLoader(true);
 
-      // router.push(
-      //   `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
-      // )
-
       router.push(
-        `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
-      );
+        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
+      )
+
+      // router.push(
+      //   `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
+      // );
     }
   };
 
@@ -290,12 +290,12 @@ const ReviewQuestion = () => {
 
   const handleGoHome = () => {
     setIsLoader(true);
-    router.push(
-      `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
-    );
     // router.push(
-    //   `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
-    // )
+    //   `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
+    // );
+    router.push(
+      `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
+    )
   };
 
   const handleReportClick = () => {
