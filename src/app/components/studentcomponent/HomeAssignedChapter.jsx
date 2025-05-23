@@ -331,16 +331,24 @@ const handleTooltipToggle = (tooltipId) => {
     );
   };
 
-  const handleQuestionRedirect = () => {
+  const handleQuestionRedirect = (status) => {
 
 
-
-    const userid = localStorage.getItem("user_id");
+if(status == 1){
+  setIsLoader(true);
+  router.push(
+    `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${heading}&chaptername=${chapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}&pagestatus=homequest&home=3&resourceValue=1`
+  )
+}else{
+  const userid = localStorage.getItem("user_id");
     const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popType}`;
     localStorage.removeItem(`quizResponses_${key}`);
 
     setIsLoader(true);
     router.push(`${testUrl}`);
+}
+    
+
   };
 
   const handleCloseClaimShow = () => {
@@ -578,26 +586,25 @@ const handleTooltipToggle = (tooltipId) => {
                     </div>
 
                     {chapter.status.toLowerCase() !== "upcoming" && (
-  <button 
-    className="resource-btn" 
-    onClick={() => handleChapterRedirect(
-      chapter.chapter_id,
-      chapter.section_id,
-      chapter.course_id,
-      chapter.chapter_name,
-      chapter.school_id,
-      chapter.subject_name,
-
-    )}
-  >
-    <Image
-      src={Resourcebox}
-      width={40}
-      height={40}
-      alt="Resource Icon"
-    />
-  </button>
-)}
+                <button 
+                  className="resource-btn" 
+                  onClick={() => handleChapterRedirect(
+                    chapter.chapter_id,
+                    chapter.section_id,
+                    chapter.course_id,
+                    chapter.chapter_name,
+                    chapter.school_id,
+                    chapter.subject_name,
+                  )}
+                >
+                    <Image
+                      src={Resourcebox}
+                      width={40}
+                      height={40}
+                      alt="Resource Icon"
+                    />
+                  </button>
+                )}
                     {/* <button className="resource-btn" onClick={() => handleChapterRedirect(chapter.chapter_id,chapter.section_id,chapter.course_id,chapter.chapter_name)}>
                       <Image
                         src={Resourcebox}
@@ -1292,12 +1299,18 @@ const ReadinessPopupBox = ({
     </div>
     <div className="popup-footer">
       <div style={{display:'flex', gap:'10px' , width:'100%'}}>
-        <button className="next-btn" style={{width:'70px'}}>
+        
+        {popType == "Quest" && (
+        <button className="next-btn" style={{width:'70px'}} onClick={() => {
+            handleQuestionRedirect(1);
+          }}>
           <Image src={Resourcebox} alt="Discovery Coins" width={30} height={30} />
         </button>
+)}
+
         <button
           onClick={() => {
-            handleQuestionRedirect();
+            handleQuestionRedirect(0);
           }}
           className="understood-btn gem-btn"
         >

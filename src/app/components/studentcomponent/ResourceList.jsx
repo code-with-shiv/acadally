@@ -41,7 +41,8 @@ const ResourceList = ({
   balanceData,
   setCallBuyHome,
   handleBuyGem,
-  resourceValue
+  resourceValue,
+  pageStatus
 }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
@@ -106,17 +107,38 @@ const [isBookmarked, setIsBookmarked] = useState(false);
 
 // Add this helper function to handle navigation
 const handleResourceNavigation = () => {
-  const queryParams = new URLSearchParams({
-    chapterid: chapterId,
-    sectionid: sectionId, 
-    courseid: courseId,
-    chaptername: chapterName,
-    home: resourceValue,
-    schoolid: schoolId,
-    subjectname: subjectName
-  });
-
-  router.push(`/student/resources?${queryParams.toString()}`);
+  if(pageStatus == "booster"){
+    handleBoosterRedirect();
+  }else if(pageStatus == "progress"){
+    setIsloader(true);
+    const queryParams = new URLSearchParams({
+      chapterid: chapterId,
+      courseid: courseId,
+    });
+  // pageStatus
+    router.push(`/student/progresschapter?${queryParams.toString()}`);
+  }else if(pageStatus == 'homequest'){
+    setIsloader(true);
+    // ${topic_id}1
+    router.push(
+      `/student?courseId=${courseId}&chapterId=${topicId}1`
+    );
+  }else{
+    setIsloader(true);
+    const queryParams = new URLSearchParams({
+      chapterid: chapterId,
+      sectionid: sectionId, 
+      courseid: courseId,
+      chaptername: chapterName,
+      home: resourceValue,
+      schoolid: schoolId,
+      subjectname: subjectName
+    });
+  // pageStatus
+    router.push(`/student/resources?${queryParams.toString()}`);
+  
+  }
+  
 };
   const handleQuestQuiz = (
     topicId,

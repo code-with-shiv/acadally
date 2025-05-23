@@ -225,9 +225,21 @@ const Progress = ({
     subject
   ) => {
     setIsloader(true);
+    console.log('topic_id', topic_id);
+    console.log('topic_name', topic_name);
+    console.log('school_id', school_id);
+    console.log('section_id', section_id);
+    console.log('lu_ids_on_that_topic', lu_ids_on_that_topic);
+    console.log('chapterName', chapterName);
+    console.log('subject', subject);
+    // router.push(
+    //   `/student/reviewquestion?schoolId=${school_id}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${section_id}&topicId=${topic_id}&lu_ids=${lu_ids_on_that_topic}&topicname=${topic_name}&chapterName=${chapterName}&subject=${subject}`
+    // );
+
     router.push(
-      `/student/reviewquestion?schoolId=${school_id}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${section_id}&topicId=${topic_id}&lu_ids=${lu_ids_on_that_topic}&topicname=${topic_name}&chapterName=${chapterName}&subject=${subject}`
-    );
+      `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${section_id}&topicid=${topic_id}&topicname=${topic_name}&chaptername=${chapterName}&subjectname=${subject}&schoolid=${school_id}&pagestatus=progress&home=3&resourceValue=1`
+    )
+    // home=${homeId}&resourceValue=${resourceValue}&
   };
   const handleClosePopup = () => {
     setQuestPopShow(false);
@@ -1177,6 +1189,20 @@ const Progress = ({
               </div>
               <div className="popup-footer">
                 {/* href={testUrl} */}
+                <div style={{display:'flex', gap:'10px' , width:'100%'}}>
+                <button className="next-btn" style={{width:'70px'}} onClick={() =>
+                          handleReviewQuestQuiz(
+                            topic_id,
+                            topicName,
+                            progressChapterDataTab.data.school_id,
+                            progressChapterDataTab.data.section_id,
+                            item.lu_ids_on_that_topic,
+                            progressChapterDataTab?.data?.chapter_name,
+                            progressChapterDataTab?.data?.subject_name
+                          )
+                        }>
+          <Image src={Resourcebox} alt="Discovery Coins" width={30} height={30} />
+        </button>
                 <button
                   onClick={() => {
                     handleQuestionRedirect();
@@ -1210,6 +1236,7 @@ const Progress = ({
                     P.S. You can submit this quiz only once.
                   </span>
                 </div>
+              </div>
               </div>
             </div>
           </div>
