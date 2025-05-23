@@ -942,7 +942,7 @@ const Progress = ({
                         style={{ cursor: "pointer" }}
                       >
                         <Image
-                          src={Resourcebox}
+                          src={ProgressAttempt}
                           alt="Tree"
                           width={30}
                           height={30}

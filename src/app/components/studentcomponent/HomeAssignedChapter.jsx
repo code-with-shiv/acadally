@@ -577,7 +577,7 @@ const handleTooltipToggle = (tooltipId) => {
                       </div>
                     </div>
 
-                    {chapter.status.toLowerCase() !== "upcoming" && (
+                    {/* {chapter.status.toLowerCase() !== "upcoming" && (
   <button 
     className="resource-btn" 
     onClick={() => handleChapterRedirect(
@@ -597,7 +597,7 @@ const handleTooltipToggle = (tooltipId) => {
       alt="Resource Icon"
     />
   </button>
-)}
+)} */}
                     {/* <button className="resource-btn" onClick={() => handleChapterRedirect(chapter.chapter_id,chapter.section_id,chapter.course_id,chapter.chapter_name)}>
                       <Image
                         src={Resourcebox}
