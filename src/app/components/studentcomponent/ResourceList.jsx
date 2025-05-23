@@ -856,13 +856,14 @@ useEffect(() => {
             <div className="resourceDescriptionText">
               <p>{resourceData?.data[0]?.review_card?.length} Activities</p>
             </div>
-
+            {resourceData?.data[0]?.review_card?.length > 0 && (
             <button className="viewResourceButton" onClick={() => setShowReviewPopup(true)}>
               <span>
                 Review Attempts
                 <FiChevronRight style={{ color: "#FF8A00", fontSize: 18 }} />
               </span>
             </button>
+            )}
           </div>
         </div>
       </div>

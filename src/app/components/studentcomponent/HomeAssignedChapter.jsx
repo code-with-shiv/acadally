@@ -490,6 +490,7 @@ const handleTooltipToggle = (tooltipId) => {
   ]);
 
   const handleChapterRedirect = (chapterid,sectionid,courseid,chaptername,schoolid,subjectname) => {
+    setIsLoader(true);
     router.push(`/student/resources?chapterid=${chapterid}&sectionid=${sectionid}&courseid=${courseid}&chaptername=${chaptername}&home=1&schoolid=${schoolid}&subjectname=${subjectname}`);
   };
 

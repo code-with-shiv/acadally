@@ -391,7 +391,7 @@ const Quiz = () => {
             );
           }else if (homeId == 3 ) {            
             router.push(
-              `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&chapterName=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
+              `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
             );
           } else {
             router.push(
@@ -641,7 +641,7 @@ const Quiz = () => {
           );
         }else if (homeId == 3) {            
           router.push(
-            `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&chapterName=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
+            `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
           );
         } else {
           router.push(
@@ -795,7 +795,7 @@ const Quiz = () => {
       );
     }else if (homeId == 3) {
       router.push(
-        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&chapterName=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
+        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
       );
     } else {
       router.push(
