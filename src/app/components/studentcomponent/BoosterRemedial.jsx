@@ -71,7 +71,7 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
       );
     } else if (homeId == 3) {
       router.push(
-        `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topicid}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chapterName=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}`
+        `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}`
       )
     }else {
       router.push(`/student/`);
@@ -117,12 +117,10 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                 {paaData?.data?.topic_name}
               </span>
 
-              {paaData?.data?.review && (
+              {/* {paaData?.data?.review && ( */}
                 <span
-                  onClick={paaData?.data?.review ? handleReview : null}
-                  style={{
-                    cursor: paaData?.data?.review ? "pointer" : "not-allowed",
-                    opacity: paaData?.data?.review ? 1 : 0.5,
+                  onClick={handleReview }
+                  style={{ cursor:  "pointer"
                   }}
                 >
                   <Image
@@ -132,7 +130,7 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                     height={25}
                   />
                 </span>
-              )}
+              {/* )} */}
             </div>
           </div>
         </div>
