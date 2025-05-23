@@ -4,7 +4,6 @@ import Image from "next/image";
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import Loader from "./Loader";
 import Oops from "../../../../public/images/studentimg/oops.svg";
-import { FiChevronRight } from "react-icons/fi";
 import Gems from "../../../../public/images/studentimg/Gems.svg";
 import ResourceVideo from "../../../../public/images/studentimg/resourceVideo.svg";
 import ResourceFlashcard from "../../../../public/images/studentimg/resourceFlashcard.svg";
@@ -16,9 +15,11 @@ import { RxCross2 } from "react-icons/rx";
 import ReviewQuest from "../../../../public/images/studentimg/ReviewQuest.svg";
 import ReviewBooster from "../../../../public/images/studentimg/ReviewBooster.svg";
 import ReviewMilestone from "../../../../public/images/studentimg/ReviewMilestone.svg";
-
+import defaultProfileImage from "../../../../public/images/studentimg/userprofiledefault.svg";
 import VideoTime from "../../../../public/images/studentimg/videoTime.svg";
-
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import SavedIcon from "../../../../public/images/studentimg/SavedIcon.svg";
+import { BsBookmark, BsBookmarkFill } from "react-icons/bs";
 // import ReviewQuest from "../../../../public/images/studentimg/ReviewQuest.svg";
 // import ReviewBooster from "../../../../public/images/studentimg/ReviewBooster.svg";
 // import ReviewMilestone from "../../../../public/images/studentimg/ReviewMilestone.svg";
@@ -54,6 +55,10 @@ const attemptPopupRef = useRef(null);
 const boosterPopupRef = useRef(null);
 const reviewPopupRef = useRef(null);
 const [showVideoPlayer, setShowVideoPlayer] = useState(false);
+const [showDownloadPopup, setShowDownloadPopup] = useState(false);
+const [currentDownloadIndex, setCurrentDownloadIndex] = useState(0);
+const [cardAnimation, setCardAnimation] = useState(""); // "slide-left" or "slide-right"
+const [isBookmarked, setIsBookmarked] = useState(false);
   console.log("Resource Data:", resourceData);
 
   // const handleGoBack = () => {
@@ -341,28 +346,28 @@ const handleResourceNavigation = () => {
 
 
   // for video  
-  // const videoList = resourceData?.data[0]?.video_urls.map((url, index) => ({
-  //   title: `${resourceData.data[0].topic_name} - Part ${index + 1}`,
-  //   videoUrl: url
-  // })) || [];
+  const videoList = resourceData?.data[0]?.video_urls.map((url, index) => ({
+    title: `${resourceData.data[0].topic_name} - Part ${index + 1}`,
+    videoUrl: url
+  })) || [];
 
-  const videoList = [
-      {
-        title: "Classification of triangles (based on sides)",
-        videoUrl:
-          "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/664aea98e3dcc416dca60e88/main.mp4",
-      },
-      {
-        title: "Classification (based on angles)",
-        videoUrl:
-          "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/6603ecfec62ba9f5e6ba8c2a/main.mp4",
-      },
-      {
-        title: "Classification of triangles ( angles)",
-        videoUrl:
-          "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/6603ecfec62ba9f5e6ba8c2a/main.mp4",
-      },
-    ];
+  // const videoList = [
+  //     {
+  //       title: "Classification of triangles (based on sides)",
+  //       videoUrl:
+  //         "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/664aea98e3dcc416dca60e88/main.mp4",
+  //     },
+  //     {
+  //       title: "Classification (based on angles)",
+  //       videoUrl:
+  //         "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/6603ecfec62ba9f5e6ba8c2a/main.mp4",
+  //     },
+  //     {
+  //       title: "Classification of triangles ( angles)",
+  //       videoUrl:
+  //         "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/6603ecfec62ba9f5e6ba8c2a/main.mp4",
+  //     },
+  //   ];
   
     const [current, setCurrent] = useState(0);
     const [thumbnails, setThumbnails] = useState(
@@ -407,6 +412,149 @@ const handleResourceNavigation = () => {
       });
     }, []);
   
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+  // Dummy download cards data (replace with your real data)
+  const downloadCards = [
+    {
+      title: "Commutative Property of Addition of Integers (LU ame)",
+      description:
+        "A number ‘s’ is called irrational, if it can not be written in the form p/q. Where, p and q are integers and q (is not equal to) 0.",
+      image: defaultProfileImage,
+    },
+    {
+      title: "Another Download Card",
+      description:
+        "Description for another download cardnumber ‘s’ is called irrational, if it can not be written in the form p/q. Where, p and q .",
+      image: defaultProfileImage,
+    },
+    {
+      title: "Commutative Property of Addition of Integers (LU ame)",
+      description:
+        "A number ‘s’ is called irrational, if it can not be written in the form p/q. Where, p and q are integers and q (is not equal to) 0.",
+      image: defaultProfileImage,
+    },
+    {
+      title: "Another Download Card",
+      description:
+        "Description for another download cardnumber ‘s’ is called irrational, if it can not be written in the form p/q. Where, p and q .",
+      image: defaultProfileImage,
+    },
+
+    // Add more cards as needed
+  ];
+
+  // Download popup navigation handlers
+  // const handlePrevDownload = () => {
+  //   setCurrentDownloadIndex((prev) =>
+  //     prev === 0 ? downloadCards.length - 1 : prev - 1
+  //   );
+  // };
+  // const handleNextDownload = () => {
+  //   setCurrentDownloadIndex((prev) =>
+  //     prev === downloadCards.length - 1 ? 0 : prev + 1
+  //   );
+  // };
+
+
+
+
+
+
+
+
+
+const handlePrevDownload = () => {
+  setCardAnimation("slide-right");
+  setTimeout(() => {
+    setCurrentDownloadIndex((prev) =>
+      prev === 0 ? downloadCards.length - 1 : prev - 1
+    );
+    setCardAnimation("active");
+  }, 350);
+};
+
+const handleNextDownload = () => {
+  setCardAnimation("slide-left");
+  setTimeout(() => {
+    setCurrentDownloadIndex((prev) =>
+      prev === downloadCards.length - 1 ? 0 : prev + 1
+    );
+    setCardAnimation("active");
+  }, 350);
+};
+
+// On popup open, always set to active
+useEffect(() => {
+  if (showDownloadPopup) setCardAnimation("active");
+}, [showDownloadPopup]);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   return (
     <div className="profile-container" >
       {/* <div className="profile-back-arrow">
@@ -677,7 +825,10 @@ const handleResourceNavigation = () => {
               <p> {resourceData?.data[0]?.active_lu_count} Flashcards</p>
             </div>
 
-            <button className="viewResourceButton">
+            <button className="viewResourceButton" onClick={() => {
+                  setShowDownloadPopup(true);
+                  setCurrentDownloadIndex(0);
+                }}>
               <span>
                 View Flashcards
                 <FiChevronRight style={{ color: "#FF8A00", fontSize: 18 }} />
@@ -1070,6 +1221,164 @@ const handleResourceNavigation = () => {
     </div>
   </div>
 )}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      {showDownloadPopup && (
+        <div className="popup-overlay">
+          {/* Left Arrow */}
+          <button
+            onClick={handlePrevDownload}
+            className="flashCardLeftBtn"
+          >
+            <FiChevronLeft />
+          </button> 
+
+          <div
+            className={`flashcard-popup-box  flashcard-animate ${cardAnimation || "active"}`}
+          >
+            <div
+              className="popup-header"
+              style={{ justifyContent: "space-between" }}
+            >
+              <div className="popup-header-left">
+                <h3
+                  style={{
+                    color: "#FF8A00",
+                    textAlign: "center",
+                    marginBottom: 12,
+                  }}
+                >
+                  {downloadCards[currentDownloadIndex].title}
+                </h3>
+              </div>
+
+              <button
+                className="close-btn"
+                onClick={() => setShowDownloadPopup(false)}
+                style={{ position: "relative" }}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+
+
+
+
+            <div style={{ flex: 1, width: "100%" }}>
+              <p style={{ textAlign: "center", marginBottom: 24 }}>
+                {downloadCards[currentDownloadIndex].description}
+              </p>
+              {/* Place your image or other content here if needed */}
+              <div style={{ display: "flex", justifyContent: "center" }}>
+                <Image
+                  src={downloadCards[currentDownloadIndex].image}
+                  alt="Download"
+                  width={180}
+                  height={180}
+                  style={{ objectFit: "contain", borderRadius: 12 }}
+                />
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                width: "100%",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginTop: "auto", // This pushes it to the bottom
+                paddingBottom: 10,
+              }}
+            >
+              <div
+                style={{
+                  flex: 1,
+                  display: "flex",
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent:'flex-start',
+                  gap:'10px'
+                }}
+              >
+                <div>
+                  {downloadCards.map((_, idx) => (
+                    <span
+                      key={idx}
+                      style={{
+                        display: "inline-block",
+                        width: idx === currentDownloadIndex ? 20 : 8,
+                        height: 8,
+                        borderRadius: 8,
+                        background:
+                          idx === currentDownloadIndex ? "#FF8A00" : "#ccc",
+                        margin: "0 3px 0px 0",
+                        transition: "width 0.2s",
+                      }}
+                    />
+                  ))}
+                </div>
+
+                <span
+                  className={`bookmark-icon ${isBookmarked ? "active" : ""}`}
+                  onClick={() => setIsBookmarked((prev) => !prev)}
+                >
+                  {isBookmarked ? (
+                    <BsBookmarkFill color="#FF8A00" />
+                  ) : (
+                    <BsBookmark color="#FF8A00" />
+                  )}
+                </span>
+
+              </div>
+              <div
+                style={{
+                  flex: 2,
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  alignItems: "center",
+                }}
+              >
+                {/* <button className="next-btn" style={{width:'160px'}} >
+                  Attempt Quest
+                </button> */}
+
+                <button className="btn-lft" style={{width:'160px'}} >
+                  Attempt Quest
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={handleNextDownload}
+            className="flashCardRightBtn"
+          >
+            <FiChevronRight />
+          </button>
+        </div>
+      )}
+
 
 
 

@@ -13,14 +13,17 @@ import DownloadIcon from "../../../../public/images/studentimg/downloadIcon.svg"
 import SavedIcon from "../../../../public/images/studentimg/SavedIcon.svg";
 // import { FiChevronRight } from "react-icons/fi";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { BsBookmark, BsBookmarkFill } from "react-icons/bs";
 
 const ProfilePage = ({ subjectData }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
   const [showSignOutPopup, setshowSignOutPopup] = useState(false);
-
   const [showDownloadPopup, setShowDownloadPopup] = useState(false);
   const [currentDownloadIndex, setCurrentDownloadIndex] = useState(0);
+  const [cardAnimation, setCardAnimation] = useState(""); // "slide-left" or "slide-right"
+  const [isBookmarked, setIsBookmarked] = useState(false);
+   
 
   const handleBadgeClick = (badge) => {
     setIsloader(true);
@@ -101,16 +104,51 @@ const ProfilePage = ({ subjectData }) => {
   ];
 
   // Download popup navigation handlers
+  // const handlePrevDownload = () => {
+  //   setCurrentDownloadIndex((prev) =>
+  //     prev === 0 ? downloadCards.length - 1 : prev - 1
+  //   );
+  // };
+  // const handleNextDownload = () => {
+  //   setCurrentDownloadIndex((prev) =>
+  //     prev === downloadCards.length - 1 ? 0 : prev + 1
+  //   );
+  // };
+
+
+
+
+  
+  
+  
   const handlePrevDownload = () => {
-    setCurrentDownloadIndex((prev) =>
-      prev === 0 ? downloadCards.length - 1 : prev - 1
-    );
+    setCardAnimation("slide-right");
+    setTimeout(() => {
+      setCurrentDownloadIndex((prev) =>
+        prev === 0 ? downloadCards.length - 1 : prev - 1
+      );
+      setCardAnimation("active");
+    }, 350);
   };
+  
   const handleNextDownload = () => {
-    setCurrentDownloadIndex((prev) =>
-      prev === downloadCards.length - 1 ? 0 : prev + 1
-    );
+    setCardAnimation("slide-left");
+    setTimeout(() => {
+      setCurrentDownloadIndex((prev) =>
+        prev === downloadCards.length - 1 ? 0 : prev + 1
+      );
+      setCardAnimation("active");
+    }, 350);
   };
+  
+  // On popup open, always set to active
+  useEffect(() => {
+    if (showDownloadPopup) setCardAnimation("active");
+  }, [showDownloadPopup]);
+  
+  
+
+
 
   return (
     <div className="profile-container">
@@ -311,44 +349,14 @@ const ProfilePage = ({ subjectData }) => {
           {/* Left Arrow */}
           <button
             onClick={handlePrevDownload}
-            style={{
-              background: "#FF8A00",
-              border: "none",
-              borderRadius: "50%",
-              width: 48,
-              height: 48,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 28,
-              color: "#fff",
-              marginRight: 24,
-              cursor: "pointer",
-              boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-            }}
+            className="flashCardLeftBtn"
           >
             <FiChevronLeft />
           </button>
 
           {/* Popup Box */}
           <div
-            className="quiz-popup-box"
-            style={{
-              width: 500,
-              height: 500,
-              display: "flex",
-              flexDirection: "column",
-              position: "relative",
-              // background: "#fff",
-              // borderRadius: 24,
-              // position: "relative",
-              // display: "flex",
-              // flexDirection: "column",
-              // justifyContent: "flex-start",
-              // alignItems: "center",
-              // boxShadow: "0 4px 24px rgba(0,0,0,0.10)",
-              // padding: "32px 24px",
-            }}
+            className={`flashcard-popup-box  flashcard-animate ${cardAnimation || "active"}`}
           >
             <div
               className="popup-header"
@@ -400,7 +408,7 @@ const ProfilePage = ({ subjectData }) => {
                 width: "100%",
                 alignItems: "center",
                 justifyContent: "space-between",
-                marginTop: "auto", // This pushes it to the bottom
+                marginTop: "auto",
                 paddingBottom: 10,
               }}
             >
@@ -439,34 +447,40 @@ const ProfilePage = ({ subjectData }) => {
                   alignItems: "center",
                 }}
               >
-                <Image
+                {/* <Image
                   src={SavedIcon}
                   alt="Download"
                   width={40}
                   height={40}
                   style={{ objectFit: "contain", borderRadius: 12 }}
-                />
+                /> */}
+
+                {/* <span
+                  className={`bookmark-icon ${isBookmarked ? "active" : ""}`}
+                  onClick={() => setIsBookmarked((prev) => !prev)}
+                >
+                  {isBookmarked ? (
+                    <BsBookmarkFill color="#FF8A00" />
+                  ) : (
+                    <BsBookmark color="#FF8A00" />
+                  )}
+                </span> */}
+
+
+                <span
+                  className={`bookmark-circle ${isBookmarked ? "active" : ""}`}
+                  onClick={() => setIsBookmarked((prev) => !prev)}
+                >
+                  <BsBookmarkFill />
+                </span>
+
               </div>
             </div>
           </div>
 
           <button
             onClick={handleNextDownload}
-            style={{
-              background: "#FF8A00",
-              border: "none",
-              borderRadius: "50%",
-              width: 48,
-              height: 48,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 28,
-              color: "#fff",
-              marginLeft: 24,
-              cursor: "pointer",
-              boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-            }}
+             className="flashCardRightBtn"
           >
             <FiChevronRight />
           </button>
