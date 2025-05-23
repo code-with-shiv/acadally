@@ -926,7 +926,7 @@ const Progress = ({
                     <h3 className="progress-chapter-title">
                       {item.topic_name}
                     </h3>
-                    {item.review_test && (
+                    {/* {item.review_test && ( */}
                       <button
                         onClick={() =>
                           handleReviewQuestQuiz(
@@ -943,13 +943,13 @@ const Progress = ({
                       >
                         
                         <Image
-                          src={ProgressAttempt}
+                          src={Resourcebox}
                           alt="Tree"
                           width={30}
                           height={30}
                         />
                       </button>
-                    )}
+                    {/* )} */}
                   </div>
 
                   {(item.having_PE ||
