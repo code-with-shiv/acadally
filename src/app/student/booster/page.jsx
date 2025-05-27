@@ -9,14 +9,17 @@ export default function Booster() {
   const searchParams = useSearchParams();
     const idparam = searchParams.get("home");
     const[homeId,setHomeId]= useState(1);
+    const [resourceValue, setResourceValue] = useState(0);
+      const resourceValueparam = searchParams.get("resourceValue");
   useEffect(() => {
     // Set state based on query parameters
     idparam ? setHomeId(idparam) : 0;
-  }, [idparam]);
+    resourceValueparam ? setResourceValue(resourceValueparam) : 0;
+  }, [idparam,resourceValueparam]);
 
   return (
     <div >
-      <BoosterRemedial homeId={homeId}/>
+      <BoosterRemedial homeId={homeId} resourceValue={resourceValue}/>
   </div>
   );
 }

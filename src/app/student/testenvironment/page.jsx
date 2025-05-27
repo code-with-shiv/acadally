@@ -32,6 +32,7 @@ import MasterIcon from "../../../../public/images/studentimg/MasterIcon.svg";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import WithoutQuestion from "../../../../public/images/studentimg/WithoutQuestion.svg";
+import Typewriter from 'typewriter-effect';
 
 const Quiz = () => {
   const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
@@ -78,6 +79,7 @@ const Quiz = () => {
   const popupTypeparam = searchParams.get("popupType");
   const schoolIdparam = searchParams.get("schoolId");
   const homeIdparam = searchParams.get("home");
+  const resourceValueparam = searchParams.get("resourceValue");
   const statusIdparam = searchParams.get("status");
   const startGemsparam = searchParams.get("startGems");
   const chapterNameParam = searchParams.get("chapterName");
@@ -97,7 +99,7 @@ const Quiz = () => {
   const router = useRouter();
   const [validSequenceClt, setValidSequenceClt] = useState([]);
   const [progressClt, setProgressClt] = useState(0);
-
+  const [resourceValue, setResourceValue] = useState(0);
   const imageMap = {
     0: ProgressPlant,
     1: ProgressHalfPlant,
@@ -293,6 +295,7 @@ const Quiz = () => {
     chapterNameParam ? setReviewChapterName(chapterNameParam) : "";
     Topicparam ? setReviewTopicName(Topicparam) : "";
     Subjectparam ? setReviewSubjectName(Subjectparam) : "";
+    resourceValueparam ? setResourceValue(resourceValueparam) : 0;
   }, [
     chapterIdparam,
     courseIdparam,
@@ -307,18 +310,25 @@ const Quiz = () => {
     Topicparam,
     Subjectparam,
     popupType,
+    resourceValueparam
   ]);
 
+  // useEffect(() => {
+  //   let userid = localStorage.getItem("user_id");
+  //   if (topicId > 0) {
+  //     let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
+  //     setQuizKey(key);
+  //   } else {
+  //     let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
+  //     setQuizKey(key);
+  //   }
+  // }, [schoolId, topicId, chapterId]);
   useEffect(() => {
-    let userid = localStorage.getItem("user_id");
-    if (topicId > 0) {
-      let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
-      setQuizKey(key);
-    } else {
-      let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
-      setQuizKey(key);
-    }
-  }, [schoolId, topicId, chapterId]);
+    const userid = localStorage.getItem("user_id");
+    const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
+    setQuizKey(key);
+  }, [schoolId, topicId, chapterId, popupType]);
+
   if (typeof window !== "undefined") {
     const point = localStorage.getItem("reward_awarded");
   }
@@ -331,6 +341,7 @@ const Quiz = () => {
     // }
 
     const fetchData = async () => {
+      
       const apiParams = {
         test_type:
           popupType === "Quest"
@@ -347,16 +358,15 @@ const Quiz = () => {
         topic_id: parseInt(topicId, 10),
         required_gems: parseInt(startGems, 10),
       };
-
+      setIsLoader(true);
       try {
         const response = await axiosInstance.get(
           `studentapis/gen_or_get_save_data`,
           { params: apiParams }
         );
         if(response?.data?.status == "Success"){
-          // setQuestionLengthCheck(true);
-
-          if (!Array.isArray(response?.data?.data) || response?.data?.data?.length < 1) {
+          console.log("Success",response?.data?.data);
+          if (response?.data?.data == null) {
             setQuestionLengthCheck(true);
           }
 
@@ -378,6 +388,10 @@ const Quiz = () => {
           } else if (homeId == 2) {
             router.push(
               `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`
+            );
+          }else if (homeId == 3 ) {            
+            router.push(
+              `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
             );
           } else {
             router.push(
@@ -432,7 +446,9 @@ const Quiz = () => {
 
         setQuestion(questionsdata);
         setTestData(response.data);
+        setIsLoader(false);
       } catch (err) {
+        setIsLoader(false);
         console.error("Error fetching test data:", err);
         setError(err.message);
       }
@@ -604,9 +620,7 @@ const Quiz = () => {
         setIsPopupOpenFeedback(false);
         setIsLoader(false);
         setCoinValue(response.data.data.balance.total_coins);
-        setTargetCoins(
-          response.data.data.balance.total_coins + response.data.data.coins
-        );
+        setTargetCoins(response.data.data.balance.total_coins + response.data.data.coins);
       } else {
         setShowResultPopup(false);
         setIsLoader(true);
@@ -624,6 +638,10 @@ const Quiz = () => {
         } else if (homeId == 2) {
           router.push(
             `/student/progresschapter?courseid=${course_id}&chapterid=${chapter_id}`
+          );
+        }else if (homeId == 3) {            
+          router.push(
+            `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
           );
         } else {
           router.push(
@@ -775,6 +793,10 @@ const Quiz = () => {
       router.push(
         `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`
       );
+    }else if (homeId == 3) {
+      router.push(
+        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
+      );
     } else {
       router.push(
         `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
@@ -789,14 +811,16 @@ const Quiz = () => {
     // Report
   };
 
-  if (questions.length < 1) {
+  if (questions.length < 1 || !localStorage.getItem(`quizResponses_${quizKey}`)) {
+
+
     if (questionLengthCheck == true) {
       return <div className="quiz-container">
       <div className="progress-head">
         <div className="progress-head-icon">
           <Image src={QuizIcon} alt="Readiness" className="progress-show" />
         </div>
-        <div className="progress-details" style={{ alignItems: "center" }}>
+        <div className="quizhead-container">
           <div className="progress-info">
             <span>{popupType}</span>
             <p>{popupType == 'Quest' ? reviewTopicName : reviewTopicName}</p>
@@ -824,13 +848,14 @@ const Quiz = () => {
               </div>
             </div>
           </div>
-      
       </div>;
     }
 
     return <Loader />;
   }
 
+  
+  
   const mathJaxConfig = {
     tex: {
       inlineMath: [
@@ -860,7 +885,7 @@ const Quiz = () => {
           <div className="progress-head-icon">
             <Image src={QuizIcon} alt="Readiness" className="progress-show" />
           </div>
-          <div className="progress-details" style={{ alignItems: "center" }}>
+          <div className="quizhead-container">
             <div className="progress-info">
               <span>{popupType}</span>
               <p>{quizTitle}</p>
@@ -929,35 +954,25 @@ const Quiz = () => {
 
           <div className="question-box">
             <>
+            <div
+                          className="question"
+                          // key={index}
+                          style={{ marginBottom: "30px" }}
+                        >
               {questions[currentQuestionIndex].question.map((qItem, index) => (
                 <React.Fragment key={index}>
+                  
+                        
                   {qItem.type == "text" ? (
                     questions[currentQuestionIndex].is_latex ? (
-                      <div
-                        style={{
-                          maxWidth: "100%",
-                          overflow: "hidden",
-                          whiteSpace: "normal",
-                          wordBreak: "break-word",
-                          display: "block",
-                          lineHeight: "1.5",
-                          padding: "5px",
-                          textAlign: "left",
-                        }}
-                      >
-                        <div
-                          className="question"
-                          key={index}
-                          style={{ marginBottom: "5px" }}
-                        >
+                      
                           <MathJax
                             dangerouslySetInnerHTML={{ __html: qItem.content }}
                           ></MathJax>
-                        </div>
-                      </div>
+                       
                     ) : (
                       <p
-                        className="question"
+                        // className="question"
                         dangerouslySetInnerHTML={{
                           __html: DOMPurify.sanitize(qItem.content),
                         }}
@@ -968,11 +983,14 @@ const Quiz = () => {
                       src={qItem.content}
                       width={200}
                       height={200}
+                      style={{marginTop: "20px"}}
                       alt="Question Image"
                     />
                   ) : null}
+                   
                 </React.Fragment>
               ))}
+              </div>
             </>
             <div className="options">
               {questions[currentQuestionIndex].options.map((option, index) => (
@@ -1248,8 +1266,21 @@ const Quiz = () => {
                 />
               </div>
               <div className="progressPopupContent">
-                <h3>{feedbackData?.feedback_msg}</h3>
-
+                <h3>
+                  <Typewriter
+                    onInit={(typewriter) => {
+                      typewriter
+                        .typeString(feedbackData.feedback_msg)
+                        .start();
+                    }}
+                    options={{
+                      cursor: "",
+                      delay: 10,
+                      loop: false,
+                      autoStart: false,
+                    }}
+                  />
+                </h3>
                 <div className="progressConceptList">
                   {feedbackData?.lu_list?.length > 0 ? (
                     <>
@@ -1260,11 +1291,39 @@ const Quiz = () => {
                           width={30}
                           height={30}
                         />
-                        <p>Concepts that need practice:</p>
+                        <p>
+                          <Typewriter
+                            onInit={(typewriter) => {
+                              typewriter
+                                .typeString( "Concepts that need practice:")
+                                .start();
+                            }}
+                            options={{
+                              cursor: "",
+                              delay: 10,
+                              loop: false,
+                              autoStart: false,
+                            }}
+                          />
+                        </p>
                       </div>
 
                       {feedbackData?.lu_list?.map((item, index) => (
-                        <p key={index}>{item.lu_name}</p>
+                        <p key={index}>
+                          <Typewriter
+                            onInit={(typewriter) => {
+                              typewriter
+                                .typeString(item.lu_name)
+                                .start();
+                            }}
+                            options={{
+                              cursor: "",
+                              delay: 10,
+                              loop: false,
+                              autoStart: false,
+                            }}
+                          />
+                        </p>
                       ))}
                     </>
                   ) : null}
@@ -1370,7 +1429,22 @@ const Quiz = () => {
               </div>
 
               <div className="progressPopupContent" style={{ margin: "20px" }}>
-                <h3>{feedbackData?.feedback_msg}</h3>
+                {/* <h3>{feedbackData?.feedback_msg}</h3> */}
+                <h3>
+                  <Typewriter
+                    onInit={(typewriter) => {
+                      typewriter
+                        .typeString(feedbackData.feedback_msg)
+                        .start();
+                    }}
+                    options={{
+                      cursor: "",
+                      delay: 10,
+                      loop: false,
+                      autoStart: false,
+                    }}
+                  />
+                </h3>
 
                 <div className="progressConceptList">
                   {feedbackData?.lu_list?.length > 0 && (
@@ -1382,7 +1456,21 @@ const Quiz = () => {
                           width={20}
                           height={20}
                         />
-                        <p>Concepts that need practice:</p>
+                       <p>
+                        <Typewriter
+                          onInit={(typewriter) => {
+                            typewriter
+                              .typeString( "Concepts that need practice:")
+                              .start();
+                          }}
+                          options={{
+                            cursor: "",
+                            delay: 10,
+                            loop: false,
+                            autoStart: false,
+                          }}
+                        />
+                      </p>
                       </div>
                       {feedbackData?.lu_list?.map((item, index) => (
                         <div
@@ -1406,7 +1494,22 @@ const Quiz = () => {
                               alt="Progress Icon"
                             />
                           </div>
-                          <p>{item.lu_name}</p>
+                          {/* <p>{item.lu_name}</p> */}
+                          <p>
+                            <Typewriter
+                              onInit={(typewriter) => {
+                                typewriter
+                                  .typeString(item.lu_name)
+                                  .start();
+                              }}
+                              options={{
+                                cursor: "",
+                                delay: 10,
+                                loop: false,
+                                autoStart: false,
+                              }}
+                            />
+                          </p>
                         </div>
                       ))}
                     </>
@@ -1436,11 +1539,11 @@ const Quiz = () => {
 
         {showReportPopup && (
           <div className="popup-overlay">
-            <div className="quiz-popup-box" style={{ minWidth: "500px" }}>
-              <h3 style={{ fontSize: "22", textAlign: "left" }}>
+            <div className="report-popup-box">
+              <h3 className="reportheading">
                 Report an issue in this question
               </h3>
-              <p style={{ fontSize: "18", textAlign: "left" }}>
+              <p className="report-subheading">
                 What is the issue?
               </p>
               <div className="report-issue-options">

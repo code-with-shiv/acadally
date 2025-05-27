@@ -56,13 +56,13 @@ const EndChapterModal = ({ isOpen, onClose, chapterData, loading, error }) => {
                     <div className="chapter-topics-section chapter-info">
                         {chapterData.topics?.map((topic, index) => (
                             <div key={index} className="chapter-topics-line">
-                                <p>{topic.topic_name}</p>
+                                <p style={{width:'70%'}}>{topic.topic_name}</p>
                                 <div className="concept-reach">
                                     <span>Concept Reach</span>
                                     <div style={{ width: 40, height: 40 }}>
                                         <CircularProgressbar
-                                            value={topic.concept_reach || 0}
-                                            text={`${topic.concept_reach || 0}%`}
+                                            value={topic.concept_reach !== null ? Math.floor(topic.concept_reach * 100) : 0}
+                                            text={topic.concept_reach !== null ? `${Math.floor(topic.concept_reach * 100)}%` : "0%"}
                                             styles={buildStyles({
                                                 textSize: '24px',
                                                 pathColor: '#6166AE',

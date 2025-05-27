@@ -2,9 +2,8 @@
 import '../../../../public/style/teacher.css';
 import React, { useState, useEffect, use, useMemo } from "react";
 import Select from "react-select";
-import { FiChevronDown, FiChevronRight } from "react-icons/fi";
+import { FiChevronDown  } from "react-icons/fi";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import DOMPurify from "dompurify";
 import { RxCross2 } from "react-icons/rx";
 import Image from "next/image";
 import Left from "../../../../public/images/teacher/left.svg";
@@ -13,12 +12,10 @@ import VideoIcon from "../../../../public/images/teacher/Videos.svg";
 import Up from "../../../../public/images/teacher/up.svg";
 import Down from "../../../../public/images/teacher/Down.svg";
 import DataAnalytics from "../../../../public/images/teacher/DataAnalyticsHover.svg";
-import { useSearchParams, useRouter } from "next/navigation";
-import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList';
+import {useRouter } from "next/navigation";
 import { useChapterData } from "../../hooks/teacher/useChapterData";
 import { toast } from "react-toastify";
 import { startChapter } from "../../api/teacherAPI";
-import ClassDropdown from "./ClassDropdown";
 import { updateEndedChapter } from "../../api/teacherAPI";
 import { UpdateAssignChapter } from "../../api/teacherAPI";
 import { fetchQuestionList } from "../../api/teacherAPI";
@@ -31,7 +28,6 @@ import { MathJax, MathJaxContext } from "better-react-mathjax";
 const Mensuration = () => {
   const router = useRouter();
   const [selectedClass, setSelectedClass] = useState(null);
-
   const [dueDate, setDueDate] = useState("");
   const [dueDateTopic, setDueDateTopic] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -40,7 +36,6 @@ const Mensuration = () => {
   const { ChapterData, loading, error, fetchData } = useChapterData();
   const [isLoader, setIsLoader] = useState(false);
   const [selectedTopicIds, setSelectedTopicIds] = useState([]);
-
   const [chapterId, setChapterId] = useState(null);
   const [classId, setClassId] = useState(null);
   const [courseId, setCourseId] = useState(null);
@@ -54,7 +49,7 @@ const Mensuration = () => {
   const [isCLTChecked, setIsCLTChecked] = useState(false);
   const [isAllTopicsAssigned, setIsAllTopicsAssigned] = useState(true);
   const [selectAllChecked, setSelectAllChecked] = useState(false);
-  const[quizType,setQuizType] = useState('');
+  const [quizType,setQuizType] = useState('');
 
   useEffect(() => {
     if (ChapterData?.end_confirmation_disabled !== undefined) {
@@ -69,7 +64,6 @@ const Mensuration = () => {
     if (ChapterData?.clt?.is_assigned !== undefined) {
       setIsCLTChecked(ChapterData.clt.is_assigned);
     }
-
     if (ChapterData?.grade !== null && ChapterData?.grade !== '') {
       setGrade(ChapterData?.grade);
     }
@@ -149,10 +143,6 @@ const Mensuration = () => {
     }
   };
 
-  const toggleTopic = (index) => {
-    setExpandedTopic(index === expandedTopic ? null : index);
-  };
-
   const handleStartChapter = async () => {
     setIsLoader(true);
     try {
@@ -204,6 +194,7 @@ const Mensuration = () => {
 
     if (!endConfirmationValue) {
       if (!topic_ids.length) {
+        setIsLoader(false);
         console.warn("No topics selected, sending an empty topic_ids array");
         toast.error('Atleast 1 topic is required to assign');
         setIsAssignModalOpen(false);
@@ -360,11 +351,11 @@ const Mensuration = () => {
     );
 
     let timestamp = null;
-    if (dueDate && dueDate !== "") {
-      const date = new Date(dueDate);
+    if (dueDateTopic && dueDateTopic !== "") {
+      const date = new Date(dueDateTopic);
       timestamp = Math.floor(date.getTime() / 1000);
     }
-
+    console.log(timestamp, "timestamp");
     try {
       const response = await updateEndedChapter(
         chapterId,
@@ -483,6 +474,10 @@ const Mensuration = () => {
     setShowAnswer(!showAnswer);
   };
 
+  useEffect(() => {
+    setShowAnswer(false);
+  }, [selectedAssignment]);
+
   const handleQuestionData = async (class_id, chapter_id, course_id, topic_id, type) => {
     setIsLoader(true);
     setView('teacher');
@@ -494,15 +489,15 @@ const Mensuration = () => {
       }
 
       return apiResponse.data.questions.map((q) => ({
-        solution: q.correct_solution.map((sol) => sol.content).join(' '), // Combine solution content
-        question: q.questiontext.map((text) => text.content).join(' '), // Combine question content
+        solution: q.correct_solution, // Keep as array of {type, content}
+        question: q.questiontext, // Keep as array of {type, content}
         options: q.options.map((opt) => ({
-          optiontext: opt.optiontext.map((text) => text.content).join(' '), // Combine option text content
+          optiontext: opt.optiontext, // Keep as array of {type, content}
           option: opt.options,
         })),
-        correct: q.options.find((opt) => opt.options === q.correctoption)?.optiontext.map((text) => text.content).join(' ') || "",
+        correct: q.correctoption,
         isLatex: q.is_latex, // Include latex flag
-        correct_option : q.correctoption
+        correct_option: q.correctoption
       }));
     };
 
@@ -550,7 +545,7 @@ const Mensuration = () => {
         course_id: courseId,
         section_id: classId,
         topic_ids,
-        ...(isCLTChecked && { is_CLT_available: true }),
+        // ...(isCLTChecked && { is_CLT_available: true }),
       };
 
       const response = await updateEndedChapterTopic(payload);
@@ -630,7 +625,7 @@ const Mensuration = () => {
     <div className="class-overview-container">
       {loading ? (
         <>
-          <div className="class-overview-header">
+          <div className="chapterdetails-header">
             <div className="classheading">
               <Skeleton width={150} height={25} />
             </div>
@@ -677,7 +672,7 @@ const Mensuration = () => {
         </>
       ) : (
         <>
-          <div className="class-overview-header">
+          <div className="chapterdetails-header">
             <div className="classheading">
               <button  onClick={handleBackButtonClick}>
                 <Image src={Left} alt="Back Icon" width={20} height={20} />
@@ -734,8 +729,7 @@ const Mensuration = () => {
                         }}
                       >
                         <p
-                          className="chapter-name"
-                          style={{ fontSize: "18px", color: "#6166AE", cursor: "pointer" }}
+                          className="chapterdetails-Chapter-name-big"
                         >
                           {ChapterData?.crq?.name}
                         </p>
@@ -819,8 +813,7 @@ const Mensuration = () => {
                             style={{ cursor: "pointer" }}
                           />
                           <span
-                            className="chapter-name"
-                            style={{ fontSize: "16px", color: "#535353" }}
+                            className="chapterdetails-Chapter-name"
                           >
                             {topic.topic_name}
                           </span>
@@ -886,12 +879,7 @@ const Mensuration = () => {
                                   />
                                   <div className="df">
                                     <p
-                                      className="chapter-name"
-                                      style={{
-                                        fontSize: "18px",
-                                        color: "#6166AE",
-                                        cursor: "pointer",
-                                      }}
+                                      className="chapterdetails-Chapter-name-big"
                                       onClick={() => {
                                         handleQuestionData(
                                           ChapterData.class_id,
@@ -952,12 +940,7 @@ const Mensuration = () => {
                                     />
                                     <div className="df">
                                       <p
-                                        className="chapter-name"
-                                        style={{
-                                          fontSize: "18px",
-                                          color: "#6166AE",
-                                          cursor: "pointer",
-                                        }}
+                                        className="chapterdetails-Chapter-name-big"
                                         onClick={() =>
                                           setSelectedMedia({
                                             name: "Sample Video",
@@ -1019,7 +1002,7 @@ const Mensuration = () => {
                 ChapterData?.clt.is_visible && (
                   <>
                     <h3 className="section-title">{ChapterData?.clt.name}</h3>
-                    <div className="chart-section topic-title mb20">
+                    <div className="chapterdetails-mileston-container">
                       <div className="assignment">
                         <div style={{height:'30px' , width:'50px' , marginLeft:'-5px' , marginTop:'-5px'}}>
                         <Image
@@ -1043,8 +1026,7 @@ const Mensuration = () => {
                           }}
                         >
                           <p
-                            className="chapter-name"
-                            style={{ fontSize: "18px", color: "#6166AE", cursor: "pointer" }}
+                            className="chapterdetails-Chapter-name-big"
                           >
                             {ChapterData?.clt.name}
                           </p>
@@ -1075,7 +1057,7 @@ const Mensuration = () => {
                               type="date"
                               id="due-date"
                               value={dueDateTopic}
-                              onChange={(e) => setDueDate(e.target.value)}
+                              onChange={(e) => setDueDateTopic(e.target.value)}
                               min={
                                 startDate && !isNaN(startDate)
                                   ? new Date(startDate * 1000).toISOString().split("T")[0]
@@ -1101,9 +1083,9 @@ const Mensuration = () => {
                   </>
                 )}
               <div className="action-section topic-title mt30">
-                <div className="due-date df">
+                <>
                   {isMilestoneVisible ? null : (
-                    <>
+                    <div className="due-date df">
                       <label htmlFor="due-date">Due Date</label>
                       <input
                         type="date"
@@ -1117,63 +1099,67 @@ const Mensuration = () => {
                             : new Date().toISOString().split("T")[0]
                         }
                       />
-                    </>
+                    </div>
                   )}
-                </div>
+                </>
 
-                {/* isAllTopicsAssigned == false && ChapterData?.chapter_status === "completed"
-                                                        ? "" : */}
+                {/* isAllTopicsAssigned == false && ChapterData?.chapter_status === "completed" ? "" : */}
                 {!isAllTopicsAssigned &&
-                  ChapterData?.chapter_status === "completed" ? <button
-                    className="modal-no-button"
-                    style={
-                      !isMilestoneVisible
-                        ? {
-                          marginTop: "25px",
-                          fontSize: "15px",
-                          padding: "10px 40px",
-                        }
-                        : {}
-                    }
-                    onClick={() => handleChapterReportClick(ChapterData.class_id, ChapterData.course_id, ChapterData.chapter_id, ChapterData.grade)}
-                  >
-                  View Reports
-                </button> : (
+                  ChapterData?.chapter_status === "completed" ? 
+                  <div className="complition-assign">
+                    <div>
 
-                  <>
+                    </div>
+                    <button
+                      className="no-Button"
+                      style={
+                        !isMilestoneVisible
+                          ? {}
+                          : {}
+                      }
+                      onClick={() => handleChapterReportClick(ChapterData.class_id, ChapterData.course_id, ChapterData.chapter_id, ChapterData.grade)}
+                    >
+                    View Reports
+                    </button>
+                  </div>
 
-                    {
-                      ChapterData?.chapter_status === "completed" ? (
-                        <div className="dfa" style={{ gap: "10px" }}>
-                          <div className="due-date df" style={{ gap: "5px" }}>
-                            <label htmlFor="due-date">Start Date</label>
-                            <input
-                              type="date"
-                              id="due-date"
-                              value={startDate}
-                              onChange={(e) => setStartDate(e.target.value)}
-                              disabled
-                            />
+                   : (
+
+                  <div className="complition-assign">
+                    <div> 
+                        {
+                        ChapterData?.chapter_status === "completed" ? (
+                          <div className="dfa" style={{ gap: "10px" }}>
+                            <div className="due-date df" style={{ gap: "5px" }}>
+                              <label htmlFor="due-date">Start Date</label>
+                              <input
+                                type="date"
+                                id="due-date"
+                                value={startDate}
+                                onChange={(e) => setStartDate(e.target.value)}
+                                disabled
+                              />
+                            </div>
+
+                            <div className="due-date df" style={{ gap: "5px" }}>
+                              <label htmlFor="due-date">Due Date</label>
+                              <input
+                                type="date"
+                                id="due-date"
+                                value={dueDateTopic}
+                                onChange={(e) => setDueDateTopic(e.target.value)}
+                                min={
+                                  startDate && !isNaN(startDate)
+                                    ? new Date(startDate * 1000).toISOString().split("T")[0]
+                                    : new Date().toISOString().split("T")[0]
+                                }
+                              />
+                            </div>
                           </div>
+                        ) : null}
+                    </div>
 
-                          <div className="due-date df" style={{ gap: "5px" }}>
-                            <label htmlFor="due-date">Due Date</label>
-                            <input
-                              type="date"
-                              id="due-date"
-                              value={dueDateTopic}
-                              onChange={(e) => setDueDateTopic(e.target.value)}
-                              min={
-                                startDate && !isNaN(startDate)
-                                  ? new Date(startDate * 1000).toISOString().split("T")[0]
-                                  : new Date().toISOString().split("T")[0]
-                              }
-                            />
-                          </div>
-                        </div>
-                      ) : null}
-
-                    <div className='mt30 dfa' style={{ gap: "10px" }}>
+                    <div className='mt20 dfa' style={{ gap: "10px" }}>
                       <button
                         onClick={() =>
                           ChapterData?.chapter_status === "completed"
@@ -1183,15 +1169,11 @@ const Mensuration = () => {
                         className={
                           isMilestoneVisible
                             ? "modal-yes-button"
-                            : "modal-no-button"
+                            : "no-Button"
                         }
                         style={
                           !isMilestoneVisible
-                            ? {
-                              marginTop: "25px",
-                              fontSize: "15px",
-                              padding: "10px 40px",
-                            }
+                            ? {}
                             : {}
                         }
                       >
@@ -1205,14 +1187,10 @@ const Mensuration = () => {
                       </button>
                       {ChapterData?.chapter_status == "completed" ? (
                         <button
-                          className="modal-no-button"
+                          className="no-Button"
                           style={
                             !isMilestoneVisible
-                              ? {
-                                marginTop: "25px",
-                                fontSize: "15px",
-                                padding: "10px 40px",
-                              }
+                              ? {}
                               : {}
                           }
                           onClick={() => handleChapterReportClick(ChapterData.class_id, ChapterData.course_id, ChapterData.chapter_id, ChapterData.grade)}
@@ -1223,20 +1201,24 @@ const Mensuration = () => {
 
                       ) : null}
                     </div>
-                  </>
+                  </div>
                 )}
               </div>
+
+
+
+
+
               {isAssignModalOpen && (
                 <div className="tch-modal-overlay ">
                   <div className="tch-modal-content">
                     <h2 style={{ color: "#6166AE", fontSize: '24px', margin: '0px' }}>
                       Are you sure you want to{" "}
                       {isMilestoneVisible
-                        ? "end"
+                        ? "end this chapter and assign the milestone?"
                         : ChapterData?.chapter_status === "ongoing"
-                          ? "assign topic in"
-                          : "Start & Assign"}{" "}
-                      this chapter?
+                          ? "assign the selected topic(s) in this chapter?"
+                          : "start this chapter and assign the selected topics?"}{" "}
                     </h2>
                     <div className="modal-buttons" style={{ margin: '0px' }}>
                       <button
@@ -1274,7 +1256,7 @@ const Mensuration = () => {
 
           {selectedAssignment && (
             <div className="tch-modal-overlay">
-              <div className="tch-modal-content" style={{ minWidth: "1035px" }}>
+              <div className="quize-tch-modal-content" >
                 <div className="dfjs ">
                   <h3 className=" ">{quizType}</h3>
                   <button
@@ -1313,42 +1295,50 @@ const Mensuration = () => {
                         key={index}
                         style={{
                           display: "flex",
-                          // justifyContent: "space-between",
-                          gap:'20px',
+                          gap: '20px',
                           flexDirection: "column",
                         }}
                       >
-                          <div className="question">
-                            {q.isLatex ? (
-                              <div>
-                                <MathJax dangerouslySetInnerHTML={{ __html: q.question }}></MathJax>
-                              </div>
-                            ) : (
-                              <div dangerouslySetInnerHTML={{__html:q.question}}></div>
-                            )}
-                          </div>
-
-                          <div>
-                            {q.options.map((option, idx) => (
-                              <div key={idx} className="option">
-                                <span
-                                  className={`option-label ${option.optiontext === q.correct ? "highlight-answer" : ""}`}
-                                >
-                                  {String.fromCharCode(65 + idx)}
-                                </span>
-                                <div className="questionOption">
-                                {q.isLatex ? (
-                                    <div>
-                                      <MathJax>{option.optiontext}</MathJax>
-                                    </div>
-                                  ) : (
-                                  <div dangerouslySetInnerHTML={{ __html: option.optiontext}}></div>
+                        <div className="question">
+                          {q.question.map((item, idx) =>
+                            item.type === "text" ? (
+                              q.isLatex ? (
+                                <MathJax key={idx} dangerouslySetInnerHTML={{ __html: item.content }} />
+                              ) : (
+                                <span key={idx} dangerouslySetInnerHTML={{ __html: item.content }} />
+                              )
+                            ) : item.type === "image" ? (
+                              <React.Fragment key={idx}>
+                                <br />
+                                <img src={item.content} alt="question" style={{ width: "100px", height: "100px" }} />
+                              </React.Fragment>
+                            ) : null
+                          )}
+                        </div>
+                        <div>
+                          {q.options.map((option, idx) => (
+                            <div key={idx} className="option">
+                              <span
+                                className={`option-label ${option.option === q.correct ? "highlight-answer" : ""}`}
+                              >
+                                {String.fromCharCode(65 + idx)}
+                              </span>
+                              <div className="questionOption">
+                                {option.optiontext.map((item, i) =>
+                                  item.type === "text" ? (
+                                    q.isLatex ? (
+                                      <MathJax key={i} dangerouslySetInnerHTML={{ __html: item.content }} />
+                                    ) : (
+                                      <span key={i} dangerouslySetInnerHTML={{ __html: item.content }} />
+                                    )
+                                  ) : item.type === "image" ? (
+                                    <img key={i} src={item.content} alt="option" style={{ width: "100px", height: "100px" }} />
+                                  ) : null
                                 )}
-                                </div>
                               </div>
-                            ))}
-                          </div>
-
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -1366,11 +1356,20 @@ const Mensuration = () => {
                           width: "100%",
                         }}
                       >
-                        <div className="question">
-                          {dummyQuestions[currentQuestionIndex].isLatex ? (
-                            <MathJax dangerouslySetInnerHTML={{ __html: dummyQuestions[currentQuestionIndex].question }}></MathJax>
-                          ) : (
-                            <div dangerouslySetInnerHTML={{__html:dummyQuestions[currentQuestionIndex].question}}></div>
+                        <div className="studentquestion">
+                          {dummyQuestions[currentQuestionIndex].question.map((item, idx) =>
+                            item.type === "text" ? (
+                              dummyQuestions[currentQuestionIndex].isLatex ? (
+                                <MathJax key={idx} dangerouslySetInnerHTML={{ __html: item.content }} />
+                              ) : (
+                                <span key={idx} dangerouslySetInnerHTML={{ __html: item.content }} />
+                              )
+                            ) : item.type === "image" ? (
+                              <React.Fragment key={idx}>
+                                <br />
+                                <img src={item.content} alt="question" style={{ width: "100px", height: "100px" }} />
+                              </React.Fragment>
+                            ) : null
                           )}
                         </div>
 
@@ -1380,7 +1379,17 @@ const Mensuration = () => {
                               <input type="radio" name="answer" />
                               <span className="option-label">{String.fromCharCode(65 + idx)}</span>
                               <div className="questionOption">
-                                <MathJax dangerouslySetInnerHTML={{ __html: dummyQuestions[currentQuestionIndex].isLatex ? option.optiontext : option.optiontext }} />
+                                {option.optiontext.map((item, i) =>
+                                  item.type === "text" ? (
+                                    dummyQuestions[currentQuestionIndex].isLatex ? (
+                                      <MathJax key={i} dangerouslySetInnerHTML={{ __html: item.content }} />
+                                    ) : (
+                                      <span key={i} dangerouslySetInnerHTML={{ __html: item.content }} />
+                                    )
+                                  ) : item.type === "image" ? (
+                                    <img key={i} src={item.content} alt="option" style={{ width: "100px", height: "100px" }} />
+                                  ) : null
+                                )}
                               </div>
                             </label>
                           ))}
@@ -1397,9 +1406,20 @@ const Mensuration = () => {
                           </p>
                           <h4>Solution</h4>
                           <div className="solution-content">
-                            <MathJax>
-                              <div dangerouslySetInnerHTML={{ __html:(dummyQuestions[currentQuestionIndex].solution) }} />
-                            </MathJax>
+                            {dummyQuestions[currentQuestionIndex].solution.map((item, idx) =>
+                              item.type === "text" ? (
+                                dummyQuestions[currentQuestionIndex].isLatex ? (
+                                  <MathJax key={idx} dangerouslySetInnerHTML={{ __html: item.content }} />
+                                ) : (
+                                  <span key={idx} dangerouslySetInnerHTML={{ __html: item.content }} />
+                                )
+                              ) : item.type === "image" ? (
+                                <React.Fragment key={idx}>
+                                  <br />
+                                  <img src={item.content} alt="solution" style={{ width: "100px", height: "100px" }} />
+                                </React.Fragment>
+                              ) : null
+                            )}
                           </div>
                         </div>
                       )}

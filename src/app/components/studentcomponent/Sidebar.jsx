@@ -7,6 +7,7 @@ import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Diamond from "../../../../public/images/studentimg/Gems.svg";
 import Bell from "../../../../public/images/studentimg/bell.svg";
 import Help from "../../../../public/images/studentimg/help.svg";
+import FAQ from "../../../../public/images/studentimg/faq.svg";
 import "react-toastify/dist/ReactToastify.css";
 import Home from "../../../../public/images/studentimg/HomeWhite.svg";
 import BarChart from "../../../../public/images/studentimg/BarChartWhite.svg";
@@ -14,6 +15,7 @@ import { useRouter } from "next/navigation";
 import axiosInstance from "../../auth";
 import userprofiledefault from "../../../../public/images/studentimg/userprofiledefault.svg";
 const Sidebar = ({
+  keyvalue,
   isCollapsed,
   activeTab,
   setActiveTab,
@@ -43,6 +45,7 @@ const Sidebar = ({
   setStudentid,
   courseIdActive
 }) => {
+
   const [curGems, setCurGems] = useState(null);
   const [curCoins, setCurCoins] = useState(null); // Initially set to null
   const [increase, setIncrease] = useState(false); // State to control the increment
@@ -161,48 +164,64 @@ useEffect(() => {
     increaseGemsValue,
     decreaseGemsValue,
   ]);
-  const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
-  // Set curCoins and curGems to balanceData values only if they haven't been set yet
+ 
   useEffect(() => {
-    if (balanceData?.data?.cur_coins !== undefined && curCoins === null) {
-      const review_coin = localStorage.getItem("review");
-      if (review_coin > 0) {
-        setCurCoins(balanceData?.data?.cur_coins - review_coin); // Set curCoins to balanceData value only once
-        setinitialCoin(balanceData?.data?.cur_coins - review_coin);
-      } else {
-        setCurCoins(balanceData?.data?.cur_coins); // Set curCoins to balanceData value only once
-        setinitialCoin(balanceData?.data?.cur_coins);
-      }
-    }
-    if (balanceData?.data?.cur_gems !== undefined && curGems === null) {
-      setCurGems(balanceData?.data?.cur_gems); // Set curGems to balanceData value only once
-      setinitialGems(balanceData?.data?.cur_gems);
-    }
-  }, [shouldFetchBalance, balanceData, curCoins, curGems]);
+    if (balanceData?.data?.cur_coins !== undefined) {
+      const review_coin = Number(localStorage.getItem("review"));
+      const firstTimeLogin = localStorage.getItem("loginfirstTime");
+      const todayLogin = localStorage.getItem("logintodayLogin");
 
-  // Auto-increment curCoins only if increase is true and curCoins is less than 100
+      // Start with initial values from balanceData
+      let newCoins = Number(balanceData.data.cur_coins);
+      let newGems = Number(balanceData.data.cur_gems);
+  
+      // Calculate new values based on conditions with exact values
+      if (review_coin > 0) {
+        console.log("A");
+        // For review coins, subtract exact review amount
+        newCoins = Math.max(0, Number(balanceData.data.cur_coins) - review_coin);
+      } else if(firstTimeLogin) {
+        console.log("B");
+        // For first time login, subtract exactly 50
+        let valuecheck = Number(balanceData.data.cur_coins) - 50;
+        newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 50);
+        newGems = Math.max(0, Number(balanceData.data.cur_gems) - 50);
+      } else if(todayLogin) {
+        // For today's login, subtract exactly 10
+        console.log("C");
+        newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 10);
+      }else{
+        console.log("D",newCoins);
+      }
+      
+      // Set the calculated values
+      setCurCoins(newCoins);
+      setinitialCoin(newCoins);
+      setCurGems(newGems);
+      setinitialGems(newGems);
+    }
+  }, [balanceData]); // Only depend on balanceData changes
+
   useEffect(() => {
+    let timer;
     localStorage.removeItem("firstTime");
     localStorage.removeItem("todayLogin");
     localStorage.removeItem("storedReviewclaim");
-    let timer;
-    if (
-      increase &&
-      curCoins !== null &&
-      curCoins < initialCoin + Number(increase)
-    ) {
+    // localStorage.removeItem("UserLoginvaluedata");
+    if (increase && curCoins < initialCoin + Number(increase)) {
       timer = setInterval(() => {
-        setCurCoins((prevCoins) => Math.min(prevCoins + 1)); // Increment by 1 but not above 100
-      }, 10); // Adjust interval as needed (100ms here)
+        setCurCoins((prevCoins) => Math.min(prevCoins + 1)); 
+      }, 10);
     } else {
       clearInterval(timer);
       if (increase) {
+        setinitialCoin(initialCoin + Number(increase));
         setIncrease(false);
       }
     }
-
-    return () => clearInterval(timer); // Cleanup interval on component unmount
-  }, [curCoins, increase]); // Only run when curCoins or increase changes
+  
+    return () => clearInterval(timer);
+  }, [curCoins, increase, initialCoin]);
 
   useEffect(() => {
     let timer;
@@ -383,6 +402,10 @@ useEffect(() => {
           <Image src={Bell} alt="Help Icon" width={25} />
           <span className="notification-badge">{notificationCount}</span>
         </button>
+        {/* <button className="bottom-cards" onClick={handleRaiseTicket}>
+          {" "}
+          <Image src={FAQ} alt="Help Icon" width={25} />
+        </button> */}
         <button className="bottom-cards" onClick={handleRaiseTicket}>
           {" "}
           <Image src={Help} alt="Help Icon" width={25} />

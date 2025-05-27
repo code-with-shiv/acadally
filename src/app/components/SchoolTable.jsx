@@ -9,14 +9,16 @@ import { IoMdAdd } from "react-icons/io";
 import { IoSearchOutline } from "react-icons/io5";
 import { TbCaretUpDownFilled } from "react-icons/tb";
 import { BsThreeDotsVertical } from "react-icons/bs";
-import { FaAngleDown, FaAngleUp, FaCaretUp, FaCaretDown } from "react-icons/fa";
+import { FaAngleDown, FaAngleUp, FaCaretUp, FaCaretDown, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import "../../../public/style/onboarding.css";
+import "../../../public/style/pagination.css";
 import { useRouter } from "next/navigation";
 import axiosInstance from "../auth";
 import Loader from "../components/Loader";
 import { parse } from "date-fns";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+
 export default function SchoolTable({
   schools,
   setReqValue,
@@ -29,6 +31,12 @@ export default function SchoolTable({
   setStartAppliedFilters,
   endAppliedFilters,
   setEndAppliedFilters,
+  currentPage,
+  pageSize,
+  totalItems,
+  totalPages,
+  handlePageChange,
+  handlePageSizeChange
 }) {
   const router = useRouter();
   const [showModal, setShowModal] = useState(false);
@@ -91,20 +99,19 @@ export default function SchoolTable({
     headerGroups,
     rows,
     prepareRow,
-    state: { sortBy },
   } = useTable({ columns, data }, useSortBy);
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(null); // Date picker state
-  const[schoolName,setSchoolName] = useState("");
-  const[schoolIdDelete,setSchoolIdDelete] = useState(0);
+  const [schoolName, setSchoolName] = useState("");
+  const [schoolIdDelete, setSchoolIdDelete] = useState(0);
   
   const toggleFilter = () => setIsFilterOpen(!isFilterOpen);
-  const [startDate, setStartDate] = useState(null);
+
   const handleCreateSchool = () => {
     setIsLoader(true);
     router.push("/onboarding/createschool");
   };
+
   const handleModalClose = () => {
     setShowModal(false);
   };
@@ -154,7 +161,6 @@ export default function SchoolTable({
         }
       );
   
-      // setOpenMenu(false);
       setShowModal(false);
       setConfirmText("");
       if (response.status === 200 || response.status === 201) {
@@ -173,7 +179,6 @@ export default function SchoolTable({
     } catch (error) {
       setShowModal(false);
       setConfirmText("");
-      // setOpenMenu(false);
       toast.error(error.message, {
         position: "bottom-center",
         autoClose: 5000,
@@ -188,9 +193,101 @@ export default function SchoolTable({
     }
   };
 
+  const renderPagination = () => {
+    if (totalPages <= 1) return null;
+    
+    let pages = [];
+    const maxPagesToShow = 5;
+    
+    if (totalPages <= maxPagesToShow) {
+      pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+    } else {
+      pages.push(1);
+      
+      if (currentPage > 2) {
+        pages.push(currentPage - 1);
+      }
+      
+      if (currentPage !== 1 && currentPage !== totalPages) {
+        pages.push(currentPage);
+      }
+      
+      if (currentPage < totalPages - 1) {
+        pages.push(currentPage + 1);
+      }
+      
+      pages.push(totalPages);
+      
+      pages = Array.from(new Set(pages)).sort((a, b) => a - b);
+      
+      const pagesWithEllipses = [];
+      for (let i = 0; i < pages.length; i++) {
+        pagesWithEllipses.push(pages[i]);
+        
+        if (i < pages.length - 1 && pages[i + 1] - pages[i] > 1) {
+          pagesWithEllipses.push('...');
+        }
+      }
+      
+      pages = pagesWithEllipses;
+    }
+    
+    return (
+      <div className="pagination-container">
+        <div className="pagination-controls">
+          <button 
+            className="pagination-button"
+            onClick={() => handlePageChange(currentPage - 1)}
+            disabled={currentPage === 1}
+          >
+            <FaChevronLeft />
+          </button>
+          
+          {pages.map((page, index) => 
+            page === '...' ? (
+              <span key={`ellipsis-${index}`} className="pagination-ellipsis">...</span>
+            ) : (
+              <button
+                key={`page-${page}`}
+                className={`pagination-number ${currentPage === page ? 'active' : ''}`}
+                onClick={() => handlePageChange(page)}
+              >
+                {page}
+              </button>
+            )
+          )}
+          
+          <button 
+            className="pagination-button"
+            onClick={() => handlePageChange(currentPage + 1)}
+            disabled={currentPage === totalPages}
+          >
+            <FaChevronRight />
+          </button>
+        </div>
+        
+        <div className="pagination-info">
+          <span>
+            Showing {schools.length} of {totalItems} schools
+          </span>
+          <select 
+            value={pageSize}
+            onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+            className="pagination-size-selector"
+          >
+            {[10, 25, 50, 100].map(size => (
+              <option key={`size-${size}`} value={size}>
+                {size} per page
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="right_content">
-      {/* Dark overlay */}
       {isFilterOpen && (
         <div className="overlay active" onClick={toggleFilter}></div>
       )}
@@ -199,7 +296,6 @@ export default function SchoolTable({
         <p>School Overview</p>
         <div className="table_head_right">
           <button onClick={toggleFilter} style={{ width: "auto" }}>
-            {" "}
             <LuFilter /> Filter
           </button>
           <button
@@ -207,7 +303,6 @@ export default function SchoolTable({
             className="link-button"
             style={{ width: "auto" }}
           >
-            {" "}
             <IoMdAdd /> Create School
           </button>
         </div>
@@ -216,8 +311,6 @@ export default function SchoolTable({
       {isFilterOpen && (
         <FilterBox
           toggleFilter={toggleFilter}
-          selectedDate={selectedDate}
-          setSelectedDate={setSelectedDate}
           appliedFilters={appliedFilters}
           setAppliedFilters={setAppliedFilters}
           classOptions={classSection}
@@ -262,14 +355,12 @@ export default function SchoolTable({
           </thead>
           <tbody {...getTableBodyProps()} className="tbody_scroll">
             {rows.length === 0 ? (
-              // If no rows, display the "No School Available" message
               <tr>
                 <td colSpan={columns.length} className="no-data-message">
                   No School is available. Please check back later.
                 </td>
               </tr>
             ) : (
-              // Render the rows as usual
               rows.map((row, rowIndex) => {
                 prepareRow(row);
                 return (
@@ -286,6 +377,8 @@ export default function SchoolTable({
           </tbody>
         </table>
       </div>
+
+      {renderPagination()}
 
       {showModal && (
         <>
@@ -323,7 +416,7 @@ export default function SchoolTable({
         </>
       )}
 
-<ToastContainer
+      <ToastContainer
         position="bottom-center"
         autoClose={5000}
         hideProgressBar={false}
@@ -343,8 +436,6 @@ export default function SchoolTable({
 
 const FilterBox = ({
   toggleFilter,
-  selectedDate = { selectedDate },
-  setSelectedDate = { setSelectedDate },
   appliedFilters,
   setAppliedFilters,
   classOptions,
@@ -355,7 +446,7 @@ const FilterBox = ({
   setEndAppliedFilters,
 }) => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedClasses, setSelectedClasses] = useState(appliedFilters || []); // Initialize from applied filters
+  const [selectedClasses, setSelectedClasses] = useState(appliedFilters || []);
   const [showMoreClasses, setShowMoreClasses] = useState(false);
   const [isStartDateOpen, setIsStartDateOpen] = useState(false);
   const [isEndDateOpen, setIsEndDateOpen] = useState(false);
@@ -370,7 +461,6 @@ const FilterBox = ({
     setIsStartDateOpen(false);
   };
 
-  // Handlers for opening/closing the end date picker
   const handleEndDateIconClick = () => {
     setIsEndDateOpen(!isEndDateOpen);
   };
@@ -390,14 +480,12 @@ const FilterBox = ({
     endAppliedFilters
       ? parse(endAppliedFilters, "dd/MM/yyyy", new Date())
       : null
-  ); //
+  );
 
-  // Filter classes based on search term
   const filteredClasses = classOptions.filter((classOption) =>
     classOption.label.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Handle checkbox selection
   const handleCheckboxChange = (value) => {
     setSelectedClasses((prevSelected) =>
       prevSelected.includes(value)
@@ -414,13 +502,12 @@ const FilterBox = ({
     };
 
     setReqValue((prev) => (prev == 0 ? 1 : 0));
-    setAppliedFilters(filters.classes); // Persist the filters
+    setAppliedFilters(filters.classes);
     setStartAppliedFilters(filters.startDate);
     setEndAppliedFilters(filters.endDate);
-    toggleFilter(); // Close the modal
+    toggleFilter();
   };
 
-  // Handle Reset
   const handleReset = () => {
     setSearchTerm("");
     setStartDate(null);
@@ -454,20 +541,20 @@ const FilterBox = ({
         </div>
         <div className="filter-options">
           {filteredClasses
-            .slice(0, showMoreClasses ? filteredClasses.length : 5) // Show more functionality
+            .slice(0, showMoreClasses ? filteredClasses.length : 5)
             .map((classOption, index) => (
               <label key={index}>
                 <input
                   type="checkbox"
                   value={classOption.value}
-                  checked={selectedClasses.includes(classOption.value)} // Retain checkbox state
+                  checked={selectedClasses.includes(classOption.value)}
                   onChange={() => handleCheckboxChange(classOption.value)}
                 />
 
                 {classOption.label}
               </label>
             ))}
-          {filteredClasses.length > 5 && ( // Only show the button if there are more than 5 items
+          {filteredClasses.length > 5 && (
             <div className="show-more-container">
               <button
                 className="show-more-btn"
@@ -515,12 +602,11 @@ const FilterBox = ({
                 selected={endDate}
                 onChange={(date) => setEndDate(date)}
                 placeholderText="Select End date"
-                style={{ padding: "10px 40px 10px 10px" }}
                 className="custom-input"
                 dateFormat="dd-MM-yyyy"
                 showYearDropdown
                 scrollableYearDropdown
-                open={isEndDateOpen} // Control visibility for end date picker
+                open={isEndDateOpen}
                 onClickOutside={handleEndDateClickOutside}
                 onSelect={() => setIsEndDateOpen(false)}
                 onFocus={handleEndDateInputFocus}
@@ -545,7 +631,6 @@ const FilterBox = ({
   );
 };
 
-// ClassroomCell Component with centered text and icon
 const ClassroomCell = ({ classroom }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const toggleExpand = () => setIsExpanded(!isExpanded);
@@ -554,9 +639,9 @@ const ClassroomCell = ({ classroom }) => {
     : [classroom];
   return (
     <div
-      onClick={classroomItems.length > 1 ? toggleExpand : null} // Only toggle if more than one classroom
+      onClick={classroomItems.length > 1 ? toggleExpand : null}
       style={{
-        cursor: classroomItems.length > 1 ? "pointer" : "default", // Pointer only if expandable
+        cursor: classroomItems.length > 1 ? "pointer" : "default",
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
@@ -581,15 +666,16 @@ const ClassroomCell = ({ classroom }) => {
             {classroomItems[0]}, +{classroomItems.length - 1} more
           </div>
         ) : (
-          <div>{classroomItems[0]}</div> // Show single classroom without "more" text
+          <div>{classroomItems[0]}</div>
         )}
       </div>
-      {classroomItems.length > 1 && ( // Only show the toggle icon if more than one classroom
+      {classroomItems.length > 1 && (
         <div>{isExpanded ? <FaAngleUp /> : <FaAngleDown />}</div>
       )}
     </div>
   );
 };
+
 const ActionMenu = ({
   schoolId,
   schoolNameValue,
@@ -607,7 +693,7 @@ const ActionMenu = ({
   const menuRef = useRef(null);
 
   const toggleMenu = () => setOpenMenu(!openMenu);
-  // Close the menu if clicked outside of it
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
@@ -615,7 +701,6 @@ const ActionMenu = ({
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
-    // Cleanup the event listener when the component unmounts
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
@@ -623,8 +708,7 @@ const ActionMenu = ({
 
   const handleEdit = (schoolId) => {
     setIsLoader(true);
-    const editSchool = schoolId; // Get the value of the button
-    router.push(`/onboarding/createschool?schoolEditId=${editSchool}`);
+    router.push(`/onboarding/createschool?schoolEditId=${schoolId}`);
   };
 
   const handleEditClass = (
@@ -645,64 +729,24 @@ const ActionMenu = ({
     router.push(`/onboarding/course/list?school_id=${schoolId}`);
   };
 
-  const handleDelete = (schoolId,setShowModal,schoolNameValue,setSchoolName,
-    setSchoolIdDelete) => {
-    const deleteSchool = schoolId; // Get the value of the button
+  const handleDelete = (schoolId, setShowModal, schoolNameValue, setSchoolName, setSchoolIdDelete) => {
     setSchoolName(schoolNameValue);
     setSchoolIdDelete(schoolId);
     setShowModal(true);
-    // const formData = new FormData();
-    // formData.append("deleted", true);
-    // Function to send form data
-    // async function delete_School() {
-    //   function logFormData(formData) {
-    //     for (const [key, value] of formData.entries()) {
-    //     }
-    //   }
-    //   logFormData(formData);
-    //   try {
-    //     if (deleteSchool > 0) {
-    //       const formData = new FormData();
-    //       formData.append("deleted", true);
-    //       // formData.append("session_id",2);
-    //       const response = await axiosInstance.patch(
-    //         `onboarding/schools/${deleteSchool}/update`,
-    //         formData,
-    //         {
-    //           headers: {
-    //             "Content-Type": "multipart/form-data", // Important for form data
-    //           },
-    //         }
-    //       );
-    //       setOpenMenu(false);
-    //       if (response.status == 200 || response.status == 201) {
-    //         // setReqValue((prevValue) => 1 - prevValue);
-    //         setReqValue((prev) => (prev == 0 ? 1 : 0));
-    //       }
-    //     }
-    //   } catch (error) {
-    //     setOpenMenu(false);
-    //     console.error(
-    //       "Error creating school:",
-    //       error.response?.data || error.message
-    //     );
-    //   }
-    // }
-    // delete_School();
   };
+
   const usersEdit = (
     schoolId,
     schoolNameValue,
     schoolShortcodeValue,
     schoolBoardValue,
-    
   ) => {
     setIsLoader(true);
-    const editSchool = schoolId; // Get the value of the button
     router.push(
-      `/onboarding/userdashboard?schoolEditId=${editSchool}&schoolName=${schoolNameValue}&schoolCode=${schoolShortcodeValue}&schoolBoard=${schoolBoardValue}`
+      `/onboarding/userdashboard?schoolEditId=${schoolId}&schoolName=${schoolNameValue}&schoolCode=${schoolShortcodeValue}&schoolBoard=${schoolBoardValue}`
     );
   };
+
   return (
     <div className="action-buttons">
       <button
@@ -731,14 +775,12 @@ const ActionMenu = ({
       >
         Users
       </button>
-      {/* Three dots menu */}
       <div style={{ position: "relative" }} ref={menuRef}>
         <BsThreeDotsVertical onClick={toggleMenu} />
         {openMenu && (
           <div className="optionmenu">
             <div onClick={() => handleEdit(schoolId)}>Edit</div>
-            <div onClick={() => handleDelete(schoolId,setShowModal,schoolNameValue,setSchoolName,
-  setSchoolIdDelete)}>Delete</div>
+            <div onClick={() => handleDelete(schoolId, setShowModal, schoolNameValue, setSchoolName, setSchoolIdDelete)}>Delete</div>
           </div>
         )}
       </div>

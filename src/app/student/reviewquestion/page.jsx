@@ -39,6 +39,8 @@ const ReviewQuestion = () => {
   const [reviewSubjectName, setReviewSubjectName] = useState("");
   const [schoolId, setSchoolId] = useState(0);
   const [luIds, setLuIds] = useState("");
+  const [homeId, setHomeId] = useState(0);
+  const [resourceValue, setResourceValue] = useState(0);
   const [checkboxValues, setCheckboxValues] = useState({
     typo_in_question: false,
     wrong_answer: false,
@@ -56,6 +58,8 @@ const ReviewQuestion = () => {
   const topicNameparam = searchParams.get("topicname");
   const chapterNameParam = searchParams.get("chapterName");
   const Subjectparam = searchParams.get("subject");
+  const resourceValueparam = searchParams.get("resourceValue");
+  const homeIdparam = searchParams.get("home");
   useEffect(() => {
     // Set state based on query parameters
     schoolIdparam ? setSchoolId(schoolIdparam) : 0;
@@ -67,8 +71,12 @@ const ReviewQuestion = () => {
     topicNameparam ? setTopicName(topicNameparam) : "";
     chapterNameParam && setReviewChapterName(chapterNameParam);
     Subjectparam && setReviewSubjectName(Subjectparam);
+    homeIdparam ? setHomeId(homeIdparam) : 0;
+    resourceValueparam ? setResourceValue(resourceValueparam) : 0;
   }, [
     Subjectparam,
+    resourceValueparam,
+    homeIdparam,
     chapterNameParam,
     chapterIdparam,
     courseIdparam,
@@ -244,6 +252,11 @@ const ReviewQuestion = () => {
       setSelectedOptionIndex(null);
     } else {
       setIsLoader(true);
+
+      // router.push(
+      //   `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
+      // )
+
       router.push(
         `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
       );
@@ -280,6 +293,9 @@ const ReviewQuestion = () => {
     router.push(
       `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
     );
+    // router.push(
+    //   `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
+    // )
   };
 
   const handleReportClick = () => {
@@ -327,7 +343,7 @@ const ReviewQuestion = () => {
           <div className="progress-head-icon">
             <Image src={QuizIcon} alt="Readiness" className="progress-show" />
           </div>
-          <div className="progress-details" style={{ alignItems: "center" }}>
+          <div className="quizhead-container">
             <span>{topicName}</span>
             <div className="progress-info">
               {/* <span>Quest</span>
@@ -343,7 +359,7 @@ const ReviewQuestion = () => {
 
         <div className="question-section">
           <div className="question-section-header">
-            <div style={{width:'70%'}}>
+            <div className="question-no-section" >
               {responseData.map((response, index) => (
                 <button
                   key={index}
@@ -599,11 +615,11 @@ const ReviewQuestion = () => {
       </div>
       {showReportPopup && (
           <div className="popup-overlay">
-            <div className="quiz-popup-box" style={{ minWidth: "500px" }}>
-              <h3 style={{ fontSize: "22px", textAlign: "left" }}>
+            <div className="report-popup-box">
+              <h3 className="reportheading">
                 Report an issue in this question
               </h3>
-              <p style={{ fontSize: "18px", textAlign: "left" }}>
+              <p className="report-subheading">
                 What is the issue?
               </p>
               <div className="report-issue-options">

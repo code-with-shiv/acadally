@@ -2,9 +2,8 @@
 'use client';
 import '../../../../public/style/teacher.css';
 import React, { useEffect, useState, useRef } from 'react';
-import Select from 'react-select';
 import Image from 'next/image';
-import { useSearchParams, useRouter } from "next/navigation";
+import {useRouter } from "next/navigation";
 import ProgressBar from 'react-bootstrap/ProgressBar';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
@@ -17,25 +16,21 @@ import ReportBadge from '../../../../public/images/teacher/ReportBadge.svg';
 import ReportBtn from '../../../../public/images/teacher/ReportBtn.svg';
 import { Modal } from "react-bootstrap";
 import ReportVector from '../../../../public/images/teacher/ReportVector.svg';
-import ReportGrow from '../../../../public/images/teacher/ReportGrow.svg';
 import { student_performance, chapter_student_performance_breakdown } from '../../api/teacherAPI';
-import ReportStudent from '../../../../public/images/teacher/ReportStudent.svg';
-
-import ReportBoosterArrow1 from '../../../../public/images/teacher/ReportBoosterArrow1.png';
-import ReportBoosterArrow2 from '../../../../public/images/teacher/ReportBoosterArrow2.png';
 import BoosterUpArrow from '../../../../public/images/studentimg/BoosterUpArrow.svg';
 import BoosterUpBigArrow from '../../../../public/images/studentimg/BoosterUpBigArrow.svg';
 import Loader from "../../components/teacher/Loader";
 import ReportShot from '../../../../public/images/teacher/ReportShot.svg';
-import { FiChevronDown, FiChevronUp } from 'react-icons/fi'; // Chevron icons for toggle
-
+import { FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import { RxCross2 } from "react-icons/rx";
-
 import ReportBlurMan from '../../../../public/images/teacher/ReportBlurMan.svg';
 import ReportRedMan from '../../../../public/images/teacher/ReportRedMan.svg';
+import Skeleton from '../../components/Skeleton';
+
+
 const StudentPerformance = () => {
     const router = useRouter();
-    const [activeTab, setActiveTab] = useState("ongoing");
+    // const [activeTab, setActiveTab] = useState("ongoing");
     const [selectedClass, setSelectedClass] = useState(null);
     const [showPopup, setShowPopup] = useState(false);
     const [isStudentPopupOpen, setStudentPopupOpen] = useState(false);
@@ -43,7 +38,6 @@ const StudentPerformance = () => {
     const [course_id, setCourseId] = useState(null);
     const [student_id, setChapterId] = useState(null);
     const [isLoader, setIsLoader] = useState(false);
-
     const [isTooltipVisible, setIsTooltipVisible] = useState(false);
     const [selectedOption, setSelectedOption] = useState(null);
     const [TopicAccuracyPopup, setTopicAccuracyPopup] = useState(null);
@@ -54,7 +48,6 @@ const StudentPerformance = () => {
 
     // Options to display in the tooltip
     const options = [
-
         { id: 'badged-first', label: 'Badged first' },
         { id: 'flagged-first', label: 'Flagged first' },
         { id: 'proficiency-high-to-low', label: 'Proficiency - High to Low' },
@@ -137,9 +130,6 @@ const StudentPerformance = () => {
         };
     }, []);
 
-    const handleClosePopup = () => {
-        setStudentPopupOpen(false);
-    };
 
     useEffect(() => {
         const searchParams = new URLSearchParams(window.location.search);
@@ -153,11 +143,6 @@ const StudentPerformance = () => {
             setChapterId(student_id2);
         }
     }, []);
-
-    const handleDropdownChange = (selectedOption) => {
-        setSelectedClass(selectedOption);
-    };
-
 
     const [studentPerformance, setStudentPerformance] = useState(null);
 
@@ -199,7 +184,6 @@ const StudentPerformance = () => {
                         <span className="subtopic-line" style={{ height: '50px' }}></span>
                         <p className="df g5">
                             {title}
-                            {/* <span className={`status-badge ${status.toLowerCase()}`}>{status}</span> */}
                             <span className={`status-badge ${status.toLowerCase()}`}>
                                 {status.charAt(0).toUpperCase() + status.slice(1)}
                             </span>
@@ -210,7 +194,6 @@ const StudentPerformance = () => {
                     <div
                         className="subtopic-toggle-icon"
                         style={{ cursor: 'pointer', fontSize: '24px' }}
-
                     >
                         {activeSubtopicId === id ? <FiChevronUp /> : <FiChevronDown />}
                     </div>
@@ -475,16 +458,20 @@ const StudentPerformance = () => {
                     <button onClick={handleGoBack} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </button>
-                    <h2>{studentPerformance?.student_name.charAt(0).toUpperCase() + studentPerformance?.student_name.slice(1)}</h2>
+                    {studentPerformance?.student_name ? (
+                        <h2>{studentPerformance.student_name.charAt(0).toUpperCase() + studentPerformance.student_name.slice(1)}</h2>
+                    ) : (
+                        <Skeleton width="250px" height="40px" />
+                    )}
                 </div>
             </div>
 
             {/* Overall Performance Cards */}
-            <div className="classes-container">
+            <div className="reportpercent-main-container">
                 {/* Proficiency Level */}
-                <div className="class-card" style={{ width: '50%' }}>
-                    <div className='dfa mb20' style={{ gap: '5px' }}>
-                        <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Overall Proficiency Level</span>
+                <div className="reportpercentbg1">
+                    <div className='metric-title-container'>
+                        <span className='metric-title'>Overall Proficiency Level</span>
                         <div className="tch_repo_tooltip-container">
                             <Image src={Issue} alt="Issue" width={20} height={20} />
                             <div className="tch_repo_tooltip" style={{ left: '-80px', width: '250px' }}>
@@ -503,15 +490,19 @@ const StudentPerformance = () => {
                     </div>
 
                     <div style={{ width: '100%' }}>
+                    {studentPerformance ? (
                         <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
                             <ProgressBar now={studentPerformance?.student_proficiency_level.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{Math.floor(studentPerformance?.student_proficiency_level.master * 100)}% </span>} />
                             <ProgressBar now={studentPerformance?.student_proficiency_level.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{Math.floor(studentPerformance?.student_proficiency_level.proficiency * 100)}% </span>} />
                             <ProgressBar now={studentPerformance?.student_proficiency_level.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{Math.floor(studentPerformance?.student_proficiency_level.developing * 100)}% </span>} />
                             <ProgressBar now={studentPerformance?.student_proficiency_level.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{Math.floor(studentPerformance?.student_proficiency_level.critical * 100)}% </span>} />
                         </ProgressBar>
+                    ) : (
+                        <Skeleton width="100%" height="40px" />
+                    )}
                     </div>
 
-                    <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', justifyContent: 'flex-end' }}>
+                    <div className="Report-chart-Legend">
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
@@ -520,11 +511,11 @@ const StudentPerformance = () => {
                 </div>
 
 
-                <div className="dfjs g20" style={{ width: '47%' }}>
+                <div className="reportpercent-two-container">
 
-                    <div className="class-card  reportpercentbg1">
-                        <div className='dfa mb20' style={{ gap: '5px' }} >
-                            <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Completion</span>
+                    <div className="reportpercentbg2" >
+                        <div className='metric-title-container'>
+                            <span className='metric-title'>Completion</span>
                             <div className="tch_repo_tooltip-container">
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
                                 <div className="tch_repo_tooltip">
@@ -533,21 +524,29 @@ const StudentPerformance = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className='dfjs reportmainpercent'>
-                            <p style={{ color: "#3EA8FF" }}>{(studentPerformance?.completion * 100).toFixed(0)}% </p>
-                            <div style={{ width: 50 }}>
-                                <CircularProgressbar
-                                    value={studentPerformance?.completion * 100}
-                                    strokeWidth={25}
-                                    styles={buildStyles({ pathColor: `#3EA8FF`, textColor: '#3EA8FF', trailColor: '#DAE1E8' })}
-                                />
+                        {studentPerformance?.completion ? (
+                            <div className='dfjs reportmainpercent'>
+                                <p style={{ color: "#3EA8FF" }}>{(studentPerformance?.completion * 100).toFixed(0)}% </p>
+                                <div style={{ width: 50 }}>
+                                    <CircularProgressbar
+                                        value={studentPerformance?.completion * 100}
+                                        strokeWidth={25}
+                                        styles={buildStyles({ 
+                                        pathColor: `#3EA8FF`, 
+                                        textColor: '#3EA8FF', 
+                                        trailColor: '#DAE1E8' 
+                                        })}
+                                    />
+                                </div>
                             </div>
-                        </div>
+                        ) : (
+                            <Skeleton width="100%" height="40px" />
+                        )}
                     </div>
 
-                    <div className="class-card reportpercentbg2" onClick={() => setShowPopup(true)} style={{ cursor: 'pointer' }}>
-                        <div className='dfa mb20' style={{ gap: '5px' }}>
-                            <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Accuracy</span>
+                    <div className="reportpercentbg3" onClick={() => setShowPopup(true)} style={{ cursor: 'pointer' }}>
+                        <div className='metric-title-container'>
+                            <span className='metric-title'>Accuracy</span>
                             <div className="tch_repo_tooltip-container">
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
                                 <div className="tch_repo_tooltip">
@@ -556,18 +555,22 @@ const StudentPerformance = () => {
                                 </div>
                             </div>
                         </div>
+
+                        {studentPerformance?.completion ? (
                         <div className='dfjs reportmainpercent'>
                             <p style={{ color: '#1C4CC3' }}>{studentPerformance?.accuracy.overall_accuracy * 100}% </p>
                             <Image src={ReportVector} alt="ReportVector" width={50} height={50} />
                         </div>
+                        ) : (
+                            <Skeleton width="100%" height="40px" />
+                        )}
                     </div>
                 </div>
             </div>
 
             {/* Chapters Section */}
-            <div className='dfjs mt20' style={{ marginBottom: '20px' }}>
+            <div className='report-filters-tabs'>
                 <h3 className='triangle-popup-heading'>Chapters ({studentPerformance?.chapters.length})</h3>
-
                 <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
 
                     <div className="report-search-container">
@@ -587,7 +590,6 @@ const StudentPerformance = () => {
                                 <div className="tch_repo_tooltip-click" ref={tooltipRef}>
                                     <div
                                         className="chart-Legend"
-                                        // className="chapter-name"
                                         style={{
                                             display: 'flex',
                                             alignItems: 'flex-start',
@@ -619,43 +621,46 @@ const StudentPerformance = () => {
             <div>
                 {filteredChapters.length > 0 ? (
                     filteredChapters.map((chapter, index) => (
-                        // {studentPerformance?.chapters.map((chapter, index) => (
                         <div key={index} className="chart-section topic-title mb20" onClick={() => handleStudentClick(class_id, course_id, chapter.chapter_id, student_id)} style={{ cursor: 'pointer' }}>
                             <div className="assignment" style={{ width: '30%' }}>
-                                <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
+                                <div className="textnone" style={{ height: '40px', width: '50px', marginLeft: '-5px' }}>
                                     <Image src={ReportChapter} alt="Chapter Icon" width={50} height={50} />
                                 </div>
-                                <p className="chapter-name" style={{ fontSize: "16px", fontWeight: '500' }}>{chapter.chapter_name}</p>
+                                <p className="report-chapter-name">{chapter.chapter_name}</p>
                             </div>
 
                             {/* Completion */}
                             <div className='dfa' style={{ gap: '10px', width: '15%' }}>
-                                {(chapter.flag || chapter.badge) ? (
-                                    <>
-                                        {chapter.flag && (
-                                            <div className="tch_repo_tooltip-container">
-                                                <Image src={ReportFlag} alt="Flag" width={20} height={20} />
-                                                <div className="tch_repo_tooltip">
-                                                    <h3>Flag</h3>
-                                                    <p>Areas/Students needing improvement</p>
+                                
+                                <div className='textnone dfa' style={{ gap: '10px'}} >
+                                    {(chapter.flag || chapter.badge) ? (
+                                        <>
+                                            {chapter.flag && (
+                                                <div className="tch_repo_tooltip-container">
+                                                    <Image src={ReportFlag} alt="Flag" width={20} height={20} />
+                                                    <div className="tch_repo_tooltip">
+                                                        <h3>Flag</h3>
+                                                        <p>Areas/Students needing improvement</p>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        )}
-                                        {chapter.badge && (
-                                            <div className="tch_repo_tooltip-container">
-                                                <Image src={ReportBadge} alt="Badge" width={20} height={20} />
-                                                <div className="tch_repo_tooltip">
-                                                    <h3>Badges</h3>
-                                                    <p>Areas/Students with excellent completion and proficiency</p>
+                                            )}
+                                            {chapter.badge && (
+                                                <div className="tch_repo_tooltip-container">
+                                                    <Image src={ReportBadge} alt="Badge" width={20} height={20} />
+                                                    <div className="tch_repo_tooltip">
+                                                        <h3>Badges</h3>
+                                                        <p>Areas/Students with excellent completion and proficiency</p>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        )}
-                                    </>
-                                ) : (
-                                    <div style={{ width: '20px', height: '20px' }} />
-                                )}
+                                            )}
+                                        </>
+                                    ) : (
+                                        <div style={{ width: '20px', height: '20px' }} />
+                                    )}
 
-                                <span className="subheading" style={{ fontSize: '12px' }}>Completion</span>
+                                    <span className="subheading" style={{ fontSize: '12px' }}>Completion</span>
+                                </div>
+                                
                                 <div style={{ width: 40 }}>
                                     <CircularProgressbar
                                         value={chapter.completion * 100}
@@ -684,7 +689,7 @@ const StudentPerformance = () => {
                             <div style={{ width: '13%', marginTop: '25px' }}>
                                 <button className='viewReportBtn'>
                                     View Reports
-                                    <Image src={ReportBtn} alt="Issue" width={20} height={20} />
+                                    <Image className='textnone' src={ReportBtn} alt="Issue" width={20} height={20} />
                                 </button>
                             </div>
                         </div>
@@ -732,13 +737,15 @@ const StudentPerformance = () => {
                     </div>
                 </div>
             </Modal>
+            
             {isStudentPopupOpen && (
                 <div className="triangle-popup-overlay">
                     <div className="triangle-popup-box">
                         <div >
                             <div className="dfjs " style={{ marginBottom: '30px' }}>
                                 <h3 className="dfa triangle-popup-heading">
-                                    {studentData.student_name}
+                                    {/* add chapter name here */}
+                                    {studentData.chapter_name}
                                     {/* <b>{studentData.student_name} </b> &nbsp; | {studentData.chapter_name} */}
                                     <div className="tch_repo_tooltip-container" style={{ marginLeft: '10px' }}>
                                         <Image src={Issue} alt="Issue" width={20} height={20} />
@@ -775,10 +782,12 @@ const StudentPerformance = () => {
                             </div>
 
                             {/* Chapter Performance */}
-                            <div className="classes-container">
-                                <div className="class-card" style={{ width: '50%' }}>
-                                    <div className='dfa mb20' style={{ gap: '5px' }}>
-                                        <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Chapter Proficiency Level</span>
+                            <div className="reportpercent-main-container ">
+
+
+                                <div className="reportpercentbg1">
+                                    <div className='metric-title-container'>
+                                        <span className='metric-title'>Chapter Proficiency Level</span>
                                     </div>
                                     <div style={{ width: '100%' }}>
                                         <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
@@ -820,11 +829,11 @@ const StudentPerformance = () => {
                                 </div>
 
 
-                                <div className="dfjs g20" style={{ width: '47%' }}>
+                                <div className="reportpercent-two-container">
 
-                                    <div className="class-card  reportpercentbg1">
-                                        <div className='dfa mb20' style={{ gap: '5px' }} >
-                                            <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Completion</span>
+                                    <div  className="reportpercentbg2" >
+                                        <div className='metric-title-container'  >
+                                            <span className='metric-title'>Completion</span>
                                         </div>
                                         <div className='dfjs reportmainpercent'>
                                             <p style={{ color: '#3EA8FF' }}>{Math.floor((studentData.completion * 100).toFixed(2))}%</p>
@@ -842,9 +851,9 @@ const StudentPerformance = () => {
                                         </div>
                                     </div>
 
-                                    <div className="class-card reportpercentbg2" style={{ cursor: "pointer" }} onClick={() => setTopicAccuracyPopup(true)}>
-                                        <div className='dfa mb20' style={{ gap: '5px' }}>
-                                            <span className='chapter-name' style={{ fontSize: '16px', color: '#535353' }}>Accuracy</span>
+                                    <div className="reportpercentbg3" onClick={() => setTopicAccuracyPopup(true)}>
+                                        <div className='metric-title-container'>
+                                            <span className='metric-title'>Accuracy</span>
                                         </div>
                                         <div className='dfjs reportmainpercent'>
                                             <p style={{ color: '#1C4CC3' }}>{Math.floor((studentData.accuracy.overall_accuracy * 100).toFixed(2))}%</p>

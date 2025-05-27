@@ -1,13 +1,11 @@
 'use client';
 import '../../../../public/style/teacher.css';
 import React, { useState, useEffect } from 'react';
-import Select from 'react-select';
-import { FiChevronDown } from 'react-icons/fi';
 import Image from 'next/image';
 import Left from '../../../../public/images/teacher/left.svg';
 import Chapter from '../../../../public/images/teacher/Chapter.svg';
 import { useChaptersList } from '../../hooks/teacher/useChaptersList';
-import { useSearchParams, useRouter } from "next/navigation";
+import {useRouter } from "next/navigation";
 import ClassDropdown from "./ClassDropdown";
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import ProgressBar from 'react-bootstrap/ProgressBar';
@@ -20,7 +18,6 @@ import Skeleton from '../../components/Skeleton';
 const ChaptersList = () => {
     const router = useRouter();
     const [activeModal, setActiveModal] = useState(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedClass, setSelectedClass] = useState(null);
     const [classId, setClassId] = useState(null); // Class ID for fetching data
     const [courseId, setCourseId] = useState(null); // Course ID for fetching data
@@ -106,7 +103,7 @@ const ChaptersList = () => {
                     <thead>
                         <tr>
                             <th style={{ textAlign: 'left' }}>Chapter name</th>
-                            <th>Completion Rate (C.R.)</th>
+                            <th><span className='textnone'>Completion Rate</span> (C.R.)</th>
                             <th>Proficiency</th>
                             <th>Action</th>
                         </tr>
@@ -117,7 +114,7 @@ const ChaptersList = () => {
                                 <tr key={index}>
                                     <td className="student-name">
                                         <div className="student-info">
-                                            <div className="icon-container">
+                                            <div className="chapter-list-icon-container">
                                                 <Skeleton width="30px" height="30px" borderRadius="50%" />
                                             </div>
                                             <Skeleton width="100px" height="20px" style={{ marginLeft: '10px' }} />
@@ -140,15 +137,13 @@ const ChaptersList = () => {
                                 <tr key={index}>
                                     <td className="student-name" style={{ width: '35%' }}>
                                         <div className="student-info">
-                                            <div className="icon-container">
+                                            <div className="chapter-list-icon-container">
                                                 <Image src={Chapter} alt="Student Icon" width={30} height={30} />
                                             </div>
                                             <div className="df" style={{ alignItems: 'flex-start' }}>
                                                 <p className="class-name" style={{ cursor: 'pointer', textAlign: 'left' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</p>
-                                                <span className='subheading' style={{ fontSize: '14px' }}>{chapter.topics_count} Topics </span>
+                                                <span className='chapterdetailstopics' style={{ fontSize: '14px' }}>{chapter.topics_count} Topics </span>
                                             </div>
-
-
                                             {/* <span className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</span> */}
                                         </div>
                                     </td>
@@ -220,12 +215,9 @@ const ChaptersList = () => {
                                             </>
                                         )}
                                         {(chapter.status === "completed" || chapter.status === "ongoing") && (
-
                                             <>
                                                 <div>
-
                                                 </div>
-
                                                 <button
                                                     className="view-report-button"
                                                     onClick={() => handleChapterReportClick(chapter.section_id, chapter.course_id, chapter.chapter_id, chapter.grade)}

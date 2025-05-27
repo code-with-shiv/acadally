@@ -1,17 +1,15 @@
 "use client";
 import '../../../../public/style/teacher.css';
+import React, { useState, useEffect, useRef } from 'react';
 import Image from "next/image";
 import left from "../../../../public/images/teacher/left.svg";
-import Issue from "../../../../public/images/teacher/Issue.svg";
 import Calendar from "../../../../public/images/teacher/CalendarMinus.svg";
 import Ticket from "../../../../public/images/teacher/Ticket.svg";
 import Book from "../../../../public/images/teacher/book-alt.svg";
 import Chapter from "../../../../public/images/teacher/Maths.svg";
 import ticketGreenButton from "../../../../public/images/studentimg/ticketGreenButton.svg";
-import FeedbackDummy3 from "../../../../public/images/teacher/FeedbackDummy3.png";
 import AcadallyChatLogo from "../../../../public/images/teacher/AcadallyChatLogo.svg";
 import { useSearchParams } from "next/navigation";
-import React, { useState, useEffect, useRef } from 'react';
 import { getTicketDetails } from "../../api/teacherAPI";
 import Loader from "../../components/teacher/Loader";
 import { useRouter } from "next/navigation";
@@ -19,8 +17,7 @@ import { useRouter } from "next/navigation";
 
 const FeedbackChat = () => {
     const searchParams = useSearchParams();
-    const ticketId = searchParams.get("ticketId"); // ✅ Get ticketId from URL
-
+    const ticketId = searchParams.get("ticketId"); 
     const [ticketDetails, setTicketDetails] = useState(null);
     const [isLoader, setIsLoader] = useState(false);
     const [messages, setMessages] = useState([]);
@@ -142,7 +139,7 @@ const FeedbackChat = () => {
                                     <div key={index} className="uploaded-file">
                                         {/* Check if attachment is an image */}
                                         {attachment.file_url.match(/\.(jpeg|jpg|gif|png|webp)$/i) ? (
-                                            <a href={attachment.file_url} target="_blank" rel="noopener noreferrer">
+                                            <a href={attachment.file_url} target="_blank" rel="noopener noreferrer" style={{width:'100%', height:'100%'}}>
                                                 <Image 
                                                     src={attachment.file_url}
                                                     alt="Attachment Preview"
@@ -174,8 +171,6 @@ const FeedbackChat = () => {
                 </div>
 
                 {/* Chat Section */}
-
-
                 {messages.length > 0 && (
                     <div className="chat-container">
                         <div className="chat-header">
@@ -183,7 +178,6 @@ const FeedbackChat = () => {
                         </div>
                         <div ref={chatRef} className="chat-messages">
                         {[...messages].reverse().map((msg, index) => (
-                            // {messages.map((msg, index) => (
                                 <div key={index} className={`message-wrapper ${msg.sender === "me" ? "sent" : "received"}`}>
                                     {msg.sender === "other" && (
                                         <Image src={msg.image} alt="Profile" className="profile-pic" width={30} height={30} />

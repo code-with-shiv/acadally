@@ -1,13 +1,11 @@
 'use client';
 import '../../../../public/style/teacher.css';
 import React, { useState, useEffect } from 'react';
-import Select from 'react-select';
-import { FiChevronDown } from 'react-icons/fi';
 import Image from 'next/image';
 import Left from '../../../../public/images/teacher/left.svg';
 import Chapter from '../../../../public/images/teacher/Chapter.svg';
 import { useCompletedChapters } from '../../hooks/teacher/useCompletedChapters';
-import { useSearchParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import ClassDropdown from "./ClassDropdown";
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import ProgressBar from 'react-bootstrap/ProgressBar';
@@ -20,7 +18,6 @@ import Skeleton from '../../components/Skeleton';
 const CompletedChapters = () => {
     const router = useRouter();
     const [activeModal, setActiveModal] = useState(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedClass, setSelectedClass] = useState(null);
     const [classId, setClassId] = useState(null); // Class ID for fetching data
     const [courseId, setCourseId] = useState(null); // Course ID for fetching data
@@ -55,12 +52,6 @@ const CompletedChapters = () => {
 
     const chapters_count = CompletedChapters?.chapters_count;
 
-
-    // const handleStartChapterClick = (chapter) => {
-    //     setActiveModal('startChapter');
-    //     fetchData(classId, courseId, chapter.chapter_id, chapter.chapter_name);
-    // };
-
     const closeModal = () => {
         setActiveModal(null);
     };
@@ -90,11 +81,7 @@ const CompletedChapters = () => {
                     <h2>Completed Chapters ({chapters_count})</h2>
                 </div>
                 <div className="dropdown-container">
-                    {chaptersLoading ? (
-                        <Skeleton width="250px" height="40px" />
-                    ) : (
-                        <ClassDropdown onClassChange={handleClassSelect} />
-                    )}  
+                    <ClassDropdown onClassChange={handleClassSelect} />
                 </div>
             </div>
 
@@ -104,7 +91,7 @@ const CompletedChapters = () => {
                     <thead>
                         <tr>
                             <th style={{ textAlign: 'left' }}>Chapter name</th>
-                            <th>Completion Rate (C.R.)</th>
+                            <th><span className='textnone'>Completion Rate</span> (C.R.)</th>
                             <th>Proficiency</th>
                             <th>Action</th>
                         </tr>
@@ -115,7 +102,7 @@ const CompletedChapters = () => {
                                 <tr key={index}>
                                     <td className="student-name">
                                         <div className="student-info">
-                                            <div className="icon-container">
+                                            <div className="chapter-list-icon-container">
                                                 <Skeleton width="30px" height="30px" borderRadius="50%" />
                                             </div>
                                             <Skeleton width="100px" height="20px" style={{ marginLeft: '10px' }} />
@@ -138,12 +125,12 @@ const CompletedChapters = () => {
                             <tr key={index}>
                                 <td className="student-name">
                                     <div className="student-info">
-                                        <div className="icon-container">
+                                        <div className="chapter-list-icon-container">
                                             <Image src={Chapter} alt="Chapter Icon" width={30} height={30} />
                                         </div>
                                         <div className="df" style={{ alignItems: 'flex-start' }}>
-                                            <p className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</p>
-                                            <span className='subheading' style={{ fontSize: '14px' }}>{chapter.total_topic_count} Topics </span>
+                                            <p className="class-name" style={{ cursor: 'pointer' , textAlign:'left'}} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.chapter_name}</p>
+                                            <span className='chapterdetailstopics' style={{ fontSize: '14px' }}>{chapter.total_topic_count} Topics </span>
                                         </div>
                                     </div>
                                 </td>

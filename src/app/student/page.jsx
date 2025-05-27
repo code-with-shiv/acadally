@@ -69,6 +69,7 @@ export default function StudentWeb() {
   const courseIdparam = searchParams.get("courseId");
   const statusparam = searchParams.get("status");
   const [key, setKey] = useState(0);
+  const [loginCompleted, setLoginCompleted] = useState(false);
 
   useEffect(() => {
     chapterIdparam ? setNewChapterId(chapterIdparam) : 0;
@@ -81,23 +82,93 @@ export default function StudentWeb() {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
 
+
+//   useEffect(() => {
+//     localStorage.removeItem("logintodayLogin");
+//       localStorage.removeItem("loginfirstTime");
+//   const fetchData = async () => {      
+//     setLoading(true);
+//     try {
+//       // First API call - gaming_login
+//       const response = await axiosInstance.get(`studentapis/gamification_login`);
+      
+//       if (response.status === 201) {
+//         setUserLoginvalue(response.data);
+        
+//         // After successful login, fetch balance
+//         setBalanceLoading(true);
+//         try {
+//           const balanceResponse = await axiosInstance.get(`studentapis/get_balance`);
+//           setBalanceData(balanceResponse.data);
+//         } catch (error) {
+//           setBalanceError(error);
+//         } finally {
+//           setBalanceLoading(false);
+//         }
+//       }
+
+//       // Handle login flags
+//       if (response.data.data && 
+//          (response.data.data.today_login_flag === true || 
+//           response.data.data.first_time === true)) {
+//         localStorage.setItem("UserLoginvaluedata", JSON.stringify(response.data));
+//       }
+//     } catch (err) {
+//       console.error("API call failed:", err);
+//     } finally {
+//       setLoading(false);
+//       // setBalanceDataFetch(prev => prev === 0 ? 1 : 0);
+//       setLoginCall(prev => prev === 0 ? 1 : 0);
+//     }
+//   };
+
+//   fetchData();
+// }, []); // Empty dependency array since this should only run once on mount
+
   useEffect(() => {
-    // Function to fetch balance data
-    const fetchBalance = async () => {
-      setBalanceLoading(true); // Start loading
-      setBalanceError(null); // Reset error
+    localStorage.removeItem("logintodayLogin");
+      localStorage.removeItem("loginfirstTime");
+      localStorage.removeItem("UserLoginvaluedata");
+    const fetchData = async () => {      
+      setLoading(true); // Set loading state
+      // console.time('gamification_login API');
+    //   const startTime = new Date();
+    // console.log('gamification_login started at:', startTime.toISOString());
+    
       try {
-        const response = await axiosInstance.get(`studentapis/get_balance`);
-        setBalanceData(response.data); // Update with API data
-      } catch (error) {
-        setBalanceError(error); // Capture error
+        const response = await axiosInstance.get(
+          `studentapis/gamification_login`
+        );
+        console.timeEnd('gamification_login API');
+        const storedLoginData = JSON.parse(
+          localStorage.getItem("UserLoginvaluedata")
+        );
+        setLoginCompleted(true);
+        if (response.status == 201) {
+          setUserLoginvalue(response.data);
+        }
+        if (
+          response.data.data &&
+          (response.data.data.today_login_flag == true ||
+            response.data.data.first_time == true)
+        ) {
+          localStorage.setItem(
+            "UserLoginvaluedata",
+            JSON.stringify(response.data)
+          );
+        } // Store the API response data
+      } catch (err) {
+        console.error("API call failed:", err); // Log the error
       } finally {
-        setBalanceLoading(false); // Stop loading
-        // setIsLoader(false);
+        setLoading(false); // Reset loading state
+        setBalanceDataFetch((prevState) => (prevState === 0 ? 1 : 0));
+        setLoginCall((prevState) => (prevState === 0 ? 1 : 0));
       }
     };
-    fetchBalance(); // Call the API when the component mounts
-  }, [shouldFetchBalance]);
+    fetchData(); // Invoke the function to fetch data
+  }, []);
+
+  
 
   useEffect(() => {
     const fetchSubjectCard = async () => {
@@ -159,40 +230,62 @@ export default function StudentWeb() {
     } // Call the API when the component mounts
   }, [courseId, newChapterId, chapterStatus, newCourseId, key]);
 
+
+  
   // API call to get balance
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchBadge = async () => {
       setLoading(true); // Set loading state
       try {
-        const response = await axiosInstance.get(
-          `studentapis/gamification_login`
-        );
-        const storedLoginData = JSON.parse(
-          localStorage.getItem("UserLoginvaluedata")
-        );
+        const response = await axiosInstance.get(`studentapis/badge_flag`);
 
-        if (response.status == 201) {
-          setUserLoginvalue(response.data);
+        if (response.status == 200) {
+          setBadgesData(response.data);
         }
-        if (
-          response.data.data &&
-          (response.data.data.today_login_flag == true ||
-            response.data.data.first_time == true)
-        ) {
-          localStorage.setItem(
-            "UserLoginvaluedata",
-            JSON.stringify(response.data)
-          );
-        } // Store the API response data
       } catch (err) {
         console.error("API call failed:", err); // Log the error
       } finally {
         setLoading(false); // Reset loading state
-        setLoginCall((prevState) => (prevState === 0 ? 1 : 0));
       }
     };
-    fetchData(); // Invoke the function to fetch data
+
+    fetchBadge(); // Invoke the function to fetch data
   }, []);
+
+  useEffect(() => {
+    if (badgesData?.status == "Success") {
+      // Get all badges with flag: true
+      setVisibleBadges(badgesData.data.filter((badge) => badge.flag));
+    }
+  }, [badgesData]);
+
+  useEffect(() => {
+    if (loginCompleted) {
+    // Function to fetch balance data
+    const fetchBalance = async () => {
+      setBalanceLoading(true); // Start loading
+      setBalanceError(null); // Reset error
+      // console.time('get_balance API');
+    
+      
+      try {
+        // await new Promise(resolve => setTimeout(resolve, 300));
+        // await new Promise(resolve => setTimeout(resolve, 2000));
+        // const startTime = new Date();
+        // console.log('get_balance started at:', startTime.toISOString());
+        const response = await axiosInstance.get(`studentapis/get_balance`);
+        // console.timeEnd('get_balance API');
+        setBalanceData(response.data); // Update with API data
+      } catch (error) {
+        setBalanceError(error); // Capture error
+      } finally {
+        setBalanceLoading(false); // Stop loading
+        // setIsLoader(false);
+      }
+    };
+    fetchBalance(); // Call the API when the component mounts
+  }
+  }, [loginCompleted,shouldFetchBalance]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -204,7 +297,7 @@ export default function StudentWeb() {
       if (storedFirstTime || storedTodayLogin || storedReview) {
         setCoin(true);
         setDecrease(false);
-        setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+        // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
         if (storedFirstTime) {
           setIncrease(50);
         } else if (storedTodayLogin) {
@@ -229,7 +322,7 @@ export default function StudentWeb() {
         setDecrease(0);
         setIncreaseGems(0);
         setDecreaseGems(0);
-        setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+        // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       }
     }
   }, [reCall]); // This effect should run only once on mount (when the component is loaded)
@@ -358,8 +451,8 @@ export default function StudentWeb() {
       setDiscoveryGemsPopup(false);
       setInfoCoin(false);
       setInfoGems(false);
-      setWelcomeBackPopup(false);
-      setWelcomePopup(false);
+      // setWelcomeBackPopup(false);
+      // setWelcomePopup(false);
 
       // For badge popups, we need to handle them differently
       // Instead of closing all badges at once, we'll only close the one that was clicked
@@ -398,11 +491,17 @@ export default function StudentWeb() {
         firstTime = storedDatauserLoginData.data?.first_time;
         todayLogin = storedDatauserLoginData.data?.today_login_flag;
       }
+
       if (firstTime == true) {
+        const loginfirstTime = localStorage.setItem("loginfirstTime",firstTime);
+        console.log("firstTime", '1111');
         setWelcomePopup(true);
       } else if (todayLogin == true) {
+        console.log("firstTime", '22222');
+        const logintodayLogin = localStorage.setItem("logintodayLogin",todayLogin);
         setWelcomeBackPopup(true);
       } else {
+        console.log("No login data found in localStorage.");
       }
     }
   }, [loginCall]);
@@ -416,32 +515,6 @@ export default function StudentWeb() {
     setReCall((prevState) => (prevState === 0 ? 1 : 0));
   };
 
-  // API call to get balance
-  useEffect(() => {
-    const fetchBadge = async () => {
-      setLoading(true); // Set loading state
-      try {
-        const response = await axiosInstance.get(`studentapis/badge_flag`);
-
-        if (response.status == 200) {
-          setBadgesData(response.data);
-        }
-      } catch (err) {
-        console.error("API call failed:", err); // Log the error
-      } finally {
-        setLoading(false); // Reset loading state
-      }
-    };
-
-    fetchBadge(); // Invoke the function to fetch data
-  }, []);
-
-  useEffect(() => {
-    if (badgesData?.status == "Success") {
-      // Get all badges with flag: true
-      setVisibleBadges(badgesData.data.filter((badge) => badge.flag));
-    }
-  }, [badgesData]);
 
   // Handle Claim button click (hide the popup)
   const handleClaim = async (
@@ -482,9 +555,25 @@ export default function StudentWeb() {
     }
   };
 
+  const handleWelcomeBackLogin = () => {
+    handleLoginClick("todaylogin");
+    setWelcomeBackPopup(false);
+    localStorage.removeItem("logintodayLogin");
+    localStorage.removeItem("loginfirstTime");
+    localStorage.removeItem("UserLoginvaluedata");
+  };
+  const handleWelcomeLogin = () => {
+      setWelcomePopup(false);
+      setDiscoveryCoinsPopup(true);
+      localStorage.removeItem("logintodayLogin");
+      localStorage.removeItem("loginfirstTime");
+      localStorage.removeItem("UserLoginvaluedata");
+  };
+  
   return (
     <div className="student_container">
       <Sidebar
+      keyvalue={balanceData?.data?.cur_coins}
         isCollapsed={isSidebarCollapsed}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -545,6 +634,7 @@ export default function StudentWeb() {
 
           {subjectData.status == "Success" && (
             <RightSection
+              keyvalue={balanceData?.data?.cur_coins}
               activeTab={activeTab}
               balanceData={balanceData}
               subjectData={subjectData}
@@ -576,7 +666,7 @@ export default function StudentWeb() {
               newCourseId={newCourseId}
               newChapterId={newChapterId}
             />
-          )}
+           )} 
         </>
       </div>
 
@@ -828,10 +918,8 @@ export default function StudentWeb() {
             <div className="popup-footer">
               <button
                 className="circular-button-coin"
-                onClick={() => {
-                  handleLoginClick("todaylogin");
-                  setWelcomeBackPopup(false);
-                }}
+                onClick={() => handleWelcomeBackLogin()}
+
               >
                 <Image src={Right} alt="Coins Icon" width={40} height={40} />
               </button>
@@ -866,10 +954,8 @@ export default function StudentWeb() {
             </div>
             <div className="popup-footer">
               <button
-                onClick={() => {
-                  setWelcomePopup(false);
-                  setDiscoveryCoinsPopup(true);
-                }}
+              onClick={() => handleWelcomeLogin()}
+                
                 className="understood-btn"
               >
                 Start

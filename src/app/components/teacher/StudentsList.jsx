@@ -35,8 +35,8 @@ const Students = () => {
         return classesList?.map((classData) => ({
             value: classData.class_name,
             label: classData.class_name,
-            sectionId: classData.section_id.toString(), // Ensure strings for comparison
-            courseId: classData.course_id.toString(),   // Ensure strings for comparison
+            sectionId: classData.section_id.toString(), 
+            courseId: classData.course_id.toString(),
         })) || [];
     }, [classesList]);
 
@@ -144,11 +144,10 @@ const Students = () => {
         router.push(`/teacher/class_overview?class_id=${class_id}&course_id=${course_id}`);
     };
 
-        // Handle row click
-        const handleRowClick = (student_id) => {
-            // Redirect to the student's profile page with query params
-            router.push(`/teacher/reports/studentdetails?class_id=${class_id}&course_id=${course_id}&student_id=${student_id}`);
-        };
+    // Handle row click
+    const handleRowClick = (student_id) => {
+        router.push(`/teacher/reports/studentdetails?class_id=${class_id}&course_id=${course_id}&student_id=${student_id}`);
+    };
 
     return (
         <div className="class-overview-container">
@@ -186,30 +185,30 @@ const Students = () => {
                             {/* <th>Action</th> */}
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody style={{width:'100%'}}>
 
                         {studentsLoading ? (
                             // Shimmer effect for loading state
                             Array(5).fill('').map((_, index) => (
-                                    <tr key={index}>
-                                    <td className="student-name">
-                                        <div className="student-info">
-                                            <div className="icon-container">
-                                                <Skeleton width="30px" height="30px" borderRadius="50%" />
+                                    <tr key={index} className='studentlist-skeleton'>
+                                        <td className="student-name">
+                                            <div className="student-info">
+                                                <div className="studentlist-icon-container">
+                                                    <Skeleton width="30px" height="30px" borderRadius="50%" />
+                                                </div>
+                                                <Skeleton width="100px" height="20px" style={{ marginLeft: '10px' }} />
                                             </div>
-                                            <Skeleton width="100px" height="20px" style={{ marginLeft: '10px' }} />
-                                        </div>
-                                    </td>
-                                    <td className="concept-reach">
-                                        <Skeleton width="50px" height="50px" borderRadius="50%" />
-                                    </td>
-                                    <td className="learning-index">
-                                        <Skeleton width="150px" height="20px"/>
-                                    </td>
-                                    <td className="learning-index">
-                                        <Skeleton width="150px" height="15px" />
-                                    </td>
-                                </tr>
+                                        </td>
+                                        <td className="concept-reach">
+                                            <Skeleton width="50px" height="50px" borderRadius="50%" />
+                                        </td>
+                                        <td className="skelet0n15020">
+                                            <Skeleton width="150px" height="20px"/>
+                                        </td>
+                                        <td className="skelet0n15020">
+                                            <Skeleton width="150px" height="15px" />
+                                        </td>
+                                    </tr>
                                 ))
                         ) : (
 
@@ -221,7 +220,7 @@ const Students = () => {
                                 >
                                     <td className="student-name">
                                         <div className="student-info">
-                                            <div className="icon-container">
+                                            <div className="studentlist-icon-container">
                                                 <Image src={User} alt="Student Icon" width={30} height={30} />
                                             </div>
                                             <span className="class-name">{student.name}</span>

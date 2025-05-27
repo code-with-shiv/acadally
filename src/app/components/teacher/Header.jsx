@@ -122,7 +122,7 @@ const Header = ({ toggleSidebar }) => {
               </div>
               <div style={{ position: 'relative' }}>
                 <FaChevronDown
-                  style={{ cursor: "pointer", marginLeft: "5px" }}
+                  style={{ cursor: "pointer", marginLeft: "5px", color:'#6166AE' }}
                 />
                 {dropdownOpen && (
                   <div className="log-dropdown">
@@ -136,10 +136,15 @@ const Header = ({ toggleSidebar }) => {
             </>
           ) : (
             <>
-              <Skeleton width="35px" height="35px" borderRadius="10%" />
+              <div className='skeletonNone'>
+                <Skeleton width="35px" height="35px" borderRadius="10%" />
+              </div>
               <div className="user-info" style={{ marginLeft: '5px' }}>
                 <Skeleton width="80px" height="20px" />
-                <Skeleton width="150px" height="15px" style={{ marginTop: '5px' }} />
+                <div className="user-email">
+                  <Skeleton width="150px" height="15px" style={{ marginTop: '5px' }} />
+                </div>
+                
               </div>
             </>
           )}

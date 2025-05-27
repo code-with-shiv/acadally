@@ -23,8 +23,7 @@ const UpcomingChapter = () => {
     const [classId, setClassId] = useState(null); // Class ID for fetching data
     const [courseId, setCourseId] = useState(null); // Course ID for fetching data
     const [isLoader, setIsLoader] = useState(false);
-
-    useEffect(() => {
+     useEffect(() => {
         setIsLoader(true);
         const searchParams = new URLSearchParams(window.location.search);
         const class_id = parseInt(searchParams.get('class_id'), 10);
@@ -88,11 +87,7 @@ const UpcomingChapter = () => {
                     <h2>Upcoming Chapters ({upcoming_chapters_count})</h2>
                 </div>
                 <div className="dropdown-container">
-                {UpcomingChapterLoading ? (
-                    <Skeleton width="250px" height="40px" />
-                ) : (
                     <ClassDropdown onClassChange={handleClassSelect} />
-                )}  
                 </div>
             </div>
 
@@ -113,7 +108,7 @@ const UpcomingChapter = () => {
                                 <tr key={index}>
                                     <td style={{width:'50%'}}>
                                         <div className="student-info">
-                                            <div className="icon-container">
+                                            <div className="chapter-list-icon-container">
                                                 <Skeleton width="30px" height="30px" borderRadius="50%" />
                                             </div>
                                             <Skeleton width="100px" height="20px" style={{ marginLeft: '10px' }} />
@@ -134,12 +129,12 @@ const UpcomingChapter = () => {
                                 <tr key={index}>
                                     <td className="student-name">
                                         <div className="student-info">
-                                            <div className="icon-container">
+                                            <div className="chapter-list-icon-container">
                                                 <Image src={Chapter} alt="Student Icon" width={30} height={30} />
                                             </div>
                                             <div className="df" style={{ alignItems: 'flex-start' }}>
-                                                <span className="class-name" style={{ cursor: 'pointer' }} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.name}</span>
-                                                <span className='subheading' style={{ fontSize: '14px' }}>{chapter.topics_count} Topics </span>
+                                                <span className="class-name" style={{ cursor: 'pointer' , textAlign: 'left'}} onClick={() => handleViewDetails(chapter.chapter_id, classId, courseId)}>{chapter.name}</span>
+                                                <span className='chapterdetailstopics' style={{ fontSize: '14px' }}>{chapter.topics_count} Topics </span>
                                             </div>
                                         </div>
                                     </td>

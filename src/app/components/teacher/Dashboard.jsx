@@ -1,7 +1,5 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Label } from 'recharts';
-
 import Image from 'next/image';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
@@ -10,35 +8,28 @@ import BookAlt from '../../../../public/images/teacher/book-alt.svg';
 import CLTIcon from '../../../../public/images/teacher/CLTIcon.svg';
 import Skeleton from '../../components/Skeleton';
 import { useRouter } from "next/navigation";
-import { TodoListUpdate, QuickEndChapter, fetchcriticaltaskslist, fetchQuickEndChapterData } from '../../api/teacherAPI';
-
+import { QuickEndChapter, fetchQuickEndChapterData } from '../../api/teacherAPI';
 import { useTeacherClasses } from '../../hooks/teacher/useTeacherClasses';
 import { useTeacherAssignedChapter } from '../../hooks/teacher/useTeacherAssignedChapter';
-import { useMilestonePopupData } from '../../hooks/teacher/useMilestonePopupData';
 import ProgressBar from 'react-bootstrap/ProgressBar';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import UnlockIcon from '../../../../public/images/teacher/UnlockIcon.svg';
-import EndChapterModal from './modals/EndChapterModal';
 import Loader from "../../components/teacher/Loader";
 
 
 const MainContent = () => {
   const router = useRouter();
+
+  // State to manage various conditions for the UI and data
   const [checkAssigned, setCheckAssigned] = useState(false);
-  const [activeModal, setActiveModal] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [classId, setClassId] = useState(0);
   const [courseId, setCourseId] = useState(0);
   const [chapterId, setChapterId] = useState(0);
   const [classNamePopup, setClassName] = useState('');
   const [chapterNamePopup, setChapterName] = useState('');
-  const [criticalTasksListData, setCriticalTasksListData] = useState([]);
-  const [notificationsCount, setNotificationsCount] = useState(0);
-  const { chapterData, loading, error, fetchData } = useMilestonePopupData();
   const [isClient, setIsClient] = useState(false);
   const [activeTab, setActiveTab] = useState("ongoing");
-  const [recallTodo, setRecallTodo] = useState(0);
-  // const [isModalOpen, setIsModalOpen] = useState(false);
   const [quickChapterData, setQuickChapterData] = useState([]);
   const [isLoader, setIsLoader] = useState(false);
   const [isAssigned, setIsAssigned] = useState(false);
@@ -46,30 +37,11 @@ const MainContent = () => {
   const [isVisible, setIsvisible] = useState(false);
   const [isDisabled, setIsDisabled] = useState(false);
 
+  // Fetching data related to teacher's classes and assigned chapters using custom hooks
   const { classes, loading: classesLoading, error: classesError } = useTeacherClasses();
   const { AssignedChapter, loading: assignedChapterLoading, error: assignedChapterError, refetch } = useTeacherAssignedChapter();
-
-  useEffect(() => {
-    // setIsLoader(true);
-    const fetchData = async () => {
-      try {
-        const response = await fetchcriticaltaskslist();
-        setCriticalTasksListData(response);
-        setNotificationsCount(response.message.data.notification.length);
-        // setIsModalOpen(true);
-
-      } catch (err) {
-        console.error('Error fetching chapter details:', err);
-        // toast.error('Error chapter details. Please try again.');
-      } finally {
-        // setIsLoader(false);
-      }
-    }
-
-    fetchData();
-
-  }, [recallTodo]);
-
+  
+  // Effect hook to update class and chapter names when AssignedChapter data changes
   useEffect(() => {
     if (AssignedChapter?.ongoing_chapters?.length > 0) {
       setChapterName(AssignedChapter.ongoing_chapters[0].chapter_name);
@@ -77,11 +49,11 @@ const MainContent = () => {
     }
 
     if (!assignedChapterLoading) {
-      setIsLoader(false); // Set the loader state to false when loading is done
+      setIsLoader(false);
     }
   }, [AssignedChapter]); // Runs only when AssignedChapter changes
 
-
+  // Data mapping for ongoing chapters
   const ongoingChaptersData = AssignedChapter?.ongoing_chapters?.map((chapter) => ({
     id: chapter.chapter_id,
     name: chapter.chapter_name,
@@ -96,7 +68,7 @@ const MainContent = () => {
     grade: chapter.grade
   })) || [];
 
-
+  // Data mapping for recently ended chapters
   const endedChaptersData = AssignedChapter?.recent_ended_chapters?.map((chapter) => ({
     id: chapter.chapter_id,
     name: chapter.chapter_name,
@@ -111,127 +83,28 @@ const MainContent = () => {
     grade: chapter.grade
   })) || [];
 
-
-  const ongoingAttemptData = AssignedChapter?.ongoing_chapter_student_attempts;
-  const endedAttemptData = AssignedChapter?.recent_ended_chapters_students_attempts;
-
-  const ongoingData = ongoingAttemptData?.map((item, index) => ({
-    name: item.class_name, // Assuming class name is not provided, generating it for example
-    ReadinessAttempted: item.students_attempted_readiness ? item.students_attempted_readiness.length : 0,
-    ReadinessNotAttempted: item.students_not_attempted_readiness ? item.students_not_attempted_readiness.length : 0,
-    QuestAttempted: item.students_attempted_quest ? item.students_attempted_quest.length : 0,
-    QuestNotAttempted: item.students_not_attempted_quest ? item.students_not_attempted_quest.length : 0,
-  }));
-
-  // Mapping for ended data
-  const endedData = endedAttemptData?.map((item, index) => ({
-    name: item.class_name, // Assuming class name is not provided, generating it for example
-    ReadinessAttempted: item.students_attempted_readiness ? item.students_attempted_readiness.length : 0,
-    ReadinessNotAttempted: item.students_not_attempted_readiness ? item.students_not_attempted_readiness.length : 0,
-    QuestAttempted: item.students_attempted_quest ? item.students_attempted_quest.length : 0,
-    QuestNotAttempted: item.students_not_attempted_quest ? item.students_not_attempted_quest.length : 0,
-    MilestoneAttempted: item.students_attempted_milestone ? item.students_attempted_milestone.length : 0,
-    MilestoneNotAttempted: item.students_not_attempted_milstone ? item.students_not_attempted_milstone.length : 0,
-  }));
-  const showReadiness = ongoingAttemptData?.some(item =>
-    [item.students_attempted_readiness, item.students_not_attempted_readiness].some(field => field !== null)
-  );
-
-  const showQuest = ongoingAttemptData?.some(item =>
-    [item.students_attempted_quest, item.students_not_attempted_quest].some(field => field !== null)
-  );
-
-  const endedshowReadiness = endedAttemptData?.some(item =>
-    [item.students_attempted_readiness, item.students_not_attempted_readiness].some(field => field !== null)
-  );
-
-  const endedshowQuest = endedAttemptData?.some(item =>
-    [item.students_attempted_quest, item.students_not_attempted_quest].some(field => field !== null)
-  );
-
-  const endedshowMilestone = endedAttemptData?.some(item =>
-    [item.students_attempted_milestone, item.students_not_attempted_milstone].some(field => field !== null)
-  );
-
+  // Effect hook to manage the client-side rendering state
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-
-  const CustomXAxisTick = (activeTab) => {
-    const TickComponent = ({ x, y, payload }) => {
-      const { value } = payload;
-      const isEnded = activeTab === "ended";
-      // const barCount = isEnded ? 3 : 2;
-      const barCount = 2;
-      const barWidth = 12;
-      const spacing = barWidth * 2;
-      const startX = -((barCount - 1) * spacing) / 2;
-
-      return (
-        <g transform={`translate(${x},${y})`}>
-          {Array.from({ length: barCount }, (_, i) => (
-            <text
-              key={i}
-              x={startX + i * spacing}
-              y={10}
-              textAnchor="middle"
-              fill="#666"
-              fontSize="11"
-              fontWeight="500"
-            >
-              {i + 1}
-            </text>
-          ))}
-          <text
-            fontSize="12"
-            x={0}
-            y={0}
-            dy={22}
-            textAnchor="end"
-            fill="#666"
-            transform="rotate(-30)"
-          >
-            {value}
-          </text>
-        </g>
-      );
-    };
-
-    TickComponent.displayName = 'CustomXAxisTick'; // ✅ This line fixes the lint error
-
-    return TickComponent;
-  };
-
-
   if (!isClient) {
-    return null;
+    return null; // Return nothing until the component is fully rendered on the client-side
   }
 
-
+  // Handles the navigation when a class is clicked
   const handleClassClick = (sectionId, courseId) => {
     setIsLoader(true);
     router.push(`/teacher/class_overview?class_id=${sectionId}&course_id=${courseId}`);
   };
 
-  // const handleViewDetails = (chapterId, classId, courseId) => {
-  //   router.push(`/teacher/chapter_details?chapter_id=${chapterId}&class_id=${classId}&course_id=${courseId}`);
-  // };
-
-  // const handleEndChapterClick = (chapter) => {
-  //   setActiveModal('endChapter');
-  //   fetchData(chapter.classId, chapter.courseId, chapter.chapterId, chapter.chapterName, chapter.className);
-  // };
-
-  // const closeModal = () => {
-  //   setActiveModal(null);
-  // };
-
+  // Redirects to the chapter details page
   const handleRedirect = (chapterid, classId, courseId) => {
     setIsLoader(true);
     router.push(`/teacher/chapter_details?chapter_id=${chapterid}&class_id=${classId}&course_id=${courseId}`);
   }
 
+  // Fetches details of a specific chapter when clicked
   const handleQuickEndDetails = async (chapterId, classId, courseId, chapterName, className) => {
     console.log('chapterName', chapterName);
     setIsLoader(true);
@@ -260,21 +133,16 @@ const MainContent = () => {
       console.error('Error chapter details', err);
     } finally {
       setIsLoader(false);
-      // setIsAssignModalOpen(false);
     }
-
-    // const response = await updateEndedChapter(chapterId, courseId, classId, topic_ids, isCLTChecked, isMilestoneVisible);
-
   }
 
+  // Handles the completion of a chapter by updating the topics and setting milestone
   const handleQuickEndChapter = async (chapterId, classId, courseId, isAssigned) => {
     setIsLoader(true);
     const topicIds = quickChapterData?.data?.topics?.filter(topic => topic.topic_assigned === false).map(topic => topic.topic_id) || [];
 
     try {
-
       const response = await QuickEndChapter(classId, chapterId, topicIds, isAssigned);
-
     } catch (err) {
       // toast.error('Error chapter details. Please try again.');
       console.error('Error chapter details', err);
@@ -286,69 +154,16 @@ const MainContent = () => {
     setIsModalOpen(false);
   }
 
-  const handleTodoList = async (type, class_id, course_id, chapter_id, school_id, header, case_message, grade = 0) => {
-    // setIsLoader(true);
-    if (type == 1) {
-      router.push(`/teacher/class_overview/upcoming_chapters?class_id=${class_id}&course_id=${course_id}`);
-    } else if (type == 2 || type == 3) {
-      router.push(`/teacher/chapter_details?chapter_id=${chapter_id}&class_id=${class_id}&course_id=${course_id}`);
-    } else if (type == 4) {
-      try {
-        const response = await TodoListUpdate(
-          school_id,
-          header,
-          case_message,
-          class_id,
-          course_id,
-          chapter_id
-        );
-      } catch (err) {
-        console.error("Error TodoListUpdate", err);
-      } finally {
-        setRecallTodo((pre) => (pre === 0 ? 1 : 0));
-        const baseUrl = `reports/chapterdetails/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&grade=${grade}`;
-
-        let url = baseUrl;
-
-        if (case_message === "REPORTS_7") {
-          url += "&tab=performance&childtab=student";
-        } else if (case_message === "REPORTS_2") {
-          url += "&childtab=student";
-        } else if (case_message === "REPORTS_4") {
-          url += "&tab=performance";
-        } else {
-          url += "&tab=performance";
-        }
-        router.push(url);
-      }
-    } else {
-
-      try {
-        const response = await TodoListUpdate(school_id,
-          header,
-          case_message,
-          class_id,
-          course_id,
-          chapter_id);
-      } catch (err) {
-        // toast.error('Error chapter details. Please try again.');
-        console.error('Error TodoListUpdate', err);
-      } finally {
-        setRecallTodo((pre) => (pre === 0 ? 1 : 0));
-        // setIsLoader(false);
-        // setIsAssignModalOpen(false);
-      }
-
-    }
-  }
-
+  // Handles the navigation to the chapter report page
   const handleChapterReportClick = (classId, courseId, chapterid, grade) => {
     setIsLoader(true);
     router.push(`reports/chapterdetails/?class_id=${classId}&course_id=${courseId}&chapter_id=${chapterid}&grade=${grade}&tab=performance`);
   };
 
+  // Selects the appropriate chapter data based on the active tab (ongoing/ended)
   const chapters = activeTab === "ongoing" ? ongoingChaptersData : endedChaptersData;
 
+  // Navigates to the upcoming chapter overview page
   const handleUpcommingChapterNavigation = () => {
     setIsLoader(true);
     router.push(`/teacher/class_overview/upcoming_chapters?class_id=${classes?.classes[0]?.section_id}&course_id=${classes?.classes[0]?.course_id}`);
@@ -492,9 +307,7 @@ const MainContent = () => {
                       <p className="class-students">{chapter.class}</p>
                     </div>
                   </div>
-                  <div className='cp' style={{ position: 'relative', right: '0px' }} >
-                    <Image src={ReportIcon} alt="Assignment Icon" width={40} height={40} onClick={() => handleChapterReportClick(chapter.classId, chapter.courseId, chapter.id, chapter.grade)} />
-                  </div>
+                    <Image src={ReportIcon} className='cp' alt="Assignment Icon" width={40} height={40} onClick={() => handleChapterReportClick(chapter.classId, chapter.courseId, chapter.id, chapter.grade)} />
                 </div>
                 <div className="chapter-details">
                   <p className="class-chapters">
@@ -503,20 +316,16 @@ const MainContent = () => {
                   {/* Progress Bars */}
                   <div className="teacher-progress" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px' }}>
 
-                    <div style={{ flex: 1 }}>
-
-                      <div className='df'>
-                        <p className="learning-index-label" style={{ fontSize: "15px" }}>Proficiency</p>
-                        <div style={{ width: '100%' }}>
-                          <ProgressBar style={{ height: '15px', borderRadius: '5px' }}>
-                            <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
-                            <ProgressBar now={chapter.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.proficiency * 100)}%</span>} />
-                            <ProgressBar now={chapter.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.developing * 100)}%</span>} />
-                            <ProgressBar now={chapter.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.critical * 100)}%</span>} />
-                          </ProgressBar>
-                        </div>
+                    <div className='df' style={{ flex: 1 }}>
+                      <p className="learning-index-label" style={{ fontSize: "15px" }}>Proficiency</p>
+                      <div style={{ width: '100%' }}>
+                        <ProgressBar style={{ height: '15px', borderRadius: '5px' }}>
+                          <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
+                          <ProgressBar now={chapter.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.proficiency * 100)}%</span>} />
+                          <ProgressBar now={chapter.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.developing * 100)}%</span>} />
+                          <ProgressBar now={chapter.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.critical * 100)}%</span>} />
+                        </ProgressBar>
                       </div>
-
                     </div>
                     <div className="concept-reach" style={{flexDirection:"column"}} >
                       <span style={{fontSize:'10px' , color:'#949494' , fontWeight:'600'}}>Completion</span>
@@ -577,7 +386,7 @@ const MainContent = () => {
 
               {quickChapterData?.data?.topics?.map((topic, index) => (
                 <div key={index} className="chapter-topics-line">
-                  <p>{topic.topic_name}</p>
+                  <p style={{width:'70%'}}>{topic.topic_name}</p>
 
                   {(topic.topic_assigned == true) ?
                     <div className="concept-reach" >
@@ -649,4 +458,3 @@ const MainContent = () => {
 };
 
 export default MainContent;
-

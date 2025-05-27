@@ -352,6 +352,7 @@ export default function ProgressChpt() {
   return (
     <div className="student_container">
       <Sidebar
+      keyvalue={balanceData?.data?.cur_coins}
         isCollapsed={isSidebarCollapsed}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -418,7 +419,7 @@ export default function ProgressChpt() {
         ) : (
           <Loader />
         )}
-        <ProgressRight
+        {/* <ProgressRight
           progressChapterData={progressChapterData}
           progressChapterDataTab={progressChapterDataTab}
           progressChapterRight={progressChapterRight}
@@ -433,7 +434,7 @@ export default function ProgressChpt() {
           setShowList={setShowList}
           showKey={showKey}
           setShowKey={setShowKey}
-        />
+        /> */}
 
         {(isPopupOpenBuy || callBuyHome) && (
           <div className="popup-overlay" onClick={handleOverlayClick}>

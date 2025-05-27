@@ -6,7 +6,6 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Toolti
 import Image from 'next/image';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
-// import ProgressBar from '@ramonak/react-progress-bar';
 import ProgressBar from 'react-bootstrap/ProgressBar';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import CO1 from '../../../../public/images/teacher/CO1.svg';
@@ -21,16 +20,14 @@ import CLTIcon from '../../../../public/images/teacher/CLTIcon.svg';
 import DataAnalytics from '../../../../public/images/teacher/DataAnalyticsHover.svg';
 import UnlockIcon from '../../../../public/images/teacher/UnlockIcon.svg';
 import { Chart } from "react-google-charts";
-
-import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useTeacherClassOverview } from '../../hooks/teacher/useTeacherClassOverview';
 import { useChapterAssignTimeline } from '../../hooks/teacher/useChapterAssignTimeline';
 import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList';
-
 import Skeleton from '../../components/Skeleton';
 import { fetchQuickEndChapterData, QuickEndChapter } from '../../api/teacherAPI';
 import Loader from "../../components/teacher/Loader";
+
 const ClassOverview = () => {
 
   const router = useRouter();
@@ -41,7 +38,7 @@ const ClassOverview = () => {
   const [checkAssigned, setCheckAssigned] = useState(false);
   const [activeTab, setActiveTab] = useState("ongoing");
   const [isClient, setIsClient] = useState(false);
-  const [classData, setClassData] = useState(null);
+  // const [classData, setClassData] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [quickChapterData, setQuickChapterData] = useState([]);
   const [classNamePopup, setClassName] = useState(''); // Example course ID
@@ -495,18 +492,11 @@ const ClassOverview = () => {
           Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="class-card"
-              style={{
-                display: 'flex',
-                gap: '15px',
-                padding: '10px',
-                width: '300px',
-                cursor: 'default',
-              }}
+              className="summary-box"
             >
               <div className='dfjs g10'>
-                <div className="icon-container">
-                  <Skeleton width="30px" height="30px" borderRadius="50%" />
+                <div className="skeletonNone">
+                  <Skeleton width="40px" height="40px" />
                 </div>
                 <div className="class-cont" style={{ textAlign: 'left' }}>
                   <Skeleton width="100px" height="20px" />
@@ -519,19 +509,12 @@ const ClassOverview = () => {
           statsData.map((stat, index) => (
             <div
               key={index}
-              className="class-card"
+              className="summary-box"
               onClick={() => handleNavigation(stat.link)}
-              style={{
-                display: 'flex',
-                gap: '15px',
-                padding: '10px',
-                cursor: 'pointer',
-                width: '300px',
-                height: '70px',
-              }}
+              style={{ cursor: 'pointer' }}
             >
               <div className='dfjs g10'>
-                <div>
+                <div className='summary-box-img'>
                   <Image src={stat.icon} alt={stat.title} width={50} height={50} />
                 </div>
                 <div className="class-cont" style={{ textAlign: 'left' }}>
@@ -572,7 +555,7 @@ const ClassOverview = () => {
       <div className="chapter-container">
         {classOverviewLoading ? (
           Array.from({ length: 3 }).map((_, index) => (
-            <div key={index} className="chapter-card" style={{ width: '45%' }}>
+            <div key={index} className="classoverview-chapter-card">
               <div  className='dfjs g10'>
                   <div className="icon-container">
                     <Skeleton width="30px" height="30px" borderRadius="50%" />
@@ -619,7 +602,7 @@ const ClassOverview = () => {
           </div>
         ) : (
           chapterData.map((chapter, index) => (
-            <div key={index} className="chapter-card" style={{ width: '40%' }}>
+            <div key={index} className="classoverview-chapter-card" >
               <div className='dfjs' style={{ width: '100%', alignItems: 'flex-start' }}>
                 <div style={{ display: 'flex', gap: '2px' }}>
                   <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
@@ -630,9 +613,7 @@ const ClassOverview = () => {
                     <p className="class-students">{chapter.class}</p>
                   </div>
                 </div>
-                <div className='cp' style={{ position: 'relative', right: '0px' }} >
-                  <Image src={ReportIcon} alt="Assignment Icon" width={40} height={40} onClick={() => handleChapterReportClick(classId, courseId, chapter.chapterId, chapter.grade)} />
-                </div>
+                  <Image src={ReportIcon} className='cp' alt="Assignment Icon" width={40} height={40} onClick={() => handleChapterReportClick(classId, courseId, chapter.chapterId, chapter.grade)} />
               </div>
               <p className="class-chapters">
                 <Image src={BookAlt} alt="book" width={15} height={15} /> Assigned Topics: {chapter.assignedTopics}
@@ -687,7 +668,7 @@ const ClassOverview = () => {
 
         {chapterData.length > 0 && (
 
-          <div className="chart-container chapter-card" style={{ width: '50%' }}>
+          <div className="classoverview-chart-container">
             {classOverviewLoading ? (
               <Skeleton height="170px" />
             ) : (
@@ -697,7 +678,7 @@ const ClassOverview = () => {
                   <h3 className="chart-title">
                     Student Attempts  ({activeTab === 'ongoing' ? 'Ongoing Chapter' : 'Last Ended Chapter'})
                   </h3>
-                  <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <div className="classoverview-chart-Legend">
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Attempted</p>
                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FF8A00' }}></span> Not Attempted</p>
                   </div>
@@ -746,7 +727,7 @@ const ClassOverview = () => {
 
       {timelineData.length > 1 && (
         <div className="gantt-chart-container chapter-card" style={{ width: '100%', marginTop: '20px' }}>
-          <h3 style={{ marginBottom: '20px' }}>Chapter Assigning Timeline</h3>
+          <h3 className="gantt-chart-heading">Chapter Assigning Timeline</h3>
           {chapterTimelineLoading ? (
             <Skeleton height="130px" />
           ) : (
@@ -779,7 +760,7 @@ const ClassOverview = () => {
 
               {quickChapterData?.data?.topics?.map((topic, index) => (
                 <div key={index} className="chapter-topics-line">
-                  <p>{topic.topic_name}</p>
+                  <p style={{width:'70%'}}>{topic.topic_name}</p>
 
                   {(topic.topic_assigned == true) ?
                     <div className="concept-reach" >

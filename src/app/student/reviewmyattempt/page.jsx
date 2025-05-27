@@ -48,7 +48,7 @@ const Quiz = () => {
   const [reviewChapterName, setReviewChapterName] = useState("");
   const [reviewTopicName, setReviewTopicName] = useState("");
   const [reviewSubjectName, setReviewSubjectName] = useState("");
-
+ const [resourceValue, setResourceValue] = useState(0);
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
   const sectionIdparam = searchParams.get("section_id");
@@ -60,7 +60,7 @@ const Quiz = () => {
   const chapterNameParam = searchParams.get("chapterName");
   const Topicparam = searchParams.get("topic");
   const Subjectparam = searchParams.get("subject");
-
+  const resourceValueparam = searchParams.get("resourceValue");
   // Hook for setting state from search params
   useEffect(() => {
     schoolIdparam && setSchoolId(schoolIdparam);
@@ -74,6 +74,7 @@ const Quiz = () => {
     chapterNameParam && setReviewChapterName(chapterNameParam);
     Topicparam && setReviewTopicName(Topicparam);
     Subjectparam && setReviewSubjectName(Subjectparam);
+    resourceValueparam && setResourceValue(resourceValueparam);
   }, [
     chapterIdparam,
     courseIdparam,
@@ -86,6 +87,7 @@ const Quiz = () => {
     chapterNameParam,
     Topicparam,
     Subjectparam,
+    resourceValueparam
   ]);
 
   const [videoUrl, setVideoUrl] = useState("");
@@ -99,16 +101,13 @@ const Quiz = () => {
   const [textareaValue, setTextareaValue] = useState("");
 
   // Hook for setting quizKey
+
   useEffect(() => {
-    let userid = localStorage.getItem("user_id");
-    if (topicId > 0) {
-      let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
-      setQuizKey(key);
-    } else {
-      let key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
-      setQuizKey(key);
-    }
-  }, [schoolId, topicId, chapterId]);
+    const userid = localStorage.getItem("user_id");
+    const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
+    setQuizKey(key);
+  }, [schoolId, topicId, chapterId, popupType]);
+
 
   // Hook for clearing quiz responses
   useEffect(() => {
@@ -236,7 +235,14 @@ const Quiz = () => {
         router.push(
           `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&status=${status}`
         );
-      } else {
+      } else if (homeId == 3) {
+
+
+        router.push(
+          `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${reviewTopicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
+        )
+        
+      }else {
         router.push(
           `/student?courseId=${courseId}&chapterId=${redirectValue}&status=${status}`
         );
@@ -284,7 +290,13 @@ const Quiz = () => {
       router.push(
         `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`
       );
-    } else {
+    } else if (homeId == 3) {
+
+
+      router.push(
+        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${reviewTopicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
+      )
+    }else {
       router.back();
     }
   };
@@ -418,7 +430,7 @@ const Quiz = () => {
           <div className="progress-head-icon">
             <Image src={QuizIcon} alt="Readiness" className="progress-show" />
           </div>
-          <div className="progress-details" style={{ alignItems: "center" }}>
+          <div className="quizhead-container">
             <div className="progress-info">
               <span>
                 {data.data.test.quiz_type === "PE"
@@ -444,7 +456,7 @@ const Quiz = () => {
 
         <div className="question-section">
           <div className="question-section-header">
-            <div style={{width:'70%'}}>
+            <div className="question-no-section">
               {questions.map((question, index) => (
                 <button
                   key={index}
@@ -800,11 +812,11 @@ const Quiz = () => {
         )}
         {showReportPopup && (
           <div className="popup-overlay">
-            <div className="quiz-popup-box" style={{ minWidth: "500px" }}>
-              <h3 style={{ fontSize: "22px", textAlign: "left" }}>
+            <div className="report-popup-box">
+              <h3 className="reportheading">
                 Report an issue in this question
               </h3>
-              <p style={{ fontSize: "18px", textAlign: "left" }}>
+              <p className="report-subheading">
                 What is the issue?
               </p>
               <div className="report-issue-options">

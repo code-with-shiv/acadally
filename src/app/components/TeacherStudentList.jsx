@@ -3,7 +3,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import { useTable, useSortBy, useRowSelect } from "react-table";
 import { FiFilter } from "react-icons/fi";
 import { IoSearchOutline } from "react-icons/io5";
-import { FaArrowLeft, FaCaretDown, FaCaretUp } from "react-icons/fa";
+import { FaArrowLeft, FaCaretDown, FaCaretUp, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { IoAddSharp } from "react-icons/io5";
 import { MdOutlineFileDownload } from "react-icons/md";
 import { PiShuffleBold } from "react-icons/pi";
@@ -19,6 +19,7 @@ import { saveAs } from "file-saver";
 import { parse } from "json2csv";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import "../../../public/style/pagination.css";
 
 const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 
@@ -36,8 +37,14 @@ export default function TeacherStudentList({
   sectionId,
   onboardingStatusApplied,
   setOnboardingStatusApplied,
+  emailOnboardingStatusApplied,
+  setemailOnboardingStatusApplied,
   rolevalue,
-  setSectionId
+  setSectionId,
+  currentPage,
+  setCurrentPage,
+  pageSize,
+  setPageSize
 }) {
   const teacherCount = allData.total_teacher_count;
   const studentCount = allData.total_students_count;
@@ -51,6 +58,11 @@ export default function TeacherStudentList({
   const [confirmTextAll, setConfirmTextAll] = useState("");
   const [typeDeleteAll, setTypeDeleteAll] = useState("");
   const [errorConfirmAll, setErrorConfirmAll] = useState(0);
+  // Add these state variables at the top of your component
+const [messageOptions, setMessageOptions] = useState({
+  sms: true,
+  email: true
+});
   const teacherDatas = allData.teachers;
   const studentDatas = allData.students;
 
@@ -122,7 +134,9 @@ export default function TeacherStudentList({
             : "",
         mobilenumber: teacher.user_id.phone_number, // Assuming Indian phone numbers
         email: teacher.user_id.email,
-        onboardingstatus: teacher.onboarding_state ? "Sent" : "Not Sent",
+        // onboardingstatus: teacher.onboarding_state ? "Sent" : "Not Sent",
+        smsstatus : teacher.sms_state ? "Sent" : "Not Sent",
+        emailstatus : teacher.email_state ? "Sent" : "Not Sent",
         roles: teacher.user_id.roles,
       }));
       setAllTeacherData(transformedDataTeacher);
@@ -138,7 +152,9 @@ export default function TeacherStudentList({
         mobilenumber: student.user_id.phone_number,
         email: student.user_id.email,
         admissionid: student.admission_number,
-        onboardingstatus: student.onboarding_state ? "Sent" : "Not Sent",
+        // onboardingstatus: student.onboarding_state ? "Sent" : "Not Sent",
+        smsstatus : student.sms_state ? "Sent" : "Not Sent",
+        emailstatus : student.email_state ? "Sent" : "Not Sent",
         roles: student.user_id.roles,
       }));
 
@@ -303,7 +319,17 @@ export default function TeacherStudentList({
     );
   };
 
-
+// Modify the messageOptions state handler
+const handleMessageOptionChange = (type) => {
+  setMessageOptions(prev => {
+    const newState = { ...prev, [type]: !prev[type] };
+    // Prevent both being unchecked
+    if (!newState.sms && !newState.email) {
+      return prev; // Keep previous state if attempting to uncheck both
+    }
+    return newState;
+  });
+};
   const handleExport = async () => {
 
     // setAppliedFilters([...selectedClasses]); // Persist the selection
@@ -326,6 +352,18 @@ export default function TeacherStudentList({
         ? false
         : null;
 
+
+        let email_status =
+        emailOnboardingStatusApplied.sent && emailOnboardingStatusApplied.notSent
+          ? false
+          : emailOnboardingStatusApplied.sent || emailOnboardingStatusApplied.notSent;
+
+      let email_onboarding_state = emailOnboardingStatusApplied.sent
+        ? true
+        : emailOnboardingStatusApplied.notSent
+        ? false
+        : null;
+
     let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
     let apiUrl = `/onboarding/export/users/?session_id=${API_SESSION_ID}&dumy_users=false&school_id=${schoolId}&user_role=${user_role}`;
 
@@ -341,6 +379,10 @@ export default function TeacherStudentList({
 
     if (status) {
       apiUrl += `&onboarding_state=${onboarding_state}`;
+    }
+
+    if (email_status) {
+      apiUrl += `&email_onboarding_state=${email_onboarding_state}`;
     }
     try {
       // Make API call to get user data in JSON format
@@ -365,16 +407,35 @@ export default function TeacherStudentList({
   const handleOnboardingMessage = async () => {
     setIsLoader(true);
     let user_role = isTeacherView ? "teacher" : "student";
-    let users_id = selectedUserIds.length > 0 ? selectedUserIds.join(",") : "";
-
+    // let users_id = selectedUserIds.length > 0 ? selectedUserIds.join(",") : "";
+// Convert selectedUserIds to array if it isn't already
+let user_ids = Array.isArray(selectedUserIds) ? selectedUserIds : selectedUserIds.map(id => Number(id));
     try {
       // Make API call to get user data in JSON format
+      // const response = await axiosInstance.post(
+      //   `onboarding/send-onboarding-message/?user_ids=${users_id}&user_role=${user_role}`
+      // );
       const response = await axiosInstance.post(
-        `onboarding/send-onboarding-message/?user_ids=${users_id}&user_role=${user_role}`
+        'onboarding/send-onboarding-message/',
+        {
+          user_ids: user_ids,
+          user_role: user_role,
+          sms: messageOptions.sms,
+          email: messageOptions.email
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
       );
       // Check if response is successful
       if (response.status == 200) {
         // Convert JSON data to CSV
+        console.log("Response data:", response?.data?.data?.cache_id);
+        let cache_id = response?.data?.data?.cache_id;
+
+        
         setIsLoader(false);
         toast.success(response.data.message, {
           position: "bottom-center",
@@ -387,6 +448,508 @@ export default function TeacherStudentList({
           theme: "colored",
           onClose: () => { },
         });
+
+  //       if(cache_id) {
+  //         const interval = setInterval(() => {
+  //           axiosInstance
+  //             .get(`/onboarding/onboarding-message-status/?cache_task_id=${cache_id}`)
+  //             .then((response) => {
+  //               console.log('API Response:', response.data);
+
+
+  //               if (response.data?.data) {
+  //                 const { sms, mail,is_api_polling } = response.data.data;
+  //                   console.log('SMS:', sms);
+  //                   console.log('Mail:', mail);
+  //                   console.log('is_api_polling:', is_api_polling);
+
+  //                   if (isTeacherView) {
+  //         setAllTeacherData(prevData => 
+  //           prevData.map(user => {
+  //             const userId = Number(user.userid);
+  //             return {
+  //               ...user,
+  //               smsstatus: sms.sent.includes(userId) ? "Sent" : 
+  //                         sms.not_sent.includes(userId) ? "Not Sent" : "Not Sent",
+  //               emailstatus: mail.sent.includes(userId) ? "Sent" : 
+  //                           mail.not_sent.includes(userId) ? "Not Sent" : "Not Sent"
+  //             };
+  //           })
+  //         );
+  //       } else {
+  //   // Update student data
+  //   setAllStudentData(prevData => 
+  //     prevData.map(user => {
+  //       const userId = Number(user.userid);
+  //       return {
+  //         ...user,
+  //         smsstatus: sms.sent.includes(userId) ? "Sent" : 
+  //                    sms.not_sent.includes(userId) ? "Not Sent" : "Not Sent",
+  //         emailstatus: mail.sent.includes(userId) ? "Sent" : 
+  //                     mail.not_sent.includes(userId) ? "Not Sent" : "Not Sent"
+  //       };
+  //     })
+  //   );
+  // }
+
+  //                 // Stop polling when is_api_polling is false
+  //         if (!is_api_polling) {
+  //           clearInterval(interval);
+  //           setIsLoader(false);
+  //           // setCallApi(prev => prev === 0 ? 1 : 0);
+  //         }
+  //               }
+  //             })
+  //             .catch((error) => {
+  //               console.error('API Error:', error.message);
+  //               clearInterval(interval);
+  //               setIsLoader(false);
+  //             });
+  //         }, 3000); // Call every 3 seconds
+
+  //         // setTimeout(() => {
+  //         //   clearInterval(interval);
+  //         //   // setIsLoader(false);
+  //         //   // setCallApi(prev => prev === 0 ? 1 : 0);
+  //         // }, 10000);
+  //         return () => clearInterval(interval); // Cleanup on unmount
+
+  //       }
+  // Inside your polling function, update the response handling:
+if(cache_id) {
+  let toastCount = 0;
+  const interval = setInterval(() => {
+    axiosInstance
+      .get(`/onboarding/onboarding-message-status/?cache_task_id=${cache_id}`)
+      .then((response) => {
+        console.log('API Response:', response.data);
+
+        if (response.data?.data) {
+          const { sms, mail, is_api_polling } = response.data.data;
+  //         toastCount++;
+
+  //         // Log SMS counts
+  // console.log('SMS Status:', {
+  //   sent: sms?.sent?.length || 0,
+  //   notSent: sms?.not_sent?.length || 0,
+  //   total: selectedUserIds.length
+  // });
+
+  // // Log Email counts  
+  // console.log('Email Status:', {
+  //   sent: mail?.sent?.length || 0,
+  //   notSent: mail?.not_sent?.length || 0,
+  //   total: selectedUserIds.length
+  // });
+          const currentTime = new Date().getTime();
+
+           // Show SMS progress
+          //  const total = selectedUserIds.length;
+          //  const smsSent = sms?.sent?.length || 0;
+          // //  const smsNotSent = sms?.not_sent?.length || 0;
+           
+          // //  const emailTotal = selectedUserIds.length;
+          //  const emailSent = mail?.sent?.length || 0;
+          //  const emailNotSent = mail?.not_sent?.length || 0;
+
+            // Show combined progress in single toast
+          // toast.info( `Progress: \nSMS: ${smsSent} out of ${total} sent \nEmail: ${emailSent} out of ${total} sent`,
+          //   {
+          //     position: "bottom-center",
+          //     autoClose: 2000,
+          //     toastId: `progress-${currentTime}`,
+          //     className: 'full-width-toast',
+          //     style: {
+          //       width: '100%',           // Make toast full width
+          //       maxWidth: '100%',        // Remove max width restriction
+          //       minWidth: '100%',        // Set minimum width to 100%
+          //       maxHeight: '200px',      // Keep max height
+          //       overflowY: 'auto',       // Keep scrolling
+          //       margin: '0',             // Remove margins
+          //       borderRadius: '0',       // Remove border radius for full width
+          //       whiteSpace: 'pre-wrap',  // Preserve line breaks
+          //       wordBreak: 'break-word', // Handle long words
+          //       padding: '16px 24px',    // Add some padding
+          //     },
+          //   }
+          // );
+
+           // Create progress message based on selected options
+           const total = selectedUserIds.length;
+  let progressMessage = 'Progress:\n';
+  if (messageOptions.sms) {
+    const smsSent = sms?.sent?.length || 0;
+    progressMessage += `SMS: ${smsSent} out of ${total} sent`;
+  }
+  if (messageOptions.email) {
+    if (messageOptions.sms) progressMessage += '\n'; // Add line break if both options selected
+    const emailSent = mail?.sent?.length || 0;
+    progressMessage += `Email: ${emailSent} out of ${total} sent`;
+  }
+
+  // Show progress toast
+  toast.info(progressMessage, {
+    position: "bottom-center",
+    autoClose: 2000,
+    toastId: `progress-${currentTime}`,
+    className: 'full-width-toast',
+    style: {
+            width: '100%',           // Make toast full width
+            maxWidth: '100%',        // Remove max width restriction
+            minWidth: '100%',        // Set minimum width to 100%
+            maxHeight: '200px',      // Keep max height
+            overflowY: 'auto',       // Keep scrolling
+            margin: '0',             // Remove margins
+            borderRadius: '0',       // Remove border radius for full width
+            whiteSpace: 'pre-wrap',  // Preserve line breaks
+            wordBreak: 'break-word', // Handle long words
+            padding: '16px 24px',    // Add some padding
+          },
+  });
+
+          //  toast.info(`SMS Progress: ${smsSent} out of ${smsTotal} sent`, {
+          //    position: "bottom-center",
+          //    autoClose: 2000,
+          //    toastId: `sms-progress-${currentTime}`,
+          //    className: 'full-width-toast',
+          //    style: {
+          //     width: '100%',           // Make toast full width
+          //     maxWidth: '100%',        // Remove max width restriction
+          //     minWidth: '100%',        // Set minimum width to 100%
+          //     maxHeight: '200px',      // Keep max height
+          //     overflowY: 'auto',       // Keep scrolling
+          //     margin: '0',             // Remove margins
+          //     borderRadius: '0',       // Remove border radius for full width
+          //     whiteSpace: 'pre-wrap',  // Preserve line breaks
+          //     wordBreak: 'break-word', // Handle long words
+          //     padding: '16px 24px',    // Add some padding
+          //   },
+          //  });
+ 
+           // Show Email progress
+           
+ 
+          //  toast.info(`Email Progress: ${emailSent} out of ${emailTotal} sent`, {
+          //    position: "bottom-center",
+          //    autoClose: 2000,
+          //    toastId: `email-progress-${currentTime}`,
+          //    className: 'full-width-toast',
+          //    style: {
+          //     width: '100%',           // Make toast full width
+          //     maxWidth: '100%',        // Remove max width restriction
+          //     minWidth: '100%',        // Set minimum width to 100%
+          //     maxHeight: '200px',      // Keep max height
+          //     overflowY: 'auto',       // Keep scrolling
+          //     margin: '0',             // Remove margins
+          //     borderRadius: '0',       // Remove border radius for full width
+          //     whiteSpace: 'pre-wrap',  // Preserve line breaks
+          //     wordBreak: 'break-word', // Handle long words
+          //     padding: '16px 24px',    // Add some padding
+          //   },
+          //  });
+          // Process SMS notifications
+  //         if (sms?.sent?.length > 0) {
+  //           const successUsers = isTeacherView ? 
+  //             allTeacherData.filter(user => sms.sent.includes(Number(user.userid))).map(u => u.username) :
+  //             allStudentData.filter(user => sms.sent.includes(Number(user.userid))).map(u => u.username);
+
+  //           if (successUsers.length > 0) {
+  //             toast.dismiss(`sms-success-${cache_id}`);
+  //             toast.success(`SMS sent successfully to: ${successUsers.join(", ")}`, {
+  //               position: "bottom-left",
+  //               autoClose: 2000,
+  //               toastId: `sms-success-${cache_id}-${currentTime}`,
+  //               className: 'full-width-toast', // Add custom class
+  // style: {
+  //   width: '100vw',              // Use viewport width
+  //   maxWidth: '100vw',           // Force full width
+  //   minWidth: '100vw',           // Force full width
+  //   maxHeight: '200px',
+  //   margin: '0',
+  //   padding: '16px 24px',
+  //   borderRadius: '0',
+  //   whiteSpace: 'pre-wrap',
+  //   wordBreak: 'break-word',
+  //   left: '0',                   // Align to left edge
+  //   right: '0',                  // Align to right edge
+  //   transform: 'none',           // Prevent centering transform
+  // }
+  //             });
+  //           }
+  //         }
+
+  //         if (sms?.not_sent?.length > 0) {
+  //           const failedUsers = isTeacherView ?
+  //             allTeacherData.filter(user => sms.not_sent.includes(Number(user.userid))).map(u => u.username) :
+  //             allStudentData.filter(user => sms.not_sent.includes(Number(user.userid))).map(u => u.username);
+
+  //           if (failedUsers.length > 0) {
+  //             toast.dismiss(`sms-error-${cache_id}`);
+  //             toast.info(`Processing to send SMS to: ${failedUsers.join(", ")}`, {
+  //               position: "bottom-left",
+  //               autoClose: 2000,
+  //               toastId: `sms-error-${cache_id}-${currentTime}`,  // Added missing comma
+  //               className: 'full-width-toast', // Add custom class
+  // style: {
+  //   width: '100vw',              // Use viewport width
+  //   maxWidth: '100vw',           // Force full width
+  //   minWidth: '100vw',           // Force full width
+  //   maxHeight: '200px',
+  //   margin: '0',
+  //   padding: '16px 24px',
+  //   borderRadius: '0',
+  //   whiteSpace: 'pre-wrap',
+  //   wordBreak: 'break-word',
+  //   left: '0',                   // Align to left edge
+  //   right: '0',                  // Align to right edge
+  //   transform: 'none',           // Prevent centering transform
+  // }
+  //             });
+  //           }
+  //         }
+
+  //         // Process Email notifications
+  //         if (mail?.sent?.length > 0) {
+  //           const successUsers = isTeacherView ?
+  //             allTeacherData.filter(user => mail.sent.includes(Number(user.userid))).map(u => u.username) :
+  //             allStudentData.filter(user => mail.sent.includes(Number(user.userid))).map(u => u.username);
+
+  //           if (successUsers.length > 0) {
+  //             toast.dismiss(`email-success-${cache_id}`);
+  //             toast.success(`Email sent successfully to: ${successUsers.join(", ")}`, {
+  //               position: "bottom-left",
+  //               autoClose: 2000,
+  //               toastId: `email-success-${cache_id}-${currentTime}`,
+  //               className: 'full-width-toast', // Add custom class
+  // style: {
+  //   width: '100vw',              // Use viewport width
+  //   maxWidth: '100vw',           // Force full width
+  //   minWidth: '100vw',           // Force full width
+  //   maxHeight: '200px',
+  //   margin: '0',
+  //   padding: '16px 24px',
+  //   borderRadius: '0',
+  //   whiteSpace: 'pre-wrap',
+  //   wordBreak: 'break-word',
+  //   left: '0',                   // Align to left edge
+  //   right: '0',                  // Align to right edge
+  //   transform: 'none',           // Prevent centering transform
+  // }
+  //             });
+  //           }
+  //         }
+
+  //         if (mail?.not_sent?.length > 0) {
+  //           const failedUsers = isTeacherView ?
+  //             allTeacherData.filter(user => mail.not_sent.includes(Number(user.userid))).map(u => u.username) :
+  //             allStudentData.filter(user => mail.not_sent.includes(Number(user.userid))).map(u => u.username);
+
+  //           if (failedUsers.length > 0) {
+  //             toast.dismiss(`email-error-${cache_id}`);
+  //             toast.info(`Processing to send Email to: ${failedUsers.join(", ")}`, {
+  //               position: "bottom-left",
+  //               autoClose: 2000,
+  //               toastId: `email-error-${cache_id}-${currentTime}`,
+  //               className: 'full-width-toast', // Add custom class
+  // style: {
+  //   width: '100vw',              // Use viewport width
+  //   maxWidth: '100vw',           // Force full width
+  //   minWidth: '100vw',           // Force full width
+  //   maxHeight: '200px',
+  //   margin: '0',
+  //   padding: '16px 24px',
+  //   borderRadius: '0',
+  //   whiteSpace: 'pre-wrap',
+  //   wordBreak: 'break-word',
+  //   left: '0',                   // Align to left edge
+  //   right: '0',                  // Align to right edge
+  //   transform: 'none',           // Prevent centering transform
+  // }
+  //             });
+  //           }
+  //         }
+
+           // Combine SMS and Email results
+          //  const successMessages = [];
+          //  const failedMessages = [];
+ 
+          //  // Process SMS results
+          //  if (sms?.sent?.length > 0) {
+          //    const successSMSUsers = isTeacherView ? 
+          //      allTeacherData.filter(user => sms.sent.includes(Number(user.userid))).map(u => u.username) :
+          //      allStudentData.filter(user => sms.sent.includes(Number(user.userid))).map(u => u.username);
+          //    if (successSMSUsers.length > 0) {
+          //      successMessages.push(`SMS sent to: ${successSMSUsers.join(", ")}`);
+          //    }
+          //  }
+ 
+          //  if (sms?.not_sent?.length > 0) {
+          //    const failedSMSUsers = isTeacherView ?
+          //      allTeacherData.filter(user => sms.not_sent.includes(Number(user.userid))).map(u => u.username) :
+          //      allStudentData.filter(user => sms.not_sent.includes(Number(user.userid))).map(u => u.username);
+          //    if (failedSMSUsers.length > 0) {
+          //      failedMessages.push(`SMS failed for: ${failedSMSUsers.join(", ")}`);
+          //    }
+          //  }
+ 
+          //  // Process Email results
+          //  if (mail?.sent?.length > 0) {
+          //    const successEmailUsers = isTeacherView ?
+          //      allTeacherData.filter(user => mail.sent.includes(Number(user.userid))).map(u => u.username) :
+          //      allStudentData.filter(user => mail.sent.includes(Number(user.userid))).map(u => u.username);
+          //    if (successEmailUsers.length > 0) {
+          //      successMessages.push(`Email sent to: ${successEmailUsers.join(", ")}`);
+          //    }
+          //  }
+ 
+          //  if (mail?.not_sent?.length > 0) {
+          //    const failedEmailUsers = isTeacherView ?
+          //      allTeacherData.filter(user => mail.not_sent.includes(Number(user.userid))).map(u => u.username) :
+          //      allStudentData.filter(user => mail.not_sent.includes(Number(user.userid))).map(u => u.username);
+          //    if (failedEmailUsers.length > 0) {
+          //      failedMessages.push(`Email failed for: ${failedEmailUsers.join(", ")}`);
+          //    }
+          //  }
+ 
+          //  // Show combined success message
+          //  if (successMessages.length > 0) {
+          //    toast.dismiss(`success-${cache_id}`);
+          //    toast.success(successMessages.join("\n"), {
+          //      position: "top-rigth",
+          //      autoClose: 2000,
+          //      toastId: `success-${cache_id}-${currentTime}`
+          //    });
+          //  }
+ 
+          //  // Show combined error message
+          //  if (failedMessages.length > 0) {
+          //    toast.dismiss(`error-${cache_id}`);
+          //    toast.error(failedMessages.join("\n"), {
+          //      position: "bottom-center", 
+          //      autoClose: 2000,
+          //      toastId: `error-${cache_id}-${currentTime}`
+          //    });
+          //  }
+          // console.log("abcd", successSMS);
+          // Update table data
+          if (isTeacherView) {
+            // setAllTeacherData(prevData => 
+            //   prevData.map(user => {
+            //     const userId = Number(user.userid);
+            //     return {
+            //       ...user,
+            //       smsstatus: sms.sent.includes(userId) ? "Sent" : 
+            //                 sms.not_sent.includes(userId) ? "Not Sent" : "Not Sent",
+            //       emailstatus: mail.sent.includes(userId) ? "Sent" : 
+            //                   mail.not_sent.includes(userId) ? "Not Sent" : "Not Sent"
+            //     };
+            //   })
+            // );
+            setAllTeacherData(prevData => 
+              prevData.map(user => {
+                const userId = Number(user.userid);
+                return {
+                  ...user,
+                  // Only update to "Not Sent" if user wasn't previously "Sent"
+                  smsstatus: sms.sent?.includes(userId) ? "Sent" : 
+                            user.smsstatus === "Sent" ? "Sent" :
+                            sms.not_sent?.includes(userId) ? "Not Sent" : user.smsstatus,
+                  emailstatus: mail.sent?.includes(userId) ? "Sent" : 
+                              user.emailstatus === "Sent" ? "Sent" :
+                              mail.not_sent?.includes(userId) ? "Not Sent" : user.emailstatus
+                };
+              })
+            );
+          } else {
+            // setAllStudentData(prevData => 
+            //   prevData.map(user => {
+            //     const userId = Number(user.userid);
+            //     return {
+            //       ...user,
+            //       smsstatus: sms.sent.includes(userId) ? "Sent" : 
+            //                 sms.not_sent.includes(userId) ? "Not Sent" : "Not Sent",
+            //       emailstatus: mail.sent.includes(userId) ? "Sent" : 
+            //                   mail.not_sent.includes(userId) ? "Not Sent" : "Not Sent"
+            //     };
+            //   })
+            // );
+            setAllStudentData(prevData => 
+              prevData.map(user => {
+                const userId = Number(user.userid);
+                return {
+                  ...user,
+                  // Only update to "Not Sent" if user wasn't previously "Sent"
+                  smsstatus: sms.sent?.includes(userId) ? "Sent" : 
+                            user.smsstatus === "Sent" ? "Sent" :
+                            sms.not_sent?.includes(userId) ? "Not Sent" : user.smsstatus,
+                  emailstatus: mail.sent?.includes(userId) ? "Sent" : 
+                              user.emailstatus === "Sent" ? "Sent" :
+                              mail.not_sent?.includes(userId) ? "Not Sent" : user.emailstatus
+                };
+              })
+            );
+          }
+
+          if (!is_api_polling) {
+            clearInterval(interval);
+            setIsLoader(false);
+
+    //         // Calculate total success/failure counts
+    // const totalSMSSent = sms?.sent?.length || 0;
+    // const totalEmailSent = mail?.sent?.length || 0;
+    // const totalSelected = selectedUserIds.length;
+
+    // Calculate total success/failure counts
+  const totalSMSSent = messageOptions.sms ? (sms?.sent?.length || 0) : 0;
+  const totalEmailSent = messageOptions.email ? (mail?.sent?.length || 0) : 0;
+  const totalSelected = selectedUserIds.length;
+
+  // Create success message based on selected options
+  let successMessage = 'Completed!\n';
+  if (messageOptions.sms) {
+    successMessage += `SMS: ${totalSMSSent} out of ${totalSelected} sent successfully\n`;
+  }
+  if (messageOptions.email) {
+    successMessage += `Email: ${totalEmailSent} out of ${totalSelected} sent successfully`;
+  }
+
+    // Show final status message
+    toast.success(successMessage, 
+      {
+        position: "bottom-center",
+        autoClose: 2000,
+        toastId: `completion-${currentTime}`,
+        className: 'full-width-toast',
+        style: {
+          width: '100%',           // Make toast full width
+          maxWidth: '100%',        // Remove max width restriction
+          minWidth: '100%',        // Set minimum width to 100%
+          maxHeight: '200px',      // Keep max height
+          overflowY: 'auto',       // Keep scrolling
+          margin: '0',             // Remove margins
+          borderRadius: '0',       // Remove border radius for full width
+          whiteSpace: 'pre-wrap',  // Preserve line breaks
+          wordBreak: 'break-word', // Handle long words
+          padding: '16px 24px',    // Add some padding
+        },
+      }
+    );
+          }
+        }
+      })
+      .catch((error) => {
+        console.error('API Error:', error.message);
+        toast.error(`API Error: ${error.message}`, {
+          position: "bottom-center",
+          autoClose: 5000
+        });
+        clearInterval(interval);
+        setIsLoader(false);
+      });
+  }, 3000);
+
+  return () => clearInterval(interval);
+}
       } else {
         console.error("Error fetching data:", response.status);
       }
@@ -409,10 +972,147 @@ export default function TeacherStudentList({
       });
       console.error("Error during API call:", error);
     }
-    setTimeout(() => {
-      setCallApi((prev) => (prev === 0 ? 1 : 0));
-    }, 4000); // 4000 milliseconds = 4 seconds
+    // setTimeout(() => {
+    //   setCallApi((prev) => (prev === 0 ? 1 : 0));
+    // }, 4000); // 4000 milliseconds = 4 seconds
   };
+
+  const totalPages = useMemo(() => {
+    if (allData && allData.pagination && allData.pagination.total_pages) {
+      return isTeacherView 
+        ? allData.pagination.total_pages.teachers || 1 
+        : allData.pagination.total_pages.students || 1;
+    }
+    return 1;
+  }, [allData, isTeacherView]);
+
+  const totalItems = useMemo(() => {
+    return isTeacherView ? totalTeacher : totalStudent;
+  }, [isTeacherView, totalTeacher, totalStudent]);
+
+  // Handle page change
+  const handlePageChange = (newPage) => {
+    if (newPage >= 1 && newPage <= totalPages) {
+      setIsLoader(true);
+      setCurrentPage(newPage);
+    }
+  };
+
+  console.log("currentPage", allStudentData);
+  // Handle page size change
+  const handlePageSizeChange = (e) => {
+    let newSize;
+    // Check if e is an event object or a direct number value
+    if (e && e.target && e.target.value) {
+      newSize = parseInt(e.target.value);
+    } else if (typeof e === 'number') {
+      newSize = e;
+    } else {
+      newSize = 10; // Default fallback value
+    }
+    
+    setIsLoader(true);
+    setPageSize(newSize);
+    setCurrentPage(1); // Reset to first page when changing page size
+  };
+
+  // Render the pagination UI
+  const renderPagination = () => {
+    if (!allData || !allData.pagination) return null;
+    if (totalPages <= 1 && totalItems <= pageSize) return null;
+    
+    let pages = [];
+    const maxPagesToShow = 5;
+    
+    if (totalPages <= maxPagesToShow) {
+      pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+    } else {
+      pages.push(1);
+      
+      if (currentPage > 2) {
+        pages.push(currentPage - 1);
+      }
+      
+      if (currentPage !== 1 && currentPage !== totalPages) {
+        pages.push(currentPage);
+      }
+      
+      if (currentPage < totalPages - 1) {
+        pages.push(currentPage + 1);
+      }
+      
+      pages.push(totalPages);
+      
+      // Remove duplicates and sort
+      pages = Array.from(new Set(pages)).sort((a, b) => a - b);
+      
+      // Add ellipses where there are gaps 
+      const pagesWithEllipses = [];
+      for (let i = 0; i < pages.length; i++) {
+        pagesWithEllipses.push(pages[i]);
+        
+        if (i < pages.length - 1 && pages[i + 1] - pages[i] > 1) {
+          pagesWithEllipses.push('...');
+        }
+      }
+      
+      pages = pagesWithEllipses;
+    }
+    
+    return (
+      <div className="pagination-container">
+        <div className="pagination-controls">
+          <button 
+            className="pagination-button"
+            onClick={() => handlePageChange(currentPage - 1)}
+            disabled={currentPage === 1}
+          >
+            <FaChevronLeft />
+          </button>
+          
+          {pages.map((page, index) => 
+            page === '...' ? (
+              <span key={`ellipsis-${index}`} className="pagination-ellipsis">...</span>
+            ) : (
+              <button
+                key={`page-${page}`}
+                className={`pagination-number ${currentPage === page ? 'active' : ''}`}
+                onClick={() => handlePageChange(page)}
+              >
+                {page}
+              </button>
+            )
+          )}
+          
+          <button 
+            className="pagination-button"
+            onClick={() => handlePageChange(currentPage + 1)}
+            disabled={currentPage === totalPages}
+          >
+            <FaChevronRight />
+          </button>
+        </div>
+        
+        <div className="pagination-info">
+          <span>
+            Showing {isTeacherView ? allTeacherData.length : allStudentData.length} of {totalItems} {isTeacherView ? 'teachers' : 'students'}
+          </span>
+          <select 
+            value={pageSize}
+            onChange={handlePageSizeChange}
+            className="pagination-size-selector"
+          >
+            {[5, 10, 20, 50,100,500,1000,2000,3000].map(size => (
+              <option key={`size-${size}`} value={size}>
+                {size}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="right_content">
       {/* Header for switching between Student and Teacher View */}
@@ -452,7 +1152,10 @@ export default function TeacherStudentList({
           sectionId={sectionId}
           onboardingStatusApplied={onboardingStatusApplied}
           setOnboardingStatusApplied={setOnboardingStatusApplied}
+          emailOnboardingStatusApplied={emailOnboardingStatusApplied}
+          setemailOnboardingStatusApplied={setemailOnboardingStatusApplied}
           setSectionId={setSectionId}
+          setCurrentPage={setCurrentPage}
         />
       )}
 
@@ -643,14 +1346,30 @@ export default function TeacherStudentList({
           </table>
         </div>
 
+        {/* Add Pagination Controls here */}
+        {renderPagination()}
+
+        <ToastContainer
+              position="bottom-center"
+              autoClose={5000}
+              hideProgressBar={false}
+              newestOnTop={false}
+              closeOnClick
+              rtl={false}
+              pauseOnFocusLoss
+              draggable
+              pauseOnHover
+              theme="colored"
+            />
+            
         {Object.keys(selectedRowIds).length > 0 && (
           <div
             style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}
           >
-            <button
+            <button 
               onClick={() => setShowDeleteModal(true)}
               className="saveButton"
-              style={{
+              style={{ 
                 display: "flex",
                 gap: "10px",
                 marginLeft: "10px",
@@ -668,14 +1387,34 @@ export default function TeacherStudentList({
               />
               Delete Selected
             </button>
-            <button
+            
+            <label style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+    <input
+      type="checkbox"
+      checked={messageOptions.sms}
+      onChange={() => handleMessageOptionChange('sms')}
+      disabled={!messageOptions.email} // Disable if it's the only one checked
+    />
+    Send SMS
+  </label>
+  <label style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+    <input
+      type="checkbox"
+      checked={messageOptions.email}
+      onChange={() => handleMessageOptionChange('email')}
+      disabled={!messageOptions.sms} // Disable if it's the only one checked
+    />
+    Send Email
+  </label>
+
+            <button 
               onClick={() => handleOnboardingMessage()}
               className="nextButton"
               style={{ width: "250px" }}
             >
               Send Onboarding Message
             </button>
-            <ToastContainer
+            {/* <ToastContainer
               position="bottom-center"
               autoClose={5000}
               hideProgressBar={false}
@@ -686,7 +1425,7 @@ export default function TeacherStudentList({
               draggable
               pauseOnHover
               theme="colored"
-            />
+            /> */}
             {showDeleteModal && (
               <div className="modal-overlay" onClick={handleModalClose}>
                 <div
@@ -695,7 +1434,7 @@ export default function TeacherStudentList({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <h2
-                    style={{
+              style={{ 
                       width: "300px",
                       margin: "30px auto",
                       textAlign: "center",
@@ -717,8 +1456,8 @@ export default function TeacherStudentList({
                     >
                       {" "}
                       Delete{" "}
-                    </button>
-                    <button
+            </button>
+            <button 
                       className="confirm-btn"
                       style={{ borderRadius: "5px", margin: "5px" }}
                       onClick={() => {
@@ -780,7 +1519,7 @@ export default function TeacherStudentList({
                       onChange={(e) => setConfirmTextAll(e.target.value)}
                       placeholder="Type above message"
                       className="confirm-input"
-                      style={{
+              style={{ 
                         margin: "0px",
                         borderColor: errorConfirmAll == 1 ? "red" : "",
                       }}
@@ -798,7 +1537,7 @@ export default function TeacherStudentList({
                     >
                       <button onClick={handleModalClose} className="cancel-btn">
                         Cancel
-                      </button>
+            </button>
                       <button onClick={handleDeleteAll} className="confirm-btn">
 
                       {typeDeleteAll == 'Suspend' ? 'Suspend' : typeDeleteAll == 'Reactivate' ? 'Reactivate' : 'Delete'}
@@ -857,13 +1596,75 @@ const studentColumns = (
       Header: "Admission ID",
       accessor: "admissionid",
     },
+    // {
+    //   Header: "Onboarding Status",
+    //   accessor: "onboardingstatus",
+
+    //   Cell: ({ row }) => {
+    //     // Access the 'created' value from the row's original data
+    //     const isCreated = row.original.onboardingstatus == "Sent" ? true : false;
+    //     // Return the JSX based on the condition
+    //     return (
+    //       <div>
+    //         {isCreated ? (
+    //           <div>
+    //             <span
+    //               className="status-dot"
+    //               style={{ backgroundColor: "#6FCF97", marginRight: "10px" }}
+    //             ></span>
+    //             Sent
+    //           </div>
+    //         ) : (
+    //           <div>
+    //             <span
+    //               className="status-dot"
+    //               style={{ backgroundColor: "#DC1500", marginRight: "10px" }}
+    //             ></span>
+    //             Not Sent
+    //           </div>
+    //         )}
+    //       </div>
+    //     );
+    //   },
+    // },
     {
-      Header: "Onboarding Status",
-      accessor: "onboardingstatus",
+      Header: "Sms Status",
+      accessor: "smsstatus",
 
       Cell: ({ row }) => {
         // Access the 'created' value from the row's original data
-        const isCreated = row.original.onboardingstatus == "Sent" ? true : false;
+        const isCreated = row.original.smsstatus == "Sent" ? true : false;
+        // Return the JSX based on the condition
+        return (
+          <div>
+            {isCreated ? (
+              <div>
+                <span
+                  className="status-dot"
+                  style={{ backgroundColor: "#6FCF97", marginRight: "10px" }}
+                ></span>
+                Sent
+              </div>
+            ) : (
+              <div>
+                <span
+                  className="status-dot"
+                  style={{ backgroundColor: "#DC1500", marginRight: "10px" }}
+                ></span>
+                Not Sent
+              </div>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      Header: "Email Status",
+      accessor: "emailstatus",
+
+      Cell: ({ row }) => {
+        // Access the 'created' value from the row's original data
+        const isCreated = row.original.emailstatus == "Sent" ? true : false;;
         // Return the JSX based on the condition
         return (
           <div>
@@ -940,12 +1741,75 @@ const teacherColumns = (
       Header: "Email ID",
       accessor: "email",
     },
+    // {
+    //   Header: "Onboarding Status",
+    //   accessor: "onboardingstatus",
+
+    //   Cell: ({ row }) => {
+    //     const isCreated = row.original.onboardingstatus == "Sent" ? true : false;
+    //     // Return the JSX based on the condition
+    //     return (
+    //       <div>
+    //         {isCreated ? (
+    //           <div>
+    //             <span
+    //               className="status-dot"
+    //               style={{ backgroundColor: "#6FCF97", marginRight: "10px" }}
+    //             ></span>
+    //             Sent
+    //           </div>
+    //         ) : (
+    //           <div>
+    //             <span
+    //               className="status-dot"
+    //               style={{ backgroundColor: "#DC1500", marginRight: "10px" }}
+    //             ></span>
+    //             Not Sent
+    //           </div>
+    //         )}
+    //       </div>
+    //     );
+    //   },
+    // },
+
     {
-      Header: "Onboarding Status",
-      accessor: "onboardingstatus",
+      Header: "Sms Status",
+      accessor: "smsstatus",
 
       Cell: ({ row }) => {
-        const isCreated = row.original.onboardingstatus == "Sent" ? true : false;
+        // Access the 'created' value from the row's original data
+        const isCreated = row.original.smsstatus == "Sent" ? true : false;
+        // Return the JSX based on the condition
+        return (
+          <div>
+            {isCreated ? (
+              <div>
+                <span
+                  className="status-dot"
+                  style={{ backgroundColor: "#6FCF97", marginRight: "10px" }}
+                ></span>
+                Sent
+              </div>
+            ) : (
+              <div>
+                <span
+                  className="status-dot"
+                  style={{ backgroundColor: "#DC1500", marginRight: "10px" }}
+                ></span>
+                Not Sent
+              </div>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      Header: "Email Status",
+      accessor: "emailstatus",
+
+      Cell: ({ row }) => {
+        // Access the 'created' value from the row's original data
+        const isCreated = row.original.emailstatus == "Sent" ? true : false;;
         // Return the JSX based on the condition
         return (
           <div>
@@ -996,7 +1860,10 @@ const FilterBox = ({
   sectionId,
   onboardingStatusApplied,
   setOnboardingStatusApplied,
+  emailOnboardingStatusApplied,
+  setemailOnboardingStatusApplied,
   setSectionId,
+  setCurrentPage
 }) => {
 
 
@@ -1006,6 +1873,11 @@ const FilterBox = ({
     notSent: onboardingStatusApplied?.notSent || false,
   });
 
+  const [emailOnboardingStatus, setEmailOnboardingStatus] = useState({
+    sent: emailOnboardingStatusApplied?.sent || false,
+    notSent: emailOnboardingStatusApplied?.notSent || false,
+  });
+  
   const [searchTerm, setSearchTerm] = useState("");
   let sectionDefault = sectionId ? [parseInt(sectionId)] : [];
   // Initialize the selectedClasses with appliedFilters or default to [31]
@@ -1035,7 +1907,13 @@ const FilterBox = ({
       [status]: !prevStatus[status],
     }));
   };
-
+  const handleEmailStatusChange = (status) => {
+    setEmailOnboardingStatus((prevStatus) => ({
+      ...prevStatus,
+      [status]: !prevStatus[status],
+    }));
+  };
+  // setEmailOnboardingStatus
   // Handle Apply
   const handleApply = () => {
     if ([...selectedClasses].length > 0) {
@@ -1044,6 +1922,8 @@ const FilterBox = ({
     setSectionId(0);
     setAppliedFilters([...selectedClasses]); // Persist the selection
     setOnboardingStatusApplied(onboardingStatus);
+    setemailOnboardingStatusApplied(emailOnboardingStatus); // Persist email onboarding status
+    setCurrentPage(1); // Reset to first page when applying filters
     toggleFilter(); // Close the modal
   };
 
@@ -1054,8 +1934,11 @@ const FilterBox = ({
     setAppliedFilters([]);
     setSelectedClasses([]); // Reset to default selection (Class 6B)
     setOnboardingStatusApplied({ sent: false, notSent: false }); // Reset onboarding status
+    setemailOnboardingStatusApplied({ sent: false, notSent: false }); // Reset email onboarding status
     setOnboardingStatus({ sent: false, notSent: false });
+    setEmailOnboardingStatus({ sent: false, notSent: false }); // Reset email onboarding status
     setSectionId(0);
+    setCurrentPage(1); // Reset to first page when resetting filters
   };
 
   return (
@@ -1068,7 +1951,7 @@ const FilterBox = ({
       </div>
 
       <div className="filter-body-1">
-        <label>Onboarding Status </label>
+        <label>Sms Onboarding Status </label>
         <div className="filter-options">
           <label>
             <input
@@ -1083,6 +1966,28 @@ const FilterBox = ({
               type="checkbox"
               checked={onboardingStatus.notSent}
               onChange={() => handleStatusChange("notSent")}
+            />
+            Not Sent
+          </label>
+        </div>
+      </div>
+
+      <div className="filter-body-1">
+        <label>Email Onboarding Status </label>
+        <div className="filter-options">
+          <label>
+            <input
+              type="checkbox"
+              checked={emailOnboardingStatus.sent}
+              onChange={() => handleEmailStatusChange("sent")}
+            />
+            Sent
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={emailOnboardingStatus.notSent}
+              onChange={() => handleEmailStatusChange("notSent")}
             />
             Not Sent
           </label>
@@ -1118,7 +2023,7 @@ const FilterBox = ({
             ))}
           {filteredClasses.length > 5 && ( // Only show the button if there are more than 5 items
             <div className="show-more-container">
-              <button
+            <button 
                 className="show-more-btn"
                 onClick={() => setShowMoreClasses(!showMoreClasses)}
               >
@@ -1266,7 +2171,7 @@ const ActionMenu = ({
             onClick={(e) => e.stopPropagation()}
           >
             <h2
-              style={{
+              style={{ 
                 width: "300px",
                 margin: "30px auto",
                 textAlign: "center",
@@ -1299,9 +2204,9 @@ const ActionMenu = ({
               >
                 {" "}
                 Reactivate{" "}
-              </button>
-            </div>
+            </button>
           </div>
+        </div>
         </div>
       )}
       {showModal && (
@@ -1312,27 +2217,28 @@ const ActionMenu = ({
               style={{ width: "400px" }}
               onClick={(e) => e.stopPropagation()}
             >
-              <h2>{`${typeDelete} ${role} ?`}</h2>
+              <h2>{`${typeDelete} User ? `}</h2>
               {/* <p>
-                {`Your ${role} will be permanently deleted with no chance of recovery. this cannot be undone.`}
+                Your User will be permanently deleted with no chance of
+                recovery. this cannot be undone.
               </p> */}
 
 {typeDelete == 'Suspend' ? (
   <p>
-   {`This ${role} will be removed from all the classes they are currently assigned to.`}
+   {`Your User will be removed from all the classes they are currently assigned to.`}
   </p>
 ) : typeDelete == 'Reactivate' ? (
   <p>
-    {`To reactivate this ${role}, you must assign them to at least one class.`}
+    {`To reactivate this User, you must assign them to at least one class.`}
   </p>
 ) : (
   <p>
-    {`Your ${role} will be permanently deleted with no chance of recovery. This cannot be undone.`}
+    {`Your User will be permanently deleted with no chance of recovery. This cannot be undone.`}
   </p>
 )}
-
               <p>
-                Type <strong>{`${typeDelete} ${username}`}</strong> to confirm:
+                Type <strong>{`${typeDelete} ${username}`}</strong>{" "}
+                to confirm:
               </p>
 
               <input
@@ -1341,7 +2247,7 @@ const ActionMenu = ({
                 onChange={(e) => setConfirmText(e.target.value)}
                 placeholder="Type above message"
                 className="confirm-input"
-                style={{
+        style={{ 
                   margin: "0px",
                   borderColor: errorconfirm == 1 ? "red" : "",
                 }}
@@ -1349,15 +2255,19 @@ const ActionMenu = ({
 
               {errorconfirm == 1 && (
                 <div style={{ textAlign: "right", color: "red" }}>
-                  Username not correct
+                  Username does not match
                 </div>
               )}
 
-              <div className="modal-actions" style={{ marginTop: "10px" }}>
+              <div
+                className="modal-actions"
+                style={{ marginTop: "10px" }}
+              >
                 <button onClick={handleModalClose} className="cancel-btn">
                   Cancel
-                </button>
+        </button>
                 <button onClick={handleDelete} className="confirm-btn">
+
                 {typeDelete == 'Suspend' ? 'Suspend' : typeDelete == 'Reactivate' ? 'Reactivate' : 'Delete'}
                 </button>
               </div>

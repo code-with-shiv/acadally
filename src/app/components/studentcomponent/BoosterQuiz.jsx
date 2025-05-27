@@ -16,6 +16,7 @@ import ProgressFruitTree from "../../../../public/images/studentimg/ProgressFrui
 import ProgressHalfPlant from "../../../../public/images/studentimg/ProgressHalfPlant.svg";
 import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
 import BoosterFlag from "../../../../public/images/studentimg/BoosterFlag.svg";
+import boosternoquestion from "../../../../public/images/studentimg/boosternoquestion.svg";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 const BoosterQuiz = ({ homeId }) => {
@@ -369,6 +370,23 @@ const BoosterQuiz = ({ homeId }) => {
     }
   };
 
+
+  const handleJourney = () => {
+    setIsloader(true);
+    if (homeId == 1) {
+      router.push(
+        `/student?chapterId=${paaData?.data?.topic_id}0&courseId=${paaData?.data?.course_id}`
+      );
+    } else if (homeId == 2) {
+      router.push(
+        `/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}`
+      );
+    } else {
+      router.push(`/student/`);
+    }
+  };
+
+
   return (
     <div id="mathjax-options-wrapper">
     <MathJaxContext config={mathJaxConfig}>
@@ -423,17 +441,8 @@ const BoosterQuiz = ({ homeId }) => {
               </div>
             </div>
           </div>
-          <div style={{ position: "relative", top: "-4px" }}>
-            <div
-              className="plant-container"
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flex: 1,
-                top: "20px",
-              }}
-            >
+          <div className="booster-flowerplant-box">
+            <div className="booster-plant-container">
               <Image
                 src={ProgressNewPlant}
                 alt="plant"
@@ -474,16 +483,58 @@ const BoosterQuiz = ({ homeId }) => {
           </div>
         </div>
 
-        {questions && (
+        { (questions && questions?.length > 0) ? (
           <div className="question-section">
             <div className="question-box">
-              <>
-                {questions[currentQuestionIndex]?.question.map(
-                  (qItem, index) => (
-                    <React.Fragment key={index}>
-                      {qItem.type == "text" ? (
-                        questions[currentQuestionIndex].is_latex ? (
+
+
+
+
+
+
+              {/* <>
                           <div
+                                        className="question"
+                                        // key={index}
+                                        style={{ marginBottom: "30px" }}
+                                      >
+                            {questions[currentQuestionIndex].question.map((qItem, index) => (
+                              <React.Fragment key={index}>
+                                
+                                      
+                                {qItem.type == "text" ? (
+                                  questions[currentQuestionIndex].is_latex ? (
+                                    
+                                        <MathJax
+                                          dangerouslySetInnerHTML={{ __html: qItem.content }}
+                                        ></MathJax>
+                                     
+                                  ) : (
+                                    <p
+                                      // className="question"
+                                      dangerouslySetInnerHTML={{
+                                        __html: DOMPurify.sanitize(qItem.content),
+                                      }}
+                                    ></p>
+                                  )
+                                ) : qItem.type == "image" && qItem.content ? (
+                                  <Image
+                                    src={qItem.content}
+                                    width={200}
+                                    height={200}
+                                    style={{marginTop: "20px"}}
+                                    alt="Question Image"
+                                  />
+                                ) : null}
+                                 
+                              </React.Fragment>
+                            ))}
+                            </div>
+                          </> */}
+
+              {/* <> */}
+
+              {/* <div
                             style={{
                               maxWidth: "100%",
                               overflow: "hidden",
@@ -499,14 +550,19 @@ const BoosterQuiz = ({ homeId }) => {
                               className="boosterQuestion"
                               key={index}
                               style={{ marginBottom: "5px" }}
-                            >
+                            ></div>
+                {questions[currentQuestionIndex]?.question?.map(
+                  (qItem, index) => (
+                    <React.Fragment key={index}>
+                      {qItem.type == "text" ? (
+                        questions[currentQuestionIndex].is_latex ? (
+                          
                               <MathJax
                                 dangerouslySetInnerHTML={{
                                   __html: qItem.content,
                                 }}
                               ></MathJax>
-                            </div>
-                          </div>
+                           
                         ) : (
                           <p
                             className="boosterQuestion"
@@ -526,7 +582,57 @@ const BoosterQuiz = ({ homeId }) => {
                     </React.Fragment>
                   )
                 )}
-              </>
+                 </div>
+                 </div>
+              </> */}
+
+<>
+  <div
+    style={{
+      maxWidth: "100%",
+      overflow: "hidden",
+      whiteSpace: "normal",
+      wordBreak: "break-word",
+      display: "block",
+      lineHeight: "1.5",
+      padding: "5px",
+      textAlign: "left",
+    }}
+  >
+    <div 
+      className="boosterQuestion"
+      style={{ marginBottom: "30px" }}
+    >
+      {questions[currentQuestionIndex]?.question?.map((qItem, index) => (
+        <React.Fragment key={index}>
+          {qItem.type === "text" ? (
+            questions[currentQuestionIndex].is_latex ? (
+              <MathJax
+                dangerouslySetInnerHTML={{
+                  __html: qItem.content,
+                }}
+              ></MathJax>
+            ) : (
+              <p
+                // className="boosterQuestion"
+                dangerouslySetInnerHTML={{
+                  __html: DOMPurify.sanitize(qItem.content),
+                }}
+              ></p>
+            )
+          ) : qItem.type === "image" && qItem.content ? (
+            <Image
+              src={qItem.content}
+              width={200}
+              height={200}
+              alt="Question Image"
+            />
+          ) : null}
+        </React.Fragment>
+      ))}
+    </div>
+  </div>
+</>
               <div className="options">
                 {questions[currentQuestionIndex]?.options?.map(
                   (option, index) => (
@@ -602,7 +708,27 @@ const BoosterQuiz = ({ homeId }) => {
               </button>
             </div>
           </div>
-        )}
+        ):( <>
+          <div style={{display:'flex',alignItems:'center',flexDirection:'column',gap:'20px'}}>
+              <Image src={boosternoquestion}
+                alt="Issue"
+                width={350}
+                height={350}
+              />
+              <div className="locktooltip-content">
+                <h5 style={{ fontSize: '24px', textAlign: 'center', marginBottom: '10px' }}>Hey Explorer</h5>
+                <p style={{ fontSize: '18px', textAlign: 'center', fontWeight: '600' }}>Quiz not ready, questions will be added soon! </p>
+              </div>
+        </div>
+        <div className="button-section" style={{ marginTop: "60px" }}>
+              <div></div>
+              <button className="btn-rgt" onClick={() => handleJourney()}
+              >
+                Go to Journey
+              </button>
+        </div>
+
+          </>)}
         {showSubmitPopup && (
           <div className="popup-overlay">
             <div className="quiz-popup-box">
@@ -720,11 +846,11 @@ const BoosterQuiz = ({ homeId }) => {
         )}
         {showReportPopup && (
           <div className="popup-overlay">
-            <div className="quiz-popup-box" style={{ minWidth: "500px" }}>
-              <h3 style={{ fontSize: "22", textAlign: "left" }}>
+            <div className="report-popup-box">
+              <h3 className="reportheading">
                 Report an issue in this question
               </h3>
-              <p style={{ fontSize: "18", textAlign: "left" }}>
+              <p className="report-subheading">
                 What is the issue?
               </p>
               <div className="report-issue-options boosterCheckbox">

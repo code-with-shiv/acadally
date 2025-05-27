@@ -72,6 +72,16 @@ export default function AddChapter({ courseid }) {
     const [PopupChapterOptions, setPopupChapterOptions] = useState([]);
 
     const [isLoader, setIsLoader] = useState(false);
+    const [loadingStates, setLoadingStates] = useState({
+        courseData: false,
+        boards: false,
+        publications: false,
+        grades: false,
+        subjects: false,
+        chapters: false,
+        topics: false,
+        learningUnits: false
+    });
     const [PopupTopic, setPopupTopic] = useState([]);
     const [PopupTopicOptions, setPopupTopicOptions] = useState([]);
 
@@ -86,9 +96,7 @@ export default function AddChapter({ courseid }) {
     const [addTopicModal, setaddTopicModal] = useState(false);
 
     const [error, setError] = useState(null);
-    const [loading, setLoading] = useState(true);
-
-    const [showPreview, setShowPreview] = useState(false);
+    // const [loading, setIsLoader] = useState(true);
 
     const [popupLus, setPopupLu] = useState([]);
 
@@ -96,16 +104,44 @@ export default function AddChapter({ courseid }) {
     const [CurrentTopicIndex, setCurrentTopicIndex] = useState(-1);
 
 
-    const fetchFromAPI = async (query) => {
+    // Helper function to update loading state
+    const setLoadingState = (key, value) => {
+        setLoadingStates(prev => ({
+            ...prev,
+            [key]: value
+        }));
+    };
 
-        // setLoading(true);
+    // Helper function to check if any loading state is active
+    const isAnyLoading = () => {
+        return Object.values(loadingStates).some(state => state === true);
+    };
+
+    // Update useEffect to check loading states
+    useEffect(() => {
+        setIsLoader(isAnyLoading());
+    }, [loadingStates]);
+
+    const fetchFromAPI = async (query, loadingKey) => {
+        if (loadingKey) {
+            setLoadingState(loadingKey, true);
+        } else {
+            setIsLoader(true);
+        }
+        
         try {
             const result = await axiosInstance.get(`onboarding/template/structure/?${query}`);
-            // setLoading(false);
             return result.data.data;
         } catch (error) {
             console.error('Error fetching data:', error);
+            toast.error(`Error fetching data: ${error.message}`);
             return null;
+        } finally {
+            if (loadingKey) {
+                setLoadingState(loadingKey, false);
+            } else {
+                setIsLoader(false);
+            }
         }
     };
 
@@ -116,7 +152,7 @@ export default function AddChapter({ courseid }) {
 
     useEffect(() => {
         const fetchPopupBoards = async () => {
-            const data = await fetchFromAPI('');
+            const data = await fetchFromAPI('', 'boards');
             if (data) {
                 setPopupBoardOptions(data.map((board) => ({ value: board.board_id, label: board.board })));
             }
@@ -128,7 +164,7 @@ export default function AddChapter({ courseid }) {
     useEffect(() => {
         if (PopupBoard) {
             const fetchPopupPublications = async () => {
-                const data = await fetchFromAPI(`board=${PopupBoard.label}`);
+                const data = await fetchFromAPI(`board=${PopupBoard.label}`, 'publications');
                 if (data && data.publications) {
                     setPopupPublicationOptions(data.publications.map((pub) => ({ value: pub, label: pub })));
                 }
@@ -141,7 +177,7 @@ export default function AddChapter({ courseid }) {
     useEffect(() => {
         if (PopupBoard && PopupPublication) {
             const fetchPopupGrades = async () => {
-                const data = await fetchFromAPI(`board=${PopupBoard.label}&publication=${PopupPublication.value}`);
+                const data = await fetchFromAPI(`board=${PopupBoard.label}&publication=${PopupPublication.value}`, 'grades');
                 if (data && data.grades) {
                     setPopupGradeOptions(data.grades.map((grade) => ({ value: grade, label: grade })));
                 }
@@ -154,7 +190,7 @@ export default function AddChapter({ courseid }) {
     useEffect(() => {
         if (PopupBoard && PopupPublication && PopupGrade) {
             const fetchPopupSubjects = async () => {
-                const data = await fetchFromAPI(`board=${PopupBoard.value}&grade=${PopupGrade.value}`);
+                const data = await fetchFromAPI(`board=${PopupBoard.value}&grade=${PopupGrade.value}`, 'subjects');
                 if (data) {
                     setPopupSubjectOptions(data.map((subject) => ({ value: subject.subject_id, label: subject.subject })));
                 }
@@ -166,27 +202,26 @@ export default function AddChapter({ courseid }) {
     // Fetch chapters when a subject is selected
     useEffect(() => {
         if (PopupBoard && PopupPublication && PopupGrade && PopupSubject) {
-            setLoading(true);
             console.log('Fetching chapters...');
             setPopupChapter([]);
             const fetchPopupChapters = async () => {
                 console.log('PopupBoardlabel',PopupBoard)
                 try {
+                    setLoadingState('chapters', true);
                     const response = await fetchFromAPI(`board=${PopupBoard.label}&publication=${PopupPublication.value}&grade=${PopupGrade.value}&subject=${PopupSubject.label}`);
                     if (response && response.chapters) {
-
                         const chapterOptionsForSelect = response.chapters.map((chapter) => ({
                             value: chapter.id,
                             label: chapter.name
                         }));
-
-                        // setPopupChapter(chapterOptionsForSelect);
                         setPopupChapterOptions(chapterOptionsForSelect);
                     }
                 } catch (error) {
                     console.error('Error fetching chapters:', error);
+                    toast.error(`Error fetching chapters: ${error.message}`);
+                } finally {
+                    setLoadingState('chapters', false);
                 }
-                setLoading(false);
             };
 
             fetchPopupChapters();
@@ -197,9 +232,9 @@ export default function AddChapter({ courseid }) {
         setPopupChapter(selectedChapter);
         console.log('Selected Chapter:', selectedChapter);
 
-        setLoading(true);
         const fetchTopics = async () => {
             try {
+                setLoadingState('topics', true);
                 const response = await fetchFromAPI(`board=${PopupBoard.label}&publication=${PopupPublication.value}&grade=${PopupGrade.value}&subject=${PopupSubject.label}&chapterid=${selectedChapter.value}`);
                 if (response && response.topics) {
                     const formattedTopics = response.topics.map((topic) => ({
@@ -213,8 +248,10 @@ export default function AddChapter({ courseid }) {
                 }
             } catch (error) {
                 console.error('Error fetching topics:', error);
+                toast.error(`Error fetching topics: ${error.message}`);
+            } finally {
+                setLoadingState('topics', false);
             }
-            setLoading(false);
         };
 
         fetchTopics();
@@ -224,6 +261,7 @@ export default function AddChapter({ courseid }) {
         setPopupTopic(selectedTopic);
         const fetchTopics = async () => {
             try {
+                setLoadingState('learningUnits', true);
                 const response = await fetchFromAPI(`board=${PopupBoard.label}&publication=${PopupPublication.value}&grade=${PopupGrade.value}&subject=${PopupSubject.label}&chapterid=${PopupChapter.value}&topicid=${selectedTopic.value}`);
                 if (response && response.learning_units) {
                     const formattedLus = response.learning_units.map((lu) => ({
@@ -235,6 +273,9 @@ export default function AddChapter({ courseid }) {
                 }
             } catch (error) {
                 console.error('Error fetching topics:', error);
+                toast.error(`Error fetching learning units: ${error.message}`);
+            } finally {
+                setLoadingState('learningUnits', false);
             }
         };
 
@@ -295,12 +336,11 @@ export default function AddChapter({ courseid }) {
     useEffect(() => {
         const fetchCourseData = async () => {
             console.log('Fetching course data...');
-            setLoading(true);
+            setLoadingState('courseData', true);
             try {
                 const response = await axiosInstance.get(`onboarding/course/${courseid}/`);
                 console.log('Course Data:', response);
                 if (response.status == 200) {
-
                     const course = response.data.data && response.data.data.length > 0 ? response.data.data[0] : null;
 
                     if (course) {
@@ -330,11 +370,12 @@ export default function AddChapter({ courseid }) {
                         throw new Error('No course data found');
                     }
                 }
-
-                setLoading(false);
             } catch (error) {
+                console.error('Error fetching course data:', error);
                 setError(error.message);
-                setLoading(false);
+                toast.error(`Error fetching course data: ${error.message}`);
+            } finally {
+                setLoadingState('courseData', false);
             }
         };
 
@@ -440,86 +481,55 @@ export default function AddChapter({ courseid }) {
     };
 
     const router = useRouter();
-    const handlePreview = () => {
-        router.push({
-            pathname: '/coursepreview',
-            query: {
-                data: JSON.stringify(chapters)
-            }
-        });
-    };
-
-    const handlePreviewToggle = () => {
-        setShowPreview(!showPreview);
-    };
-
+    
     const handleSubmit = async () => {
-        setIsLoader(true);
+        setLoadingState('courseData', true);
         console.log('Submitting course data:', chapters);
 
-        // Prepare formatted chapters data by filtering out unchecked units
-        const formattedChaptersData = {
-            chapters: chapters.map((chapter, chapterIndex) => ({
-                id: chapter.id,
-                name: chapter.name,
-                is_locked: chapter.is_locked,
-                topics: chapter.topics.map((topic, topicIndex) => ({
-                    id: topic.id,
-                    name: topic.title,
-                    // Filter out unchecked units using chapterIndex and topicIndex
-                    learning_unit_ids: topic.learning_units
-                        .filter((unit) =>
-                            !uncheckedUnitIds.some(
-                                (item) =>
-                                    item.chapterIndex === chapterIndex &&
-                                    item.topicIndex === topicIndex &&
-                                    item.unitId === unit.id
-                            )
-                        )
-                        .map((unit) => unit.id), // Get only the ids of the remaining units
-                })),
-            })),
-        };
-
-
-        console.log('Formatted chapters data:', formattedChaptersData);
         try {
-            const response = await axiosInstance.put(`onboarding/chapters/${courseid}/update/`, formattedChaptersData);
-        
-            if (response.status === 200) {
-                console.log('Course data updated successfully!');
-                toast.success('Course data updated successfully!');
-                setShowPreview(false);
-            } else {
-                // If the response is not successful, show the dynamic error message from the response
-                console.log('Failed to update course data. Please try again.');
-                toast.error(response.data?.message || 'Failed to update course data. Please try again.');
+            // Update each chapter individually
+            for (const chapter of chapters) {
+                const chapterData = {
+                    id: chapter.id,
+                    name: chapter.name,
+                    is_locked: chapter.is_locked,
+                    topics: chapter.topics.map((topic) => ({
+                        id: topic.id,
+                        name: topic.title,
+                        learning_unit_ids: topic.learning_units
+                            .filter((unit) =>
+                                !uncheckedUnitIds.some(
+                                    (item) =>
+                                        item.chapterIndex === chapters.indexOf(chapter) &&
+                                        item.topicIndex === chapter.topics.indexOf(topic) &&
+                                        item.unitId === unit.id
+                                )
+                            )
+                            .map((unit) => unit.id),
+                    })),
+                };
+
+                try {
+                    const response = await axiosInstance.put(`onboarding/chapters/${courseid}/update/${chapter.id}/`, chapterData);
+                    
+                    if (response.status === 200) {
+                        console.log(`Chapter ${chapter.id} updated successfully!`);
+                        toast.success(`Chapter "${chapter.name}" updated successfully!`);
+                    } else {
+                        console.log(`Failed to update chapter ${chapter.id}. Please try again.`);
+                        toast.error(`Failed to update chapter "${chapter.name}". Please try again.`);
+                    }
+                } catch (error) {
+                    console.error(`Error updating chapter ${chapter.id}:`, error);
+                    toast.error(`Error updating chapter "${chapter.name}": ${error.response?.data?.message || error.message}`);
+                }
             }
         } catch (error) {
-            // Handle network errors, timeout, or server not reachable
-            if (error.response) {
-                // The request was made and the server responded with a status code that falls out of the range of 2xx
-                console.error('Response error:', error.response);
-                
-                // Dynamically use error message from the API response (or fallback to a generic message)
-                const errorMessage = error.response?.data?.message || 'Failed to update course data. Please try again.';
-                
-                // Show the dynamic error message in the toast
-                toast.error(errorMessage);
-            } else if (error.request) {
-                // The request was made but no response was received
-                console.error('Request error:', error.request);
-                toast.error('No response from the server. Please try again later.');
-            } else {
-                // Something happened in setting up the request that triggered an error
-                console.error('Error message:', error.message);
-                toast.error('An error occurred while updating course data. Please try again.');
-            }
+            console.error('Error in chapter updates:', error);
+            toast.error('An error occurred while updating chapters. Please try again.');
         } finally {
-            // Ensure the loader is hidden once the process is complete
-            setIsLoader(false);
+            setLoadingState('courseData', false);
         }
-        
     };
 
     const [checkedLus, setCheckedLus] = useState(popupLus.map(() => false));
@@ -660,76 +670,124 @@ export default function AddChapter({ courseid }) {
     };
 
 
-    const handleAddChapters = () => {
+    const handleAddNewChapter = async () => {
+        setLoadingState('courseData', true);
+        try {
+            const newChapterData = {
+                name: 'New Chapter',  // Default chapter name
+                is_locked: false,
+                topics: []
+            };
+
+            const response = await axiosInstance.post(`onboarding/chapters/${courseid}/add/`, newChapterData);
+            
+            if (response.status === 201) {
+                const newChapter = response.data.data;
+                setChapters(prevChapters => [...prevChapters, {
+                    id: newChapter.chapter_id,
+                    name: newChapter.chapter_name,
+                    is_locked: newChapter.is_locked,
+                    topics: newChapter.topics || []
+                }]);
+                toast.success(`New chapter "${newChapter.chapter_name}" created successfully!`);
+                
+                // Scroll to the newly added chapter
+                setTimeout(() => {
+                    const chapterElement = document.getElementById('chapter-' + (chapters.length + 1));
+                    if (chapterElement) {
+                        chapterElement.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }, 100);
+            } else {
+                toast.error('Failed to create new chapter. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error creating new chapter:', error);
+            toast.error(`Error creating new chapter: ${error.response?.data?.message || error.message}`);
+        } finally {
+            setLoadingState('courseData', false);
+        }
+    };
+
+    const handleAddChapters = async () => {
         // Ensure PopupChapter is selected
         if (!PopupChapter) {
-            console.error("No chapter selected.");
+            toast.error("Please select a chapter to add.");
             return;
         }
 
-        // Check if the chapter already exists in the chapters state
-        const existingChapter = chapters.find(chapter => chapter.name === PopupChapter.label);
+        setLoadingState('courseData', true);
+        try {
+            // Create a new chapter with the selected data
+            const newChapterData = {
+                name: PopupChapter.label,
+                is_locked: false,
+                topics: Object.keys(selectedTopics)
+                    .filter(key => !key.includes('_all_selected'))
+                    .map(topicId => {
+                        const topicData = PopupTopicLu.find(topic => topic.id === topicId);
+                        const selectedLUs = selectedTopics[topicId] || [];
+                        return {
+                            id: topicData ? topicData.id : '',
+                            name: topicData ? topicData.name : '',
+                            learning_unit_ids: selectedLUs.map(lu => lu.id)
+                        };
+                    })
+            };
 
-        // Create a new chapters array to work with
-        const updatedChapters = [...chapters];
+            const response = await axiosInstance.post(`onboarding/chapters/${courseid}/add/`, newChapterData);
+            
+            if (response.status === 201) {
+                const newChapter = response.data.data;
+                setChapters(prevChapters => [...prevChapters, {
+                    id: newChapter.chapter_id,
+                    name: newChapter.chapter_name,
+                    is_locked: newChapter.is_locked,
+                    topics: newChapter.topics.map(topic => {
+                        // Find the topic in PopupTopicLu
+                        const topicData = PopupTopicLu.find(t => t.id === topic.topic_id || t.id === topic.id);
+                        return {
+                            id: topic.topic_id,
+                            title: topic.name,
+                            learning_units: topic.learning_unit_ids.map(luId => {
+                                const luData = topicData?.learning_units?.find(lu => lu.id === luId);
+                                return {
+                                    id: luId,
+                                    name: luData ? luData.name : luId
+                                };
+                            })
+                        };
+                    })
+                }]);
+                
+                toast.success(`Chapter "${newChapter.chapter_name}" added successfully!`);
+                
+                // Reset states 
+                setPopupTopicLu([]);
+                setPopupChapter(null);
+                setPopupTopicOptions([]);
+                setSelectedTopics({});
+                setaddTopicModal(false);
+                setShowChapterModal(false);
+                setShowChapterModal(!showChapterModal);
+                setSelectAll(false);
 
-        // Get selected topics and learning units (LUs)
-        const selectedData = Object.keys(selectedTopics).filter(key => !key.includes('_all_selected'));
-
-        // Create a new chapter object with topics and learning units (LUs)
-        const newChapter = {
-            name: PopupChapter.label,  // Use the selected PopupChapter label as the chapter name
-            topics: selectedData.map((topicId) => {
-                const topicData = PopupTopicLu.find(topic => topic.id === topicId);
-                const selectedLUs = selectedTopics[topicId] || [];
-
-                return {
-                    id: topicData ? topicData.id : '',
-                    title: topicData ? topicData.name : '',
-                    learning_units: selectedLUs,  // Learning units associated with this topic
-                };
-            })
-        };
-
-        // If the chapter exists, update the existing chapter
-        if (existingChapter) {
-            newChapter.topics.forEach((newTopic) => {
-                const existingTopic = existingChapter.topics.find(topic => topic.title === newTopic.title);
-                console.log('existing topic ', existingTopic);
-                // If topic exists, merge LUs with existing LUs
-                if (existingTopic) {
-                    existingTopic.learning_units = [...new Set([...existingTopic.learning_units, ...newTopic.learning_units])];
-                } else {
-                    // If topic doesn't exist, add it to the existing chapter
-                    existingChapter.topics.push(newTopic);
-                }
-            });
-        } else {
-            // If the chapter doesn't exist, add the new chapter to the chapters array
-            updatedChapters.push(newChapter);
-        }
-
-        // Update the chapters state
-        setChapters(updatedChapters);
-        // count total chapter
-        console.log('checking here', updatedChapters.length);
-        // Scroll to the newly added/updated chapter
-        setTimeout(() => {
-            const chapterElement = document.getElementById('chapter-' + updatedChapters.length);
-            if (chapterElement) {
-                chapterElement.scrollIntoView({ behavior: 'smooth' });
+                // Scroll to the newly added chapter
+                setTimeout(() => {
+                    const chapterElement = document.getElementById('chapter-' + (chapters.length + 1));
+                    if (chapterElement) {
+                        chapterElement.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }, 100);
+            } else {
+                toast.error('Failed to add chapter. Please try again.');
             }
-        }, 100);  // Delay to ensure DOM updates before scrolling
-
-        // Reset states after adding the chapter
-        setPopupTopicLu([]);
-        setPopupChapter(null);  // Reset the selected chapter
-        setPopupTopicOptions([]);
-        setSelectedTopics({});
-        setaddTopicModal(false);  // Close the modal
-        setShowChapterModal(!showChapterModal);
-        setSelectAll(false);
-
+        } catch (error) {
+            console.error('Error adding chapter:', error);
+            toast.error(`Error adding chapter: ${error.response?.data?.message || error.message}`);
+        } finally {
+            setLoadingState('courseData', false);
+        }
     };
 
     const [showChapterModal, setShowChapterModal] = useState(false);
@@ -740,21 +798,6 @@ export default function AddChapter({ courseid }) {
 
 
     // Handler to add a new chapter
-    const handleAddNewChapter = () => {
-        const newChapter = {
-            name: 'Chapter',  // Default chapter name
-            topics: [],       // No topics initially
-        };
-
-        setChapters((prevChapters) => [...prevChapters, newChapter]);
-        setTimeout(() => {
-            const chapterElement = document.getElementById('chapter-' + chapters.length);
-            if (chapterElement) {
-                chapterElement.scrollIntoView({ behavior: 'smooth' });
-            }
-        }, 100);  // Delay to ensure DOM updates before scrolling
-    };
-
     const handleAddNewTopic = (chapterIndex) => {
         console.log('chapterindex', chapterIndex);
 
@@ -826,17 +869,84 @@ export default function AddChapter({ courseid }) {
         setTopicTitle(e.target.value); // Update the topic title input locally
     };
 
-    // Delete chapter function
-    const handleDeleteChapter = (index) => {
-        const updatedChapters = chapters.filter((_, chapterIndex) => chapterIndex !== index);
-        setChapters(updatedChapters);
-    };
-
     // Delete topic function
     const handleDeleteTopic = (chapterIndex, topicIndex) => {
         const updatedChapters = [...chapters];
         updatedChapters[chapterIndex].topics = updatedChapters[chapterIndex].topics.filter((_, tIndex) => tIndex !== topicIndex);
         setChapters(updatedChapters);
+    };
+
+    // Delete chapter function with backend integration
+    const handleDeleteChapter = async (index) => {
+        setLoadingState('courseData', true);
+        try {
+            const chapterToDelete = chapters[index];
+            const response = await axiosInstance.delete(`onboarding/chapters/${courseid}/delete/${chapterToDelete.id}/`);
+            
+            if (response.status === 200) {
+                // Only update UI after successful backend deletion
+                const updatedChapters = chapters.filter((_, chapterIndex) => chapterIndex !== index);
+                setChapters(updatedChapters);
+                toast.success(`Chapter "${chapterToDelete.name}" deleted successfully!`);
+            } else {
+                toast.error(`Failed to delete chapter "${chapterToDelete.name}". Please try again.`);
+            }
+        } catch (error) {
+            console.error('Error deleting chapter:', error);
+            toast.error(`Error deleting chapter: ${error.response?.data?.message || error.message}`);
+        } finally {
+            setLoadingState('courseData', false);
+        }
+    };
+
+    // New function to update a single chapter
+    const handleUpdateSingleChapter = async (chapterIndex) => {
+        setLoadingState('courseData', true);
+        const chapter = chapters[chapterIndex];
+        
+        try {
+            const chapterData = {
+                id: chapter.id,
+                name: chapter.name,
+                is_locked: chapter.is_locked,
+                topics: chapter.topics.map((topic) => ({
+                    id: topic.id,
+                    name: topic.title,
+                    learning_unit_ids: topic.learning_units
+                        .filter((unit) =>
+                            !uncheckedUnitIds.some(
+                                (item) =>
+                                    item.chapterIndex === chapterIndex &&
+                                    item.topicIndex === chapter.topics.indexOf(topic) &&
+                                    item.unitId === unit.id
+                            )
+                        )
+                        .map((unit) => unit.id),
+                })),
+            };
+
+            const response = await axiosInstance.put(`onboarding/chapters/${courseid}/update/${chapter.id}/`, chapterData);
+            
+            if (response.status === 200) {
+                const testGenResponse = response.data.data.test_generation_response;
+                console.log('testGenResponse 2', testGenResponse.error);
+                if(testGenResponse.error) {
+                    toast.error(`${testGenResponse.error}`);
+                } else if (testGenResponse && testGenResponse.message) {
+                    toast.success(`${response.data.message} ${testGenResponse.message}`);
+                } else {
+                    toast.success(`${response.data.message} `);
+                }
+            } else {
+                console.log(`Failed to update chapter ${chapter.id}. Please try again.`);
+                toast.error(`Failed to update chapter "${chapter.name}". Please try again.`);
+            }
+        } catch (error) {
+            console.error(`Error updating chapter ${chapter.id}:`, error);
+            toast.error(`Error updating chapter "${chapter.name}": ${error.response?.data?.message || error.message}`);
+        } finally {
+            setLoadingState('courseData', false);
+        }
     };
 
     const [uncheckedUnitIds, setUncheckedUnitIds] = useState([]);
@@ -873,7 +983,7 @@ export default function AddChapter({ courseid }) {
 
     const searchParams = useSearchParams();
     const schoolId_urlFromURL = searchParams.get("school_id");
-
+    // return   
     return (
         <DndProvider backend={HTML5Backend}>
             
@@ -884,10 +994,9 @@ export default function AddChapter({ courseid }) {
                     <Link 
                         href={`/onboarding/course/list?school_id=${schoolId_urlFromURL}`} 
                         className="link-button" 
-                        style={{ display: showPreview ? 'none' : 'block' }}
                         >
                         <FaArrowLeft />
-                        </Link>
+                    </Link>
                         <span>{schoolName}</span>
                     </div>
                     <div className="right-section">
@@ -896,7 +1005,7 @@ export default function AddChapter({ courseid }) {
                 </div>
 
                 <div className="creation-wreaper">
-                    <div className="create-chapterdiv" style={{ display: showPreview ? 'none' : 'block' }}>
+                    <div className="create-chapterdiv">
 
                         <div className="buttonGroup">
                             <div className="left">
@@ -908,7 +1017,7 @@ export default function AddChapter({ courseid }) {
                             </div>
                         </div>
 
-                        <div className="chapters-section" >
+                        <div className="chapters-section">
                             {Array.isArray(chapters) && chapters.length > 0 ? chapters.map((chapter, chapterIndex) => (
                                 <DraggableItem
                                     key={chapterIndex}
@@ -933,7 +1042,7 @@ export default function AddChapter({ courseid }) {
                                                 <Image src="/images/drag.svg" alt="Drag Chapter" width={30} height={30} />
                                             </div>
                                             
-                                            {chapter.is_locked === false && (
+                                            {!chapter.is_locked && (
                                                 <div style={{ display: 'flex',alignItems:'center' , gap: '10px' }}>
                                                     {editChapterIndex === chapterIndex ? (
                                                         <button onClick={() => handleSaveClick(chapterIndex)} className='edit-save-btn-orange'>Save</button>
@@ -946,13 +1055,39 @@ export default function AddChapter({ courseid }) {
                                                     )}
 
                                                     <FiTrash2 className="delete-icon" style={{ fontSize: '20px' }} onClick={() => handleDeleteChapter(chapterIndex)} />
+                                                    
+                                                    <button 
+                                                        className="update-btn" 
+                                                        style={{ 
+                                                            backgroundColor: '#4CAF50', 
+                                                            color: 'white', 
+                                                            border: 'none', 
+                                                            borderRadius: '4px', 
+                                                            padding: '5px 10px',
+                                                            cursor: 'pointer',
+                                                            fontSize: '14px'
+                                                        }}
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            handleUpdateSingleChapter(chapterIndex);
+                                                        }}
+                                                    >
+                                                        Update
+                                                    </button>
                                                 </div>
                                             )}
+                                            {chapter.is_locked && (
+                                                <span style={{ 
+                                                    backgroundColor: '#FDE5CA',
+                                                    color: '#FF8A00',
+                                                    padding: '5px 10px',
+                                                    borderRadius: '4px',
+                                                    fontSize: '14px'
+                                                }}>
+                                                    Chapter in progress
+                                                </span>
+                                            )}
                                         </div>
-
-
-
-
 
                                         {visibleChapters[chapterIndex] && chapter.topics.map((topic, topicIndex) => (
                                             <DraggableItem
@@ -974,6 +1109,7 @@ export default function AddChapter({ courseid }) {
 
                                                     <div className={`learning-unit chapter-${chapterIndex}-topic-${topicIndex}`}>
                                                         <div className="topic-title">
+                                                            
                                                             {editTopic.chapterIndex === chapterIndex && editTopic.topicIndex === topicIndex ? (
                                                                 <input
                                                                     type="text"
@@ -985,6 +1121,8 @@ export default function AddChapter({ courseid }) {
                                                             ) : (
                                                                 <span>{topic.title}</span>
                                                             )}
+
+                                                            {chapter.is_locked === false && (    
                                                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                                                 <span className="add-lu-btn" onClick={() => lumodal(chapterIndex, topicIndex)}>Add NEW LU</span>
                                                                 {editTopic.chapterIndex === chapterIndex && editTopic.topicIndex === topicIndex ? (
@@ -998,16 +1136,19 @@ export default function AddChapter({ courseid }) {
                                                                 )}
                                                                 <FiTrash2 className="delete-icon" style={{ color: '#6166AE' }} onClick={() => handleDeleteTopic(chapterIndex, topicIndex)} />
                                                             </div>
+                                                            )}
                                                         </div>
                                                         {topic.learning_units.map((unit, unitIndex) => (
                                                             <DraggableItem key={unitIndex} index={unitIndex} moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'LU', chapterIndex, topicIndex)} type="LU">
                                                                 <div className="lu-item">
                                                                     <span style={{ display: 'flex' }}>
+                                                                    {chapter.is_locked === false && (  
                                                                         <input
                                                                             type="checkbox"
                                                                             checked={unit.checked !== false} // Defaults to checked
                                                                             onChange={() => handleCheckboxChange(chapterIndex, topicIndex, unitIndex)}
                                                                         />
+                                                                        )}
                                                                         {unit.name}
                                                                     </span>
                                                                 </div>
@@ -1017,13 +1158,14 @@ export default function AddChapter({ courseid }) {
                                                 </div>
                                             </DraggableItem>
                                         ))}
-
+                                    {chapter.is_locked === false && (
                                         <div className="buttonGroup">
                                             <div className="right" style={{ display: 'flex', alignItems: 'center', marginTop: '20px' }}>
                                                 <button className="saveButton" onClick={() => topicmodal(chapterIndex)} >Add Existing Topic</button>
                                                 <button className="create-topic-btn" onClick={() => handleAddNewTopic(chapterIndex)}>Create New Topic</button>
                                             </div>
                                         </div>
+                                    )}
                                     </div>
                                 </DraggableItem>
                             )) : (
@@ -1034,71 +1176,6 @@ export default function AddChapter({ courseid }) {
                         </div>
                     </div>
 
-
-                    {/* Preview Content */}
-                    {showPreview && (
-                        <div className="preview-section">
-                            <div className="chapters-section" >
-
-                                {Array.isArray(chapters) && chapters.length > 0 ? chapters.map((chapter, chapterIndex) => (
-                                    <DraggableItem
-                                        key={chapterIndex}
-                                        index={chapterIndex}
-                                        moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'CHAPTER')}
-                                        type="CHAPTER"
-                                    >
-                                        <div className="chapter-container">
-                                            <div className="chapter-title" onClick={() => toggleChapterVisibility(chapterIndex)}>
-                                                <span style={{ cursor: 'pointer' }}>{chapter.name}</span>
-                                            </div>
-
-                                            {visibleChapters[chapterIndex] && chapter.topics.map((topic, topicIndex) => (
-                                                <DraggableItem
-                                                    key={topicIndex}
-                                                    index={topicIndex}
-                                                    moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'TOPIC', chapterIndex)}
-                                                    type="TOPIC"
-                                                >
-                                                    <div className="topic-container" style={{display:''}}>
-                                                        <div className="topic-title">
-                                                            <span>{topic.title}</span>
-                                                        </div>
-                                                        <div className="learning-unit">
-                                                            {topic.learning_units
-                                                                .filter((unit) =>
-                                                                    !uncheckedUnitIds.some(
-                                                                        (item) => item.chapterIndex === chapterIndex && item.topicIndex === topicIndex && item.unitId === unit.id
-                                                                    )
-                                                                )  // Filter out unchecked units for the specific chapter and topic
-                                                                .map((unit, unitIndex) => (
-                                                                    <DraggableItem
-                                                                        key={unitIndex}
-                                                                        index={unitIndex}
-                                                                        moveItem={(fromIndex, toIndex) => moveItem(fromIndex, toIndex, 'LU', chapterIndex, topicIndex)}
-                                                                        type="LU"
-                                                                    >
-                                                                        <div className="lu-item">
-                                                                            <span style={{ display: 'flex' }}>{unit.name}</span>
-                                                                        </div>
-                                                                    </DraggableItem>
-                                                                ))}
-                                                        </div>
-
-
-                                                    </div>
-                                                </DraggableItem>
-                                            ))}
-                                        </div>
-                                    </DraggableItem>
-                                )) : (
-                                    <div className="no-chapters">
-                                        <p>No chapters yet</p>
-                                    </div>
-                                )}
-                                <button onClick={handleSubmit} className='submit-btn nextButton'>Update Course</button>
-                            </div>
-                        </div>
-                    )}
 
                     {/* Add LU - Modal */}
                     {addLuModal && (
@@ -1179,7 +1256,7 @@ export default function AddChapter({ courseid }) {
                                 <div className="topic-container">
                                     {/* {loading ? <Loader /> : ''} */}
                                     <div className="topic-title" >
-                                        <span style={{ color: '#FF8A00', display: 'flex', alignItems: 'center' }} >LU’s ({popupLus.length})</span>
+                                        <span style={{ color: '#FF8A00', display: 'flex', alignItems: 'center' }} >LU&apos;s ({popupLus.length})</span>
                                         <div className="right-section lu-item">
                                             <input
                                                 type="checkbox"
@@ -1442,7 +1519,6 @@ export default function AddChapter({ courseid }) {
 
                                 {/* Display topics and their learning units */}
                                 <div className="chapters-section">
-                                    {/* {loading ? <Loader /> : ''} */}
                                     {PopupTopicLu.length > 0 &&
                                         PopupTopicLu.map((topic, topicIndex) => {
                                             const topicSelected = selectedTopics[`${topic.id}_all_selected`] || false;
@@ -1498,8 +1574,10 @@ export default function AddChapter({ courseid }) {
                         </div>
                     )}
                     {/* End Topic modal */}
-                    <button className="nextButton" onClick={handlePreviewToggle}>
-                        {showPreview ? 'Back to Edit' : 'Preview'}
+
+                    <br></br>
+                    <button className="nextButton" onClick={handleSubmit}>
+                        Update Course
                     </button>
                 </div>
             </div>

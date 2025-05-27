@@ -22,6 +22,9 @@ import Loader from "../../components/studentcomponent/Loader";
 import axiosInstance from "../../auth";
 import JinnyLampbgImg from "../../../../public/images/studentimg/JinnyLampbgImg.svg";
 import TooltipLock from "../../../../public/images/studentimg/TooltipLock.svg";
+import Resourcebox from "../../../../public/images/studentimg/resourcebox.svg";
+
+
 const HomeAssignedChapter = ({
   chapterData,
   balanceData,
@@ -329,6 +332,13 @@ const handleTooltipToggle = (tooltipId) => {
   };
 
   const handleQuestionRedirect = () => {
+
+
+
+    const userid = localStorage.getItem("user_id");
+    const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popType}`;
+    localStorage.removeItem(`quizResponses_${key}`);
+
     setIsLoader(true);
     router.push(`${testUrl}`);
   };
@@ -479,10 +489,16 @@ const handleTooltipToggle = (tooltipId) => {
     visibleTooltipId
   ]);
 
+  const handleChapterRedirect = (chapterid,sectionid,courseid,chaptername,schoolid,subjectname) => {
+    setIsLoader(true);
+    router.push(`/student/resources?chapterid=${chapterid}&sectionid=${sectionid}&courseid=${courseid}&chaptername=${chaptername}&home=1&schoolid=${schoolid}&subjectname=${subjectname}`);
+  };
+
   return (
     <div className="mainContent">
       {chapterData && chapterData.data && chapterData.data.chapter_data ? (
         chapterData.data.chapter_data.map((chapter) => (
+          console.log("chapter", chapter),
           <div key={chapter.chapter_id}>
             <div className="sticky" id={chapter.chapter_id}>
               <div className="progress-head">
@@ -507,55 +523,92 @@ const handleTooltipToggle = (tooltipId) => {
                         : chapter.chapter_dec}
                     </p>
                   </div>
-                  <div className="chapter-info">
-                    <button className="previous-chapter-btn">
-                      {chapter.status.charAt(0).toUpperCase() +
-                        chapter.status.slice(1) ==
-                      "Completed"
-                        ? "Previous"
-                        : chapter.status.charAt(0).toUpperCase() +
-                            chapter.status.slice(1) ==
-                          "Upcoming"
-                        ? "Upcoming"
-                        : "Ongoing"}
-                    </button>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "10px",
-                      }}
-                    >
-                      {chapter.chapter_id > 0 && (
-                        <div>
-                          <p>
-                            <span
-                              style={{ color: "#FF8A00", fontSize: "12px" }}
-                            >
-                              {chapter.total_activity_completion}/
-                              {chapter.total_activity}
-                            </span>{" "}
-                            Quizzes
-                          </p>
-                        </div>
-                      )}
 
-                      {chapter.chapter_id > 0 && (
-                        <div className="progress-bar-background">
-                          <div
-                            className="progress-bar-fill"
-                            style={{
-                              width: `${
-                                (chapter.total_activity_completion /
-                                  chapter.total_activity) *
-                                100
-                              }%`,
-                            }}
-                          ></div>
-                        </div>
-                      )}
+
+                  <div style={{ display: "flex", gap: "10px" }}>
+
+                    <div className="chapter-info">
+                      <button className="previous-chapter-btn">
+                        {chapter.status.charAt(0).toUpperCase() +
+                          chapter.status.slice(1) ==
+                        "Completed"
+                          ? "Previous"
+                          : chapter.status.charAt(0).toUpperCase() +
+                              chapter.status.slice(1) ==
+                            "Upcoming"
+                          ? "Upcoming"
+                          : "Ongoing"}
+                      </button>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "10px",
+                        }}
+                      >
+                        {chapter.chapter_id > 0 && (
+                          <div>
+                            <p>
+                              <span
+                                style={{ color: "#FF8A00", fontSize: "12px" }}
+                              >
+                                {chapter.total_activity_completion}/
+                                {chapter.total_activity}
+                              </span>{" "}
+                              Quizzes
+                            </p>
+                          </div>
+                        )}
+
+                        {chapter.chapter_id > 0 && (
+                          <div className="progress-bar-background">
+                            <div
+                              className="progress-bar-fill"
+                              style={{
+                                width: `${
+                                  (chapter.total_activity_completion /
+                                    chapter.total_activity) *
+                                  100
+                                }%`,
+                              }}
+                            ></div>
+                          </div>
+                        )}
+                      </div>
                     </div>
+
+                    {/* {chapter.status.toLowerCase() !== "upcoming" && (
+  <button 
+    className="resource-btn" 
+    onClick={() => handleChapterRedirect(
+      chapter.chapter_id,
+      chapter.section_id,
+      chapter.course_id,
+      chapter.chapter_name,
+      chapter.school_id,
+      chapter.subject_name,
+
+    )}
+  >
+    <Image
+      src={Resourcebox}
+      width={40}
+      height={40}
+      alt="Resource Icon"
+    />
+  </button>
+)} */}
+                    {/* <button className="resource-btn" onClick={() => handleChapterRedirect(chapter.chapter_id,chapter.section_id,chapter.course_id,chapter.chapter_name)}>
+                      <Image
+                        src={Resourcebox}
+                        width={40}
+                        height={40}
+                        alt="Image"
+                      />
+                    </button> */}
+              
                   </div>
+               
                 </div>
               </div>
             </div>
@@ -600,7 +653,7 @@ const handleTooltipToggle = (tooltipId) => {
                       width={70}
                       height={70}
                       alt="Image"
-                      className="progress-icon"
+                      className="progress-icon responsive-img2"
                     />
                   </span>
 
@@ -775,7 +828,7 @@ const handleTooltipToggle = (tooltipId) => {
                                     src={activity.icon}
                                     width={70}
                                     height={70}
-                                    className="progress-icon"
+                                    className="progress-icon responsive-img2"
                                     alt="Image"
                                   />
                                 ) : (
@@ -783,12 +836,8 @@ const handleTooltipToggle = (tooltipId) => {
                                     src={activity.icon}
                                     width={200}
                                     height={70}
-                                    className="progress-icon"
+                                    className="progress-icon responsive-img3"
                                     alt="Image"
-                                    style={{
-                                      left: "-40px",
-                                      position: "relative",
-                                    }}
                                   />
                                 )}
                               </span>
@@ -887,7 +936,7 @@ const handleTooltipToggle = (tooltipId) => {
                         width={70}
                         height={70}
                         alt="Image"
-                        className="progress-icon"
+                        className="progress-icon responsive-img2"
                       />
                     </span>
 
@@ -1242,22 +1291,26 @@ const ReadinessPopupBox = ({
       <p>{subHeading}</p>
     </div>
     <div className="popup-footer">
-      {/* href={testUrl} */}
-      <button
-        onClick={() => {
-          handleQuestionRedirect();
-        }}
-        className="understood-btn gem-btn"
-      >
-        {requiredgem == false ? (
-          <>
-            Start (Use {startGems}{" "}
-            <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> )
-          </>
-        ) : (
-          "Resume"
-        )}
-      </button>
+      <div style={{display:'flex', gap:'10px' , width:'100%'}}>
+        {/* <button className="next-btn" style={{width:'70px'}}>
+          <Image src={Resourcebox} alt="Discovery Coins" width={30} height={30} />
+        </button> */}
+        <button
+          onClick={() => {
+            handleQuestionRedirect();
+          }}
+          className="understood-btn gem-btn"
+        >
+          {requiredgem == false ? (
+            <>
+              Start (Use {startGems}{" "}
+              <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> )
+            </>
+          ) : (
+            "Resume"
+          )}
+        </button>
+      </div>
       <div className="three-dots">
         <span style={{ color: "#FD6845", fontWeight: "700", fontSize: "14" }}>
           {" "}

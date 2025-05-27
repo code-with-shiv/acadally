@@ -158,7 +158,9 @@ function StudentProfile() {
       }
     };
 
-    fetchData();
+    if (userEmail || userNumber) {
+      fetchData();
+    }
   }, [userEmail, userNumber]);
 
   const handlelogin = (userid, index) => {

@@ -40,21 +40,11 @@ const ClassDropdown = ({ onClassChange, grade, subject }) => {
     const handleDropdownChange = (selectedOption) => {
         const newSectionId = selectedOption.sectionId;
         const newCourseId = selectedOption.courseId;
-
-        setSelectedClass(selectedOption);  // Update selected class
-
+        setSelectedClass(selectedOption);
         // Pass selected values to the parent component (if onClassChange is provided)
         if (onClassChange) {
             onClassChange(newSectionId, newCourseId, selectedOption);
         }
-
-        // router.push({
-        //     pathname: '/teacher/class_overview',
-        //     query: {
-        //       class_id: selectedOption.sectionId,
-        //       course_id: selectedOption.courseId
-        //     }
-        // });
     };
 
     // Handle URL params for selecting class from the URL (optional, can be removed if not needed)

@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import { RxCross2 } from "react-icons/rx";
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import highlightImg from "../../../../public/images/studentimg/highlight.svg";
 import Studentlogout from "../../../../public/images/studentimg/Studentlogout.svg";
@@ -8,11 +9,22 @@ import rightArrowImg from "../../../../public/images/studentimg/right.svg";
 import { useRouter } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
 import defaultProfileImage from "../../../../public/images/studentimg/userprofiledefault.svg";
+import DownloadIcon from "../../../../public/images/studentimg/downloadIcon.svg";
+import SavedIcon from "../../../../public/images/studentimg/SavedIcon.svg";
+// import { FiChevronRight } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { BsBookmark, BsBookmarkFill } from "react-icons/bs";
 
 const ProfilePage = ({ subjectData }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
   const [showSignOutPopup, setshowSignOutPopup] = useState(false);
+  const [showDownloadPopup, setShowDownloadPopup] = useState(false);
+  const [currentDownloadIndex, setCurrentDownloadIndex] = useState(0);
+  const [cardAnimation, setCardAnimation] = useState(""); // "slide-left" or "slide-right"
+  const [isBookmarked, setIsBookmarked] = useState(false);
+   
+
   const handleBadgeClick = (badge) => {
     setIsloader(true);
     router.push(`/student/achievements?type_of_badge=${badge}`);
@@ -40,6 +52,104 @@ const ProfilePage = ({ subjectData }) => {
     "#9376E4",
     "#96AF66",
   ];
+
+  // Dummy download cards data (replace with your real data)
+  const downloadCards = [
+    {
+      title: "Commutative Property of Addition of Integers (LU ame)",
+      description:
+        "A number ‘s’ is called irrational, if it can not be written in the form p/q. Where, p and q are integers and q (is not equal to) 0.",
+      image: defaultProfileImage,
+    },
+
+    {
+      title: "Commutative Property of Addition of Integers (LU ame)",
+      description:
+        "A number ‘s’ is called irrational, if it can not be written in the form p/q. Where, p and q are integers and q (is not equal to) 0.",
+      image: defaultProfileImage,
+    },
+
+    {
+      title: "Commutative Property of Addition of Integers (LU ame)",
+      description:
+        "A number ‘s’ is called irrational, if it can not be written in the form p/q. Where, p and q are integers and q (is not equal to) 0.",
+      image: defaultProfileImage,
+    },
+    {
+      title: "Another Download Card",
+      description:
+        "Description for another download cardnumber ‘s’ is called irrational, if it can not be written in the form p/q. Where, p and q .",
+      image: defaultProfileImage,
+    },
+    {
+      title: "Another Download Card",
+      description:
+        "Description for another download cardnumber ‘s’ is called irrational, if it can not be written in the form p/q. Where, p and q .",
+      image: defaultProfileImage,
+    },
+    {
+      title: "Commutative Property of Addition of Integers (LU ame)",
+      description:
+        "A number ‘s’ is called irrational, if it can not be written in the form p/q. Where, p and q are integers and q (is not equal to) 0.",
+      image: defaultProfileImage,
+    },
+    {
+      title: "Another Download Card",
+      description:
+        "Description for another download cardnumber ‘s’ is called irrational, if it can not be written in the form p/q. Where, p and q .",
+      image: defaultProfileImage,
+    },
+
+    // Add more cards as needed
+  ];
+
+  // Download popup navigation handlers
+  // const handlePrevDownload = () => {
+  //   setCurrentDownloadIndex((prev) =>
+  //     prev === 0 ? downloadCards.length - 1 : prev - 1
+  //   );
+  // };
+  // const handleNextDownload = () => {
+  //   setCurrentDownloadIndex((prev) =>
+  //     prev === downloadCards.length - 1 ? 0 : prev + 1
+  //   );
+  // };
+
+
+
+
+  
+  
+  
+  const handlePrevDownload = () => {
+    setCardAnimation("slide-right");
+    setTimeout(() => {
+      setCurrentDownloadIndex((prev) =>
+        prev === 0 ? downloadCards.length - 1 : prev - 1
+      );
+      setCardAnimation("active");
+    }, 350);
+  };
+  
+  const handleNextDownload = () => {
+    setCardAnimation("slide-left");
+    setTimeout(() => {
+      setCurrentDownloadIndex((prev) =>
+        prev === downloadCards.length - 1 ? 0 : prev + 1
+      );
+      setCardAnimation("active");
+    }, 350);
+  };
+  
+  // On popup open, always set to active
+  useEffect(() => {
+    if (showDownloadPopup) setCardAnimation("active");
+  }, [showDownloadPopup]);
+  
+  
+
+
+
   return (
     <div className="profile-container">
       {subjectData && subjectData.data ? (
@@ -52,14 +162,13 @@ const ProfilePage = ({ subjectData }) => {
               <h4>My Space</h4>
             </div>
 
-            <div className="dfa signOutButton" style={{ gap: "10px" , cursor:'pointer' }}  onClick={() => setshowSignOutPopup(true)}>
+            <div
+              className="dfa signOutButton"
+              style={{ gap: "10px", cursor: "pointer" }}
+              onClick={() => setshowSignOutPopup(true)}
+            >
               <p> Sign Out</p>
-              <Image
-                src={Studentlogout}
-                alt="Log Out"
-                width={30}
-                height={30}
-              />
+              <Image src={Studentlogout} alt="Log Out" width={30} height={30} />
             </div>
           </div>
 
@@ -71,6 +180,7 @@ const ProfilePage = ({ subjectData }) => {
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
+                  marginBottom: "15px",
                 }}
               >
                 <div className="profile-class-edit">
@@ -107,6 +217,31 @@ const ProfilePage = ({ subjectData }) => {
                 <p className="profile-school">
                   {subjectData.data.badge_data.school_name}
                 </p>
+              </div>
+
+              <div
+                className="profile-download-btn"
+                onClick={() => {
+                  setShowDownloadPopup(true);
+                  setCurrentDownloadIndex(0);
+                }}
+              >
+                <div className="cardimg">
+                  <Image
+                    src={DownloadIcon}
+                    alt={`Icon`}
+                    width={30}
+                    height={30}
+                    className="responsive-img1"
+                  />
+                </div>
+
+                <div className="download-rgt" >
+                  <p>
+                    Downloads
+                  </p>
+                  <FiChevronRight />
+                </div>
               </div>
             </div>
 
@@ -199,6 +334,170 @@ const ProfilePage = ({ subjectData }) => {
           </div>
         </div>
       )}
+
+
+
+
+
+
+
+
+
+
+      {showDownloadPopup && (
+        <div className="popup-overlay">
+          {/* Left Arrow */}
+          <button
+            onClick={handlePrevDownload}
+            className="flashCardLeftBtn"
+          >
+            <FiChevronLeft />
+          </button>
+
+          {/* Popup Box */}
+          <div
+            className={`flashcard-popup-box  flashcard-animate ${cardAnimation || "active"}`}
+          >
+            <div
+              className="popup-header"
+              style={{ justifyContent: "space-between" }}
+            >
+              <div className="popup-header-left">
+                <h3
+                  style={{
+                    color: "#FF8A00",
+                    textAlign: "center",
+                    marginBottom: 12,
+                  }}
+                >
+                  {downloadCards[currentDownloadIndex].title}
+                </h3>
+              </div>
+
+              <button
+                className="close-btn"
+                onClick={() => setShowDownloadPopup(false)}
+                style={{ position: "relative" }}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+
+
+
+
+            <div style={{ flex: 1, width: "100%" }}>
+              <p style={{ textAlign: "center", marginBottom: 24 }}>
+                {downloadCards[currentDownloadIndex].description}
+              </p>
+              {/* Place your image or other content here if needed */}
+              <div style={{ display: "flex", justifyContent: "center" }}>
+                <Image
+                  src={downloadCards[currentDownloadIndex].image}
+                  alt="Download"
+                  width={180}
+                  height={180}
+                  style={{ objectFit: "contain", borderRadius: 12 }}
+                />
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                width: "100%",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginTop: "auto",
+                paddingBottom: 10,
+              }}
+            >
+              <div
+                style={{
+                  flex: 1,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "flex-start",
+                  justifyContent: "center",
+                }}
+              >
+                <div>
+                  {downloadCards.map((_, idx) => (
+                    <span
+                      key={idx}
+                      style={{
+                        display: "inline-block",
+                        width: idx === currentDownloadIndex ? 20 : 8,
+                        height: 8,
+                        borderRadius: 8,
+                        background:
+                          idx === currentDownloadIndex ? "#FF8A00" : "#ccc",
+                        margin: "0 3px 8px 0",
+                        transition: "width 0.2s",
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div
+                style={{
+                  flex: 2,
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  alignItems: "center",
+                }}
+              >
+                {/* <Image
+                  src={SavedIcon}
+                  alt="Download"
+                  width={40}
+                  height={40}
+                  style={{ objectFit: "contain", borderRadius: 12 }}
+                /> */}
+
+                {/* <span
+                  className={`bookmark-icon ${isBookmarked ? "active" : ""}`}
+                  onClick={() => setIsBookmarked((prev) => !prev)}
+                >
+                  {isBookmarked ? (
+                    <BsBookmarkFill color="#FF8A00" />
+                  ) : (
+                    <BsBookmark color="#FF8A00" />
+                  )}
+                </span> */}
+
+
+                <span
+                  className={`bookmark-circle ${isBookmarked ? "active" : ""}`}
+                  onClick={() => setIsBookmarked((prev) => !prev)}
+                >
+                  <BsBookmarkFill />
+                </span>
+
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={handleNextDownload}
+             className="flashCardRightBtn"
+          >
+            <FiChevronRight />
+          </button>
+        </div>
+      )}
+
+
+
+
+
+
+
+
+
+
+
+
       {isLoader ? <Loader /> : ""}
     </div>
   );

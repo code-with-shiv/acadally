@@ -9,6 +9,7 @@ import ProgressNewPlant from "../../../../public/images/studentimg/ProgressNewPl
 import ProgressFruitTree from "../../../../public/images/studentimg/ProgressFruitTree.svg";
 import ProgressHalfPlant from "../../../../public/images/studentimg/ProgressHalfPlant.svg";
 import BoosterRaiseTicketIcon from "../../../../public/images/studentimg/BoosterRaiseTicketIcon.svg";
+import Resourcebox from "../../../../public/images/studentimg/resourcebox.svg";
 import opacitytree1 from "../../../../public/images/studentimg/opacitytree1.svg";
 import opacitytree2 from "../../../../public/images/studentimg/opacitytree2.svg";
 import opacitytree3 from "../../../../public/images/studentimg/opacitytree3.svg";
@@ -18,7 +19,7 @@ import GiniPopupBG from "../../../../public/images/studentimg/GiniPopupBG.png";
 import { version } from "os";
 import { FiArrowLeft } from "react-icons/fi";
 // Component for rendering the question and handling quiz logic
-const BoosterRemedial = ({ homeId }) => {
+const BoosterRemedial = ({ homeId,resourceValue }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -68,7 +69,11 @@ const BoosterRemedial = ({ homeId }) => {
       router.push(
         `/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}`
       );
-    } else {
+    } else if (homeId == 3) {
+      router.push(
+        `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}`
+      )
+    }else {
       router.push(`/student/`);
     }
   };
@@ -112,37 +117,26 @@ const BoosterRemedial = ({ homeId }) => {
                 {paaData?.data?.topic_name}
               </span>
 
-              {/* {paaData?.data?.review && (
-                <span
-                  onClick={paaData?.data?.review ? handleReview : null}
-                  style={{
-                    cursor: paaData?.data?.review ? "pointer" : "not-allowed",
-                    opacity: paaData?.data?.review ? 1 : 0.5,
+              {/* {paaData?.data?.review && ( */}
+                {/* <span
+                  onClick={handleReview }
+                  style={{ cursor:  "pointer"
                   }}
                 >
                   <Image
-                    src={BoosterRaiseTicketIcon}
+                    src={Resourcebox}
                     alt="plant"
                     width={25}
                     height={25}
                   />
-                </span>
-              )} */}
+                </span> */}
+              {/* )} */}
             </div>
           </div>
         </div>
 
-        <div style={{ position: "relative", top: "-4px" }}>
-          <div
-            className="plant-container"
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flex: 1,
-              top: "20px",
-            }}
-          >
+        <div className="booster-flowerplant-box">
+          <div className="booster-plant-container">
             <Image src={ProgressNewPlant} alt="plant" width={35} height={35} />
 
             <Image
@@ -497,34 +491,15 @@ const BoosterRemedial = ({ homeId }) => {
       </div>
 
       <div className="btn-container" style={{ marginTop: "50px" }}>
-        {/* {paaData?.data?.review && (
-                <span
-                  onClick={paaData?.data?.review ? handleReview : null}
-                  style={{
-                    cursor: paaData?.data?.review ? "pointer" : "not-allowed",
-                    opacity: paaData?.data?.review ? 1 : 0.5,
-                  }}
-                >
-                  <Image
-                    src={BoosterRaiseTicketIcon}
-                    alt="plant"
-                    width={25}
-                    height={25}
-                  />
-                </span>
-              )}
-               */}
-        {/* {paaData?.data?.topic_bar?.label < 3 && (
-          <button className="btn-lft" onClick={handleJourney}>
-            Review My Attempt
-          </button>
-        )} */}
 
         {paaData?.data?.topic_bar?.label < 3 && (
           paaData?.data?.review ? (
-            <button className="btn-lft" onClick={paaData?.data?.review ? handleReview : null}>
+            <>
+            {(quizlength < 1 && paaData?.data?.version === 2) && <div></div>}
+            <button className="btn-lft" onClick={handleReview}>
               Review My Attempt
             </button>
+          </>
           ) : (
             <div></div>
           )
@@ -545,21 +520,18 @@ const BoosterRemedial = ({ homeId }) => {
           <button className="btn-rgt" onClick={handleBoostClick}>
             {paaData?.data?.version == 2 ? "Boost to Mastery" : "Boost"}
           </button>
-        ) : (
-          <button className="btn-rgt" onClick={handleBoostClickpopup}>
-            Boost
-          </button>
-        )}
+        ) : (!(quizlength < 1 && paaData?.data?.version === 2) && (
+            <button className="btn-rgt" onClick={handleBoostClickpopup}>
+              Boost
+            </button>
+          ))
+        }
       </div>
 
       {infoCoin && (
         <div className="popup-overlay" onClick={() => setInfoCoin(false)}>
           <div
-            className="popup-box bg-gradian backgroundImage4"
-            style={{
-              minHeight: "500px",
-              minWidth: "500px",
-            }}
+            className=" bosster-gini-popup-box bg-gradian backgroundImage4"
           >
             <div
               className="popup-header"
