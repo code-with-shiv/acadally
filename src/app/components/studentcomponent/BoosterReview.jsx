@@ -21,7 +21,7 @@ import ProgressHalfPlant from "../../../../public/images/studentimg/ProgressHalf
 import { MathJax, MathJaxContext } from "better-react-mathjax";
 import DOMPurify from "dompurify";
 import boosterLUicon from "../../../../public/images/studentimg/boosterLUicon.svg";
-
+import greenflag from "../../../../public/images/studentimg/greenflag.svg";
 // Component for rendering the question and handling quiz logic
 const BoosterReview = ({ homeId,resourceValue }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -43,6 +43,7 @@ const BoosterReview = ({ homeId,resourceValue }) => {
   const [schoolId, setSchoolId] = useState(0);
   const [chapterName, setChapterName] = useState("");
   const [subjectName, setSubjectName] = useState("");
+  const [paaVersion, setPaaVersion] = useState(homeId);
   const [luList, setLuList] = useState([]);
   // Extract parameters from the URL
   const chapterId = searchParams.get("chapterid");
@@ -143,8 +144,9 @@ const BoosterReview = ({ homeId,resourceValue }) => {
           setSubjectName(response?.data?.data?.subject_name);
           setSchoolId(response?.data?.data?.school_id);
           setProgressPercentage(progress);
-          setProgressLevel(response.data.data.topic_bar.label);
-          setLuList(response.data.data.lu_list);
+          setProgressLevel(response?.data?.data?.topic_bar?.label);
+          setLuList(response?.data?.data?.lu_list);
+          setPaaVersion(response?.data?.data?.version);
 
           const transformData = (apiData) => {
             return apiData.map((item) => ({
@@ -423,7 +425,7 @@ const BoosterReview = ({ homeId,resourceValue }) => {
   return (
     <div id="mathjax-options-wrapper">
     <MathJaxContext config={mathJaxConfig}>
-      <div className="booster-container">
+      <div className={paaVersion == 2 ? "v2-booster-container":"booster-container"}>
         <div className="dfjs">
           <div className="progressheader">
             <span style={{ display: "flex" }} onClick={handleQuitReview}>
@@ -433,14 +435,14 @@ const BoosterReview = ({ homeId,resourceValue }) => {
           </div>
 
           <span
-            className="boosterReport"
+            className={paaVersion == 2 ? "v2-boosterReport":"boosterReport"}
             onClick={() => {
               handleReportClick();
               setShowReportPopup(true);
             }}
           >
             <Image
-              src={BoosterFlag}
+              src={paaVersion == 2 ? greenflag : BoosterFlag}
               alt="Booster Flag"
               width={20}
               height={20}
@@ -724,7 +726,7 @@ const BoosterReview = ({ homeId,resourceValue }) => {
           </div>
           <div className="button-section" style={{ marginTop: "40px" }}>
             <button
-              className="btn-lft"
+              className={paaVersion == 2 ? "v2-btn-lft":"btn-lft"}
               onClick={handlePreviousQuestion}
               disabled={currentQuestionIndex === 0}
               style={{
@@ -737,7 +739,7 @@ const BoosterReview = ({ homeId,resourceValue }) => {
               Previous
             </button>
             <button
-              className="btn-rgt"
+              className={paaVersion == 2 ? "v2-btn-rgt":"btn-rgt"}
               style={{ width: "180px", height: "50px" }}
               onClick={
                 currentQuestionIndex == questions?.length - 1

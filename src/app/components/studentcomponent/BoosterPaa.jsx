@@ -83,7 +83,7 @@ const BoosterPaa = ({ pathId, homeId }) => {
     }
   };
   return (
-    <div className="booster-container">
+    <div className={path == 3 ? "v2-booster-container" : "booster-container"}>
       {path == 1 && (
         <>
           <div className="booster-card-cont-main">
@@ -153,8 +153,8 @@ const BoosterPaa = ({ pathId, homeId }) => {
       )}
       {path == 3 && (
         <>
-          <div className="booster-card-cont-main">
-            <div className="proficiency-status">
+          <div className="v2-booster-card-cont-main">
+            <div className="proficiency-status" style={{ color: "#24AD60" }}>
               Awesome!
               <span style={{ display: "block" }}>
                 {`You have mastered the topic "${paaData?.data?.topic_name}" like a
@@ -174,15 +174,19 @@ const BoosterPaa = ({ pathId, homeId }) => {
                 />
               </div>
             </div>
-          </div>
-          <div className="btn-container">
-            <button className="btn-lft" onClick={startPaaTest}>
+
+            <div className="btn-container">
+            <button className="v2-btn-lft" onClick={startPaaTest}>
               Go to Journey
             </button>
-            <button className="btn-rgt" onClick={PaaReview}>
+            <button className="v2-btn-rgt" onClick={PaaReview}>
               Review my attempt
             </button>
           </div>
+
+
+          </div>
+          
         </>
       )}
       {isLoader ? <LoaderPaa /> : ""}
