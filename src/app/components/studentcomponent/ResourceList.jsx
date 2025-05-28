@@ -95,16 +95,33 @@ const [isBookmarked, setIsBookmarked] = useState(false);
       return;
     }
 
+    // if (resourceInfo.having_PE ) {
+    //   setShowAttemptPopup(true);
+    // } else if (resourceInfo.having_PAA && resourceInfo.topic_state !== "master") {
+    //   setShowBoosterPopup(true);
+    // } else {
+      handleResourceNavigation();
+    // }
+
+  };
+
+  const handleVideos = () => {
+    const resourceInfo = resourceData?.data[0];
+
+    // if (!resourceInfo) {
+    //   // handleResourceNavigation();
+    //   return;
+    // }
+
     if (resourceInfo.having_PE ) {
       setShowAttemptPopup(true);
     } else if (resourceInfo.having_PAA && resourceInfo.topic_state !== "master") {
       setShowBoosterPopup(true);
     } else {
-      handleResourceNavigation();
+      // handleResourceNavigation();
+      setShowVideoPlayer(false)
     }
-
-  };
-
+  }
 // Add this helper function to handle navigation
 const handleResourceNavigation = () => {
   if(pageStatus == "booster"){
@@ -717,7 +734,10 @@ useEffect(() => {
           left: "20px",
         }}
       >
-        <span style={{ cursor: "pointer" }} onClick={() => setShowVideoPlayer(false)}>
+        {/* setShowVideoPlayer(false) */}
+        <span style={{ cursor: "pointer" }}
+        onClick={() => handleVideos()}
+        >
           <Image src={backArrowImg} alt="Back" />
         </span>
       </div>
@@ -1022,8 +1042,12 @@ useEffect(() => {
             </p>
 
             <div className="quiz-popup-btn">
+            {/* handleResourceNavigation() */}
               <button
-                onClick={() => handleResourceNavigation()}
+                onClick={() =>{
+                  setShowVideoPlayer(false);
+                  setShowAttemptPopup(false);
+                 }}
                 className="cancel-btn"
               >
                 Later
@@ -1094,10 +1118,11 @@ useEffect(() => {
               Now that you’ve prepared this topic, do you want to attempt its
               booster?
             </p>
-
+            {/* handleResourceNavigation() */}
             <div className="quiz-popup-btn">
               <button
-                onClick={() => handleResourceNavigation()}
+                onClick={() => {setShowVideoPlayer(false);
+                  setShowBoosterPopup(false);}}
                 className="btn-lft"
               >
                 Later

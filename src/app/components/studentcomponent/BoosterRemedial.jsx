@@ -1,12 +1,17 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import BoosterUpArrow from "../../../../public/images/studentimg/BoosterUpArrow.svg";
 import BoosterUpBigArrow from "../../../../public/images/studentimg/BoosterUpBigArrow.svg";
+
+import v2BoosterUpArrow from "../../../../public/images/studentimg/v2BoosterUpArrow.svg";
+import v2BoosterUpBigArrow from "../../../../public/images/studentimg/v2BoosterUpBigArrow.svg";
+import TreePopup from "../../../../public/images/studentimg/TreePopup.svg";
 import { useRouter } from "next/navigation";
 import ProgressTree from "../../../../public/images/studentimg/ProgressNewTree.svg";
 import ProgressNewPlant from "../../../../public/images/studentimg/ProgressNewPlant.svg";
 import ProgressFruitTree from "../../../../public/images/studentimg/ProgressFruitTree.svg";
+import LockedPaa from "../../../../public/images/studentimg/lockedPaa.svg";
 import ProgressHalfPlant from "../../../../public/images/studentimg/ProgressHalfPlant.svg";
 import BoosterRaiseTicketIcon from "../../../../public/images/studentimg/BoosterRaiseTicketIcon.svg";
 import Resourcebox from "../../../../public/images/studentimg/resourcebox.svg";
@@ -18,19 +23,37 @@ import { RxCross2 } from "react-icons/rx";
 import GiniPopupBG from "../../../../public/images/studentimg/GiniPopupBG.png";
 import { version } from "os";
 import { FiArrowLeft } from "react-icons/fi";
+
+import lucircle from "../../../../public/images/studentimg/lucircle.svg";
 // Component for rendering the question and handling quiz logic
-const BoosterRemedial = ({ homeId,resourceValue }) => {
+const BoosterRemedial = ({ homeId, resourceValue }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
   const [showVideoPopup, setShowVideoPopup] = useState(false);
   const [showReportPopup, setShowReportPopup] = useState(false);
-  const [isLoader, setIsloader] = useState(false);
+  const [isLoader, setIsloader] = useState(true);
   const [paaData, setPaaData] = useState([]);
   const [progressPercentage, setProgressPercentage] = useState(0);
   const [progressLevel, setProgressLevel] = useState(0);
   const [infoCoin, setInfoCoin] = useState(false);
+  const [borderCardLu, setBorderCardShowLu] = useState("");
+  const [advancedChallenges, setAdvancedChallenges] = useState(true);
+  
+
+  const [timeLeft, setTimeLeft] = useState(24 * 3600); // Default to 24 hours in seconds
+  const hours = Math.floor(timeLeft / 3600)
+  .toString()
+  .padStart(2, "0");
+const minutes = Math.floor((timeLeft % 3600) / 60)
+  .toString()
+  .padStart(2, "0");
+const seconds = (timeLeft % 60).toString().padStart(2, "0");
+
+
+
   const router = useRouter();
+  const popupRef = useRef(null);
   const handleBoostClick = () => {
     setIsloader(true);
     router.push(`/student/boosterquiz?home=${homeId}`); // Update with your desired route
@@ -38,6 +61,19 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
   const handleBoostClickpopup = () => {
     setInfoCoin(true);
   };
+  // Add useEffect for click outside handler
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (popupRef.current && !popupRef.current.contains(event.target)) {
+        setAdvancedChallenges(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   useEffect(() => {
     const storedPaa = localStorage.getItem("paa");
@@ -45,17 +81,44 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
       setIsloader(true);
       try {
         const parsedPaa = JSON.parse(storedPaa);
+        console.log("parsedPaa", parsedPaa);
         if (parsedPaa?.status == "Success") {
+
+
+          const currentTime = Math.floor(Date.now() / 1000); // Current time in epoch
+          const targetTime = parsedPaa?.data?.lu_time?.time + (24 * 60 * 60); // Target time from API
+          // const timeDifference = Math.max(0, targetTime - currentTime);
+          const timeDifference = targetTime - currentTime;
+          // setTimeLeft(paaData?.data?.lu_time?.time || 0); // Default to 24 hours if not provided
+          // const currentTime = Math.floor(Date.now() / 1000); // Current time in epoch
+        // const targetTime = parsedPaa?.data?.lu_time?.time ; // Target time from API
+        setTimeLeft(timeDifference); // Set the time left in seconds
+//         console.log("currentTime", currentTime);
+//         console.log("targetTime", targetTime);
+//         console.log("timeDifference", timeDifference);
+
+//         console.log("Current Time:", new Date(currentTime * 1000).toLocaleString());
+//         // const minutes = Math.floor((timeDifference % 3600) / 60);
+//         console.log("minutes",Math.floor((timeDifference % 3600) / 60));
+// console.log("Target Time:", new Date(targetTime * 1000).toLocaleString());
+// console.log("Time Difference (seconds):", timeDifference);
+// console.log("Time Difference (hours):", (timeDifference / 3600).toFixed(2));
+
+
+        // const timeDifference = Math.max(0, targetTime - currentTime);
+        // setTimeLeft(timeDifference);
           setPaaData(parsedPaa);
           const progress =
             (parsedPaa?.data?.topic_bar?.topic_percentage / 100) * 100;
           setProgressPercentage(progress);
           setProgressLevel(parsedPaa?.data?.topic_bar?.label);
         }
+        setIsloader(false);
       } catch (error) {
+        setIsloader(false);
         console.error("Error parsing paa:", error);
       } finally {
-        setIsloader(false);
+       
       }
     }
   }, []);
@@ -72,8 +135,8 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
     } else if (homeId == 3) {
       router.push(
         `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}`
-      )
-    }else {
+      );
+    } else {
       router.push(`/student/`);
     }
   };
@@ -82,7 +145,7 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
     setIsloader(true);
     router.push(
       `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}&pagestatus=booster`
-    )
+    );
   };
 
   const handleReview = () => {
@@ -94,11 +157,50 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
 
   const quizlength = paaData?.data?.booster_module?.length || 0;
 
+  const getLuId = (boosterKey) => {
+    return boosterKey?.split("_")?.pop() || "";
+  };
+
+  useEffect(() => {
+    if (paaData?.data?.booster_key) {
+      const luId = getLuId(paaData?.data?.booster_key);
+      setBorderCardShowLu(luId);
+    }
+  }, [paaData?.data?.booster_key]);
+
+  const checkLuIdExists = (luId) => {
+    return paaData?.data?.lu_list?.includes(luId) || false;
+  };
+  // "v2-booster-container"
+
+
+
+useEffect(() => {
+  if (timeLeft <= 0) return;
+  const timerId = setInterval(() => {
+    setTimeLeft(prev => prev - 1);
+  }, 1000);
+  return () => clearInterval(timerId);
+}, [timeLeft]);
+
+
   return (
-    <div className="booster-container">
+    <div
+      className={
+        paaData?.data?.version === 2
+          ? "v2-booster-container"
+          : "booster-container"
+      }
+    >
       <div className="progressheader">
         <span onClick={() => handleJourney()} style={{ display: "flex" }}>
-          <FiArrowLeft className="booster-backicon" />
+          <FiArrowLeft
+            className={
+              paaData?.data?.version == 2
+                ? "v2-booster-backicon"
+                : "booster-backicon"
+            }
+          />
         </span>
         <h2>Booster</h2>
       </div>
@@ -125,24 +227,20 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
               </span>
 
               {/* {paaData?.data?.review && ( */}
-                <span
-                  onClick={ () =>handletopicressourcesback() }
-                  style={{ cursor:  "pointer"
-                  }}
-                >
-                  <Image
-                    src={Resourcebox}
-                    alt="plant"
-                    width={25}
-                    height={25}
-                  />
-                </span>
+              <span
+                onClick={() => handletopicressourcesback()}
+                style={{ cursor: "pointer" }}
+              >
+                <Image src={Resourcebox} alt="plant" width={25} height={25} />
+              </span>
               {/* )} */}
             </div>
           </div>
         </div>
 
-        <div className="booster-flowerplant-box">
+        <div className="booster-flowerplant-box" style={{ cursor: 'pointer' }} onClick={() => {
+  setAdvancedChallenges(true);
+}}>
           <div className="booster-plant-container">
             <Image src={ProgressNewPlant} alt="plant" width={35} height={35} />
 
@@ -186,6 +284,7 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
           className="question-onefeedback"
           style={{ position: "relative", top: "20px" }}
         >
+          {/* paaData?.data?.booster_key? */}
           {paaData?.data?.feedback?.map((group, index) => {
             return (
               <div key={index}>
@@ -194,27 +293,71 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                     className="flexarrow"
                     style={index === 1 || index === 2 ? { top: "-330px" } : {}}
                   ></div>
-
                   <div
-                    className={`booster-feedback-topcard2 ${
-                      group?.enable ? "" : "bggrey"
-                    }`}
+                    className={`booster-feedback-topcard2 
+                      ${
+                        group?.enable == true
+                          ? "lockedPaa-card"
+                          : group?.tag == "Proficient"
+                          ? group?.lu_id == borderCardLu
+                            ? "proficient-card proficient-card-border"
+                            : "proficient-card"
+                          : group?.tag == "Need Practice"
+                          ? group?.lu_id == borderCardLu
+                            ? "needspractice-card needspractice-card-border"
+                            : "needspractice-card"
+                          : ""
+                      }`}
                   >
                     <div className="dfac1">
-                      {group?.tag ? (
-                        <button
-                          className={
-                            group?.tag == "Proficient"
-                              ? "proficient"
-                              : group?.tag == "Need Practice"
-                              ? "needspractice"
-                              : ""
-                          }
-                        >
-                          {group?.tag}
-                        </button>
-                      ) : null}
+                      <div className="paa-tag-button">
+                        <div>
+                          {group?.enable == false ? (
+                            group?.tag ? (
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "5px",
+                                }}
+                              >
+                                {!checkLuIdExists(group?.lu_id) && (
+                                  <div>
+                                    <Image
+                                      src={lucircle}
+                                      width={30}
+                                      height={30}
+                                    />
+                                  </div>
+                                )}
+                                <button
+                                  className={
+                                    group?.tag === "Proficient"
+                                      ? "proficient"
+                                      : group?.tag === "Need Practice"
+                                      ? "needspractice"
+                                      : ""
+                                  }
+                                >
+                                  {group?.tag}
+                                </button>
+                              </div>
+                            ) : null
+                          ) : (
+                            <button className="lockedPaa">Locked</button>
+                          )}
+                        </div>
 
+                        <div>
+                          <Image
+                            src={
+                              group?.enable == true ? LockedPaa : Resourcebox
+                            }
+                            width={30}
+                            height={30}
+                          />
+                        </div>
+                      </div>
                       <p className="topcard-txt">
                         {group?.lu_name ?? "No data available"}
                       </p>
@@ -232,31 +375,91 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                               className="flexarrow"
                               style={{ top: "-20px", left: "30px" }}
                             >
-                              <Image src={BoosterUpArrow} alt="Coin Icon" />
+                              <Image
+                                src={
+                                  paaData?.data?.version == 2
+                                    ? v2BoosterUpArrow
+                                    : BoosterUpArrow
+                                }
+                                alt="Coin Icon"
+                              />
                             </div>
                             <div
+                              // ${item?.enable ? "" : "bggrey"}
                               className={`${
                                 {
-                                  0: "booster-feedback-topcard3",
-                                  1: "booster-feedback-topcard4",
-                                  2: "booster-feedback-topcard5",
+                                  0: "booster-feedback-topcard3 ",
+                                  1: "booster-feedback-topcard4 ",
+                                  2: "booster-feedback-topcard5 ",
                                 }[itemIndex] || ""
-                              } ${item?.enable ? "" : "bggrey"}`}
+                              } ${
+                                item?.enable == true
+                                  ? "lockedPaa-card"
+                                  : item?.tag == "Proficient"
+                                  ? item?.lu_id == borderCardLu
+                                    ? "proficient-card proficient-card-border"
+                                    : "proficient-card"
+                                  : item?.tag == "Need Practice"
+                                  ? item?.lu_id == borderCardLu
+                                    ? "needspractice-card needspractice-card-border"
+                                    : "needspractice-card"
+                                  : ""
+                              }`}
                             >
                               <div className="dfac1">
-                                {item?.tag ? (
-                                  <button
-                                    className={
-                                      item?.tag == "Proficient"
-                                        ? "proficient"
-                                        : item?.tag == "Need Practice"
-                                        ? "needspractice"
-                                        : ""
-                                    }
-                                  >
-                                    {item?.tag}
-                                  </button>
-                                ) : null}
+                                <div className="paa-tag-button">
+                                  <div>
+                                    {item?.enable == false ? (
+                                      item?.tag ? (
+                                        <div
+                                          style={{
+                                            display: "flex",
+                                            alignItems: "center",
+                                            gap: "5px",
+                                          }}
+                                        >
+                                          {!checkLuIdExists(group?.lu_id) && (
+                                            <div>
+                                              <Image
+                                                src={lucircle}
+                                                width={30}
+                                                height={30}
+                                              />
+                                            </div>
+                                          )}
+                                          <button
+                                            className={
+                                              item?.tag === "Proficient"
+                                                ? "proficient"
+                                                : item?.tag === "Need Practice"
+                                                ? "needspractice"
+                                                : ""
+                                            }
+                                          >
+                                            {item?.tag}
+                                          </button>
+                                        </div>
+                                      ) : null
+                                    ) : (
+                                      <button className="lockedPaa">
+                                        Locked
+                                      </button>
+                                    )}
+                                  </div>
+                                  <div>
+                                    {/* Resourcebox
+                              LockedPaa */}
+                                    <Image
+                                      src={
+                                        item?.enable == true
+                                          ? LockedPaa
+                                          : Resourcebox
+                                      }
+                                      width={30}
+                                      height={30}
+                                    />
+                                  </div>
+                                </div>
 
                                 <p className="topcard-txt">{item.lu_name}</p>
                               </div>
@@ -273,15 +476,33 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                                 left: "30px",
                               }}
                             >
-                              <Image src={BoosterUpBigArrow} alt="Coin Icon" />
+                              <Image
+                                src={paaData?.data?.version == 2
+                                    ? v2BoosterUpBigArrow
+                                    : BoosterUpBigArrow
+                                }
+                                alt="Coin Icon"
+                              />
                             </div>
                             <div
-                              className={`booster-feedback-topcard3 ${
-                                item?.enable ? "" : "bggrey"
-                              }`}
+                              // ${item?.enable ? "" : "bggrey"}
+                              className={`booster-feedback-topcard3
+                                ${
+                                  item?.enable == true
+                                    ? "lockedPaa-card"
+                                    : item?.tag === "Proficient"
+                                    ? item?.lu_id === borderCardLu
+                                      ? "proficient-card proficient-card-border"
+                                      : "proficient-card"
+                                    : item?.tag === "Need Practice"
+                                    ? item?.lu_id === borderCardLu
+                                      ? "needspractice-card needspractice-card-border"
+                                      : "needspractice-card"
+                                    : ""
+                                }`}
                             >
                               <div className="dfac1">
-                                {item?.tag ? (
+                                {/* {item?.tag ? (
                                   <button
                                     className={
                                       item?.tag == "Proficient"
@@ -293,7 +514,62 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                                   >
                                     {item?.tag}
                                   </button>
-                                ) : null}
+                                ) : null} */}
+
+                                <div className="paa-tag-button">
+                                  <div>
+                                    {item?.enable == false ? (
+                                      item?.tag ? (
+                                        <div
+                                          style={{
+                                            display: "flex",
+                                            alignItems: "center",
+                                            gap: "5px",
+                                          }}
+                                        >
+                                          {!checkLuIdExists(group?.lu_id) && (
+                                            <div>
+                                              <Image
+                                                src={lucircle}
+                                                width={30}
+                                                height={30}
+                                              />
+                                            </div>
+                                          )}
+                                          <button
+                                            className={
+                                              item?.tag === "Proficient"
+                                                ? "proficient"
+                                                : item?.tag === "Need Practice"
+                                                ? "needspractice"
+                                                : ""
+                                            }
+                                          >
+                                            {item?.tag}
+                                          </button>
+                                        </div>
+                                      ) : null
+                                    ) : (
+                                      <button className="lockedPaa">
+                                        Locked
+                                      </button>
+                                    )}
+                                  </div>
+
+                                  <div>
+                                    {/* Resourcebox
+LockedPaa */}
+                                    <Image
+                                      src={
+                                        item?.enable == true
+                                          ? LockedPaa
+                                          : Resourcebox
+                                      }
+                                      width={30}
+                                      height={30}
+                                    />
+                                  </div>
+                                </div>
                                 <p className="topcard-txt">{item.lu_name}</p>
                               </div>
                             </div>
@@ -311,22 +587,39 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                                       style={{ top: "-20px", left: "30px" }}
                                     >
                                       <Image
-                                        src={BoosterUpArrow}
+                                        src={
+                                          paaData?.data?.version == 2
+                                            ? v2BoosterUpArrow
+                                            : BoosterUpArrow
+                                        }
                                         alt="Coin Icon"
                                       />
                                     </div>
 
                                     <div
+                                      // ${itemchild?.enable ? "" : "bggrey"}
                                       className={`${
                                         {
-                                          0: "booster-feedback-topcard4",
-                                          1: "booster-feedback-topcard5",
-                                          2: "booster-feedback-topcard6",
+                                          0: "booster-feedback-topcard4 ",
+                                          1: "booster-feedback-topcard5 ",
+                                          2: "booster-feedback-topcard6 ",
                                         }[itemIndexchild] || ""
-                                      } ${itemchild?.enable ? "" : "bggrey"}`}
+                                      } ${
+                                        itemchild?.enable == true
+                                          ? "lockedPaa-card"
+                                          : itemchild?.tag === "Proficient"
+                                          ? itemchild?.lu_id === borderCardLu
+                                            ? "proficient-card proficient-card-border"
+                                            : "proficient-card"
+                                          : itemchild?.tag === "Need Practice"
+                                          ? itemchild?.lu_id === borderCardLu
+                                            ? "needspractice-card needspractice-card-border"
+                                            : "needspractice-card"
+                                          : ""
+                                      }`}
                                     >
                                       <div className="dfac1">
-                                        {itemchild?.tag ? (
+                                        {/* {itemchild?.tag ? (
                                           <button
                                             className={
                                               itemchild?.tag == "Proficient"
@@ -339,7 +632,66 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                                           >
                                             {itemchild?.tag}
                                           </button>
-                                        ) : null}
+                                        ) : null} */}
+
+                                        <div className="paa-tag-button">
+                                          <div>
+                                            {itemchild?.enable == false ? (
+                                              itemchild?.tag ? (
+                                                <div
+                                                  style={{
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    gap: "5px",
+                                                  }}
+                                                >
+                                                  {!checkLuIdExists(
+                                                    group?.lu_id
+                                                  ) && (
+                                                    <div>
+                                                      <Image
+                                                        src={lucircle}
+                                                        width={30}
+                                                        height={30}
+                                                      />
+                                                    </div>
+                                                  )}
+                                                  <button
+                                                    className={
+                                                      itemchild?.tag ===
+                                                      "Proficient"
+                                                        ? "proficient"
+                                                        : itemchild?.tag ===
+                                                          "Need Practice"
+                                                        ? "needspractice"
+                                                        : ""
+                                                    }
+                                                  >
+                                                    {itemchild?.tag}
+                                                  </button>
+                                                </div>
+                                              ) : null
+                                            ) : (
+                                              <button className="lockedPaa">
+                                                Locked
+                                              </button>
+                                            )}
+                                          </div>
+
+                                          <div>
+                                            {/* Resourcebox
+LockedPaa */}
+                                            <Image
+                                              src={
+                                                itemchild?.enable == true
+                                                  ? LockedPaa
+                                                  : Resourcebox
+                                              }
+                                              width={30}
+                                              height={30}
+                                            />
+                                          </div>
+                                        </div>
                                         <p className="topcard-txt">
                                           {itemchild.lu_name}
                                         </p>
@@ -358,17 +710,34 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                                       }}
                                     >
                                       <Image
-                                        src={BoosterUpBigArrow}
+                                        src={
+                                          paaData?.data?.version == 2
+                                            ? v2BoosterUpBigArrow
+                                            : BoosterUpBigArrow
+                                        }
                                         alt="Coin Icon"
                                       />
                                     </div>
                                     <div
-                                      className={`booster-feedback-topcard4 ${
-                                        itemchild?.enable ? "" : "bggrey"
-                                      }`}
+                                      //  ${                                   itemchild?.enable ? "" : "bggrey"
+                                      //  }
+                                      className={`booster-feedback-topcard4
+                                        ${
+                                          itemchild?.enable == true
+                                            ? "lockedPaa-card"
+                                            : itemchild?.tag === "Proficient"
+                                            ? itemchild?.lu_id === borderCardLu
+                                              ? "proficient-card proficient-card-border"
+                                              : "proficient-card"
+                                            : itemchild?.tag === "Need Practice"
+                                            ? itemchild?.lu_id === borderCardLu
+                                              ? "needspractice-card needspractice-card-border"
+                                              : "needspractice-card"
+                                            : ""
+                                        }`}
                                     >
                                       <div className="dfac1">
-                                        {itemchild?.tag ? (
+                                        {/* {itemchild?.tag ? (
                                           <button
                                             className={
                                               itemchild?.tag == "Proficient"
@@ -381,7 +750,66 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                                           >
                                             {itemchild?.tag}
                                           </button>
-                                        ) : null}
+                                        ) : null} */}
+
+                                        <div className="paa-tag-button">
+                                          <div>
+                                            {itemchild?.enable == false ? (
+                                              itemchild?.tag ? (
+                                                <div
+                                                  style={{
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    gap: "5px",
+                                                  }}
+                                                >
+                                                  {!checkLuIdExists(
+                                                    group?.lu_id
+                                                  ) && (
+                                                    <div>
+                                                      <Image
+                                                        src={lucircle}
+                                                        width={30}
+                                                        height={30}
+                                                      />
+                                                    </div>
+                                                  )}
+                                                  <button
+                                                    className={
+                                                      itemchild?.tag ===
+                                                      "Proficient"
+                                                        ? "proficient"
+                                                        : itemchild?.tag ===
+                                                          "Need Practice"
+                                                        ? "needspractice"
+                                                        : ""
+                                                    }
+                                                  >
+                                                    {itemchild?.tag}
+                                                  </button>
+                                                </div>
+                                              ) : null
+                                            ) : (
+                                              <button className="lockedPaa">
+                                                Locked
+                                              </button>
+                                            )}
+                                          </div>
+
+                                          <div>
+                                            {/* Resourcebox
+LockedPaa */}
+                                            <Image
+                                              src={
+                                                itemchild?.enable == true
+                                                  ? LockedPaa
+                                                  : Resourcebox
+                                              }
+                                              width={30}
+                                              height={30}
+                                            />
+                                          </div>
+                                        </div>
                                         <p className="topcard-txt">
                                           {itemchild.lu_name}
                                         </p>
@@ -404,22 +832,42 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                                               }}
                                             >
                                               <Image
-                                                src={BoosterUpArrow}
+                                                src={
+                                                  paaData?.data?.version == 2
+                                                    ? v2BoosterUpArrow
+                                                    : BoosterUpArrow
+                                                }
                                                 alt="Coin Icon"
                                               />
                                             </div>
 
                                             <div
+                                              // ${sub?.enable ? "" : "bggrey"}
                                               className={`${
                                                 {
-                                                  0: "booster-feedback-topcard5",
-                                                  1: "booster-feedback-topcard6",
-                                                  2: "booster-feedback-topcard7",
+                                                  0: "booster-feedback-topcard5 ",
+                                                  1: "booster-feedback-topcard6 ",
+                                                  2: "booster-feedback-topcard7 ",
                                                 }[itemsub] || ""
-                                              } ${sub?.enable ? "" : "bggrey"}`}
+                                              }${
+                                                sub?.enable == true
+                                                  ? "lockedPaa-card"
+                                                  : sub?.tag === "Proficient"
+                                                  ? sub?.lu_id === borderCardLu
+                                                    ? "proficient-card proficient-card-border"
+                                                    : "proficient-card"
+                                                  : sub?.tag === "Need Practice"
+                                                  ? sub?.lu_id === borderCardLu
+                                                    ? "needspractice-card needspractice-card-border"
+                                                    : "needspractice-card"
+                                                  : ""
+                                              } 
+                                             
+                                              
+                                              `}
                                             >
                                               <div className="dfac1">
-                                                {sub?.tag ? (
+                                                {/* {sub?.tag ? (
                                                   <button
                                                     className={
                                                       sub?.tag == "Proficient"
@@ -433,6 +881,66 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                                                     {sub?.tag}
                                                   </button>
                                                 ) : null}
+                                                 */}
+                                                <div className="paa-tag-button">
+                                                  <div>
+                                                    {sub?.enable == false ? (
+                                                      sub?.tag ? (
+                                                        <div
+                                                          style={{
+                                                            display: "flex",
+                                                            alignItems:
+                                                              "center",
+                                                            gap: "5px",
+                                                          }}
+                                                        >
+                                                          {!checkLuIdExists(
+                                                            group?.lu_id
+                                                          ) && (
+                                                            <div>
+                                                              <Image
+                                                                src={lucircle}
+                                                                width={30}
+                                                                height={30}
+                                                              />
+                                                            </div>
+                                                          )}
+                                                          <button
+                                                            className={
+                                                              sub?.tag ===
+                                                              "Proficient"
+                                                                ? "proficient"
+                                                                : sub?.tag ===
+                                                                  "Need Practice"
+                                                                ? "needspractice"
+                                                                : ""
+                                                            }
+                                                          >
+                                                            {sub?.tag}
+                                                          </button>
+                                                        </div>
+                                                      ) : null
+                                                    ) : (
+                                                      <button className="lockedPaa">
+                                                        Locked
+                                                      </button>
+                                                    )}
+                                                  </div>
+
+                                                  <div>
+                                                    {/* Resourcebox
+LockedPaa */}
+                                                    <Image
+                                                      src={
+                                                        sub?.enable == true
+                                                          ? LockedPaa
+                                                          : Resourcebox
+                                                      }
+                                                      width={30}
+                                                      height={30}
+                                                    />
+                                                  </div>
+                                                </div>
                                                 <p className="topcard-txt">
                                                   {sub.lu_name}
                                                 </p>
@@ -451,17 +959,40 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                                               }}
                                             >
                                               <Image
-                                                src={BoosterUpBigArrow}
+                                                src={
+                                                  paaData?.data?.version == 2
+                                                    ? v2BoosterUpBigArrow
+                                                    : BoosterUpBigArrow
+                                                }
                                                 alt="Coin Icon"
                                               />
                                             </div>
                                             <div
-                                              className={`booster-feedback-topcard5 ${
-                                                sub?.enable ? "" : "bggrey"
-                                              }`}
+                                              //  ${
+                                              //   sub?.enable ? "" : "bggrey"
+                                              // }
+                                              className={`booster-feedback-topcard5  
+                                                ${
+                                                  sub?.enable == true
+                                                    ? "lockedPaa-card"
+                                                    : sub?.tag === "Proficient"
+                                                    ? sub?.lu_id ===
+                                                      borderCardLu
+                                                      ? "proficient-card proficient-card-border"
+                                                      : "proficient-card"
+                                                    : sub?.tag ===
+                                                      "Need Practice"
+                                                    ? sub?.lu_id ===
+                                                      borderCardLu
+                                                      ? "needspractice-card needspractice-card-border"
+                                                      : "needspractice-card"
+                                                    : ""
+                                                } 
+                                               
+                                              `}
                                             >
                                               <div className="dfac1">
-                                                {sub?.tag ? (
+                                                {/* {sub?.tag ? (
                                                   <button
                                                     className={
                                                       sub?.tag == "Proficient"
@@ -474,7 +1005,66 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                                                   >
                                                     {sub?.tag}
                                                   </button>
-                                                ) : null}
+                                                ) : null} */}
+                                                <div className="paa-tag-button">
+                                                  <div>
+                                                    {sub?.enable == false ? (
+                                                      sub?.tag ? (
+                                                        <div
+                                                          style={{
+                                                            display: "flex",
+                                                            alignItems:
+                                                              "center",
+                                                            gap: "5px",
+                                                          }}
+                                                        >
+                                                          {!checkLuIdExists(
+                                                            group?.lu_id
+                                                          ) && (
+                                                            <div>
+                                                              <Image
+                                                                src={lucircle}
+                                                                width={30}
+                                                                height={30}
+                                                              />
+                                                            </div>
+                                                          )}
+                                                          <button
+                                                            className={
+                                                              sub?.tag ===
+                                                              "Proficient"
+                                                                ? "proficient"
+                                                                : sub?.tag ===
+                                                                  "Need Practice"
+                                                                ? "needspractice"
+                                                                : ""
+                                                            }
+                                                          >
+                                                            {sub?.tag}
+                                                          </button>
+                                                        </div>
+                                                      ) : null
+                                                    ) : (
+                                                      <button className="lockedPaa">
+                                                        Locked
+                                                      </button>
+                                                    )}
+                                                  </div>
+
+                                                  <div>
+                                                    {/* Resourcebox
+LockedPaa */}
+                                                    <Image
+                                                      src={
+                                                        sub?.enable == true
+                                                          ? LockedPaa
+                                                          : Resourcebox
+                                                      }
+                                                      width={30}
+                                                      height={30}
+                                                    />
+                                                  </div>
+                                                </div>
                                                 <p className="topcard-txt">
                                                   {sub.lu_name}
                                                 </p>
@@ -498,44 +1088,81 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
       </div>
 
       <div className="btn-container" style={{ marginTop: "50px" }}>
-
-        {paaData?.data?.topic_bar?.label < 3 && (
-          paaData?.data?.review ? (
+        {paaData?.data?.topic_bar?.label < 3 &&
+          (paaData?.data?.review ? (
             <>
-            {(quizlength < 1 && paaData?.data?.version === 2) && <div></div>}
-            <button className="btn-lft" onClick={handleReview}>
-              Review My Attempt
-            </button>
-          </>
+              {quizlength < 1 && paaData?.data?.version == 2 && <div></div>}
+              {/* <button className="btn-lft" onClick={handleReview}> */}
+              <button
+                className={paaData?.data?.version == 2
+                    ? "v2-btn-lft"
+                    : "btn-lft"
+                }
+                onClick={handleReview}
+              >
+                Review My Attempt
+              </button>
+            </>
           ) : (
             <div></div>
-          )
-        )}
+          ))}
 
         {paaData?.data?.topic_bar?.label == 3 ? (
           paaData?.data?.review ? (
-          <>
-            <div></div>
-            <button className="btn-lft" onClick={paaData?.data?.review ? handleReview : null}>
-              Review My Attempt
-            </button>
-          </>
+            <>
+              <div></div>
+              <button
+                className="btn-lft"
+                onClick={paaData?.data?.review ? handleReview : null}
+              >
+                Review My Attempt
+              </button>
+            </>
           ) : (
             <div></div>
           )
         ) : quizlength > 0 && paaData?.data?.booster_enable ? (
-          <button className="btn-rgt" onClick={handleBoostClick}>
+          <button
+            className={paaData?.data?.version == 2 ? "v2-btn-rgt" : "btn-rgt"}
+            onClick={handleBoostClick}
+          >
             {paaData?.data?.version == 2 ? "Boost to Mastery" : "Boost"}
           </button>
-        ) : (!(quizlength < 1 && paaData?.data?.version === 2) && (
+        ) : (
+          !(quizlength < 1 && paaData?.data?.version === 2) && (
+            // <button className="btn-rgt" onClick={handleBoostClickpopup}>
             <button className="btn-rgt" onClick={handleBoostClickpopup}>
               Boost
             </button>
-          ))
-        }
+          )
+        )}
       </div>
 
+      {/* <button
+              className={!(quizlength < 1 && paaData?.data?.version == 2) ? "v2-btn-rgt" : "btn-rgt"}
+              onClick={handleBoostClickpopup}
+            >
+              Boost
+            </button> */}
+      {/* v2-btn-rgt */}
       {infoCoin && (
+        // <div className="popup-overlay" onClick={() => setInfoCoin(false)}>
+        //   <div className=" bosster-gini-popup-box bg-gradian backgroundImage4">
+        //     <div
+        //       className="popup-header"
+        //       style={{ justifyContent: "space-between" }}
+        //     >
+        //       <div className="popup-header-left"></div>
+        //       <button
+        //         className="close-btn"
+        //         style={{ position: "relative" }}
+        //         onClick={() => setInfoCoin(false)}
+        //       >
+        //         <RxCross2 />
+        //       </button>
+        //     </div>
+        //   </div>
+        // </div>
         <div className="popup-overlay" onClick={() => setInfoCoin(false)}>
           <div
             className=" bosster-gini-popup-box bg-gradian backgroundImage4"
@@ -545,7 +1172,7 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
               style={{ justifyContent: "space-between" }}
             >
               <div className="popup-header-left"></div>
-              <button
+              <button 
                 className="close-btn"
                 style={{ position: "relative" }}
                 onClick={() => setInfoCoin(false)}
@@ -553,8 +1180,55 @@ const BoosterRemedial = ({ homeId,resourceValue }) => {
                 <RxCross2 />
               </button>
             </div>
+            <div style={{ textAlign: "center", width:'80%' , position:'relative', left:'70px' , top:'-20px'}}>
+              <h2 style={{ fontWeight: "bold" }}>Great job growing so far!</h2>
+              <p style={{color:'#5E5E5E'}}>
+                Prepare and revise this topic while you wait, your booster will be back soon.
+              </p>
+              <div className="popup-timer-container">
+  <div className="popup-timer-box">{hours}</div>
+  <div className="popup-timer-dot">:</div>
+  <div className="popup-timer-box">{minutes}</div>
+  <div className="popup-timer-dot">:</div>
+  <div className="popup-timer-box">{seconds}</div>
+</div>
+            </div>
           </div>
         </div>
+      )}
+
+      {advancedChallenges && (
+
+<div className="popup-overlay">
+<div className="quiz-popup-box bg-gradian backgroundImage5" style={{width:'400px', minHeight:'400px'}} ref={popupRef}>
+    <div
+    className="popup-header"
+    style={{ justifyContent: "space-between" }}
+    >
+    <h3> Hey Explorer! </h3>
+    <button
+      className="close-btn"
+      style={{ position: "relative" }}
+      onClick={() => setAdvancedChallenges(false)}
+    >
+      <RxCross2 />
+    </button>
+    </div>
+  <div  className="notassignedpopupimg">
+    <Image
+      src={TreePopup}
+      alt="TreePopup"
+      className="progress-popup-icon"
+    />
+  </div>
+<div className="button-icon" style={{ marginTop: "30px" }}>
+  <p style={{fontWeight:"700" , width:'70%' , margin:'0 auto'}}>You are doing great!</p>
+  <p> You are Proficient with a solid grasp of all concepts.
+    Now is the time to push yourself with advanced challenges and aim for Mastery.</p>
+</div>
+</div>
+</div>
+
       )}
 
       {isLoader ? <LoaderPaa /> : ""}
