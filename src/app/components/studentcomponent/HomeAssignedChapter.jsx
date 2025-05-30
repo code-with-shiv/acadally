@@ -1302,6 +1302,14 @@ const ReadinessPopupBox = ({
         {/* <button className="next-btn" style={{width:'70px'}}>
           <Image src={Resourcebox} alt="Discovery Coins" width={30} height={30} />
         </button> */}
+
+{popType == "Quest" && (
+        <button className="next-btn" style={{width:'70px'}} onClick={() => {
+            handleQuestionRedirect(1);
+          }}>
+          <Image src={Resourcebox} alt="Discovery Coins" width={30} height={30} />
+        </button>
+)}
         <button
           onClick={() => {
             handleQuestionRedirect(0);
