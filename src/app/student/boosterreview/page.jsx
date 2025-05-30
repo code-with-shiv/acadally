@@ -7,9 +7,10 @@ import { useSearchParams } from 'next/navigation';
 export default function Review() {
 
   const searchParams = useSearchParams();
+  const [startpaaValue,setstartpaavalue] = useState(0);
   const idparam = searchParams.get("home");
   const resourceValueparam = searchParams.get("resourceValue");
-
+  const startpaaparam = searchParams.get("start");
    const [pageStatus, setPageStatus] = useState('');
       const pagestatusparam = searchParams.get("pagestatus");
 
@@ -22,10 +23,11 @@ useEffect(() => {
   idparam ? setHomeId(idparam) : 0;
   resourceValueparam ? setResourceValue(resourceValueparam) : 0;
   pagestatusparam ? setPageStatus(pagestatusparam) : '';
-}, [idparam,resourceValueparam,pagestatusparam]);
+  startpaaparam ? setstartpaavalue(startpaaparam) : 0;
+}, [idparam,resourceValueparam,pagestatusparam,startpaaparam]);
   return (
     <div >
-      <BoosterReview homeId={homeId} resourceValue={resourceValue} pageStatus={pageStatus}/>
+      <BoosterReview homeId={homeId} resourceValue={resourceValue} pageStatus={pageStatus} startpaaValue={startpaaValue}/>
   </div>
   );
 }

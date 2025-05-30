@@ -120,7 +120,7 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus }) => {
 
   const handleBoostClick = () => {
     setIsloader(true);
-    router.push(`/student/boosterquiz?home=${homeId}`); // Update with your desired route
+    router.push(`/student/boosterquiz?home=${homeId}&start=1`); // Update with your desired route
   };
   const handleBoostClickpopup = () => {
     setInfoCoin(true);
@@ -211,7 +211,7 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus }) => {
   const handleReview = () => {
     setIsloader(true);
     router.push(
-      `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}`
+      `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&start=1`
     );
   };
 

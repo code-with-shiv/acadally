@@ -9,17 +9,20 @@ export default function Paa() {
     const searchParams = useSearchParams();
     const idparam = searchParams.get("id");
     const homeparam = searchParams.get("home");
+    const startpaaparam = searchParams.get("start");
     const[pathId,setPathId] = useState(0);
+     const [startpaaValue,setstartpaavalue] = useState(0);
     const[homeId,setHomeId] = useState(0);
 
     useEffect(() => {
         // Set state based on query parameters
         idparam ? setPathId(idparam) : 0;
         homeparam? setHomeId(homeparam) : 0;
-      }, [idparam]);
+        startpaaparam ? setstartpaavalue(startpaaparam) : 0;
+      }, [idparam,startpaaparam]);
   return (
     <div >
-      <BoosterPaa pathId={pathId} homeId={homeId}/>
+      <BoosterPaa pathId={pathId} homeId={homeId} startpaaValue={startpaaValue}/>
   </div>
   );
 }

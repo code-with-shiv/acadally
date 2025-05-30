@@ -10,7 +10,7 @@ import axiosInstance from "../../auth";
 import { useRouter } from "next/navigation";
 import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
 
-const BoosterPaa = ({ pathId, homeId }) => {
+const BoosterPaa = ({ pathId, homeId,startpaaValue }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -55,7 +55,7 @@ const BoosterPaa = ({ pathId, homeId }) => {
   const PaaReview = () => {
     setIsloader(true);
     router.push(
-      `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}`
+      `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&start=${startpaaValue}`
     );
   };
   const startPaaTest = async () => {
