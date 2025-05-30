@@ -41,7 +41,8 @@ const ResourceList = ({
   balanceData,
   setCallBuyHome,
   handleBuyGem,
-  resourceValue
+  resourceValue,
+  pageStatus
 }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
@@ -94,29 +95,67 @@ const [isBookmarked, setIsBookmarked] = useState(false);
       return;
     }
 
+    // if (resourceInfo.having_PE ) {
+    //   setShowAttemptPopup(true);
+    // } else if (resourceInfo.having_PAA && resourceInfo.topic_state !== "master") {
+    //   setShowBoosterPopup(true);
+    // } else {
+      handleResourceNavigation();
+    // }
+
+  };
+
+  const handleVideos = () => {
+    const resourceInfo = resourceData?.data[0];
+
+    // if (!resourceInfo) {
+    //   // handleResourceNavigation();
+    //   return;
+    // }
+
     if (resourceInfo.having_PE ) {
       setShowAttemptPopup(true);
     } else if (resourceInfo.having_PAA && resourceInfo.topic_state !== "master") {
       setShowBoosterPopup(true);
     } else {
-      handleResourceNavigation();
+      // handleResourceNavigation();
+      setShowVideoPlayer(false)
     }
-
-  };
-
+  }
 // Add this helper function to handle navigation
 const handleResourceNavigation = () => {
-  const queryParams = new URLSearchParams({
-    chapterid: chapterId,
-    sectionid: sectionId, 
-    courseid: courseId,
-    chaptername: chapterName,
-    home: resourceValue,
-    schoolid: schoolId,
-    subjectname: subjectName
-  });
-
-  router.push(`/student/resources?${queryParams.toString()}`);
+  if(pageStatus == "booster"){
+    handleBoosterRedirect();
+  }else if(pageStatus == "progress"){
+    setIsloader(true);
+    const queryParams = new URLSearchParams({
+      chapterid: chapterId,
+      courseid: courseId,
+    });
+  // pageStatus
+    router.push(`/student/progresschapter?${queryParams.toString()}`);
+  }else if(pageStatus == 'homequest'){
+    setIsloader(true);
+    // ${topic_id}1
+    router.push(
+      `/student?courseId=${courseId}&chapterId=${topicId}1`
+    );
+  }else{
+    setIsloader(true);
+    const queryParams = new URLSearchParams({
+      chapterid: chapterId,
+      sectionid: sectionId, 
+      courseid: courseId,
+      chaptername: chapterName,
+      home: resourceValue,
+      schoolid: schoolId,
+      subjectname: subjectName
+    });
+  // pageStatus
+    router.push(`/student/resources?${queryParams.toString()}`);
+  
+  }
+  
 };
   const handleQuestQuiz = (
     topicId,
@@ -146,10 +185,11 @@ const handleResourceNavigation = () => {
 
     // setGems(required_gem);
     
-    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Quest&home=3&resourceValue=${resourceValue}&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`;
+    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Quest&home=3&resourceValue=${resourceValue}&chapterName=${chapterName}&topic=${topicName}&pagestatus=${pageStatus}&subject=${subjectName}`;
     // setTestUrl(redirectUrl);
     console.log("Redirect URL:", redirectUrl);
     if (is_topic_submit == false && totalGems < required_gem) {
+      setIsloader(false);
       setOopspopShow(true);
     } else if (is_topic_submit == false) {
       // setQuestPopShow(true);
@@ -292,7 +332,7 @@ const handleResourceNavigation = () => {
 
       if (response.data.status == "Success") {
         localStorage.setItem("paa", JSON.stringify(response.data));
-        router.push(`/student/booster?home=3&resourceValue=${resourceValue}`);
+        router.push(`/student/booster?home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}`);
       }
     } catch (error) {
       // setBoosterResponseIsLoader(false);
@@ -300,8 +340,6 @@ const handleResourceNavigation = () => {
       setIsloader(false);
       console.error("Error starting PAA test:", error);
     }
-
-    
   };
 
 
@@ -321,19 +359,19 @@ const handleResourceNavigation = () => {
     if(testType == "PE"){
 
       router.push(
-        `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${testType}&chapter_id=${chapterId}&topic_id=${topicId}&home=3&resourceValue=${resourceValue}&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`
+        `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${testType}&chapter_id=${chapterId}&topic_id=${topicId}&home=3&resourceValue=${resourceValue}&chapterName=${chapterName}&topic=${topicName}&pagestatus=${pageStatus}&subject=${subjectName}`
       );
     }else if(testType == "CLT"){
 
       const lu_ids_on_that_topic = resourceData?.data[0]?.lus?.map(lu => lu.lu_id)?.join(',') || '';
       router.push(
-        `/student/reviewquestion?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&home=3&resourceValue=${resourceValue}&topicId=${topicId}&lu_ids=${lu_ids_on_that_topic}&topicname=${topicName}&chapterName=${chapterName}&subject=${subjectName}`
+        `/student/reviewquestion?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&home=3&resourceValue=${resourceValue}&topicId=${topicId}&lu_ids=${lu_ids_on_that_topic}&topicname=${topicName}&chapterName=${chapterName}&pagestatus=${pageStatus}&subject=${subjectName}`
       );
 
     }else if(testType == "PAA"){
       // http://localhost:3000/student/boosterreview?booster_key=342_263_LU001309&chapterid=319&sectionid=12&courseid=14&topicid=342&version=1&home=1
       router.push(
-            `/student/boosterreview?&chapterid=${chapterId}&sectionid=${sectionId}&courseid=${courseId}&topicid=${topicId}&home=3&resourceValue=${resourceValue}&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`
+            `/student/boosterreview?&chapterid=${chapterId}&sectionid=${sectionId}&courseid=${courseId}&topicid=${topicId}&home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`
           );
       // router.push(
       //   `/student/reviewquestion?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&home=3&resourceValue=${resourceValue}&topicId=${topicId}&lu_ids=${lu_ids_on_that_topic}&topicname=${topicName}&chapterName=${chapterName}&subject=${subjectName}`
@@ -695,7 +733,10 @@ useEffect(() => {
           left: "20px",
         }}
       >
-        <span style={{ cursor: "pointer" }} onClick={() => setShowVideoPlayer(false)}>
+        {/* setShowVideoPlayer(false) */}
+        <span style={{ cursor: "pointer" }}
+        onClick={() => handleVideos()}
+        >
           <Image src={backArrowImg} alt="Back" />
         </span>
       </div>
@@ -777,6 +818,8 @@ useEffect(() => {
           {topicName}
         </h2>
       </div>
+
+{resourceData?.data[0]?.is_valid_plan == true && (
       <div className="resourcesContainerTopic">
       <div style={{ display: "flex", alignItems: "center" }}>
         <Image
@@ -795,7 +838,7 @@ useEffect(() => {
             </div>
             {/* resourceData?.data[0]?.is_valid_plan  */}
             {resourceData?.data[0]?.video_count > 0 && (
-            <button className="viewResourceButton" onClick={() => resourceData?.data[0]?.is_valid_plan ? setShowVideoPlayer(true) : setShowUpgradePopup(true)}> 
+            <button className="viewResourceButton" onClick={() => resourceData?.data[0]?.is_valid_plan ? setShowVideoPlayer(true) : setShowUpgradePopup(true)}>
               <span>
                 Watch Videos
                 <FiChevronRight style={{ color: "#FF8A00", fontSize: 18 }} />
@@ -807,7 +850,9 @@ useEffect(() => {
         </div>
       </div>
     </div>
+)}
 
+{/* 
     <div className="resourcesContainerTopic">
       <div style={{ display: "flex", alignItems: "center" }}>
         <Image
@@ -837,7 +882,7 @@ useEffect(() => {
           </div>
         </div>
       </div>
-    </div>
+    </div> */}
 
    
     <div className="resourcesContainerTopic">
@@ -1000,8 +1045,12 @@ useEffect(() => {
             </p>
 
             <div className="quiz-popup-btn">
+            {/* handleResourceNavigation() */}
               <button
-                onClick={() => handleResourceNavigation()}
+                onClick={() =>{
+                  setShowVideoPlayer(false);
+                  setShowAttemptPopup(false);
+                 }}
                 className="cancel-btn"
               >
                 Later
@@ -1072,10 +1121,11 @@ useEffect(() => {
               Now that you’ve prepared this topic, do you want to attempt its
               booster?
             </p>
-
+            {/* handleResourceNavigation() */}
             <div className="quiz-popup-btn">
               <button
-                onClick={() => handleResourceNavigation()}
+                onClick={() => {setShowVideoPlayer(false);
+                  setShowBoosterPopup(false);}}
                 className="btn-lft"
               >
                 Later

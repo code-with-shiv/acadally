@@ -219,7 +219,7 @@ const ProfilePage = ({ subjectData }) => {
                 </p>
               </div>
 
-              <div
+              {/* <div
                 className="profile-download-btn"
                 onClick={() => {
                   setShowDownloadPopup(true);
@@ -242,7 +242,7 @@ const ProfilePage = ({ subjectData }) => {
                   </p>
                   <FiChevronRight />
                 </div>
-              </div>
+              </div> */}
             </div>
 
             {/* Badge Cards Section */}
