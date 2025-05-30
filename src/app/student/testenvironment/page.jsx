@@ -758,8 +758,12 @@ const Quiz = () => {
         : popupType == "Readiness"
         ? "CRQ"
         : "";
+
+
+        // /student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${testType}&chapter_id=${chapterId}&topic_id=${topicId}&home=3&resourceValue=${resourceValue}&chapterName=${chapterName}&topic=${topicName}&pagestatus=${pageStatus}&subject=${subjectName}
+
     router.push(
-      `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&topic_id=${topicId}`
+      `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&topic_id=${topicId}&chapterName=${chapterNameParam}&topic=${Topicparam}&subject=${Subjectparam}`
     );
   };
 

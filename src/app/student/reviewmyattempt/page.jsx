@@ -242,7 +242,6 @@ const Quiz = () => {
         );
       } else if (homeId == 3) {
 
-
         router.push(
           `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${reviewTopicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
         )
