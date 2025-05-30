@@ -107,7 +107,7 @@ const Progress = ({
   const [isBoostersubjectName, setIsBoostersubjectName] = useState("");
   const [isBoosterchapterName, setIsBoosterchapterName] = useState("");
   const [isBoosterheading, setIsBoosterheading] = useState("");
-
+const[topicidResource,settopicidResource] = useState(0);
   // Add refs for modal containers
   const modalRef = useRef(null);
   const questPopupRef = useRef(null);
@@ -206,6 +206,7 @@ const Progress = ({
     const totalGems = balanceData.data.cur_gems;
 
     setGems(required_gem);
+    settopicidResource(topicId);
     let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Quest&home=2&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`;
     setTestUrl(redirectUrl);
     if (is_topic_submit == false && totalGems < required_gem) {
@@ -946,7 +947,7 @@ const Progress = ({
                             item.topic_name,
                             progressChapterDataTab.data.school_id,
                             progressChapterDataTab.data.section_id,
-                            item.lu_ids_on_that_topic,
+                            [],
                             progressChapterDataTab?.data?.chapter_name,
                             progressChapterDataTab?.data?.subject_name
                           )
@@ -1189,20 +1190,22 @@ const Progress = ({
               </div>
               <div className="popup-footer">
                 {/* href={testUrl} */}
+                <div style={{display:'flex', gap:'10px' , width:'100%' , flexDirection:'column' , alignItems:'center'}}>
                 <div style={{display:'flex', gap:'10px' , width:'100%'}}>
-                <button className="next-btn" style={{width:'70px'}} onClick={() =>
+
+                <button className="next-btn" style={{width:'70px'}} onClick=  {() =>
                           handleReviewQuestQuiz(
-                            topic_id,
+                            topicidResource,
                             topicName,
                             progressChapterDataTab.data.school_id,
                             progressChapterDataTab.data.section_id,
-                            item.lu_ids_on_that_topic,
+                            [],
                             progressChapterDataTab?.data?.chapter_name,
                             progressChapterDataTab?.data?.subject_name
                           )
                         }>
-          <Image src={Resourcebox} alt="Discovery Coins" width={30} height={30} />
-        </button>
+                  <Image src={Resourcebox} alt="Discovery Coins" width={30} height={30} />
+                </button>
                 <button
                   onClick={() => {
                     handleQuestionRedirect();
@@ -1224,6 +1227,11 @@ const Progress = ({
                     </>
                   )}
                 </button>
+                
+            
+
+                </div>
+                
                 <div className="three-dots">
                   <span
                     style={{

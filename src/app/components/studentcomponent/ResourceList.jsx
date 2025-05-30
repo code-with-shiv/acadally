@@ -185,10 +185,11 @@ const handleResourceNavigation = () => {
 
     // setGems(required_gem);
     
-    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Quest&home=3&resourceValue=${resourceValue}&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`;
+    let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Quest&home=3&resourceValue=${resourceValue}&chapterName=${chapterName}&topic=${topicName}&pagestatus=${pageStatus}&subject=${subjectName}`;
     // setTestUrl(redirectUrl);
     console.log("Redirect URL:", redirectUrl);
     if (is_topic_submit == false && totalGems < required_gem) {
+      setIsloader(false);
       setOopspopShow(true);
     } else if (is_topic_submit == false) {
       // setQuestPopShow(true);
@@ -331,7 +332,7 @@ const handleResourceNavigation = () => {
 
       if (response.data.status == "Success") {
         localStorage.setItem("paa", JSON.stringify(response.data));
-        router.push(`/student/booster?home=3&resourceValue=${resourceValue}`);
+        router.push(`/student/booster?home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}`);
       }
     } catch (error) {
       // setBoosterResponseIsLoader(false);
@@ -339,8 +340,6 @@ const handleResourceNavigation = () => {
       setIsloader(false);
       console.error("Error starting PAA test:", error);
     }
-
-    
   };
 
 
@@ -360,19 +359,19 @@ const handleResourceNavigation = () => {
     if(testType == "PE"){
 
       router.push(
-        `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${testType}&chapter_id=${chapterId}&topic_id=${topicId}&home=3&resourceValue=${resourceValue}&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`
+        `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${testType}&chapter_id=${chapterId}&topic_id=${topicId}&home=3&resourceValue=${resourceValue}&chapterName=${chapterName}&topic=${topicName}&pagestatus=${pageStatus}&subject=${subjectName}`
       );
     }else if(testType == "CLT"){
 
       const lu_ids_on_that_topic = resourceData?.data[0]?.lus?.map(lu => lu.lu_id)?.join(',') || '';
       router.push(
-        `/student/reviewquestion?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&home=3&resourceValue=${resourceValue}&topicId=${topicId}&lu_ids=${lu_ids_on_that_topic}&topicname=${topicName}&chapterName=${chapterName}&subject=${subjectName}`
+        `/student/reviewquestion?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&home=3&resourceValue=${resourceValue}&topicId=${topicId}&lu_ids=${lu_ids_on_that_topic}&topicname=${topicName}&chapterName=${chapterName}&pagestatus=${pageStatus}&subject=${subjectName}`
       );
 
     }else if(testType == "PAA"){
       // http://localhost:3000/student/boosterreview?booster_key=342_263_LU001309&chapterid=319&sectionid=12&courseid=14&topicid=342&version=1&home=1
       router.push(
-            `/student/boosterreview?&chapterid=${chapterId}&sectionid=${sectionId}&courseid=${courseId}&topicid=${topicId}&home=3&resourceValue=${resourceValue}&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`
+            `/student/boosterreview?&chapterid=${chapterId}&sectionid=${sectionId}&courseid=${courseId}&topicid=${topicId}&home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`
           );
       // router.push(
       //   `/student/reviewquestion?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&home=3&resourceValue=${resourceValue}&topicId=${topicId}&lu_ids=${lu_ids_on_that_topic}&topicname=${topicName}&chapterName=${chapterName}&subject=${subjectName}`
@@ -819,6 +818,8 @@ useEffect(() => {
           {topicName}
         </h2>
       </div>
+
+{resourceData?.data[0]?.is_valid_plan == true && (
       <div className="resourcesContainerTopic">
       <div style={{ display: "flex", alignItems: "center" }}>
         <Image
@@ -837,7 +838,7 @@ useEffect(() => {
             </div>
             {/* resourceData?.data[0]?.is_valid_plan  */}
             {resourceData?.data[0]?.video_count > 0 && (
-            <button className="viewResourceButton" onClick={() => resourceData?.data[0]?.is_valid_plan ? setShowVideoPlayer(true) : setShowUpgradePopup(true)}> 
+            <button className="viewResourceButton" onClick={() => resourceData?.data[0]?.is_valid_plan ? setShowVideoPlayer(true) : setShowUpgradePopup(true)}>
               <span>
                 Watch Videos
                 <FiChevronRight style={{ color: "#FF8A00", fontSize: 18 }} />
@@ -849,7 +850,9 @@ useEffect(() => {
         </div>
       </div>
     </div>
+)}
 
+{/* 
     <div className="resourcesContainerTopic">
       <div style={{ display: "flex", alignItems: "center" }}>
         <Image
@@ -879,7 +882,7 @@ useEffect(() => {
           </div>
         </div>
       </div>
-    </div>
+    </div> */}
 
    
     <div className="resourcesContainerTopic">

@@ -149,10 +149,12 @@ useEffect(() => {
 
   useEffect(() => {
     if (coinStatus) {
+      console.log('decreaseValuedecreaseValuedecreaseValue',decreaseValue);
       setIncrease(increaseValue);
       setDecrease(decreaseValue);
     }
     if (gemStatus) {
+      console.log('decreaseGemsValue',decreaseGemsValue);
       setIncreaseGems(increaseGemsValue);
       setDecreaseGems(decreaseGemsValue);
     }
@@ -225,6 +227,8 @@ useEffect(() => {
 
   useEffect(() => {
     let timer;
+    console.log('decreasecoinssssssssssssssssssss',decrease);
+    console.log('initialCoin',initialCoin);
     if (decrease && curCoins > initialCoin - decrease) {
       timer = setInterval(() => {
         setCurCoins((prevCoins) => Math.max(prevCoins - 1, 0));
@@ -234,6 +238,7 @@ useEffect(() => {
     } else {
       clearInterval(timer);
       if (decrease) {
+        console.log('initialCoin decrease',initialCoin - decrease);
         setinitialCoin(initialCoin - decrease);
       } // Stop the timer if conditions are not met
     }
@@ -264,6 +269,7 @@ useEffect(() => {
   // Auto-decrement curGems only if decreaseGems is true and curGems is greater than 0
   useEffect(() => {
     let timer;
+    console.log('decreaseGemssss',decreaseGems);
     if (decreaseGems && curGems > 0) {
       timer = setInterval(() => {
         setCurGems((prevGems) => Math.max(prevGems - 1, 0)); // Decrement by 1 but not below 0
