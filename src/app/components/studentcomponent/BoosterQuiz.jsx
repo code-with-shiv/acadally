@@ -120,18 +120,7 @@ const BoosterQuiz = ({ homeId,startpaaValue }) => {
           setBoosterModule(response?.data?.data?.booster_module);
         }
 
-        if (response?.data?.data?.boost_flag == true) {
-          setShowSubmitPopup(false);
-          if (response.data.data.submit == true) {
-            setShowNextQuestion(true);
-          } else {
-            setShowNextQuestion(false);
-          }
-          setIsBeginnerpopup(true);
-          // step in [1,2]and len(booster_module)>0 and submit False
-        }else if
-        ((response?.data?.data?.step == 1 || response?.data?.data?.step == 2) && response?.data?.data?.booster_module?.length > 0 && response?.data?.data?.submit == false)
-        
+         if((response?.data?.data?.step == 1 || response?.data?.data?.step == 2) && response?.data?.data?.booster_module?.length > 0 && response?.data?.data?.submit == false)        
         {
           setShowSubmitPopup(false);
           if (response.data.data.submit == true) {
@@ -141,6 +130,7 @@ const BoosterQuiz = ({ homeId,startpaaValue }) => {
           }
           // setIsBeginnerpopup(true);
           setReadingWomenpopup(true);
+
         }else if (
           response.data.data.topic_before == 0 &&
           response.data.data.topic_after == 1
@@ -168,6 +158,15 @@ const BoosterQuiz = ({ homeId,startpaaValue }) => {
           response.data.data.topic_after == 3
         ) {
           router.push(`/student/advancepaa?id=3&home=${homeId}&start=${startpaaValue}`);
+        }else if (response?.data?.data?.boost_flag == true) {
+          setShowSubmitPopup(false);
+          if (response.data.data.submit == true) {
+            setShowNextQuestion(true);
+          } else {
+            setShowNextQuestion(false);
+          }
+          setIsBeginnerpopup(true);
+          // step in [1,2]and len(booster_module)>0 and submit False
         } else if (response.data.data.submit == true) {
           router.push(
             `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&only_topic=1&start=${startpaaValue}`

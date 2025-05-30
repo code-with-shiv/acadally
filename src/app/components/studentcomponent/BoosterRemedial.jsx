@@ -1652,7 +1652,9 @@ LockedPaa */}
             <>
               <div></div>
               <button
-                className="btn-lft"
+                className={
+                  paaData?.data?.version == 2 ? "v2-btn-lft" : "btn-lft"
+                }
                 onClick={paaData?.data?.review ? handleReview : null}
               >
                 Review My Attempt
