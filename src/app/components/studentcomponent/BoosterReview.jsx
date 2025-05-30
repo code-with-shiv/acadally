@@ -23,7 +23,7 @@ import DOMPurify from "dompurify";
 import boosterLUicon from "../../../../public/images/studentimg/boosterLUicon.svg";
 import greenflag from "../../../../public/images/studentimg/greenflag.svg";
 // Component for rendering the question and handling quiz logic
-const BoosterReview = ({ homeId,resourceValue }) => {
+const BoosterReview = ({ homeId,resourceValue,pageStatus }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -45,6 +45,8 @@ const BoosterReview = ({ homeId,resourceValue }) => {
   const [subjectName, setSubjectName] = useState("");
   const [paaVersion, setPaaVersion] = useState(homeId);
   const [luList, setLuList] = useState([]);
+
+
   // Extract parameters from the URL
   const chapterId = searchParams.get("chapterid");
   const sectionId = searchParams.get("sectionid");
@@ -209,7 +211,7 @@ const BoosterReview = ({ homeId,resourceValue }) => {
     if (homeId == 3) {
 
       router.push(
-        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${chapterName}&subjectname=${subjectName}&schoolid=${schoolId}`
+        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${chapterName}&subjectname=${subjectName}&schoolid=${schoolId}`
       )
     }else{
     try {
@@ -429,7 +431,13 @@ const BoosterReview = ({ homeId,resourceValue }) => {
         <div className="dfjs">
           <div className="progressheader">
             <span style={{ display: "flex" }} onClick={handleQuitReview}>
-              <FiArrowLeft className="booster-backicon" />
+              <FiArrowLeft 
+              className={paaVersion == 2
+                              ? "v2-booster-backicon"
+                              : "booster-backicon"
+                          }
+              // "booster-backicon"
+               />
             </span>
             <h2>Booster</h2>
           </div>

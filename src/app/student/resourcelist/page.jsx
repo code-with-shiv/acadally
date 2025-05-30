@@ -241,7 +241,7 @@ console.log("chaptername", chapterName);
       setIncreaseGems(gemCount);
       setIncrease(false);
       setReCallCoins((prevCoin) => (prevCoin === 1 ? 0 : 1));
-      setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+      // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       return response.data;
     } catch (error) {
       setIsPopupOpenBuy(false);

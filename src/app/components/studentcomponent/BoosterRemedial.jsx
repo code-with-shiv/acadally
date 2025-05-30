@@ -6,7 +6,7 @@ import BoosterUpBigArrow from "../../../../public/images/studentimg/BoosterUpBig
 
 import v2BoosterUpArrow from "../../../../public/images/studentimg/v2BoosterUpArrow.svg";
 import v2BoosterUpBigArrow from "../../../../public/images/studentimg/v2BoosterUpBigArrow.svg";
-import TreePopup from "../../../../public/images/studentimg/TreePopup.svg";
+
 import { useRouter } from "next/navigation";
 import ProgressTree from "../../../../public/images/studentimg/ProgressNewTree.svg";
 import ProgressNewPlant from "../../../../public/images/studentimg/ProgressNewPlant.svg";
@@ -24,9 +24,19 @@ import GiniPopupBG from "../../../../public/images/studentimg/GiniPopupBG.png";
 import { version } from "os";
 import { FiArrowLeft } from "react-icons/fi";
 
+import BoosterPopupVideo from "../../../../public/images/studentimg/boosterpopupvideo.svg";
+import BoosterPopupFlashcard from "../../../../public/images/studentimg/boosterpopupflashcard.svg";
+import SaplingPopup from "../../../../public/images/studentimg/SaplingPopup.svg";
+
+import PlantPopup from "../../../../public/images/studentimg/PlantPopup.svg";
+import TreePopup from "../../../../public/images/studentimg/TreePopup.svg";
+
+import MasterPopup from "../../../../public/images/studentimg/MasterPopup.svg";
+
+
 import lucircle from "../../../../public/images/studentimg/lucircle.svg";
 // Component for rendering the question and handling quiz logic
-const BoosterRemedial = ({ homeId, resourceValue }) => {
+const BoosterRemedial = ({ homeId, resourceValue,pageStatus }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -39,7 +49,7 @@ const BoosterRemedial = ({ homeId, resourceValue }) => {
   const [infoCoin, setInfoCoin] = useState(false);
   const [borderCardLu, setBorderCardShowLu] = useState("");
   const [advancedChallenges, setAdvancedChallenges] = useState(true);
-  
+  const [boosterVideocardpopup, setboosterVideocardpopup] = useState(false);
 
   const [timeLeft, setTimeLeft] = useState(24 * 3600); // Default to 24 hours in seconds
   const hours = Math.floor(timeLeft / 3600)
@@ -49,8 +59,6 @@ const minutes = Math.floor((timeLeft % 3600) / 60)
   .toString()
   .padStart(2, "0");
 const seconds = (timeLeft % 60).toString().padStart(2, "0");
-
-
 
   const router = useRouter();
   const popupRef = useRef(null);
@@ -134,7 +142,7 @@ const seconds = (timeLeft % 60).toString().padStart(2, "0");
       );
     } else if (homeId == 3) {
       router.push(
-        `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}`
+        `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}`
       );
     } else {
       router.push(`/student/`);
@@ -227,12 +235,12 @@ useEffect(() => {
               </span>
 
               {/* {paaData?.data?.review && ( */}
-              <span
+              {/* <span
                 onClick={() => handletopicressourcesback()}
                 style={{ cursor: "pointer" }}
               >
                 <Image src={Resourcebox} alt="plant" width={25} height={25} />
-              </span>
+              </span> */}
               {/* )} */}
             </div>
           </div>
@@ -296,7 +304,7 @@ useEffect(() => {
                   <div
                     className={`booster-feedback-topcard2 
                       ${
-                        group?.enable == true
+                        group?.enable == false
                           ? "lockedPaa-card"
                           : group?.tag == "Proficient"
                           ? group?.lu_id == borderCardLu
@@ -312,7 +320,7 @@ useEffect(() => {
                     <div className="dfac1">
                       <div className="paa-tag-button">
                         <div>
-                          {group?.enable == false ? (
+                          {group?.enable == true ? (
                             group?.tag ? (
                               <div
                                 style={{
@@ -349,13 +357,13 @@ useEffect(() => {
                         </div>
 
                         <div>
+                          {group?.enable == false &&(
                           <Image
-                            src={
-                              group?.enable == true ? LockedPaa : Resourcebox
-                            }
+                            src={LockedPaa}
                             width={30}
                             height={30}
                           />
+                        )}
                         </div>
                       </div>
                       <p className="topcard-txt">
@@ -393,7 +401,7 @@ useEffect(() => {
                                   2: "booster-feedback-topcard5 ",
                                 }[itemIndex] || ""
                               } ${
-                                item?.enable == true
+                                item?.enable == false
                                   ? "lockedPaa-card"
                                   : item?.tag == "Proficient"
                                   ? item?.lu_id == borderCardLu
@@ -409,7 +417,7 @@ useEffect(() => {
                               <div className="dfac1">
                                 <div className="paa-tag-button">
                                   <div>
-                                    {item?.enable == false ? (
+                                    {item?.enable == true ? (
                                       item?.tag ? (
                                         <div
                                           style={{
@@ -449,15 +457,13 @@ useEffect(() => {
                                   <div>
                                     {/* Resourcebox
                               LockedPaa */}
+                              {item?.enable == false &&(
                                     <Image
-                                      src={
-                                        item?.enable == true
-                                          ? LockedPaa
-                                          : Resourcebox
-                                      }
+                                      src={LockedPaa}
                                       width={30}
                                       height={30}
                                     />
+                              )}
                                   </div>
                                 </div>
 
@@ -488,7 +494,7 @@ useEffect(() => {
                               // ${item?.enable ? "" : "bggrey"}
                               className={`booster-feedback-topcard3
                                 ${
-                                  item?.enable == true
+                                  item?.enable == false
                                     ? "lockedPaa-card"
                                     : item?.tag === "Proficient"
                                     ? item?.lu_id === borderCardLu
@@ -518,7 +524,7 @@ useEffect(() => {
 
                                 <div className="paa-tag-button">
                                   <div>
-                                    {item?.enable == false ? (
+                                    {item?.enable == true ? (
                                       item?.tag ? (
                                         <div
                                           style={{
@@ -559,15 +565,13 @@ useEffect(() => {
                                   <div>
                                     {/* Resourcebox
 LockedPaa */}
+{item?.enable == false &&(
                                     <Image
-                                      src={
-                                        item?.enable == true
-                                          ? LockedPaa
-                                          : Resourcebox
-                                      }
+                                      src={ LockedPaa}
                                       width={30}
                                       height={30}
                                     />
+)}
                                   </div>
                                 </div>
                                 <p className="topcard-txt">{item.lu_name}</p>
@@ -605,7 +609,7 @@ LockedPaa */}
                                           2: "booster-feedback-topcard6 ",
                                         }[itemIndexchild] || ""
                                       } ${
-                                        itemchild?.enable == true
+                                        itemchild?.enable == false
                                           ? "lockedPaa-card"
                                           : itemchild?.tag === "Proficient"
                                           ? itemchild?.lu_id === borderCardLu
@@ -636,7 +640,7 @@ LockedPaa */}
 
                                         <div className="paa-tag-button">
                                           <div>
-                                            {itemchild?.enable == false ? (
+                                            {itemchild?.enable == true ? (
                                               itemchild?.tag ? (
                                                 <div
                                                   style={{
@@ -681,15 +685,13 @@ LockedPaa */}
                                           <div>
                                             {/* Resourcebox
 LockedPaa */}
+{itemchild?.enable == false &&(
                                             <Image
-                                              src={
-                                                itemchild?.enable == true
-                                                  ? LockedPaa
-                                                  : Resourcebox
-                                              }
+                                              src={LockedPaa}
                                               width={30}
                                               height={30}
                                             />
+)}
                                           </div>
                                         </div>
                                         <p className="topcard-txt">
@@ -723,7 +725,7 @@ LockedPaa */}
                                       //  }
                                       className={`booster-feedback-topcard4
                                         ${
-                                          itemchild?.enable == true
+                                          itemchild?.enable == false
                                             ? "lockedPaa-card"
                                             : itemchild?.tag === "Proficient"
                                             ? itemchild?.lu_id === borderCardLu
@@ -754,7 +756,7 @@ LockedPaa */}
 
                                         <div className="paa-tag-button">
                                           <div>
-                                            {itemchild?.enable == false ? (
+                                            {itemchild?.enable == true ? (
                                               itemchild?.tag ? (
                                                 <div
                                                   style={{
@@ -799,15 +801,13 @@ LockedPaa */}
                                           <div>
                                             {/* Resourcebox
 LockedPaa */}
+{itemchild?.enable == false &&(
                                             <Image
-                                              src={
-                                                itemchild?.enable == true
-                                                  ? LockedPaa
-                                                  : Resourcebox
-                                              }
+                                              src={LockedPaa}
                                               width={30}
                                               height={30}
                                             />
+)}
                                           </div>
                                         </div>
                                         <p className="topcard-txt">
@@ -850,7 +850,7 @@ LockedPaa */}
                                                   2: "booster-feedback-topcard7 ",
                                                 }[itemsub] || ""
                                               }${
-                                                sub?.enable == true
+                                                sub?.enable == false
                                                   ? "lockedPaa-card"
                                                   : sub?.tag === "Proficient"
                                                   ? sub?.lu_id === borderCardLu
@@ -884,7 +884,7 @@ LockedPaa */}
                                                  */}
                                                 <div className="paa-tag-button">
                                                   <div>
-                                                    {sub?.enable == false ? (
+                                                    {sub?.enable == true ? (
                                                       sub?.tag ? (
                                                         <div
                                                           style={{
@@ -930,15 +930,13 @@ LockedPaa */}
                                                   <div>
                                                     {/* Resourcebox
 LockedPaa */}
+{sub?.enable == false &&(
                                                     <Image
-                                                      src={
-                                                        sub?.enable == true
-                                                          ? LockedPaa
-                                                          : Resourcebox
-                                                      }
+                                                      src={LockedPaa}
                                                       width={30}
                                                       height={30}
                                                     />
+)}
                                                   </div>
                                                 </div>
                                                 <p className="topcard-txt">
@@ -973,7 +971,7 @@ LockedPaa */}
                                               // }
                                               className={`booster-feedback-topcard5  
                                                 ${
-                                                  sub?.enable == true
+                                                  sub?.enable == false
                                                     ? "lockedPaa-card"
                                                     : sub?.tag === "Proficient"
                                                     ? sub?.lu_id ===
@@ -1008,7 +1006,7 @@ LockedPaa */}
                                                 ) : null} */}
                                                 <div className="paa-tag-button">
                                                   <div>
-                                                    {sub?.enable == false ? (
+                                                    {sub?.enable == true ? (
                                                       sub?.tag ? (
                                                         <div
                                                           style={{
@@ -1054,15 +1052,13 @@ LockedPaa */}
                                                   <div>
                                                     {/* Resourcebox
 LockedPaa */}
+{sub?.enable == false &&(
                                                     <Image
-                                                      src={
-                                                        sub?.enable == true
-                                                          ? LockedPaa
-                                                          : Resourcebox
-                                                      }
+                                                      src={LockedPaa}
                                                       width={30}
                                                       height={30}
                                                     />
+)}
                                                   </div>
                                                 </div>
                                                 <p className="topcard-txt">
@@ -1197,6 +1193,75 @@ LockedPaa */}
         </div>
       )}
 
+
+
+{boosterVideocardpopup && (
+
+  <div className="popup-overlay" >
+            <div className="quiz-popup-box" style={{minWidth:'450px', minHeight:'350px'}}>
+              <div
+                className="popup-header"
+                style={{ justifyContent: "space-between" }}
+              >
+                <div className="popup-header-left">
+                  <h3
+                    style={{
+                      textAlign: "left",
+                      marginBottom: 12,
+                    }}
+                  >
+                  Difference between temperature and thermometers (LU Name)
+                  </h3>
+                </div>
+                <button
+                  className="close-btn"
+                  style={{ position: "relative" }}
+                  onClick={() => setboosterVideocardpopup(false)}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+              <div className="orange-button-container">
+                <button className="orange-button">
+                  Needs Practice
+                </button>
+              </div>
+              <div className="learning-resources">
+                <div className="resource-card">
+                  <Image
+                        src={BoosterPopupVideo}
+                        alt="Watch Video"
+                        width={90}
+                        height={90}
+                      />
+                  <div style={{ fontWeight: "bold" }}>Watch Video</div>
+                </div>
+                  <div className="resource-card">
+                  <Image
+                        src={BoosterPopupFlashcard}
+                        alt="View Flashcard"
+                        width={90}
+                        height={90}
+                      />
+                  <div style={{ fontWeight: "bold" }}>View Flashcard</div>
+                </div>
+              </div>
+              <div className="prepare-text">
+                <p>Prepare this concept first to ace the Booster!</p>
+              </div>
+              <div className="quiz-popup-btn" style={{marginTop:'40px'}}>
+                <button
+                  className="btn-rgt"
+                  style={{ width: "100%" }}
+                >
+                  Start Booster
+                </button>
+              </div>
+            </div>
+          </div>)}
+
+
+
       {advancedChallenges && (
 
 <div className="popup-overlay">
@@ -1216,16 +1281,33 @@ LockedPaa */}
     </div>
   <div  className="notassignedpopupimg">
     <Image
-      src={TreePopup}
+      src={progressLevel == 0 ? SaplingPopup : progressLevel == 1 ? PlantPopup :progressLevel == 2 ? TreePopup : progressLevel == 3 ? MasterPopup : SaplingPopup}
       alt="TreePopup"
       className="progress-popup-icon"
     />
   </div>
-<div className="button-icon" style={{ marginTop: "30px" }}>
+{/* <div className="button-icon" style={{ marginTop: "30px" }}>
   <p style={{fontWeight:"700" , width:'70%' , margin:'0 auto'}}>You are doing great!</p>
   <p> You are Proficient with a solid grasp of all concepts.
     Now is the time to push yourself with advanced challenges and aim for Mastery.</p>
+</div> */}
+
+<div className="button-icon" style={{ marginTop: "30px" }}>
+  <p style={{fontWeight:"700" , width:'70%' , margin:'0 auto'}}>
+    {progressLevel === 0 ? "You're just getting started!" :
+     progressLevel === 1 ? "You're almost there!" :
+     progressLevel === 2 ? "You're doing great!" :
+     progressLevel === 3 ? "Outstanding work!" : "You're just getting started!"}
+  </p>
+  <p style={{width:'80%', margin:'0 auto', textAlign:'center'}}> 
+    {progressLevel === 0 ? "You're a Beginner, focus on the concepts that need practice to build a strong foundation." :
+     progressLevel === 1 ? "You're at the Developing stage. With a bit more practice on a few concepts, you'll be on your way to becoming Proficient." :
+     progressLevel === 2 ? "You're Proficient with a solid grasp of all concepts. Now's the time to push yourself with advanced challenges and aim for Mastery." :
+     progressLevel === 3 ? "You're a Master in this topic, showing a strong understanding of both basic and advanced-level questions of all concepts." :
+     "You're a Beginner, focus on the concepts that need practice to build a strong foundation."}
+  </p>
 </div>
+
 </div>
 </div>
 
