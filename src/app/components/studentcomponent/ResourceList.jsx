@@ -20,10 +20,11 @@ import VideoTime from "../../../../public/images/studentimg/videoTime.svg";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import SavedIcon from "../../../../public/images/studentimg/SavedIcon.svg";
 import { BsBookmark, BsBookmarkFill } from "react-icons/bs";
+import popupImg from "../../../../public/images/studentimg/CoinSparc.svg";
 // import ReviewQuest from "../../../../public/images/studentimg/ReviewQuest.svg";
 // import ReviewBooster from "../../../../public/images/studentimg/ReviewBooster.svg";
 // import ReviewMilestone from "../../../../public/images/studentimg/ReviewMilestone.svg";
-
+import Coin from "../../../../public/images/studentimg/Coin.svg";
 
 import UnlockVideo from "../../../../public/images/studentimg/UnlockVideo.svg";
 
@@ -42,7 +43,8 @@ const ResourceList = ({
   setCallBuyHome,
   handleBuyGem,
   resourceValue,
-  pageStatus
+  pageStatus,
+  setReCall
 }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
@@ -50,6 +52,7 @@ const ResourceList = ({
   const [showBoosterPopup, setShowBoosterPopup] = useState(false);
   const [showreviewPopup, setShowReviewPopup] = useState(false);
   const [showUpgardePopup, setShowUpgradePopup] = useState(false);
+  const [reviewPopClaimShow, setReviewPopClaimShow] = useState(false);
 const [oopspopShow, setOopspopShow] = useState(false);
 const oopsPopupRef = useRef(null);
 const attemptPopupRef = useRef(null);
@@ -86,6 +89,25 @@ const [isBookmarked, setIsBookmarked] = useState(false);
   //   )}
 
   // }
+const reviewClaimPopupRef = useRef(null);
+
+useEffect(() => {
+    const storedReview = localStorage.getItem("review");
+    if (storedReview) {
+      setReviewPopClaimShow(true);
+    }
+  }, []);
+
+  const handleCloseClaimShow = () => {
+    const storedReviewClaim = localStorage.getItem("review");
+
+    if (storedReviewClaim) {
+      localStorage.setItem("storedReviewclaim", storedReviewClaim);
+      setReCall((prevState) => (prevState === 0 ? 1 : 0));
+    }
+    localStorage.removeItem("review");
+    setReviewPopClaimShow(false);
+  };
 
   const handleGoBack = () => {
     const resourceInfo = resourceData?.data[0];
@@ -238,13 +260,23 @@ const handleResourceNavigation = () => {
       setShowReviewPopup(false);
     }
 
+
+    if (
+      reviewPopClaimShow &&
+      reviewClaimPopupRef.current &&
+      !reviewClaimPopupRef.current.contains(event.target)
+    ) {
+      handleCloseClaimShow();
+    }
+
+
     }
   
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [oopspopShow, showAttemptPopup, showBoosterPopup,isLoader]);
+  }, [oopspopShow, showAttemptPopup, showBoosterPopup,isLoader,reviewPopClaimShow]);
   
 
   //  // Handle outside click for all popups
@@ -1288,7 +1320,34 @@ useEffect(() => {
 
 
 
-
+{reviewPopClaimShow && (
+          <div className="modal-overlay">
+            <div className="modal-content">
+              <div className="modal-body">
+                <h2>Congratulations!</h2>
+                <Image src={popupImg} alt="Badge Popup" className="popup-img" />
+                <h3 className="modal-badge-title">
+                  <span>
+                    <Image
+                      src={Coin}
+                      alt="Discovery Coins"
+                      width={25}
+                      height={25}
+                    />
+                    +{localStorage.getItem("review")}
+                  </span>
+                </h3>
+                <p className="modal-badge-description">
+                  You have earned {localStorage.getItem("review")} discovery
+                  coins for reviewing your attempt.
+                </p>
+                <button className="claim-btn" onClick={handleCloseClaimShow}>
+                  Claim
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
 
 
