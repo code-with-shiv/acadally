@@ -25,7 +25,7 @@ import BoosterpopupBiginner from "../../../../public/images/studentimg/boosterpo
 import ReadingWomen from "../../../../public/images/studentimg/readingWomen.svg";
 import Boostermingcute from "../../../../public/images/studentimg/boostermingcute.svg";
 import { RxCross2 } from "react-icons/rx";
-const BoosterQuiz = ({ homeId }) => {
+const BoosterQuiz = ({ homeId,startpaaValue }) => {
   const router = useRouter();
   const [readingWomenpopup, setReadingWomenpopup] = useState(false);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -156,21 +156,21 @@ const BoosterQuiz = ({ homeId }) => {
           response.data.data.topic_before == 1 &&
           response.data.data.topic_after == 2
         ) {
-          router.push(`/student/advancepaa?id=1&home=${homeId}`);
+          router.push(`/student/advancepaa?id=1&home=${homeId}&start=${startpaaValue}`);
         } else if (
           response.data.data.topic_before == 0 &&
           response.data.data.topic_after == 2
         ) {
-          router.push(`/student/advancepaa?id=2&home=${homeId}`);
+          router.push(`/student/advancepaa?id=2&home=${homeId}&start=${startpaaValue}`);
         } else if (
           (response.data.data.topic_before == 2 &&
             response.data.data.topic_after == 3) ||
           response.data.data.topic_after == 3
         ) {
-          router.push(`/student/advancepaa?id=3&home=${homeId}`);
+          router.push(`/student/advancepaa?id=3&home=${homeId}&start=${startpaaValue}`);
         } else if (response.data.data.submit == true) {
           router.push(
-            `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&only_topic=1`
+            `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&only_topic=1&start=${startpaaValue}`
           );
         } else if (response.data.data.submit == false) {
           setShowSubmitPopup(false);
@@ -237,7 +237,7 @@ const BoosterQuiz = ({ homeId }) => {
     setReadingWomenpopup(false);
     if (showNextQuestion == true) {
       router.push(
-        `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}`
+        `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&start=${startpaaValue}`
       );
     } else {
       setCurrentQuestionIndex(0);

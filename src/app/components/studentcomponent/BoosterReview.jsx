@@ -23,7 +23,7 @@ import DOMPurify from "dompurify";
 import boosterLUicon from "../../../../public/images/studentimg/boosterLUicon.svg";
 import greenflag from "../../../../public/images/studentimg/greenflag.svg";
 // Component for rendering the question and handling quiz logic
-const BoosterReview = ({ homeId,resourceValue,pageStatus }) => {
+const BoosterReview = ({ homeId,resourceValue,pageStatus,startpaaValue }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -44,15 +44,18 @@ const BoosterReview = ({ homeId,resourceValue,pageStatus }) => {
   const [chapterName, setChapterName] = useState("");
   const [subjectName, setSubjectName] = useState("");
   const [paaVersion, setPaaVersion] = useState(homeId);
+  
   const [luList, setLuList] = useState([]);
 
 
+  // &start=1
   // Extract parameters from the URL
   const chapterId = searchParams.get("chapterid");
   const sectionId = searchParams.get("sectionid");
   const courseId = searchParams.get("courseid");
   const topicId = searchParams.get("topicid");
   const version = searchParams.get("version");
+  
   const boosterKey = searchParams.get("booster_key");
   const onlytopic = searchParams.get("only_topic");
   const router = useRouter();
@@ -129,7 +132,7 @@ const BoosterReview = ({ homeId,resourceValue,pageStatus }) => {
       setIsloader(true);
       try {
         let apiUrl;
-        if(homeId == 3){
+        if(homeId == 3 && startpaaValue == 0){
           apiUrl = "/studentapis/paa_review_2";
         }else{
           apiUrl = "/studentapis/paa_review";
@@ -208,7 +211,7 @@ const BoosterReview = ({ homeId,resourceValue,pageStatus }) => {
     // setRecallLatex(prev => prev + 1);
 
     setIsloader(true);
-    if (homeId == 3) {
+    if (homeId == 3 && startpaaValue == 0) {
 
       router.push(
         `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${chapterName}&subjectname=${subjectName}&schoolid=${schoolId}`
