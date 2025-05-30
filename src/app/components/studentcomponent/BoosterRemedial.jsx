@@ -33,10 +33,9 @@ import TreePopup from "../../../../public/images/studentimg/TreePopup.svg";
 
 import MasterPopup from "../../../../public/images/studentimg/MasterPopup.svg";
 
-
 import lucircle from "../../../../public/images/studentimg/lucircle.svg";
 // Component for rendering the question and handling quiz logic
-const BoosterRemedial = ({ homeId, resourceValue,pageStatus }) => {
+const BoosterRemedial = ({ homeId, resourceValue, pageStatus }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -50,18 +49,75 @@ const BoosterRemedial = ({ homeId, resourceValue,pageStatus }) => {
   const [borderCardLu, setBorderCardShowLu] = useState("");
   const [advancedChallenges, setAdvancedChallenges] = useState(true);
   const [boosterVideocardpopup, setboosterVideocardpopup] = useState(false);
-
+  const [activeTooltip, setActiveTooltip] = useState(null);
   const [timeLeft, setTimeLeft] = useState(24 * 3600); // Default to 24 hours in seconds
   const hours = Math.floor(timeLeft / 3600)
-  .toString()
-  .padStart(2, "0");
-const minutes = Math.floor((timeLeft % 3600) / 60)
-  .toString()
-  .padStart(2, "0");
-const seconds = (timeLeft % 60).toString().padStart(2, "0");
+    .toString()
+    .padStart(2, "0");
+  const minutes = Math.floor((timeLeft % 3600) / 60)
+    .toString()
+    .padStart(2, "0");
+  const seconds = (timeLeft % 60).toString().padStart(2, "0");
 
   const router = useRouter();
   const popupRef = useRef(null);
+
+  const tooltipRefs = useRef({});
+  const iconRefs = useRef({});
+
+  const [showTooltip, setShowTooltip] = useState(false);
+  const iconRef = useRef(null);
+  const tooltipRef = useRef(null);
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        tooltipRef.current &&
+        !tooltipRef.current.contains(event.target) &&
+        iconRef.current &&
+        !iconRef.current.contains(event.target)
+      ) {
+        setShowTooltip(false);
+      }
+    }
+    if (showTooltip) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showTooltip]);
+
+  // const handleTooltipClick = (id, event) => {
+  //   event.stopPropagation();
+  //   setActiveTooltip(activeTooltip === id ? null : id);
+  // };
+
+  const handleTooltipClick = (luId, parentIndex, itemIndex, event) => {
+    event.stopPropagation();
+    const uniqueId = `${luId}_${parentIndex}_${itemIndex}`; // Create unique ID combining lu_id and indexes
+    setActiveTooltip(activeTooltip == uniqueId ? null : uniqueId);
+  };
+
+  // Update useEffect for click outside
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        tooltipRef.current &&
+        !tooltipRef.current.contains(event.target) &&
+        iconRef.current &&
+        !iconRef.current.contains(event.target)
+      ) {
+        setActiveTooltip(null);
+      }
+    }
+    if (activeTooltip !== null) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [activeTooltip]);
+
   const handleBoostClick = () => {
     setIsloader(true);
     router.push(`/student/boosterquiz?home=${homeId}`); // Update with your desired route
@@ -77,9 +133,9 @@ const seconds = (timeLeft % 60).toString().padStart(2, "0");
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
@@ -91,30 +147,27 @@ const seconds = (timeLeft % 60).toString().padStart(2, "0");
         const parsedPaa = JSON.parse(storedPaa);
         console.log("parsedPaa", parsedPaa);
         if (parsedPaa?.status == "Success") {
-
-
           const currentTime = Math.floor(Date.now() / 1000); // Current time in epoch
-          const targetTime = parsedPaa?.data?.lu_time?.time + (24 * 60 * 60); // Target time from API
+          const targetTime = parsedPaa?.data?.lu_time?.time + 24 * 60 * 60; // Target time from API
           // const timeDifference = Math.max(0, targetTime - currentTime);
           const timeDifference = targetTime - currentTime;
           // setTimeLeft(paaData?.data?.lu_time?.time || 0); // Default to 24 hours if not provided
           // const currentTime = Math.floor(Date.now() / 1000); // Current time in epoch
-        // const targetTime = parsedPaa?.data?.lu_time?.time ; // Target time from API
-        setTimeLeft(timeDifference); // Set the time left in seconds
-//         console.log("currentTime", currentTime);
-//         console.log("targetTime", targetTime);
-//         console.log("timeDifference", timeDifference);
+          // const targetTime = parsedPaa?.data?.lu_time?.time ; // Target time from API
+          setTimeLeft(timeDifference); // Set the time left in seconds
+          //         console.log("currentTime", currentTime);
+          //         console.log("targetTime", targetTime);
+          //         console.log("timeDifference", timeDifference);
 
-//         console.log("Current Time:", new Date(currentTime * 1000).toLocaleString());
-//         // const minutes = Math.floor((timeDifference % 3600) / 60);
-//         console.log("minutes",Math.floor((timeDifference % 3600) / 60));
-// console.log("Target Time:", new Date(targetTime * 1000).toLocaleString());
-// console.log("Time Difference (seconds):", timeDifference);
-// console.log("Time Difference (hours):", (timeDifference / 3600).toFixed(2));
+          //         console.log("Current Time:", new Date(currentTime * 1000).toLocaleString());
+          //         // const minutes = Math.floor((timeDifference % 3600) / 60);
+          //         console.log("minutes",Math.floor((timeDifference % 3600) / 60));
+          // console.log("Target Time:", new Date(targetTime * 1000).toLocaleString());
+          // console.log("Time Difference (seconds):", timeDifference);
+          // console.log("Time Difference (hours):", (timeDifference / 3600).toFixed(2));
 
-
-        // const timeDifference = Math.max(0, targetTime - currentTime);
-        // setTimeLeft(timeDifference);
+          // const timeDifference = Math.max(0, targetTime - currentTime);
+          // setTimeLeft(timeDifference);
           setPaaData(parsedPaa);
           const progress =
             (parsedPaa?.data?.topic_bar?.topic_percentage / 100) * 100;
@@ -126,7 +179,6 @@ const seconds = (timeLeft % 60).toString().padStart(2, "0");
         setIsloader(false);
         console.error("Error parsing paa:", error);
       } finally {
-       
       }
     }
   }, []);
@@ -181,16 +233,13 @@ const seconds = (timeLeft % 60).toString().padStart(2, "0");
   };
   // "v2-booster-container"
 
-
-
-useEffect(() => {
-  if (timeLeft <= 0) return;
-  const timerId = setInterval(() => {
-    setTimeLeft(prev => prev - 1);
-  }, 1000);
-  return () => clearInterval(timerId);
-}, [timeLeft]);
-
+  useEffect(() => {
+    if (timeLeft <= 0) return;
+    const timerId = setInterval(() => {
+      setTimeLeft((prev) => prev - 1);
+    }, 1000);
+    return () => clearInterval(timerId);
+  }, [timeLeft]);
 
   return (
     <div
@@ -246,9 +295,13 @@ useEffect(() => {
           </div>
         </div>
 
-        <div className="booster-flowerplant-box" style={{ cursor: 'pointer' }} onClick={() => {
-  setAdvancedChallenges(true);
-}}>
+        <div
+          className="booster-flowerplant-box"
+          style={{ cursor: "pointer" }}
+          onClick={() => {
+            setAdvancedChallenges(true);
+          }}
+        >
           <div className="booster-plant-container">
             <Image src={ProgressNewPlant} alt="plant" width={35} height={35} />
 
@@ -330,12 +383,71 @@ useEffect(() => {
                                 }}
                               >
                                 {!checkLuIdExists(group?.lu_id) && (
-                                  <div>
-                                    <Image
-                                      src={lucircle}
-                                      width={30}
-                                      height={30}
-                                    />
+                                  // <div>
+                                  //   <Image
+                                  //     src={lucircle}
+                                  //     width={30}
+                                  //     height={30}
+                                  //   />
+                                  // </div>
+                                  <div className="locktooltip-container-click">
+                                    <div
+                                      // ref={iconRef}
+                                      // onClick={(e) => handleTooltipClick(group.lu_id, e)}
+                                      ref={(el) =>
+                                        (iconRefs.current[
+                                          `${group.lu_id}_${index}_${index}`
+                                        ] = el)
+                                      }
+                                      onClick={(e) =>
+                                        handleTooltipClick(
+                                          group.lu_id,
+                                          index,
+                                          index,
+                                          e
+                                        )
+                                      }
+                                      style={{ cursor: "pointer" }}
+                                    >
+                                      <Image
+                                        src={lucircle}
+                                        width={30}
+                                        height={30}
+                                      />
+                                    </div>
+                                    {activeTooltip ===
+                                      `${group.lu_id}_${index}_${index}` && (
+                                      <div
+                                        className="locktooltip-click1"
+                                        ref={tooltipRef}
+                                        style={{ top: "40px", left: "110px" }}
+                                      >
+                                        <div
+                                          style={{
+                                            display: "flex",
+                                            alignItems: "flex-start",
+                                            flexDirection: "row",
+                                            gap: "5px",
+                                          }}
+                                        >
+                                          <div className="cardimg">
+                                            <Image
+                                              src={lucircle}
+                                              alt="Subject Icon"
+                                              width={25}
+                                              height={25}
+                                            />
+                                          </div>
+                                          <div className="locktooltip-content">
+                                            <p>
+                                              This is a prior knowledge concept
+                                              that you need to learn first to
+                                              understand this topic.
+                                            </p>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    )}
                                   </div>
                                 )}
                                 <button
@@ -357,13 +469,9 @@ useEffect(() => {
                         </div>
 
                         <div>
-                          {group?.enable == false &&(
-                          <Image
-                            src={LockedPaa}
-                            width={30}
-                            height={30}
-                          />
-                        )}
+                          {group?.enable == false && (
+                            <Image src={LockedPaa} width={30} height={30} />
+                          )}
                         </div>
                       </div>
                       <p className="topcard-txt">
@@ -426,13 +534,77 @@ useEffect(() => {
                                             gap: "5px",
                                           }}
                                         >
-                                          {!checkLuIdExists(group?.lu_id) && (
-                                            <div>
-                                              <Image
-                                                src={lucircle}
-                                                width={30}
-                                                height={30}
-                                              />
+                                          {!checkLuIdExists(item?.lu_id) && (
+                                            // <div>
+                                            //   <Image
+                                            //     src={lucircle}
+                                            //     width={30}
+                                            //     height={30}
+                                            //   />
+                                            // </div>
+                                            <div className="locktooltip-container-click">
+                                              <div
+                                                // ref={iconRef}
+                                                // onClick={(e) => handleTooltipClick(item.lu_id, e)}
+                                                ref={(el) =>
+                                                  (iconRefs.current[
+                                                    `${item.lu_id}_${index}_${itemIndex}`
+                                                  ] = el)
+                                                }
+                                                onClick={(e) =>
+                                                  handleTooltipClick(
+                                                    item.lu_id,
+                                                    index,
+                                                    itemIndex,
+                                                    e
+                                                  )
+                                                }
+                                                style={{ cursor: "pointer" }}
+                                              >
+                                                <Image
+                                                  src={lucircle}
+                                                  width={30}
+                                                  height={30}
+                                                />
+                                              </div>
+                                              {activeTooltip ===
+                                                `${item.lu_id}_${index}_${itemIndex}` && (
+                                                <div
+                                                  className="locktooltip-click1"
+                                                  ref={tooltipRef}
+                                                  style={{
+                                                    top: "40px",
+                                                    left: "110px",
+                                                  }}
+                                                >
+                                                  <div
+                                                    style={{
+                                                      display: "flex",
+                                                      alignItems: "flex-start",
+                                                      flexDirection: "row",
+                                                      gap: "5px",
+                                                    }}
+                                                  >
+                                                    <div className="cardimg">
+                                                      <Image
+                                                        src={lucircle}
+                                                        alt="Subject Icon"
+                                                        width={25}
+                                                        height={25}
+                                                      />
+                                                    </div>
+                                                    <div className="locktooltip-content">
+                                                      <p>
+                                                        This is a prior
+                                                        knowledge concept that
+                                                        you need to learn first
+                                                        to understand this
+                                                        topic.
+                                                      </p>
+                                                    </div>
+                                                  </div>
+                                                </div>
+                                              )}
                                             </div>
                                           )}
                                           <button
@@ -457,13 +629,13 @@ useEffect(() => {
                                   <div>
                                     {/* Resourcebox
                               LockedPaa */}
-                              {item?.enable == false &&(
-                                    <Image
-                                      src={LockedPaa}
-                                      width={30}
-                                      height={30}
-                                    />
-                              )}
+                                    {item?.enable == false && (
+                                      <Image
+                                        src={LockedPaa}
+                                        width={30}
+                                        height={30}
+                                      />
+                                    )}
                                   </div>
                                 </div>
 
@@ -483,7 +655,8 @@ useEffect(() => {
                               }}
                             >
                               <Image
-                                src={paaData?.data?.version == 2
+                                src={
+                                  paaData?.data?.version == 2
                                     ? v2BoosterUpBigArrow
                                     : BoosterUpBigArrow
                                 }
@@ -533,13 +706,77 @@ useEffect(() => {
                                             gap: "5px",
                                           }}
                                         >
-                                          {!checkLuIdExists(group?.lu_id) && (
-                                            <div>
-                                              <Image
-                                                src={lucircle}
-                                                width={30}
-                                                height={30}
-                                              />
+                                          {!checkLuIdExists(item?.lu_id) && (
+                                            // <div>
+                                            //   <Image
+                                            //     src={lucircle}
+                                            //     width={30}
+                                            //     height={30}
+                                            //   />
+                                            // </div>
+                                            <div className="locktooltip-container-click">
+                                              <div
+                                                // ref={iconRef}
+                                                // onClick={(e) => handleTooltipClick(item.lu_id, e)}
+                                                ref={(el) =>
+                                                  (iconRefs.current[
+                                                    `${item.lu_id}_${index}_${itemIndex}`
+                                                  ] = el)
+                                                }
+                                                onClick={(e) =>
+                                                  handleTooltipClick(
+                                                    item.lu_id,
+                                                    index,
+                                                    itemIndex,
+                                                    e
+                                                  )
+                                                }
+                                                style={{ cursor: "pointer" }}
+                                              >
+                                                <Image
+                                                  src={lucircle}
+                                                  width={30}
+                                                  height={30}
+                                                />
+                                              </div>
+                                              {activeTooltip ===
+                                                `${item.lu_id}_${index}_${itemIndex}` && (
+                                                <div
+                                                  className="locktooltip-click1"
+                                                  ref={tooltipRef}
+                                                  style={{
+                                                    top: "40px",
+                                                    left: "110px",
+                                                  }}
+                                                >
+                                                  <div
+                                                    style={{
+                                                      display: "flex",
+                                                      alignItems: "flex-start",
+                                                      flexDirection: "row",
+                                                      gap: "5px",
+                                                    }}
+                                                  >
+                                                    <div className="cardimg">
+                                                      <Image
+                                                        src={lucircle}
+                                                        alt="Subject Icon"
+                                                        width={25}
+                                                        height={25}
+                                                      />
+                                                    </div>
+                                                    <div className="locktooltip-content">
+                                                      <p>
+                                                        This is a prior
+                                                        knowledge concept that
+                                                        you need to learn first
+                                                        to understand this
+                                                        topic.
+                                                      </p>
+                                                    </div>
+                                                  </div>
+                                                </div>
+                                              )}
                                             </div>
                                           )}
                                           <button
@@ -565,13 +802,13 @@ useEffect(() => {
                                   <div>
                                     {/* Resourcebox
 LockedPaa */}
-{item?.enable == false &&(
-                                    <Image
-                                      src={ LockedPaa}
-                                      width={30}
-                                      height={30}
-                                    />
-)}
+                                    {item?.enable == false && (
+                                      <Image
+                                        src={LockedPaa}
+                                        width={30}
+                                        height={30}
+                                      />
+                                    )}
                                   </div>
                                 </div>
                                 <p className="topcard-txt">{item.lu_name}</p>
@@ -650,14 +887,84 @@ LockedPaa */}
                                                   }}
                                                 >
                                                   {!checkLuIdExists(
-                                                    group?.lu_id
+                                                    itemchild?.lu_id
                                                   ) && (
-                                                    <div>
-                                                      <Image
-                                                        src={lucircle}
-                                                        width={30}
-                                                        height={30}
-                                                      />
+                                                    // <div>
+                                                    //   <Image
+                                                    //     src={lucircle}
+                                                    //     width={30}
+                                                    //     height={30}
+                                                    //   />
+                                                    // </div>
+                                                    <div className="locktooltip-container-click">
+                                                      <div
+                                                        // ref={iconRef}
+                                                        // onClick={(e) => handleTooltipClick(itemchild.lu_id, e)}
+                                                        ref={(el) =>
+                                                          (iconRefs.current[
+                                                            `${itemchild.lu_id}_${itemIndex}_${itemIndexchild}`
+                                                          ] = el)
+                                                        }
+                                                        onClick={(e) =>
+                                                          handleTooltipClick(
+                                                            itemchild.lu_id,
+                                                            itemIndex,
+                                                            itemIndexchild,
+                                                            e
+                                                          )
+                                                        }
+                                                        style={{
+                                                          cursor: "pointer",
+                                                        }}
+                                                      >
+                                                        <Image
+                                                          src={lucircle}
+                                                          width={30}
+                                                          height={30}
+                                                        />
+                                                      </div>
+                                                      {activeTooltip ===
+                                                        `${itemchild.lu_id}_${itemIndex}_${itemIndexchild}` && (
+                                                        <div
+                                                          className="locktooltip-click1"
+                                                          ref={tooltipRef}
+                                                          style={{
+                                                            top: "40px",
+                                                            left: "110px",
+                                                          }}
+                                                        >
+                                                          <div
+                                                            style={{
+                                                              display: "flex",
+                                                              alignItems:
+                                                                "flex-start",
+                                                              flexDirection:
+                                                                "row",
+                                                              gap: "5px",
+                                                            }}
+                                                          >
+                                                            <div className="cardimg">
+                                                              <Image
+                                                                src={lucircle}
+                                                                alt="Subject Icon"
+                                                                width={25}
+                                                                height={25}
+                                                              />
+                                                            </div>
+                                                            <div className="locktooltip-content">
+                                                              <p>
+                                                                This is a prior
+                                                                knowledge
+                                                                concept that you
+                                                                need to learn
+                                                                first to
+                                                                understand this
+                                                                topic.
+                                                              </p>
+                                                            </div>
+                                                          </div>
+                                                        </div>
+                                                      )}
                                                     </div>
                                                   )}
                                                   <button
@@ -685,13 +992,13 @@ LockedPaa */}
                                           <div>
                                             {/* Resourcebox
 LockedPaa */}
-{itemchild?.enable == false &&(
-                                            <Image
-                                              src={LockedPaa}
-                                              width={30}
-                                              height={30}
-                                            />
-)}
+                                            {itemchild?.enable == false && (
+                                              <Image
+                                                src={LockedPaa}
+                                                width={30}
+                                                height={30}
+                                              />
+                                            )}
                                           </div>
                                         </div>
                                         <p className="topcard-txt">
@@ -766,14 +1073,84 @@ LockedPaa */}
                                                   }}
                                                 >
                                                   {!checkLuIdExists(
-                                                    group?.lu_id
+                                                    itemchild?.lu_id
                                                   ) && (
-                                                    <div>
-                                                      <Image
-                                                        src={lucircle}
-                                                        width={30}
-                                                        height={30}
-                                                      />
+                                                    // <div>
+                                                    //   <Image
+                                                    //     src={lucircle}
+                                                    //     width={30}
+                                                    //     height={30}
+                                                    //   />
+                                                    // </div>
+                                                    <div className="locktooltip-container-click">
+                                                      <div
+                                                        // ref={iconRef}
+                                                        // onClick={(e) => handleTooltipClick(itemchild.lu_id, e)}
+                                                        ref={(el) =>
+                                                          (iconRefs.current[
+                                                            `${itemchild.lu_id}_${itemIndex}_${itemIndexchild}`
+                                                          ] = el)
+                                                        }
+                                                        onClick={(e) =>
+                                                          handleTooltipClick(
+                                                            itemchild.lu_id,
+                                                            itemIndex,
+                                                            itemIndexchild,
+                                                            e
+                                                          )
+                                                        }
+                                                        style={{
+                                                          cursor: "pointer",
+                                                        }}
+                                                      >
+                                                        <Image
+                                                          src={lucircle}
+                                                          width={30}
+                                                          height={30}
+                                                        />
+                                                      </div>
+                                                      {activeTooltip ===
+                                                        `${itemchild.lu_id}_${itemIndex}_${itemIndexchild}` && (
+                                                        <div
+                                                          className="locktooltip-click1"
+                                                          ref={tooltipRef}
+                                                          style={{
+                                                            top: "40px",
+                                                            left: "110px",
+                                                          }}
+                                                        >
+                                                          <div
+                                                            style={{
+                                                              display: "flex",
+                                                              alignItems:
+                                                                "flex-start",
+                                                              flexDirection:
+                                                                "row",
+                                                              gap: "5px",
+                                                            }}
+                                                          >
+                                                            <div className="cardimg">
+                                                              <Image
+                                                                src={lucircle}
+                                                                alt="Subject Icon"
+                                                                width={25}
+                                                                height={25}
+                                                              />
+                                                            </div>
+                                                            <div className="locktooltip-content">
+                                                              <p>
+                                                                This is a prior
+                                                                knowledge
+                                                                concept that you
+                                                                need to learn
+                                                                first to
+                                                                understand this
+                                                                topic.
+                                                              </p>
+                                                            </div>
+                                                          </div>
+                                                        </div>
+                                                      )}
                                                     </div>
                                                   )}
                                                   <button
@@ -801,13 +1178,13 @@ LockedPaa */}
                                           <div>
                                             {/* Resourcebox
 LockedPaa */}
-{itemchild?.enable == false &&(
-                                            <Image
-                                              src={LockedPaa}
-                                              width={30}
-                                              height={30}
-                                            />
-)}
+                                            {itemchild?.enable == false && (
+                                              <Image
+                                                src={LockedPaa}
+                                                width={30}
+                                                height={30}
+                                              />
+                                            )}
                                           </div>
                                         </div>
                                         <p className="topcard-txt">
@@ -895,14 +1272,98 @@ LockedPaa */}
                                                           }}
                                                         >
                                                           {!checkLuIdExists(
-                                                            group?.lu_id
+                                                            sub?.lu_id
                                                           ) && (
-                                                            <div>
-                                                              <Image
-                                                                src={lucircle}
-                                                                width={30}
-                                                                height={30}
-                                                              />
+                                                            // <div>
+                                                            //   <Image
+                                                            //     src={lucircle}
+                                                            //     width={30}
+                                                            //     height={30}
+                                                            //   />
+                                                            // </div>
+                                                            <div className="locktooltip-container-click">
+                                                              <div
+                                                                // ref={iconRef}
+                                                                // onClick={(e) => handleTooltipClick(sub.lu_id, e)}
+                                                                ref={(el) =>
+                                                                  (iconRefs.current[
+                                                                    `${sub.lu_id}_${itemIndexchild}_${itemsub}`
+                                                                  ] = el)
+                                                                }
+                                                                onClick={(e) =>
+                                                                  handleTooltipClick(
+                                                                    sub.lu_id,
+                                                                    itemIndexchild,
+                                                                    itemsub,
+                                                                    e
+                                                                  )
+                                                                }
+                                                                style={{
+                                                                  cursor:
+                                                                    "pointer",
+                                                                }}
+                                                              >
+                                                                <Image
+                                                                  src={lucircle}
+                                                                  width={30}
+                                                                  height={30}
+                                                                />
+                                                              </div>
+                                                              {activeTooltip ===
+                                                                `${sub.lu_id}_${itemIndexchild}_${itemsub}` && (
+                                                                <div
+                                                                  className="locktooltip-click1"
+                                                                  ref={
+                                                                    tooltipRef
+                                                                  }
+                                                                  style={{
+                                                                    top: "40px",
+                                                                    left: "110px",
+                                                                  }}
+                                                                >
+                                                                  <div
+                                                                    style={{
+                                                                      display:
+                                                                        "flex",
+                                                                      alignItems:
+                                                                        "flex-start",
+                                                                      flexDirection:
+                                                                        "row",
+                                                                      gap: "5px",
+                                                                    }}
+                                                                  >
+                                                                    <div className="cardimg">
+                                                                      <Image
+                                                                        src={
+                                                                          lucircle
+                                                                        }
+                                                                        alt="Subject Icon"
+                                                                        width={
+                                                                          25
+                                                                        }
+                                                                        height={
+                                                                          25
+                                                                        }
+                                                                      />
+                                                                    </div>
+                                                                    <div className="locktooltip-content">
+                                                                      <p>
+                                                                        This is
+                                                                        a prior
+                                                                        knowledge
+                                                                        concept
+                                                                        that you
+                                                                        need to
+                                                                        learn
+                                                                        first to
+                                                                        understand
+                                                                        this
+                                                                        topic.
+                                                                      </p>
+                                                                    </div>
+                                                                  </div>
+                                                                </div>
+                                                              )}
                                                             </div>
                                                           )}
                                                           <button
@@ -930,13 +1391,13 @@ LockedPaa */}
                                                   <div>
                                                     {/* Resourcebox
 LockedPaa */}
-{sub?.enable == false &&(
-                                                    <Image
-                                                      src={LockedPaa}
-                                                      width={30}
-                                                      height={30}
-                                                    />
-)}
+                                                    {sub?.enable == false && (
+                                                      <Image
+                                                        src={LockedPaa}
+                                                        width={30}
+                                                        height={30}
+                                                      />
+                                                    )}
                                                   </div>
                                                 </div>
                                                 <p className="topcard-txt">
@@ -1017,14 +1478,98 @@ LockedPaa */}
                                                           }}
                                                         >
                                                           {!checkLuIdExists(
-                                                            group?.lu_id
+                                                            sub?.lu_id
                                                           ) && (
-                                                            <div>
-                                                              <Image
-                                                                src={lucircle}
-                                                                width={30}
-                                                                height={30}
-                                                              />
+                                                            // <div>
+                                                            //   <Image
+                                                            //     src={lucircle}
+                                                            //     width={30}
+                                                            //     height={30}
+                                                            //   />
+                                                            // </div>
+                                                            <div className="locktooltip-container-click">
+                                                              <div
+                                                                // ref={iconRef}
+                                                                // onClick={(e) => handleTooltipClick(sub.lu_id, e)}
+                                                                ref={(el) =>
+                                                                  (iconRefs.current[
+                                                                    `${sub.lu_id}_${itemIndexchild}_${itemsub}`
+                                                                  ] = el)
+                                                                }
+                                                                onClick={(e) =>
+                                                                  handleTooltipClick(
+                                                                    sub.lu_id,
+                                                                    itemIndexchild,
+                                                                    itemsub,
+                                                                    e
+                                                                  )
+                                                                }
+                                                                style={{
+                                                                  cursor:
+                                                                    "pointer",
+                                                                }}
+                                                              >
+                                                                <Image
+                                                                  src={lucircle}
+                                                                  width={30}
+                                                                  height={30}
+                                                                />
+                                                              </div>
+                                                              {activeTooltip ===
+                                                                `${sub.lu_id}_${itemIndexchild}_${itemsub}` && (
+                                                                <div
+                                                                  className="locktooltip-click1"
+                                                                  ref={
+                                                                    tooltipRef
+                                                                  }
+                                                                  style={{
+                                                                    top: "40px",
+                                                                    left: "110px",
+                                                                  }}
+                                                                >
+                                                                  <div
+                                                                    style={{
+                                                                      display:
+                                                                        "flex",
+                                                                      alignItems:
+                                                                        "flex-start",
+                                                                      flexDirection:
+                                                                        "row",
+                                                                      gap: "5px",
+                                                                    }}
+                                                                  >
+                                                                    <div className="cardimg">
+                                                                      <Image
+                                                                        src={
+                                                                          lucircle
+                                                                        }
+                                                                        alt="Subject Icon"
+                                                                        width={
+                                                                          25
+                                                                        }
+                                                                        height={
+                                                                          25
+                                                                        }
+                                                                      />
+                                                                    </div>
+                                                                    <div className="locktooltip-content">
+                                                                      <p>
+                                                                        This is
+                                                                        a prior
+                                                                        knowledge
+                                                                        concept
+                                                                        that you
+                                                                        need to
+                                                                        learn
+                                                                        first to
+                                                                        understand
+                                                                        this
+                                                                        topic.
+                                                                      </p>
+                                                                    </div>
+                                                                  </div>
+                                                                </div>
+                                                              )}
                                                             </div>
                                                           )}
                                                           <button
@@ -1052,13 +1597,13 @@ LockedPaa */}
                                                   <div>
                                                     {/* Resourcebox
 LockedPaa */}
-{sub?.enable == false &&(
-                                                    <Image
-                                                      src={LockedPaa}
-                                                      width={30}
-                                                      height={30}
-                                                    />
-)}
+                                                    {sub?.enable == false && (
+                                                      <Image
+                                                        src={LockedPaa}
+                                                        width={30}
+                                                        height={30}
+                                                      />
+                                                    )}
                                                   </div>
                                                 </div>
                                                 <p className="topcard-txt">
@@ -1090,9 +1635,8 @@ LockedPaa */}
               {quizlength < 1 && paaData?.data?.version == 2 && <div></div>}
               {/* <button className="btn-lft" onClick={handleReview}> */}
               <button
-                className={paaData?.data?.version == 2
-                    ? "v2-btn-lft"
-                    : "btn-lft"
+                className={
+                  paaData?.data?.version == 2 ? "v2-btn-lft" : "btn-lft"
                 }
                 onClick={handleReview}
               >
@@ -1160,15 +1704,13 @@ LockedPaa */}
         //   </div>
         // </div>
         <div className="popup-overlay" onClick={() => setInfoCoin(false)}>
-          <div
-            className=" bosster-gini-popup-box bg-gradian backgroundImage4"
-          >
+          <div className=" bosster-gini-popup-box bg-gradian backgroundImage4">
             <div
               className="popup-header"
               style={{ justifyContent: "space-between" }}
             >
               <div className="popup-header-left"></div>
-              <button 
+              <button
                 className="close-btn"
                 style={{ position: "relative" }}
                 onClick={() => setInfoCoin(false)}
@@ -1176,141 +1718,166 @@ LockedPaa */}
                 <RxCross2 />
               </button>
             </div>
-            <div style={{ textAlign: "center", width:'80%' , position:'relative', left:'70px' , top:'-20px'}}>
+            <div
+              style={{
+                textAlign: "center",
+                width: "80%",
+                position: "relative",
+                left: "70px",
+                top: "-20px",
+              }}
+            >
               <h2 style={{ fontWeight: "bold" }}>Great job growing so far!</h2>
-              <p style={{color:'#5E5E5E'}}>
-                Prepare and revise this topic while you wait, your booster will be back soon.
+              <p style={{ color: "#5E5E5E" }}>
+                Prepare and revise this topic while you wait, your booster will
+                be back soon.
               </p>
               <div className="popup-timer-container">
-  <div className="popup-timer-box">{hours}</div>
-  <div className="popup-timer-dot">:</div>
-  <div className="popup-timer-box">{minutes}</div>
-  <div className="popup-timer-dot">:</div>
-  <div className="popup-timer-box">{seconds}</div>
-</div>
+                <div className="popup-timer-box">{hours}</div>
+                <div className="popup-timer-dot">:</div>
+                <div className="popup-timer-box">{minutes}</div>
+                <div className="popup-timer-dot">:</div>
+                <div className="popup-timer-box">{seconds}</div>
+              </div>
             </div>
           </div>
         </div>
       )}
 
-
-
-{boosterVideocardpopup && (
-
-  <div className="popup-overlay" >
-            <div className="quiz-popup-box" style={{minWidth:'450px', minHeight:'350px'}}>
-              <div
-                className="popup-header"
-                style={{ justifyContent: "space-between" }}
-              >
-                <div className="popup-header-left">
-                  <h3
-                    style={{
-                      textAlign: "left",
-                      marginBottom: 12,
-                    }}
-                  >
+      {boosterVideocardpopup && (
+        <div className="popup-overlay">
+          <div
+            className="quiz-popup-box"
+            style={{ minWidth: "450px", minHeight: "350px" }}
+          >
+            <div
+              className="popup-header"
+              style={{ justifyContent: "space-between" }}
+            >
+              <div className="popup-header-left">
+                <h3
+                  style={{
+                    textAlign: "left",
+                    marginBottom: 12,
+                  }}
+                >
                   Difference between temperature and thermometers (LU Name)
-                  </h3>
-                </div>
-                <button
-                  className="close-btn"
-                  style={{ position: "relative" }}
-                  onClick={() => setboosterVideocardpopup(false)}
-                >
-                  <RxCross2 />
-                </button>
+                </h3>
               </div>
-              <div className="orange-button-container">
-                <button className="orange-button">
-                  Needs Practice
-                </button>
+              <button
+                className="close-btn"
+                style={{ position: "relative" }}
+                onClick={() => setboosterVideocardpopup(false)}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <div className="orange-button-container">
+              <button className="orange-button">Needs Practice</button>
+            </div>
+            <div className="learning-resources">
+              <div className="resource-card">
+                <Image
+                  src={BoosterPopupVideo}
+                  alt="Watch Video"
+                  width={90}
+                  height={90}
+                />
+                <div style={{ fontWeight: "bold" }}>Watch Video</div>
               </div>
-              <div className="learning-resources">
-                <div className="resource-card">
-                  <Image
-                        src={BoosterPopupVideo}
-                        alt="Watch Video"
-                        width={90}
-                        height={90}
-                      />
-                  <div style={{ fontWeight: "bold" }}>Watch Video</div>
-                </div>
-                  <div className="resource-card">
-                  <Image
-                        src={BoosterPopupFlashcard}
-                        alt="View Flashcard"
-                        width={90}
-                        height={90}
-                      />
-                  <div style={{ fontWeight: "bold" }}>View Flashcard</div>
-                </div>
-              </div>
-              <div className="prepare-text">
-                <p>Prepare this concept first to ace the Booster!</p>
-              </div>
-              <div className="quiz-popup-btn" style={{marginTop:'40px'}}>
-                <button
-                  className="btn-rgt"
-                  style={{ width: "100%" }}
-                >
-                  Start Booster
-                </button>
+              <div className="resource-card">
+                <Image
+                  src={BoosterPopupFlashcard}
+                  alt="View Flashcard"
+                  width={90}
+                  height={90}
+                />
+                <div style={{ fontWeight: "bold" }}>View Flashcard</div>
               </div>
             </div>
-          </div>)}
-
-
+            <div className="prepare-text">
+              <p>Prepare this concept first to ace the Booster!</p>
+            </div>
+            <div className="quiz-popup-btn" style={{ marginTop: "40px" }}>
+              <button className="btn-rgt" style={{ width: "100%" }}>
+                Start Booster
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {advancedChallenges && (
-
-<div className="popup-overlay">
-<div className="quiz-popup-box bg-gradian backgroundImage5" style={{width:'400px', minHeight:'400px'}} ref={popupRef}>
-    <div
-    className="popup-header"
-    style={{ justifyContent: "space-between" }}
-    >
-    <h3> Hey Explorer! </h3>
-    <button
-      className="close-btn"
-      style={{ position: "relative" }}
-      onClick={() => setAdvancedChallenges(false)}
-    >
-      <RxCross2 />
-    </button>
-    </div>
-  <div  className="notassignedpopupimg">
-    <Image
-      src={progressLevel == 0 ? SaplingPopup : progressLevel == 1 ? PlantPopup :progressLevel == 2 ? TreePopup : progressLevel == 3 ? MasterPopup : SaplingPopup}
-      alt="TreePopup"
-      className="progress-popup-icon"
-    />
-  </div>
-{/* <div className="button-icon" style={{ marginTop: "30px" }}>
+        <div className="popup-overlay">
+          <div
+            className="quiz-popup-box bg-gradian backgroundImage5"
+            style={{ width: "400px", minHeight: "400px" }}
+            ref={popupRef}
+          >
+            <div
+              className="popup-header"
+              style={{ justifyContent: "space-between" }}
+            >
+              <h3> Hey Explorer! </h3>
+              <button
+                className="close-btn"
+                style={{ position: "relative" }}
+                onClick={() => setAdvancedChallenges(false)}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <div className="notassignedpopupimg">
+              <Image
+                src={
+                  progressLevel == 0
+                    ? SaplingPopup
+                    : progressLevel == 1
+                    ? PlantPopup
+                    : progressLevel == 2
+                    ? TreePopup
+                    : progressLevel == 3
+                    ? MasterPopup
+                    : SaplingPopup
+                }
+                alt="TreePopup"
+                className="progress-popup-icon"
+              />
+            </div>
+            {/* <div className="button-icon" style={{ marginTop: "30px" }}>
   <p style={{fontWeight:"700" , width:'70%' , margin:'0 auto'}}>You are doing great!</p>
   <p> You are Proficient with a solid grasp of all concepts.
     Now is the time to push yourself with advanced challenges and aim for Mastery.</p>
 </div> */}
 
-<div className="button-icon" style={{ marginTop: "30px" }}>
-  <p style={{fontWeight:"700" , width:'70%' , margin:'0 auto'}}>
-    {progressLevel === 0 ? "You're just getting started!" :
-     progressLevel === 1 ? "You're almost there!" :
-     progressLevel === 2 ? "You're doing great!" :
-     progressLevel === 3 ? "Outstanding work!" : "You're just getting started!"}
-  </p>
-  <p style={{width:'80%', margin:'0 auto', textAlign:'center'}}> 
-    {progressLevel === 0 ? "You're a Beginner, focus on the concepts that need practice to build a strong foundation." :
-     progressLevel === 1 ? "You're at the Developing stage. With a bit more practice on a few concepts, you'll be on your way to becoming Proficient." :
-     progressLevel === 2 ? "You're Proficient with a solid grasp of all concepts. Now's the time to push yourself with advanced challenges and aim for Mastery." :
-     progressLevel === 3 ? "You're a Master in this topic, showing a strong understanding of both basic and advanced-level questions of all concepts." :
-     "You're a Beginner, focus on the concepts that need practice to build a strong foundation."}
-  </p>
-</div>
-
-</div>
-</div>
-
+            <div className="button-icon" style={{ marginTop: "30px" }}>
+              <p style={{ fontWeight: "700", width: "70%", margin: "0 auto" }}>
+                {progressLevel === 0
+                  ? "You're just getting started!"
+                  : progressLevel === 1
+                  ? "You're almost there!"
+                  : progressLevel === 2
+                  ? "You're doing great!"
+                  : progressLevel === 3
+                  ? "Outstanding work!"
+                  : "You're just getting started!"}
+              </p>
+              <p
+                style={{ width: "80%", margin: "0 auto", textAlign: "center" }}
+              >
+                {progressLevel === 0
+                  ? "You're a Beginner, focus on the concepts that need practice to build a strong foundation."
+                  : progressLevel === 1
+                  ? "You're at the Developing stage. With a bit more practice on a few concepts, you'll be on your way to becoming Proficient."
+                  : progressLevel === 2
+                  ? "You're Proficient with a solid grasp of all concepts. Now's the time to push yourself with advanced challenges and aim for Mastery."
+                  : progressLevel === 3
+                  ? "You're a Master in this topic, showing a strong understanding of both basic and advanced-level questions of all concepts."
+                  : "You're a Beginner, focus on the concepts that need practice to build a strong foundation."}
+              </p>
+            </div>
+          </div>
+        </div>
       )}
 
       {isLoader ? <LoaderPaa /> : ""}
