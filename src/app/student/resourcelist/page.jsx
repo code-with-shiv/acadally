@@ -73,6 +73,8 @@ export default function ProgressChpt() {
   const subjectnameparam = searchParams.get("subjectname");
   const [resourceValue, setResourceValue] = useState(0);
   const resourceValueparam = searchParams.get("resourceValue");
+  const pagestatusparam = searchParams.get("pagestatus");
+  const [pageStatus, setPageStatus] = useState('');
   const [sectionId, setSectionId] = useState(0);
   const [chapterName, setChapterName] = useState('');
   const [home, setHome] = useState(0);
@@ -92,6 +94,7 @@ const [schoolId, setSchoolId] = useState(0);
     subjectnameparam ? setSubjectName(subjectnameparam) : '';
     schoolidparam ? setSchoolId(schoolidparam) : 0;
     resourceValueparam ? setResourceValue(resourceValueparam) : 0;
+    pagestatusparam ? setPageStatus(pagestatusparam) : '';
   }, [
     chapterIdparam,
     courseIdparam,
@@ -102,7 +105,8 @@ const [schoolId, setSchoolId] = useState(0);
     chapternameparam,
     schoolidparam,
     subjectnameparam,
-    resourceValueparam
+    resourceValueparam,
+    pagestatusparam
   ]);
 
 console.log("courseId", courseId);
@@ -431,7 +435,7 @@ useEffect(() => {
         }`}
       >
 {resourceData?.status == "SUCCESS" ?
-  <ResourceList resourceData={resourceData} topicName={topicName} chapterId={chapterId} courseId={courseId} sectionId={sectionId} home={home} topicId={topicId} chapterName={chapterName} schoolId={schoolId} subjectName={subjectName} balanceData={balanceData} setCallBuyHome={setCallBuyHome} handleBuyGem={handleBuyGem} resourceValue={resourceValue}/>
+  <ResourceList resourceData={resourceData} topicName={topicName} chapterId={chapterId} courseId={courseId} sectionId={sectionId} home={home} topicId={topicId} chapterName={chapterName} schoolId={schoolId} subjectName={subjectName} balanceData={balanceData} setCallBuyHome={setCallBuyHome} handleBuyGem={handleBuyGem} resourceValue={resourceValue} pageStatus={pageStatus}/>
   : <Loader />} 
 
 
