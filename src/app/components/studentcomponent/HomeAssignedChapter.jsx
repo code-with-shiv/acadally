@@ -1489,7 +1489,7 @@ const PlantPopupBox = ({ handleClosePopup }) => (
 );
 
 const TreePopupBox = ({ handleClosePopup }) => (
-  
+
   <>
     <div className="popup-header">
       <h2>Tree</h2>
