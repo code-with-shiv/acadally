@@ -128,7 +128,7 @@ const BoosterQuiz = ({ homeId,startpaaValue ,resourceValue,pageStatus}) => {
           setBoosterModule(response?.data?.data?.booster_module);
         }
         setTopicAfterValue(response?.data?.data?.topic_after);
-         if((response?.data?.data?.step == 1 || response?.data?.data?.step == 2) && response?.data?.data?.booster_module?.length > 0 && response?.data?.data?.submit == false)        
+         if((response?.data?.data?.step == 1 || response?.data?.data?.step == 3) && response?.data?.data?.booster_module?.length > 0 && response?.data?.data?.submit == false)        
         {
           setShowSubmitPopup(false);
           if (response.data.data.submit == true) {
