@@ -5051,7 +5051,7 @@ input[type=file] {
     width: 50px;
 }
 
-.booster-card-cont-main,.v2-booster-card-cont-main {
+.booster-card-cont-main {
     background: linear-gradient(180deg, #dff0fe, #a2d4fd);
     border: 1px solid #3EA8FF;
     text-align: left;
@@ -5063,7 +5063,7 @@ input[type=file] {
 
 .v2-booster-card-cont-main {
     background: #fff;
-    border: 1px solid #3EA8FF;
+    /* border: 1px solid #3EA8FF; */
     text-align: left;
     padding: 15px;
     border-radius: 10px;
