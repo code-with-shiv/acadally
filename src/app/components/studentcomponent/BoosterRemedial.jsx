@@ -34,6 +34,7 @@ import TreePopup from "../../../../public/images/studentimg/TreePopup.svg";
 import MasterPopup from "../../../../public/images/studentimg/MasterPopup.svg";
 
 import lucircle from "../../../../public/images/studentimg/lucircle.svg";
+import axiosInstance from "../../auth";
 // Component for rendering the question and handling quiz logic
 const BoosterRemedial = ({ homeId, resourceValue, pageStatus }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -50,7 +51,7 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus }) => {
   const [advancedChallenges, setAdvancedChallenges] = useState(true);
   const [boosterVideocardpopup, setboosterVideocardpopup] = useState(false);
   const [activeTooltip, setActiveTooltip] = useState(null);
-  const [timeLeft, setTimeLeft] = useState(24 * 3600); // Default to 24 hours in seconds
+  const [timeLeft, setTimeLeft] = useState(0); // Default to 24 hours in seconds
   const hours = Math.floor(timeLeft / 3600)
     .toString()
     .padStart(2, "0");
@@ -120,7 +121,7 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus }) => {
 
   const handleBoostClick = () => {
     setIsloader(true);
-    router.push(`/student/boosterquiz?home=${homeId}&start=1`); // Update with your desired route
+    router.push(`/student/boosterquiz?home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}`); // Update with your desired route
   };
   const handleBoostClickpopup = () => {
     setInfoCoin(true);
@@ -148,26 +149,9 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus }) => {
         console.log("parsedPaa", parsedPaa);
         if (parsedPaa?.status == "Success") {
           const currentTime = Math.floor(Date.now() / 1000); // Current time in epoch
-          const targetTime = parsedPaa?.data?.lu_time?.time + 24 * 60 * 60; // Target time from API
-          // const timeDifference = Math.max(0, targetTime - currentTime);
+          const targetTime = parsedPaa?.data?.lu_time?.time + 24 * 60 * 60; 
           const timeDifference = targetTime - currentTime;
-          // setTimeLeft(paaData?.data?.lu_time?.time || 0); // Default to 24 hours if not provided
-          // const currentTime = Math.floor(Date.now() / 1000); // Current time in epoch
-          // const targetTime = parsedPaa?.data?.lu_time?.time ; // Target time from API
           setTimeLeft(timeDifference); // Set the time left in seconds
-          //         console.log("currentTime", currentTime);
-          //         console.log("targetTime", targetTime);
-          //         console.log("timeDifference", timeDifference);
-
-          //         console.log("Current Time:", new Date(currentTime * 1000).toLocaleString());
-          //         // const minutes = Math.floor((timeDifference % 3600) / 60);
-          //         console.log("minutes",Math.floor((timeDifference % 3600) / 60));
-          // console.log("Target Time:", new Date(targetTime * 1000).toLocaleString());
-          // console.log("Time Difference (seconds):", timeDifference);
-          // console.log("Time Difference (hours):", (timeDifference / 3600).toFixed(2));
-
-          // const timeDifference = Math.max(0, targetTime - currentTime);
-          // setTimeLeft(timeDifference);
           setPaaData(parsedPaa);
           const progress =
             (parsedPaa?.data?.topic_bar?.topic_percentage / 100) * 100;
@@ -211,7 +195,7 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus }) => {
   const handleReview = () => {
     setIsloader(true);
     router.push(
-      `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&start=1`
+      `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
     );
   };
 
@@ -233,13 +217,133 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus }) => {
   };
   // "v2-booster-container"
 
+  // useEffect(() => {
+  //   if (timeLeft <= 0) return;
+  //   const timerId = setInterval(() => {
+  //     setTimeLeft((prev) => prev - 1);
+  //     console.log("testdd");
+  //   }, 1000);
+  //   return () => clearInterval(timerId);
+  // }, [timeLeft]);
   useEffect(() => {
-    if (timeLeft <= 0) return;
+    // Clear timer if timeLeft is 0 or less
+    if (timeLeft <= 0) {
+      setInfoCoin(false); // Close timer popup
+      return;
+    }
+  
     const timerId = setInterval(() => {
-      setTimeLeft((prev) => prev - 1);
+      setTimeLeft((prev) => {
+        const newTime = prev - 1;
+        
+        if (newTime === 0) {
+          // Clear interval immediately
+          clearInterval(timerId);
+          // setIsloader(true);
+          
+          // Call API when timer hits 0
+          const callBoosterAPI = async () => {
+            try {
+              const response = await axiosInstance.post("/test_generator/start_paa", {
+                section_id: paaData?.data?.section_id,
+                course_id: paaData?.data?.course_id,
+                chapter_id: paaData?.data?.chapter_id,
+                topic_id: paaData?.data?.topic_id,
+                lu_ids: paaData?.data?.lu_list,
+                subject_name: paaData?.data?.subject_name,
+                chapter_name: paaData?.data?.chapter_name,
+                topic_name: paaData?.data?.topic_name,
+              });
+  
+              if (response.data?.status === "Success") {
+                localStorage.removeItem("paa");
+                localStorage.setItem("paa", JSON.stringify(response.data));
+                console.log(response);
+                const currentTime = Math.floor(Date.now() / 1000);
+                const targetTime = response.data?.data?.lu_time?.time + 24 * 60 * 60;
+                const timeDifference = targetTime - currentTime;
+                // setTimeLeft(timeDifference); // Set actual time difference
+                
+                setPaaData(response.data);
+                const progress = (response.data?.data?.topic_bar?.topic_percentage / 100) * 100;
+                setProgressPercentage(progress);
+                setProgressLevel(response.data?.data?.topic_bar?.label);
+                setInfoCoin(false); // Close timer popup after successful API call
+              }
+            } catch (error) {
+              console.error("Error starting PAA test:", error);
+            } finally {
+              // setIsloader(false);
+            }
+          };
+  
+          // callBoosterAPI();
+        }
+        return newTime;
+      });
     }, 1000);
+  
     return () => clearInterval(timerId);
-  }, [timeLeft]);
+  }, [timeLeft, paaData?.data]); // Added paaData as dependency
+
+//   useEffect(() => {
+//     if (timeLeft <= 0) return;
+  
+//     const timerId = setInterval(() => {
+//       setTimeLeft((prev) => {
+//         const newTime = prev - 1;
+//         if (newTime === 0) {
+//           // Call API when timer hits 0
+//           const callBoosterAPI = async () => {
+//             try {
+//               const response = await axiosInstance.post("/test_generator/start_paa", {
+//                 section_id: paaData?.data?.section_id,
+//                 course_id: paaData?.data?.course_id,
+//                 chapter_id: paaData?.data?.chapter_id,
+//                 topic_id: paaData?.data?.topic_id,
+//                 lu_ids: paaData?.data?.lu_list,
+//                 subject_name: paaData?.data?.subject_name,
+//                 chapter_name: paaData?.data?.chapter_name,
+//                 topic_name: paaData?.data?.topic_name,
+//               }
+//             );
+//               // if (response.data.status == "Success") {
+                
+
+// console.log('responseddddddddd',response);
+//                 if (response.data?.status == "Success") {
+//                   localStorage.removeItem("paa");
+//                 localStorage.setItem("paa", JSON.stringify(response.data));
+//                   const currentTime = Math.floor(Date.now() / 1000); // Current time in epoch
+//                   const targetTime = response.data?.data?.lu_time?.time + 24 * 60 * 60; 
+//                   const timeDifference = targetTime - currentTime;
+//                   setTimeLeft(10); // Set the time left in seconds
+                 
+//                   setPaaData(response.data);
+//                   const progress =
+//                     (response.data?.data?.topic_bar?.topic_percentage / 100) * 100;
+//                   setProgressPercentage(progress);
+//                   setProgressLevel(response.data?.data?.topic_bar?.label);
+//                 }
+
+//                 // router.push(`/student/booster?&home=${homeId}`);
+//                 // setIsloader(false);
+//               // }
+//             } catch (error) {
+//               // setIsloader(false);
+//               console.error("Error starting PAA test:", error);
+//             }
+
+//           };
+  
+//           callBoosterAPI();
+//         }
+//         return newTime;
+//       });
+//     }, 1000);
+  
+//     return () => clearInterval(timerId);
+//   }, [timeLeft]); // Add dependencies
 
   return (
     <div

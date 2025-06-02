@@ -25,7 +25,7 @@ import BoosterpopupBiginner from "../../../../public/images/studentimg/boosterpo
 import ReadingWomen from "../../../../public/images/studentimg/readingWomen.svg";
 import Boostermingcute from "../../../../public/images/studentimg/boostermingcute.svg";
 import { RxCross2 } from "react-icons/rx";
-const BoosterQuiz = ({ homeId,startpaaValue }) => {
+const BoosterQuiz = ({ homeId,startpaaValue ,resourceValue,pageStatus}) => {
   const router = useRouter();
   const [readingWomenpopup, setReadingWomenpopup] = useState(false);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -44,7 +44,8 @@ const BoosterQuiz = ({ homeId,startpaaValue }) => {
   const [studentData, setStudentData] = useState([]);
   const [textareaValue, setTextareaValue] = useState("");
    const [reportedQuestionId, setReportedQuestionId] = useState(0);
-  //  const[recallLatex,setRecallLatex] = useState(0);
+
+   const[topicAfterValue,setTopicAfterValue] = useState(0);
    const [checkboxValues, setCheckboxValues] = useState({
        typo_in_question: false,
        wrong_answer: false,
@@ -119,7 +120,7 @@ const BoosterQuiz = ({ homeId,startpaaValue }) => {
         if (response?.data?.data?.booster_module.length > 0) {
           setBoosterModule(response?.data?.data?.booster_module);
         }
-
+        setTopicAfterValue(response?.data?.data?.topic_after);
          if((response?.data?.data?.step == 1 || response?.data?.data?.step == 2) && response?.data?.data?.booster_module?.length > 0 && response?.data?.data?.submit == false)        
         {
           setShowSubmitPopup(false);
@@ -146,18 +147,18 @@ const BoosterQuiz = ({ homeId,startpaaValue }) => {
           response.data.data.topic_before == 1 &&
           response.data.data.topic_after == 2
         ) {
-          router.push(`/student/advancepaa?id=1&home=${homeId}&start=${startpaaValue}`);
+          router.push(`/student/advancepaa?id=1&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`);
         } else if (
           response.data.data.topic_before == 0 &&
           response.data.data.topic_after == 2
         ) {
-          router.push(`/student/advancepaa?id=2&home=${homeId}&start=${startpaaValue}`);
+          router.push(`/student/advancepaa?id=2&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`);
         } else if (
           (response.data.data.topic_before == 2 &&
             response.data.data.topic_after == 3) ||
           response.data.data.topic_after == 3
         ) {
-          router.push(`/student/advancepaa?id=3&home=${homeId}&start=${startpaaValue}`);
+          router.push(`/student/advancepaa?id=3&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`);
         }else if (response?.data?.data?.boost_flag == true) {
           setShowSubmitPopup(false);
           if (response.data.data.submit == true) {
@@ -169,7 +170,7 @@ const BoosterQuiz = ({ homeId,startpaaValue }) => {
           // step in [1,2]and len(booster_module)>0 and submit False
         } else if (response.data.data.submit == true) {
           router.push(
-            `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&only_topic=1&start=${startpaaValue}`
+            `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&only_topic=1&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
           );
         } else if (response.data.data.submit == false) {
           setShowSubmitPopup(false);
@@ -236,7 +237,7 @@ const BoosterQuiz = ({ homeId,startpaaValue }) => {
     setReadingWomenpopup(false);
     if (showNextQuestion == true) {
       router.push(
-        `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&start=${startpaaValue}`
+        `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
       );
     } else {
       setCurrentQuestionIndex(0);
@@ -268,7 +269,7 @@ const BoosterQuiz = ({ homeId,startpaaValue }) => {
 
   const handleQuitReview = () => {
     setIsloader(true);
-    router.push(`/student/booster?&home=${homeId}`);
+    router.push(`/student/booster?&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`);
   };
   const mathJaxConfig = {
     tex: {

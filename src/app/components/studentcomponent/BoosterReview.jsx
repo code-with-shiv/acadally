@@ -232,7 +232,7 @@ const BoosterReview = ({ homeId,resourceValue,pageStatus,startpaaValue }) => {
         localStorage.removeItem("paa");
         localStorage.setItem("paa", JSON.stringify(response.data));
 
-        router.push(`/student/booster?&home=${homeId}`);
+        router.push(`/student/booster?&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`);
         setIsloader(false);
       }
     } catch (error) {

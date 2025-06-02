@@ -940,7 +940,7 @@ const[topicidResource,settopicidResource] = useState(0);
                       {item.topic_name}
                     </h3>
                     {/* {item.review_test && ( */}
-                      <button
+                      {/* <button
                         onClick={() =>
                           handleReviewQuestQuiz(
                             item.topic_id,
@@ -961,7 +961,7 @@ const[topicidResource,settopicidResource] = useState(0);
                           width={30}
                           height={30}
                         />
-                      </button>
+                      </button> */}
                     {/* )} */}
                   </div>
 
@@ -1193,7 +1193,7 @@ const[topicidResource,settopicidResource] = useState(0);
                 <div style={{display:'flex', gap:'10px' , width:'100%' , flexDirection:'column' , alignItems:'center'}}>
                 <div style={{display:'flex', gap:'10px' , width:'100%'}}>
 
-                <button className="next-btn" style={{width:'70px'}} onClick=  {() =>
+                {/* <button className="next-btn" style={{width:'70px'}} onClick=  {() =>
                           handleReviewQuestQuiz(
                             topicidResource,
                             topicName,
@@ -1205,7 +1205,7 @@ const[topicidResource,settopicidResource] = useState(0);
                           )
                         }>
                   <Image src={Resourcebox} alt="Discovery Coins" width={30} height={30} />
-                </button>
+                </button> */}
                 <button
                   onClick={() => {
                     handleQuestionRedirect();
