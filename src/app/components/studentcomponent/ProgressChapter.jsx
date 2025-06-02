@@ -940,7 +940,7 @@ const[topicidResource,settopicidResource] = useState(0);
                       {item.topic_name}
                     </h3>
                     {/* {item.review_test && ( */}
-                      {/* <button
+                      <button
                         onClick={() =>
                           handleReviewQuestQuiz(
                             item.topic_id,
@@ -961,7 +961,7 @@ const[topicidResource,settopicidResource] = useState(0);
                           width={30}
                           height={30}
                         />
-                      </button> */}
+                      </button>
                     {/* )} */}
                   </div>
 

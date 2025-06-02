@@ -24,6 +24,13 @@ import "react-toastify/dist/ReactToastify.css";
 import BoosterpopupBiginner from "../../../../public/images/studentimg/boosterpopupbiginner.svg";
 import ReadingWomen from "../../../../public/images/studentimg/readingWomen.svg";
 import Boostermingcute from "../../../../public/images/studentimg/boostermingcute.svg";
+import SaplingPopup from "../../../../public/images/studentimg/SaplingPopup.svg";
+
+import PlantPopup from "../../../../public/images/studentimg/PlantPopup.svg";
+import TreePopup from "../../../../public/images/studentimg/TreePopup.svg";
+
+import MasterPopup from "../../../../public/images/studentimg/MasterPopup.svg";
+
 import { RxCross2 } from "react-icons/rx";
 const BoosterQuiz = ({ homeId,startpaaValue ,resourceValue,pageStatus}) => {
   const router = useRouter();
@@ -775,13 +782,46 @@ const BoosterQuiz = ({ homeId,startpaaValue ,resourceValue,pageStatus}) => {
   {questions[currentQuestionIndex]?.lu_name}
 </p>
               <div className="button-icon" style={{ marginTop: "35px" }}>
-                <Image
+                {/* <Image
                   src={BoosterpopupBiginner}
                   alt="Boost Icon"
                   width={150}
                   height={130}
-                />
+                /> */}
+
+<Image
+                src={
+                  topicAfterValue == 0
+                    ? SaplingPopup
+                    : topicAfterValue == 1
+                    ? PlantPopup
+                    : topicAfterValue == 2
+                    ? TreePopup
+                    : topicAfterValue == 3
+                    ? MasterPopup
+                    : SaplingPopup
+                }
+                alt="Boost Icon"
+                  width={150}
+                  height={130}
+              />
               </div>
+              <p style={{
+  color: '#3EA8FF',
+  fontSize: '24px',
+  fontWeight: 700,
+  marginTop: '10px'
+}}>
+  {topicAfterValue == 0
+    ? "Beginner"
+    : topicAfterValue == 1
+    ? "Developing"
+    : topicAfterValue == 2
+    ? "Proficient"
+    : topicAfterValue == 3
+    ? "Master"
+    : "Beginner"}
+</p>
               <p style={{fontSize:'18px', fontWeight:'700' , margin:'0 auto', marginTop:'10px' , color:'#949494' }}>It’s time to grow with the next concept!</p>
               <div className="quiz-popup-btn" style={{marginTop:'30px'}}>
                 <button
