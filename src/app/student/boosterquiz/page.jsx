@@ -12,15 +12,24 @@ const idparam = searchParams.get("home");
   const [startpaaValue,setstartpaavalue] = useState(0);
  
   const[homeId,setHomeId]= useState(1);
+
+    const resourceValueparam = searchParams.get("resourceValue");
+     const [pageStatus, setPageStatus] = useState('');
+        const pagestatusparam = searchParams.get("pagestatus");
+  
+    const [resourceValue, setResourceValue] = useState(0);
+
 useEffect(() => {
   // Set state based on query parameters
   idparam ? setHomeId(idparam) : 0;
   startpaaparam ? setstartpaavalue(startpaaparam) : 0;
-}, [idparam,startpaaparam]);
+  resourceValueparam ? setResourceValue(resourceValueparam) : 0;
+  pagestatusparam ? setPageStatus(pagestatusparam) : '';
+}, [idparam,startpaaparam,pagestatusparam,resourceValueparam]);
 
   return (
     <div >
-      <BoosterQuiz homeId={homeId} startpaaValue={startpaaValue}/>
+      <BoosterQuiz homeId={homeId} startpaaValue={startpaaValue} resourceValue={resourceValue} pageStatus={pageStatus}/>
   </div>
   );
 }
