@@ -239,7 +239,7 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus }) => {
         if (newTime === 0) {
           // Clear interval immediately
           clearInterval(timerId);
-          // setIsloader(true);
+          setIsloader(true);
           
           // Call API when timer hits 0
           const callBoosterAPI = async () => {
@@ -263,7 +263,6 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus }) => {
                 const targetTime = response.data?.data?.lu_time?.time + 24 * 60 * 60;
                 const timeDifference = targetTime - currentTime;
                 // setTimeLeft(timeDifference); // Set actual time difference
-                
                 setPaaData(response.data);
                 const progress = (response.data?.data?.topic_bar?.topic_percentage / 100) * 100;
                 setProgressPercentage(progress);
@@ -273,11 +272,10 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus }) => {
             } catch (error) {
               console.error("Error starting PAA test:", error);
             } finally {
-              // setIsloader(false);
+              setIsloader(false);
             }
           };
-  
-          // callBoosterAPI();
+          callBoosterAPI();
         }
         return newTime;
       });
