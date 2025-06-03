@@ -695,18 +695,31 @@ const RedinessPerformance = () => {
                 sortedTopics.sort((a, b) => {
                     const levelA = selectedChapter === "readiness" ? a.subtopic_proficiency_level : a.topic_proficiency_level;
                     const levelB = selectedChapter === "readiness" ? b.subtopic_proficiency_level : b.topic_proficiency_level;
-                    // Combine master and proficient for high-to-low sorting
+                    // Main score: master + proficiency
                     const scoreA = (levelA.master || 0) + (levelA.proficiency || 0);
                     const scoreB = (levelB.master || 0) + (levelB.proficiency || 0);
-                    return scoreB - scoreA;
+                    if (scoreB !== scoreA) {
+                        return scoreB - scoreA;
+                    }
+                    // If equal, prefer higher developing
+                    if ((levelB.developing || 0) !== (levelA.developing || 0)) {
+                        return (levelB.developing || 0) - (levelA.developing || 0);
+                    }
+                    // If still equal, prefer lower critical
+                    return (levelA.critical || 0) - (levelB.critical || 0);
                 });
                 sortedStudentsList.sort((a, b) => {
                     const levelA = a.student_proficiency_level;
                     const levelB = b.student_proficiency_level;
-                    // Combine master and proficient for high-to-low sorting
                     const scoreA = (levelA.master || 0) + (levelA.proficiency || 0);
                     const scoreB = (levelB.master || 0) + (levelB.proficiency || 0);
-                    return scoreB - scoreA;
+                    if (scoreB !== scoreA) {
+                        return scoreB - scoreA;
+                    }
+                    if ((levelB.developing || 0) !== (levelA.developing || 0)) {
+                        return (levelB.developing || 0) - (levelA.developing || 0);
+                    }
+                    return (levelA.critical || 0) - (levelB.critical || 0);
                 });
                 break;
 
@@ -716,26 +729,45 @@ const RedinessPerformance = () => {
                 sortedTopics.sort((a, b) => {
                     const levelA = selectedChapter === "readiness" ? a.subtopic_proficiency_level : a.topic_proficiency_level;
                     const levelB = selectedChapter === "readiness" ? b.subtopic_proficiency_level : b.topic_proficiency_level;
-                    const scoreA = (levelA.master || 0) + (levelA.proficiency || 0);
-                    const scoreB = (levelB.master || 0) + (levelB.proficiency || 0);
+                    const scoreA = (levelA?.master || 0) + (levelA?.proficiency || 0);
+                    const scoreB = (levelB?.master || 0) + (levelB?.proficiency || 0);
                     const isAEmpty = isAllProficiencyEmpty(levelA);
                     const isBEmpty = isAllProficiencyEmpty(levelB);
                     if (isAEmpty && !isBEmpty) return 1;
                     if (!isAEmpty && isBEmpty) return -1;
                     if (isAEmpty && isBEmpty) return 0;
-                    return scoreA - scoreB;
+                    if (scoreA !== scoreB) {
+                        return scoreA - scoreB;
+                    }
+                    // If equal, prefer higher critical, then higher developing
+                    if ((levelB?.critical || 0) !== (levelA?.critical || 0)) {
+                        return (levelB?.critical || 0) - (levelA?.critical || 0);
+                    }
+                    if ((levelB?.developing || 0) !== (levelA?.developing || 0)) {
+                        return (levelB?.developing || 0) - (levelA?.developing || 0);
+                    }
+                    return 0;
                 });
                 sortedStudentsList.sort((a, b) => {
                     const levelA = a.student_proficiency_level;
                     const levelB = b.student_proficiency_level;
-                    const scoreA = (levelA.master || 0) + (levelA.proficiency || 0);
-                    const scoreB = (levelB.master || 0) + (levelB.proficiency || 0);
+                    const scoreA = (levelA?.master || 0) + (levelA?.proficiency || 0);
+                    const scoreB = (levelB?.master || 0) + (levelB?.proficiency || 0);
                     const isAEmpty = isAllProficiencyEmpty(levelA);
                     const isBEmpty = isAllProficiencyEmpty(levelB);
                     if (isAEmpty && !isBEmpty) return 1;
                     if (!isAEmpty && isBEmpty) return -1;
                     if (isAEmpty && isBEmpty) return 0;
-                    return scoreA - scoreB;
+                    if (scoreA !== scoreB) {
+                        return scoreA - scoreB;
+                    }
+                    if ((levelB?.critical || 0) !== (levelA?.critical || 0)) {
+                        return (levelB?.critical || 0) - (levelA?.critical || 0);
+                    }
+                    if ((levelB?.developing || 0) !== (levelA?.developing || 0)) {
+                        return (levelB?.developing || 0) - (levelA?.developing || 0);
+                    }
+                    return 0;
                 });
                 break;
 
@@ -785,18 +817,31 @@ const RedinessPerformance = () => {
                         sortedTopics.sort((a, b) => {
                             const levelA = selectedChapter === "readiness" ? a.subtopic_proficiency_level : a.topic_proficiency_level;
                             const levelB = selectedChapter === "readiness" ? b.subtopic_proficiency_level : b.topic_proficiency_level;
-                            // Combine master and proficient for high-to-low sorting
+                            // Main score: master + proficiency
                             const scoreA = (levelA?.master || 0) + (levelA?.proficiency || 0);
                             const scoreB = (levelB?.master || 0) + (levelB?.proficiency || 0);
-                            return scoreB - scoreA;
+                            if (scoreB !== scoreA) {
+                                return scoreB - scoreA;
+                            }
+                            // If equal, prefer higher developing
+                            if ((levelB?.developing || 0) !== (levelA?.developing || 0)) {
+                                return (levelB?.developing || 0) - (levelA?.developing || 0);
+                            }
+                            // If still equal, prefer lower critical
+                            return (levelA?.critical || 0) - (levelB?.critical || 0);
                         });
                         sortedStudentsList.sort((a, b) => {
                             const levelA = a.student_proficiency_level;
                             const levelB = b.student_proficiency_level;
-                            // Combine master and proficient for high-to-low sorting
-                            const scoreA = (levelA.master || 0) + (levelA.proficiency || 0);
-                            const scoreB = (levelB.master || 0) + (levelB.proficiency || 0);
-                            return scoreB - scoreA;
+                            const scoreA = (levelA?.master || 0) + (levelA?.proficiency || 0);
+                            const scoreB = (levelB?.master || 0) + (levelB?.proficiency || 0);
+                            if (scoreB !== scoreA) {
+                                return scoreB - scoreA;
+                            }
+                            if ((levelB?.developing || 0) !== (levelA?.developing || 0)) {
+                                return (levelB?.developing || 0) - (levelA?.developing || 0);
+                            }
+                            return (levelA?.critical || 0) - (levelB?.critical || 0);
                         });
                         break;
 
@@ -813,19 +858,38 @@ const RedinessPerformance = () => {
                             if (isAEmpty && !isBEmpty) return 1;
                             if (!isAEmpty && isBEmpty) return -1;
                             if (isAEmpty && isBEmpty) return 0;
-                            return scoreA - scoreB;
+                            if (scoreA !== scoreB) {
+                                return scoreA - scoreB;
+                            }
+                            // If equal, prefer higher critical, then higher developing
+                            if ((levelB?.critical || 0) !== (levelA?.critical || 0)) {
+                                return (levelB?.critical || 0) - (levelA?.critical || 0);
+                            }
+                            if ((levelB?.developing || 0) !== (levelA?.developing || 0)) {
+                                return (levelB?.developing || 0) - (levelA?.developing || 0);
+                            }
+                            return 0;
                         });
                         sortedStudentsList.sort((a, b) => {
                             const levelA = a.student_proficiency_level;
                             const levelB = b.student_proficiency_level;
-                            const scoreA = (levelA.master || 0) + (levelA.proficiency || 0);
-                            const scoreB = (levelB.master || 0) + (levelB.proficiency || 0);
+                            const scoreA = (levelA?.master || 0) + (levelA?.proficiency || 0);
+                            const scoreB = (levelB?.master || 0) + (levelB?.proficiency || 0);
                             const isAEmpty = isAllProficiencyEmpty(levelA);
                             const isBEmpty = isAllProficiencyEmpty(levelB);
                             if (isAEmpty && !isBEmpty) return 1;
                             if (!isAEmpty && isBEmpty) return -1;
                             if (isAEmpty && isBEmpty) return 0;
-                            return scoreA - scoreB;
+                            if (scoreA !== scoreB) {
+                                return scoreA - scoreB;
+                            }
+                            if ((levelB?.critical || 0) !== (levelA?.critical || 0)) {
+                                return (levelB?.critical || 0) - (levelA?.critical || 0);
+                            }
+                            if ((levelB?.developing || 0) !== (levelA?.developing || 0)) {
+                                return (levelB?.developing || 0) - (levelA?.developing || 0);
+                            }
+                            return 0;
                         });
                         break;
 
