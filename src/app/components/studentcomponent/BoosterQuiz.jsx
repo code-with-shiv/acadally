@@ -51,7 +51,7 @@ const BoosterQuiz = ({ homeId,startpaaValue ,resourceValue,pageStatus}) => {
   const [studentData, setStudentData] = useState([]);
   const [textareaValue, setTextareaValue] = useState("");
    const [reportedQuestionId, setReportedQuestionId] = useState(0);
-
+  const[popupMsg,setPopupMsg] = useState('');
    const[topicAfterValue,setTopicAfterValue] = useState(0);
    const [checkboxValues, setCheckboxValues] = useState({
        typo_in_question: false,
@@ -130,6 +130,26 @@ const BoosterQuiz = ({ homeId,startpaaValue ,resourceValue,pageStatus}) => {
         setTopicAfterValue(response?.data?.data?.topic_after);
          if((response?.data?.data?.step == 1 || response?.data?.data?.step == 3) && response?.data?.data?.booster_module?.length > 0 && response?.data?.data?.submit == false)        
         {
+
+          if(response?.data?.data?.topic_after == 3){
+            const msg3 = [
+              "Great! You've got the hang of the basics. Let's try the main concept again.",
+              "Awesome! You've built a strong base. Now it's time to take on the main challenge.",
+              "Amazing! You've connected the dots. Now, let's see how you tackle the main concept."
+            ];
+            // setPopupMsg('');
+            const randomMsg3 = msg3[Math.floor(Math.random() * msg3.length)];
+            setPopupMsg(randomMsg3);
+          }else{
+            const msg1 = [
+              "Hey! This concept needs a quick power-up. Let's revisit a few basics before we bounce back!",
+              "Hey! Time for a quick detour. Let's unlock the basics and get back on track!",
+              "Hold on! This part needs a little warm-up. Let's go back a bit to leap forward!"
+            ];
+            const randomMsg1 = msg1[Math.floor(Math.random() * msg1.length)];
+          setPopupMsg(randomMsg1);
+            // setPopupMsg('');
+          }
           setShowSubmitPopup(false);
           if (response.data.data.submit == true) {
             setShowNextQuestion(true);
@@ -865,7 +885,7 @@ const BoosterQuiz = ({ homeId,startpaaValue ,resourceValue,pageStatus}) => {
                   height={180}
                 />
               </div>
-              <p style={{fontWeight:"700" , width:'70%' , margin:'0 auto'}}> This concept needs a quick power-up. Let&rsquo;s revisit a few basics before we bounce back!</p>
+              <p style={{fontWeight:"700" , width:'70%' , margin:'0 auto'}}> {popupMsg}</p>
               <div className="quiz-popup-btn" style={{marginTop:'60px'}}>
                 <button className="btn-rgt"
                   style={{ width: "100%" }}

@@ -811,7 +811,7 @@ const ResourceList = ({
 
                   <div className="resourceDescription">
                     <div className="resourceDescriptionText">
-                      <p> {resourceData?.data[0]?.video_count} Videos</p>
+                      <p> Video: {resourceData?.data[0]?.video_count}</p>
                     </div>
                     {/* resourceData?.data[0]?.is_valid_plan  */}
                     {resourceData?.data[0]?.video_count > 0 && (
@@ -883,8 +883,7 @@ const ResourceList = ({
 
                 <div className="resourceDescription">
                   <div className="resourceDescriptionText">
-                    <p>
-                      {resourceData?.data[0]?.review_card?.length} Activities
+                    <p>Activity: {resourceData?.data[0]?.review_card?.length}
                     </p>
                   </div>
                   {resourceData?.data[0]?.review_card?.length > 0 && (
@@ -967,7 +966,8 @@ const ResourceList = ({
                     style={{ width: "200px" }}
                     onClick={() => handleBoosterRedirect()}
                   >
-                    Boost
+                    {/* Boost */}
+                    Start Booster
                     {/* <Image
                                 src={ProgressLamp}
                                 alt="Boost Icon"
@@ -1135,7 +1135,7 @@ const ResourceList = ({
                 onClick={() => handleBoosterRedirect()}
                 className="btn-rgt"
               >
-                Booster
+                Boost
               </button>
             </div>
           </div>
@@ -1237,7 +1237,7 @@ const ResourceList = ({
               style={{ justifyContent: "space-between" }}
               ref={reviewPopupRef}
             >
-              <h2>Introduction</h2>
+              <h2>{topicName}</h2>
               <button
                 className="close-btn"
                 style={{ position: "relative" }}

@@ -729,7 +729,7 @@ button.navLink {
 }
 
 .popup-header h2 {
-    font-size: 28px;
+    font-size: 24px;
     font-weight: 700;
     color: #5E5E5E;
     margin: 0px;
@@ -5401,10 +5401,10 @@ input[type=file] {
     background-color: #EDEDED;
 }
 .needspractice-card-border{
-    border: 1px solid #FFA01A;
+    border: 2px solid #FFA01A;
 }
 .proficient-card-border{
-    border: 1px solid #00CD9C;
+    border: 2px solid #00CD9C;
 }
 
 .paa-tag-button{
@@ -5844,10 +5844,13 @@ input[type=file] {
 }
 
 .resourceDescriptionText {
-    font-size: 14px;
-    color: #888;
     display: flex;
     align-items: center;
+}
+.resourceDescriptionText p{
+    font-size: 14px;
+    color: #888;
+    margin: 0px;
 }
 
 .noResourceContainer {
