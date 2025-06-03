@@ -167,6 +167,9 @@ const GradeSection = () => {
         { id: 'completion-low-to-high', label: 'Completion - Low to High' },
     ];
 
+    const isAllProficiencyEmpty = (level) =>
+        (!level?.master && !level?.proficiency && !level?.developing && !level?.critical);
+
     const sortData = (option) => {
         console.log(option, filteredStudents);
         let sortedChaptersList = [...filteredChapters];
@@ -186,27 +189,55 @@ const GradeSection = () => {
 
             case 'proficiency-high-to-low':
                 sortedChaptersList.sort((a, b) => {
-                    const levelA = a.proficiency_level.proficiency || 0;
-                    const levelB = b.proficiency_level.proficiency || 0;
-                    return levelB - levelA;
+                    const levelA = a.proficiency_level || {};
+                    const levelB = b.proficiency_level || {};
+                    const scoreA = (levelA.master || 0) + (levelA.proficiency || 0);
+                    const scoreB = (levelB.master || 0) + (levelB.proficiency || 0);
+                    const isAEmpty = isAllProficiencyEmpty(levelA);
+                    const isBEmpty = isAllProficiencyEmpty(levelB);
+                    if (isAEmpty && !isBEmpty) return 1;
+                    if (!isAEmpty && isBEmpty) return -1;
+                    if (isAEmpty && isBEmpty) return 0;
+                    return scoreB - scoreA;
                 });
                 sortedStudentsList.sort((a, b) => {
-                    const levelA = a.proficiency_level.proficiency || 0;
-                    const levelB = b.proficiency_level.proficiency || 0;
-                    return levelB - levelA;
+                    const levelA = a.proficiency_level || {};
+                    const levelB = b.proficiency_level || {};
+                    const scoreA = (levelA.master || 0) + (levelA.proficiency || 0);
+                    const scoreB = (levelB.master || 0) + (levelB.proficiency || 0);
+                    const isAEmpty = isAllProficiencyEmpty(levelA);
+                    const isBEmpty = isAllProficiencyEmpty(levelB);
+                    if (isAEmpty && !isBEmpty) return 1;
+                    if (!isAEmpty && isBEmpty) return -1;
+                    if (isAEmpty && isBEmpty) return 0;
+                    return scoreB - scoreA;
                 });
                 break;
 
             case 'proficiency-low-to-high':
                 sortedChaptersList.sort((a, b) => {
-                    const levelA = a.proficiency_level.proficiency || 0;
-                    const levelB = b.proficiency_level.proficiency || 0;
-                    return levelA - levelB;
+                    const levelA = a.proficiency_level || {};
+                    const levelB = b.proficiency_level || {};
+                    const scoreA = (levelA.master || 0) + (levelA.proficiency || 0);
+                    const scoreB = (levelB.master || 0) + (levelB.proficiency || 0);
+                    const isAEmpty = isAllProficiencyEmpty(levelA);
+                    const isBEmpty = isAllProficiencyEmpty(levelB);
+                    if (isAEmpty && !isBEmpty) return 1;
+                    if (!isAEmpty && isBEmpty) return -1;
+                    if (isAEmpty && isBEmpty) return 0;
+                    return scoreA - scoreB;
                 });
                 sortedStudentsList.sort((a, b) => {
-                    const levelA = a.proficiency_level.proficiency || 0;
-                    const levelB = b.proficiency_level.proficiency || 0;
-                    return levelA - levelB;
+                    const levelA = a.proficiency_level || {};
+                    const levelB = b.proficiency_level || {};
+                    const scoreA = (levelA.master || 0) + (levelA.proficiency || 0);
+                    const scoreB = (levelB.master || 0) + (levelB.proficiency || 0);
+                    const isAEmpty = isAllProficiencyEmpty(levelA);
+                    const isBEmpty = isAllProficiencyEmpty(levelB);
+                    if (isAEmpty && !isBEmpty) return 1;
+                    if (!isAEmpty && isBEmpty) return -1;
+                    if (isAEmpty && isBEmpty) return 0;
+                    return scoreA - scoreB;
                 });
                 break;
 

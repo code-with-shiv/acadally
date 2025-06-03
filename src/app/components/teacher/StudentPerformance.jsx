@@ -1,4 +1,3 @@
-
 'use client';
 import '../../../../public/style/teacher.css';
 import React, { useEffect, useState, useRef } from 'react';
@@ -66,6 +65,10 @@ const StudentPerformance = () => {
         sortData(option);
     };
 
+    // Add this helper function above sortData
+    const isAllProficiencyEmpty = (level) =>
+        (!level?.master && !level?.proficiency && !level?.developing && !level?.critical);
+
     const sortData = (option) => {
         let sortedChapters = [...filteredChapters];
 
@@ -80,17 +83,31 @@ const StudentPerformance = () => {
 
             case 'proficiency-high-to-low':
                 sortedChapters.sort((a, b) => {
-                    const levelA = a.chapter_proficiency_level?.proficiency || 0;
-                    const levelB = b.chapter_proficiency_level?.proficiency || 0;
-                    return levelB - levelA;
+                    const levelA = a.chapter_proficiency_level || {};
+                    const levelB = b.chapter_proficiency_level || {};
+                    const scoreA = (levelA.master || 0) + (levelA.proficiency || 0);
+                    const scoreB = (levelB.master || 0) + (levelB.proficiency || 0);
+                    const isAEmpty = isAllProficiencyEmpty(levelA);
+                    const isBEmpty = isAllProficiencyEmpty(levelB);
+                    if (isAEmpty && !isBEmpty) return 1;
+                    if (!isAEmpty && isBEmpty) return -1;
+                    if (isAEmpty && isBEmpty) return 0;
+                    return scoreB - scoreA;
                 });
                 break;
 
             case 'proficiency-low-to-high':
                 sortedChapters.sort((a, b) => {
-                    const levelA = a.chapter_proficiency_level?.proficiency || 0;
-                    const levelB = b.chapter_proficiency_level?.proficiency || 0;
-                    return levelA - levelB;
+                    const levelA = a.chapter_proficiency_level || {};
+                    const levelB = b.chapter_proficiency_level || {};
+                    const scoreA = (levelA.master || 0) + (levelA.proficiency || 0);
+                    const scoreB = (levelB.master || 0) + (levelB.proficiency || 0);
+                    const isAEmpty = isAllProficiencyEmpty(levelA);
+                    const isBEmpty = isAllProficiencyEmpty(levelB);
+                    if (isAEmpty && !isBEmpty) return 1;
+                    if (!isAEmpty && isBEmpty) return -1;
+                    if (isAEmpty && isBEmpty) return 0;
+                    return scoreA - scoreB;
                 });
                 break;
 
