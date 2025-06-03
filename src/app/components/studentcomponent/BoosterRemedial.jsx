@@ -100,25 +100,45 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus }) => {
   };
 
   // Update useEffect for click outside
+  // useEffect(() => {
+  //   function handleClickOutside(event) {
+  //     if (
+  //       tooltipRef.current &&
+  //       !tooltipRef.current.contains(event.target) &&
+  //       iconRef.current &&
+  //       !iconRef.current.contains(event.target)
+  //     ) {
+  //       setActiveTooltip(null);
+  //     }
+  //   }
+  //   if (activeTooltip !== null) {
+  //     document.addEventListener("mousedown", handleClickOutside);
+  //   }
+  //   return () => {
+  //     document.removeEventListener("mousedown", handleClickOutside);
+  //   };
+  // }, [activeTooltip]);
+
   useEffect(() => {
     function handleClickOutside(event) {
-      if (
-        tooltipRef.current &&
-        !tooltipRef.current.contains(event.target) &&
-        iconRef.current &&
-        !iconRef.current.contains(event.target)
-      ) {
+      // Check if click was outside any tooltip or icon
+      const clickedOutsideBoth = Object.values(tooltipRefs.current).every(tooltip =>
+        !tooltip || !tooltip.contains(event.target)
+      ) && Object.values(iconRefs.current).every(icon =>
+        !icon || !icon.contains(event.target)
+      );
+      if (clickedOutsideBoth && activeTooltip !== null) {
         setActiveTooltip(null);
       }
     }
     if (activeTooltip !== null) {
-      document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener('mousedown', handleClickOutside);
     }
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [activeTooltip]);
-
+  
   const handleBoostClick = () => {
     setIsloader(true);
     router.push(`/student/boosterquiz?home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}`); // Update with your desired route
