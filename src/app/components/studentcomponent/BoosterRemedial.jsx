@@ -419,7 +419,7 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus }) => {
 
         <div
           className="booster-flowerplant-box"
-          style={{ cursor: "pointer" }}
+          style={{ cursor: "pointer" , top:'5px'}}
           onClick={() => {
             setAdvancedChallenges(true);
           }}
