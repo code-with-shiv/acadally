@@ -95,6 +95,7 @@ const handleTooltipToggle = (tooltipId) => {
   const [isBoostersubjectName, setIsBoostersubjectName] = useState('');
   const [isBoosterchapterName, setIsBoosterchapterName] = useState('');
   const [isBoosterheading, setIsBoosterheading] = useState('');
+  const [isBoosterVersion,setIsBoosterVersion] = useState(0);
 
   const [showPopup, setShowPopup] = useState({
     Readiness: false,
@@ -158,7 +159,8 @@ const handleTooltipToggle = (tooltipId) => {
     start_gems,
     chapterName,
     subjectName,
-    lu_ids
+    lu_ids,
+    boosterVersion
   ) => {
     setReviewTopicName(heading);
     if (popupType == "Booster") {
@@ -173,6 +175,8 @@ const handleTooltipToggle = (tooltipId) => {
       setIsBoostersubjectName(subjectName);
       setIsBoosterchapterName(chapterName);
       setIsBoosterheading(heading);
+      console.log(boosterVersion);
+      setIsBoosterVersion(boosterVersion);
       // const startPaaTest = async () => {
       //   try {
       //     const response = await axiosInstance.post(
@@ -650,7 +654,8 @@ if(status == 1){
                         chapter.crq[0].required_gem,
                         chapter.chapter_name,
                         chapter.subject_name,
-                        []
+                        [],
+                        0
                       )
                     }
                     id={`${chapter.chapter_id}1`}
@@ -821,7 +826,8 @@ if(status == 1){
                                     activity.required_gem,
                                     chapter.chapter_name,
                                     chapter.subject_name,
-                                    activity?.lu_ids ? activity?.lu_ids : []
+                                    activity?.lu_ids ? activity?.lu_ids : [],
+                                    activity?.version ? activity?.version : 0
                                   )
                                 }
                                 id={
@@ -933,7 +939,8 @@ if(status == 1){
                           chapter.clt[0].required_gem,
                           chapter.chapter_name,
                           chapter.subject_name,
-                          []
+                          [],
+                          0
                         )
                       }
                       id={`${chapter.chapter_id}0`}
@@ -1225,9 +1232,12 @@ if(status == 1){
                     height={200}
                   />
                   <div style={{width:'80%' , margin:'0 auto'}}>
-                    <h5 style={{ marginBottom: "20px" }}>
-                        Launching your personalized journey to boost mastery of the topic
-                    </h5>
+                  <h5 style={{ marginBottom: "20px" }}>
+                    {isBoosterVersion == 2 
+                      ? "Take a moment to revisit your progress on the topic:"
+                      : "Launching your personalized journey to boost mastery of the topic"
+                    }
+                  </h5>
                     <p>{isBoosterheading}</p>
                     <div className="popup-footer">
                       <button className="understood-btn" onClick={() => handleBoosterRedirect()}
