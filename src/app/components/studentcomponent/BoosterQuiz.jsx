@@ -143,7 +143,7 @@ const BoosterQuiz = ({ homeId,startpaaValue ,resourceValue,pageStatus}) => {
           }else{
             const msg1 = [
               "Hey! This concept needs a quick power-up. Let's revisit a few basics before we bounce back!",
-              "Hey! Time for a quick detour. Let's unlock the basics and get back on track!",
+              "Hey! Time for a quick refresher. Let's unlock the basics and get back on track!",
               "Hold on! This part needs a little warm-up. Let's go back a bit to leap forward!"
             ];
             const randomMsg1 = msg1[Math.floor(Math.random() * msg1.length)];
