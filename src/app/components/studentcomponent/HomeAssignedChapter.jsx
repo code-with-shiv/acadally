@@ -1233,10 +1233,11 @@ if(status == 1){
                   />
                   <div style={{width:'80%' , margin:'0 auto'}}>
                   <h5 style={{ marginBottom: "20px" }}>
-                    {isBoosterVersion == 2 
+                    {/* {isBoosterVersion == 2 
                       ? "Take a moment to revisit your progress on the topic:"
                       : "Launching your personalized journey to boost mastery of the topic"
-                    }
+                    } */}
+                    Launching your personalized journey to boost mastery of the topic
                   </h5>
                     <p>{isBoosterheading}</p>
                     <div className="popup-footer">
