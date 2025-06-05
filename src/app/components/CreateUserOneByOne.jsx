@@ -272,7 +272,7 @@ const[recall,setRecall] = useState(0);
     setIsLoader(true);
     // Front-end email validation
     
-    const emailRegex = /^[a-z0-9._]+@[a-z0-9]+\.[a-z]+$/;
+    const emailRegex = /^[a-z0-9._-]+@[a-z0-9-]+\.[a-z]+$/;
     if (!emailRegex.test(emailId)) {
       setIsLoader(false);
       toast.error("Please enter a valid email address.", {
