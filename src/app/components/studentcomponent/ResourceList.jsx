@@ -360,7 +360,7 @@ const ResourceList = ({
       if (response.data.status == "Success") {
         localStorage.setItem("paa", JSON.stringify(response.data));
         router.push(
-          `/student/booster?home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
+          `/student/booster?home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&showstaticpopup=1`
         );
       }
     } catch (error) {

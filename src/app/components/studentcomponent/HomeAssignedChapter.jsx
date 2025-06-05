@@ -293,7 +293,7 @@ const handleTooltipToggle = (tooltipId) => {
         // Optional routing if needed:
         // setIsBoosterPopupOpen(false);
         // setIsLoader(false);
-        router.push(`/student/booster?home=1`);
+        router.push(`/student/booster?home=1&showstaticpopup=1`);
       }
     } catch (error) {
       // setBoosterResponseIsLoader(false);
