@@ -1575,10 +1575,10 @@ export default function AddChapter({ courseid }) {
                     )}
                     {/* End Topic modal */}
 
-                    <br></br>
+                    {/* <br></br>
                     <button className="nextButton" onClick={handleSubmit}>
                         Update Course
-                    </button>
+                    </button> */}
                 </div>
             </div>
             {isLoader ? <Loader /> : ""}

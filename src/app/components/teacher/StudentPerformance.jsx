@@ -583,7 +583,7 @@ const StudentPerformance = () => {
                         </div>
                         {studentPerformance?.completion ? (
                             <div className='dfjs reportmainpercent'>
-                                <p style={{ color: "#3EA8FF" }}>{(studentPerformance?.completion * 100).toFixed(0)}% </p>
+                                <p style={{ color: "#3EA8FF" }}>{Math.floor((studentPerformance?.completion * 100).toFixed(0))}% </p>
                                 <div style={{ width: 50 }}>
                                     <CircularProgressbar
                                         value={studentPerformance?.completion * 100}
@@ -615,7 +615,7 @@ const StudentPerformance = () => {
 
                         {studentPerformance?.completion ? (
                         <div className='dfjs reportmainpercent'>
-                            <p style={{ color: '#1C4CC3' }}>{studentPerformance?.accuracy.overall_accuracy * 100}% </p>
+                            <p style={{ color: '#1C4CC3' }}>{Math.floor(studentPerformance?.accuracy.overall_accuracy * 100)}% </p>
                             <Image src={ReportVector} alt="ReportVector" width={50} height={50} />
                         </div>
                         ) : (
