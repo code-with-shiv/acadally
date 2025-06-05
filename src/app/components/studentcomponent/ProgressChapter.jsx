@@ -618,7 +618,7 @@ const[topicidResource,settopicidResource] = useState(0);
 
       if (response.data.status === "Success") {
         localStorage.setItem("paa", JSON.stringify(response.data));
-        router.push(`/student/booster?home=2`);
+        router.push(`/student/booster?home=2&showstaticpopup=1`);
       }
     } catch (error) {
       setIsBoosterPopupOpen(false);

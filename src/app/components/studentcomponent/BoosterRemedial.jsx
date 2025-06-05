@@ -36,7 +36,7 @@ import MasterPopup from "../../../../public/images/studentimg/MasterPopup.svg";
 import lucircle from "../../../../public/images/studentimg/lucircle.svg";
 import axiosInstance from "../../auth";
 // Component for rendering the question and handling quiz logic
-const BoosterRemedial = ({ homeId, resourceValue, pageStatus }) => {
+const BoosterRemedial = ({ homeId, resourceValue, pageStatus,showStaticpopup }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -48,7 +48,7 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus }) => {
   const [progressLevel, setProgressLevel] = useState(0);
   const [infoCoin, setInfoCoin] = useState(false);
   const [borderCardLu, setBorderCardShowLu] = useState("");
-  const [advancedChallenges, setAdvancedChallenges] = useState(true);
+  const [advancedChallenges, setAdvancedChallenges] = useState(false);
   const [boosterVideocardpopup, setboosterVideocardpopup] = useState(false);
   const [activeTooltip, setActiveTooltip] = useState(null);
   const [timeLeft, setTimeLeft] = useState(0); // Default to 24 hours in seconds
@@ -69,6 +69,11 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus }) => {
   const [showTooltip, setShowTooltip] = useState(false);
   const iconRef = useRef(null);
   const tooltipRef = useRef(null);
+
+  useEffect(() => {
+    showStaticpopup == 1 ? setAdvancedChallenges(true) : setAdvancedChallenges(false);
+  }, [showStaticpopup]);
+
   useEffect(() => {
     function handleClickOutside(event) {
       if (
