@@ -131,7 +131,7 @@ const BoosterQuiz = ({ homeId,startpaaValue ,resourceValue,pageStatus}) => {
          if((response?.data?.data?.step == 1 || response?.data?.data?.step == 3) && response?.data?.data?.booster_module?.length > 0 && response?.data?.data?.submit == false)        
         {
 
-          if(response?.data?.data?.topic_after == 3){
+          if(response?.data?.data?.step == 3){
             const msg3 = [
               "Great! You've got the hang of the basics. Let's try the main concept again.",
               "Awesome! You've built a strong base. Now it's time to take on the main challenge.",
