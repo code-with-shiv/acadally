@@ -565,8 +565,9 @@ const ResourceList = ({
    <div className="progress-chapter-static-content" width="40%">
      <h3>Hey Explorer!</h3>
      <p>
-       We&apos;re still gathering resources for this topic. Check back soon
-      - we&apos;re on it!
+      Once you attempt quizzes on this topic, you&apos;ll be able to review your attempts here.
+       {/* We&apos;re still gathering resources for this topic. Check back soon
+      - we&apos;re on it! */}
      </p>
  </div>
 

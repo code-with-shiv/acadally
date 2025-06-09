@@ -141,6 +141,20 @@ const ReviewQuestion = () => {
   };
 
   const handleSubmit = async () => {
+
+    if (!textareaValue.trim()) {
+          toast.error("Please describe the issue", {
+            position: "bottom-center",
+            autoClose: 3000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            theme: "colored",
+          });
+          return;
+        }
+        
     setIsLoader(true);
     const selectedIssues = Object.keys(checkboxValues).filter(
       (key) => checkboxValues[key]

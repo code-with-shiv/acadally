@@ -289,6 +289,19 @@ const BoosterReview = ({ homeId,resourceValue,pageStatus,startpaaValue }) => {
 
   const handleSubmit = async () => {
     // setRecallLatex(prev => prev + 1);
+    if (!textareaValue.trim()) {
+          toast.error("Please describe the issue", {
+            position: "bottom-center",
+            autoClose: 3000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            theme: "colored",
+          });
+          return;
+        }
+        
     setIsloader(true);
     const selectedIssues = Object.keys(checkboxValues).filter(
       (key) => checkboxValues[key]
