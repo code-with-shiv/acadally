@@ -603,8 +603,8 @@ if(status == 1){
                 >
                     <Image
                       src={Resourcebox}
-                      width={40}
-                      height={40}
+                      width={90}
+                      height={90}
                       alt="Resource Icon"
                     />
                   </button>
