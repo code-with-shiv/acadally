@@ -157,7 +157,7 @@ const RedinessPerformance = () => {
         fetchData();
     }, [class_id, course_id, chapter_id, selectedChapter]); // ✅ Added selectedChapter as a dependency
 
-    const { chapter_name, chapter_proficiency_level, completion, accuracy, sub_topics = [], topics = [], students, non_attempted_students } = performanceData || {};
+    const { chapter_name, chapter_proficiency_level, completion, accuracy, sub_topics = [], topics = [], students, non_attempted_students , growth } = performanceData || {};
     const displayedTopics = selectedChapter === "readiness" ? sub_topics : topics;
 
     const [progressData, setProgressData] = useState([]);
@@ -823,7 +823,6 @@ const RedinessPerformance = () => {
     };
 
 
-
     const isFirstRender = useRef(true);
     useEffect(() => {
         if (filteredDisplayedTopics && filteredDisplayedTopics.length > 0 && filteredStudents && filteredStudents.length > 0) {
@@ -1128,6 +1127,27 @@ const RedinessPerformance = () => {
                             <Image src={ReportVector} alt="ReportVector" width={50} height={50} />
                         </div>
                     </div>
+
+
+                    {selectedChapter === "performance" && (
+                        <div className="reportpercentbg4">
+                            <div className='metric-title-container'>
+                                <span  className='metric-title'>Growth</span>
+                                <div className="tch_repo_tooltip-container">
+                                    <Image src={Issue} alt="Issue" width={20} height={20} />
+                                    <div className="tch_repo_tooltip">
+                                        <h3>Growth</h3>
+                                        <p>Number of level ups achieved in Proficiency.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className='dfjs reportmainpercent'>
+                                <p style={{ color: '#24AD60' }}>{growth ?? 0}<span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' , marginLeft:'5px'}}>level up(s)</span></p>
+                                <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
+                            </div>
+                        </div>
+                    )} 
+
                 </div>
             </div>
 
@@ -1554,6 +1574,19 @@ const RedinessPerformance = () => {
                                         <Image src={ReportVector} alt="ReportVector" width={50} height={50} />
                                     </div>
                                 </div>
+
+
+                                <div className="reportpercentbg4">
+                                    <div className='metric-title-container'>
+                                        <span  className='metric-title'>Growth</span>
+                                    </div>
+                                    <div className='dfjs reportmainpercent'>
+                                        <p style={{ color: '#24AD60' }}>{growth ?? 0}<span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' , marginLeft:'5px'}}>level up(s)</span></p>
+                                        <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
+                                    </div>
+                                </div>
+
+
                             </div>
                         </div>
 
@@ -1788,6 +1821,10 @@ const RedinessPerformance = () => {
                                         <Image src={ReportVector} alt="ReportVector" width={50} height={50} />
                                     </div>
                                 </div>
+
+
+                                
+                    
                             </div>
                         </div>
 
@@ -1822,7 +1859,6 @@ const RedinessPerformance = () => {
             {/* Modal Popup */}
             <Modal show={AccuracyPopup} onHide={() => setAccuracyPopup(false)} centered>
                 <div className="custom-modal tch-modal-content">
-
                     <div className="dfjs ">
                         <h3 className=" ">Overall Accuracy</h3>
                         <button
@@ -1840,14 +1876,14 @@ const RedinessPerformance = () => {
                     </div>
 
                     <div className="accuracy-container">
-                        <div className="accuracy-box blue">
+                        <div className="accuracy-box-blue">
                             <div className="accuracy-text">
                                 <Image src={ReportBlurMan} alt='book' width={50} height={50} />
                                 <span className="accuracy-text-span">{Math.floor(accuracy?.level_1_accuracy * 100)}%</span>
                             </div>
                             <p className="accuracy-text-p">Remember & Understand (Basic)</p>
                         </div>
-                        <div className="accuracy-box orange">
+                        <div className="accuracy-box-orange">
                             <div className="accuracy-text">
                                 <Image src={ReportRedMan} alt='book' width={50} height={50} />
                                 <span className="accuracy-text-span">{Math.floor(accuracy?.level_2_accuracy * 100)}%</span>
@@ -1878,14 +1914,14 @@ const RedinessPerformance = () => {
                         <p>Overall Accuracy <span className="highlight">{Math.floor(TopicAccuracy?.overall_accuracy * 100)}%</span></p>
                     </div>
                     <div className="accuracy-container">
-                        <div className="accuracy-box blue">
+                        <div className="accuracy-box-blue">
                             <div className="accuracy-text">
                                 <Image src={ReportBlurMan} alt='book' width={50} height={50} />
                                 <span className="accuracy-text-span">{Math.floor(TopicAccuracy?.level_1_accuracy * 100)}%</span>
                             </div>
                             <p className="accuracy-text-p">Remember & Understand (Basic)</p>
                         </div>
-                        <div className="accuracy-box orange">
+                        <div className="accuracy-box-orange">
                             <div className="accuracy-text">
                                 <Image src={ReportRedMan} alt='book' width={50} height={50} />
                                 <span className="accuracy-text-span">{Math.floor(TopicAccuracy?.level_2_accuracy * 100)}%</span>

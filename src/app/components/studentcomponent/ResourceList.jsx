@@ -1294,7 +1294,7 @@ const ResourceList = ({
 
       {reviewPopClaimShow && (
         <div className="modal-overlay">
-          <div className="modal-content">
+          <div className="std-modal-content">
             <div className="modal-body">
               <h2>Congratulations!</h2>
               <Image src={popupImg} alt="Badge Popup" className="popup-img" />

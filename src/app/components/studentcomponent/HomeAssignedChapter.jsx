@@ -527,8 +527,8 @@ if(status == 1){
                   />
                 </div>
                 <div className="progress-details">
-                  <div className="progress-info">
-                    <span style={{width:"90%"}}>{chapter.chapter_name}</span>
+                  <div className="progress-info" style={{width:"50%"}}>
+                    <span >{chapter.chapter_name}</span>
                     <p>
                       {chapter.chapter_id > 0
                         ? chapter.due_date
@@ -537,7 +537,7 @@ if(status == 1){
                   </div>
 
 
-                  <div style={{ display: "flex", gap: "10px" }}>
+                  <div style={{ display: "flex", gap: "10px" , width:"45%"}}>
 
                     <div className="chapter-info" style={{width:"82%"}}>
                       <button className="previous-chapter-btn">
@@ -1073,7 +1073,7 @@ if(status == 1){
       )}
       {reviewPopClaimShow && (
         <div className="modal-overlay">
-          <div className="modal-content">
+          <div className="std-modal-content">
             <div className="modal-body">
               <h2>Congratulations!</h2>
               <Image src={popupImg} alt="Badge Popup" className="popup-img" />

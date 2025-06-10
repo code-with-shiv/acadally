@@ -936,7 +936,7 @@ const[topicidResource,settopicidResource] = useState(0);
                 {/* Chapter Title */}
                 <div style={{ padding: "15px", width: "100%" }}>
                   <div className="progress-chapter-details">
-                    <h3 className="progress-chapter-title">
+                    <h3 className="progress-chapter-title" style={{width: "90%"}}>
                       {item.topic_name}
                     </h3>
                     {/* {item.review_test && ( */}
@@ -1678,7 +1678,7 @@ const[topicidResource,settopicidResource] = useState(0);
         )}
         {reviewPopClaimShow && (
           <div className="modal-overlay">
-            <div className="modal-content">
+            <div className="std-modal-content">
               <div className="modal-body">
                 <h2>Congratulations!</h2>
                 <Image src={popupImg} alt="Badge Popup" className="popup-img" />
