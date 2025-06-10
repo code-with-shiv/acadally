@@ -528,7 +528,7 @@ if(status == 1){
                 </div>
                 <div className="progress-details">
                   <div className="progress-info">
-                    <span>{chapter.chapter_name}</span>
+                    <span style={{width:"90%"}}>{chapter.chapter_name}</span>
                     <p>
                       {chapter.chapter_id > 0
                         ? chapter.due_date
@@ -539,7 +539,7 @@ if(status == 1){
 
                   <div style={{ display: "flex", gap: "10px" }}>
 
-                    <div className="chapter-info">
+                    <div className="chapter-info" style={{width:"82%"}}>
                       <button className="previous-chapter-btn">
                         {chapter.status.charAt(0).toUpperCase() +
                           chapter.status.slice(1) ==
@@ -603,8 +603,8 @@ if(status == 1){
                 >
                     <Image
                       src={Resourcebox}
-                      width={90}
-                      height={90}
+                      width={40}
+                      height={40}
                       alt="Resource Icon"
                     />
                   </button>
