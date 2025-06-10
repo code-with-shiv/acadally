@@ -506,6 +506,7 @@ button.navLink {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    justify-content: center;
 }
 
 .progress-info span {
@@ -609,7 +610,7 @@ button.navLink {
     box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
     font-weight: 700;
     color: #383838;
-    white-space: nowrap;
+    /* white-space: nowrap; */
 
     width: 400px;
     overflow: hidden;
@@ -3024,7 +3025,7 @@ mjx-container {
 
 .resources-unlockVideo,
 .progress-modal-content,
-.modal-content {
+.std-modal-content {
     background: #fff;
     padding: 20px;
     border-radius: 15px;
@@ -3678,8 +3679,8 @@ input[type=file] {
 .stage-icon2 {
     position: relative;
     top: 45px;
-    /* left: 12%; */
-    left: 10%;
+    left: 12%;
+    /* left: 10%; */
     display: flex;
     /* width: 175px; */
     width: 180px;
@@ -5853,6 +5854,12 @@ input[type=file] {
     margin: 0px;
 }
 
+.resourceDescriptionText p{
+    font-size: 14px;
+    color: #888;
+    margin: 0px;
+}
+
 .noResourceContainer {
     display: flex;
     align-items: center;
@@ -5942,12 +5949,13 @@ gap: 10px;
     font-size: 16px;
     font-weight: 700;
     color: #535353;
+    margin: 0px;
 }
+
 .reviewPopupQuizListContent span{
     font-size: 14px;
     color: #535353;
 }
-
 
 
 
@@ -6058,6 +6066,8 @@ gap: 10px;
   transform: translateX(0) scale(1) rotateZ(0deg);
   pointer-events: auto;
 }
+
+
 
 
 
@@ -6647,6 +6657,30 @@ gap: 10px;
     .progress-chapter-title {
         font-size: 15px;
     }
+
+    .progress-chapter-main-container{
+        margin-top: 80px;
+    }
+
+    .progress-chapter-left-container{
+        width: 100%;
+    }
+    .lu-card-container {
+        margin: 10px 0px 100px;
+    }
+
+     .progress-chapter-right-container {
+        top: 355px;
+        height: 100px;
+        padding: 20px;
+        flex-direction: row;
+        gap: 15px;
+        width: 100%;
+    }
+    .progress-card-report{
+        width: 50%;
+    }
+
 
     /* .progress-icon{
         display: none;

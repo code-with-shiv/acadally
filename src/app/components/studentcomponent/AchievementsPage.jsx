@@ -209,7 +209,7 @@ const AchievementsPage = ({ subjectData, typeBadge }) => {
       {/* Modal Popup */}
       {showModal && (
         <div className="modal-overlay">
-          <div className="modal-content">
+          <div className="std-modal-content">
             <div className="modal-body">
               <h2>Congratulations!</h2>
               <p>You have earned a new badge!</p>

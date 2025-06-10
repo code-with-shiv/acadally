@@ -1853,11 +1853,11 @@ LockedPaa */}
                 width: "80%",
                 position: "relative",
                 left: "70px",
-                top: "-20px",
+                top: "-35px",
               }}
             >
-              <h2 style={{ fontWeight: "bold" }}>Great job growing so far!</h2>
-              <p style={{ color: "#5E5E5E" }}>
+              <h2 style={{ fontWeight: "bold" , fontSize:'20px' , marginBottom:'10px'}}>Great job growing so far!</h2>
+              <p style={{ color: "#5E5E5E", fontSize: '14px' , marginBottom:'20px'}}>
                 Prepare and revise this topic while you wait, your booster will
                 be back soon.
               </p>
