@@ -558,7 +558,7 @@ useEffect(() => {
 
         {visibleBadges.map((badge, index) => (
           <div className="modal-overlay" key={index}>
-            <div className="modal-content">
+            <div className="std-modal-content">
               <div className="modal-body">
                 <h2>Congratulations!</h2>
                 <Image
