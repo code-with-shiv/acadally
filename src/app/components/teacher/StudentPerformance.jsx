@@ -800,117 +800,121 @@ const StudentPerformance = () => {
     
     
     
-    const topicsData = {
-    color: '#FF8A00',
-    title: 'More topics in 2 chapter(s) need to be attempted',
-    chapters: [
-        {
-            title: 'Integers',
-            subtopics: [
-                'Understanding area',
-                'Comparison of large numbers',
-                'Indian and international system of numeration',
-                'Comparison of large numbers'
-            ]
-        },
-        {
-            title: 'Knowing Our Numbers',
-            subtopics: ['Large Numbers', 'Place Values', 'Number System']
-        },
-        {
-            title: 'Whole Numbers',
-            subtopics: ['Natural Numbers', 'Properties', 'Operations']
-        },
-        {
-            title: 'Playing with numbers',
-            subtopics: ['Factors', 'Multiples', 'Prime Numbers']
-        },
-        {
-            title: 'Basic geometrical ideas',
-            subtopics: ['Points', 'Lines', 'Shapes']
-        }
-    ]
-};
+//     const topicsData = {
+//     color: '#FF8A00',
+//     title: 'More topics in 2 chapter(s) need to be attempted',
+//     chapters: [
+//         {
+//             title: 'Integers',
+//             subtopics: [
+//                 'Understanding area',
+//                 'Comparison of large numbers',
+//                 'Indian and international system of numeration',
+//                 'Comparison of large numbers'
+//             ]
+//         },
+//         {
+//             title: 'Knowing Our Numbers',
+//             subtopics: ['Large Numbers', 'Place Values', 'Number System']
+//         },
+//         {
+//             title: 'Whole Numbers',
+//             subtopics: ['Natural Numbers', 'Properties', 'Operations']
+//         },
+//         {
+//             title: 'Playing with numbers',
+//             subtopics: ['Factors', 'Multiples', 'Prime Numbers']
+//         },
+//         {
+//             title: 'Basic geometrical ideas',
+//             subtopics: ['Points', 'Lines', 'Shapes']
+//         }
+//     ]
+// };
 
-        const growthData = [
-      {
-        title: "21% improvement in proficiency level has been achieved",
-        color: "#8AB424",
-        students: [
-          { 
-            name: 'Arsh Jijotiya', 
-            levelUps: '4/6', 
-            percentage: '67%', 
-            items: [
-              { topic: 'Reproduction in...', status: 'Critical', progress: '24%', achieved: 'Proficient' },
-              { topic: 'Reproduction in...', status: 'Critical', progress: '24%', achieved: 'Proficient' },
-              { topic: 'Reproduction in...', status: 'Critical', progress: '24%', achieved: 'Proficient' },
-              { topic: 'Reproduction in...', status: 'Critical', progress: '24%', achieved: 'Proficient' }
-            ]
-          },
-          {
-            name: 'Arsh Jijotiya',
-            levelUps: '4/6',
-            percentage: '67%',
-            items: [
-              { topic: 'Photosynthesis...', status: 'Critical', progress: '30%', achieved: 'Proficient' },
-              { topic: 'Cell Division...', status: 'Critical', progress: '28%', achieved: 'Proficient' }
-            ]
-          }
-          // Add more students as needed
-        ]
-      },
-      {
-        title: "21% improvement in proficiency level has been achieved",
-        color: "#FF8A00",
-        students: [
-          {
-            name: 'Arsh Jijotiya',
-            levelUps: '4/6',
-            percentage: '67%',
-            items: [
-              { topic: 'Photosynthesis...', status: 'Critical', progress: '30%', achieved: 'Proficient' },
-              { topic: 'Cell Division...', status: 'Critical', progress: '28%', achieved: 'Proficient' }
-            ]
-          }
-          // Add more students as needed
-        ]
-      },
-      {
-        title: "21% improvement in proficiency level has been achieved",
-        color: "#6166AE",
-        students: [
-          {
-            name: 'Arsh Jijotiya',
-            levelUps: '4/6',
-            percentage: '67%',
-            items: [
-              { topic: 'Genetics...', status: 'Critical', progress: '35%', achieved: 'Master' },
-              { topic: 'Evolution...', status: 'Critical', progress: '40%', achieved: 'Master' }
-            ]
-          },
-          {
-            name: 'Arsh Jijotiya',
-            levelUps: '4/6',
-            percentage: '67%',
-            items: [
-              { topic: 'Photosynthesis...', status: 'Critical', progress: '30%', achieved: 'Proficient' },
-              { topic: 'Cell Division...', status: 'Critical', progress: '28%', achieved: 'Proficient' }
-            ]
-          },
-          {
-            name: 'Arsh Jijotiya',
-            levelUps: '4/6',
-            percentage: '67%',
-            items: [
-              { topic: 'Photosynthesis...', status: 'Critical', progress: '30%', achieved: 'Proficient' },
-              { topic: 'Cell Division...', status: 'Critical', progress: '28%', achieved: 'Proficient' }
-            ]
-          }
-          // Add more students as needed
-        ]
-      }
-    ];
+
+
+
+
+    //     const growthData = [
+    //   {
+    //     title: "21% improvement in proficiency level has been achieved",
+    //     color: "#8AB424",
+    //     students: [
+    //       { 
+    //         name: 'Arsh Jijotiya', 
+    //         levelUps: '4/6', 
+    //         percentage: '67%', 
+    //         items: [
+    //           { topic: 'Reproduction in...', status: 'Critical', progress: '24%', achieved: 'Proficient' },
+    //           { topic: 'Reproduction in...', status: 'Critical', progress: '24%', achieved: 'Proficient' },
+    //           { topic: 'Reproduction in...', status: 'Critical', progress: '24%', achieved: 'Proficient' },
+    //           { topic: 'Reproduction in...', status: 'Critical', progress: '24%', achieved: 'Proficient' }
+    //         ]
+    //       },
+    //       {
+    //         name: 'Arsh Jijotiya',
+    //         levelUps: '4/6',
+    //         percentage: '67%',
+    //         items: [
+    //           { topic: 'Photosynthesis...', status: 'Critical', progress: '30%', achieved: 'Proficient' },
+    //           { topic: 'Cell Division...', status: 'Critical', progress: '28%', achieved: 'Proficient' }
+    //         ]
+    //       }
+    //       // Add more students as needed
+    //     ]
+    //   },
+    //   {
+    //     title: "21% improvement in proficiency level has been achieved",
+    //     color: "#FF8A00",
+    //     students: [
+    //       {
+    //         name: 'Arsh Jijotiya',
+    //         levelUps: '4/6',
+    //         percentage: '67%',
+    //         items: [
+    //           { topic: 'Photosynthesis...', status: 'Critical', progress: '30%', achieved: 'Proficient' },
+    //           { topic: 'Cell Division...', status: 'Critical', progress: '28%', achieved: 'Proficient' }
+    //         ]
+    //       }
+    //       // Add more students as needed
+    //     ]
+    //   },
+    //   {
+    //     title: "21% improvement in proficiency level has been achieved",
+    //     color: "#6166AE",
+    //     students: [
+    //       {
+    //         name: 'Arsh Jijotiya',
+    //         levelUps: '4/6',
+    //         percentage: '67%',
+    //         items: [
+    //           { topic: 'Genetics...', status: 'Critical', progress: '35%', achieved: 'Master' },
+    //           { topic: 'Evolution...', status: 'Critical', progress: '40%', achieved: 'Master' }
+    //         ]
+    //       },
+    //       {
+    //         name: 'Arsh Jijotiya',
+    //         levelUps: '4/6',
+    //         percentage: '67%',
+    //         items: [
+    //           { topic: 'Photosynthesis...', status: 'Critical', progress: '30%', achieved: 'Proficient' },
+    //           { topic: 'Cell Division...', status: 'Critical', progress: '28%', achieved: 'Proficient' }
+    //         ]
+    //       },
+    //       {
+    //         name: 'Arsh Jijotiya',
+    //         levelUps: '4/6',
+    //         percentage: '67%',
+    //         items: [
+    //           { topic: 'Photosynthesis...', status: 'Critical', progress: '30%', achieved: 'Proficient' },
+    //           { topic: 'Cell Division...', status: 'Critical', progress: '28%', achieved: 'Proficient' }
+    //         ]
+    //       }
+    //       // Add more students as needed
+    //     ]
+    //   }
+    // ];
     
     
     
@@ -1040,7 +1044,7 @@ const StudentPerformance = () => {
                         )}
                     </div>
 
-                    <div className="reportpercentbg4" onClick={() => setShowGrowthPopup(true)} style={{cursor:'pointer'}} >
+                    {/* <div className="reportpercentbg4" onClick={() => setShowGrowthPopup(true)} style={{cursor:'pointer'}} >
                         <div className='metric-title-container'>
                             <span  className='metric-title'>Growth</span>
                             <div className="tch_repo_tooltip-container">
@@ -1055,7 +1059,7 @@ const StudentPerformance = () => {
                             <p style={{ color: '#24AD60' }}>{studentPerformance?.growth ?? 0}<span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' , marginLeft:'5px'}}>level up(s)</span></p>
                             <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
                         </div>
-                    </div>
+                    </div> */}
 
                 </div>
             </div>
@@ -1356,7 +1360,7 @@ const StudentPerformance = () => {
                                     </div>
 
                                 
-                                    <div className="reportpercentbg4">
+                                    {/* <div className="reportpercentbg4">
                                         <div className='metric-title-container'>
                                             <span  className='metric-title'>Growth</span>
                                             <div className="tch_repo_tooltip-container">
@@ -1371,7 +1375,7 @@ const StudentPerformance = () => {
                                             <p style={{ color: '#24AD60' }}>{studentData?.growth ?? 0}<span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' , marginLeft:'5px'}}>level up(s)</span></p>
                                             <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
                                         </div>
-                                    </div>
+                                    </div> */}
 
                                 </div>
                             </div>
@@ -1407,7 +1411,7 @@ const StudentPerformance = () => {
 
 
             {/* Proficiency Popup Modal */}
-            <Modal show={showProficiencyPopup} onHide={() => setShowProficiencyPopup(false)} centered>
+            {/* <Modal show={showProficiencyPopup} onHide={() => setShowProficiencyPopup(false)} centered>
                 <div className="tch-modal-content">
                     <div className="dfjs ">
                         <h3 className=" ">Proficiency</h3>
@@ -1428,7 +1432,6 @@ const StudentPerformance = () => {
                     </div>
             
             
-                    {/* Growth Summary */}
             
                     <div className="growth-summary">
                         {growthData.map((box, boxIndex) => (
@@ -1529,8 +1532,7 @@ const StudentPerformance = () => {
                         ))}
                     </div>
             
-        
-                    {/* concept list */}
+    
 
                     <div className="concept-list-container">
                         <div
@@ -1606,8 +1608,6 @@ const StudentPerformance = () => {
                         </div>
                     </div>
 
-
-                    {/* student list */}
                 
                     <div className='multi-panel-container'>
                         {student_list.map((panel, idx) => (
@@ -1648,11 +1648,11 @@ const StudentPerformance = () => {
                     </div>
 
                 </div>
-            </Modal>
+            </Modal> */}
 
 
             {/* Completion Popup Modal */}
-            <Modal show={showCompletionPopup} onHide={() => setShowCompletionPopup(false)} centered>
+            {/* <Modal show={showCompletionPopup} onHide={() => setShowCompletionPopup(false)} centered>
                 <div className="tch-modal-content">
 
                     <div className="dfjs ">
@@ -1702,8 +1702,6 @@ const StudentPerformance = () => {
                     </div>
 
 
-
- {/* student list */}
                     <div style={{ marginTop: '30px' }} className='multi-panel-container'>
 
                         {student_list.map((panel, idx) => (
@@ -1744,7 +1742,7 @@ const StudentPerformance = () => {
 
                     </div>
                 </div>
-            </Modal>
+            </Modal> */}
     
             {/* Accuracy Popup Modal */}
             <Modal show={TopicAccuracyPopup} onHide={() => setTopicAccuracyPopup(false)} centered>
@@ -1784,8 +1782,10 @@ const StudentPerformance = () => {
                 </div>
             </Modal>
     
+
+
             {/* Growth Popup Modal */}
-            <Modal show={showGrowthPopup} onHide={() => setShowGrowthPopup(false)} centered>
+            {/* <Modal show={showGrowthPopup} onHide={() => setShowGrowthPopup(false)} centered>
                 <div className="tch-modal-content">
                     <div className="dfjs ">
                         <h3 className=" ">Growth</h3>
@@ -1806,7 +1806,6 @@ const StudentPerformance = () => {
                     </div>
             
             
-                    {/* Growth Summary */}
             
             
                 <div className="growth-summary">
@@ -1909,9 +1908,6 @@ const StudentPerformance = () => {
                 </div>
             
         
-                {/* concept list */}
-                    
-
                 <div className="concept-list-container">
                     <div
                         className="popup-summary-box"
@@ -1987,7 +1983,7 @@ const StudentPerformance = () => {
                 </div>
 
 
-                {/* student list */}
+
             
                 <div className='multi-panel-container'>
                     {student_list.map((panel, idx) => (
@@ -2030,7 +2026,8 @@ const StudentPerformance = () => {
 
 
                 </div>
-            </Modal>
+            </Modal> */}
+
 
             {isLoader ? <Loader /> : ""}
         </div>

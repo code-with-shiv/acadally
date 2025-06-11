@@ -1129,7 +1129,7 @@ const RedinessPerformance = () => {
                     </div>
 
 
-                    {selectedChapter === "performance" && (
+                    {/* {selectedChapter === "performance" && (
                         <div className="reportpercentbg4">
                             <div className='metric-title-container'>
                                 <span  className='metric-title'>Growth</span>
@@ -1146,7 +1146,7 @@ const RedinessPerformance = () => {
                                 <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
                             </div>
                         </div>
-                    )} 
+                    )}  */}
 
                 </div>
             </div>
@@ -1575,7 +1575,7 @@ const RedinessPerformance = () => {
                                     </div>
                                 </div>
 
-
+                                {/* 
                                 <div className="reportpercentbg4">
                                     <div className='metric-title-container'>
                                         <span  className='metric-title'>Growth</span>
@@ -1584,7 +1584,7 @@ const RedinessPerformance = () => {
                                         <p style={{ color: '#24AD60' }}>{growth ?? 0}<span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' , marginLeft:'5px'}}>level up(s)</span></p>
                                         <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
                                     </div>
-                                </div>
+                                </div> */}
 
 
                             </div>
