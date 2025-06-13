@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import axiosInstance from "../../auth";
 import { MathJax, MathJaxContext } from "better-react-mathjax";
+import Header from "../../components/Header";
+import Sidebar from "../../components/Sidebar";
 const styles = {
   container: {
     minHeight: "100vh",
@@ -65,7 +67,7 @@ const styles = {
     gap: "0.75rem",
   },
   option: {
-    padding: "1rem",
+    padding: "5px",
     borderRadius: "0.5rem",
     border: "2px solid #e5e7eb",
     display: "flex",
@@ -84,6 +86,7 @@ const styles = {
     borderColor: "#22c55e",
   },
   optionCircle: {
+    marginLeft: "5px",
     width: "2rem",
     height: "2rem",
     borderRadius: "50%",
@@ -195,6 +198,25 @@ const additionalStyles = {
     display: "flex",
     alignItems: "center",
   },
+  container: {
+    minHeight: "100vh",
+    backgroundColor: "#f9fafb",
+    overflowY: "auto",
+    height: "calc(100vh - 64px)", // Adjust based on your header height
+  },
+  main: {
+    maxWidth: "1200px",
+    margin: "0 auto",
+    padding: "2rem 1rem",
+    height: "100%",
+    overflowY: "auto",
+  },
+  content: {
+    padding: "1.5rem",
+    maxHeight: "500px", // Adjust this value as needed
+    overflowY: "auto",
+    scrollBehavior: "smooth",
+  },
 };
 
 export default function QuestionPage() {
@@ -204,7 +226,10 @@ export default function QuestionPage() {
   const [searchId, setSearchId] = useState("");
   const [questionData, setQuestionData] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+   const [isSmallScreen, setIsSmallScreen] = useState(false);
   const [error, setError] = useState(null);
+   const [sidebarActive, setSidebarActive] = useState("questionlist");
+   const [isCollapsed, setIsCollapsed] = useState(false);
   // Add new state for current question index
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 
@@ -287,7 +312,7 @@ export default function QuestionPage() {
     }, 200); // Small delay to ensure content is rendered
 
     return () => clearTimeout(timer);
-  }, [currentQuestionIndex,questionData,question,showSolution]);
+  }, [currentQuestionIndex, questionData, question, showSolution]);
   // Add navigation handlers
   const handlePrevQuestion = () => {
     setCurrentQuestionIndex((prev) => Math.max(0, prev - 1));
@@ -322,10 +347,66 @@ export default function QuestionPage() {
       typeset: true,
     },
   };
+  
+    // Handle screen width change
+    useEffect(() => {
+      const handleResize = () => {
+        if (window.innerWidth < 925) {
+          setIsSmallScreen(true);
+          setIsCollapsed(true);
+        } else {
+          setIsSmallScreen(false);
+          setIsCollapsed(false);
+        }
+      };
+  
+      window.addEventListener("resize", handleResize);
+      handleResize();
+  
+      return () => window.removeEventListener("resize", handleResize);
+    }, []);
+  
+    const toggleSidebar = () => {
+      if (!isSmallScreen) {
+        setIsCollapsed(!isCollapsed);
+      }
+    };
+    
   return (
-    <div id="mathjax-options-wrapper">
-      <MathJaxContext config={mathJaxConfig}>
-        <div style={styles.container}>
+    // <>
+    <div className="app-container" style={{ 
+    // display: "flex",
+    // minHeight: "100vh",
+    // overflow: "hidden",
+    marginTop: "20px",
+    
+  }}>
+    <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive} />
+    <div className={`main-content ${isCollapsed ? "expanded" : ""}`} style={{
+      flex: 1,
+      // marginLeft: isCollapsed ? "80px" : "280px",
+      transition: "margin-left 0.3s ease",
+      overflow: "hidden",
+      display: "flex",
+      flexDirection: "column",
+      height: "100vh",
+      // marginTop:"20px"
+    }}>
+      <Header toggleSidebar={toggleSidebar} />
+      <div style={{
+        flex: 1,
+        overflowY: "auto",
+        padding: "20px"
+      }}>
+        <MathJaxContext config={mathJaxConfig}>
+          <div style={{
+            backgroundColor: "#fff",
+            borderRadius: "8px",
+            boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
+            marginBottom: "20px",
+            maxHeight: "calc(100vh - 123px)",
+            overflowY: "auto"
+          }}>
           <header style={styles.header}>
             <div style={styles.headerContent}>
               <h1 style={styles.title}>Question Bank</h1>
@@ -405,37 +486,37 @@ export default function QuestionPage() {
 
                   <div style={styles.content} className="question">
                     {question.question.map((item, index) => (
-  <div key={index}>
-    {item.type === "text" && (
-      <div
-        dangerouslySetInnerHTML={createMarkup(item.content)}
-        style={{
-          color: "#374151",
-          fontSize: "1.125rem",
-          lineHeight: "1.75",
-        }}
-      />
-    )}
-    {item.type === "latex" && (
-      <MathJax
-        style={{
-          color: "#374151",
-          fontSize: "1.125rem",
-          lineHeight: "1.75",
-        }}
-      >
-        {item.content}
-      </MathJax>
-    )}
-    {item.type === "image" && item.content && (
-      <img
-        src={item.content}
-        alt={`Question ${index + 1}`}
-        style={styles.image}
-      />
-    )}
-  </div>
-))}
+                      <div key={index}>
+                        {item.type === "text" && (
+                          <div
+                            dangerouslySetInnerHTML={createMarkup(item.content)}
+                            style={{
+                              color: "#374151",
+                              fontSize: "1.125rem",
+                              lineHeight: "1.75",
+                            }}
+                          />
+                        )}
+                        {item.type === "latex" && (
+                          <MathJax
+                            style={{
+                              color: "#374151",
+                              fontSize: "1.125rem",
+                              lineHeight: "1.75",
+                            }}
+                          >
+                            {item.content}
+                          </MathJax>
+                        )}
+                        {item.type === "image" && item.content && (
+                          <img
+                            src={item.content}
+                            alt={`Question ${index + 1}`}
+                            style={styles.image}
+                          />
+                        )}
+                      </div>
+                    ))}
                     {/* {question.question.map((item, index) => (
                       <div key={index}>
                         {item.type === "text" && (
@@ -472,56 +553,62 @@ export default function QuestionPage() {
                       Choose the correct option
                     </h3>
                     <div style={styles.optionsContainer}>
-
-                    {question.options.map((option, index) => (
-  <div
-    key={index}
-    // onClick={() => handleOptionClick(index)}
-    style={{
-      ...styles.option,
-      ...(selectedOption === index && styles.optionSelected),
-      ...(question.correct_answer === index && styles.optionCorrect),
-    }}
-  >
-    <span style={styles.optionCircle}>
-      {String.fromCharCode(65 + index)}
-    </span>
-    <div>
-      {option.map((item, itemIndex) => (
-        <div key={itemIndex}>
-          {item.type === "text" && (
-            <div
-              dangerouslySetInnerHTML={createMarkup(item.content)}
-              style={{
-                color: "#374151",
-                fontSize: "1.125rem",
-                lineHeight: "1.75",
-              }}
-            />
-          )}
-          {item.type === "latex" && (
-            <MathJax
-              style={{
-                color: "#374151",
-                fontSize: "1.125rem",
-                lineHeight: "1.75",
-              }}
-            >
-              {item.content}
-            </MathJax>
-          )}
-          {item.type === "image" && item.content && (
-            <img
-              src={item.content}
-              alt={`Option ${String.fromCharCode(65 + index)}-${itemIndex + 1}`}
-              style={styles.image}
-            />
-          )}
-        </div>
-      ))}
-    </div>
-  </div>
-))}
+                      {question.options.map((option, index) => (
+                        <div
+                          key={index}
+                          // onClick={() => handleOptionClick(index)}
+                          style={{
+                            ...styles.option,
+                            ...(selectedOption === index &&
+                              styles.optionSelected),
+                            ...(question.correct_answer === index &&
+                              styles.optionCorrect),
+                              
+                          }}
+                        >
+                          <span style={styles.optionCircle}>
+                            {String.fromCharCode(65 + index)}
+                          </span>
+                          <div>
+                            {option.map((item, itemIndex) => (
+                              <div key={itemIndex}>
+                                {item.type === "text" && (
+                                  <div
+                                    dangerouslySetInnerHTML={createMarkup(
+                                      item.content
+                                    )}
+                                    style={{
+                                      color: "#374151",
+                                      fontSize: "1.125rem",
+                                      lineHeight: "1.75",
+                                    }}
+                                  />
+                                )}
+                                {item.type === "latex" && (
+                                  <MathJax
+                                    style={{
+                                      color: "#374151",
+                                      fontSize: "1.125rem",
+                                      lineHeight: "1.75",
+                                    }}
+                                  >
+                                    {item.content}
+                                  </MathJax>
+                                )}
+                                {item.type === "image" && item.content && (
+                                  <img
+                                    src={item.content}
+                                    alt={`Option ${String.fromCharCode(
+                                      65 + index
+                                    )}-${itemIndex + 1}`}
+                                    style={styles.image}
+                                  />
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
                       {/* {question.options.map((option, index) => (
                         <div
                           key={index}
@@ -612,37 +699,39 @@ export default function QuestionPage() {
                         </div>
                       ))} */}
                       {question.correct_solution.map((item, index) => (
-  <div key={index}>
-    {item.type === "text" && (
-      <div
-        dangerouslySetInnerHTML={createMarkup(item.content)}
-        style={{
-          color: "#374151",
-          fontSize: "1.125rem",
-          lineHeight: "1.75",
-        }}
-      />
-    )}
-    {item.type === "latex" && (
-      <MathJax
-        style={{
-          color: "#374151",
-          fontSize: "1.125rem",
-          lineHeight: "1.75",
-        }}
-      >
-        {item.content}
-      </MathJax>
-    )}
-    {item.type === "image" && item.content && (
-      <img
-        src={item.content}
-        alt={`Solution ${index + 1}`}
-        style={styles.image}
-      />
-    )}
-  </div>
-))}
+                        <div key={index}>
+                          {item.type === "text" && (
+                            <div
+                              dangerouslySetInnerHTML={createMarkup(
+                                item.content
+                              )}
+                              style={{
+                                color: "#374151",
+                                fontSize: "1.125rem",
+                                lineHeight: "1.75",
+                              }}
+                            />
+                          )}
+                          {item.type === "latex" && (
+                            <MathJax
+                              style={{
+                                color: "#374151",
+                                fontSize: "1.125rem",
+                                lineHeight: "1.75",
+                              }}
+                            >
+                              {item.content}
+                            </MathJax>
+                          )}
+                          {item.type === "image" && item.content && (
+                            <img
+                              src={item.content}
+                              alt={`Solution ${index + 1}`}
+                              style={styles.image}
+                            />
+                          )}
+                        </div>
+                      ))}
                     </div>
                   </div>
                 )}
@@ -657,6 +746,8 @@ export default function QuestionPage() {
           </main>
         </div>
       </MathJaxContext>
+    </div>
+    </div>
     </div>
   );
 }

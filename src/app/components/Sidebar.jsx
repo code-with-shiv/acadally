@@ -16,11 +16,11 @@ export default function Sidebar({ isCollapsed, sidebarActive }) {
   const logoSource = isCollapsed ? Acadally_collapsed_logo : Acadally_logo;
   const handleClick = (section) => {
     // Navigate to the correct routes
-    if (section === "Courses") {
+    if (section == "Courses") {
       router.push("/onboarding/course/list");
-    } else if (section === "Schools") {
+    } else if (section == "Schools") {
       router.push("/onboarding");
-    } else if (section === "questionlist") {
+    } else if (section == "questionlist") {
       router.push("/onboarding/questionlist");
     }
   };
