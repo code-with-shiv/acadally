@@ -358,7 +358,7 @@ html {
 /* ------------------------------------------------------------ */
 
 .table-wrapper {
-    max-height: calc(100vh - 170px);
+    max-height: calc(100vh - 200px);
     overflow-y: scroll;
     scrollbar-width: none;
     width: 100%;
