@@ -27,6 +27,17 @@ useEffect(() => {
   pagestatusparam ? setPageStatus(pagestatusparam) : '';
 }, [idparam,startpaaparam,pagestatusparam,resourceValueparam]);
 
+useEffect(() => {
+    const handleContextMenu = (e) => {
+      e.preventDefault();
+    };
+    document.addEventListener('contextmenu', handleContextMenu);
+    // Cleanup listener on component unmount
+    return () => {
+      document.removeEventListener('contextmenu', handleContextMenu);
+    };
+  }, []);
+  
   return (
     <div >
       <BoosterQuiz homeId={homeId} startpaaValue={startpaaValue} resourceValue={resourceValue} pageStatus={pageStatus}/>
