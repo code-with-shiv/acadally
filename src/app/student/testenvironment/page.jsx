@@ -124,6 +124,17 @@ const Quiz = () => {
   };
 
   useEffect(() => {
+    const handleContextMenu = (e) => {
+      e.preventDefault();
+    };
+    document.addEventListener('contextmenu', handleContextMenu);
+    // Cleanup listener on component unmount
+    return () => {
+      document.removeEventListener('contextmenu', handleContextMenu);
+    };
+  }, []);
+  
+  useEffect(() => {
     if (isBoosterPopupOpen) {
       const interval = setInterval(() => {
         setProgress((oldProgress) => {
