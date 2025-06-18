@@ -5585,6 +5585,16 @@ input[type=file] {
     animation-delay: 1s;
 }
 
+.b2cStartChapter{
+    background-color: transparent;
+    border: none;
+    text-decoration: underline;
+    color: #ff8A00;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
 @keyframes float {
 
     0%,
