@@ -78,6 +78,7 @@ function EmailPass() {
       if (response.status == 200) {
         setError(false);
         const { access, refresh } = response.data;
+        localStorage.removeItem("userData");
         localStorage.setItem("accessToken", access);
         localStorage.setItem("role", "student");
         localStorage.setItem("refreshToken", refresh);

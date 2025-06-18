@@ -127,7 +127,9 @@ const Quiz = () => {
     const handleContextMenu = (e) => {
       e.preventDefault();
     };
+
     document.addEventListener('contextmenu', handleContextMenu);
+
     // Cleanup listener on component unmount
     return () => {
       document.removeEventListener('contextmenu', handleContextMenu);

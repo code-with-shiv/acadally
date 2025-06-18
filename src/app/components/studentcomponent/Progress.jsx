@@ -13,6 +13,7 @@ import ProficientIcon from "../../../../public/images/studentimg/ProficientIcon.
 import BeginnerIcon from "../../../../public/images/studentimg/BeginnerIcon.svg";
 import DevelopingIcon from "../../../../public/images/studentimg/DevelopingIcon.svg";
 import MasterIcon from "../../../../public/images/studentimg/MasterIcon.svg";
+import axiosInstance from "../../auth";
 
 const Progress = ({
   progressData,
@@ -20,12 +21,15 @@ const Progress = ({
   setProgressChapterDataTab,
   setProgressChapterRight,
   courseId,
+  studentId,
+  setNewCourseId,
+  setProgressCall
 }) => {
   const router = useRouter();
   const [isLoader, setIsLoader] = useState(false);
   const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
   const [isPopupOpenTooltip, setIsPopupOpenTooltip] = useState(false);
-
+const [userData, setUserData] = useState(null);
   // Mapping sequence values to images
   const imageMap = {
     0: ProgressPlant,
@@ -57,6 +61,60 @@ const Progress = ({
       `/student/progresschapter?chapterid=${chapter.chapter_id}&courseid=${courseId}`
     );
   };
+
+  // Add this useEffect after other useEffect hooks
+useEffect(() => {
+  const getUserData = () => {
+    try {
+      const storedData = localStorage.getItem('userData');
+      if (storedData) {
+        const parsedData = JSON.parse(storedData);
+        setUserData(parsedData);
+      }
+    } catch (error) {
+      console.error("Error loading user data:", error);
+    }
+  };
+
+  getUserData();
+}, []);
+
+//   try {
+//   const userData = localStorage.getItem('userData');
+//   if (userData) {
+//     const parsedData = JSON.parse(userData);
+//     console.log("User Data:", parsedData);
+//   } else {
+//     console.log("No user data found in localStorage");
+//   }
+// } catch (error) {
+//   console.error("Error parsing user data from localStorage:", error);
+// }
+// console.log("studentId Data:", studentId);
+// console.log("chapter ID:", chapter);
+
+const handleStartChapter = async (chapter) => {
+  try {
+    setIsLoader(true);
+    const response = await axiosInstance.post('/studentapis/start_chapter', {
+      chapter_id: chapter?.chapter_id,
+      course_id: Number(courseId),
+      section_id: studentId?.section_id,
+      school_id: studentId?.school_id
+    });
+
+    if (response.status == 200) {
+      // handleChapterClick(chapter);
+      setNewCourseId(Number(courseId));
+     setProgressCall(prev => prev == 0 ? 1 : 0);
+      console.log("Chapter started successfully:", response);
+    }
+  } catch (error) {
+    console.error('Error starting chapter:', error);
+  } finally {
+    setIsLoader(false);
+  }
+};
   return (
     <div className="progress-container">
       <h2 className="progresstitle">
@@ -153,6 +211,7 @@ const Progress = ({
       <div className="chapterList">
         {progressData && progressData.data ? (
           progressData.data.map((chapter, index) => {
+            console.log("Chapter Data:", chapter);
             const totaltopiccount = chapter?.sequence.length;
             const noAttemptCount = chapter?.sequence?.filter(
               (topic) => topic == -1
@@ -213,7 +272,36 @@ const Progress = ({
                         <span className="chapterTitle">
                           {chapter.chapter_name}
                         </span>
-                        {chapter.status !== "upcoming" && (
+                        {userData?.is_b2b == true ? (
+                      chapter.status !== "upcoming" && (
+                        <div
+                          className={
+                            chapter.status === "completed"
+                              ? "statusOngoingcompleted"
+                              : "statusOngoing"
+                          }
+                        >
+                          {chapter.status == "completed" ? "Assigned" : "Ongoing"}
+                        </div>
+                      )
+                    ) : (
+                       chapter.status !== "upcoming" ? (
+                        <div
+                          className={
+                            chapter.status == "completed"
+                              ? "statusOngoingcompleted"
+                              : "statusOngoing"
+                          }
+                        >
+                          {chapter.status == "completed" ? "Assigned" : "Active Chapter"}
+                        </div>
+                      ): <div className="b2cStartChapter" onClick={(e) => {
+    e.stopPropagation();
+    handleStartChapter(chapter);
+  }}>Start Chapter</div>
+                      // <button className="b2cStartChapter">Start Chapter</button>
+                    )}
+                        {/* {userData?.is_b2b == true ? {chapter.status !== "upcoming" && (
                           <div
                             className={
                               chapter.status == "completed"
@@ -225,7 +313,12 @@ const Progress = ({
                               ? "Assigned"
                               : "Ongoing"}
                           </div>
-                        )}
+                        )} : <button
+                            className="b2cStartChapter"
+                          >
+                            Start Chapter
+                          </button>} */}
+                        
                       </div>
                     </div>
                     {chapter.status !== "upcoming" && (

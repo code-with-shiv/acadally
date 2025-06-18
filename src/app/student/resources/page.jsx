@@ -1,59 +1,3 @@
-// "use client";
-// import "../../../../public/style/student.css";
-// import React from "react";
-// import Image from "next/image";
-// // import other assets/components as needed
-
-// const Resources = () => {
-//   // State, effects, data fetching here (if needed)
-
-//   return (
-//     <div className="mainContent">
-//       <h2>Resources</h2>
-//       {/* Optional: Search/filter bar */}
-//       <div className="resource-list">
-//         {/* Map over resources and render cards/items */}
-//         {/* Example static card: */}
-//         <div className="resource-card">
-//           {/* <Image src={...} alt="..." /> */}
-//           <h3>Resource Title</h3>
-//           <p>Description of the resource.</p>
-//           <button className="resource-btn">Download</button>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Resources;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 "use client";
 import React, { useEffect, useState } from "react";
@@ -155,6 +99,36 @@ const [schoolId, setSchoolId] = useState(0);
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
+
+  useEffect(() => {
+  const fetchUserDetails = async () => {
+    try {
+      // Check localStorage first
+      const cachedUserData = localStorage.getItem('userData');
+      if (cachedUserData) {
+        setUserData(JSON.parse(cachedUserData));
+        return;
+      }
+
+      // If no cached data, make API call
+      const response = await axiosInstance.get('/studentapis/fetch_user_detail');
+      if (response.data.status == "SUCCESS") {
+        // Store in localStorage
+        // console.log("User data fetched and stored in localStorage:", response.data.data);
+        localStorage.setItem('userData', JSON.stringify(response.data.data));
+        setUserData(response.data.data);
+        
+      } else {
+        // setError(response.data.message || "Failed to fetch user details");
+      }
+    } catch (err) {
+      // setError(err.response?.data?.message || "Error fetching user details");
+      console.error("Error fetching user details:", err);
+    }
+  };
+
+  fetchUserDetails();
+}, []);
 
   useEffect(() => {
     // Function to fetch balance data
