@@ -29,7 +29,13 @@ const Progress = ({
   const [isLoader, setIsLoader] = useState(false);
   const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
   const [isPopupOpenTooltip, setIsPopupOpenTooltip] = useState(false);
-const [userData, setUserData] = useState(null);
+  const [userData, setUserData] = useState(null);
+  const [btcpopupstartchapter, setBtcPopupStartChapter] = useState(false);
+  const [reamingTopics, setReamingTopics] = useState(0);
+  const [popUpStatus, setPopUpStatus] = useState(false);
+  const popupStartChapterRef = useRef(null);
+  const [btcPopupStartChapterDetails, setBtcPopupStartChapterDetails] = useState([]);
+console.log("userData", userData);
   // Mapping sequence values to images
   const imageMap = {
     0: ProgressPlant,
@@ -93,11 +99,11 @@ useEffect(() => {
 // console.log("studentId Data:", studentId);
 // console.log("chapter ID:", chapter);
 
-const handleStartChapter = async (chapter) => {
+const handleStartChapter = async (btcPopupStartChapterDetails) => {
   try {
     setIsLoader(true);
     const response = await axiosInstance.post('/studentapis/start_chapter', {
-      chapter_id: chapter?.chapter_id,
+      chapter_id: btcPopupStartChapterDetails?.chapter_id,
       course_id: Number(courseId),
       section_id: studentId?.section_id,
       school_id: studentId?.school_id
@@ -113,8 +119,43 @@ const handleStartChapter = async (chapter) => {
     console.error('Error starting chapter:', error);
   } finally {
     setIsLoader(false);
+    setBtcPopupStartChapter(false);
   }
 };
+
+
+useEffect(() => {
+  if (progressData && progressData.data) {
+    const latestChapter = progressData.data.find(chapter => chapter?.latest == true);
+    if (latestChapter) {
+      console.log("Latest Chapter Data:", latestChapter);
+      setPopUpStatus(true);
+      const remainingTopics = latestChapter.total_activity - latestChapter.total_activity_completion;
+      setReamingTopics(remainingTopics);
+    }else {
+      setPopUpStatus(false);
+      setReamingTopics(0);
+    }
+  }
+}, [progressData]);
+
+useEffect(() => {
+  function handleClickOutside(event) {
+    if (
+      popupStartChapterRef.current &&
+      !popupStartChapterRef.current.contains(event.target)
+    ) {
+      setBtcPopupStartChapter(false);
+    }
+  }
+  if (btcpopupstartchapter) {
+    document.addEventListener("mousedown", handleClickOutside);
+  }
+  return () => {
+    document.removeEventListener("mousedown", handleClickOutside);
+  };
+}, [btcpopupstartchapter]);
+
   return (
     <div className="progress-container">
       <h2 className="progresstitle">
@@ -212,6 +253,10 @@ const handleStartChapter = async (chapter) => {
         {progressData && progressData.data ? (
           progressData.data.map((chapter, index) => {
             console.log("Chapter Data:", chapter);
+            
+            
+            // const remainingTopics = chapter?.total_activity - chapter?.total_activity_completion;
+            // {chapter?.latest == true && setReamingTopics(remainingTopics)}
             const totaltopiccount = chapter?.sequence.length;
             const noAttemptCount = chapter?.sequence?.filter(
               (topic) => topic == -1
@@ -289,16 +334,18 @@ const handleStartChapter = async (chapter) => {
                         <div
                           className={
                             chapter.status == "completed"
-                              ? "statusOngoingcompleted"
-                              : "statusOngoing"
+                              ? "statusOngoingcompletedBtC"
+                              : "statusOngoingcompletedBtC"
                           }
                         >
-                          {chapter.status == "completed" ? "Assigned" : "Active Chapter"}
+                          {chapter.status == "completed" ? "Active Chapter" : "Active Chapter"}
                         </div>
                       ): <div className="b2cStartChapter" onClick={(e) => {
-    e.stopPropagation();
-    handleStartChapter(chapter);
-  }}>Start Chapter</div>
+                          e.stopPropagation();
+                          // handleStartChapter(chapter);
+                          setBtcPopupStartChapterDetails(chapter);
+                          setBtcPopupStartChapter(true);
+                        }}>Start Chapter</div>
                       // <button className="b2cStartChapter">Start Chapter</button>
                     )}
                         {/* {userData?.is_b2b == true ? {chapter.status !== "upcoming" && (
@@ -386,6 +433,58 @@ const handleStartChapter = async (chapter) => {
           // <Loader />
           ""
         )}
+{(btcpopupstartchapter == true && popUpStatus == false) && (
+        <div className="popup-overlay">
+            <div className="quiz-popup-box" style={{ maxWidth: "400px" }} ref={popupStartChapterRef}>
+              <h3>Ready to try this chapter?</h3>
+              <p style={{margin:'25px 0'}}>Make sure you've learned it in school first before starting!</p>
+              <div className="quiz-popup-btn">
+                <button
+                  className="cancel-btn" onClick={() => {
+                    setBtcPopupStartChapter(false);}
+                  }
+                >
+                  No, Not yet
+                </button>
+                <button
+                  className="yes-btn" onClick={() => {
+                    handleStartChapter(btcPopupStartChapterDetails);}
+                  }
+                >
+                  Yes, Start Chapter
+                </button>
+              </div>
+            </div>
+          </div>
+
+)}
+
+{(btcpopupstartchapter == true && popUpStatus == true) && (
+<div className="popup-overlay">
+            <div className="quiz-popup-box" style={{ maxWidth: "400px" }} ref={popupStartChapterRef}>
+              <h3>You still have {reamingTopics} quizzes pending for Lines and Angles</h3>
+              <p style={{margin:'25px 0'}}>Do you want to finish them now?</p>
+              <div className="quiz-popup-btn">
+                <button
+                  className="cancel-btn" onClick={() => {
+                    handleStartChapter(btcPopupStartChapterDetails);}
+                  }
+                >
+                  Start New Chapter
+                </button>
+                <button
+                  className="yes-btn" onClick={() => {
+                    setBtcPopupStartChapter(false);}
+                  }
+                >
+                  Yes
+                </button>
+              </div>
+            </div>
+          </div>
+
+)}
+
       </div>
       {isLoader ? <Loader /> : ""}
     </div>

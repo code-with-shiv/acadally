@@ -1154,7 +1154,7 @@ button.navLink {
     cursor: pointer;
 }
 
-.statusOngoingcompleted {
+.statusOngoingcompleted ,.statusOngoingcompletedBtC {
     background: #ff8a00;
     color: #fff;
     font-weight: 700;
@@ -1162,6 +1162,10 @@ button.navLink {
     padding: 5px 15px;
     border-radius: 5px;
     cursor: pointer;
+}
+
+.statusOngoingcompletedBtC {
+    background: #9DCA45;
 }
 
 .progress-tree,
