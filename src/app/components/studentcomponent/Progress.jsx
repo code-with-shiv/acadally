@@ -437,7 +437,7 @@ useEffect(() => {
         <div className="popup-overlay">
             <div className="quiz-popup-box" style={{ maxWidth: "400px" }} ref={popupStartChapterRef}>
               <h3>Ready to try this chapter?</h3>
-              <p style={{margin:'25px 0'}}>Make sure you've learned it in school first before starting!</p>
+              <p style={{margin:'25px 0'}}>Make sure you&apos;ve learned it in school first before starting!</p>
               <div className="quiz-popup-btn">
                 <button
                   className="cancel-btn" onClick={() => {

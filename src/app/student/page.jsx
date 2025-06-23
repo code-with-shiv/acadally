@@ -30,6 +30,7 @@ import FreetrialOFF from "../../../public/images/studentimg/freetrialOFF.svg";
 import Bookrocket from "../../../public/images/studentimg/bookrocket.svg";
 import TrialEnded from "../../../public/images/studentimg/trialEnded.svg";
 import WelcomePopupimg from "../../../public/images/studentimg/welcomePopup.svg";
+
 export default function StudentWeb() {
   const searchParams = useSearchParams();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -72,6 +73,7 @@ export default function StudentWeb() {
   const [welcomeBackPopup, setWelcomeBackPopup] = useState(false);
   const [welcomePopup, setWelcomePopup] = useState(false);
   const [discoveryCoinsPopup, setDiscoveryCoinsPopup] = useState(false);
+  const [btcNochapter, setBtcNochapter] = useState(false);
   const [discoveryGemsPopup, setDiscoveryGemsPopup] = useState(false);
   const [visibleBadges, setVisibleBadges] = useState([]);
   const [studentId, setStudentid] = useState(0);
@@ -110,7 +112,7 @@ const usageOptions = [
       // Check localStorage first
       const cachedUserData = localStorage.getItem('userData');
       if (cachedUserData) {
-        setUserData(JSON.parse(cachedUserData));
+        // setUserData(JSON.parse(cachedUserData));
         return;
       }
 
@@ -120,7 +122,7 @@ const usageOptions = [
         // Store in localStorage
         // console.log("User data fetched and stored in localStorage:", response.data.data);
         localStorage.setItem('userData', JSON.stringify(response.data.data));
-        setUserData(response.data.data);
+        // setUserData(response.data.data);
         
       } else {
         // setError(response.data.message || "Failed to fetch user details");
@@ -553,6 +555,7 @@ const usageOptions = [
         const loginfirstTime = localStorage.setItem("loginfirstTime",firstTime);
         console.log("firstTime", '1111');
         setWelcomePopup(true);
+        setBtcNochapter(true);
       } else if (todayLogin == true) {
         console.log("firstTime", '22222');
         const logintodayLogin = localStorage.setItem("logintodayLogin",todayLogin);
