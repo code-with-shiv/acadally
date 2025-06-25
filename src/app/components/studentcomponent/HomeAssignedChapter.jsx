@@ -95,6 +95,7 @@ const handleTooltipToggle = (tooltipId) => {
   const [isBoostersubjectName, setIsBoostersubjectName] = useState('');
   const [isBoosterchapterName, setIsBoosterchapterName] = useState('');
   const [isBoosterheading, setIsBoosterheading] = useState('');
+  const [isBoosterVersion,setIsBoosterVersion] = useState(0);
 
   const [showPopup, setShowPopup] = useState({
     Readiness: false,
@@ -158,7 +159,8 @@ const handleTooltipToggle = (tooltipId) => {
     start_gems,
     chapterName,
     subjectName,
-    lu_ids
+    lu_ids,
+    boosterVersion
   ) => {
     setReviewTopicName(heading);
     if (popupType == "Booster") {
@@ -173,6 +175,8 @@ const handleTooltipToggle = (tooltipId) => {
       setIsBoostersubjectName(subjectName);
       setIsBoosterchapterName(chapterName);
       setIsBoosterheading(heading);
+      console.log(boosterVersion);
+      setIsBoosterVersion(boosterVersion);
       // const startPaaTest = async () => {
       //   try {
       //     const response = await axiosInstance.post(
@@ -289,7 +293,7 @@ const handleTooltipToggle = (tooltipId) => {
         // Optional routing if needed:
         // setIsBoosterPopupOpen(false);
         // setIsLoader(false);
-        router.push(`/student/booster?home=1`);
+        router.push(`/student/booster?home=1&showstaticpopup=1`);
       }
     } catch (error) {
       // setBoosterResponseIsLoader(false);
@@ -331,16 +335,24 @@ const handleTooltipToggle = (tooltipId) => {
     );
   };
 
-  const handleQuestionRedirect = () => {
+  const handleQuestionRedirect = (status) => {
 
 
-
-    const userid = localStorage.getItem("user_id");
+if(status == 1){
+  setIsLoader(true);
+  router.push(
+    `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${heading}&chaptername=${chapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}&pagestatus=homequest&home=3&resourceValue=1`
+  )
+}else{
+  const userid = localStorage.getItem("user_id");
     const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popType}`;
     localStorage.removeItem(`quizResponses_${key}`);
 
     setIsLoader(true);
     router.push(`${testUrl}`);
+}
+    
+
   };
 
   const handleCloseClaimShow = () => {
@@ -515,8 +527,8 @@ const handleTooltipToggle = (tooltipId) => {
                   />
                 </div>
                 <div className="progress-details">
-                  <div className="progress-info">
-                    <span>{chapter.chapter_name}</span>
+                  <div className="progress-info" style={{width:"50%"}}>
+                    <span >{chapter.chapter_name}</span>
                     <p>
                       {chapter.chapter_id > 0
                         ? chapter.due_date
@@ -525,9 +537,9 @@ const handleTooltipToggle = (tooltipId) => {
                   </div>
 
 
-                  <div style={{ display: "flex", gap: "10px" }}>
+                  <div style={{ display: "flex", gap: "10px" , width:"45%"}}>
 
-                    <div className="chapter-info">
+                    <div className="chapter-info" style={{width:"82%"}}>
                       <button className="previous-chapter-btn">
                         {chapter.status.charAt(0).toUpperCase() +
                           chapter.status.slice(1) ==
@@ -577,27 +589,26 @@ const handleTooltipToggle = (tooltipId) => {
                       </div>
                     </div>
 
-                    {/* {chapter.status.toLowerCase() !== "upcoming" && (
-  <button 
-    className="resource-btn" 
-    onClick={() => handleChapterRedirect(
-      chapter.chapter_id,
-      chapter.section_id,
-      chapter.course_id,
-      chapter.chapter_name,
-      chapter.school_id,
-      chapter.subject_name,
-
-    )}
-  >
-    <Image
-      src={Resourcebox}
-      width={40}
-      height={40}
-      alt="Resource Icon"
-    />
-  </button>
-)} */}
+                    {chapter.status.toLowerCase() !== "upcoming" && (
+                <button 
+                  className="resource-btn" 
+                  onClick={() => handleChapterRedirect(
+                    chapter.chapter_id,
+                    chapter.section_id,
+                    chapter.course_id,
+                    chapter.chapter_name,
+                    chapter.school_id,
+                    chapter.subject_name,
+                  )}
+                >
+                    <Image
+                      src={Resourcebox}
+                      width={40}
+                      height={40}
+                      alt="Resource Icon"
+                    />
+                  </button>
+                )}
                     {/* <button className="resource-btn" onClick={() => handleChapterRedirect(chapter.chapter_id,chapter.section_id,chapter.course_id,chapter.chapter_name)}>
                       <Image
                         src={Resourcebox}
@@ -643,7 +654,8 @@ const handleTooltipToggle = (tooltipId) => {
                         chapter.crq[0].required_gem,
                         chapter.chapter_name,
                         chapter.subject_name,
-                        []
+                        [],
+                        0
                       )
                     }
                     id={`${chapter.chapter_id}1`}
@@ -814,7 +826,8 @@ const handleTooltipToggle = (tooltipId) => {
                                     activity.required_gem,
                                     chapter.chapter_name,
                                     chapter.subject_name,
-                                    activity?.lu_ids ? activity?.lu_ids : []
+                                    activity?.lu_ids ? activity?.lu_ids : [],
+                                    activity?.version ? activity?.version : 0
                                   )
                                 }
                                 id={
@@ -926,7 +939,8 @@ const handleTooltipToggle = (tooltipId) => {
                           chapter.clt[0].required_gem,
                           chapter.chapter_name,
                           chapter.subject_name,
-                          []
+                          [],
+                          0
                         )
                       }
                       id={`${chapter.chapter_id}0`}
@@ -1059,7 +1073,7 @@ const handleTooltipToggle = (tooltipId) => {
       )}
       {reviewPopClaimShow && (
         <div className="modal-overlay">
-          <div className="modal-content">
+          <div className="std-modal-content">
             <div className="modal-body">
               <h2>Congratulations!</h2>
               <Image src={popupImg} alt="Badge Popup" className="popup-img" />
@@ -1218,9 +1232,13 @@ const handleTooltipToggle = (tooltipId) => {
                     height={200}
                   />
                   <div style={{width:'80%' , margin:'0 auto'}}>
-                    <h5 style={{ marginBottom: "20px" }}>
-                        Launching your personalized journey to boost mastery of the topic
-                    </h5>
+                  <h5 style={{ marginBottom: "20px" }}>
+                    {/* {isBoosterVersion == 2 
+                      ? "Take a moment to revisit your progress on the topic:"
+                      : "Launching your personalized journey to boost mastery of the topic"
+                    } */}
+                    Launching your personalized journey to boost mastery of the topic
+                  </h5>
                     <p>{isBoosterheading}</p>
                     <div className="popup-footer">
                       <button className="understood-btn" onClick={() => handleBoosterRedirect()}
@@ -1295,9 +1313,17 @@ const ReadinessPopupBox = ({
         {/* <button className="next-btn" style={{width:'70px'}}>
           <Image src={Resourcebox} alt="Discovery Coins" width={30} height={30} />
         </button> */}
+
+{/* {popType == "Quest" && (
+        <button className="next-btn" style={{width:'70px'}} onClick={() => {
+            handleQuestionRedirect(1);
+          }}>
+          <Image src={Resourcebox} alt="Discovery Coins" width={30} height={30} />
+        </button>
+)} */}
         <button
           onClick={() => {
-            handleQuestionRedirect();
+            handleQuestionRedirect(0);
           }}
           className="understood-btn gem-btn"
         >
@@ -1482,6 +1508,7 @@ const PlantPopupBox = ({ handleClosePopup }) => (
 );
 
 const TreePopupBox = ({ handleClosePopup }) => (
+
   <>
     <div className="popup-header">
       <h2>Tree</h2>

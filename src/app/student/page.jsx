@@ -168,8 +168,6 @@ export default function StudentWeb() {
     fetchData(); // Invoke the function to fetch data
   }, []);
 
-  
-
   useEffect(() => {
     const fetchSubjectCard = async () => {
       setLoading(true); // Start loading
@@ -422,7 +420,7 @@ export default function StudentWeb() {
       setIncreaseGems(gemCount);
       setIncrease(false);
       setReCallCoins((prevCoin) => (prevCoin === 1 ? 0 : 1));
-      setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+      // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       return response.data;
     } catch (error) {
       setIsPopupOpenBuy(false);
@@ -1073,7 +1071,7 @@ export default function StudentWeb() {
 
       {visibleBadges.map((badge, index) => (
         <div className="modal-overlay" key={index} onClick={handleOverlayClick}>
-          <div className="modal-content">
+          <div className="std-modal-content">
             <div className="modal-body">
               <h2>Congratulations!</h2>
               <Image

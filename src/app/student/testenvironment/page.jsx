@@ -85,6 +85,7 @@ const Quiz = () => {
   const chapterNameParam = searchParams.get("chapterName");
   const Topicparam = searchParams.get("topic");
   const Subjectparam = searchParams.get("subject");
+  const pagestatusparam = searchParams.get("pagestatus");
 
   const [reviewChapterName, setReviewChapterName] = useState("");
   const [reviewTopicName, setReviewTopicName] = useState("");
@@ -99,6 +100,7 @@ const Quiz = () => {
   const router = useRouter();
   const [validSequenceClt, setValidSequenceClt] = useState([]);
   const [progressClt, setProgressClt] = useState(0);
+  const [pageStatus, setPageStatus] = useState('');
   const [resourceValue, setResourceValue] = useState(0);
   const imageMap = {
     0: ProgressPlant,
@@ -184,6 +186,20 @@ const Quiz = () => {
   }, []);
 
   const handleSubmit = async () => {
+
+    if (!textareaValue.trim()) {
+          toast.error("Please describe the issue", {
+            position: "bottom-center",
+            autoClose: 3000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            theme: "colored",
+          });
+          return;
+        }
+        
     setIsLoader(true);
     const selectedIssues = Object.keys(checkboxValues).filter(
       (key) => checkboxValues[key]
@@ -296,6 +312,7 @@ const Quiz = () => {
     Topicparam ? setReviewTopicName(Topicparam) : "";
     Subjectparam ? setReviewSubjectName(Subjectparam) : "";
     resourceValueparam ? setResourceValue(resourceValueparam) : 0;
+    pagestatusparam ? setPageStatus(pagestatusparam) : '';
   }, [
     chapterIdparam,
     courseIdparam,
@@ -309,6 +326,7 @@ const Quiz = () => {
     chapterNameParam,
     Topicparam,
     Subjectparam,
+    pagestatusparam,
     popupType,
     resourceValueparam
   ]);
@@ -391,7 +409,7 @@ const Quiz = () => {
             );
           }else if (homeId == 3 ) {            
             router.push(
-              `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
+              `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${chapterNameParam}&pagestatus=${pageStatus}&subjectname=${Subjectparam}&schoolid=${schoolId}`
             );
           } else {
             router.push(
@@ -641,7 +659,7 @@ const Quiz = () => {
           );
         }else if (homeId == 3) {            
           router.push(
-            `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
+            `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
           );
         } else {
           router.push(
@@ -754,8 +772,12 @@ const Quiz = () => {
         : popupType == "Readiness"
         ? "CRQ"
         : "";
+
+
+        // /student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${testType}&chapter_id=${chapterId}&topic_id=${topicId}&home=3&resourceValue=${resourceValue}&chapterName=${chapterName}&topic=${topicName}&pagestatus=${pageStatus}&subject=${subjectName}
+
     router.push(
-      `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&home=${homeId}&topic_id=${topicId}`
+      `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&topic_id=${topicId}&chapterName=${chapterNameParam}&topic=${Topicparam}&subject=${Subjectparam}`
     );
   };
 
@@ -795,7 +817,7 @@ const Quiz = () => {
       );
     }else if (homeId == 3) {
       router.push(
-        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
+        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
       );
     } else {
       router.push(
@@ -945,7 +967,7 @@ const Quiz = () => {
                 </button>
               ))}
             </div>
-            <div className="question-section-report">
+            <div className="question-section-report" style={{width:'10%'}}>
               <span onClick={handleReportClick} style={{ cursor: "pointer" }}>
                 <FiFlag style={{ color: "#FD6845" }} /> Report
               </span>

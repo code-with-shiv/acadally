@@ -21,9 +21,9 @@ import ProgressHalfPlant from "../../../../public/images/studentimg/ProgressHalf
 import { MathJax, MathJaxContext } from "better-react-mathjax";
 import DOMPurify from "dompurify";
 import boosterLUicon from "../../../../public/images/studentimg/boosterLUicon.svg";
-
+import greenflag from "../../../../public/images/studentimg/greenflag.svg";
 // Component for rendering the question and handling quiz logic
-const BoosterReview = ({ homeId,resourceValue }) => {
+const BoosterReview = ({ homeId,resourceValue,pageStatus,startpaaValue }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -43,13 +43,19 @@ const BoosterReview = ({ homeId,resourceValue }) => {
   const [schoolId, setSchoolId] = useState(0);
   const [chapterName, setChapterName] = useState("");
   const [subjectName, setSubjectName] = useState("");
+  const [paaVersion, setPaaVersion] = useState(homeId);
+  
   const [luList, setLuList] = useState([]);
+
+
+  // &start=1
   // Extract parameters from the URL
   const chapterId = searchParams.get("chapterid");
   const sectionId = searchParams.get("sectionid");
   const courseId = searchParams.get("courseid");
   const topicId = searchParams.get("topicid");
   const version = searchParams.get("version");
+  
   const boosterKey = searchParams.get("booster_key");
   const onlytopic = searchParams.get("only_topic");
   const router = useRouter();
@@ -126,7 +132,7 @@ const BoosterReview = ({ homeId,resourceValue }) => {
       setIsloader(true);
       try {
         let apiUrl;
-        if(homeId == 3){
+        if(homeId == 3 && startpaaValue == 0){
           apiUrl = "/studentapis/paa_review_2";
         }else{
           apiUrl = "/studentapis/paa_review";
@@ -143,8 +149,9 @@ const BoosterReview = ({ homeId,resourceValue }) => {
           setSubjectName(response?.data?.data?.subject_name);
           setSchoolId(response?.data?.data?.school_id);
           setProgressPercentage(progress);
-          setProgressLevel(response.data.data.topic_bar.label);
-          setLuList(response.data.data.lu_list);
+          setProgressLevel(response?.data?.data?.topic_bar?.label);
+          setLuList(response?.data?.data?.lu_list);
+          setPaaVersion(response?.data?.data?.version);
 
           const transformData = (apiData) => {
             return apiData.map((item) => ({
@@ -204,10 +211,10 @@ const BoosterReview = ({ homeId,resourceValue }) => {
     // setRecallLatex(prev => prev + 1);
 
     setIsloader(true);
-    if (homeId == 3) {
+    if (homeId == 3 && startpaaValue == 0) {
 
       router.push(
-        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${chapterName}&subjectname=${subjectName}&schoolid=${schoolId}`
+        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${chapterName}&subjectname=${subjectName}&schoolid=${schoolId}`
       )
     }else{
     try {
@@ -225,7 +232,7 @@ const BoosterReview = ({ homeId,resourceValue }) => {
         localStorage.removeItem("paa");
         localStorage.setItem("paa", JSON.stringify(response.data));
 
-        router.push(`/student/booster?&home=${homeId}`);
+        router.push(`/student/booster?&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`);
         setIsloader(false);
       }
     } catch (error) {
@@ -282,6 +289,19 @@ const BoosterReview = ({ homeId,resourceValue }) => {
 
   const handleSubmit = async () => {
     // setRecallLatex(prev => prev + 1);
+    if (!textareaValue.trim()) {
+          toast.error("Please describe the issue", {
+            position: "bottom-center",
+            autoClose: 3000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            theme: "colored",
+          });
+          return;
+        }
+        
     setIsloader(true);
     const selectedIssues = Object.keys(checkboxValues).filter(
       (key) => checkboxValues[key]
@@ -423,24 +443,30 @@ const BoosterReview = ({ homeId,resourceValue }) => {
   return (
     <div id="mathjax-options-wrapper">
     <MathJaxContext config={mathJaxConfig}>
-      <div className="booster-container">
+      <div className={paaVersion == 2 ? "v2-booster-container":"booster-container"}>
         <div className="dfjs">
           <div className="progressheader">
             <span style={{ display: "flex" }} onClick={handleQuitReview}>
-              <FiArrowLeft className="booster-backicon" />
+              <FiArrowLeft 
+              className={paaVersion == 2
+                              ? "v2-booster-backicon"
+                              : "booster-backicon"
+                          }
+              // "booster-backicon"
+               />
             </span>
             <h2>Booster</h2>
           </div>
 
           <span
-            className="boosterReport"
+            className={paaVersion == 2 ? "v2-boosterReport":"boosterReport"}
             onClick={() => {
               handleReportClick();
               setShowReportPopup(true);
             }}
           >
             <Image
-              src={BoosterFlag}
+              src={paaVersion == 2 ? greenflag : BoosterFlag}
               alt="Booster Flag"
               width={20}
               height={20}
@@ -724,7 +750,7 @@ const BoosterReview = ({ homeId,resourceValue }) => {
           </div>
           <div className="button-section" style={{ marginTop: "40px" }}>
             <button
-              className="btn-lft"
+              className={paaVersion == 2 ? "v2-btn-lft":"btn-lft"}
               onClick={handlePreviousQuestion}
               disabled={currentQuestionIndex === 0}
               style={{
@@ -737,7 +763,7 @@ const BoosterReview = ({ homeId,resourceValue }) => {
               Previous
             </button>
             <button
-              className="btn-rgt"
+              className={paaVersion == 2 ? "v2-btn-rgt":"btn-rgt"}
               style={{ width: "180px", height: "50px" }}
               onClick={
                 currentQuestionIndex == questions?.length - 1

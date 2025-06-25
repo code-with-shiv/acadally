@@ -73,6 +73,8 @@ export default function ProgressChpt() {
   const subjectnameparam = searchParams.get("subjectname");
   const [resourceValue, setResourceValue] = useState(0);
   const resourceValueparam = searchParams.get("resourceValue");
+  const pagestatusparam = searchParams.get("pagestatus");
+  const [pageStatus, setPageStatus] = useState('');
   const [sectionId, setSectionId] = useState(0);
   const [chapterName, setChapterName] = useState('');
   const [home, setHome] = useState(0);
@@ -92,6 +94,7 @@ const [schoolId, setSchoolId] = useState(0);
     subjectnameparam ? setSubjectName(subjectnameparam) : '';
     schoolidparam ? setSchoolId(schoolidparam) : 0;
     resourceValueparam ? setResourceValue(resourceValueparam) : 0;
+    pagestatusparam ? setPageStatus(pagestatusparam) : '';
   }, [
     chapterIdparam,
     courseIdparam,
@@ -102,7 +105,8 @@ const [schoolId, setSchoolId] = useState(0);
     chapternameparam,
     schoolidparam,
     subjectnameparam,
-    resourceValueparam
+    resourceValueparam,
+    pagestatusparam
   ]);
 
 console.log("courseId", courseId);
@@ -237,7 +241,7 @@ console.log("chaptername", chapterName);
       setIncreaseGems(gemCount);
       setIncrease(false);
       setReCallCoins((prevCoin) => (prevCoin === 1 ? 0 : 1));
-      setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+      // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       return response.data;
     } catch (error) {
       setIsPopupOpenBuy(false);
@@ -360,7 +364,7 @@ useEffect(() => {
       if (storedFirstTime || storedTodayLogin || storedReview) {
         setCoin(true);
         setDecrease(false);
-        setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+        // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
         if (storedFirstTime) {
           setIncrease(50);
         } else if (storedTodayLogin) {
@@ -386,7 +390,7 @@ useEffect(() => {
         setDecrease(0);
         setIncreaseGems(0);
         setDecreaseGems(0);
-        setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+        // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       }
     }
   }, [reCall]); // This effect should run only once on mount (when the component is loaded)
@@ -431,7 +435,7 @@ useEffect(() => {
         }`}
       >
 {resourceData?.status == "SUCCESS" ?
-  <ResourceList resourceData={resourceData} topicName={topicName} chapterId={chapterId} courseId={courseId} sectionId={sectionId} home={home} topicId={topicId} chapterName={chapterName} schoolId={schoolId} subjectName={subjectName} balanceData={balanceData} setCallBuyHome={setCallBuyHome} handleBuyGem={handleBuyGem} resourceValue={resourceValue}/>
+  <ResourceList resourceData={resourceData} topicName={topicName} chapterId={chapterId} courseId={courseId} sectionId={sectionId} home={home} topicId={topicId} chapterName={chapterName} schoolId={schoolId} subjectName={subjectName} balanceData={balanceData} setCallBuyHome={setCallBuyHome} handleBuyGem={handleBuyGem} resourceValue={resourceValue} pageStatus={pageStatus} setReCall={setReCall}/>
   : <Loader />} 
 
 
@@ -554,7 +558,7 @@ useEffect(() => {
 
         {visibleBadges.map((badge, index) => (
           <div className="modal-overlay" key={index}>
-            <div className="modal-content">
+            <div className="std-modal-content">
               <div className="modal-body">
                 <h2>Congratulations!</h2>
                 <Image

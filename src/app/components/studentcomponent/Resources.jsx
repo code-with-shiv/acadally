@@ -127,7 +127,7 @@ const Resources = ({resourceData,chapterName,chapterId,courseId,sectionId,home,s
           {chapterName}
         </h2>
       </div>
-{resourceData?.data?.length > 0 ? (
+{resourceData?.data?.length > 0 && (
       <div>
         <div className="resourcesHeader">Topic’s Resources</div>
         <div>
@@ -161,25 +161,30 @@ const Resources = ({resourceData,chapterName,chapterId,courseId,sectionId,home,s
           ))}
         </div>
       </div>
-) : (<div className="noResourceContainer">
-  <div className="popup-center">
-    <Image
-      src={noResources}
-      alt="Readiness Pink"
-      className="progress-popup-icon"
-      width={250}
-      height={250}
-    />
-  </div>
+)}
+{/* 
+// : (<div className="noResourceContainer">
+//   <div className="popup-center">
+//     <Image
+//       src={noResources}
+//       alt="Readiness Pink"
+//       className="progress-popup-icon"
+//       width={250}
+//       height={250}
+//     />
+//   </div>
 
-  <div className="progress-chapter-static-content" width="40%">
-    <h3>Hey Explorer!</h3>
-    <p>
-      We&apos;re still gathering resources for this topic. Check back soon
-      - we&apos;re on it!
-    </p>
-  </div>
-</div>)}
+//   <div className="progress-chapter-static-content" width="40%">
+//     <h3>Hey Explorer!</h3>
+//     <p>
+Once you attempt quizzes on this topic, you&apos;ll be able to review your attempts here.
+//       We&apos;re still gathering resources for this topic. Check back soon
+//       - we&apos;re on it!
+//     </p>
+//   </div>
+// </div>
+
+// )} */}
       
 
       

@@ -5,18 +5,31 @@ import BoosterQuiz from '../../components/studentcomponent/BoosterQuiz';
 import { useSearchParams } from 'next/navigation';
 
 export default function BoosterQuizData() {
-
   const searchParams = useSearchParams();
-  const idparam = searchParams.get("home");
+const startpaaparam = searchParams.get("start");
+const idparam = searchParams.get("home");
+  
+  const [startpaaValue,setstartpaavalue] = useState(0);
+ 
   const[homeId,setHomeId]= useState(1);
+
+    const resourceValueparam = searchParams.get("resourceValue");
+     const [pageStatus, setPageStatus] = useState('');
+        const pagestatusparam = searchParams.get("pagestatus");
+  
+    const [resourceValue, setResourceValue] = useState(0);
+
 useEffect(() => {
   // Set state based on query parameters
   idparam ? setHomeId(idparam) : 0;
-}, [idparam]);
+  startpaaparam ? setstartpaavalue(startpaaparam) : 0;
+  resourceValueparam ? setResourceValue(resourceValueparam) : 0;
+  pagestatusparam ? setPageStatus(pagestatusparam) : '';
+}, [idparam,startpaaparam,pagestatusparam,resourceValueparam]);
 
   return (
     <div >
-      <BoosterQuiz homeId={homeId}/>
+      <BoosterQuiz homeId={homeId} startpaaValue={startpaaValue} resourceValue={resourceValue} pageStatus={pageStatus}/>
   </div>
   );
 }

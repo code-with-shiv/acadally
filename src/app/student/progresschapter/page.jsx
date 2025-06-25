@@ -219,7 +219,7 @@ export default function ProgressChpt() {
       setIncreaseGems(gemCount);
       setIncrease(false);
       setReCallCoins((prevCoin) => (prevCoin === 1 ? 0 : 1));
-      setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+      // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       return response.data;
     } catch (error) {
       setIsPopupOpenBuy(false);
@@ -318,7 +318,7 @@ export default function ProgressChpt() {
       if (storedFirstTime || storedTodayLogin || storedReview) {
         setCoin(true);
         setDecrease(false);
-        setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+        // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
         if (storedFirstTime) {
           setIncrease(50);
         } else if (storedTodayLogin) {
@@ -344,7 +344,7 @@ export default function ProgressChpt() {
         setDecrease(0);
         setIncreaseGems(0);
         setDecreaseGems(0);
-        setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+        // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       }
     }
   }, [reCall]); // This effect should run only once on mount (when the component is loaded)
@@ -551,7 +551,7 @@ export default function ProgressChpt() {
 
         {visibleBadges.map((badge, index) => (
           <div className="modal-overlay" key={index}>
-            <div className="modal-content">
+            <div className="std-modal-content">
               <div className="modal-body">
                 <h2>Congratulations!</h2>
                 <Image

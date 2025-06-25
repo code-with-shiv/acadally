@@ -107,7 +107,7 @@ const Progress = ({
   const [isBoostersubjectName, setIsBoostersubjectName] = useState("");
   const [isBoosterchapterName, setIsBoosterchapterName] = useState("");
   const [isBoosterheading, setIsBoosterheading] = useState("");
-
+const[topicidResource,settopicidResource] = useState(0);
   // Add refs for modal containers
   const modalRef = useRef(null);
   const questPopupRef = useRef(null);
@@ -206,6 +206,7 @@ const Progress = ({
     const totalGems = balanceData.data.cur_gems;
 
     setGems(required_gem);
+    settopicidResource(topicId);
     let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Quest&home=2&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`;
     setTestUrl(redirectUrl);
     if (is_topic_submit == false && totalGems < required_gem) {
@@ -225,9 +226,21 @@ const Progress = ({
     subject
   ) => {
     setIsloader(true);
+    console.log('topic_id', topic_id);
+    console.log('topic_name', topic_name);
+    console.log('school_id', school_id);
+    console.log('section_id', section_id);
+    console.log('lu_ids_on_that_topic', lu_ids_on_that_topic);
+    console.log('chapterName', chapterName);
+    console.log('subject', subject);
+    // router.push(
+    //   `/student/reviewquestion?schoolId=${school_id}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${section_id}&topicId=${topic_id}&lu_ids=${lu_ids_on_that_topic}&topicname=${topic_name}&chapterName=${chapterName}&subject=${subject}`
+    // );
+
     router.push(
-      `/student/reviewquestion?schoolId=${school_id}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${section_id}&topicId=${topic_id}&lu_ids=${lu_ids_on_that_topic}&topicname=${topic_name}&chapterName=${chapterName}&subject=${subject}`
-    );
+      `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${section_id}&topicid=${topic_id}&topicname=${topic_name}&chaptername=${chapterName}&subjectname=${subject}&schoolid=${school_id}&pagestatus=progress&home=3&resourceValue=1`
+    )
+    // home=${homeId}&resourceValue=${resourceValue}&
   };
   const handleClosePopup = () => {
     setQuestPopShow(false);
@@ -605,7 +618,7 @@ const Progress = ({
 
       if (response.data.status === "Success") {
         localStorage.setItem("paa", JSON.stringify(response.data));
-        router.push(`/student/booster?home=2`);
+        router.push(`/student/booster?home=2&showstaticpopup=1`);
       }
     } catch (error) {
       setIsBoosterPopupOpen(false);
@@ -923,10 +936,10 @@ const Progress = ({
                 {/* Chapter Title */}
                 <div style={{ padding: "15px", width: "100%" }}>
                   <div className="progress-chapter-details">
-                    <h3 className="progress-chapter-title">
+                    <h3 className="progress-chapter-title" style={{width: "90%"}}>
                       {item.topic_name}
                     </h3>
-                    {item.review_test && (
+                    {/* {item.review_test && ( */}
                       <button
                         onClick={() =>
                           handleReviewQuestQuiz(
@@ -934,21 +947,22 @@ const Progress = ({
                             item.topic_name,
                             progressChapterDataTab.data.school_id,
                             progressChapterDataTab.data.section_id,
-                            item.lu_ids_on_that_topic,
+                            [],
                             progressChapterDataTab?.data?.chapter_name,
                             progressChapterDataTab?.data?.subject_name
                           )
                         }
                         style={{ cursor: "pointer" }}
                       >
+                        
                         <Image
-                          src={ProgressAttempt}
+                          src={Resourcebox}
                           alt="Tree"
                           width={30}
                           height={30}
                         />
                       </button>
-                    )}
+                    {/* )} */}
                   </div>
 
                   {(item.having_PE ||
@@ -1176,6 +1190,22 @@ const Progress = ({
               </div>
               <div className="popup-footer">
                 {/* href={testUrl} */}
+                <div style={{display:'flex', gap:'10px' , width:'100%' , flexDirection:'column' , alignItems:'center'}}>
+                <div style={{display:'flex', gap:'10px' , width:'100%'}}>
+
+                {/* <button className="next-btn" style={{width:'70px'}} onClick=  {() =>
+                          handleReviewQuestQuiz(
+                            topicidResource,
+                            topicName,
+                            progressChapterDataTab.data.school_id,
+                            progressChapterDataTab.data.section_id,
+                            [],
+                            progressChapterDataTab?.data?.chapter_name,
+                            progressChapterDataTab?.data?.subject_name
+                          )
+                        }>
+                  <Image src={Resourcebox} alt="Discovery Coins" width={30} height={30} />
+                </button> */}
                 <button
                   onClick={() => {
                     handleQuestionRedirect();
@@ -1197,6 +1227,11 @@ const Progress = ({
                     </>
                   )}
                 </button>
+                
+            
+
+                </div>
+                
                 <div className="three-dots">
                   <span
                     style={{
@@ -1209,6 +1244,7 @@ const Progress = ({
                     P.S. You can submit this quiz only once.
                   </span>
                 </div>
+              </div>
               </div>
             </div>
           </div>
@@ -1642,7 +1678,7 @@ const Progress = ({
         )}
         {reviewPopClaimShow && (
           <div className="modal-overlay">
-            <div className="modal-content">
+            <div className="std-modal-content">
               <div className="modal-body">
                 <h2>Congratulations!</h2>
                 <Image src={popupImg} alt="Badge Popup" className="popup-img" />

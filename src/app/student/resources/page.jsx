@@ -276,7 +276,7 @@ const [schoolId, setSchoolId] = useState(0);
       setIncreaseGems(gemCount);
       setIncrease(false);
       setReCallCoins((prevCoin) => (prevCoin === 1 ? 0 : 1));
-      setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+      // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       return response.data;
     } catch (error) {
       setIsPopupOpenBuy(false);
@@ -399,7 +399,7 @@ useEffect(() => {
       if (storedFirstTime || storedTodayLogin || storedReview) {
         setCoin(true);
         setDecrease(false);
-        setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+        // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
         if (storedFirstTime) {
           setIncrease(50);
         } else if (storedTodayLogin) {
@@ -425,7 +425,7 @@ useEffect(() => {
         setDecrease(0);
         setIncreaseGems(0);
         setDecreaseGems(0);
-        setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+        // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       }
     }
   }, [reCall]); // This effect should run only once on mount (when the component is loaded)

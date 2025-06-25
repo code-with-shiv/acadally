@@ -10,7 +10,7 @@ import axiosInstance from "../../auth";
 import { useRouter } from "next/navigation";
 import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
 
-const BoosterPaa = ({ pathId, homeId }) => {
+const BoosterPaa = ({ pathId, homeId,startpaaValue,resourceValue,pageStatus }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -55,7 +55,7 @@ const BoosterPaa = ({ pathId, homeId }) => {
   const PaaReview = () => {
     setIsloader(true);
     router.push(
-      `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}`
+      `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
     );
   };
   const startPaaTest = async () => {
@@ -74,7 +74,7 @@ const BoosterPaa = ({ pathId, homeId }) => {
       if (response.data.status == "Success") {
         localStorage.removeItem("paa");
         localStorage.setItem("paa", JSON.stringify(response.data));
-        router.push(`/student/booster?&home=${homeId}`);
+        router.push(`/student/booster?&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`);
         setIsloader(false);
       }
     } catch (error) {
@@ -83,7 +83,7 @@ const BoosterPaa = ({ pathId, homeId }) => {
     }
   };
   return (
-    <div className="booster-container">
+    <div className={path == 3 ? "v2-booster-container" : "booster-container"}>
       {path == 1 && (
         <>
           <div className="booster-card-cont-main">
@@ -153,8 +153,8 @@ const BoosterPaa = ({ pathId, homeId }) => {
       )}
       {path == 3 && (
         <>
-          <div className="booster-card-cont-main">
-            <div className="proficiency-status">
+          <div className="v2-booster-card-cont-main">
+            <div className="proficiency-status" style={{ color: "#24AD60" }}>
               Awesome!
               <span style={{ display: "block" }}>
                 {`You have mastered the topic "${paaData?.data?.topic_name}" like a
@@ -174,15 +174,19 @@ const BoosterPaa = ({ pathId, homeId }) => {
                 />
               </div>
             </div>
-          </div>
-          <div className="btn-container">
-            <button className="btn-lft" onClick={startPaaTest}>
+
+            <div className="btn-container">
+            <button className="v2-btn-lft" onClick={startPaaTest}>
               Go to Journey
             </button>
-            <button className="btn-rgt" onClick={PaaReview}>
+            <button className="v2-btn-rgt" onClick={PaaReview}>
               Review my attempt
             </button>
           </div>
+
+
+          </div>
+          
         </>
       )}
       {isLoader ? <LoaderPaa /> : ""}

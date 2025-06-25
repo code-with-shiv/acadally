@@ -40,6 +40,7 @@ const ReviewQuestion = () => {
   const [schoolId, setSchoolId] = useState(0);
   const [luIds, setLuIds] = useState("");
   const [homeId, setHomeId] = useState(0);
+   const [pageStatus, setPageStatus] = useState('');
   const [resourceValue, setResourceValue] = useState(0);
   const [checkboxValues, setCheckboxValues] = useState({
     typo_in_question: false,
@@ -53,6 +54,7 @@ const ReviewQuestion = () => {
   const courseIdparam = searchParams.get("courseId");
   const sectionIdparam = searchParams.get("sectionId");
   const topicIdparam = searchParams.get("topicId");
+  
   const luidsparam = searchParams.get("lu_ids");
   const schoolIdparam = searchParams.get("schoolId");
   const topicNameparam = searchParams.get("topicname");
@@ -60,6 +62,7 @@ const ReviewQuestion = () => {
   const Subjectparam = searchParams.get("subject");
   const resourceValueparam = searchParams.get("resourceValue");
   const homeIdparam = searchParams.get("home");
+  const pagestatusparam = searchParams.get("pagestatus");
   useEffect(() => {
     // Set state based on query parameters
     schoolIdparam ? setSchoolId(schoolIdparam) : 0;
@@ -67,6 +70,7 @@ const ReviewQuestion = () => {
     courseIdparam ? setCourseId(courseIdparam) : 0;
     sectionIdparam ? setSectionId(sectionIdparam) : 0;
     topicIdparam ? setTopicId(topicIdparam) : 0;
+    pagestatusparam ? setPageStatus(pagestatusparam) : '';
     luidsparam ? setLuIds(luidsparam) : "";
     topicNameparam ? setTopicName(topicNameparam) : "";
     chapterNameParam && setReviewChapterName(chapterNameParam);
@@ -76,6 +80,7 @@ const ReviewQuestion = () => {
   }, [
     Subjectparam,
     resourceValueparam,
+    pagestatusparam,
     homeIdparam,
     chapterNameParam,
     chapterIdparam,
@@ -136,6 +141,20 @@ const ReviewQuestion = () => {
   };
 
   const handleSubmit = async () => {
+
+    if (!textareaValue.trim()) {
+          toast.error("Please describe the issue", {
+            position: "bottom-center",
+            autoClose: 3000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            theme: "colored",
+          });
+          return;
+        }
+        
     setIsLoader(true);
     const selectedIssues = Object.keys(checkboxValues).filter(
       (key) => checkboxValues[key]
@@ -253,13 +272,13 @@ const ReviewQuestion = () => {
     } else {
       setIsLoader(true);
 
-      // router.push(
-      //   `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
-      // )
-
       router.push(
-        `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
-      );
+        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
+      )
+
+      // router.push(
+      //   `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
+      // );
     }
   };
 
@@ -290,12 +309,12 @@ const ReviewQuestion = () => {
 
   const handleGoHome = () => {
     setIsLoader(true);
-    router.push(
-      `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
-    );
     // router.push(
-    //   `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
-    // )
+    //   `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
+    // );
+    router.push(
+      `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
+    )
   };
 
   const handleReportClick = () => {

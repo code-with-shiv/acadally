@@ -11,31 +11,48 @@ import opacitytree2 from "../../../../public/images/studentimg/opacitytree2.svg"
 import opacitytree3 from "../../../../public/images/studentimg/opacitytree3.svg";
 import { useRouter } from "next/navigation";
 import Paapopup from "../../../../public/images/studentimg/Paapopup.png";
+import greenflag from "../../../../public/images/studentimg/greenflag.svg";
 import ProgressNewPlant from "../../../../public/images/studentimg/ProgressNewPlant.svg";
 import ProgressFruitTree from "../../../../public/images/studentimg/ProgressFruitTree.svg";
 import ProgressHalfPlant from "../../../../public/images/studentimg/ProgressHalfPlant.svg";
 import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
 import BoosterFlag from "../../../../public/images/studentimg/BoosterFlag.svg";
 import boosternoquestion from "../../../../public/images/studentimg/boosternoquestion.svg";
+import v2Noboost from "../../../../public/images/studentimg/v2Noboost.svg";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-const BoosterQuiz = ({ homeId }) => {
+import BoosterpopupBiginner from "../../../../public/images/studentimg/boosterpopupbiginner.svg";
+import ReadingWomen from "../../../../public/images/studentimg/readingWomen.svg";
+import Boostermingcute from "../../../../public/images/studentimg/boostermingcute.svg";
+import SaplingPopup from "../../../../public/images/studentimg/SaplingPopup.svg";
+
+import PlantPopup from "../../../../public/images/studentimg/PlantPopup.svg";
+import TreePopup from "../../../../public/images/studentimg/TreePopup.svg";
+
+import MasterPopup from "../../../../public/images/studentimg/MasterPopup.svg";
+
+import { RxCross2 } from "react-icons/rx";
+const BoosterQuiz = ({ homeId,startpaaValue ,resourceValue,pageStatus}) => {
   const router = useRouter();
+  const [readingWomenpopup, setReadingWomenpopup] = useState(false);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [testResponse, setTestResponse] = useState({}); // Store questionid: answer pair
+  const [boosterModule, setBoosterModule] = useState(null);
   const [isLoader, setIsloader] = useState(false);
   const [paaData, setPaaData] = useState([]);
   const [progressPercentage, setProgressPercentage] = useState(0);
   const [progressLevel, setProgressLevel] = useState(0);
   const [showReportPopup, setShowReportPopup] = useState(false);
   const [isPopupOpenFeedback, setIsPopupOpenFeedback] = useState(false);
+  const [isBeginnerpopup, setIsBeginnerpopup] = useState(false);
   const [showNextQuestion, setShowNextQuestion] = useState(false);
   const [studentData, setStudentData] = useState([]);
   const [textareaValue, setTextareaValue] = useState("");
    const [reportedQuestionId, setReportedQuestionId] = useState(0);
-  //  const[recallLatex,setRecallLatex] = useState(0);
+  const[popupMsg,setPopupMsg] = useState('');
+   const[topicAfterValue,setTopicAfterValue] = useState(0);
    const [checkboxValues, setCheckboxValues] = useState({
        typo_in_question: false,
        wrong_answer: false,
@@ -67,8 +84,9 @@ const BoosterQuiz = ({ homeId }) => {
     question: item.question, // Retain HTML tags
     options: Object.values(item.options), // Convert options object to array
     is_latex: item.is_latex,
+    lu_name: item.name,
   }));
-
+// console.log("questions", questions);
   const handleOptionSelect = (index) => {
     setSelectedOptionIndex(index);
     setTestResponse((prev) => ({
@@ -105,7 +123,43 @@ const BoosterQuiz = ({ homeId }) => {
         finalData
       );
       if (response.data.status == "Success") {
-        if (
+
+        if (response?.data?.data?.booster_module.length > 0) {
+          setBoosterModule(response?.data?.data?.booster_module);
+        }
+        setTopicAfterValue(response?.data?.data?.topic_after);
+         if((response?.data?.data?.step == 1 || response?.data?.data?.step == 3) && response?.data?.data?.booster_module?.length > 0 && response?.data?.data?.submit == false)        
+        {
+
+          if(response?.data?.data?.step == 3){
+            const msg3 = [
+              "Great! You've got the hang of the basics. Let's try the main concept again.",
+              "Awesome! You've built a strong base. Now it's time to take on the main challenge.",
+              "Amazing! You've connected the dots. Now, let's see how you tackle the main concept."
+            ];
+            // setPopupMsg('');
+            const randomMsg3 = msg3[Math.floor(Math.random() * msg3.length)];
+            setPopupMsg(randomMsg3);
+          }else{
+            const msg1 = [
+              "Hey! This concept needs a quick power-up. Let's revisit a few basics before we bounce back!",
+              "Hey! Time for a quick refresher. Let's unlock the basics and get back on track!",
+              "Hold on! This part needs a little warm-up. Let's go back a bit to leap forward!"
+            ];
+            const randomMsg1 = msg1[Math.floor(Math.random() * msg1.length)];
+          setPopupMsg(randomMsg1);
+            // setPopupMsg('');
+          }
+          setShowSubmitPopup(false);
+          if (response.data.data.submit == true) {
+            setShowNextQuestion(true);
+          } else {
+            setShowNextQuestion(false);
+          }
+          // setIsBeginnerpopup(true);
+          setReadingWomenpopup(true);
+
+        }else if (
           response.data.data.topic_before == 0 &&
           response.data.data.topic_after == 1
         ) {
@@ -120,21 +174,30 @@ const BoosterQuiz = ({ homeId }) => {
           response.data.data.topic_before == 1 &&
           response.data.data.topic_after == 2
         ) {
-          router.push(`/student/advancepaa?id=1&home=${homeId}`);
+          router.push(`/student/advancepaa?id=1&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`);
         } else if (
           response.data.data.topic_before == 0 &&
           response.data.data.topic_after == 2
         ) {
-          router.push(`/student/advancepaa?id=2&home=${homeId}`);
+          router.push(`/student/advancepaa?id=2&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`);
         } else if (
           (response.data.data.topic_before == 2 &&
             response.data.data.topic_after == 3) ||
           response.data.data.topic_after == 3
         ) {
-          router.push(`/student/advancepaa?id=3&home=${homeId}`);
+          router.push(`/student/advancepaa?id=3&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`);
+        }else if (response?.data?.data?.boost_flag == true) {
+          setShowSubmitPopup(false);
+          if (response.data.data.submit == true) {
+            setShowNextQuestion(true);
+          } else {
+            setShowNextQuestion(false);
+          }
+          setIsBeginnerpopup(true);
+          // step in [1,2]and len(booster_module)>0 and submit False
         } else if (response.data.data.submit == true) {
           router.push(
-            `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&only_topic=1`
+            `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&only_topic=1&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
           );
         } else if (response.data.data.submit == false) {
           setShowSubmitPopup(false);
@@ -197,9 +260,11 @@ const BoosterQuiz = ({ homeId }) => {
 
   const handleContinue = () => {
     setIsPopupOpenFeedback(false);
+    setIsBeginnerpopup(false);
+    setReadingWomenpopup(false);
     if (showNextQuestion == true) {
       router.push(
-        `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}`
+        `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&only_topic=1&version=${paaData?.data?.version}&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
       );
     } else {
       setCurrentQuestionIndex(0);
@@ -212,7 +277,8 @@ const BoosterQuiz = ({ homeId }) => {
           ...prev,
           data: {
             ...prev.data,
-            booster_module: response.data.data.booster_module, // Keep the booster questions
+            booster_module: boosterModule, // Keep the booster questions
+            // booster_module: response?.data?.data?.booster_module, // Keep the booster questions
           },
         }));
       }
@@ -230,7 +296,7 @@ const BoosterQuiz = ({ homeId }) => {
 
   const handleQuitReview = () => {
     setIsloader(true);
-    router.push(`/student/booster?&home=${homeId}`);
+    router.push(`/student/booster?&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`);
   };
   const mathJaxConfig = {
     tex: {
@@ -282,6 +348,19 @@ const BoosterQuiz = ({ homeId }) => {
 
   const handleSubmit = async () => {
 
+    if (!textareaValue.trim()) {
+          toast.error("Please describe the issue", {
+            position: "bottom-center",
+            autoClose: 3000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            theme: "colored",
+          });
+          return;
+        }
+        
     setIsloader(true);
     const selectedIssues = Object.keys(checkboxValues).filter(
       (key) => checkboxValues[key]
@@ -390,26 +469,26 @@ const BoosterQuiz = ({ homeId }) => {
   return (
     <div id="mathjax-options-wrapper">
     <MathJaxContext config={mathJaxConfig}>
-      <div className="booster-container">
+      <div className={paaData?.data?.version == 2 ? "v2-booster-container":"booster-container"}>
         <div className="dfjs">
           <div className="progressheader">
             <span
               onClick={() => setShowSubmitPopup(true)}
               style={{ display: "flex" }}
             >
-              <FiArrowLeft className="booster-backicon" />
+              <FiArrowLeft className={paaData?.data?.version == 2 ? "v2-booster-backicon":"booster-backicon"} />
             </span>
             <h2>Booster</h2>
             </div>
             <span
-            className="boosterReport"
+            className={paaData?.data?.version == 2 ? "v2-boosterReport":"boosterReport"}
             onClick={() => {
               handleReportClick();
               setShowReportPopup(true);
             }}
           >
             <Image
-              src={BoosterFlag}
+              src={paaData?.data?.version == 2 ? greenflag :BoosterFlag}
               alt="Booster Flag"
               width={20}
               height={20}
@@ -485,108 +564,7 @@ const BoosterQuiz = ({ homeId }) => {
 
         { (questions && questions?.length > 0) ? (
           <div className="question-section">
-            <div className="question-box">
-
-
-
-
-
-
-              {/* <>
-                          <div
-                                        className="question"
-                                        // key={index}
-                                        style={{ marginBottom: "30px" }}
-                                      >
-                            {questions[currentQuestionIndex].question.map((qItem, index) => (
-                              <React.Fragment key={index}>
-                                
-                                      
-                                {qItem.type == "text" ? (
-                                  questions[currentQuestionIndex].is_latex ? (
-                                    
-                                        <MathJax
-                                          dangerouslySetInnerHTML={{ __html: qItem.content }}
-                                        ></MathJax>
-                                     
-                                  ) : (
-                                    <p
-                                      // className="question"
-                                      dangerouslySetInnerHTML={{
-                                        __html: DOMPurify.sanitize(qItem.content),
-                                      }}
-                                    ></p>
-                                  )
-                                ) : qItem.type == "image" && qItem.content ? (
-                                  <Image
-                                    src={qItem.content}
-                                    width={200}
-                                    height={200}
-                                    style={{marginTop: "20px"}}
-                                    alt="Question Image"
-                                  />
-                                ) : null}
-                                 
-                              </React.Fragment>
-                            ))}
-                            </div>
-                          </> */}
-
-              {/* <> */}
-
-              {/* <div
-                            style={{
-                              maxWidth: "100%",
-                              overflow: "hidden",
-                              whiteSpace: "normal",
-                              wordBreak: "break-word",
-                              display: "block",
-                              lineHeight: "1.5",
-                              padding: "5px",
-                              textAlign: "left",
-                            }}
-                          >
-                            <div
-                              className="boosterQuestion"
-                              key={index}
-                              style={{ marginBottom: "5px" }}
-                            ></div>
-                {questions[currentQuestionIndex]?.question?.map(
-                  (qItem, index) => (
-                    <React.Fragment key={index}>
-                      {qItem.type == "text" ? (
-                        questions[currentQuestionIndex].is_latex ? (
-                          
-                              <MathJax
-                                dangerouslySetInnerHTML={{
-                                  __html: qItem.content,
-                                }}
-                              ></MathJax>
-                           
-                        ) : (
-                          <p
-                            className="boosterQuestion"
-                            dangerouslySetInnerHTML={{
-                              __html: DOMPurify.sanitize(qItem.content),
-                            }}
-                          ></p>
-                        )
-                      ) : qItem.type == "image" && qItem.content ? (
-                        <Image
-                          src={qItem.content}
-                          width={200}
-                          height={200}
-                          alt="Question Image"
-                        />
-                      ) : null}
-                    </React.Fragment>
-                  )
-                )}
-                 </div>
-                 </div>
-              </> */}
-
-<>
+            <div className="question-box"><>
   <div
     style={{
       maxWidth: "100%",
@@ -693,7 +671,7 @@ const BoosterQuiz = ({ homeId }) => {
             <div className="button-section" style={{ marginTop: "40px" }}>
               <div></div>
               <button
-                className="btn-rgt"
+                className={paaData?.data?.version == 2 ? "v2-btn-rgt" : "btn-rgt"}
                 onClick={() =>
                   currentQuestionIndex < questions?.length - 1
                     ? handleNextQuestion()
@@ -710,7 +688,8 @@ const BoosterQuiz = ({ homeId }) => {
           </div>
         ):( <>
           <div style={{display:'flex',alignItems:'center',flexDirection:'column',gap:'20px'}}>
-              <Image src={boosternoquestion}
+          {/* v2Noboost */}
+              <Image src={paaData?.data?.version == 2 ? v2Noboost : boosternoquestion}
                 alt="Issue"
                 width={350}
                 height={350}
@@ -722,7 +701,7 @@ const BoosterQuiz = ({ homeId }) => {
         </div>
         <div className="button-section" style={{ marginTop: "60px" }}>
               <div></div>
-              <button className="btn-rgt" onClick={() => handleJourney()}
+              <button className={paaData?.data?.version == 2 ? "v2-btn-rgt":"btn-rgt"} onClick={() => handleJourney()}
               >
                 Go to Journey
               </button>
@@ -737,14 +716,14 @@ const BoosterQuiz = ({ homeId }) => {
               <p>Your quiz progress won’t be saved.</p>
               <div className="quiz-popup-btn" style={{ gap: "15px" }}>
                 <button
-                  className="btn-lft"
+                  className={paaData?.data?.version == 2 ? "v2-btn-lft" :"btn-lft"}
                   style={{ width: "170px" }}
                   onClick={() => setShowSubmitPopup(false)}
                 >
                   Cancel
                 </button>
                 <button
-                  className="btn-rgt"
+                  className={paaData?.data?.version == 2 ? "v2-btn-rgt" :"btn-rgt"}
                   style={{ width: "170px" }}
                   onClick={handleQuitReview}
                 >
@@ -819,11 +798,131 @@ const BoosterQuiz = ({ homeId }) => {
           </div>
         )} */}
 
+{isBeginnerpopup && (
+<div className="popup-overlay">
+            <div className="quiz-popup-box" style={{width:'450px', minHeight:'350px'}}>
+              <h3 style={{ color: "#3EA8FF"}}>Yay! You have aced the concept</h3>
+              <p 
+  style={{
+    fontSize: '18px',
+    fontWeight: '700',
+    width: '80%',
+    margin: '0 auto',
+    marginTop: '20px',
+    color: '#666666'
+  }}
+>
+  {questions[currentQuestionIndex]?.lu_name}
+</p>
+              <div className="button-icon" style={{ marginTop: "35px" }}>
+                {/* <Image
+                  src={BoosterpopupBiginner}
+                  alt="Boost Icon"
+                  width={150}
+                  height={130}
+                /> */}
+
+<Image
+                src={
+                  topicAfterValue == 0
+                    ? SaplingPopup
+                    : topicAfterValue == 1
+                    ? PlantPopup
+                    : topicAfterValue == 2
+                    ? TreePopup
+                    : topicAfterValue == 3
+                    ? MasterPopup
+                    : SaplingPopup
+                }
+                alt="Boost Icon"
+                  width={150}
+                  height={130}
+              />
+              </div>
+              <p style={{
+  color: '#3EA8FF',
+  fontSize: '24px',
+  fontWeight: 700,
+  marginTop: '10px'
+}}>
+  {topicAfterValue == 0
+    ? "Beginner"
+    : topicAfterValue == 1
+    ? "Developing"
+    : topicAfterValue == 2
+    ? "Proficient"
+    : topicAfterValue == 3
+    ? "Master"
+    : "Beginner"}
+</p>
+              <p style={{fontSize:'18px', fontWeight:'700' , margin:'0 auto', marginTop:'10px' , color:'#949494' }}>It’s time to grow with the next concept!</p>
+              <div className="quiz-popup-btn" style={{marginTop:'30px'}}>
+                <button
+                  className="btn-rgt"
+                  style={{ width: "100%" }}
+                  onClick={handleContinue}
+                >
+                  Continue
+                </button>
+              </div>
+            </div>
+          </div>
+
+
+)}
+
+{readingWomenpopup && (
+  <div className="popup-overlay">
+            <div className="quiz-popup-box" style={{Width:'450px', minHeight:'350px'}}>
+                <div style={{display:'flex', alignItems:'center', width:'100%', justifyContent:'space-between'}}>
+                   <Image
+                  src={Boostermingcute}
+                  alt="Boost Icon"
+                  width={30}
+                  height={30}
+                />
+                <h3> Hey Explorer! </h3>
+                {/* <button
+                  className="close-btn"
+                  style={{ position: "relative" }}
+                >
+                  <RxCross2 />
+                </button> */}
+                <div></div>
+                </div>
+              <div className="button-icon" style={{ marginTop: "20px" }}>
+                <Image
+                  src={ReadingWomen}
+                  alt="Boost Icon"
+                  width={250}
+                  height={180}
+                />
+              </div>
+              <p style={{fontWeight:"700" , width:'70%' , margin:'0 auto'}}> {popupMsg}</p>
+              <div className="quiz-popup-btn" style={{marginTop:'60px'}}>
+                <button className="btn-rgt"
+                  style={{ width: "100%" }}
+                  onClick={handleContinue}
+                >
+                  Continue
+                </button>
+              </div>
+            </div>
+          </div>
+
+
+)}
+
+
         {isPopupOpenFeedback && (
           <div className="popup-overlay">
             <div className="quiz-popup-box" style={{minWidth:'450px', minHeight:'350px'}}>
-              <h3 style={{ color: "#3EA8FF" }}>Yay!</h3>
-              <p>You have become developing in this topic.</p>
+              <h3 style={{ color: "#3EA8FF"}}>Yay! You have aced the concept</h3>
+              <p style={{
+    fontWeight: 700,
+    width: '80%',
+    margin: '0 auto'
+  }}>{questions[currentQuestionIndex]?.lu_name}</p>
               <div className="button-icon" style={{ marginTop: "60px" }}>
                 <Image
                   src={Paapopup}

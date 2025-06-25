@@ -49,6 +49,7 @@ const Quiz = () => {
   const [reviewTopicName, setReviewTopicName] = useState("");
   const [reviewSubjectName, setReviewSubjectName] = useState("");
  const [resourceValue, setResourceValue] = useState(0);
+  const [pageStatus, setPageStatus] = useState('');
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
   const sectionIdparam = searchParams.get("section_id");
@@ -61,6 +62,7 @@ const Quiz = () => {
   const Topicparam = searchParams.get("topic");
   const Subjectparam = searchParams.get("subject");
   const resourceValueparam = searchParams.get("resourceValue");
+  const pagestatusparam = searchParams.get("pagestatus");
   // Hook for setting state from search params
   useEffect(() => {
     schoolIdparam && setSchoolId(schoolIdparam);
@@ -75,9 +77,12 @@ const Quiz = () => {
     Topicparam && setReviewTopicName(Topicparam);
     Subjectparam && setReviewSubjectName(Subjectparam);
     resourceValueparam && setResourceValue(resourceValueparam);
+    pagestatusparam ? setPageStatus(pagestatusparam) : '';
+    
   }, [
     chapterIdparam,
     courseIdparam,
+    pagestatusparam,
     sectionIdparam,
     topicIdparam,
     popupTypeparam,
@@ -237,9 +242,8 @@ const Quiz = () => {
         );
       } else if (homeId == 3) {
 
-
         router.push(
-          `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${reviewTopicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
+          `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${reviewTopicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
         )
         
       }else {
@@ -294,7 +298,7 @@ const Quiz = () => {
 
 
       router.push(
-        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${reviewTopicName}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
+        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${reviewTopicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
       )
     }else {
       router.back();
@@ -313,6 +317,24 @@ const Quiz = () => {
   };
 
   const handleSubmit = async () => {
+
+
+
+    if (!textareaValue.trim()) {
+      toast.error("Please describe the issue", {
+        position: "bottom-center",
+        autoClose: 3000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        theme: "colored",
+      });
+      return;
+    }
+
+
+
     setIsLoader(true);
     const selectedIssues = Object.keys(checkboxValues).filter(
       (key) => checkboxValues[key]
