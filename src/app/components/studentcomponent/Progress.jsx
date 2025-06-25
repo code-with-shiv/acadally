@@ -14,6 +14,8 @@ import BeginnerIcon from "../../../../public/images/studentimg/BeginnerIcon.svg"
 import DevelopingIcon from "../../../../public/images/studentimg/DevelopingIcon.svg";
 import MasterIcon from "../../../../public/images/studentimg/MasterIcon.svg";
 import axiosInstance from "../../auth";
+import { RxCross2 } from 'react-icons/rx';
+import Bookrocket from "../../../../public/images/studentimg/bookrocket.svg";
 
 const Progress = ({
   progressData,
@@ -35,7 +37,8 @@ const Progress = ({
   const [popUpStatus, setPopUpStatus] = useState(false);
   const popupStartChapterRef = useRef(null);
   const [btcPopupStartChapterDetails, setBtcPopupStartChapterDetails] = useState([]);
-console.log("userData", userData);
+  const [freeTrialBtc2, setFreeTrialBtc2] = useState(false);
+// console.log("userData", userData);
   // Mapping sequence values to images
   const imageMap = {
     0: ProgressPlant,
@@ -114,6 +117,35 @@ const handleStartChapter = async (btcPopupStartChapterDetails) => {
       setNewCourseId(Number(courseId));
      setProgressCall(prev => prev == 0 ? 1 : 0);
       console.log("Chapter started successfully:", response);
+
+      const fetchUserDetails = async () => {
+    try {
+      // Check localStorage first
+      // const cachedUserData = localStorage.getItem('userData');
+      // if (cachedUserData) {
+      //   setUserData(JSON.parse(cachedUserData));
+      //   return;
+      // }
+
+      // If no cached data, make API call
+      const response = await axiosInstance.get('/studentapis/fetch_user_detail');
+      if (response.data.status == "SUCCESS") {
+        // Store in localStorage
+        // console.log("User data fetched and stored in localStorage:", response.data.data);
+        localStorage.setItem('userData', JSON.stringify(response.data.data));
+        // setUserData(response.data.data);
+        
+      } else {
+        // setError(response.data.message || "Failed to fetch user details");
+      }
+    } catch (err) {
+      // setError(err.response?.data?.message || "Error fetching user details");
+      console.error("Error fetching user details:", err);
+    }
+  };
+
+  fetchUserDetails();
+
     }
   } catch (error) {
     console.error('Error starting chapter:', error);
@@ -340,12 +372,28 @@ useEffect(() => {
                         >
                           {chapter.status == "completed" ? "Active Chapter" : "Active Chapter"}
                         </div>
-                      ): <div className="b2cStartChapter" onClick={(e) => {
-                          e.stopPropagation();
-                          // handleStartChapter(chapter);
-                          setBtcPopupStartChapterDetails(chapter);
-                          setBtcPopupStartChapter(true);
-                        }}>Start Chapter</div>
+                      ): <div
+                          className="b2cStartChapter"
+                          onClick={e => {
+                            e.stopPropagation();
+                            
+                            if (userData?.free == false && popUpStatus == true) {
+                              setFreeTrialBtc2(true);
+                            } else {
+                              setBtcPopupStartChapterDetails(chapter);
+                              setBtcPopupStartChapter(true);
+                            }
+                          }}
+                        >
+                          Start Chapter
+                        </div>
+                      // <div className="b2cStartChapter" onClick={(e) => {
+                      //     e.stopPropagation();
+                      //     // handleStartChapter(chapter);
+                      //     {userData?.free == false ? setFreeTrialBtc2(true) : setBtcPopupStartChapterDetails(chapter);
+                      //     setBtcPopupStartChapter(true);}
+                          
+                      //   }}>Start Chapter</div>
                       // <button className="b2cStartChapter">Start Chapter</button>
                     )}
                         {/* {userData?.is_b2b == true ? {chapter.status !== "upcoming" && (
@@ -457,6 +505,45 @@ useEffect(() => {
             </div>
           </div>
 
+)}
+
+
+{freeTrialBtc2 && (<div className="modal-overlay">
+            <div className="b2c-modalPopup">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                  onClick={() => setFreeTrialBtc2(false)}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+              <Image
+                src={Bookrocket}
+                alt="PlantPopup"
+                style={{marginTop: "30px"}}
+              />
+              <div className="popup-content">
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "21px",
+                    width: "95%",
+                    margin: "0 auto",
+                  }}
+                >
+                 You’ve completed the chapter under your free trial.
+                </h3>
+                <p style={{margin:'10px 0px'}}>Subscribe to unlock the full experience</p>
+              </div>
+              <div className="popup-footer">
+                <button className="understood-btn">Subscribe Now</button>
+              </div>
+            </div>
+          </div>
 )}
 
 {(btcpopupstartchapter == true && popUpStatus == true) && (

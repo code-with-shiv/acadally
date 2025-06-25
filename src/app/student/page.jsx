@@ -15,6 +15,7 @@ import Coin from "../../../public/images/studentimg/Coin.svg";
 import Gems from "../../../public/images/studentimg/Gems.svg";
 import quizard_full from "../../../public/images/studentimg/quizard_full.svg";
 import gogetter_full from "../../../public/images/studentimg/gogetter_full.svg";
+import FreetrialON from "../../../public/images/studentimg/freetrialON.svg";
 import mastermarvel_full from "../../../public/images/studentimg/mastermarvel_full.svg";
 import ninja_full from "../../../public/images/studentimg/ninja_full.svg";
 import rockstar_full from "../../../public/images/studentimg/rockstar_full.svg";
@@ -556,10 +557,14 @@ const usageOptions = [
         console.log("firstTime", '1111');
         setWelcomePopup(true);
         setBtcNochapter(true);
+        
       } else if (todayLogin == true) {
         console.log("firstTime", '22222');
         const logintodayLogin = localStorage.setItem("logintodayLogin",todayLogin);
         setWelcomeBackPopup(true);
+      //  if (userData?.is_b2b == false && userData?.free == false) {
+      //       setFreeTrialBtc(true);
+      //     }
       } else {
         console.log("No login data found in localStorage.");
       }
@@ -618,6 +623,9 @@ const usageOptions = [
   const handleWelcomeBackLogin = () => {
     handleLoginClick("todaylogin");
     setWelcomeBackPopup(false);
+    if (userData?.is_b2b == false && userData?.free == false) {
+            setFreeTrialBtc(true);
+      }
     localStorage.removeItem("logintodayLogin");
     localStorage.removeItem("loginfirstTime");
     localStorage.removeItem("UserLoginvaluedata");
@@ -630,6 +638,43 @@ const usageOptions = [
       localStorage.removeItem("UserLoginvaluedata");
   };
   
+
+  const handleSubmitUsageFeedback = async () => {
+  const selectedTexts = selectedOptions.map(i => usageOptions[i]);
+  try {
+   const response = await axiosInstance.post(
+      "/studentapis/insert_info_feedback",
+      { items: selectedTexts },
+      { headers: { "Content-Type": "application/json" } }
+    );
+    console.log("Feedback selectedTexts successfully:", selectedTexts);
+    console.log("Feedback submitted successfully:", response.data);
+    // Optionally show a success message here
+  } catch (error) {
+    console.error("Feedback submit error:", error);
+    // Optionally show an error message here
+  }finally{
+  setBtcNochapter(false); // Close the popup
+  }
+};
+
+
+useEffect(() => {
+  const getUserData = () => {
+    try {
+      const storedData = localStorage.getItem('userData');
+      if (storedData) {
+        const parsedData = JSON.parse(storedData);
+        setUserData(parsedData);
+      }
+    } catch (error) {
+      console.error("Error loading user data:", error);
+    }
+  };
+
+  getUserData();
+}, []);
+
   return (
     <div className="student_container">
       <Sidebar
@@ -1496,6 +1541,8 @@ const usageOptions = [
           </div>
         </div>
       ))}
+
+
     </div>
   );
 }

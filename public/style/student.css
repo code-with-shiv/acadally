@@ -3027,6 +3027,7 @@ mjx-container {
     text-align: center;
 }
 
+.b2c-modalPopup,
 .resources-unlockVideo,
 .progress-modal-content,
 .std-modal-content {
@@ -3057,6 +3058,10 @@ mjx-container {
     background-image: url('../images/studentimg/ProgressPopupBG.png');
 }
 
+.b2c-modalPopup{
+    max-width: 450px;
+    background-image: url('../images/studentimg/B2CpopupBG.png');
+}
 .resources-unlockVideo{
     max-width: 450px;  
     background: linear-gradient(180deg, #fff 0%, #ffc074  100%);
