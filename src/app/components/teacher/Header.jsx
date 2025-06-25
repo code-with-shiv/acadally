@@ -86,7 +86,7 @@ const Header = ({ toggleSidebar }) => {
         <div className="header-title-placeholder"></div>
       )}
 
-      {/* <div className="search-bar">
+      {/* <div className="search-bar"> 
         <div className="search-input-container">
           <Image src={SearchIcon} alt="Search Icon" className="search-icon" />
           <input
