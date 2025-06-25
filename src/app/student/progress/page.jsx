@@ -13,7 +13,8 @@ import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Gems from "../../../../public/images/studentimg/Gems.svg";
 import RightArrow from "../../../../public/images/studentimg/RightArrow.svg";
 import { useSearchParams } from "next/navigation";
-
+import { RxCross2 } from 'react-icons/rx';
+import Bookrocket from "../../../../public/images/studentimg/bookrocket.svg";
 export default function StudentWeb() {
   const searchParams = useSearchParams();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -57,6 +58,7 @@ export default function StudentWeb() {
   const chapterIdparam = searchParams.get("chapterid");
   const courseIdparam = searchParams.get("courseid");
 const [progressCall, setProgressCall] = useState(0);
+const [freeTrialBtc2, setFreeTrialBtc2] = useState(false);
   // Add these states in your component
 const [userData, setUserData] = useState([]);
 // const [error, setError] = useState(null);
@@ -398,6 +400,44 @@ try {
         )}
         {isLoader ? <Loader /> : ""}
       </div>
+
+      {freeTrialBtc2 && (<div className="modal-overlay">
+            <div className="b2c-modalPopup">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                  onClick={() => setFreeTrialBtc2(false)}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+              <Image
+                src={Bookrocket}
+                alt="PlantPopup"
+                style={{marginTop: "30px"}}
+              />
+              <div className="popup-content">
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "21px",
+                    width: "95%",
+                    margin: "0 auto",
+                  }}
+                >
+                 You’ve completed the chapter under your free trial.
+                </h3>
+                <p style={{margin:'10px 0px'}}>Subscribe to unlock the full experience</p>
+              </div>
+              <div className="popup-footer">
+                <button className="understood-btn">Subscribe Now</button>
+              </div>
+            </div>
+          </div>
+)}
       {isPopupOpenBuy && (
         <div className="popup-overlay">
           <div className="popup-box" ref={buyPopupRef}>

@@ -15,6 +15,7 @@ import Coin from "../../../public/images/studentimg/Coin.svg";
 import Gems from "../../../public/images/studentimg/Gems.svg";
 import quizard_full from "../../../public/images/studentimg/quizard_full.svg";
 import gogetter_full from "../../../public/images/studentimg/gogetter_full.svg";
+import FreetrialON from "../../../public/images/studentimg/freetrialON.svg";
 import mastermarvel_full from "../../../public/images/studentimg/mastermarvel_full.svg";
 import ninja_full from "../../../public/images/studentimg/ninja_full.svg";
 import rockstar_full from "../../../public/images/studentimg/rockstar_full.svg";
@@ -25,6 +26,10 @@ import B2cpopupOption3 from "../../../public/images/studentimg/b2cpopupOption3.s
 import B2cpopupOption4 from "../../../public/images/studentimg/b2cpopupOption4.svg";
 import B2cpopupOption5 from "../../../public/images/studentimg/b2cpopupOption5.svg";
 import B2cpopupOptionCheck from "../../../public/images/studentimg/b2cpopupOptionCheck.svg";
+import { RxCross2 } from 'react-icons/rx';
+import FreetrialOFF from "../../../public/images/studentimg/freetrialOFF.svg";
+import Bookrocket from "../../../public/images/studentimg/bookrocket.svg";
+import TrialEnded from "../../../public/images/studentimg/trialEnded.svg";
 
 export default function StudentWeb() {
   const searchParams = useSearchParams();
@@ -80,6 +85,11 @@ export default function StudentWeb() {
   const [loginCompleted, setLoginCompleted] = useState(false);
 
   const [selectedOptions, setSelectedOptions] = useState([]); // holds selected option indices
+  const [freeTrialBtc, setFreeTrialBtc] = useState(false);
+  const [freeTrialBtc1, setFreeTrialBtc1] = useState(false);
+  const [freeTrialBtc2, setFreeTrialBtc2] = useState(false);
+  const [freeTrialBtc3, setFreeTrialBtc3] = useState(false);
+  const [userData, setUserData] = useState(null);
 const usageOptions = [
   "Personalised improvement paths",
   "Challenge my concepts",
@@ -543,10 +553,14 @@ const usageOptions = [
         console.log("firstTime", '1111');
         setWelcomePopup(true);
         setBtcNochapter(true);
+        
       } else if (todayLogin == true) {
         console.log("firstTime", '22222');
         const logintodayLogin = localStorage.setItem("logintodayLogin",todayLogin);
         setWelcomeBackPopup(true);
+      //  if (userData?.is_b2b == false && userData?.free == false) {
+      //       setFreeTrialBtc(true);
+      //     }
       } else {
         console.log("No login data found in localStorage.");
       }
@@ -605,6 +619,9 @@ const usageOptions = [
   const handleWelcomeBackLogin = () => {
     handleLoginClick("todaylogin");
     setWelcomeBackPopup(false);
+    if (userData?.is_b2b == false && userData?.free == false) {
+            setFreeTrialBtc(true);
+      }
     localStorage.removeItem("logintodayLogin");
     localStorage.removeItem("loginfirstTime");
     localStorage.removeItem("UserLoginvaluedata");
@@ -617,6 +634,43 @@ const usageOptions = [
       localStorage.removeItem("UserLoginvaluedata");
   };
   
+
+  const handleSubmitUsageFeedback = async () => {
+  const selectedTexts = selectedOptions.map(i => usageOptions[i]);
+  try {
+   const response = await axiosInstance.post(
+      "/studentapis/insert_info_feedback",
+      { items: selectedTexts },
+      { headers: { "Content-Type": "application/json" } }
+    );
+    console.log("Feedback selectedTexts successfully:", selectedTexts);
+    console.log("Feedback submitted successfully:", response.data);
+    // Optionally show a success message here
+  } catch (error) {
+    console.error("Feedback submit error:", error);
+    // Optionally show an error message here
+  }finally{
+  setBtcNochapter(false); // Close the popup
+  }
+};
+
+
+useEffect(() => {
+  const getUserData = () => {
+    try {
+      const storedData = localStorage.getItem('userData');
+      if (storedData) {
+        const parsedData = JSON.parse(storedData);
+        setUserData(parsedData);
+      }
+    } catch (error) {
+      console.error("Error loading user data:", error);
+    }
+  };
+
+  getUserData();
+}, []);
+
   return (
     <div className="student_container">
       <Sidebar
@@ -1170,15 +1224,16 @@ const usageOptions = [
 
               <button
   className="understood-btn"
-  disabled={selectedOptions.length === 0}
-  onClick={() => {
-    // You can use selectedOptions to get the selected indices
-    // Or use selectedOptions.map(i => usageOptions[i]) to get the selected texts
-    const selectedTexts = selectedOptions.map(i => usageOptions[i]);
-    console.log("Selected options:", selectedTexts);
-    setBtcNochapter(false); // Close the popup
-    // ...your submit logic here
-  }}
+  disabled={selectedOptions.length == 0}
+  onClick={()=>{handleSubmitUsageFeedback()}}
+  // onClick={() => {
+  //   // You can use selectedOptions to get the selected indices
+  //   // Or use selectedOptions.map(i => usageOptions[i]) to get the selected texts
+  //   const selectedTexts = selectedOptions.map(i => usageOptions[i]);
+  //   console.log("Selected options:", selectedTexts);
+  //   setBtcNochapter(false); // Close the popup
+  //   // ...your submit logic here
+  // }}
 >
   Submit
 </button>
@@ -1189,6 +1244,154 @@ const usageOptions = [
 )}
 
 
+{freeTrialBtc3 && (<div className="modal-overlay">
+            <div className="b2c-modalPopup">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+              <Image
+                src={TrialEnded}
+                alt="PlantPopup"
+                style={{marginTop: "30px"}}
+              />
+              <div className="popup-content">
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "20px",
+                  }}
+                >
+                 You&apos;ve reached the end of your free trial.
+                </h3>
+                <p style={{margin:'10px 0px'}}>Subscribe now to continue using AcadAlly.</p>
+              </div>
+              <div className="popup-footer">
+                <button className="understood-btn">Subscribe Now</button>
+              </div>
+            </div>
+          </div>
+)}
+{freeTrialBtc2 && (<div className="modal-overlay">
+            <div className="b2c-modalPopup">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+              <Image
+                src={Bookrocket}
+                alt="PlantPopup"
+                style={{marginTop: "30px"}}
+              />
+              <div className="popup-content">
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "21px",
+                    width: "95%",
+                    margin: "0 auto",
+                  }}
+                >
+                 You’ve completed the chapter under your free trial.
+                </h3>
+                <p style={{margin:'10px 0px'}}>Subscribe to unlock the full experience</p>
+              </div>
+              <div className="popup-footer">
+                <button className="understood-btn">Subscribe Now</button>
+              </div>
+            </div>
+          </div>
+)}
+{freeTrialBtc1 &&(<div className="modal-overlay">
+            <div className="b2c-modalPopup">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+              <Image
+                src={FreetrialOFF}
+                alt="PlantPopup"
+                style={{marginTop: "30px"}}
+              />
+              <div className="popup-content">
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "21px",
+                    width: "95%",
+                    margin: "0 auto",
+                  }}
+                >
+                  Your free trial has expired!
+                </h3>
+                <p style={{margin:'10px 0px'}}>Subscribe to continue using AcadAlly.</p>
+              </div>
+              <div className="popup-footer">
+                <button className="understood-btn">Subscribe Now</button>
+              </div>
+            </div>
+          </div>
+)}
+
+
+{freeTrialBtc &&(
+
+  <div className="modal-overlay">
+            <div className="b2c-modalPopup">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                  onClick={() => setFreeTrialBtc(false)}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+              <Image
+                src={FreetrialON}
+                alt="PlantPopup"
+                style={{marginTop: "30px"}}
+              />
+              <div className="popup-content">
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "21px",
+                    width: "95%",
+                    margin: "0 auto",
+                  }}
+                >
+                  You’re on a free trial and can attempt only 1 chapter per subject.
+                </h3>
+                <p style={{margin:'10px 0px'}}>Subscribe to unlock the full experience</p>
+              </div>
+              <div className="popup-footer">
+                <button className="understood-btn">Subscribe Now</button>
+              </div>
+            </div>
+          </div>
+
+)}
       {discoveryGemsPopup && (
         <div className="popup-overlay">
           <div
@@ -1311,6 +1514,8 @@ const usageOptions = [
           </div>
         </div>
       ))}
+
+
     </div>
   );
 }
