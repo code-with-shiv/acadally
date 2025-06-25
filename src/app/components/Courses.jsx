@@ -414,7 +414,7 @@ export default function Courses() {
 
       {isFilterOpen && <div className="overlay active" onClick={toggleFilter}></div>}
 
-      <div className="table-wrapper">
+      <div className="table-wrapper" style={{height:'600px'}}>
         <table {...getTableProps()} className="table">
           <thead>
             {headerGroups.map((headerGroup) => (

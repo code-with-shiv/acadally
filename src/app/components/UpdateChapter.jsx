@@ -489,6 +489,11 @@ export default function AddChapter({ courseid }) {
         try {
             // Update each chapter individually
             for (const chapter of chapters) {
+                // Skip locked chapters silently
+                if (chapter.is_locked) {
+                    continue;
+                }
+
                 const chapterData = {
                     id: chapter.id,
                     name: chapter.name,
@@ -903,6 +908,12 @@ export default function AddChapter({ courseid }) {
     const handleUpdateSingleChapter = async (chapterIndex) => {
         setLoadingState('courseData', true);
         const chapter = chapters[chapterIndex];
+        
+        // Skip locked chapters silently
+        if (chapter.is_locked) {
+            setLoadingState('courseData', false);
+            return;
+        }
         
         try {
             const chapterData = {
@@ -1549,7 +1560,7 @@ export default function AddChapter({ courseid }) {
                                                                     />
                                                                     {`${lu.name}`} */}
 
-                                                                    <input
+                                                                    <i nput
                                                                         type="checkbox"
                                                                         checked={selectedTopics[topic.id]?.some((selectedLu) => selectedLu.id === lu.id) || false}
                                                                         onChange={(e) => handleLuSelection(topic.id, lu.id, e.target.checked)}
@@ -1558,7 +1569,7 @@ export default function AddChapter({ courseid }) {
                                                                 </span>
                                                             </div>
                                                         ))}
-                                                    </div>
+                                                    </div> 
                                                 </div>
                                             );
                                         })}
@@ -1575,10 +1586,10 @@ export default function AddChapter({ courseid }) {
                     )}
                     {/* End Topic modal */}
 
-                    {/* <br></br>
+                    <br></br>
                     <button className="nextButton" onClick={handleSubmit}>
                         Update Course
-                    </button> */}
+                    </button>
                 </div>
             </div>
             {isLoader ? <Loader /> : ""}
