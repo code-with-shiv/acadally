@@ -23,7 +23,7 @@ import axiosInstance from "../../auth";
 import JinnyLampbgImg from "../../../../public/images/studentimg/JinnyLampbgImg.svg";
 import TooltipLock from "../../../../public/images/studentimg/TooltipLock.svg";
 import Resourcebox from "../../../../public/images/studentimg/resourcebox.svg";
-
+import FreeTrialHomebanner from "../../../../public/images/studentimg/FreeTrialHomebanner.svg";
 
 const HomeAssignedChapter = ({
   chapterData,
@@ -508,11 +508,47 @@ if(status == 1){
 
   return (
     <div className="mainContent">
+
+
+
+
+
+{/* Fixed Trial Banner */}
+      <div className="fixed-trial-banner">
+        <div className="trial-banner-container">
+          <div className="trial-banner-left">
+            <Image
+              src={FreeTrialHomebanner}
+              alt="Free Trial"
+              width={80}
+              height={80}
+            />
+            <div className="trial-text">
+              <h3>Free Trial Active</h3>
+              <p>Limited Content Available</p>
+            </div>
+          </div>
+          <div className="trial-banner-right">
+            <p>14 Days Left</p>
+            <button className="cancel-btn" onClick={() => router.push('/subscription')} style={{fontSize:'12px', width:'120px'}}>
+              Subscribe Now
+            </button>
+          </div>
+        </div>
+      </div>
+
+
+
+
+
+
+
+
       {chapterData && chapterData.data && chapterData.data.chapter_data ? (
         chapterData.data.chapter_data.map((chapter) => (
-          console.log("chapter", chapter),
+          // console.log("chapter", chapter),
           <div key={chapter.chapter_id}>
-            <div className="sticky" id={chapter.chapter_id}>
+            <div className="sticky" style={{top:"120"}} id={chapter.chapter_id}>
               <div className="progress-head">
                 <div
                   className="progress-head-icon"
