@@ -6229,6 +6229,289 @@ border-bottom: 3px solid #2845C6;
 }
 
 
+.subscription-plan-card {
+  background: linear-gradient(100deg, #6FBB30 0%, #01A763 100%);
+  border-radius: 12px;
+  padding: 20px;
+  color: white;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+justify-content: space-between;
+  height: 180px;
+}
+.plan-info {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+.plan-info h3 {
+  font-size: 21px;
+  font-weight: 600;
+  margin: 0;
+}
+.plan-price {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0;
+}
+.renewal-info {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    justify-content: space-between;
+}
+.renewal-label {
+  font-size: 14px;
+  font-weight: normal;
+  opacity: 0.9;
+  margin: 0;
+}
+.renewal-date {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0;
+}
+.plan-duration {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  gap: 8px;
+  cursor: pointer;
+}
+.calendar-icon, .arrow-icon {
+  display: flex;
+  align-items: center;
+}
+.arrow-icon {
+  margin-left: auto;
+}
+.plan-duration span:nth-child(2) {
+  font-size: 16px;
+  font-weight: 500;
+}
+.cancelSubscription{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #FD6845;
+    margin: 0px;
+    font-size: 14px;
+    font-weight: 700;
+}
+.payment-card {
+    background-image: url('../images/studentimg/b2cPaymentmethodBlue.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-radius: 16px;
+    padding: 24px;
+    color: white;
+    box-shadow: 0 8px 32px rgba(139, 92, 246, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+.payment-card-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    gap: 20px;
+}
+    .update-payment-btn {
+        background-color: #fff;
+        color: #949494;
+        padding: 12px 20px;
+        width: 100%;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: bold;
+        border: 1px solid #949494;
+        border-bottom: 3px solid #949494;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+.update-payment-btn:active {
+    background-color: #949494;
+    color: #fff;
+    border-color: #fff;
+}
+.payment-card-body {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.card-email {
+    font-size: 18px;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+}
+.payment-date {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.payment-label {
+    font-size: 14px;
+    color: #fff;
+    font-weight: 500;
+}
+.payment-value {
+    font-size: 16px;
+    color: #fff;
+    font-weight: 600;
+}
+.early-bird-offer p {
+  margin: 0;
+  text-align: left;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: #FF8A00;
+}
+.discount-text {
+  font-weight: 700;
+}
+.subscription-card-left{
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+}
+.subscription-card-left h3 {
+   margin: 0;
+  font-size: 20px;
+  font-weight: bold;
+  color: #fff;
+}
+.duration {
+   margin: 0;
+  font-size: 14px;
+  opacity: 0.9;
+}
+.savings {
+  margin: 0;
+  font-size: 14px;
+}
+.percentage {
+  font-weight: bold;
+}
+.card-right {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.best-value-badge {
+  position: absolute;
+  top: -10px;
+  right: -20px;
+  z-index: 2;
+}
+.pricing-box {
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  text-align: left;
+  min-width: 150px;
+}
+.original-price-container {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 15px;
+}
+.price-current-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.original-price {
+  color: #949494;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.price-strikethrough-img {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-2deg);
+  z-index: 1;
+}
+.current-price {
+  color: #535353;
+  font-size: 21px;
+  font-weight: 700;
+}
+.per-month {
+  font-size: 12px;
+  font-weight: 600;
+}
+.yearly-card .per-month {
+  color: #8A4ACB;
+}
+.half-yearly-card .per-month {
+  color: #D87897;
+}
+.quarterly-card .per-month {
+  color: #0BA0AA;
+}
+ .subscription-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  margin-bottom: 15px;
+  border-radius: 12px;
+  position: relative;
+  color: white;
+  min-height: 80px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.subscription-card.active {
+  border: 2px solid #FF8A00;
+  transform: scale(1.02);
+}
+.yearly-card {
+  background-image: url('../images/studentimg/yearly-card-bg.png');
+}
+.half-yearly-card {
+  background-image: url('../images/studentimg/half-yearly-card-bg.png');
+}
+.quarterly-card {
+  background-image: url('../images/studentimg/quarterly-card-bg.png');
+}
+.per-month {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.total-section {
+  margin: 20px 0;
+  padding: 15px 0;
+  border-top: 1px solid #eee;
+}
+.total-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.total-amount {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+}
 
 
 

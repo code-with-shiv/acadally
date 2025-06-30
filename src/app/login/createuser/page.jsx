@@ -59,7 +59,7 @@ function Signup() {
   const [activeTab, setActiveTab] = useState("student");
   const [showSchoolLoginBox, setShowSchoolLoginBox] = useState(false);
 const [schoolLoginName, setSchoolLoginName] = useState("");
-
+const [userOtp, setUserOtp] = useState(new Array(6).fill(""));
   // Function to handle tab changes (optional if using Link component for navigation)
   const NoClearIndicator = (props) => null;
 
@@ -248,6 +248,26 @@ const customStyles = {
     }
   }, []);
 
+
+  const handleResendOtp = async () => {
+  if (!registrationId || !phoneNumber) return;
+  // setIsLoader(true);
+  try {
+    await axios.post(
+      `${leapApiUrl}onboarding/b2c/register/`,
+      {
+        step: 6,
+        registration_id: registrationId,
+        phone_number: phoneNumber,
+      }
+    );
+    // Optionally show a toast/message: "OTP sent again"
+  } catch (error) {
+    // Optionally show a toast/message: "Failed to resend OTP"
+  }
+  // setIsLoader(false);
+};
+
 const handleStepSubmit = async (value) => {
   let payload = {};
   if (currentStep === 1) {
@@ -324,7 +344,7 @@ const handleStepSubmit = async (value) => {
     payload = {
       step: "verify_otp",
       registration_id: registrationId,
-      otp: otpValue, // You need to collect OTP input in state
+      otp: userOtp.join(""), // You need to collect OTP input in state
     };
   }
   let apiUrl;
@@ -381,6 +401,28 @@ useEffect(() => {
   // eslint-disable-next-line
 }, []);
 
+
+
+
+const handleChange = (e, index) => {
+    const value = e.target.value;
+    if (/^[0-9]$/.test(value)) {
+      const newOtp = [...userOtp];
+      newOtp[index] = value;
+      setUserOtp(newOtp);
+
+      if (index < 5) {
+        document.getElementById(`otp-input-${index + 1}`).focus();
+      }
+    } else if (value === "") {
+      const newOtp = [...userOtp];
+      newOtp[index] = "";
+      setUserOtp(newOtp);
+      if (index > 0) {
+        document.getElementById(`otp-input-${index - 1}`).focus();
+      }
+    }
+  };
 
   return (
     <>
@@ -476,7 +518,7 @@ useEffect(() => {
                       }}
                     >
                     {currentStep === 1 ? (
-                        <Link href="/login">
+                        <Link href="/">
                           <div className="back-button">
                             <Image src={backArrowImg} alt="Back" />
                           </div>
@@ -672,7 +714,12 @@ useEffect(() => {
                                 type="text"
                                 placeholder=""
                                 value={phoneNumber}
-                                onChange={(e) => setPhoneNumber(e.target.value)}
+                                maxLength={10}
+                                // onChange={(e) => setPhoneNumber(e.target.value)}
+                                onChange={(e) => {
+    const val = e.target.value.replace(/\D/g, ""); // Remove non-digits
+    setPhoneNumber(val.slice(0, 10)); // Limit to 10 digits
+  }}
                               />
                               <div className="whatsapp-icon">
                                 <Image src={Whatsappicon} alt="Whatsapp Icon"  width={30} height={30} />
@@ -696,13 +743,31 @@ useEffect(() => {
                           <div className="otp-container">
                             <label>Verification code</label>
                             <div className="otp-inputs">
-                              {[...Array(6)].map((_, i) => (
-                                <input
-                                  key={i}
-                                  type="text"
-                                  maxLength="1"
-                                  className="otp-input"
-                                />
+
+
+                              {userOtp.map((digit, i) => (
+                                // <input
+                                //   key={i}
+                                //   type="text"
+                                //   maxLength="1"
+                                //   className="otp-input"
+                                // />
+
+
+                                <div
+                        key={i}
+                        // className={`col-2 ${otpError ? "error-input" : ""}`}
+                      >
+                        <input
+                          id={`otp-input-${i}`}
+                          className='otp-input'
+                          type="text"
+                          value={digit}
+                          onChange={(e) => handleChange(e, i)}
+                          maxLength="1"
+                          autoComplete="off"
+                        />
+                       </div>
                               ))}
                             </div>
                           </div>
@@ -761,11 +826,12 @@ useEffect(() => {
                         <>
                           <button
                             className="continue-btn"
-                            onClick={() => setCurrentStep(8)}
+                            onClick={() => handleStepSubmit(null)}
+                            // onClick={()=>handleStepSubmit(null)}
                           >
                             Let's Get Started
                           </button>
-                          <div className="resend-link">Resend</div>
+                          <div className="resend-link"  onClick={handleResendOtp} style={{cursor: "pointer"}} >Resend</div>
                         </>
                       )}
 

@@ -25,6 +25,9 @@ import TooltipLock from "../../../../public/images/studentimg/TooltipLock.svg";
 import Resourcebox from "../../../../public/images/studentimg/resourcebox.svg";
 import FreeTrialHomebanner from "../../../../public/images/studentimg/FreeTrialHomebanner.svg";
 
+import BestValue from "../../../../public/images/studentimg/bestValue_banner.svg";
+import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
+
 const HomeAssignedChapter = ({
   chapterData,
   balanceData,
@@ -68,11 +71,19 @@ const HomeAssignedChapter = ({
   const[startPaaLoader,setstartPaaLoader] =useState(false);
   const [progress, setProgress] = useState(0);
   const [visibleTooltipId, setVisibleTooltipId] = useState(null);
-
+  const [userData, setUserData] = useState(null);
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
   // Reference for the tooltip container
   const tooltipRef = useRef(null);
   const buttonRef = useRef(null);
+  const [trialCountdown, setTrialCountdown] = useState("");
+const [showCountdown, setShowCountdown] = useState(false);
+const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
+const [selectedPlan, setSelectedPlan] = useState('yearly');    
+
+const handlePlanSelect = (plan) => {
+    setSelectedPlan(plan);
+  };
   // const handleTooltipToggle = () => {
   //   setIsTooltipVisible(!isTooltipVisible);
   // };
@@ -127,6 +138,22 @@ const handleTooltipToggle = (tooltipId) => {
     }
   }, []);
 
+
+  useEffect(() => {
+  const fetchPlans = async () => {
+    try {
+      const response = await axiosInstance.get("/studentapis/get_plans"
+      );
+      // Handle your response here
+      console.log("Plans:", response.data);
+    } catch (error) {
+      console.error("Error fetching plans:", error);
+    }
+  };
+
+  fetchPlans();
+}, []);
+
 //   useEffect(() => {
 //     if(startPaaLoader == true){
 //     if(boosterResponseIsLoader == true){
@@ -141,6 +168,44 @@ const handleTooltipToggle = (tooltipId) => {
 //     //   setReviewPopClaimShow(true);
 //     // 
 //   }, [startPaaLoader,boosterResponseIsLoader]);
+
+
+
+useEffect(() => {
+  const getUserData = () => {
+    try {
+      const storedData = localStorage.getItem('userData');
+      if (storedData) {
+        const parsedData = JSON.parse(storedData);
+
+
+
+
+        // --- STATIC TESTING BLOCK START ---
+      // Simulate trial started 0 days ago (shows 14 Days Left)
+      // parsedData.start_on = Math.floor(Date.now() / 1000);
+
+      // Simulate trial started 13 days ago (shows 1 Day Left)
+      // parsedData.start_on = Math.floor(Date.now() / 1000) - (13 * 24 * 60 * 60);
+
+      // Simulate trial started 13 days and 23 hours ago (shows countdown)
+      // parsedData.start_on = Math.floor(Date.now() / 1000) - (13 * 24 * 60 * 60) - (23 * 60 * 60);
+
+      // Simulate trial expired (shows Trial Expired)
+      // parsedData.start_on = Math.floor(Date.now() / 1000) - (14 * 24 * 60 * 60) - 1;
+      // --- STATIC TESTING BLOCK END ---
+
+
+        setUserData(parsedData);
+      }
+    } catch (error) {
+      console.error("Error loading user data:", error);
+    }
+  };
+
+  getUserData();
+}, []);
+
   const handleIconClick = (
     popupType,
     heading,
@@ -393,6 +458,52 @@ if(status == 1){
     }
   }, [reCallCard]);
 
+
+  
+useEffect(() => {
+  if (
+    userData &&
+    userData.is_b2c === true &&
+    userData.free === true &&
+    userData.start_on !== null
+  ) {
+    const trialPeriodSeconds = 14 * 24 * 60 * 60; // 14 days in seconds
+    const startTimestamp = userData.start_on * 1000; // convert to ms
+    const endTimestamp = startTimestamp + trialPeriodSeconds * 1000;
+
+    const updateCountdown = () => {
+      const now = Date.now();
+      const timeLeft = endTimestamp - now;
+      const hoursLeft = timeLeft / (1000 * 60 * 60);
+
+      if (hoursLeft > 24) {
+        // More than 24 hours left, show days
+        const daysLeft = Math.ceil(timeLeft / (1000 * 60 * 60 * 24));
+        setTrialCountdown(`${daysLeft} Days Left`);
+        setShowCountdown(false);
+      } else if (timeLeft > 0) {
+        // Less than 24 hours left, show hh:mm:ss
+        const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+        const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+        setTrialCountdown(
+          `${hours.toString().padStart(2, "0")}:${minutes
+            .toString()
+            .padStart(2, "0")}:${seconds.toString().padStart(2, "0")} Left`
+        );
+        setShowCountdown(true);
+      } else {
+        setTrialCountdown("Trial Expired");
+        setShowCountdown(false);
+      }
+    };
+
+    updateCountdown();
+    let interval = setInterval(updateCountdown, 1000);
+    return () => clearInterval(interval);
+  }
+}, [userData]);
+
   // useEffect(() => {
   //   if (isBoosterPopupOpen) {
   //     const interval = setInterval(() => {
@@ -514,6 +625,7 @@ if(status == 1){
 
 
 {/* Fixed Trial Banner */}
+{userData && userData.is_b2c == true && userData.free == true && userData.start_on !== null && (
       <div className="fixed-trial-banner">
         <div className="trial-banner-container">
           <div className="trial-banner-left">
@@ -529,7 +641,8 @@ if(status == 1){
             </div>
           </div>
           <div className="trial-banner-right">
-            <p>14 Days Left</p>
+            {/* <p>14 Days Left</p> */}
+            <p>{trialCountdown}</p>
             <button className="cancel-btn" onClick={() => router.push('/subscription')} style={{fontSize:'12px', width:'120px'}}>
               Subscribe Now
             </button>
@@ -537,7 +650,7 @@ if(status == 1){
         </div>
       </div>
 
-
+)}
 
 
 
@@ -548,7 +661,12 @@ if(status == 1){
         chapterData.data.chapter_data.map((chapter) => (
           // console.log("chapter", chapter),
           <div key={chapter.chapter_id}>
-            <div className="sticky" style={{top:"120"}} id={chapter.chapter_id}>
+            <div className="sticky" style={{
+          top:
+            userData && userData.is_b2c === true && userData.free === true && userData.start_on !== null
+              ? "120px"
+              : undefined,
+        }} id={chapter.chapter_id}>
               <div className="progress-head">
                 <div
                   className="progress-head-icon"
@@ -1250,6 +1368,139 @@ if(status == 1){
         </div>
       )} */}
 
+{isSubscriptionsPopup&&(
+  <div className="popup-overlay">
+        <div className="quiz-popup-box" style={{ minWidth: "500px" }}>
+          <div
+            className="popup-header"
+            style={{ justifyContent: "flex-start" }}
+          >
+            <h2>Subscriptions</h2>
+            <button className="close-btn">
+              <RxCross2 />
+            </button>
+          </div>
+          <div className="subscription-content">
+            <div className="early-bird-offer">
+              <p>
+                Upto <span className="discount-text">60% off</span> on Early
+                Bird Offers!
+              </p>
+            </div>
+            {/* <div className="subscription-card yearly-card"> */}
+            <div
+              className={`subscription-card yearly-card ${selectedPlan === 'yearly' ? 'active' : ''}`}
+              onClick={() => handlePlanSelect('yearly')}
+            >
+              <div className="subscription-card-left">
+                <h3>Yearly</h3>
+                <p className="duration">12 Months</p>
+                <p className="savings">
+                  You save <span className="percentage"> ₹7,000 (60% off)</span>
+                </p>
+              </div>
+              <div className="card-right">
+                <div className="best-value-badge">
+                  <Image
+                    src={BestValue}
+                    alt="Best Value"
+                    width={120}
+                    height={70}
+                  />
+                </div>
+                <div className="pricing-box">
+                  <div className="original-price-container">
+                    <span className="original-price">₹12,000</span>
+                    <Image
+                      src={Originalpriceline}
+                      alt="strikethrough"
+                      width={60}
+                      height={8}
+                      className="price-strikethrough-img"
+                    />
+                  </div>
+                  <div className="price-current-container">
+                    <div className="current-price">₹4,999</div>
+                    <div className="per-month">₹417 / month</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {/* <div className="subscription-card half-yearly-card"> */}
+            <div
+              className={`subscription-card half-yearly-card ${selectedPlan === 'half-yearly' ? 'active' : ''}`}
+              onClick={() => handlePlanSelect('half-yearly')}
+            >
+              <div className="subscription-card-left">
+                <h3>Half Yearly</h3>
+                <p className="duration">6 Months</p>
+                <p className="savings">
+                  You save <span className="percentage"> ₹2,400 (40% off)</span>
+                </p>
+              </div>
+              <div className="card-right">
+                <div className="pricing-box">
+                  <div className="original-price-container">
+                    <span className="original-price">₹6,000</span>
+                    <Image
+                      src={Originalpriceline}
+                      alt="strikethrough"
+                      width={60}
+                      height={8}
+                      className="price-strikethrough-img"
+                    />
+                  </div>
+                  <div className="price-current-container">
+                    <div className="current-price">₹3,599</div>
+                    <div className="per-month">₹600 / month</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {/* <div className="subscription-card quarterly-card"> */}
+              <div
+                className={`subscription-card quarterly-card ${selectedPlan === 'quarterly' ? 'active' : ''}`}
+                onClick={() => handlePlanSelect('quarterly')}
+              >
+              <div className="subscription-card-left">
+                <h3>Quarterly</h3>
+                <p className="duration">3 Months</p>
+                <p className="savings">
+                  You save <span className="percentage"> ₹750 (25% off)</span>
+                </p>
+              </div>
+              <div className="card-right">
+                <div className="pricing-box">
+                  <div className="original-price-container">
+                    <span className="original-price">₹3,000</span>
+                    <Image
+                      src={Originalpriceline}
+                      alt="strikethrough"
+                      width={60}
+                      height={8}
+                      className="price-strikethrough-img"
+                    />
+                  </div>
+                  <div className="price-current-container">
+                    <div className="current-price">₹2,249</div>
+                    <div className="per-month">₹750 / month</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="total-section">
+              <div className="total-line">
+                <span>Total (incl. taxes)</span>
+                <span className="total-amount">₹4,999</span>
+              </div>
+            </div>
+          </div>
+          <div className="popup-footer">
+            <button className="understood-btn">Pay Now</button>
+          </div>
+        </div>
+      </div>
+)}
 {isBoosterPopupOpen && (
         <div className="popup-overlay">
           <div
