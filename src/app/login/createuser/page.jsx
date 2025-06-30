@@ -69,6 +69,8 @@ const [userOtp, setUserOtp] = useState(new Array(6).fill(""));
   // Add these state variables to your component
   const [currentStep, setCurrentStep] = useState(1);
   const [fullName, setFullName] = useState("");
+  const [firstName, setFirstName] = useState("");
+   const [lastName, setLastName] = useState("");
   const [grade, setGrade] = useState("");
   const [board, setBoard] = useState("");
   const [schoolName, setSchoolName] = useState("");
@@ -273,7 +275,9 @@ const handleStepSubmit = async (value) => {
   if (currentStep === 1) {
     payload = {
       step: 1,
-      full_name: fullName,
+      first_name: firstName,
+      last_name: lastName,
+      // full_name: firstName + " " + lastName,
     };
   } else if (currentStep === 2) {
     payload = {
@@ -553,12 +557,20 @@ const handleChange = (e, index) => {
                     <div className="form-content">
                       {currentStep === 1 && (
                         <div className="form-field">
-                          <label>Full Name</label>
+                          <label>First Name</label>
                           <input
                             type="text"
                             placeholder=""
-                            value={fullName}
-                            onChange={(e) => setFullName(e.target.value)}
+                            value={firstName}
+                            onChange={(e) => setFirstName(e.target.value)}
+                          />
+
+                          <label>Last Name</label>
+                          <input
+                            type="text"
+                            placeholder=""
+                            value={lastName}
+                            onChange={(e) => setLastName(e.target.value)}
                           />
                         </div>
                       )}

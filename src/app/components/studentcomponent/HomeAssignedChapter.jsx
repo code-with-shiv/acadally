@@ -80,7 +80,7 @@ const HomeAssignedChapter = ({
 const [showCountdown, setShowCountdown] = useState(false);
 const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
 const [selectedPlan, setSelectedPlan] = useState('yearly');    
-
+const [isSubscriptionsData,setIsSubscriptionsData] = useState(false);
 const handlePlanSelect = (plan) => {
     setSelectedPlan(plan);
   };
@@ -146,6 +146,7 @@ const handleTooltipToggle = (tooltipId) => {
       );
       // Handle your response here
       console.log("Plans:", response.data);
+      setIsSubscriptionsData(response.data);
     } catch (error) {
       console.error("Error fetching plans:", error);
     }
@@ -173,10 +174,11 @@ const handleTooltipToggle = (tooltipId) => {
 
 useEffect(() => {
   const getUserData = () => {
+    setIsLoader(true);
     try {
       const storedData = localStorage.getItem('userData');
-      if (storedData) {
-        const parsedData = JSON.parse(storedData);
+      // if (storedData) {
+      //   const parsedData = JSON.parse(storedData);
 
 
 
@@ -194,17 +196,25 @@ useEffect(() => {
       // Simulate trial expired (shows Trial Expired)
       // parsedData.start_on = Math.floor(Date.now() / 1000) - (14 * 24 * 60 * 60) - 1;
       // --- STATIC TESTING BLOCK END ---
-
-
+ if (storedData) {
+        const parsedData = JSON.parse(storedData);
         setUserData(parsedData);
+      } else {
+        setUserData([]); // fallback to empty object
       }
+
+        // setUserData(parsedData);
+      // }
     } catch (error) {
+      setUserData([]);
       console.error("Error loading user data:", error);
+    }finally{
+      setIsLoader(false);
     }
   };
 
   getUserData();
-}, []);
+}, [chapterData]);
 
   const handleIconClick = (
     popupType,
@@ -617,6 +627,11 @@ useEffect(() => {
     router.push(`/student/resources?chapterid=${chapterid}&sectionid=${sectionid}&courseid=${courseid}&chaptername=${chaptername}&home=1&schoolid=${schoolid}&subjectname=${subjectname}`);
   };
 
+
+//   if (userData == null && typeof window !== "undefined") {
+//   return <Loader />;
+// }
+
   return (
     <div className="mainContent">
 
@@ -643,7 +658,7 @@ useEffect(() => {
           <div className="trial-banner-right">
             {/* <p>14 Days Left</p> */}
             <p>{trialCountdown}</p>
-            <button className="cancel-btn" onClick={() => router.push('/subscription')} style={{fontSize:'12px', width:'120px'}}>
+            <button className="cancel-btn" onClick={() => setIsSubscriptionsPopup(true)} style={{fontSize:'12px', width:'120px'}}>
               Subscribe Now
             </button>
           </div>
@@ -1367,139 +1382,86 @@ useEffect(() => {
           </div>
         </div>
       )} */}
-
-{isSubscriptionsPopup&&(
+{isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && (
   <div className="popup-overlay">
-        <div className="quiz-popup-box" style={{ minWidth: "500px" }}>
+    <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
+      <div className="popup-header" style={{ justifyContent: "flex-start" }}>
+        <h2>Subscriptions</h2>
+        <button className="close-btn" onClick={() => setIsSubscriptionsPopup(false)}>
+          <RxCross2 />
+        </button>
+      </div>
+      <div className="subscription-content">
+        <div className="early-bird-offer">
+          <p>
+            Upto <span className="discount-text">60% off</span> on Early Bird Offers!
+          </p>
+        </div>
+        {isSubscriptionsData.data.map((plan) => (
           <div
-            className="popup-header"
-            style={{ justifyContent: "flex-start" }}
+            key={plan.name}
+            className={`subscription-card ${plan.name.replace("_", "-")}-card ${selectedPlan === plan.name ? "active" : ""}`}
+            onClick={() => handlePlanSelect(plan.name)}
           >
-            <h2>Subscriptions</h2>
-            <button className="close-btn">
-              <RxCross2 />
-            </button>
-          </div>
-          <div className="subscription-content">
-            <div className="early-bird-offer">
-              <p>
-                Upto <span className="discount-text">60% off</span> on Early
-                Bird Offers!
+            <div className="subscription-card-left">
+              <h3>{plan.title}</h3>
+              <p className="duration">{plan.config.duration_months} Months</p>
+              <p className="savings">
+                You save{" "}
+                <span className="percentage">
+                  ₹{plan.config.original_price - plan.config.discounted_price} (
+                  {Math.round(
+                    ((plan.config.original_price - plan.config.discounted_price) /
+                      plan.config.original_price) *
+                      100
+                  )}
+                  % off)
+                </span>
               </p>
             </div>
-            {/* <div className="subscription-card yearly-card"> */}
-            <div
-              className={`subscription-card yearly-card ${selectedPlan === 'yearly' ? 'active' : ''}`}
-              onClick={() => handlePlanSelect('yearly')}
-            >
-              <div className="subscription-card-left">
-                <h3>Yearly</h3>
-                <p className="duration">12 Months</p>
-                <p className="savings">
-                  You save <span className="percentage"> ₹7,000 (60% off)</span>
-                </p>
-              </div>
-              <div className="card-right">
+            <div className="card-right">
+              {plan.name === "yearly" && (
                 <div className="best-value-badge">
+                  <Image src={BestValue} alt="Best Value" width={120} height={70} />
+                </div>
+              )}
+              <div className="pricing-box">
+                <div className="original-price-container">
+                  <span className="original-price">₹{plan.config.original_price.toLocaleString()}</span>
                   <Image
-                    src={BestValue}
-                    alt="Best Value"
-                    width={120}
-                    height={70}
+                    src={Originalpriceline}
+                    alt="strikethrough"
+                    width={60}
+                    height={8}
+                    className="price-strikethrough-img"
                   />
                 </div>
-                <div className="pricing-box">
-                  <div className="original-price-container">
-                    <span className="original-price">₹12,000</span>
-                    <Image
-                      src={Originalpriceline}
-                      alt="strikethrough"
-                      width={60}
-                      height={8}
-                      className="price-strikethrough-img"
-                    />
-                  </div>
-                  <div className="price-current-container">
-                    <div className="current-price">₹4,999</div>
-                    <div className="per-month">₹417 / month</div>
-                  </div>
+                <div className="price-current-container">
+                  <div className="current-price">₹{plan.config.discounted_price.toLocaleString()}</div>
+                  <div className="per-month">₹{plan.per_month} / month</div>
                 </div>
-              </div>
-            </div>
-            {/* <div className="subscription-card half-yearly-card"> */}
-            <div
-              className={`subscription-card half-yearly-card ${selectedPlan === 'half-yearly' ? 'active' : ''}`}
-              onClick={() => handlePlanSelect('half-yearly')}
-            >
-              <div className="subscription-card-left">
-                <h3>Half Yearly</h3>
-                <p className="duration">6 Months</p>
-                <p className="savings">
-                  You save <span className="percentage"> ₹2,400 (40% off)</span>
-                </p>
-              </div>
-              <div className="card-right">
-                <div className="pricing-box">
-                  <div className="original-price-container">
-                    <span className="original-price">₹6,000</span>
-                    <Image
-                      src={Originalpriceline}
-                      alt="strikethrough"
-                      width={60}
-                      height={8}
-                      className="price-strikethrough-img"
-                    />
-                  </div>
-                  <div className="price-current-container">
-                    <div className="current-price">₹3,599</div>
-                    <div className="per-month">₹600 / month</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            {/* <div className="subscription-card quarterly-card"> */}
-              <div
-                className={`subscription-card quarterly-card ${selectedPlan === 'quarterly' ? 'active' : ''}`}
-                onClick={() => handlePlanSelect('quarterly')}
-              >
-              <div className="subscription-card-left">
-                <h3>Quarterly</h3>
-                <p className="duration">3 Months</p>
-                <p className="savings">
-                  You save <span className="percentage"> ₹750 (25% off)</span>
-                </p>
-              </div>
-              <div className="card-right">
-                <div className="pricing-box">
-                  <div className="original-price-container">
-                    <span className="original-price">₹3,000</span>
-                    <Image
-                      src={Originalpriceline}
-                      alt="strikethrough"
-                      width={60}
-                      height={8}
-                      className="price-strikethrough-img"
-                    />
-                  </div>
-                  <div className="price-current-container">
-                    <div className="current-price">₹2,249</div>
-                    <div className="per-month">₹750 / month</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="total-section">
-              <div className="total-line">
-                <span>Total (incl. taxes)</span>
-                <span className="total-amount">₹4,999</span>
               </div>
             </div>
           </div>
-          <div className="popup-footer">
-            <button className="understood-btn">Pay Now</button>
+        ))}
+        <div className="total-section">
+          <div className="total-line">
+            <span>Total (incl. taxes)</span>
+            <span className="total-amount">
+              ₹
+              {(() => {
+                const selected = isSubscriptionsData.data.find((p) => p.name === selectedPlan);
+                return selected ? selected.config.discounted_price.toLocaleString() : "";
+              })()}
+            </span>
           </div>
         </div>
       </div>
+      <div className="popup-footer">
+        <button className="understood-btn">Pay Now</button>
+      </div>
+    </div>
+  </div>
 )}
 {isBoosterPopupOpen && (
         <div className="popup-overlay">
