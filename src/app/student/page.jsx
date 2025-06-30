@@ -623,9 +623,27 @@ const usageOptions = [
   const handleWelcomeBackLogin = () => {
     handleLoginClick("todaylogin");
     setWelcomeBackPopup(false);
-    if (userData?.is_b2b == false && userData?.free == false) {
-            setFreeTrialBtc(true);
-      }
+
+
+   if (
+  userData?.is_b2c === true &&
+  userData?.free === true &&
+  userData?.start_on !== null
+) {
+  const trialPeriodSeconds = 14 * 24 * 60 * 60; // 14 days in seconds
+  const startTimestamp = userData.start_on * 1000; // convert to ms
+  const endTimestamp = startTimestamp + trialPeriodSeconds * 1000;
+  const now = Date.now();
+
+  if (now < endTimestamp) {
+    setFreeTrialBtc1(false);
+    setFreeTrialBtc(true);
+  }else {
+     setFreeTrialBtc(false);
+    setFreeTrialBtc1(true);
+   
+  }
+}
     localStorage.removeItem("logintodayLogin");
     localStorage.removeItem("loginfirstTime");
     localStorage.removeItem("UserLoginvaluedata");
@@ -665,6 +683,8 @@ useEffect(() => {
       const storedData = localStorage.getItem('userData');
       if (storedData) {
         const parsedData = JSON.parse(storedData);
+
+        // parsedData.start_on = Math.floor(Date.now() / 1000) - (14 * 24 * 60 * 60) - 1;
         setUserData(parsedData);
       }
     } catch (error) {

@@ -67,7 +67,14 @@ function Student() {
 
   const [activeTab, setActiveTab] = useState("student");
   const handleTabChange = (tab) => {
-    setActiveTab(tab);
+    
+    if (tab === "student") {
+      setActiveTab(tab);
+    }else if (tab === "teacher") {
+      setIsLoader(true);
+      setActiveTab(tab);
+      router.push("/login/teacher");
+    }
   };
 
   const handleUsernameChange = (e) => {
@@ -307,7 +314,7 @@ function Student() {
 
 
 
-<div className="user-type-tabs">
+            <div className="user-type-tabs">
                   <div
                     className={`tab-item ${activeTab === "student" ? "active" : ""}`}
                     onClick={() => handleTabChange("student")}
@@ -403,8 +410,8 @@ function Student() {
                       Sign In
                     </button>
                     <div className="help" style={{paddingTop:'10px'}}>
-                      <p>Need Help Logging In? Contact &nbsp; </p>
-                      <Link href="mailto:support@acadally.com"> support@acadally.com</Link>
+                      <p>Don’t have an account ? <Link href="/login/createuser"> Sign up</Link></p>
+                      {/* <Link href="login/createuser"> Sign up</Link> */}
                     </div>
                   </form>
                 </div>
