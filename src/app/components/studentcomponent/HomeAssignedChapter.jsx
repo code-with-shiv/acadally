@@ -24,7 +24,6 @@ import JinnyLampbgImg from "../../../../public/images/studentimg/JinnyLampbgImg.
 import TooltipLock from "../../../../public/images/studentimg/TooltipLock.svg";
 import Resourcebox from "../../../../public/images/studentimg/resourcebox.svg";
 import FreeTrialHomebanner from "../../../../public/images/studentimg/FreeTrialHomebanner.svg";
-
 import BestValue from "../../../../public/images/studentimg/bestValue_banner.svg";
 import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
 

@@ -733,7 +733,7 @@ useEffect(() => {
         <>
           {/* activeTab == "home" && */}
           {data && data.status == "Success" && data.data.default == true ? (
-            <MainContent />
+            <MainContent userData={userData}/>
           ) : (
             <HomeAssignedChapter
               chapterData={data}

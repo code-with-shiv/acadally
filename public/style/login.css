@@ -1020,6 +1020,26 @@ div#slide-bg {
   font-size: 18px;
   font-weight: 600;
 }
+
+.otp-input.error {
+  border-color: #ff3b30 !important;
+  background-color: #fff5f5;
+}
+
+.otp-error-message {
+  color: #ff3b30;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  margin-top: 8px;
+  text-align: right;
+}
+
+.whatsapp-error-input .otp-input {
+  border-color: #ff3b30 !important;
+  background-color: #fff5f5;
+}
+
 .phone-display {
   text-align: center;
   color: #FF8A00;
