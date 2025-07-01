@@ -226,6 +226,11 @@ function Student() {
       apiCall();
     }
   }, [submit, username, router]);
+const handleRedirect = () => {
+  setIsLoader(true);
+  router.push("/login/createuser");
+
+}
 
   return (
     <>
@@ -410,7 +415,8 @@ function Student() {
                       Sign In
                     </button>
                     <div className="help" style={{paddingTop:'10px'}}>
-                      <p>Don’t have an account ? <Link href="/login/createuser"> Sign up</Link></p>
+                      {/* /login/createuser */}
+                      <p>Don’t have an account ? <button onClick={()=>{handleRedirect()}}> Sign up</button></p>
                       {/* <Link href="login/createuser"> Sign up</Link> */}
                     </div>
                   </form>

@@ -349,7 +349,7 @@ useEffect(() => {
                         <span className="chapterTitle">
                           {chapter.chapter_name}
                         </span>
-                        {userData?.is_b2b == true ? (
+                        {userData?.is_b2c == false ? (
                       chapter.status !== "upcoming" && (
                         <div
                           className={
@@ -377,7 +377,7 @@ useEffect(() => {
                           onClick={e => {
                             e.stopPropagation();
                             
-                            if (userData?.free == false && popUpStatus == true) {
+                            if (userData?.free == true && popUpStatus == true) {
                               setFreeTrialBtc2(true);
                             } else {
                               setBtcPopupStartChapterDetails(chapter);

@@ -71,6 +71,7 @@ const HomeAssignedChapter = ({
   const [progress, setProgress] = useState(0);
   const [visibleTooltipId, setVisibleTooltipId] = useState(null);
   const [userData, setUserData] = useState(null);
+  const [reCallUserData, setReCallUserData] = useState(0);
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
   // Reference for the tooltip container
   const tooltipRef = useRef(null);
@@ -79,7 +80,7 @@ const HomeAssignedChapter = ({
 const [showCountdown, setShowCountdown] = useState(false);
 const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
 const [selectedPlan, setSelectedPlan] = useState('yearly');    
-const [isSubscriptionsData,setIsSubscriptionsData] = useState(false);
+const [isSubscriptionsData,setIsSubscriptionsData] = useState([]);
 const handlePlanSelect = (plan) => {
     setSelectedPlan(plan);
   };
@@ -128,6 +129,18 @@ const handleTooltipToggle = (tooltipId) => {
   const oopsPopupRef = useRef(null);
   const boosterPopupRef = useRef(null);
   const reviewClaimPopupRef = useRef(null);
+
+
+  useEffect(() => {
+  // Only add if not already present
+  if (!document.getElementById("razorpay-sdk")) {
+    const script = document.createElement("script");
+    script.id = "razorpay-sdk";
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    document.body.appendChild(script);
+  }
+}, []);
 
   // startPaaLoader
   useEffect(() => {
@@ -213,7 +226,7 @@ useEffect(() => {
   };
 
   getUserData();
-}, [chapterData]);
+}, [chapterData,reCallUserData]);
 
   const handleIconClick = (
     popupType,
@@ -630,6 +643,256 @@ useEffect(() => {
 //   if (userData == null && typeof window !== "undefined") {
 //   return <Loader />;
 // }
+
+
+
+const checkSubscriptionStatus = async (subscriptionId) => {
+  try {
+    const response = await axiosInstance.get(
+      `/studentapis/get_subscription_status?subscription_id=${subscriptionId}`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error checking subscription status:", error);
+    return null;
+  }
+};
+const storePaymentDetails = async (payment_id, signature, subscription_id) => {
+  try {
+    const response = await axiosInstance.post(
+      "/studentapis/store_payment_details",
+      {
+        payment_id,
+        signature,
+        subscription_id,
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error storing payment details:", error);
+    return null;
+  }
+};
+
+
+// const handlePayNow = async () => {
+//   if (!selectedPlan) return;
+//   setIsLoader(true);
+//   try {
+//     const response = await axiosInstance.post(
+//       "/studentapis/create_subscription",
+//       { plan_name: selectedPlan }
+//     );
+//     if (
+//       response.data &&
+//       response.data.status === "Success" &&
+//       response.data.data &&
+//       response.data.data.subscription_id &&
+//       response.data.data.key_id
+//     ) {
+//       // Open Razorpay Checkout
+//       const razorpayOptions = {
+//         key: response.data.data.key_id,
+//         subscription_id: response.data.data.subscription_id,
+//         name: response.data.data.user_details.name,
+//         description: response.data.data.plan_details.description,
+//         image: "/logo.png", // Optional: your logo
+//         handler: function (paymentResponse) {
+//           // Handle success (you can verify payment on backend)
+//           alert("Payment successful!");
+//         },
+//         prefill: {
+//           name: response.data.data.user_details.name,
+//           email: response.data.data.user_details.email,
+//           contact: response.data.data.user_details.phone,
+//         },
+//         theme: {
+//           color: "#FF8A00",
+//         },
+//       };
+//       const rzp = new window.Razorpay(razorpayOptions);
+//       rzp.open();
+//       setIsSubscriptionsPopup(false);
+//     } else {
+//       alert("Failed to create subscription. Please try again.");
+//     }
+//   } catch (error) {
+//     alert("Error creating subscription. Please try again.");
+//     console.error(error);
+//   } finally {
+//     setIsLoader(false);
+//   }
+// };
+
+
+// const handlePayNow = async () => {
+//   if (!selectedPlan) return;
+//   setIsLoader(true);
+//   try {
+//     const response = await axiosInstance.post(
+//       "/studentapis/create_subscription",
+//       { plan_name: selectedPlan }
+//     );
+//     if (
+//       response.data &&
+//       response.data.status === "Success" &&
+//       response.data.data &&
+//       response.data.data.subscription_id &&
+//       response.data.data.key_id
+//     ) {
+//       const subscriptionId = response.data.data.subscription_id;
+
+//       // Open Razorpay Checkout
+//       const razorpayOptions = {
+//         key: response.data.data.key_id,
+//         subscription_id: subscriptionId,
+//         name: response.data.data.user_details.name,
+//         description: response.data.data.plan_details.description,
+//         image: "/logo.png",
+//         handler: async function (paymentResponse) {
+//           // 1. Always check subscription status after payment
+//           const statusData = await checkSubscriptionStatus(subscriptionId);
+
+//           // 2. If payment is successful, call upgrade API
+//           if (statusData && statusData.status === "Success" && statusData.data && statusData.data.status === "active") {
+//             // Replace with the correct current_subscription_id if needed
+//             await upgradeSubscription(subscriptionId, selectedPlan);
+//             alert("Subscription upgraded successfully!");
+//           } else {
+//             alert("Payment received, but subscription not active yet.");
+//           }
+//         },
+//         prefill: {
+//           name: response.data.data.user_details.name,
+//           email: response.data.data.user_details.email,
+//           contact: response.data.data.user_details.phone,
+//         },
+//         theme: {
+//           color: "#FF8A00",
+//         },
+//       };
+//       const rzp = new window.Razorpay(razorpayOptions);
+//       rzp.open();
+//       setIsSubscriptionsPopup(false);
+
+//       // Always check subscription status after opening Razorpay
+//       await checkSubscriptionStatus(subscriptionId);
+
+//     } else {
+//       alert("Failed to create subscription. Please try again.");
+//     }
+//   } catch (error) {
+//     alert("Error creating subscription. Please try again.");
+//     console.error(error);
+//   } finally {
+//     setIsLoader(false);
+//   }
+// };
+
+const handlePayNow = async () => {
+  if (!selectedPlan) return;
+  setIsLoader(true);
+  try {
+    const response = await axiosInstance.post(
+      "/studentapis/create_subscription",
+      { plan_name: selectedPlan }
+    );
+    if (
+      response.data &&
+      response.data.status === "Success" &&
+      response.data.data &&
+      response.data.data.subscription_id &&
+      response.data.data.key_id
+    ) {
+      const subscriptionId = response.data.data.subscription_id;
+
+      // Open Razorpay Checkout
+      const razorpayOptions = {
+        key: response.data.data.key_id,
+        subscription_id: subscriptionId,
+        name: response.data.data.user_details.name,
+        description: response.data.data.plan_details.description,
+        // image: "/logo.png",
+        handler: async function (paymentResponse) {
+          // Call store_payment_details API after payment
+          console.log("Payment Response:", paymentResponse);
+          const { razorpay_payment_id, razorpay_signature, razorpay_subscription_id } = paymentResponse;
+          // const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
+
+          // const storeResult = await storePaymentDetails(
+          //   razorpay_payment_id,
+          //   razorpay_signature,
+          //   razorpay_subscription_id
+          // );
+          // if (storeResult && storeResult.status === "Success") {
+          //   alert("Payment successful and details stored!");
+          // } else {
+          //   alert("Payment received, but failed to store payment details.");
+          // }
+
+          if (razorpay_payment_id && razorpay_signature && razorpay_subscription_id) {
+    const storeResult = await storePaymentDetails(
+      razorpay_payment_id,
+      razorpay_signature,
+      razorpay_subscription_id
+    );
+    if (storeResult && storeResult.status == "Success") {
+      alert("Payment successful and details stored!");
+    } else {
+      alert("Payment received, but failed to store payment details.");
+    }
+
+     // Call checkSubscriptionStatus after 2 seconds
+    setTimeout(async () => {
+      const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
+      console.log("Subscription Status after 2s:", statusData);
+      // Optionally, handle statusData here (show alert, update UI, etc.)
+  
+setIsLoader(true);
+    try {
+        const response = await axiosInstance.get('/studentapis/fetch_user_detail');
+        if (response.data.status == "SUCCESS") {
+          setReCallUserData(prev => (prev === 1 ? 0 : 1));
+          localStorage.setItem('userData', JSON.stringify(response.data.data));
+          // Optionally: setUserData(response.data.data);
+        } else {
+          // Optionally handle error
+        }
+      } catch (err) {
+        console.error("Error fetching user details:", err);
+      }finally{
+        setIsLoader(false);
+      }
+
+        }, 2000);
+    // Optionally, check subscription status here if needed
+    // const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
+  } else {
+    alert("Payment was not successful.");
+  }
+        },
+        prefill: {
+          name: response.data.data.user_details.name,
+          email: response.data.data.user_details.email,
+          contact: response.data.data.user_details.phone,
+        },
+        theme: {
+          color: "#FF8A00",
+        },
+      };
+      const rzp = new window.Razorpay(razorpayOptions);
+      rzp.open();
+      setIsSubscriptionsPopup(false);
+    } else {
+      alert("Failed to create subscription. Please try again.");
+    }
+  } catch (error) {
+    alert("Error creating subscription. Please try again.");
+    console.error(error);
+  } finally {
+    setIsLoader(false);
+  }
+};
 
   return (
     <div className="mainContent">
@@ -1381,7 +1644,7 @@ useEffect(() => {
           </div>
         </div>
       )} */}
-{isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && (
+{isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
   <div className="popup-overlay">
     <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
       <div className="popup-header" style={{ justifyContent: "flex-start" }}>
@@ -1396,7 +1659,7 @@ useEffect(() => {
             Upto <span className="discount-text">60% off</span> on Early Bird Offers!
           </p>
         </div>
-        {isSubscriptionsData.data.map((plan) => (
+        {isSubscriptionsData?.data?.available_plans.map((plan) => (
           <div
             key={plan.name}
             className={`subscription-card ${plan.name.replace("_", "-")}-card ${selectedPlan === plan.name ? "active" : ""}`}
@@ -1449,7 +1712,7 @@ useEffect(() => {
             <span className="total-amount">
               ₹
               {(() => {
-                const selected = isSubscriptionsData.data.find((p) => p.name === selectedPlan);
+                const selected = isSubscriptionsData?.data?.available_plans.find((p) => p.name === selectedPlan);
                 return selected ? selected.config.discounted_price.toLocaleString() : "";
               })()}
             </span>
@@ -1457,7 +1720,7 @@ useEffect(() => {
         </div>
       </div>
       <div className="popup-footer">
-        <button className="understood-btn">Pay Now</button>
+        <button className="understood-btn" onClick={handlePayNow}>Pay Now</button>
       </div>
     </div>
   </div>

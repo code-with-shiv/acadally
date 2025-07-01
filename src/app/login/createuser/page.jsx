@@ -55,6 +55,7 @@ function Signup() {
 
   const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
+  const router = useRouter();
   const [isLoader, setIsLoader] = useState(false);
   const [activeTab, setActiveTab] = useState("student");
   const [showSchoolLoginBox, setShowSchoolLoginBox] = useState(false);
@@ -108,7 +109,11 @@ useEffect(() => {
   });
   setCityOptions(allCities);
 }, []);
-
+const handleRedirect = () => {
+  setIsLoader(true);
+  console.log("Redirecting to student login page");
+  router.push("/login/student");
+}
 const DropdownIndicator = (props) => {
   return (
     <components.DropdownIndicator {...props}>
@@ -369,6 +374,24 @@ apiUrl = `${leapApiUrl}onboarding/b2c/register/`;
     if (response.data?.data?.registration_id) {
       setRegistrationId(response?.data?.data?.registration_id);
     }
+
+
+    // OTP verification success logic
+  if (currentStep == 7 && response.data?.status?.toLowerCase() == "success") {
+    // Store tokens in localStorage
+    const tokens = response.data.data.tokens;
+    if (tokens) {
+
+       localStorage.removeItem("userData");
+        localStorage.setItem("accessToken", tokens.access);
+        localStorage.setItem("role", "student");
+        localStorage.setItem("refreshToken", tokens.refresh);
+
+    }
+    // Redirect to student login
+    router.push("/student");
+    return; // Stop further step
+  }
 
     // Move to next step if successful
     if (currentStep < 8) {
@@ -884,7 +907,7 @@ const handleChange = (e, index) => {
                             onClick={() => handleStepSubmit(null)}
                             // onClick={()=>handleStepSubmit(null)}
                           >
-                            Let's Get Started
+                            Let&apos;s Get Started
                           </button>
                           <div className="resend-link"  onClick={handleResendOtp} style={{cursor: "pointer"}} >Resend</div>
                         </>
@@ -904,7 +927,9 @@ const handleChange = (e, index) => {
                             <div className="step-count"><span style={{color:'#6FCF97'}}>{currentStep}</span> of 6</div>
                             <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
                                 <span style={{color:'#666666' , fontSize:'14px' , fontWeight:'600'}}>Already registered ?</span>
-                                <div className="sign-in-link">Sign In</div>
+                                <div className="sign-in-link" >
+                                  <span onClick={()=>{handleRedirect()}}>Sign In</span>
+                                  </div>
                             </div>
                           </div>
 

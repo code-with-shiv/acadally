@@ -556,7 +556,9 @@ const usageOptions = [
         const loginfirstTime = localStorage.setItem("loginfirstTime",firstTime);
         console.log("firstTime", '1111');
         setWelcomePopup(true);
-        setBtcNochapter(true);
+        {userData?.is_b2c === true &&(
+        setBtcNochapter(true)
+        )}
         
       } else if (todayLogin == true) {
         console.log("firstTime", '22222');
