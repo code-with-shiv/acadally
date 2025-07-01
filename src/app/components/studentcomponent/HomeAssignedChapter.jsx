@@ -79,7 +79,7 @@ const HomeAssignedChapter = ({
   const [trialCountdown, setTrialCountdown] = useState("");
 const [showCountdown, setShowCountdown] = useState(false);
 const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
-const [selectedPlan, setSelectedPlan] = useState('yearly');    
+const [selectedPlan, setSelectedPlan] = useState('yearly');
 const [isSubscriptionsData,setIsSubscriptionsData] = useState([]);
 const handlePlanSelect = (plan) => {
     setSelectedPlan(plan);
@@ -852,8 +852,9 @@ setIsLoader(true);
     try {
         const response = await axiosInstance.get('/studentapis/fetch_user_detail');
         if (response.data.status == "SUCCESS") {
-          setReCallUserData(prev => (prev === 1 ? 0 : 1));
+          
           localStorage.setItem('userData', JSON.stringify(response.data.data));
+          setReCallUserData(prev => (prev === 1 ? 0 : 1));
           // Optionally: setUserData(response.data.data);
         } else {
           // Optionally handle error

@@ -416,7 +416,9 @@ const handleRedirect = () => {
                     </button>
                     <div className="help" style={{paddingTop:'10px'}}>
                       {/* /login/createuser */}
-                      <p>Don’t have an account ? <button onClick={()=>{handleRedirect()}}> Sign up</button></p>
+                      <p>Don’t have an account ? <span onClick={()=>{handleRedirect()}} style={{ cursor: "pointer",
+      color: "#FF8A00",
+      textDecoration: "underline" }}> Sign up</span></p>
                       {/* <Link href="login/createuser"> Sign up</Link> */}
                     </div>
                   </form>
