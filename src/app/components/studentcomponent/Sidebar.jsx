@@ -331,7 +331,7 @@ useEffect(() => {
           style={{ cursor: "pointer" }}
         >
           <Image
-            src={studentData.profile_url ? studentData.profile_url : userprofiledefault}
+            src={studentData?.profile_url ? studentData?.profile_url : userprofiledefault}
             // User_img
             alt="User Avatar"
             className="avatar"
@@ -341,12 +341,12 @@ useEffect(() => {
             style={{ objectFit: 'contain' }}
           />
           {/* <h3>{studentData.username}</h3> */}
-          <h3>{studentData.first_name
-    ? studentData.first_name.charAt(0).toUpperCase() + studentData.first_name.slice(1)
+          <h3>{studentData?.first_name
+    ? studentData?.first_name?.charAt(0).toUpperCase() + studentData?.first_name?.slice(1)
     : ""}
   {" "}
-             {studentData.last_name}</h3>
-          <p>{studentData.school_name}</p>
+             {studentData?.last_name}</h3>
+          <p>{studentData?.school_name}</p>
         </div>
         <div className="coin-diamond">
           <div className="cod-1">

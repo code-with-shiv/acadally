@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import dayjs from "dayjs"; // Make sure to install dayjs: npm install dayjs
 import { RxCross2 } from "react-icons/rx";
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import highlightImg from "../../../../public/images/studentimg/highlight.svg";
@@ -13,9 +14,19 @@ import DownloadIcon from "../../../../public/images/studentimg/downloadIcon.svg"
 import SavedIcon from "../../../../public/images/studentimg/SavedIcon.svg";
 import B2cseeting from "../../../../public/images/studentimg/b2cseeting_icon.svg";
 import B2ccalander from "../../../../public/images/studentimg/b2cwhitecalander_icon.svg";
+import b2cpopupHelp from "../../../../public/images/studentimg/b2cpopupHelp.svg";
+
+import b2cWhiteCalander from "../../../../public/images/studentimg/b2cwhitecalander_icon.svg";
+import BestValue from "../../../../public/images/studentimg/bestValue_banner.svg";
+import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
+
+import b2cSubscriptionActive from "../../../../public/images/studentimg/b2cSubscriptionActive.svg";
+import FreetrialON from "../../../../public/images/studentimg/freetrialON.svg";
+
 // import { FiChevronRight } from "react-icons/fi";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { BsBookmark, BsBookmarkFill } from "react-icons/bs";
+import axiosInstance from "../../auth";
 
 const ProfilePage = ({ subjectData }) => {
   const router = useRouter();
@@ -25,8 +36,9 @@ const ProfilePage = ({ subjectData }) => {
   const [currentDownloadIndex, setCurrentDownloadIndex] = useState(0);
   const [cardAnimation, setCardAnimation] = useState(""); // "slide-left" or "slide-right"
   const [isBookmarked, setIsBookmarked] = useState(false);
-   
-
+   const [userData, setUserData] = useState(null);
+const [isSubscriptionsData,setIsSubscriptionsData] = useState([]);
+const [upgradePlanPopup, setUpgradePlanPopup] = useState(false);
   const handleBadgeClick = (badge) => {
     setIsloader(true);
     router.push(`/student/achievements?type_of_badge=${badge}`);
@@ -156,7 +168,44 @@ const ProfilePage = ({ subjectData }) => {
   }, [showDownloadPopup]);
   
   
+useEffect(() => {
+  const getUserData = () => {
+    try {
+      const storedData = localStorage.getItem('userData');
+      if (storedData) {
+        const parsedData = JSON.parse(storedData);
+        setUserData(parsedData);
+      }
+    } catch (error) {
+      console.error("Error loading user data:", error);
+    }
+  };
 
+  getUserData();
+}, []);
+console.log("User Data:", userData);
+
+
+  useEffect(() => {
+  const fetchPlans = async () => {
+    try {
+      const response = await axiosInstance.get("/studentapis/get_plans"
+      );
+      // Handle your response here
+      console.log("Plans:", response.data);
+      setIsSubscriptionsData(response?.data?.data?.current_plan);
+    } catch (error) {
+      console.error("Error fetching plans:", error);
+    }
+  };
+
+  fetchPlans();
+}, []);
+
+const formatDate = (timestamp) => {
+  if (!timestamp) return "-";
+  return dayjs.unix(timestamp).format("DD MMM YYYY");
+};
 
 
   return (
@@ -230,39 +279,73 @@ const ProfilePage = ({ subjectData }) => {
 
 
 
+ {userData?.is_b2c == true && (
+<>
+{userData?.is_valid_plan == true && userData?.free == false &&  (
+  <>
+           <div className="subscription-plan-card">
+    <div>
+      <div className="plan-info">
+        <h3>{isSubscriptionsData.title || "Current Plan"}</h3>
+        <p className="renewal-label">Next renewal Date</p>
+      </div>
+      <div className="renewal-info">
+        <p className="plan-price">
+          ₹
 
+          {/* {isSubscriptionsData.name === "quarterly"
+            ? Math.round(4999 / 12) // Example: use available_plans for per month price if needed
+            : isSubscriptionsData.per_month || "-"}
+          {" "} / month */}
 
-              <div className="subscription-plan-card">
-                <div>
-                  <div className="plan-info">
-                    <h3>Current Plan</h3>
-                    <p className="renewal-label">Next renewal Date</p>
-                  </div>
-                  <div className="renewal-info">
-                    <p className="plan-price">₹417 / month</p>
-                    <p className="renewal-date">24 Aug 2025</p>
-                  </div>
-                </div>
-
-                <div className="plan-duration">
-                  <span className="calendar-icon">
-                    <Image
-                    src={B2ccalander}
-                    alt={`B2ccalander Icon`}
-                    width={20}
-                    height={20}
-                    className="responsive-img1"
-                  />
-                  </span>
-                  <span>24 Aug 2025 - 24 Oct 2025</span>
-                  <span className="arrow-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="9 18 15 12 9 6"></polyline>
-                    </svg>
-                  </span>
-                </div>
-              </div>
-
+          {(() => {
+        // Find the current plan in available_plans by name
+        const currentPlan = isSubscriptionsData.available_plans?.find(
+          (p) => p.name === isSubscriptionsData.name
+        );
+        if (
+          currentPlan &&
+          currentPlan.config &&
+          currentPlan.config.discounted_price &&
+          currentPlan.config.duration_months
+        ) {
+          return Math.round(
+            currentPlan.config.discounted_price / currentPlan.config.duration_months
+          );
+        }
+        return "-";
+      })()}
+      {" "} / month
+        </p>
+        <p className="renewal-date">
+          {formatDate(isSubscriptionsData.charge_at)}
+        </p>
+      </div>
+    </div>
+    <div className="plan-duration">
+      <span className="calendar-icon">
+        <Image
+          src={B2ccalander}
+          alt={`B2ccalander Icon`}
+          width={20}
+          height={20}
+          className="responsive-img1"
+        />
+      </span>
+      <span>
+        {formatDate(isSubscriptionsData.current_start)} - {formatDate(isSubscriptionsData.current_end)}
+      </span>
+      {isSubscriptionsData?.name !== "yearly" && (
+      <span className="arrow-icon" onClick={() => setUpgradePlanPopup(true)}>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </span>
+      )}
+    </div>
+  </div>
+              </>
+)}
               <div
                 className="profile-download-btn"
                 onClick={() => handleManageAccount()}
@@ -284,8 +367,9 @@ const ProfilePage = ({ subjectData }) => {
                   <FiChevronRight />
                 </div>
               </div>
+              </>
               
-
+ )}
             </div>
 
             {/* Badge Cards Section */}
@@ -381,7 +465,174 @@ const ProfilePage = ({ subjectData }) => {
 
 
 
+{upgradePlanPopup && (
+<div className="popup-overlay">
+        <div
+          className="quiz-popup-box"
+          style={{ minWidth: "500px", maxHeight: "95vh" }}
+        >
+          <div
+            className="popup-header"
+            style={{ justifyContent: "space-between" }}
+          >
+            <h2>Upgrade plan</h2>
 
+            <div style={{ position: "relative", right: "50px" , display:'flex', alignItems:'center'}}>
+              <Image src={b2cpopupHelp} alt="help" width={20} height={20} />
+              <span style={{marginLeft:'5px' , fontWeight:'700', color:'#FF8A00'}}>Contact us</span>
+            </div>
+            <button className="close-btn" onClick={() => setUpgradePlanPopup(false)}>
+              <RxCross2 />
+            </button>
+          </div>
+
+          <div className="subscription-content">
+            <div className="current-plan-card">
+              <div className="current-plan-header">
+                <h3>Current Plan</h3>
+                <div className="renewal-badge">Renews quarterly</div>
+              </div>
+
+              <div className="current-plan-price">₹417 / month</div>
+
+              <div className="current-plan-dates">
+                <div className="plan-duration-text">
+                  <span className="calendar-icon">
+                    <Image
+                      src={b2cWhiteCalander}
+                      alt="help"
+                      width={20}
+                      height={20}
+                    />
+                  </span>
+                  24 Aug 2025 - 24 Oct 2025
+                </div>
+              </div>
+
+              <div className="next-renewal">
+                Next renewal date :{" "}
+                <span style={{ fontWeight: "700" }}>24 Aug 2025</span>
+              </div>
+            </div>
+
+
+            <div className="popular-plans-header">
+              <h3>Popular plans</h3>
+            </div>
+
+            <div className="subscription-card yearly-card">
+              <div className="subscription-card-left">
+                <h3>Yearly</h3>
+                <p className="duration">12 Months</p>
+                <p className="savings">
+                  You save <span className="percentage"> ₹7,000 (60% off)</span>
+                </p>
+              </div>
+              <div className="card-right">
+                <div className="best-value-badge">
+                  <Image
+                    src={BestValue}
+                    alt="Best Value"
+                    width={120}
+                    height={70}
+                  />
+                </div>
+                <div className="pricing-box">
+                  <div className="original-price-container">
+                    <span className="original-price">₹12,000</span>
+                    <Image
+                      src={Originalpriceline}
+                      alt="strikethrough"
+                      width={60}
+                      height={8}
+                      className="price-strikethrough-img"
+                    />
+                  </div>
+                  <div className="price-current-container">
+                    <div className="current-price">₹4,999</div>
+                    <div className="per-month">₹417 / month</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="subscription-card half-yearly-card">
+              <div className="subscription-card-left">
+                <h3>Half Yearly</h3>
+                <p className="duration">6 Months</p>
+                <p className="savings">
+                  You save <span className="percentage"> ₹2,400 (40% off)</span>
+                </p>
+              </div>
+              <div className="card-right">
+                <div className="pricing-box">
+                  <div className="original-price-container">
+                    <span className="original-price">₹6,000</span>
+                    <Image
+                      src={Originalpriceline}
+                      alt="strikethrough"
+                      width={60}
+                      height={8}
+                      className="price-strikethrough-img"
+                    />
+                  </div>
+                  <div className="price-current-container">
+                    <div className="current-price">₹3,599</div>
+                    <div className="per-month">₹600 / month</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="subscription-card quarterly-card">
+              <div className="subscription-card-left">
+                <h3>Quarterly</h3>
+                <p className="duration">3 Months</p>
+                <p className="savings">
+                  You save <span className="percentage"> ₹750 (25% off)</span>
+                </p>
+              </div>
+              <div className="card-right">
+                <div className="pricing-box">
+                  <div className="original-price-container">
+                    <span className="original-price">₹3,000</span>
+                    <Image
+                      src={Originalpriceline}
+                      alt="strikethrough"
+                      width={60}
+                      height={8}
+                      className="price-strikethrough-img"
+                    />
+                  </div>
+                  <div className="price-current-container">
+                    <div className="current-price">₹2,249</div>
+                    <div className="per-month">₹750 / month</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="early-bird-offer">
+              <p style={{ fontWeight: "700", color: "#8AB424" }}>
+                Your previous balance of 750 has been adjusted.{" "}
+              </p>
+            </div>
+
+            <div className="total-section">
+              <div className="total-line">
+                <span>Total (incl. taxes)</span>
+                <span className="total-amount">₹4,999</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="popup-footer">
+            <button className="understood-btn">Pay Now</button>
+          </div>
+        </div>
+      </div>
+
+)}
 
 
 

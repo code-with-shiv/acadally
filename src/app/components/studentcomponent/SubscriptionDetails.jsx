@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { RxCross2 } from "react-icons/rx";
 import { useRouter } from "next/navigation";
@@ -71,7 +71,7 @@ const SubscriptionDetails = ({ studentId }) => {
   const router = useRouter();
   const [isLoader, setIsLoader] = useState(false);
   const [textareaValue, setTextareaValue] = useState("");
-
+const [userData, setUserData] = useState(null);
 
 
   const toggleFAQ = (index) => {
@@ -89,6 +89,23 @@ const SubscriptionDetails = ({ studentId }) => {
     );
   };
 
+
+  useEffect(() => {
+  const getUserData = () => {
+    try {
+      const storedData = localStorage.getItem('userData');
+      if (storedData) {
+        const parsedData = JSON.parse(storedData);
+        setUserData(parsedData);
+      }
+    } catch (error) {
+      console.error("Error loading user data:", error);
+    }
+  };
+
+  getUserData();
+}, []);
+console.log("User Data:", userData);
   return (
     <div className="raiseAticket">
       <div className="dfjs">
@@ -147,6 +164,7 @@ const SubscriptionDetails = ({ studentId }) => {
         {/* ========================================= */}
         {/* ----------- No Subscription ------------- */}
         {/* ========================================= */}
+        {userData && userData?.free == true ?(
         <div className="NosubscriptionRed">
           <div className="payment-card-header">
             <div className="plan-info" style={{width:'100%'}}>
@@ -163,8 +181,27 @@ const SubscriptionDetails = ({ studentId }) => {
               </button>
             </div>
           </div>
-        </div>
-
+        </div>)
+        : ( <div className="SubscriptionCurrentGreen">
+          <div className="payment-card-header">
+            <div className="plan-info" style={{width:'100%'}}>
+              <h3 className="card-email" style={{display:'flex', gap:'10px'}}>Current Plan <span className="Renews">Renews quarterly</span></h3>
+              <p className="renewal-label">Next renewal Date : <span style={{fontWeight:'700'}}>24 Aug 2025</span></p>
+            </div>
+          </div>
+          <p className="plan-price">₹417 / month</p>
+          <div className="payment-card-body" style={{marginTop:'20px'}}>
+            <div className="payment-date">
+              <Image src={Visalogo} alt="Visa Logo" width={20} height={20} />
+              <span className="payment-label" style={{marginLeft:'10px'}}>24 Aug 2025 - 24 Oct 2025</span>
+            </div>
+            <div>
+              <button className="update-payment-btn" style={{width:'200px'}}>
+                Upgrade Plan
+              </button>
+            </div>
+          </div>
+        </div>)}
 
 
 
