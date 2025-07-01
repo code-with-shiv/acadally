@@ -10,8 +10,11 @@ import DownloadPopup from "../../../../public/images/teacher/downloadPopupIcon.s
 import ClassDropdown from "./ClassDropdown";
 import { get_student_insights} from '../../api/teacherAPI';
 
-const Insights = () => {
+import { useSearchParams, useRouter } from "next/navigation";
 
+
+const Insights = () => {
+ const router = useRouter();
   const [insightsData, setInsightsData] = useState(null);
   const [isLoader, setIsLoader] = useState(false);
 

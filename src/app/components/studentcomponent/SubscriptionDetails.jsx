@@ -24,6 +24,7 @@ import DeletionRequest from "../../../../public/images/studentimg/deletionReques
 
 import SubscriptionCancel from "../../../../public/images/studentimg/subscriptionCancel.svg";
 
+import B2cpopupOptionCheck from "../../../../public/images/studentimg/b2cpopupOptionCheck.svg";
 
 
 const faqList = [
@@ -249,6 +250,130 @@ console.log("User Data:", userData);
           </div>
         ))}
       </div>
+
+
+
+
+
+
+
+{/* =================================================== */}
+{/* -------------- OTP Verification --------------- */}
+{/* =================================================== */}
+
+
+{/* 
+        <div className="popup-overlay">
+          <div className="popup-box">
+              <div className="popup-header" style={{width: '70%' , margin:'0 auto'}}>
+                <h2>Let’s confirm your identity</h2>
+              </div>
+              <div className="popup-content">
+                  <p>Enter OTP sent to your registered mobile number </p>
+              </div>
+
+              <div className="otp-container">
+                <p style={{textAlign:'left', width: '70%', fontSize: '12px', marginBottom: '-16px'}}>Verification code</p>
+                <div className="otp-input-wrapper">
+                  <input type="text" maxLength="1" className="otp-input" />
+                  <input type="text" maxLength="1" className="otp-input" />
+                  <input type="text" maxLength="1" className="otp-input" />
+                  <input type="text" maxLength="1" className="otp-input" />
+                  <input type="text" maxLength="1" className="otp-input" />
+                  <input type="text" maxLength="1" className="otp-input" />
+                </div>
+                <div className="error-message">
+                  Invalid OTP
+                </div>
+              </div>
+              <div className="quiz-popup-btn">
+                <button
+                  className="cancel-btn"
+                >
+                  Cancel
+                </button>
+                <button className="yes-btn">
+                  Submit
+                </button>
+              </div>
+
+              <button className="resend-link">
+                Resend OTP
+              </button>
+          </div>
+        </div>
+ */}
+
+
+
+
+{/* =================================================== */}
+{/* -------------- Upgrade Subscription --------------- */}
+{/* =================================================== */}
+
+
+{/* 
+ <div className="popup-overlay">
+            <div className="b2c-upgrade-subscription">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+              <Image
+                src={B2cpopupOptionCheck}
+                alt="PlantPopup"
+                width={100}
+                height={100}
+              />
+              <div className="popup-content" style={{ marginTop: "20px" }}>
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "21px",
+                    width: "95%",
+                    margin: "0 auto",
+                  }}
+                >
+                  Upgrade Successful!
+                </h3>
+                <p style={{margin:'10px 0px'}}>Your subscription has been upgraded to our premium yearly plan</p>
+                <div 
+                  className={`subscription-card yearly-card`}
+                  style={{padding:'20px'}}
+                >
+                  <div className="subscription-card-left" style={{width:'100%' , color:'#fff'}}>
+                    <div style={{display:'flex', justifyContent:'space-between', alignItems:'center'}}>
+                        <h3>Yearly</h3>
+                        <span style={{backgroundColor: '#fff', color: '#8C4CCB', padding: '4px 20px', borderRadius: '3px' , fontWeight:'600'}}>Active</span>
+                    </div>
+                    
+                    <p className="duration" style={{color:'#fff'}}>12 Months</p>
+                    <p className="savings" style={{color:'#fff' , textAlign:'right'}}>
+                      You save 
+                      <span className="percentage" > ₹7,000 (60% off)</span>
+                    </p>
+                  </div>
+                </div>
+                <div className="popup-content" style={{ marginTop: '0px' }}>
+                  <p>You now have access for</p>
+                  <h3 style={{color:'#FF8A00' , fontWeight:'700', margin:'10px 0'}}>12 months</h3>
+                </div>
+              
+              </div>
+              <div className="popup-footer">
+                <button className="understood-btn">Continue to Dasboard</button>
+              </div>
+            </div>
+
+</div> */}
+
+
 
 
 
