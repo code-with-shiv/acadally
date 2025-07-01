@@ -398,6 +398,7 @@ export default function QuestionPage() {
         overflowY: "auto",
         padding: "20px"
       }}>
+        <div id="mathjax-options-wrapper">
         <MathJaxContext config={mathJaxConfig}>
           <div style={{
             backgroundColor: "#fff",
@@ -746,6 +747,7 @@ export default function QuestionPage() {
           </main>
         </div>
       </MathJaxContext>
+      </div>
     </div>
     </div>
     </div>
