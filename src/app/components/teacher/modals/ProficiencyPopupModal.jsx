@@ -1,0 +1,423 @@
+"use client";
+
+import React, { useState } from 'react';
+import Image from 'next/image';
+import Modal from 'react-bootstrap/Modal';
+import { RxCross2 } from "react-icons/rx";
+import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
+import ProgressBar from 'react-bootstrap/ProgressBar';
+import { FiChevronDown } from 'react-icons/fi';
+import DownloadPopup from "../../../../../public/images/teacher/downloadPopupIcon.svg";
+import ComplitionPopupBook from "../../../../../public/images/teacher/complitionPopupBook.svg";
+import ArrowTrend from "../../../../../public/images/teacher/arrow-trend-up.svg";
+import RightArrow from "../../../../../public/images/teacher/rightArrow.svg";
+
+const ProficiencyPopupModal = ({
+  show,
+  onHide,
+  type,
+  insightsData,
+  activeInsight,
+}) => {
+  // ============================================================
+  // --------------- Expanded State Management ------------------
+  // ============================================================
+  const [expandedState, setExpandedState] = useState({
+    outerItem: {
+      type: null,
+      id: null
+    },
+    innerItems: {}
+  });
+
+  // Function to toggle outer items (boxes, lists, panels)
+  const toggleOuterItem = (type, id) => {
+    setExpandedState(prev => {
+      if (prev.outerItem.type === type && prev.outerItem.id === id) {
+        return {
+          outerItem: { type: null, id: null },
+          innerItems: {}
+        };
+      }
+      return {
+        outerItem: { type, id },
+        innerItems: {}
+      };
+    });
+  };
+
+  const toggleInnerItem = (outerType, outerId, innerType, innerId, e) => {
+    if (e) e.stopPropagation();
+    
+    const itemKey = `${outerType}-${outerId}-${innerType}-${innerId}`;
+    
+    setExpandedState(prev => {
+      if (prev.outerItem.type !== outerType || prev.outerItem.id !== outerId) {
+        return prev;
+      }
+      
+      const newInnerItems = {...prev.innerItems};
+      Object.keys(newInnerItems).forEach(key => {
+        if (key.startsWith(`${outerType}-${outerId}-${innerType}-`) && key !== itemKey) {
+          delete newInnerItems[key];
+        }
+      });
+      newInnerItems[itemKey] = !newInnerItems[itemKey];
+      return {
+        outerItem: prev.outerItem,
+        innerItems: newInnerItems
+      };
+    });
+  };
+
+  const isOuterItemExpanded = (type, id) => {
+    return expandedState.outerItem.type === type && expandedState.outerItem.id === id;
+  };
+
+  const isInnerItemExpanded = (outerType, outerId, innerType, innerId) => {
+    const itemKey = `${outerType}-${outerId}-${innerType}-${innerId}`;
+    return expandedState.innerItems[itemKey] === true;
+  };
+
+  // ============================================================
+  // ----------------- Helper Functions -------------------------
+  // ============================================================
+  
+  // Hex to RGBA Conversion
+  const hexToRgba = (hex, alpha = 0.3) => {
+    let c = hex.replace('#', '');
+    if (c.length === 3) c = c.split('').map(x => x + x).join('');
+    const num = parseInt(c, 16);
+    return `rgba(${(num >> 16) & 255},${(num >> 8) & 255},${num & 255},${alpha})`;
+  };
+  
+  // Table Rows Generator
+  const getTableRows = (names) => {
+    const rows = [];
+    for (let i = 0; i < names.length; i += 2) {
+      rows.push([
+        names[i],
+        names[i + 1] || ""
+      ]);
+    }
+    return rows;
+  };
+
+  // Reset expanded states when modal closes
+  React.useEffect(() => {
+    if (!show) {
+      setExpandedState({
+        outerItem: { type: null, id: null },
+        innerItems: {}
+      });
+    }
+  }, [show]);
+
+  return (
+    <Modal show={show} onHide={onHide} centered>
+      <div className="tch-modal-content">
+        <div className="dfjs">
+          <h3 className="">
+            {type ? type.charAt(0).toUpperCase() + type.slice(1) : ''}
+          </h3>
+
+          <div style={{display:'flex', gap:'20px'}}>
+            <button className='popupDownloadbtn'>
+              <Image src={DownloadPopup} alt="download" width={30} height={30} />
+            </button>
+            <button
+              className="close-button"
+              onClick={onHide}        
+            >
+              <RxCross2 />
+            </button>
+          </div>
+        </div>
+
+        {activeInsight && (
+          <>
+            {type === 'completion' && activeInsight && (
+              <div className="progress-list" style={{ marginTop: '20px', marginBottom: '30px' }}>
+                <div className="progress-item">
+                  <div className="progress-info">
+                    <div>
+                      <Image src={ComplitionPopupBook} alt="book" width={40} height={40} />
+                    </div>
+                    <p className="ReportPopupTitle" style={{ textAlign: 'left' }}>
+                      Total Questions Attempted: <span style={{ fontWeight: '800', color: '#6166AE' }}>
+                        {activeInsight.question_count || 0}
+                      </span>
+                    </p>
+                  </div>
+                  <div>
+                    <div style={{ width: 40 }}>
+                      <CircularProgressbar
+                        strokeWidth={14}
+                        value={isNaN(activeInsight.metrics) ? 0 : activeInsight.metrics * 100}
+                        text={`${isNaN(activeInsight.metrics) ? '0%' : Math.round(activeInsight.metrics * 100) + '%'}`}
+                        styles={buildStyles({
+                          textSize: '24px',
+                          pathColor: '#6166AE',
+                          textColor: '#6166AE',
+                          trailColor: '#E0E0E0',
+                        })}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+
+            {/* =========================================================== */}
+            {/* --------------------- Growth Summary ----------------------*/}
+            {/* =========================================================== */}
+            {activeInsight && activeInsight.items && activeInsight.items
+              .filter(item => item.type === "growth_summary")
+              .map((growthItem, boxIndex) => (
+                <div key={boxIndex} className="growth-summary">
+                  <div
+                    className="popup-summary-box"
+                    style={{
+                      border: `1px solid ${growthItem.children.hexcode}`,
+                      backgroundColor: `${growthItem.children.hexcode}10`,
+                    }}
+                  >
+                    <div
+                      className="popup-summary-header"
+                      onClick={() => toggleOuterItem('box', boxIndex)}
+                    >
+                      <h4>{growthItem.title}</h4>
+                      <FiChevronDown
+                        style={{
+                          transform: isOuterItemExpanded('box', boxIndex)
+                            ? 'rotate(180deg)' 
+                            : 'rotate(0deg)',
+                          transition: 'transform 0.3s ease'
+                        }}
+                      />
+                    </div>
+
+                    {isOuterItemExpanded('box', boxIndex) && (
+                      <div className="popup-student-list">
+                        {growthItem.children.profiles.map((student, studentIndex) => (
+                          <div key={studentIndex} className="popup-student-item">
+                            <div
+                              className="popup-student-header"
+                              onClick={(e) => toggleInnerItem('box', boxIndex, 'student', studentIndex, e)}
+                            >
+                              <div className="popup-student-info">
+                                <div 
+                                  className="popup-vertical-line" 
+                                  style={{ backgroundColor: growthItem.children.hexcode }}
+                                ></div>
+                                <span style={{ fontWeight: '600', color: '#4B4B4B' , textAlign:'left' }}>{student.name}</span>
+                              </div>
+
+                              <div className="popup-student-info">
+                                {student.current_levelups && student.available_levelups && (
+                                  <span style={{ color: '#666' }}>
+                                    {student.current_levelups}/{student.available_levelups} level ups
+                                  </span>
+                                )}
+                                <span className="percentage-badge">
+                                  {Math.round(student.growth * 100)}%
+                                  <Image src={ArrowTrend} alt="Issue" width={20} height={20} />
+                                </span>
+                                <FiChevronDown
+                                  style={{
+                                    transform: isInnerItemExpanded('box', boxIndex, 'student', studentIndex)
+                                      ? 'rotate(180deg)' 
+                                      : 'rotate(0deg)',
+                                    transition: 'transform 0.3s ease'
+                                  }}
+                                />
+                              </div>
+                            </div>
+
+                            {isInnerItemExpanded('box', boxIndex, 'student', studentIndex) && student.progression && (
+                              <div className="topic-list">
+                                {student.progression.map((progressItem, idx) => (
+                                  <div 
+                                    key={idx} 
+                                    className="topic-list-progress-item"
+                                    style={{
+                                      padding: '8px',
+                                      borderBottom: idx !== student.progression.length - 1 ? '1px solid #eee' : 'none',
+                                      fontSize: '12px',
+                                      color: '#666',
+                                      textAlign:'left'
+                                    }}
+                                  >
+                                    <h4 style={{width:'55%'}}>{progressItem.name}</h4>
+                                    <div className="popup-student-info" style={{gap:'5px',width:'45%'}}>
+                                      <span className='criticalbtnStyle'>
+                                        {progressItem.base_status}
+                                      </span>
+                                      <span><Image src={RightArrow} alt="Arrow" width={20} height={20} /></span>
+                                      <span className='proficientbtnStyle'>
+                                        {progressItem.current_status}
+                                      </span>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+
+            {/* =========================================================== */}
+            {/* --------------------- Concept List ------------------------*/}
+            {/* =========================================================== */}
+            {activeInsight && activeInsight.items && activeInsight.items
+              .filter(item => item.type === "concept_list")
+              .map((conceptItem, conceptIndex) => (
+                <div key={conceptIndex} className="concept-list-container">
+                  <div
+                    className="popup-summary-box"
+                    style={{
+                      border: `1px solid ${conceptItem.children.hexcode}`,
+                      backgroundColor: `${conceptItem.children.hexcode}10`,
+                    }}
+                  >
+                    <div
+                      className="popup-summary-header"
+                      onClick={() => toggleOuterItem('topic-list', conceptIndex)}
+                    >
+                      <h4>{conceptItem.title}</h4>
+                      <FiChevronDown
+                        style={{
+                          transform: isOuterItemExpanded('topic-list', conceptIndex)
+                            ? 'rotate(180deg)' 
+                            : 'rotate(0deg)',
+                          transition: 'transform 0.3s ease'
+                        }}
+                      />
+                    </div>
+
+                    {isOuterItemExpanded('topic-list', conceptIndex) && (
+                      <div className="popup-student-list">
+                        {conceptItem.children.concepts.map((concept, index) => (
+                          <div
+                            key={index}
+                            className="popup-student-item"
+                          >
+                            <div
+                              className="popup-student-header"
+                              onClick={(e) => toggleInnerItem('topic-list', conceptIndex, 'topic', index, e)}
+                            >
+                              <div className="popup-student-info">
+                                <div 
+                                  className="popup-vertical-line" 
+                                  style={{ backgroundColor: conceptItem.children.hexcode }}
+                                ></div>
+                                <span style={{ fontWeight: '600', color: '#4B4B4B' , textAlign:'left' }}>
+                                  {concept.concept_title}
+                                </span>
+                              </div>
+                              {concept.sub_concepts && concept.sub_concepts.length > 0 && (
+                                <FiChevronDown
+                                  style={{
+                                    transform: isInnerItemExpanded('topic-list', conceptIndex, 'topic', index)
+                                      ? 'rotate(180deg)' 
+                                      : 'rotate(0deg)',
+                                    transition: 'transform 0.3s ease'
+                                  }}
+                                />
+                              )}
+                            </div>
+
+                            {isInnerItemExpanded('topic-list', conceptIndex, 'topic', index) && 
+                             concept.sub_concepts && concept.sub_concepts.length > 0 && (
+                              <div className="topic-list">
+                                {concept.sub_concepts.map((subConcept, idx) => (
+                                  <div
+                                    key={idx}
+                                    className="topic-list-progress-item"
+                                    style={{
+                                      padding: '8px',
+                                      borderBottom: idx !== concept.sub_concepts.length - 1 ? '1px solid #eee' : 'none',
+                                      fontSize: '12px',
+                                      color: '#666',
+                                      textAlign:'left'
+                                    }}
+                                  >
+                                    {subConcept}
+                                    {/* {String(subConcept)} */}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+  
+
+            {/* =========================================================== */}
+            {/* --------------------- Student List ------------------------*/}  
+            {/* =========================================================== */}
+            {activeInsight && activeInsight.items && activeInsight.items
+              .filter(item => item.type === "student_list")
+              .map((studentListItem, panelIdx) => (
+                <div 
+                  key={panelIdx}
+                  className="multi-panel-container"
+                >
+                  <div
+                    style={{
+                      border: `1px solid ${studentListItem.children.hexcode}`,
+                      borderRadius: '8px',
+                      padding: '10px',
+                      margin: '15px 0',
+                      backgroundColor: hexToRgba(studentListItem.children.hexcode, 0.1),
+                      cursor: 'pointer',
+                      userSelect: 'none',
+                    }}
+                    onClick={() => toggleOuterItem('panel', panelIdx)}
+                  >
+                    <div style={{ fontWeight: '700', fontSize: '14px', color: '#4B4B4B', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ width: '80%', textAlign: 'left' }}>{studentListItem.title}</span>
+                      <FiChevronDown style={{ 
+                        transform: isOuterItemExpanded('panel', panelIdx) 
+                          ? 'rotate(180deg)' 
+                          : 'rotate(0deg)', 
+                        transition: 'transform 0.3s ease' 
+                      }} />
+                    </div>
+
+                    {isOuterItemExpanded('panel', panelIdx) && (
+                      <div>
+                        <table style={{ width: '100%', marginTop: '10px', borderCollapse: 'collapse' }}>
+                          <tbody>
+                            {getTableRows(studentListItem.children.student_names).map(([left, right], i) => (
+                              <tr key={i} style={{ backgroundColor: i % 2 ? hexToRgba(studentListItem.children.hexcode, 0.2) : '#FFFFFF' }}>
+                                <td style={{ border: `1px solid ${studentListItem.children.hexcode}`, padding: '5px', textAlign: 'center', color: '#535353', fontSize: '14px' }}>{left}</td>
+                                {right && (
+                                  <td style={{ border: `1px solid ${studentListItem.children.hexcode}`, padding: '5px', textAlign: 'center', color: '#535353', fontSize: '14px' }}>{right}</td>
+                                )}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+          </>
+        )}
+      </div>
+    </Modal>
+  );
+};
+
+export default ProficiencyPopupModal;
