@@ -37,7 +37,7 @@ const HomeAssignedChapter = ({
   userName,
   chapterStatus,
   handleBuyGem,
-  reCallCard,
+  reCallCard
 }) => {
   const router = useRouter();
   const [isLoader, setIsLoader] = useState(false);
