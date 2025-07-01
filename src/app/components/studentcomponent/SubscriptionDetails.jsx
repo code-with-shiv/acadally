@@ -38,6 +38,7 @@ import Cnl2 from "../../../../public/images/studentimg/cnl-sad.svg";
 import Cnl3 from "../../../../public/images/studentimg/cnl-autopay.svg";
 import axiosInstance from "../../auth";
 
+import B2cpopupOptionCheck from "../../../../public/images/studentimg/b2cpopupOptionCheck.svg";
 
 
 const faqList = [
