@@ -604,22 +604,24 @@ const RevisionZone = ({
             (ch) => ch.chapter_id === sectionId
           );
           const actualSectionId = sectionId;
-          if (testtext == "review") {
-            router.push(
-              `/student/revisionreview?tabvalue=${activeTab}&revid=${rev_id}&section_id=${actualSectionId}&review_name=${review_name}&subject_name=${encodeURIComponent(
-                subjectName
-              )}`
-            );
+              if(testtext == "review") {
 
-            return; // Exit early, don't show flashcard
-          } else {
-            router.push(
-              `/student/revisiontest?tabvalue=${activeTab}&revid=${rev_id}&section_id=${actualSectionId}&review_name=${review_name}&subject_name=${encodeURIComponent(
-                subjectName
-              )}`
-            );
-            return; // Exit early, don't show flashcard
-          }
+                        router.push(
+                              `/student/revisionreview?tabvalue=${activeTab}&revid=${rev_id}&section_id=${actualSectionId}&review_name=${review_name}&subject_name=${encodeURIComponent(
+                                subjectName
+                              )}`
+                            );
+
+                        return; // Exit early, don't show flashcard
+              }else{
+              router.push(
+                          `/student/revisiontest?tabvalue=${activeTab}&revid=${rev_id}&section_id=${actualSectionId}&review_name=${review_name}&subject_name=${encodeURIComponent(
+                            subjectName
+                          )}`
+                        );
+                        return; // Exit early, don't show flashcard
+              }
+          
         }
         // Store the current revision data
         setCurrentRevId(rev_id);
