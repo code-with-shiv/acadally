@@ -918,7 +918,7 @@ button.navLink {
     top: 35px;
 }
 
-.progress-bar {
+.std-progress-bar {
     width: 100%;
     /* height: 20px; */
     height: 10px;

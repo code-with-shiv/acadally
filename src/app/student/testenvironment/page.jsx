@@ -1454,7 +1454,7 @@ const Quiz = () => {
                       style={{ width: `${progressClt}%` }}
                     ></div>
                   </div>
-                  <div className="progress-bar">
+                  <div className="std-progress-bar">
                     <div
                       className="progress-fill"
                       style={{ width: `${progressClt}%` }}

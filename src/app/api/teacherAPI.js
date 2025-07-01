@@ -549,6 +549,15 @@ export const student_performance = async (class_id, course_id, student_id) => {
   }
 }
 
+export const get_student_insights = async (class_id, course_id, chapter_id, student_id, topic_id, insight_type = null) => {
+  try {
+    const response = await  axiosInstance.get(`/teacherapis/reports/insights/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&student_id=${student_id}&topic_id=${topic_id}&insight_type=${insight_type}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching student insights:", error);
+    throw error;
+  }
+};
 
 export const chapter_student_performance_breakdown = async (class_id, course_id, chapter_id, student_id) => {
   try {
