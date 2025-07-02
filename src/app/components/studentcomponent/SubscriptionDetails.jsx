@@ -12,19 +12,30 @@ import FAQ from "../../../../public/images/studentimg/FeedbackFAQ.svg";
 import BestValue from "../../../../public/images/studentimg/bestValue_banner.svg";
 import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
 import b2cpopupHelp from "../../../../public/images/studentimg/b2cpopupHelp.svg";
-
 import b2cWhiteCalander from "../../../../public/images/studentimg/b2cwhitecalander_icon.svg";
-
 import b2cSubscriptionActive from "../../../../public/images/studentimg/b2cSubscriptionActive.svg";
 import FreetrialON from "../../../../public/images/studentimg/freetrialON.svg";
-
 import WelcomePopup from "../../../../public/images/studentimg/welcomePopup.svg";
-
 import DeletionRequest from "../../../../public/images/studentimg/deletionRequest.svg";
-
 import SubscriptionCancel from "../../../../public/images/studentimg/subscriptionCancel.svg";
-
 import B2cpopupOptionCheck from "../../../../public/images/studentimg/b2cpopupOptionCheck.svg";
+
+
+import Dlt1 from "../../../../public/images/studentimg/dlt-phone.svg";
+import Dlt2 from "../../../../public/images/studentimg/dlt-difficult.svg";
+import Dlt3 from "../../../../public/images/studentimg/dlt-security.svg";
+import Dlt4 from "../../../../public/images/studentimg/dlt-notneeded.svg";
+import Dlt5 from "../../../../public/images/studentimg/dlt-techissues.svg";
+import Dlt6 from "../../../../public/images/studentimg/dlt-goal.svg";
+import Dlt7 from "../../../../public/images/studentimg/dlt-unmotivated.svg";
+import Dlt8 from "../../../../public/images/studentimg/dlt-other.svg";
+
+
+
+import Cnl1 from "../../../../public/images/studentimg/cnl-wallet.svg";
+import Cnl2 from "../../../../public/images/studentimg/cnl-sad.svg";
+import Cnl3 from "../../../../public/images/studentimg/cnl-autopay.svg";
+
 
 
 const faqList = [
@@ -73,6 +84,114 @@ const SubscriptionDetails = ({ studentId }) => {
   const [isLoader, setIsLoader] = useState(false);
   const [textareaValue, setTextareaValue] = useState("");
 const [userData, setUserData] = useState(null);
+
+// Change from single selection to multiple selection array
+const [selectedFeedbacks, setSelectedFeedbacks] = useState([]);
+const [feedbackText, setFeedbackText] = useState('');
+
+// Updated handler to toggle selections
+const handleFeedbackToggle = (id) => {
+  setSelectedFeedbacks(prev => {
+    // If already selected, remove it
+    if (prev.includes(id)) {
+      // If removing "other", also clear the text
+      if (id === 'other') {
+        setFeedbackText('');
+      }
+      return prev.filter(item => item !== id);
+    } 
+    // Otherwise add it
+    else {
+      return [...prev, id];
+    }
+  });
+};
+
+
+
+// const feedbackOptions = [
+//   {
+//     id: 'found-alternative',
+//     text: 'I found an alternative I prefer',
+//     icon: Dlt1
+//   },
+//   {
+//     id: 'too-difficult',
+//     text: 'The app was difficult to use',
+//     icon: Dlt2
+//   },
+//   {
+//     id: 'privacy-concerns',
+//     text: 'I had privacy or security concerns',
+//     icon: Dlt3
+//   },
+//   {
+//     id: 'not-useful',
+//     text: 'I didn’t find the features useful',
+//     icon: Dlt4
+//   },
+//   {
+//     id: 'privacy-concerns',
+//     text: 'I experienced technical issues or bugs',
+//     icon: Dlt5
+//   },
+//   {
+//     id: 'achieved-goal',
+//     text: 'I didn’t achieve what I came here for',
+//     icon: Dlt6
+//   },
+//   {
+//     id: 'unmotivated',
+//     text: 'I didn’t feel engaged or motivated to continue',
+//     icon: Dlt7
+//   },
+//   {
+//     id: 'other',
+//     text: 'Other',
+//     icon: Dlt8
+//   }
+// ];
+
+
+
+
+
+
+const feedbackOptions = [
+  {
+    id: 'found-alternative',
+    text: 'The plans are expensive for me.',
+    icon: Cnl1
+  },
+  {
+    id: 'too-difficult',
+    text: 'I’m not happy with the product.',
+    icon: Cnl2
+  },
+  {
+    id: 'privacy-concerns',
+    text: 'I don’t need the product now.',
+    icon: Dlt4
+  },
+  {
+    id: 'not-useful',
+    text: 'I found another app.',
+    icon: Dlt1
+  },
+  {
+    id: 'privacy-concerns',
+    text: 'The payments are on autopay.',
+    icon: Cnl3
+  },
+  {
+    id: 'other',
+    text: 'Other',
+    icon: Dlt8
+  }
+];
+
+
+
 
 
   const toggleFAQ = (index) => {
@@ -307,6 +426,82 @@ console.log("User Data:", userData);
       </div>
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{/* =================================================== */}
+{/* -------------- OTP Verification --------------- */}
+{/* =================================================== */}
+
+
+        <div className="popup-overlay">
+          <div className="popup-box">
+              <div className="popup-header">
+                <h2 style={{fontSize:'20px'}}>We’re sorry to see that you are willing to go.</h2>
+              </div>
+                
+              <p style={{fontSize:'14px' , margin:'0px' , color:'#535353'}}>Please let us know the reason for deleting your account.</p>
+            
+
+
+              {/* ================== Feedback Form ================== */}
+              <div className="dlt-feedback-options-container">
+                {feedbackOptions.map((option) => (
+                  <div 
+                    key={option.id}
+                    className={`dlt-feedback-option ${selectedFeedbacks.includes(option.id) ? 'selected' : ''}`}
+                    onClick={() => handleFeedbackToggle(option.id)}
+                  >
+                    <div className="dlt-feedback-option-icon">
+                      <Image src={option.icon} alt={option.text} width={24} height={24} />
+                    </div>
+                    <span className="dlt-feedback-option-text">{option.text}</span>
+                  </div>
+                ))}
+              </div>
+              {selectedFeedbacks.includes('other') && (
+                <div className="dlt-feedback-textarea-container">
+                  <textarea 
+                    value={feedbackText}
+                    onChange={(e) => setFeedbackText(e.target.value)}
+                    placeholder="Tell us more..."
+                    className="dlt-feedback-textarea"
+                  />
+                </div>
+              )}
+                <div className="dlt-feedback-mend">
+                  <p>How was your experience with Acadally? *</p>
+                  <textarea 
+                    placeholder="Tell us more..."
+                    className="dlt-feedback-textarea"
+                    style={{minHeight: '50px'}}
+                  />
+                </div>
+
+              <div className="quiz-popup-btn">
+                <button
+                  className="cancel-btn"
+                >
+                  Next
+                </button>
+                <button className="yes-btn">
+                  Don’t Wish to delete
+                </button>
+              </div>
+          </div>
+        </div>
 
 
 
