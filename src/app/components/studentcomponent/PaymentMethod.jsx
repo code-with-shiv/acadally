@@ -12,13 +12,21 @@ const PaymentMethod = ({ subjectData }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
 
+
+  const handleGoBack =  () => {
+    setIsloader(true);
+    router.push(
+      `/student/subscriptiondetails`
+    );
+  };
+
   return (
     <div className="profile-container">
       
         <div className="dfjs">
           <div className="profile-back-arrow">
             <span
-              //   onClick={handleGoBack}
+                onClick={handleGoBack}
               style={{ cursor: "pointer" }}
             >
               <Image src={backArrowImg} alt="Back" />

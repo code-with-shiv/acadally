@@ -107,12 +107,22 @@ const [userData, setUserData] = useState(null);
   getUserData();
 }, []);
 console.log("User Data:", userData);
+
+
+
+  const handleGoBack = () => {
+    setIsLoader(true);
+        router.push(`/student/profile`);
+      
+      
+  };
+
   return (
     <div className="raiseAticket">
       <div className="dfjs">
         <div className="profile-back-arrow">
           <span
-            //   onClick={handleGoBack}
+              onClick={handleGoBack}
             style={{ cursor: "pointer" }}
           >
             <Image src={backArrowImg} alt="Back" />
@@ -165,44 +175,89 @@ console.log("User Data:", userData);
         {/* ========================================= */}
         {/* ----------- No Subscription ------------- */}
         {/* ========================================= */}
-        {userData && userData?.free == true ?(
-        <div className="NosubscriptionRed">
-          <div className="payment-card-header">
-            <div className="plan-info" style={{width:'100%'}}>
-              <h3 className="card-email">You do not have any active subscription</h3>
-            </div>
-          </div>
-          <p className="plan-price">Grab Up to 60% Off on Early Bird Offers – Limited Time Only!</p>
-          <div className="payment-card-body" style={{marginTop:'20px'}}>
-            <div>
-            </div>
-            <div>
-              <button className="update-payment-btn" style={{width:'200px'}}>
-                Subscribe Now
-              </button>
-            </div>
-          </div>
-        </div>)
-        : ( <div className="SubscriptionCurrentGreen">
-          <div className="payment-card-header">
-            <div className="plan-info" style={{width:'100%'}}>
-              <h3 className="card-email" style={{display:'flex', gap:'10px'}}>Current Plan <span className="Renews">Renews quarterly</span></h3>
-              <p className="renewal-label">Next renewal Date : <span style={{fontWeight:'700'}}>24 Aug 2025</span></p>
-            </div>
-          </div>
-          <p className="plan-price">₹417 / month</p>
-          <div className="payment-card-body" style={{marginTop:'20px'}}>
-            <div className="payment-date">
-              <Image src={Visalogo} alt="Visa Logo" width={20} height={20} />
-              <span className="payment-label" style={{marginLeft:'10px'}}>24 Aug 2025 - 24 Oct 2025</span>
-            </div>
-            <div>
-              <button className="update-payment-btn" style={{width:'200px'}}>
-                Upgrade Plan
-              </button>
-            </div>
-          </div>
-        </div>)}
+       {userData?.is_valid_plan === true && userData?.status === "active" && userData?.subscription_id ? (
+  <div className="SubscriptionCurrentGreen">
+    <div className="payment-card-header">
+      <div className="plan-info" style={{ width: '100%' }}>
+        <h3 className="card-email" style={{ display: 'flex', gap: '10px' }}>
+          Current Plan
+          <span className="Renews">
+            Renews {userData.plan_name === "yearly"
+              ? "yearly"
+              : userData.plan_name === "half_yearly"
+                ? "half yearly"
+                : userData.plan_name === "quarterly"
+                  ? "quarterly"
+                  : userData.plan_name}
+          </span>
+        </h3>
+        <p className="renewal-label">
+  Next renewal Date:{" "}
+  <span style={{ fontWeight: '700' }}>
+    {userData.current_end
+      ? new Date((userData.current_end + 24 * 60 * 60) * 1000).toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+      : "-"}
+  </span>
+</p>
+      </div>
+    </div>
+    <p className="plan-price">
+      ₹{userData.per_month || "-"} / month
+    </p>
+    <div className="payment-card-body" style={{ marginTop: '20px' }}>
+      <div className="payment-date">
+        <Image src={Visalogo} alt="Visa Logo" width={20} height={20} />
+        <span className="payment-label" style={{ marginLeft: '10px' }}>
+          {userData.current_start && userData.current_end
+            ? `${new Date(userData.current_start * 1000).toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })} - ${new Date(userData.current_end * 1000).toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })}`
+            : "-"}
+        </span>
+      </div>
+      <div>
+  {userData?.plan_name !== "yearly" ? (
+    <button className="update-payment-btn" style={{ width: '200px' }}>
+      {userData?.cancel_at_cycle_end === true ? "Renew Now" : "Upgrade Plan"}
+    </button>
+  ) : (
+    userData?.cancel_at_cycle_end === true && (
+      <button className="update-payment-btn" style={{ width: '200px' }}>
+        Renew Now
+      </button>
+    )
+  )}
+</div>
+    </div>
+  </div>
+) : (
+  <div className="NosubscriptionRed">
+    <div className="payment-card-header">
+      <div className="plan-info" style={{ width: '100%' }}>
+        <h3 className="card-email">You do not have any active subscription</h3>
+      </div>
+    </div>
+    <p className="plan-price">Grab Up to 60% Off on Early Bird Offers – Limited Time Only!</p>
+    <div className="payment-card-body" style={{ marginTop: '20px' }}>
+      <div></div>
+      <div>
+        <button className="update-payment-btn" style={{ width: '200px' }}>
+          Subscribe Now
+        </button>
+      </div>
+    </div>
+  </div>
+)}
 
 
 
