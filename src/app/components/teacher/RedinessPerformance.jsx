@@ -32,7 +32,7 @@ import Loader from "../../components/teacher/Loader";
 import ReportShot from '../../../../public/images/teacher/ReportShot.svg';
 import Ai_button from '../../../../public/images/teacher/Ai_Button.svg';
 import { FiChevronUp } from 'react-icons/fi';
-import { getChapter_Crq_Performance, getChapterPerformance, getChapterPerformanceBreakdown, getChapterTopicPerformance, chapter_subtopic_student_attempts, chapter_student_performance_breakdown , get_student_insights} from '../../api/teacherAPI';
+import { getChapter_Crq_Performance, getChapterPerformance, getChapterPerformanceBreakdown, getChapterTopicPerformance, chapter_subtopic_student_attempts, chapter_student_performance_breakdown , get_student_insights , get_student_insights_pdf} from '../../api/teacherAPI';
 import ClassDropdown from "./ClassDropdown";
 import ProficiencyPopupModal from './modals/ProficiencyPopupModal';
 
@@ -1065,17 +1065,116 @@ const RedinessPerformance = () => {
     const [activeInsight, setActiveInsight] = useState(null);
     
 
+        // const handleChapterPerformanceInsight = async (type) => {
+        //     console.log("Performance insight called with type:", type);
+        //     setIsLoader(true);
+        //     try {
+        //         if (class_id && course_id && chapter_id) {
+        //             // Get student_id from URL parameters or use a default value
+        //             const searchParams = new URLSearchParams(window.location.search);
+        //             const student_id = parseInt(searchParams.get('student_id'), 10) || 0;
+        //             const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
+
+        //             const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, "chapter_performance_level");
+
+        //             console.log("API Response:", response);
+                    
+        //             if (response?.status === "success" && response.data) {
+        //                 setInsightsData(response.data);
+        //                 console.log("Insights data set:", response.data);
+        //             } else {
+        //                 console.error("Error fetching student insights:", response?.message || "Unknown error");
+        //             }
+        //         } else {
+        //             console.log("Missing required parameters:", { class_id, course_id, chapter_id });
+        //         }
+        //     } catch (error) {
+        //         console.error("Error fetching student insights:", error);
+        //     } finally {
+        //         setIsLoader(false);
+        //         setActivePopup({
+        //             show: true,
+        //             type
+        //         });
+        //         console.log("Popup should show now with type:", type);
+        //     }
+        // };
+
+
+
+        //     const handleTopicLevelInsight = async (type, topic_id = null) => {
+        //     console.log("Performance insight called with type:", type, "topic_id:", topic_id);
+        //     setIsLoader(true);
+        //     try {
+        //         if (class_id && course_id && chapter_id) {
+        //             // Get student_id from URL parameters or use a default value
+        //             const searchParams = new URLSearchParams(window.location.search);
+        //             const student_id = parseInt(searchParams.get('student_id'), 10) || 0; // Use 0 as default if no student_id
+                    
+        //             const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, "topic_level");
+                    
+        //             console.log("API Response:", response);
+                    
+        //             if (response?.status === "success" && response.data) {
+        //                 setInsightsData(response.data);
+        //                 console.log("Insights data set:", response.data);
+        //             } else {
+        //                 console.error("Error fetching student insights:", response?.message || "Unknown error");
+        //             }
+        //         } else {
+        //             console.log("Missing required parameters:", { class_id, course_id, chapter_id });
+        //         }
+        //     } catch (error) {
+        //         console.error("Error fetching student insights:", error);
+        //     } finally {
+        //         setIsLoader(false);
+        //         setActivePopup({
+        //             show: true,
+        //             type
+        //         });
+        //         console.log("Popup should show now with type:", type);
+        //     }
+        // };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+const [currentInsightType, setCurrentInsightType] = useState(null);
+
 const handleChapterPerformanceInsight = async (type) => {
     console.log("Performance insight called with type:", type);
     setIsLoader(true);
+    const insightType = "chapter_performance_level";
+    setCurrentInsightType(insightType); // Store the insight type
+    
     try {
         if (class_id && course_id && chapter_id) {
-            // Get student_id from URL parameters or use a default value
             const searchParams = new URLSearchParams(window.location.search);
             const student_id = parseInt(searchParams.get('student_id'), 10) || 0;
             const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
 
-            const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, "chapter_performance_level");
+            const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, insightType);
 
             console.log("API Response:", response);
             
@@ -1085,8 +1184,6 @@ const handleChapterPerformanceInsight = async (type) => {
             } else {
                 console.error("Error fetching student insights:", response?.message || "Unknown error");
             }
-        } else {
-            console.log("Missing required parameters:", { class_id, course_id, chapter_id });
         }
     } catch (error) {
         console.error("Error fetching student insights:", error);
@@ -1096,45 +1193,115 @@ const handleChapterPerformanceInsight = async (type) => {
             show: true,
             type
         });
-        console.log("Popup should show now with type:", type);
     }
 };
 
 
 
-            const handleTopicLevelInsight = async (type, topic_id = null) => {
-            console.log("Performance insight called with type:", type, "topic_id:", topic_id);
-            setIsLoader(true);
-            try {
-                if (class_id && course_id && chapter_id) {
-                    // Get student_id from URL parameters or use a default value
-                    const searchParams = new URLSearchParams(window.location.search);
-                    const student_id = parseInt(searchParams.get('student_id'), 10) || 0; // Use 0 as default if no student_id
-                    
-                    const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, "topic_level");
-                    
-                    console.log("API Response:", response);
-                    
-                    if (response?.status === "success" && response.data) {
-                        setInsightsData(response.data);
-                        console.log("Insights data set:", response.data);
-                    } else {
-                        console.error("Error fetching student insights:", response?.message || "Unknown error");
-                    }
-                } else {
-                    console.log("Missing required parameters:", { class_id, course_id, chapter_id });
-                }
-            } catch (error) {
-                console.error("Error fetching student insights:", error);
-            } finally {
+
+
+// const handleTopicLevelInsight = async (type, topic_id = null) => {
+//     console.log("Performance insight called with type:", type, "topic_id:", topic_id);
+//     setIsLoader(true);
+//     const insightType = "topic_level";
+//     setCurrentInsightType(insightType); // Store the insight type
+    
+//     try {
+//         if (class_id && course_id && chapter_id) {
+//             const searchParams = new URLSearchParams(window.location.search);
+//             const student_id = parseInt(searchParams.get('student_id'), 10) || 0;
+            
+//             const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, insightType);
+            
+//             console.log("API Response:", response);
+            
+//             if (response?.status === "success" && response.data) {
+//                 setInsightsData(response.data);
+//                 console.log("Insights data set:", response.data);
+//             } else {
+//                 console.error("Error fetching student insights:", response?.message || "Unknown error");
+//             }
+//         }
+//     } catch (error) {
+//         console.error("Error fetching student insights:", error);
+//     } finally {
+//         setIsLoader(false);
+//         setActivePopup({
+//             show: true,
+//             type
+//         });
+//     }
+// };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const handleTopicLevelInsight = async (type, topic_id = null) => {
+    console.log("Performance insight called with type:", type, "topic_id:", topic_id);
+    setIsLoader(true);
+    const insightType = "topic_level";
+    setCurrentInsightType(insightType); // Store the insight type
+    
+    try {
+        if (class_id && course_id && chapter_id) {
+            const searchParams = new URLSearchParams(window.location.search);
+            const student_id = parseInt(searchParams.get('student_id'), 10) || 0;
+            
+            // Make sure topic_id is correctly passed and not null or undefined
+            if (!topic_id) {
+                console.error("Error: topic_id is required for topic_level insights");
+                alert("Cannot fetch topic insights: Topic ID is missing");
                 setIsLoader(false);
+                return;
+            }
+            
+            console.log("Calling API with parameters:", {
+                class_id, course_id, chapter_id, student_id, topic_id, insightType
+            });
+            
+            const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, insightType);
+            
+            console.log("API Response:", response);
+            
+            if (response?.status === "success" && response.data) {
+                setInsightsData(response.data);
+                console.log("Insights data set:", response.data);
                 setActivePopup({
                     show: true,
                     type
                 });
-                console.log("Popup should show now with type:", type);
+            } else {
+                console.error("Error fetching student insights:", response?.message || "Unknown error");
+                alert(`Error: ${response?.message || "Failed to fetch insights"}`);
             }
-        };
+        } else {
+            console.log("Missing required parameters:", { class_id, course_id, chapter_id });
+            alert("Missing required parameters to fetch insights");
+        }
+    } catch (error) {
+        console.error("Error fetching student insights:", error);
+        alert("Error fetching insights. Please try again.");
+    } finally {
+        setIsLoader(false);
+    }
+};
+
+
+
+
+
 
 
 
@@ -2178,13 +2345,23 @@ const handleChapterPerformanceInsight = async (type) => {
 
             
 
+            {/* <ProficiencyPopupModal
+                show={activePopup.show}
+                onHide={() => setActivePopup({ show: false, type: null })}
+                type={activePopup.type}
+                insightsData={insightsData}
+                activeInsight={activeInsight}
+            /> */}
+
             <ProficiencyPopupModal
                 show={activePopup.show}
                 onHide={() => setActivePopup({ show: false, type: null })}
                 type={activePopup.type}
                 insightsData={insightsData}
                 activeInsight={activeInsight}
+                insight_type={currentInsightType} // Pass the insight type
             />
+
     
 
 

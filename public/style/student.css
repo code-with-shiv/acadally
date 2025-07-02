@@ -6777,6 +6777,127 @@ margin: 20px 0;
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Multiple selection feedback form styles */
+.dlt-feedback-options-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+
+.dlt-feedback-option {
+  display: flex;
+  align-items: center;
+  padding: 7px;
+  border-radius: 8px;
+  border: 1px solid #D1D1D1;
+  border-bottom: 3px solid #D1D1D1;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dlt-feedback-option.selected {
+  background-color: #FFF4E6;
+  border-color: #FFCA80;
+}
+
+.dlt-feedback-option-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
+  width: 32px;
+  height: 32px;
+}
+
+.dlt-feedback-option-text {
+  font-size: 14px;
+  color: #333;
+  font-weight: 500;
+}
+
+.dlt-feedback-textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  border: 1px solid #FFCA80;
+  border-radius: 8px;
+  resize: none;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.dlt-feedback-textarea:focus {
+  outline: none;
+  border-color: #FFCA80;
+  box-shadow: 0 0 0 2px rgba(140, 76, 203, 0.1);
+}
+
+.dlt-feedback-mend{
+    margin: 20px 0;
+}
+
+.dlt-feedback-mend{
+    font-size: 14px;
+    color: #383838;
+    font-weight: 600;
+    text-align: left;
+}
+
+
+
+
+
+
+
+
+
 /* ================================================= */
 /* ----------------- Responsive Page --------------- */
 /* ================================================= */

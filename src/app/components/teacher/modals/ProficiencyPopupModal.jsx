@@ -11,6 +11,7 @@ import DownloadPopup from "../../../../../public/images/teacher/downloadPopupIco
 import ComplitionPopupBook from "../../../../../public/images/teacher/complitionPopupBook.svg";
 import ArrowTrend from "../../../../../public/images/teacher/arrow-trend-up.svg";
 import RightArrow from "../../../../../public/images/teacher/rightArrow.svg";
+import { get_student_insights_pdf } from '../../../api/teacherAPI';
 
 const ProficiencyPopupModal = ({
   show,
@@ -18,7 +19,56 @@ const ProficiencyPopupModal = ({
   type,
   insightsData,
   activeInsight,
+  insight_type, 
 }) => {
+
+
+
+
+
+  // ============================================================
+  // ------------------- Download Handler -----------------------
+  // ============================================================
+ 
+  const handleDownloadPDF = async () => {
+    try {
+      const searchParams = new URLSearchParams(window.location.search);
+      const class_id = parseInt(searchParams.get('class_id'), 10);
+      const course_id = parseInt(searchParams.get('course_id'), 10);
+      const chapter_id = parseInt(searchParams.get('chapter_id'), 10);
+      const student_id = parseInt(searchParams.get('student_id'), 10) || 0;
+
+      // Use the insight_type prop directly
+      console.log('PDF Download Parameters:', {
+        class_id,
+        course_id,
+        chapter_id,
+        student_id,
+        insight_type
+      });
+
+      const response = await get_student_insights_pdf(class_id, course_id, chapter_id, student_id, insight_type);
+
+      if (response?.status === 'success' && response.data?.url) {
+        const link = document.createElement('a');
+        link.href = response.data.url;
+        link.download = '';
+        link.target = '_blank';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } else {
+        alert('Failed to download PDF. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error downloading PDF:', error);
+      alert('Error downloading PDF. Please try again.');
+    }
+  };
+
+
+
+
   // ============================================================
   // --------------- Expanded State Management ------------------
   // ============================================================
@@ -122,7 +172,7 @@ const ProficiencyPopupModal = ({
           </h3>
 
           <div style={{display:'flex', gap:'20px'}}>
-            <button className='popupDownloadbtn'>
+            <button className='popupDownloadbtn' onClick={handleDownloadPDF}>
               <Image src={DownloadPopup} alt="download" width={30} height={30} />
             </button>
             <button

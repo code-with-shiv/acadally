@@ -531,68 +531,162 @@ const StudentPerformance = () => {
     const [activeInsight, setActiveInsight] = useState(null);
     
 
-        const handleOpenPopup = async (type) => {
-            setIsLoader(true);
-            try {
-                const chapter_id = studentPerformance?.chapters?.[0]?.chapter_id || null;
-                const searchParams = new URLSearchParams(window.location.search);
-                const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
+        // const handleOpenPopup = async (type) => {
+        //     setIsLoader(true);
+        //     try {
+        //         const chapter_id = studentPerformance?.chapters?.[0]?.chapter_id || null;
+        //         const searchParams = new URLSearchParams(window.location.search);
+        //         const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
                 
-                if (class_id && course_id && student_id && chapter_id) {
-                    const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, "student_overall_level");
+        //         if (class_id && course_id && student_id && chapter_id) {
+        //             const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, "student_overall_level");
                     
-                    if (response?.status === "success" && response.data) {
-                        setInsightsData(response.data);
-                    } else {
-                        console.error("Error fetching student insights:", response?.message || "Unknown error");
-                    }
-                }
-            } catch (error) {
-                console.error("Error fetching student insights:", error);
-            } finally {
-                setIsLoader(false);
-                setActivePopup({
-                    show: true,
-                    type
-                });
-            }
-        };
+        //             if (response?.status === "success" && response.data) {
+        //                 setInsightsData(response.data);
+        //             } else {
+        //                 console.error("Error fetching student insights:", response?.message || "Unknown error");
+        //             }
+        //         }
+        //     } catch (error) {
+        //         console.error("Error fetching student insights:", error);
+        //     } finally {
+        //         setIsLoader(false);
+        //         setActivePopup({
+        //             show: true,
+        //             type
+        //         });
+        //     }
+        // };
 
         
-        const handleChapterInsightPopup = async (type) => {
-            console.log("Fetching chapter insights for type:", type);
-            setIsLoader(true);
-            try {
-                const chapter_id = studentPerformance?.chapters?.[0]?.chapter_id || null;
-                const searchParams = new URLSearchParams(window.location.search);
-                const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
+        // const handleChapterInsightPopup = async (type) => {
+        //     console.log("Fetching chapter insights for type:", type);
+        //     setIsLoader(true);
+        //     try {
+        //         const chapter_id = studentPerformance?.chapters?.[0]?.chapter_id || null;
+        //         const searchParams = new URLSearchParams(window.location.search);
+        //         const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
                 
-                if (class_id && course_id && student_id && chapter_id) {
-                    const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, "student_chapter_level");
+        //         if (class_id && course_id && student_id && chapter_id) {
+        //             const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, "student_chapter_level");
                     
-                    if (response?.status === "success" && response.data) {
-                        setInsightsData(response.data);
-                    } else {
-                        console.error("Error fetching student insights:", response?.message || "Unknown error");
-                    }
-                }
-            } catch (error) {
-                console.error("Error fetching student insights:", error);
-            } finally {
-                setIsLoader(false);
-                setActivePopup({
-                    show: true,
-                    type
-                });
-            }
-        };
+        //             if (response?.status === "success" && response.data) {
+        //                 setInsightsData(response.data);
+        //             } else {
+        //                 console.error("Error fetching student insights:", response?.message || "Unknown error");
+        //             }
+        //         }
+        //     } catch (error) {
+        //         console.error("Error fetching student insights:", error);
+        //     } finally {
+        //         setIsLoader(false);
+        //         setActivePopup({
+        //             show: true,
+        //             type
+        //         });
+        //     }
+        // };
 
 
 
 
 
         // Determine which insight to show based on type
-    useEffect(() => {
+    
+    
+    
+    
+    
+    
+
+
+
+
+
+
+        // Add this state variable with other useState declarations
+        const [currentInsightType, setCurrentInsightType] = useState(null);
+
+        // Replace the handleOpenPopup function with this:
+        const handleOpenPopup = async (type) => {
+            setIsLoader(true);
+            const insightType = "student_overall_level";
+            setCurrentInsightType(insightType); // Store the insight type
+            
+            try {
+                const chapter_id = studentPerformance?.chapters?.[0]?.chapter_id || null;
+                const searchParams = new URLSearchParams(window.location.search);
+                const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
+                
+                if (class_id && course_id && student_id && chapter_id) {
+                    const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, insightType);
+                    
+                    if (response?.status === "success" && response.data) {
+                        setInsightsData(response.data);
+                    } else {
+                        console.error("Error fetching student insights:", response?.message || "Unknown error");
+                    }
+                }
+            } catch (error) {
+                console.error("Error fetching student insights:", error);
+            } finally {
+                setIsLoader(false);
+                setActivePopup({
+                    show: true,
+                    type
+                });
+            }
+        };
+
+        // Replace the handleChapterInsightPopup function with this:
+        const handleChapterInsightPopup = async (type) => {
+            console.log("Fetching chapter insights for type:", type);
+            setIsLoader(true);
+            const insightType = "student_chapter_level";
+            setCurrentInsightType(insightType); // Store the insight type
+            
+            try {
+                const chapter_id = studentPerformance?.chapters?.[0]?.chapter_id || null;
+                const searchParams = new URLSearchParams(window.location.search);
+                const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
+                
+                if (class_id && course_id && student_id && chapter_id) {
+                    const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, insightType);
+                    
+                    if (response?.status === "success" && response.data) {
+                        setInsightsData(response.data);
+                    } else {
+                        console.error("Error fetching student insights:", response?.message || "Unknown error");
+                    }
+                }
+            } catch (error) {
+                console.error("Error fetching student insights:", error);
+            } finally {
+                setIsLoader(false);
+                setActivePopup({
+                    show: true,
+                    type
+                });
+            }
+        };
+
+
+        
+        
+        
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+        useEffect(() => {
         if (activePopup.show && activePopup.type && insightsData) {
         if (insightsData.insights && Array.isArray(insightsData.insights)) {
             const clickedInsight = insightsData.insights.find(
@@ -1110,13 +1204,23 @@ const StudentPerformance = () => {
 
 
 
+            {/* <ProficiencyPopupModal
+                show={activePopup.show}
+                onHide={() => setActivePopup({ show: false, type: null })}
+                type={activePopup.type}
+                insightsData={insightsData}
+                activeInsight={activeInsight}
+            /> */}
+
             <ProficiencyPopupModal
                 show={activePopup.show}
                 onHide={() => setActivePopup({ show: false, type: null })}
                 type={activePopup.type}
                 insightsData={insightsData}
                 activeInsight={activeInsight}
+                insight_type={currentInsightType}
             />
+
 
     
             {/* Accuracy Popup Modal */}
