@@ -15,7 +15,7 @@ import logo from "../../../../../public/images/logo.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import Loader from "../../../components/Loader";
-import LoginStudent from "../../../../../public/images/LoginStudent.svg";
+import LoginStudent from "../../../../../public/images/loginStudent.svg";
 import LoginStudentActive from "../../../../../public/images/LoginStudentActive.svg";
 import LoginTeacherActive from "../../../../../public/images/LoginTeacherActive.svg";
 import LoginLeadersActive from "../../../../../public/images/LoginLeadersActive.svg";
