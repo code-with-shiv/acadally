@@ -185,6 +185,24 @@ const usageOptions = [
 //   fetchData();
 // }, []); // Empty dependency array since this should only run once on mount
 
+
+useEffect(() => {
+  
+    const callWelcomeBackRead = async () => {
+      try {
+       const response = await axiosInstance.post("/studentapis/welcome_back_read");
+        console.log('responseresponseresponse',response?.data?.data?.flag);
+        if (response?.data && response?.data?.data?.flag == true) {
+        setDeletewelcomeback(true);
+      }
+      } catch (error) {
+        console.error("Error calling welcome_back_read:", error);
+      }
+    };
+    callWelcomeBackRead();
+  
+}, []);
+
   useEffect(() => {
     localStorage.removeItem("logintodayLogin");
       localStorage.removeItem("loginfirstTime");
@@ -573,6 +591,19 @@ const usageOptions = [
     }
   }, [loginCall]);
 
+
+  const handleWelcomeBackContinue = async () => {
+  try {
+    await axiosInstance.post("/studentapis/welcome_back_set");
+    setDeletewelcomeback(false);
+    // Optionally, refresh data or show a message here
+  } catch (error) {
+    setDeletewelcomeback(false);
+    console.error("Error calling welcome_back_set:", error);
+    
+  }
+};
+
   const handleLoginClick = (value) => {
     if (value == "firsttime") {
       localStorage.setItem("firstTime", true);
@@ -739,7 +770,7 @@ useEffect(() => {
         <>
           {/* activeTab == "home" && */}
           {data && data.status == "Success" && data.data.default == true ? (
-            <MainContent userData={userData}/>
+            <MainContent />
           ) : (
             <HomeAssignedChapter
               chapterData={data}
@@ -1433,7 +1464,7 @@ useEffect(() => {
                         <p className="modal-badge-description" style={{color:'#535353', width:'70%', margin:'0 auto', marginBottom:'20px', fontSize:'18px'}}>
                           Thank you for coming back and cancelling your deletion.
                         </p>
-                        <button className="claim-btn" >
+                        <button className="claim-btn"  onClick={handleWelcomeBackContinue}>
                         Continue
                         </button>
                       </div>

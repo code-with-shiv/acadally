@@ -31,7 +31,7 @@ const Progress = ({
   const [isLoader, setIsLoader] = useState(false);
   const studentbaseUrl = process.env.NEXT_PUBLIC_STUDENT_API_URL;
   const [isPopupOpenTooltip, setIsPopupOpenTooltip] = useState(false);
-  const [userData, setUserData] = useState(null);
+  const [userData, setUserData] = useState([]);
   const [btcpopupstartchapter, setBtcPopupStartChapter] = useState(false);
   const [reamingTopics, setReamingTopics] = useState(0);
   const [popUpStatus, setPopUpStatus] = useState(false);
@@ -133,7 +133,7 @@ const handleStartChapter = async (btcPopupStartChapterDetails) => {
         // Store in localStorage
         // console.log("User data fetched and stored in localStorage:", response.data.data);
         localStorage.setItem('userData', JSON.stringify(response.data.data));
-        // setUserData(response.data.data);
+        setUserData(response.data.data);
         
       } else {
         // setError(response.data.message || "Failed to fetch user details");
@@ -156,20 +156,6 @@ const handleStartChapter = async (btcPopupStartChapterDetails) => {
 };
 
 
-useEffect(() => {
-  if (progressData && progressData.data) {
-    const latestChapter = progressData.data.find(chapter => chapter?.latest == true);
-    if (latestChapter) {
-      console.log("Latest Chapter Data:", latestChapter);
-      setPopUpStatus(true);
-      const remainingTopics = latestChapter.total_activity - latestChapter.total_activity_completion;
-      setReamingTopics(remainingTopics);
-    }else {
-      setPopUpStatus(false);
-      setReamingTopics(0);
-    }
-  }
-}, [progressData]);
 
 useEffect(() => {
   function handleClickOutside(event) {
@@ -187,6 +173,25 @@ useEffect(() => {
     document.removeEventListener("mousedown", handleClickOutside);
   };
 }, [btcpopupstartchapter]);
+
+
+
+useEffect(() => {
+  // if (progressData && progressData.data) {
+    const latestChapter = progressData?.data?.find(chapter => chapter?.latest == true);
+    if (latestChapter) {
+      console.log('if',progressData);
+      console.log("Latest Chapter Data:", latestChapter);
+      setPopUpStatus(true);
+      const remainingTopics = latestChapter.total_activity - latestChapter.total_activity_completion;
+      setReamingTopics(remainingTopics);
+    }else {
+      console.log('else',progressData);
+      setPopUpStatus(false);
+      setReamingTopics(0);
+    }
+  // }
+}, [progressData]);
 
   return (
     <div className="progress-container">

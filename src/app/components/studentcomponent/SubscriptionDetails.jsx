@@ -420,6 +420,45 @@ console.log("User Data:", userData);
   };
 
 
+  const handleRenewNow = async () => {
+  if (!userData?.subscription_id) return;
+  setIsLoader(true);
+  try {
+    const response = await axiosInstance.post(
+      "/studentapis/subscription_reactivate",
+      { subscription_id: userData.subscription_id }
+    );
+    if (
+      response.data &&
+      response.data.status &&
+      response.data.status.toLowerCase() === "success"
+    ) {
+      // alert("Subscription reactivated successfully!");
+      // Optionally fetch updated user data here
+      try {
+        const userResponse = await axiosInstance.get('/studentapis/fetch_user_detail');
+        if (
+          userResponse.data &&
+          userResponse.data.status &&
+          userResponse.data.status.toLowerCase() === "success"
+        ) {
+          localStorage.setItem('userData', JSON.stringify(userResponse.data.data));
+          setUserData(userResponse.data.data);
+        }
+      } catch (fetchError) {
+        // Optionally handle fetch error
+      }
+    } else {
+      console.log(response.data?.message || "Failed to reactivate subscription.");
+    }
+  } catch (error) {
+    console.log(error.response?.data?.message || "Failed to reactivate subscription.");
+  } finally {
+    setIsLoader(false);
+  }
+};
+
+
   const handleFeedbackNext = async(value) => {
   const feedbackData = {
     selectedFeedbacks,
@@ -636,12 +675,13 @@ const handleDeleteAccount = async () => {
       </div>
       <div>
   {userData?.plan_name !== "yearly" ? (
-    <button className="update-payment-btn" style={{ width: '200px' }}>
+    <button className="update-payment-btn" style={{ width: '200px' }}onClick={userData?.cancel_at_cycle_end === true ? handleRenewNow : undefined}>
       {userData?.cancel_at_cycle_end === true ? "Renew Now" : "Upgrade Plan"}
     </button>
   ) : (
     userData?.cancel_at_cycle_end === true && (
-      <button className="update-payment-btn" style={{ width: '200px' }}>
+      <button className="update-payment-btn" style={{ width: '200px' }}
+       onClick={handleRenewNow}>
         Renew Now
       </button>
     )
