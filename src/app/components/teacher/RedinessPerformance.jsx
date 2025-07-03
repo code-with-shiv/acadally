@@ -30,9 +30,11 @@ import BoosterUpArrow from '../../../../public/images/studentimg/BoosterUpArrow.
 import BoosterUpBigArrow from '../../../../public/images/studentimg/BoosterUpBigArrow.svg';
 import Loader from "../../components/teacher/Loader";
 import ReportShot from '../../../../public/images/teacher/ReportShot.svg';
+import Ai_button from '../../../../public/images/teacher/Ai_Button.svg';
 import { FiChevronUp } from 'react-icons/fi';
-import { getChapter_Crq_Performance, getChapterPerformance, getChapterPerformanceBreakdown, getChapterTopicPerformance, chapter_subtopic_student_attempts, chapter_student_performance_breakdown } from '../../api/teacherAPI';
+import { getChapter_Crq_Performance, getChapterPerformance, getChapterPerformanceBreakdown, getChapterTopicPerformance, chapter_subtopic_student_attempts, chapter_student_performance_breakdown , get_student_insights , get_student_insights_pdf} from '../../api/teacherAPI';
 import ClassDropdown from "./ClassDropdown";
+import ProficiencyPopupModal from './modals/ProficiencyPopupModal';
 
 
 const RedinessPerformance = () => {
@@ -995,6 +997,385 @@ const RedinessPerformance = () => {
         }
       };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      
+    const [activePopup, setActivePopup] = useState({
+        show: false,
+        type: null
+    });
+    const [insightsData, setInsightsData] = useState(null);
+    const [activeInsight, setActiveInsight] = useState(null);
+    
+
+        // const handleChapterPerformanceInsight = async (type) => {
+        //     console.log("Performance insight called with type:", type);
+        //     setIsLoader(true);
+        //     try {
+        //         if (class_id && course_id && chapter_id) {
+        //             // Get student_id from URL parameters or use a default value
+        //             const searchParams = new URLSearchParams(window.location.search);
+        //             const student_id = parseInt(searchParams.get('student_id'), 10) || 0;
+        //             const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
+
+        //             const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, "chapter_performance_level");
+
+        //             console.log("API Response:", response);
+                    
+        //             if (response?.status === "success" && response.data) {
+        //                 setInsightsData(response.data);
+        //                 console.log("Insights data set:", response.data);
+        //             } else {
+        //                 console.error("Error fetching student insights:", response?.message || "Unknown error");
+        //             }
+        //         } else {
+        //             console.log("Missing required parameters:", { class_id, course_id, chapter_id });
+        //         }
+        //     } catch (error) {
+        //         console.error("Error fetching student insights:", error);
+        //     } finally {
+        //         setIsLoader(false);
+        //         setActivePopup({
+        //             show: true,
+        //             type
+        //         });
+        //         console.log("Popup should show now with type:", type);
+        //     }
+        // };
+
+
+
+        //     const handleTopicLevelInsight = async (type, topic_id = null) => {
+        //     console.log("Performance insight called with type:", type, "topic_id:", topic_id);
+        //     setIsLoader(true);
+        //     try {
+        //         if (class_id && course_id && chapter_id) {
+        //             // Get student_id from URL parameters or use a default value
+        //             const searchParams = new URLSearchParams(window.location.search);
+        //             const student_id = parseInt(searchParams.get('student_id'), 10) || 0; // Use 0 as default if no student_id
+                    
+        //             const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, "topic_level");
+                    
+        //             console.log("API Response:", response);
+                    
+        //             if (response?.status === "success" && response.data) {
+        //                 setInsightsData(response.data);
+        //                 console.log("Insights data set:", response.data);
+        //             } else {
+        //                 console.error("Error fetching student insights:", response?.message || "Unknown error");
+        //             }
+        //         } else {
+        //             console.log("Missing required parameters:", { class_id, course_id, chapter_id });
+        //         }
+        //     } catch (error) {
+        //         console.error("Error fetching student insights:", error);
+        //     } finally {
+        //         setIsLoader(false);
+        //         setActivePopup({
+        //             show: true,
+        //             type
+        //         });
+        //         console.log("Popup should show now with type:", type);
+        //     }
+        // };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+const [currentInsightType, setCurrentInsightType] = useState(null);
+
+const handleChapterPerformanceInsight = async (type) => {
+    console.log("Performance insight called with type:", type);
+    setIsLoader(true);
+    const insightType = "chapter_performance_level";
+    setCurrentInsightType(insightType); // Store the insight type
+    
+    try {
+        if (class_id && course_id && chapter_id) {
+            const searchParams = new URLSearchParams(window.location.search);
+            const student_id = parseInt(searchParams.get('student_id'), 10) || 0;
+            const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
+
+            const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, insightType);
+
+            console.log("API Response:", response);
+            
+            if (response?.status === "success" && response.data) {
+                setInsightsData(response.data);
+                console.log("Insights data set:", response.data);
+            } else {
+                console.error("Error fetching student insights:", response?.message || "Unknown error");
+            }
+        }
+    } catch (error) {
+        console.error("Error fetching student insights:", error);
+    } finally {
+        setIsLoader(false);
+        setActivePopup({
+            show: true,
+            type
+        });
+    }
+};
+
+
+
+
+
+// const handleTopicLevelInsight = async (type, topic_id = null) => {
+//     console.log("Performance insight called with type:", type, "topic_id:", topic_id);
+//     setIsLoader(true);
+//     const insightType = "topic_level";
+//     setCurrentInsightType(insightType); // Store the insight type
+    
+//     try {
+//         if (class_id && course_id && chapter_id) {
+//             const searchParams = new URLSearchParams(window.location.search);
+//             const student_id = parseInt(searchParams.get('student_id'), 10) || 0;
+            
+//             const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, insightType);
+            
+//             console.log("API Response:", response);
+            
+//             if (response?.status === "success" && response.data) {
+//                 setInsightsData(response.data);
+//                 console.log("Insights data set:", response.data);
+//             } else {
+//                 console.error("Error fetching student insights:", response?.message || "Unknown error");
+//             }
+//         }
+//     } catch (error) {
+//         console.error("Error fetching student insights:", error);
+//     } finally {
+//         setIsLoader(false);
+//         setActivePopup({
+//             show: true,
+//             type
+//         });
+//     }
+// };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const handleTopicLevelInsight = async (type, topic_id = null) => {
+    console.log("Performance insight called with type:", type, "topic_id:", topic_id);
+    setIsLoader(true);
+    const insightType = "topic_level";
+    setCurrentInsightType(insightType); // Store the insight type
+    
+    try {
+        if (class_id && course_id && chapter_id) {
+            const searchParams = new URLSearchParams(window.location.search);
+            const student_id = parseInt(searchParams.get('student_id'), 10) || 0;
+            
+            // Make sure topic_id is correctly passed and not null or undefined
+            if (!topic_id) {
+                console.error("Error: topic_id is required for topic_level insights");
+                alert("Cannot fetch topic insights: Topic ID is missing");
+                setIsLoader(false);
+                return;
+            }
+            
+            console.log("Calling API with parameters:", {
+                class_id, course_id, chapter_id, student_id, topic_id, insightType
+            });
+            
+            const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, insightType);
+            
+            console.log("API Response:", response);
+            
+            if (response?.status === "success" && response.data) {
+                setInsightsData(response.data);
+                console.log("Insights data set:", response.data);
+                setActivePopup({
+                    show: true,
+                    type
+                });
+            } else {
+                console.error("Error fetching student insights:", response?.message || "Unknown error");
+                alert(`Error: ${response?.message || "Failed to fetch insights"}`);
+            }
+        } else {
+            console.log("Missing required parameters:", { class_id, course_id, chapter_id });
+            alert("Missing required parameters to fetch insights");
+        }
+    } catch (error) {
+        console.error("Error fetching student insights:", error);
+        alert("Error fetching insights. Please try again.");
+    } finally {
+        setIsLoader(false);
+    }
+};
+
+
+
+
+
+
+
+
+
+
+
+        useEffect(() => {
+        if (activePopup.show && activePopup.type && insightsData) {
+        if (insightsData.insights && Array.isArray(insightsData.insights)) {
+            const clickedInsight = insightsData.insights.find(
+            insight => insight.label.toLowerCase() === activePopup.type.toLowerCase()
+            );
+            if (clickedInsight) {
+            setActiveInsight(clickedInsight);
+            }
+        }
+        }
+    }, [activePopup, insightsData]);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    const handleGoInsights = () => {
+        setIsLoader(true);
+        router.push(`/teacher/insights?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}`);
+    };
+
+
+
+
+
+
+
     return (
         <div className="class-overview-container">
             <div className="class-overview-header">
@@ -1022,7 +1403,10 @@ const RedinessPerformance = () => {
 
             <div className="reportpercent-main-container ">
 
-                <div className="reportpercentbg1">
+                <div className="reportpercentbg1"
+                    style={{cursor: selectedChapter === "performance" ? 'pointer' : 'default'}}
+                    onClick={selectedChapter === "performance" ? () => handleChapterPerformanceInsight('proficiency') : undefined}
+                >
                     <div className='metric-title-container'>
                         <span className='metric-title'>Concept Proficiency Level</span>
                         <div className="tch_repo_tooltip-container">
@@ -1080,7 +1464,10 @@ const RedinessPerformance = () => {
 
                 <div className="reportpercent-two-container" >
 
-                    <div className="reportpercentbg2" >
+                    <div className="reportpercentbg2"
+                       style={{cursor: selectedChapter === "performance" ? 'pointer' : 'default'}}
+                        onClick={selectedChapter === "performance" ? () => handleChapterPerformanceInsight('completion') : undefined}
+                     >
                         <div className='metric-title-container'>
                             <span className='metric-title'>Completion</span>
                             <div className="tch_repo_tooltip-container">
@@ -1129,8 +1516,11 @@ const RedinessPerformance = () => {
                     </div>
 
 
-                    {/* {selectedChapter === "performance" && (
-                        <div className="reportpercentbg4">
+                    {selectedChapter === "performance" && (
+                        <div className="reportpercentbg4"
+                           style={{cursor: selectedChapter === "performance" ? 'pointer' : 'default'}}
+                           onClick={selectedChapter === "performance" ? () => handleChapterPerformanceInsight('growth') : undefined}
+                        >
                             <div className='metric-title-container'>
                                 <span  className='metric-title'>Growth</span>
                                 <div className="tch_repo_tooltip-container">
@@ -1142,11 +1532,11 @@ const RedinessPerformance = () => {
                                 </div>
                             </div>
                             <div className='dfjs reportmainpercent'>
-                                <p style={{ color: '#24AD60' }}>{growth ?? 0}<span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' , marginLeft:'5px'}}>level up(s)</span></p>
+                                <p style={{ color: '#24AD60' }}>{Math.round((growth ?? 0) * 10)}<span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' , marginLeft:'5px'}}>level up(s)</span></p>
                                 <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
                             </div>
                         </div>
-                    )}  */}
+                    )} 
 
                 </div>
             </div>
@@ -1225,6 +1615,14 @@ const RedinessPerformance = () => {
 
                     <button className="reportNotAttempt" onClick={() => setShowPopup(true)} disabled={non_attempted_students?.length === 0}>Not Attempted ({non_attempted_students?.length || 0}) <FaChevronRight /> </button>
                     {/* <button className="reportNotAttempt" onClick={() => setShowPopup(true)}>Not Attempted ({non_attempted_students?.length}) <FaChevronRight /> </button> */}
+                    {selectedChapter === "performance" && (
+                        <button className="insights-button" onClick={handleGoInsights}>
+                            <Image src={Ai_button} alt="Flag" width={20} height={20} />
+                            <span className="button-text">Insights</span>
+                        </button>
+                    )}
+
+
                 </div>
             </div>
             <div>
@@ -1510,7 +1908,14 @@ const RedinessPerformance = () => {
                         {/* Overall Proficiency Level */}
                         <div className="reportpercent-main-container">
 
-                            <div className="reportpercentbg1">
+                            {/* <div className="reportpercentbg1"
+                            onClick={() => handleTopicLevelInsight('proficiency')}
+                            > */}
+
+                            <div className="reportpercentbg1"
+                            style={{ cursor: 'pointer' }}
+                                onClick={() => handleTopicLevelInsight('proficiency', topicPerformance?.topic_id)}
+                            >
                                 <div className='metric-title-container'>
                                     <span className='metric-title'>Topic Proficiency Level</span>
                                 </div>
@@ -1546,7 +1951,10 @@ const RedinessPerformance = () => {
                             <div className="reportpercent-two-container" >
 
                                 {/* Completion */}
-                                <div className="reportpercentbg2" >
+                                <div className="reportpercentbg2"
+                                style={{ cursor: 'pointer' }}
+                                onClick={() => handleTopicLevelInsight('completion', topicPerformance?.topic_id)}
+                                >
                                     <div className='metric-title-container' >
                                         <span className='metric-title'>Completion</span>
                                     </div>
@@ -1575,16 +1983,18 @@ const RedinessPerformance = () => {
                                     </div>
                                 </div>
 
-                                {/* 
-                                <div className="reportpercentbg4">
+                                <div className="reportpercentbg4"
+                                style={{ cursor: 'pointer' }}
+                                onClick={() => handleTopicLevelInsight('growth', topicPerformance?.topic_id)}
+                                >
                                     <div className='metric-title-container'>
                                         <span  className='metric-title'>Growth</span>
                                     </div>
                                     <div className='dfjs reportmainpercent'>
-                                        <p style={{ color: '#24AD60' }}>{growth ?? 0}<span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' , marginLeft:'5px'}}>level up(s)</span></p>
+                                        <p style={{ color: '#24AD60' }}>{Math.round((growth ?? 0) * 10)}<span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' , marginLeft:'5px'}}>level up(s)</span></p>
                                         <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
                                     </div>
-                                </div> */}
+                                </div>
 
 
                             </div>
@@ -1931,6 +2341,30 @@ const RedinessPerformance = () => {
                     </div>
                 </div>
             </Modal>
+
+
+            
+
+            {/* <ProficiencyPopupModal
+                show={activePopup.show}
+                onHide={() => setActivePopup({ show: false, type: null })}
+                type={activePopup.type}
+                insightsData={insightsData}
+                activeInsight={activeInsight}
+            /> */}
+
+            <ProficiencyPopupModal
+                show={activePopup.show}
+                onHide={() => setActivePopup({ show: false, type: null })}
+                type={activePopup.type}
+                insightsData={insightsData}
+                activeInsight={activeInsight}
+                insight_type={currentInsightType} // Pass the insight type
+            />
+
+    
+
+
             {isLoader ? <Loader /> : ""}
         </div>
 

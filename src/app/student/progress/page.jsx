@@ -13,7 +13,8 @@ import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Gems from "../../../../public/images/studentimg/Gems.svg";
 import RightArrow from "../../../../public/images/studentimg/RightArrow.svg";
 import { useSearchParams } from "next/navigation";
-
+import { RxCross2 } from 'react-icons/rx';
+import Bookrocket from "../../../../public/images/studentimg/bookrocket.svg";
 export default function StudentWeb() {
   const searchParams = useSearchParams();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -56,7 +57,42 @@ export default function StudentWeb() {
   const infoGemsPopupRef = useRef(null);
   const chapterIdparam = searchParams.get("chapterid");
   const courseIdparam = searchParams.get("courseid");
+const [progressCall, setProgressCall] = useState(0);
+const [freeTrialBtc2, setFreeTrialBtc2] = useState(false);
+  // Add these states in your component
+const [userData, setUserData] = useState([]);
+// const [error, setError] = useState(null);
 
+// Modified useEffect to use localStorage
+useEffect(() => {
+  const fetchUserDetails = async () => {
+    try {
+      // Check localStorage first
+      const cachedUserData = localStorage.getItem('userData');
+      if (cachedUserData) {
+        setUserData(JSON.parse(cachedUserData));
+        return;
+      }
+
+      // If no cached data, make API call
+      const response = await axiosInstance.get('/studentapis/fetch_user_detail');
+      if (response.data.status == "SUCCESS") {
+        // Store in localStorage
+        // console.log("User data fetched and stored in localStorage:", response.data.data);
+        localStorage.setItem('userData', JSON.stringify(response.data.data));
+        setUserData(response.data.data);
+        
+      } else {
+        // setError(response.data.message || "Failed to fetch user details");
+      }
+    } catch (err) {
+      // setError(err.response?.data?.message || "Error fetching user details");
+      console.error("Error fetching user details:", err);
+    }
+  };
+
+  fetchUserDetails();
+}, []);
   useEffect(() => {
     chapterIdparam ? setChapterId(chapterIdparam) : 0;
     courseIdparam ? setNewCourseId(courseIdparam) : 0;
@@ -136,7 +172,7 @@ export default function StudentWeb() {
     if (courseId > 0) {
       fetchProgress();
     }
-  }, [courseId]);
+  }, [courseId,progressCall]);
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -271,6 +307,18 @@ export default function StudentWeb() {
     }
   };
 
+// console.log("User Data:", localStorage.getItem("userData"));
+try {
+  const userData = localStorage.getItem('userData');
+  if (userData) {
+    const parsedData = JSON.parse(userData);
+    console.log("User Data:", parsedData);
+  } else {
+    console.log("No user data found in localStorage");
+  }
+} catch (error) {
+  console.error("Error parsing user data from localStorage:", error);
+}
   return (
     <div className="student_container">
       <Sidebar
@@ -313,7 +361,7 @@ export default function StudentWeb() {
         {activeTab == "progress" &&
         progressData &&
         progressData.status == "Success" ? (
-          <Progress progressData={progressData} courseId={courseId} />
+          <Progress progressData={progressData} courseId={courseId} studentId={studentId} setNewCourseId={setNewCourseId} setProgressCall={setProgressCall}/>
         ) : (
           ""
         )}
@@ -352,6 +400,44 @@ export default function StudentWeb() {
         )}
         {isLoader ? <Loader /> : ""}
       </div>
+
+      {freeTrialBtc2 && (<div className="modal-overlay">
+            <div className="b2c-modalPopup">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                  onClick={() => setFreeTrialBtc2(false)}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+              <Image
+                src={Bookrocket}
+                alt="PlantPopup"
+                style={{marginTop: "30px"}}
+              />
+              <div className="popup-content">
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "21px",
+                    width: "95%",
+                    margin: "0 auto",
+                  }}
+                >
+                 You’ve completed the chapter under your free trial.
+                </h3>
+                <p style={{margin:'10px 0px'}}>Subscribe to unlock the full experience</p>
+              </div>
+              <div className="popup-footer">
+                <button className="understood-btn">Subscribe Now</button>
+              </div>
+            </div>
+          </div>
+)}
       {isPopupOpenBuy && (
         <div className="popup-overlay">
           <div className="popup-box" ref={buyPopupRef}>

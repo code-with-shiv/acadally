@@ -793,7 +793,7 @@ const[topicidResource,settopicidResource] = useState(0);
               ></div>
             </div>
 
-            <div className="progress-bar">
+            <div className="std-progress-bar">
               <div
                 className="progress-fill"
                 style={{ width: `${progressPercentage}%` }}
@@ -1534,7 +1534,7 @@ const[topicidResource,settopicidResource] = useState(0);
                       style={{ width: `${progressClt}%` }}
                     ></div>
                   </div>
-                  <div className="progress-bar">
+                  <div className="std-progress-bar">
                     <div
                       className="progress-fill"
                       style={{ width: `${progressClt}%` }}

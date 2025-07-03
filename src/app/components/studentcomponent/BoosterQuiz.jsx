@@ -553,7 +553,7 @@ const BoosterQuiz = ({ homeId,startpaaValue ,resourceValue,pageStatus}) => {
                 style={{ width: `${progressPercentage}%` }}
               ></div>
             </div>
-            <div className="progress-bar">
+            <div className="std-progress-bar">
               <div
                 className="progress-fill"
                 style={{ width: `${progressPercentage}%` }}

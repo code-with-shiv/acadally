@@ -15,7 +15,7 @@ import ReportBadge from '../../../../public/images/teacher/ReportBadge.svg';
 import ReportBtn from '../../../../public/images/teacher/ReportBtn.svg';
 import { Modal } from "react-bootstrap";
 import ReportVector from '../../../../public/images/teacher/ReportVector.svg';
-import { student_performance, chapter_student_performance_breakdown } from '../../api/teacherAPI';
+import { student_performance, chapter_student_performance_breakdown , get_student_insights } from '../../api/teacherAPI';
 import BoosterUpArrow from '../../../../public/images/studentimg/BoosterUpArrow.svg';
 import BoosterUpBigArrow from '../../../../public/images/studentimg/BoosterUpBigArrow.svg';
 import Loader from "../../components/teacher/Loader";
@@ -32,6 +32,9 @@ import ComplitionPopupBook from '../../../../public/images/teacher/complitionPop
 import DownloadPopup from '../../../../public/images/teacher/downloadPopupIcon.svg';
 
 
+// import ProficiencyPopupModal from './modals//ProficiencyPopupModal';
+import ProficiencyPopupModal from './modals/ProficiencyPopupModal';
+
 
 const StudentPerformance = () => {
     const router = useRouter();
@@ -47,11 +50,6 @@ const StudentPerformance = () => {
     const [selectedOption, setSelectedOption] = useState(null);
     const [TopicAccuracyPopup, setTopicAccuracyPopup] = useState(null);
 
-    const [showProficiencyPopup, setShowProficiencyPopup] = useState(false);
-    const [showCompletionPopup, setShowCompletionPopup] = useState(false);
-    const [showGrowthPopup, setShowGrowthPopup] = useState(false);
-    const [expandedTopics, setExpandedTopics] = useState(false);
-    const [expandedTopic, setExpandedTopic] = useState(null);
 
     // Reference for the tooltip container
     const tooltipRef = useRef(null);
@@ -223,18 +221,17 @@ const StudentPerformance = () => {
                 if (response?.status === "success" && response.data) {
                     setStudentPerformance(response.data);
                     setIsLoader(false);
-                }else{
+                } else {
                     setIsLoader(false);
                 }
             } catch (error) {
                 console.error("Error fetching student performance:", error);
-            } finally {
             }
         };
 
         fetchPerformanceData();
     }, [class_id, course_id, student_id]);
-
+    
 
     const [activeSubtopicId, setActiveSubtopicId] = useState(null);
     const toggleSubtopic = (id) => {
@@ -479,6 +476,7 @@ const StudentPerformance = () => {
                 });
 
                 setTopicAccuracy(accuracy);
+                console.log("Student performance data:", response.data);      
             }
         } catch (error) {
             console.error("Error fetching topic performance:", error);
@@ -524,407 +522,182 @@ const StudentPerformance = () => {
 
 
 
-
-
-
-
-//     insights_response = {
-//     "status": "success",
-//     "status_code": 200,
-//     "message": "Insights data fetched successfully",
-//     "data": {
-//         "display_name": "Chapter Name",
-//         "class_name": "6-A Math",
-//         "insights": [
-//             {
-//                 "label": "Growth",
-//                 "metrics": 0.67,
-//                 "popup_data": {
-//                     "total_questions": 233,
-//                     "completion_percentage": 67,
-//                     "items": [
-//                         {
-//                             "title": "5% improvement in proficiency level has been achieved",
-//                             "type": "growth_summary",
-//                             "children": {
-//                                 "profiles": [
-//                                     {
-//                                         "name": "John Smith",
-//                                         "current_levelups": 2,
-//                                         "available_levelups": 3,
-//                                         "base_level": "critical",
-//                                         "current_level": "developing",
-//                                         "growth": 0.15,
-//                                         "progression": [
-//                                             {
-//                                                 "name": "John Smith",
-//                                                 "base_status": "critical",
-//                                                 "current_status": "developing"
-//                                             }
-//                                         ]
-//                                     },
-//                                     {
-//                                         "name": "Emily Johnson",
-//                                         "base_level": "developing",
-//                                         "current_level": "proficient",
-//                                         "growth": 0.25,
-//                                         "progression": [
-//                                             {
-//                                                 "name": "Emily Johnson",
-//                                                 "base_status": "developing",
-//                                                 "current_status": "proficient"
-//                                             }
-//                                         ]
-//                                     }
-//                                 ],
-//                                 "hexcode": "#8AB424"
-//                             }
-//                         },
-//                         {
-//                             "title": "6 students aced this chapter",
-//                             "type": "concept_list",
-//                             "children": {
-//                                 "concepts": [
-//                                     {
-//                                         "concept_title": "Algebra Basics",
-//                                         "sub_concepts": ["Variables", "Equations", "Functions"]
-//                                     },
-//                                     {
-//                                         "concept_title": "Geometry",
-//                                         "sub_concepts": ["Angles", "Triangles", "Circles"]
-//                                     }
-//                                 ],
-//                                 "hexcode": "#8AB424"
-//                             }
-//                         },
-//                         {
-//                             "title": "5 students completed more than 70% of assigned topics",
-//                             "type": "student_list",
-//                             "children": {
-//                                 "student_names": [
-//                                     "John Smith",
-//                                     "Emily Johnson",
-//                                     "Michael Brown",
-//                                     "Sarah Davis",
-//                                     "James Wilson"
-//                                 ],
-//                                 "hexcode": "#8AB424"
-//                             }
-//                         }
-//                     ]
-//                 }
-//             },
-//             {
-//                 "label": "Completion",
-//                 "metrics": 0.84,
-//                 "popup_data": {
-//                     "total_questions": 233,
-//                     "completion_percentage": 84,
-//                     "question_count": 50,
-//                     "items": [
-//                         {
-//                             "title": "Top performing students in completion",
-//                             "type": "student_list",
-//                             "children": {
-//                                 "student_names": [
-//                                     "Emily Johnson",
-//                                     "Michael Brown",
-//                                     "Sarah Davis",
-//                                     "James Wilson",
-//                                     "Anna Thompson"
-//                                 ],
-//                                 "hexcode": "#8AB424"
-//                             }
-//                         },
-//                         {
-//                             "title": "Most completed concepts",
-//                             "type": "concept_list",
-//                             "children": {
-//                                 "concepts": [
-//                                     {
-//                                         "concept_title": "Algebra",
-//                                         "sub_concepts": ["Basic Operations", "Equations"]
-//                                     },
-//                                     {
-//                                         "concept_title": "Numbers",
-//                                         "sub_concepts": ["Integers", "Decimals"]
-//                                     }
-//                                 ],
-//                                 "hexcode": "#8AB424"
-//                             }
-//                         }
-//                     ]
-//                 }
-//             },
-//             {
-//                 "label": "Proficiency",
-//                 "metrics": 0.38,
-//                 "popup_data": {
-//                     "total_questions": 233,
-//                     "completion_percentage": 38,
-//                     "items": [
-//                         {
-//                             "title": "High proficiency concepts",
-//                             "type": "concept_list",
-//                             "children": {
-//                                 "concepts": [
-//                                     {
-//                                         "concept_title": "Basic Operations",
-//                                         "sub_concepts": ["Addition", "Subtraction", "Multiplication"]
-//                                     }
-//                                 ],
-//                                 "hexcode": "#8AB424"
-//                             }
-//                         },
-//                         {
-//                             "title": "Students showing high proficiency",
-//                             "type": "student_list",
-//                             "children": {
-//                                 "student_names": [
-//                                     "John Smith",
-//                                     "Emily Johnson",
-//                                     "Michael Brown"
-//                                 ],
-//                                 "hexcode": "#8AB424"
-//                             }
-//                         }
-//                     ]
-//                 }
-//             },
-//             {
-//                 "label": "Accuracy",
-//                 "metrics": 0.87,
-//                 "items": [
-//                     {
-//                         "title": "Students demonstrate mastery in both foundational and higher-level concepts",
-//                         "type": "accuracy_summary",
-//                         "children": {
-//                             "total_questions_attempted": 90,
-//                             "overall_accuracy": 0.87,
-//                             "level_1_accuracy": 0.92,
-//                             "level_2_accuracy": 0.82
-//                         }
-//                     }
-//                 ]
-//             }
-//         ]
-//     }
-// }
-
-
-
-
-
-
-
-
+    const [activePopup, setActivePopup] = useState({
+        show: false,
+        type: null
+    });
+    const [insightsData, setInsightsData] = useState(null);
+    const [showChapterInsightPopup, setShowChapterInsightPopup] = useState(false);
+    const [activeInsight, setActiveInsight] = useState(null);
     
-    
-        const getTableRows = (names) => {
-        const rows = [];
-        for (let i = 0; i < names.length; i += 2) {
-            rows.push([
-            names[i],
-            names[i + 1] || ""
-            ]);
-        }
-        return rows;
-        };
-    
-    
-    
+
+        // const handleOpenPopup = async (type) => {
+        //     setIsLoader(true);
+        //     try {
+        //         const chapter_id = studentPerformance?.chapters?.[0]?.chapter_id || null;
+        //         const searchParams = new URLSearchParams(window.location.search);
+        //         const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
+                
+        //         if (class_id && course_id && student_id && chapter_id) {
+        //             const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, "student_overall_level");
+                    
+        //             if (response?.status === "success" && response.data) {
+        //                 setInsightsData(response.data);
+        //             } else {
+        //                 console.error("Error fetching student insights:", response?.message || "Unknown error");
+        //             }
+        //         }
+        //     } catch (error) {
+        //         console.error("Error fetching student insights:", error);
+        //     } finally {
+        //         setIsLoader(false);
+        //         setActivePopup({
+        //             show: true,
+        //             type
+        //         });
+        //     }
+        // };
+
         
-        const student_list = [
-        {
-            color: "#8AB424",
-            students: ["Jenny Wilson", "Mark Johnson", "Olivia Jones", "Ethan Brown","Liam Smith", "Olivia Jones", "Ethan Brown", "Emma Wilson"],
-            message: "4 student(s) completed more than 70% of the assigned topics",
-            label: "completed more than 70% of the assigned topics"
-        },
-        {
-            color: "#FF8A00",
-            students: ["Tom Hardy", "Amy Adams", "Nick Jonas", "Eva Green"],
-            message: "4 student(s) completed between 50% and 70% of the assigned topics",
-            label: "completed between 50% and 70% of the assigned topics"
-        },
-        {
-            color: "#535353",
-            students: ["Mia Davis", "James Miller", "Ella White", "Luke Adams"],
-            message: "4 student(s) completed between 30% and 50% of the assigned topics",
-            label: "completed between 30% and 50% of the assigned topics"
-        },
-        {
-            color: "#FD6845",
-            students: ["Chloe Martinez", "David Lee", "Sophia Clark"],
-            message: "4 student(s) completed less than 30% of the assigned topics",
-            label: "completed less than 30% of the assigned topics"
-        },
-        {
-            color: "#6166AE",
-            students: ["Liam Smith", "Olivia Jones", "Ethan Brown", "Emma Wilson"],
-            message: "4 student(s) did not attempt any topics",
-            label: "did not attempt any topics"
-        }
-        ];  
+        // const handleChapterInsightPopup = async (type) => {
+        //     console.log("Fetching chapter insights for type:", type);
+        //     setIsLoader(true);
+        //     try {
+        //         const chapter_id = studentPerformance?.chapters?.[0]?.chapter_id || null;
+        //         const searchParams = new URLSearchParams(window.location.search);
+        //         const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
+                
+        //         if (class_id && course_id && student_id && chapter_id) {
+        //             const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, "student_chapter_level");
+                    
+        //             if (response?.status === "success" && response.data) {
+        //                 setInsightsData(response.data);
+        //             } else {
+        //                 console.error("Error fetching student insights:", response?.message || "Unknown error");
+        //             }
+        //         }
+        //     } catch (error) {
+        //         console.error("Error fetching student insights:", error);
+        //     } finally {
+        //         setIsLoader(false);
+        //         setActivePopup({
+        //             show: true,
+        //             type
+        //         });
+        //     }
+        // };
+
+
+
+
+
+        // Determine which insight to show based on type
     
-        const [expandedPanel, setExpandedPanel] = useState(null);
     
-        // Update the handler:
-        const handlePanelToggle = (idx) => {
-        setExpandedPanel(prev => (prev === idx ? null : idx));
+    
+    
+    
+    
+
+
+
+
+
+
+        // Add this state variable with other useState declarations
+        const [currentInsightType, setCurrentInsightType] = useState(null);
+
+        // Replace the handleOpenPopup function with this:
+        const handleOpenPopup = async (type) => {
+            setIsLoader(true);
+            const insightType = "student_overall_level";
+            setCurrentInsightType(insightType); // Store the insight type
+            
+            try {
+                const chapter_id = studentPerformance?.chapters?.[0]?.chapter_id || null;
+                const searchParams = new URLSearchParams(window.location.search);
+                const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
+                
+                if (class_id && course_id && student_id && chapter_id) {
+                    const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, insightType);
+                    
+                    if (response?.status === "success" && response.data) {
+                        setInsightsData(response.data);
+                    } else {
+                        console.error("Error fetching student insights:", response?.message || "Unknown error");
+                    }
+                }
+            } catch (error) {
+                console.error("Error fetching student insights:", error);
+            } finally {
+                setIsLoader(false);
+                setActivePopup({
+                    show: true,
+                    type
+                });
+            }
         };
+
+        // Replace the handleChapterInsightPopup function with this:
+        const handleChapterInsightPopup = async (type) => {
+            console.log("Fetching chapter insights for type:", type);
+            setIsLoader(true);
+            const insightType = "student_chapter_level";
+            setCurrentInsightType(insightType); // Store the insight type
+            
+            try {
+                const chapter_id = studentPerformance?.chapters?.[0]?.chapter_id || null;
+                const searchParams = new URLSearchParams(window.location.search);
+                const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
+                
+                if (class_id && course_id && student_id && chapter_id) {
+                    const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, insightType);
+                    
+                    if (response?.status === "success" && response.data) {
+                        setInsightsData(response.data);
+                    } else {
+                        console.error("Error fetching student insights:", response?.message || "Unknown error");
+                    }
+                }
+            } catch (error) {
+                console.error("Error fetching student insights:", error);
+            } finally {
+                setIsLoader(false);
+                setActivePopup({
+                    show: true,
+                    type
+                });
+            }
+        };
+
+
+        
+        
+        
     
-        function hexToRgba(hex, alpha = 0.3) {
-        let c = hex.replace('#', '');
-        if (c.length === 3) c = c.split('').map(x => x + x).join('');
-        const num = parseInt(c, 16);
-        return `rgba(${(num >> 16) & 255},${(num >> 8) & 255},${num & 255},${alpha})`;
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+        useEffect(() => {
+        if (activePopup.show && activePopup.type && insightsData) {
+        if (insightsData.insights && Array.isArray(insightsData.insights)) {
+            const clickedInsight = insightsData.insights.find(
+            insight => insight.label.toLowerCase() === activePopup.type.toLowerCase()
+            );
+            if (clickedInsight) {
+            setActiveInsight(clickedInsight);
+            }
         }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-//     const topicsData = {
-//     color: '#FF8A00',
-//     title: 'More topics in 2 chapter(s) need to be attempted',
-//     chapters: [
-//         {
-//             title: 'Integers',
-//             subtopics: [
-//                 'Understanding area',
-//                 'Comparison of large numbers',
-//                 'Indian and international system of numeration',
-//                 'Comparison of large numbers'
-//             ]
-//         },
-//         {
-//             title: 'Knowing Our Numbers',
-//             subtopics: ['Large Numbers', 'Place Values', 'Number System']
-//         },
-//         {
-//             title: 'Whole Numbers',
-//             subtopics: ['Natural Numbers', 'Properties', 'Operations']
-//         },
-//         {
-//             title: 'Playing with numbers',
-//             subtopics: ['Factors', 'Multiples', 'Prime Numbers']
-//         },
-//         {
-//             title: 'Basic geometrical ideas',
-//             subtopics: ['Points', 'Lines', 'Shapes']
-//         }
-//     ]
-// };
-
-
-
-
-
-    //     const growthData = [
-    //   {
-    //     title: "21% improvement in proficiency level has been achieved",
-    //     color: "#8AB424",
-    //     students: [
-    //       { 
-    //         name: 'Arsh Jijotiya', 
-    //         levelUps: '4/6', 
-    //         percentage: '67%', 
-    //         items: [
-    //           { topic: 'Reproduction in...', status: 'Critical', progress: '24%', achieved: 'Proficient' },
-    //           { topic: 'Reproduction in...', status: 'Critical', progress: '24%', achieved: 'Proficient' },
-    //           { topic: 'Reproduction in...', status: 'Critical', progress: '24%', achieved: 'Proficient' },
-    //           { topic: 'Reproduction in...', status: 'Critical', progress: '24%', achieved: 'Proficient' }
-    //         ]
-    //       },
-    //       {
-    //         name: 'Arsh Jijotiya',
-    //         levelUps: '4/6',
-    //         percentage: '67%',
-    //         items: [
-    //           { topic: 'Photosynthesis...', status: 'Critical', progress: '30%', achieved: 'Proficient' },
-    //           { topic: 'Cell Division...', status: 'Critical', progress: '28%', achieved: 'Proficient' }
-    //         ]
-    //       }
-    //       // Add more students as needed
-    //     ]
-    //   },
-    //   {
-    //     title: "21% improvement in proficiency level has been achieved",
-    //     color: "#FF8A00",
-    //     students: [
-    //       {
-    //         name: 'Arsh Jijotiya',
-    //         levelUps: '4/6',
-    //         percentage: '67%',
-    //         items: [
-    //           { topic: 'Photosynthesis...', status: 'Critical', progress: '30%', achieved: 'Proficient' },
-    //           { topic: 'Cell Division...', status: 'Critical', progress: '28%', achieved: 'Proficient' }
-    //         ]
-    //       }
-    //       // Add more students as needed
-    //     ]
-    //   },
-    //   {
-    //     title: "21% improvement in proficiency level has been achieved",
-    //     color: "#6166AE",
-    //     students: [
-    //       {
-    //         name: 'Arsh Jijotiya',
-    //         levelUps: '4/6',
-    //         percentage: '67%',
-    //         items: [
-    //           { topic: 'Genetics...', status: 'Critical', progress: '35%', achieved: 'Master' },
-    //           { topic: 'Evolution...', status: 'Critical', progress: '40%', achieved: 'Master' }
-    //         ]
-    //       },
-    //       {
-    //         name: 'Arsh Jijotiya',
-    //         levelUps: '4/6',
-    //         percentage: '67%',
-    //         items: [
-    //           { topic: 'Photosynthesis...', status: 'Critical', progress: '30%', achieved: 'Proficient' },
-    //           { topic: 'Cell Division...', status: 'Critical', progress: '28%', achieved: 'Proficient' }
-    //         ]
-    //       },
-    //       {
-    //         name: 'Arsh Jijotiya',
-    //         levelUps: '4/6',
-    //         percentage: '67%',
-    //         items: [
-    //           { topic: 'Photosynthesis...', status: 'Critical', progress: '30%', achieved: 'Proficient' },
-    //           { topic: 'Cell Division...', status: 'Critical', progress: '28%', achieved: 'Proficient' }
-    //         ]
-    //       }
-    //       // Add more students as needed
-    //     ]
-    //   }
-    // ];
-    
-    
-    
-     const [expandedBox, setExpandedBox] = useState(null);
-      const [expandedStudent, setExpandedStudent] = useState(null);
-    
-    
-    
-
-
+        }
+    }, [activePopup, insightsData]);
 
 
 
@@ -947,7 +720,9 @@ const StudentPerformance = () => {
             {/* Overall Performance Cards */}
             <div className="reportpercent-main-container">
                 {/* Proficiency Level */}
-                <div className="reportpercentbg1" onClick={() => setShowProficiencyPopup(true)} style={{cursor:'pointer'}} >
+                <div className="reportpercentbg1" 
+                onClick={() => handleOpenPopup('proficiency')}
+                style={{cursor:'pointer'}} >
                     <div className='metric-title-container'>
                         <span className='metric-title'>Overall Proficiency Level</span>
                         <div className="tch_repo_tooltip-container">
@@ -991,7 +766,9 @@ const StudentPerformance = () => {
 
                 <div className="reportpercent-two-container">
 
-                    <div className="reportpercentbg2" onClick={() => setShowCompletionPopup(true)} style={{cursor:'pointer'}} >
+                    <div className="reportpercentbg2"
+                    onClick={() => handleOpenPopup('completion')}
+                    style={{cursor:'pointer'}} >
                         <div className='metric-title-container'>
                             <span className='metric-title'>Completion</span>
                             <div className="tch_repo_tooltip-container">
@@ -1044,7 +821,9 @@ const StudentPerformance = () => {
                         )}
                     </div>
 
-                    {/* <div className="reportpercentbg4" onClick={() => setShowGrowthPopup(true)} style={{cursor:'pointer'}} >
+                    <div className="reportpercentbg4"
+                    onClick={() => handleOpenPopup('growth')}
+                    style={{cursor:'pointer'}} >
                         <div className='metric-title-container'>
                             <span  className='metric-title'>Growth</span>
                             <div className="tch_repo_tooltip-container">
@@ -1056,10 +835,10 @@ const StudentPerformance = () => {
                             </div>
                         </div>
                         <div className='dfjs reportmainpercent'>
-                            <p style={{ color: '#24AD60' }}>{studentPerformance?.growth ?? 0}<span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' , marginLeft:'5px'}}>level up(s)</span></p>
+                            <p style={{ color: '#24AD60' }}>{Math.round((studentPerformance?.growth ?? 0) * 10)}<span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' , marginLeft:'5px'}}>level up(s)</span></p>
                             <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
                         </div>
-                    </div> */}
+                    </div>
 
                 </div>
             </div>
@@ -1236,6 +1015,12 @@ const StudentPerformance = () => {
                 </div>
             </Modal>
             
+
+
+
+            {/* ========================================================== */}
+            {/* --------------- Student Performance Popup ---------------- */}
+            {/* ========================================================== */}
             {isStudentPopupOpen && (
                 <div className="triangle-popup-overlay">
                     <div className="triangle-popup-box">
@@ -1283,9 +1068,12 @@ const StudentPerformance = () => {
                             <div className="reportpercent-main-container ">
 
 
-                                <div className="reportpercentbg1">
+                                <div className="reportpercentbg1"
+                                    style={{ cursor: 'pointer' }}
+                                    onClick={() => handleChapterInsightPopup('proficiency')}
+                                >
                                     <div className='metric-title-container'>
-                                        <span className='metric-title'>Chapter Proficiency Level</span>
+                                        <span className='metric-title'>Chapter Proficiency Levelllll</span>
                                     </div>
                                     <div style={{ width: '100%' }}>
                                         <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
@@ -1329,7 +1117,10 @@ const StudentPerformance = () => {
 
                                 <div className="reportpercent-two-container">
 
-                                    <div  className="reportpercentbg2" >
+                                    <div  className="reportpercentbg2" 
+                                    style={{ cursor: 'pointer' }}
+                                     onClick={() => handleChapterInsightPopup('completion')}
+                                    >
                                         <div className='metric-title-container'  >
                                             <span className='metric-title'>Completion</span>
                                         </div>
@@ -1360,7 +1151,10 @@ const StudentPerformance = () => {
                                     </div>
 
                                 
-                                    {/* <div className="reportpercentbg4">
+                                    <div className="reportpercentbg4"
+                                    style={{ cursor: 'pointer' }}
+                                     onClick={() => handleChapterInsightPopup('growth')}
+                                    >
                                         <div className='metric-title-container'>
                                             <span  className='metric-title'>Growth</span>
                                             <div className="tch_repo_tooltip-container">
@@ -1372,10 +1166,10 @@ const StudentPerformance = () => {
                                             </div>
                                         </div>
                                         <div className='dfjs reportmainpercent'>
-                                            <p style={{ color: '#24AD60' }}>{studentData?.growth ?? 0}<span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' , marginLeft:'5px'}}>level up(s)</span></p>
+                                            <p style={{ color: '#24AD60' }}>{Math.round((studentData?.growth ?? 0) * 10)}<span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' , marginLeft:'5px'}}>level up(s)</span></p>
                                             <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
                                         </div>
-                                    </div> */}
+                                    </div>
 
                                 </div>
                             </div>
@@ -1410,339 +1204,24 @@ const StudentPerformance = () => {
 
 
 
-            {/* Proficiency Popup Modal */}
-            {/* <Modal show={showProficiencyPopup} onHide={() => setShowProficiencyPopup(false)} centered>
-                <div className="tch-modal-content">
-                    <div className="dfjs ">
-                        <h3 className=" ">Proficiency</h3>
-            
-                        <div style={{display:'flex', gap:'20px'}}>
-                            <button
-                            className='popupDownloadbtn'
-                            >
-                                <Image src={DownloadPopup} alt="book" width={30} height={30} />
-                            </button>
-                            <button
-                                className="close-button"
-                                onClick={() => setShowProficiencyPopup(false)}
-                            >
-                                <RxCross2 />
-                            </button>
-                        </div>
-                    </div>
-            
-            
-            
-                    <div className="growth-summary">
-                        {growthData.map((box, boxIndex) => (
-                            <div
-                            key={boxIndex}
-                            className="popup-summary-box"
-                            style={{
-                                border: `1px solid ${box.color}`,
-                                backgroundColor: `${box.color}10`,
-                            }}
-                            >
-                            <div
-                                className="popup-summary-header"
-                                onClick={() => setExpandedBox(expandedBox === boxIndex ? null : boxIndex)}
-                            >
-                                <h4 >{box.title}</h4>
-                                <FiChevronDown
-                                style={{
-                                    transform: expandedBox === boxIndex ? 'rotate(180deg)' : 'rotate(0deg)',
-                                    transition: 'transform 0.3s ease'
-                                }}
-                                />
-                            </div>
-                    
-                            {expandedBox === boxIndex && (
-                                <div className="popup-student-list">
-                                {box.students.map((student, studentIndex) => (
-                                    <div
-                                    key={studentIndex}
-                                    className="popup-student-item"
-                                    >
-                                    <div
-                                        className="popup-student-header"
-                                        onClick={() => setExpandedStudent(
-                                        expandedStudent === `${boxIndex}-${studentIndex}` 
-                                            ? null 
-                                            : `${boxIndex}-${studentIndex}`
-                                        )}
-                                    >
-                                        <div className="popup-student-info">
-                                        <div className="popup-vertical-line" style={{ backgroundColor: box.color }}></div>
-                                        <span style={{ fontWeight: '600', color: '#4B4B4B' }}>{student.name}</span>
-                                        </div>
-                    
-                                        <div className="popup-student-info">
-                                            <span style={{ color: '#666' }}>{student.levelUps} level ups</span>
-                                        <span 
-                                            className="percentage-badge"
-                                        >
-                                            {student.percentage}
-                                            <Image src={ArrowTrend} alt="Issue" width={20} height={20} />
-                                        </span>
-                                        <FiChevronDown
-                                        style={{
-                                            transform: expandedStudent === `${boxIndex}-${studentIndex}` ? 'rotate(180deg)' : 'rotate(0deg)',
-                                            transition: 'transform 0.3s ease'
-                                        }}
-                                        />
-                                        </div>
-                                    
-                                    </div>
-                    
-                                    {expandedStudent === `${boxIndex}-${studentIndex}` && (
-                                        <div className="topic-list">
-                                        {student.items.map((item, idx) => (
-                                            <div 
-                                            key={idx} 
-                                            className="topic-list-progress-item"
-                                            style={{
-                                                    padding: '8px',
-                                                    borderBottom: idx !== student.items.length - 1 ? '1px solid #eee' : 'none',
-                                                    fontSize: '13px',
-                                                    color: '#666'
-                                                }}
-                                            >
-                                            <h4 >{item.topic}</h4>
-                    
-                                            <div className="popup-student-info" style={{gap:'5px'}}>
-                                                <span className='criticalbtnStyle'>
-                                                    {item.status}
-                                                </span>
-                                                <span style={{ color: '#666' }}>{item.progress}</span>
-                                                <span ><Image src={RightArrow} alt="Arrow" width={20} height={20} /></span>
-                                                <span 
-                                                className='proficientbtnStyle'>
-                                                    {item.achieved}
-                                                </span>
-                                            </div>
-                                            </div>
-                                        ))}
-                                        </div>
-                                    )}
-                                    </div>
-                                ))}
-                                </div>
-                            )}
-                            </div>
-                        ))}
-                    </div>
-            
-    
+            {/* <ProficiencyPopupModal
+                show={activePopup.show}
+                onHide={() => setActivePopup({ show: false, type: null })}
+                type={activePopup.type}
+                insightsData={insightsData}
+                activeInsight={activeInsight}
+            /> */}
 
-                    <div className="concept-list-container">
-                        <div
-                            className="popup-summary-box"
-                            style={{
-                                border: `1px solid ${topicsData.color}`,
-                                backgroundColor: `${topicsData.color}10`,
-                            }}
-                        >
-                            <div
-                                className="popup-summary-header"
-                                onClick={() => setExpandedTopics(prev => !prev)}
-                            >
-                                <h4>{topicsData.title}</h4>
-                                <FiChevronDown
-                                    style={{
-                                        transform: expandedTopics ? 'rotate(180deg)' : 'rotate(0deg)',
-                                        transition: 'transform 0.3s ease'
-                                    }}
-                                />
-                            </div>
-
-                            {expandedTopics && (
-                                <div className="popup-student-list">
-                                    {topicsData.chapters.map((topic, index) => (
-                                        <div
-                                            key={index}
-                                            className="popup-student-item"
-                                        >
-                                            <div
-                                                className="popup-student-header"
-                                                onClick={() => setExpandedTopic(expandedTopic === index ? null : index)}
-                                            >
-                                                <div className="popup-student-info">
-                                                    <div 
-                                                        className="popup-vertical-line" 
-                                                        style={{ backgroundColor: topicsData.color }}
-                                                    ></div>
-                                                    <span style={{ fontWeight: '600', color: '#4B4B4B' }}>
-                                                        {topic.title}
-                                                    </span>
-                                                </div>
-                                                <FiChevronDown
-                                                    style={{
-                                                        transform: expandedTopic === index ? 'rotate(180deg)' : 'rotate(0deg)',
-                                                        transition: 'transform 0.3s ease'
-                                                    }}
-                                                />
-                                            </div>
-
-                                            {expandedTopic === index && topic.subtopics.length > 0 && (
-                                                <div className="topic-list">
-                                                    {topic.subtopics.map((subtopic, idx) => (
-                                                        <div
-                                                            key={idx}
-                                                            className="topic-list-progress-item"
-                                                            style={{
-                                                                padding: '8px',
-                                                                borderBottom: idx !== topic.subtopics.length - 1 ? '1px solid #eee' : 'none',
-                                                                fontSize: '13px',
-                                                                color: '#666'
-                                                            }}
-                                                        >
-                                                            {subtopic}
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            )}
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
-                
-                    <div className='multi-panel-container'>
-                        {student_list.map((panel, idx) => (
-                            <div
-                                key={idx}
-                                style={{
-                                    border: `1px solid ${panel.color}`,
-                                    borderRadius: '8px',
-                                    padding: '10px',
-                                    marginBottom: '15px',
-                                    backgroundColor: hexToRgba(panel.color, 0.1),
-                                    cursor: 'pointer',
-                                    userSelect: 'none',
-                                }}
-                                onClick={() => handlePanelToggle(idx)}
-                            >
-                                <div style={{ fontWeight: '700', fontSize: '14px', color: '#4B4B4B', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <span style={{ width: '80%', textAlign: 'left' }}>{panel.message}</span>
-                                    <FiChevronDown style={{ transform: expandedPanel === idx ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.3s ease' }} />
-                                </div>
-
-                                {expandedPanel === idx && (
-                                    <div>
-                                        <table style={{ width: '100%', marginTop: '10px', borderCollapse: 'collapse' }}>
-                                            <tbody>
-                                                {getTableRows(panel.students).map(([left, right], i) => (
-                                                    <tr key={i} style={{ backgroundColor: i % 2 ? hexToRgba(panel.color, 0.2) : '#FFFFFF' }}>
-                                                        <td style={{ border: `1px solid ${panel.color}`, padding: '5px', textAlign: 'center', color: '#535353', fontSize: '14px' }}>{left}</td>
-                                                        <td style={{ border: `1px solid ${panel.color}`, padding: '5px', textAlign: 'center', color: '#535353', fontSize: '14px' }}>{right}</td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                )}
-                            </div>
-                        ))}
-                    </div>
-
-                </div>
-            </Modal> */}
+            <ProficiencyPopupModal
+                show={activePopup.show}
+                onHide={() => setActivePopup({ show: false, type: null })}
+                type={activePopup.type}
+                insightsData={insightsData}
+                activeInsight={activeInsight}
+                insight_type={currentInsightType}
+            />
 
 
-            {/* Completion Popup Modal */}
-            {/* <Modal show={showCompletionPopup} onHide={() => setShowCompletionPopup(false)} centered>
-                <div className="tch-modal-content">
-
-                    <div className="dfjs ">
-                        <h3 className=" ">Completion</h3>
-
-                        <div style={{display:'flex', gap:'20px'}}>
-                            <button
-                            className='popupDownloadbtn'
-                            >
-                                <Image src={DownloadPopup} alt="book" width={30} height={30} />
-                            </button>
-                            <button
-                                className="close-button"
-                                onClick={() => setShowCompletionPopup(false)}
-                            >
-                                <RxCross2 />
-                            </button>
-                        </div>
-                    </div>
-
-
-
-                    <div className="progress-list" style={{ marginTop: '20px' }}>
-                        <div className="progress-item">
-                                <div className="progress-info">
-                                    <div>
-                                        <Image src={ComplitionPopupBook} alt="book" width={40} height={40} />
-                                    </div>
-                                    <p className="ReportPopupTitle" style={{ textAlign: 'left' }}>Total Questions Attempted: <span style={{fontWeight:'800' , color:'#6166AE'}}>233</span></p>
-                                </div>
-                                <div>
-                                    <div style={{ width: 40 }}>
-                                        <CircularProgressbar
-                                            strokeWidth={14}
-                                            value={30}
-                                            text={"30%"}
-                                            styles={buildStyles({
-                                                textSize: '24px',
-                                                pathColor: '#6166AE',
-                                                textColor: '#6166AE',
-                                                trailColor: '#E0E0E0',
-                                            })}
-                                        />
-                                    </div>
-                                </div>
-                        </div>
-                    </div>
-
-
-                    <div style={{ marginTop: '30px' }} className='multi-panel-container'>
-
-                        {student_list.map((panel, idx) => (
-                            <div
-                                key={idx}
-                                style={{
-                                border: `1px solid ${panel.color}`,
-                                borderRadius: '8px',
-                                padding: '10px',
-                                marginBottom: '15px',
-                                backgroundColor: hexToRgba(panel.color, 0.1),
-                                cursor: 'pointer',
-                                userSelect: 'none',
-                                }}
-                                onClick={() => handlePanelToggle(idx)}
-                            >
-                                <div style={{ fontWeight: '700', fontSize: '14px', color: '#4B4B4B', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <span style={{ width: '80%', textAlign: 'left' }}>{panel.message}</span>
-                                <FiChevronDown style={{ transform: expandedPanel === idx ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.3s ease' }} />
-                                </div>
-
-                                {expandedPanel === idx && (
-                                <div>
-                                    <table style={{ width: '100%', marginTop: '10px', borderCollapse: 'collapse' }}>
-                                    <tbody>
-                                        {getTableRows(panel.students).map(([left, right], i) => (
-                                        <tr key={i} style={{ backgroundColor: i % 2 ? hexToRgba(panel.color, 0.2) : '#FFFFFF' }}>
-                                            <td style={{ border: `1px solid ${panel.color}`, padding: '5px', textAlign: 'center', color: '#535353', fontSize: '14px' }}>{left}</td>
-                                            <td style={{ border: `1px solid ${panel.color}`, padding: '5px', textAlign: 'center', color: '#535353', fontSize: '14px' }}>{right}</td>
-                                        </tr>
-                                        ))}
-                                    </tbody>
-                                    </table>
-                                </div>
-                                )}
-                            </div>
-                        ))}
-
-                    </div>
-                </div>
-            </Modal> */}
     
             {/* Accuracy Popup Modal */}
             <Modal show={TopicAccuracyPopup} onHide={() => setTopicAccuracyPopup(false)} centered>
@@ -1782,253 +1261,6 @@ const StudentPerformance = () => {
                 </div>
             </Modal>
     
-
-
-            {/* Growth Popup Modal */}
-            {/* <Modal show={showGrowthPopup} onHide={() => setShowGrowthPopup(false)} centered>
-                <div className="tch-modal-content">
-                    <div className="dfjs ">
-                        <h3 className=" ">Growth</h3>
-            
-                        <div style={{display:'flex', gap:'20px'}}>
-                            <button
-                            className='popupDownloadbtn'
-                            >
-                                <Image src={DownloadPopup} alt="book" width={30} height={30} />
-                            </button>
-                            <button
-                                className="close-button"
-                                onClick={() => setShowGrowthPopup(false)}
-                            >
-                                <RxCross2 />
-                            </button>
-                        </div>
-                    </div>
-            
-            
-            
-            
-                <div className="growth-summary">
-                {growthData.map((box, boxIndex) => (
-                    <div
-                    key={boxIndex}
-                    className="popup-summary-box"
-                    style={{
-                        border: `1px solid ${box.color}`,
-                        backgroundColor: `${box.color}10`,
-                    }}
-                    >
-                    <div
-                        className="popup-summary-header"
-                        onClick={() => setExpandedBox(expandedBox === boxIndex ? null : boxIndex)}
-                    >
-                        <h4 >{box.title}</h4>
-                        <FiChevronDown
-                        style={{
-                            transform: expandedBox === boxIndex ? 'rotate(180deg)' : 'rotate(0deg)',
-                            transition: 'transform 0.3s ease'
-                        }}
-                        />
-                    </div>
-            
-                    {expandedBox === boxIndex && (
-                        <div className="popup-student-list">
-                        {box.students.map((student, studentIndex) => (
-                            <div
-                            key={studentIndex}
-                            className="popup-student-item"
-                            >
-                            <div
-                                className="popup-student-header"
-                                onClick={() => setExpandedStudent(
-                                expandedStudent === `${boxIndex}-${studentIndex}` 
-                                    ? null 
-                                    : `${boxIndex}-${studentIndex}`
-                                )}
-                            >
-                                <div className="popup-student-info">
-                                <div className="popup-vertical-line" style={{ backgroundColor: box.color }}></div>
-                                <span style={{ fontWeight: '600', color: '#4B4B4B' }}>{student.name}</span>
-                                </div>
-            
-                                <div className="popup-student-info">
-                                    <span style={{ color: '#666' }}>{student.levelUps} level ups</span>
-                                <span 
-                                    className="percentage-badge"
-                                >
-                                    {student.percentage}
-                                    <Image src={ArrowTrend} alt="Issue" width={20} height={20} />
-                                </span>
-                                <FiChevronDown
-                                style={{
-                                    transform: expandedStudent === `${boxIndex}-${studentIndex}` ? 'rotate(180deg)' : 'rotate(0deg)',
-                                    transition: 'transform 0.3s ease'
-                                }}
-                                />
-                                </div>
-                            
-                            </div>
-            
-                            {expandedStudent === `${boxIndex}-${studentIndex}` && (
-                                <div className="topic-list">
-                                {student.items.map((item, idx) => (
-                                    <div 
-                                    key={idx} 
-                                    className="topic-list-progress-item"
-                                    style={{
-                                            padding: '8px',
-                                            borderBottom: idx !== student.items.length - 1 ? '1px solid #eee' : 'none',
-                                            fontSize: '13px',
-                                            color: '#666'
-                                        }}
-                                    >
-                                    <h4 >{item.topic}</h4>
-            
-                                    <div className="popup-student-info" style={{gap:'5px'}}>
-                                        <span className='criticalbtnStyle'>
-                                            {item.status}
-                                        </span>
-                                        <span style={{ color: '#666' }}>{item.progress}</span>
-                                        <span ><Image src={RightArrow} alt="Arrow" width={20} height={20} /></span>
-                                        <span 
-                                        className='proficientbtnStyle'>
-                                            {item.achieved}
-                                        </span>
-                                    </div>
-                                    </div>
-                                ))}
-                                </div>
-                            )}
-                            </div>
-                        ))}
-                        </div>
-                    )}
-                    </div>
-                ))}
-                </div>
-            
-        
-                <div className="concept-list-container">
-                    <div
-                        className="popup-summary-box"
-                        style={{
-                            border: `1px solid ${topicsData.color}`,
-                            backgroundColor: `${topicsData.color}10`,
-                        }}
-                    >
-                        <div
-                            className="popup-summary-header"
-                            onClick={() => setExpandedTopics(prev => !prev)}
-                        >
-                            <h4>{topicsData.title}</h4>
-                            <FiChevronDown
-                                style={{
-                                    transform: expandedTopics ? 'rotate(180deg)' : 'rotate(0deg)',
-                                    transition: 'transform 0.3s ease'
-                                }}
-                            />
-                        </div>
-
-                        {expandedTopics && (
-                            <div className="popup-student-list">
-                                {topicsData.chapters.map((topic, index) => (
-                                    <div
-                                        key={index}
-                                        className="popup-student-item"
-                                    >
-                                        <div
-                                            className="popup-student-header"
-                                            onClick={() => setExpandedTopic(expandedTopic === index ? null : index)}
-                                        >
-                                            <div className="popup-student-info">
-                                                <div 
-                                                    className="popup-vertical-line" 
-                                                    style={{ backgroundColor: topicsData.color }}
-                                                ></div>
-                                                <span style={{ fontWeight: '600', color: '#4B4B4B' }}>
-                                                    {topic.title}
-                                                </span>
-                                            </div>
-                                            <FiChevronDown
-                                                style={{
-                                                    transform: expandedTopic === index ? 'rotate(180deg)' : 'rotate(0deg)',
-                                                    transition: 'transform 0.3s ease'
-                                                }}
-                                            />
-                                        </div>
-
-                                        {expandedTopic === index && topic.subtopics.length > 0 && (
-                                            <div className="topic-list">
-                                                {topic.subtopics.map((subtopic, idx) => (
-                                                    <div
-                                                        key={idx}
-                                                        className="topic-list-progress-item"
-                                                        style={{
-                                                            padding: '8px',
-                                                            borderBottom: idx !== topic.subtopics.length - 1 ? '1px solid #eee' : 'none',
-                                                            fontSize: '13px',
-                                                            color: '#666'
-                                                        }}
-                                                    >
-                                                        {subtopic}
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                </div>
-
-
-
-            
-                <div className='multi-panel-container'>
-                    {student_list.map((panel, idx) => (
-                        <div
-                            key={idx}
-                            style={{
-                                border: `1px solid ${panel.color}`,
-                                borderRadius: '8px',
-                                padding: '10px',
-                                marginBottom: '15px',
-                                backgroundColor: hexToRgba(panel.color, 0.1),
-                                cursor: 'pointer',
-                                userSelect: 'none',
-                            }}
-                            onClick={() => handlePanelToggle(idx)}
-                        >
-                            <div style={{ fontWeight: '700', fontSize: '14px', color: '#4B4B4B', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <span style={{ width: '80%', textAlign: 'left' }}>{panel.message}</span>
-                                <FiChevronDown style={{ transform: expandedPanel === idx ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.3s ease' }} />
-                            </div>
-
-                            {expandedPanel === idx && (
-                                <div>
-                                    <table style={{ width: '100%', marginTop: '10px', borderCollapse: 'collapse' }}>
-                                        <tbody>
-                                            {getTableRows(panel.students).map(([left, right], i) => (
-                                                <tr key={i} style={{ backgroundColor: i % 2 ? hexToRgba(panel.color, 0.2) : '#FFFFFF' }}>
-                                                    <td style={{ border: `1px solid ${panel.color}`, padding: '5px', textAlign: 'center', color: '#535353', fontSize: '14px' }}>{left}</td>
-                                                    <td style={{ border: `1px solid ${panel.color}`, padding: '5px', textAlign: 'center', color: '#535353', fontSize: '14px' }}>{right}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            )}
-                        </div>
-                    ))}
-                </div>
-
-
-
-                </div>
-            </Modal> */}
-
-
             {isLoader ? <Loader /> : ""}
         </div>
     );

@@ -4364,7 +4364,7 @@ mjx-mtd {
 .popup-student-info{
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 5px;
 }
 .percentage-badge{
   background-color: #CCEFDC;
@@ -4424,6 +4424,225 @@ mjx-mtd {
 .FiChevronDown {
   transition: transform 0.3s ease;
 }
+
+
+
+  .insights-button {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 20px;
+      background: linear-gradient(45deg, #7396ED, #6866C2, #8B61AE, #7396ED);
+      background-size: 400% 400%;
+      border: none;
+      border-radius: 50px;
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 30px rgba(115, 150, 237, 0.3);
+      animation: gradientShift 4s ease-in-out infinite, float 3s ease-in-out infinite;
+      overflow: hidden;
+  }
+
+  .insights-button:hover {
+      box-shadow: 0 20px 40px rgba(115, 150, 237, 0.4);
+      animation: gradientShift 2s ease-in-out infinite, pulse 1.5s ease-in-out infinite;
+  }
+
+  .insights-button:active {
+      transform: translateY(-1px) scale(0.98);
+      box-shadow: 0 15px 35px rgba(115, 150, 237, 0.5);
+  }
+
+  @keyframes gradientShift {
+      0% {
+          background-position: 0% 50%;
+      }
+      50% {
+          background-position: 100% 50%;
+      }
+      100% {
+          background-position: 0% 50%;
+      }
+  }
+
+  @keyframes float {
+      0%, 100% {
+          transform: translateY(0px);
+      }
+      50% {
+          transform: translateY(-5px);
+      }
+  }
+
+  @keyframes pulse {
+      0% {
+          box-shadow: 0 20px 40px rgba(115, 150, 237, 0.4);
+      }
+      50% {
+          box-shadow: 0 25px 50px rgba(115, 150, 237, 0.6);
+      }
+      100% {
+          box-shadow: 0 20px 40px rgba(115, 150, 237, 0.4);
+      }
+  }
+
+
+  .insights-gradient-title {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: bold;
+  font-size: 32px;
+}
+
+.title-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 40px;
+}
+
+.insights-topic{
+  font-size: 24px;
+  font-weight: 700;
+  color: #383838;
+  text-align: center;
+  margin: 30px 0px;
+}
+
+
+
+
+/* Metrics Grid */
+.metrics-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1fr;
+}
+
+.metric-card {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.metric-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+.metric-header {
+  display: flex;
+  align-items: center;
+  padding: 16px 20px;
+  color: white;
+  font-weight: 600;
+  gap: 12px;
+}
+
+.growth .metric-header,
+.completion .metric-header,
+.proficiency .metric-header,
+.accuracy .metric-header {
+  background: linear-gradient(135deg, #ACACFF, #7373E6 , #B36ED1);
+}
+
+.metric-title {
+  flex: 1;
+  font-size: 1.1rem;
+}
+
+.metric-percentage {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+
+.metric-content {
+  padding: 20px;
+  background: rgba(248, 249, 255, 0.8);
+}
+
+.metric-content ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.metric-content li {
+  padding: 8px 0;
+  color: #4a5568;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.metric-content li:last-child {
+  border-bottom: none;
+}
+
+
+
+/* Additional animations */
+.metric-card {
+  animation: slideInUp 0.6s ease forwards;
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+.metric-card:nth-child(1) { animation-delay: 0.1s; }
+.metric-card:nth-child(2) { animation-delay: 0.2s; }
+.metric-card:nth-child(3) { animation-delay: 0.3s; }
+.metric-card:nth-child(4) { animation-delay: 0.4s; }
+
+@keyframes slideInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

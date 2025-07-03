@@ -549,6 +549,46 @@ export const student_performance = async (class_id, course_id, student_id) => {
   }
 }
 
+export const get_student_insights = async (class_id, course_id, chapter_id, student_id, topic_id, insight_type = null) => {
+  try {
+    const response = await  axiosInstance.get(`/teacherapis/reports/insights/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&student_id=${student_id}&topic_id=${topic_id}&insight_type=${insight_type}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching student insights:", error);
+    throw error;
+  }
+};
+
+// export const get_student_insights_pdf = async (class_id, course_id, chapter_id, student_id, insight_type) => {
+//   try {
+//     const response = await axiosInstance.get(`/teacherapis/reports/insights/pdf?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&student_id=${student_id}&insight_type=${insight_type}`);
+//     return response.data;
+//   } catch (error) {
+//     console.error("Error fetching student insights PDF:", error);
+//     throw error;
+//   }
+// };
+
+
+
+export const get_student_insights_pdf = async (class_id, course_id, chapter_id, student_id, insight_type, topic_id = null) => {
+  try {
+    let url = `/teacherapis/reports/insights/pdf?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&student_id=${student_id}&insight_type=${insight_type}`;
+    
+    // Add topic_id if provided
+    if (topic_id) {
+      url += `&topic_id=${topic_id}`;
+    }
+    
+    const response = await axiosInstance.get(url);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching student insights PDF:", error);
+    throw error;
+  }
+};
+
+
 
 export const chapter_student_performance_breakdown = async (class_id, course_id, chapter_id, student_id) => {
   try {
