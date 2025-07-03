@@ -83,6 +83,7 @@ const Insights = () => {
           <div className="metrics-grid">
 
             <div className="metric-card growth">
+              
               <div className="metric-header">
                 <Image src={Ai_circle} alt="Flag" width={30} height={30} />
                 <span className="metric-title">Growth</span>
