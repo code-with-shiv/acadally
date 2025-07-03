@@ -21,6 +21,7 @@ import LoginLeadersActive from "../../../../public/images/LoginLeadersActive.svg
 import LoginTeacher from "../../../../public/images/LoginTeacher.svg";
 import LoginLeaders from "../../../../public/images/LoginLeaders.svg";
 // Import the necessary CSS files
+
 import "owl.carousel/dist/assets/owl.carousel.css";
 import "owl.carousel/dist/assets/owl.theme.default.css";
 
