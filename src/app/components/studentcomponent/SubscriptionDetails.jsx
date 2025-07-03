@@ -19,23 +19,6 @@ import FreetrialON from "../../../../public/images/studentimg/freetrialON.svg";
 import WelcomePopup from "../../../../public/images/studentimg/welcomePopup.svg";
 import DeletionRequest from "../../../../public/images/studentimg/deletionRequest.svg";
 import SubscriptionCancel from "../../../../public/images/studentimg/subscriptionCancel.svg";
-import B2cpopupOptionCheck from "../../../../public/images/studentimg/b2cpopupOptionCheck.svg";
-
-
-import Dlt1 from "../../../../public/images/studentimg/dlt-phone.svg";
-import Dlt2 from "../../../../public/images/studentimg/dlt-difficult.svg";
-import Dlt3 from "../../../../public/images/studentimg/dlt-security.svg";
-import Dlt4 from "../../../../public/images/studentimg/dlt-notneeded.svg";
-import Dlt5 from "../../../../public/images/studentimg/dlt-techissues.svg";
-import Dlt6 from "../../../../public/images/studentimg/dlt-goal.svg";
-import Dlt7 from "../../../../public/images/studentimg/dlt-unmotivated.svg";
-import Dlt8 from "../../../../public/images/studentimg/dlt-other.svg";
-
-
-
-import Cnl1 from "../../../../public/images/studentimg/cnl-wallet.svg";
-import Cnl2 from "../../../../public/images/studentimg/cnl-sad.svg";
-import Cnl3 from "../../../../public/images/studentimg/cnl-autopay.svg";
 import axiosInstance from "../../auth";
 
 import B2cpopupOptionCheck from "../../../../public/images/studentimg/b2cpopupOptionCheck.svg";
