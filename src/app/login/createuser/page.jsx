@@ -84,6 +84,8 @@ const [otpValue, setOtpValue] = useState(""); // Add this if not already present
 const [schoolOptions, setSchoolOptions] = useState([]);
 const [manualSchoolInput, setManualSchoolInput] = useState("");
 const [selectedSchool, setSelectedSchool] = useState(null);
+const [otpError, setOtpError] = useState(false);
+const [otpErrorMessage, setOtpErrorMessage] = useState("");
 
 // Handler for school selection
 const handleSchoolChange = (selected) => {
@@ -359,6 +361,9 @@ apiUrl = `${leapApiUrl}onboarding/b2c/register/`;
       payload
     );
     setIsLoader(false);
+    setOtpError(false);
+    setOtpErrorMessage("");
+  
     // console.log("Response:", response.data.data.registration_id);
     // Save registration_id if returned (usually after step 1)
     if (response.data?.data?.registration_id) {
@@ -372,6 +377,15 @@ apiUrl = `${leapApiUrl}onboarding/b2c/register/`;
     // Handle success or error as needed
   } catch (error) {
     setIsLoader(false);
+    // Handle OTP validation error
+    if (currentStep === 7 && error.response?.status === 400) {
+      const errorMessage = error.response?.data?.message || error.response?.data?.error || "";
+      if (errorMessage.toLowerCase().includes("invalid otp") || errorMessage.toLowerCase().includes("otp")) {
+        setOtpError(true);
+        setOtpErrorMessage("Invalid OTP");
+      }
+    }
+
     // Handle error (show message, etc.)
     console.error(error);
   }
@@ -745,7 +759,7 @@ const handleChange = (e, index) => {
                         </>
                       )}
 
-                      {currentStep === 7 && (
+                      {/* {currentStep === 7 && (
                         <>
                           <p className="verification-text">
                             Please enter the 6-digit code sent to the WhatsApp
@@ -758,33 +772,62 @@ const handleChange = (e, index) => {
 
 
                               {userOtp.map((digit, i) => (
-                                // <input
-                                //   key={i}
-                                //   type="text"
-                                //   maxLength="1"
-                                //   className="otp-input"
-                                // />
-
-
                                 <div
-                        key={i}
-                        // className={`col-2 ${otpError ? "error-input" : ""}`}
-                      >
-                        <input
-                          id={`otp-input-${i}`}
-                          className='otp-input'
-                          type="text"
-                          value={digit}
-                          onChange={(e) => handleChange(e, i)}
-                          maxLength="1"
-                          autoComplete="off"
-                        />
-                       </div>
+                                  key={i}
+                                  // className={`col-2 ${otpError ? "error-input" : ""}`}
+                                >
+                                  <input
+                                    id={`otp-input-${i}`}
+                                    className='otp-input'
+                                    type="text"
+                                    value={digit}
+                                    onChange={(e) => handleChange(e, i)}
+                                    maxLength="1"
+                                    autoComplete="off"
+                                  />
+                                </div>
                               ))}
                             </div>
                           </div>
                         </>
-                      )}
+                      )} */}
+
+
+                      {currentStep === 7 && (
+  <>
+    <p className="verification-text">
+      Please enter the 6-digit code sent to the WhatsApp
+      number you provided
+    </p>
+    <div className="phone-display">+91 {phoneNumber}</div>
+    <div className="otp-container">
+      <label>Verification code</label>
+      <div className="otp-inputs">
+        {userOtp.map((digit, i) => (
+          <div
+            key={i}
+            className={`${otpError ? "whatsapp-error-input" : ""}`}
+          >
+            <input
+              id={`otp-input-${i}`}
+              className={`otp-input ${otpError ? "error" : ""}`}
+              type="text"
+              value={digit}
+              onChange={(e) => handleChange(e, i)}
+              maxLength="1"
+              autoComplete="off"
+            />
+          </div>
+        ))}
+      </div>
+      {otpError && (
+        <div className="otp-error-message">
+          {otpErrorMessage}
+        </div>
+      )}
+    </div>
+  </>
+)}
 
                       {currentStep === 8 && (
                         <div>

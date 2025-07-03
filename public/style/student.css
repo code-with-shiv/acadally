@@ -3027,6 +3027,8 @@ mjx-container {
     text-align: center;
 }
 
+
+.b2c-subscription-action,
 .b2c-modalPopup,
 .resources-unlockVideo,
 .progress-modal-content,
@@ -3061,6 +3063,10 @@ mjx-container {
 .b2c-modalPopup{
     max-width: 450px;
     background-image: url('../images/studentimg/B2CpopupBG.png');
+}
+
+.b2c-subscription-action{
+    background-image: url('../images/studentimg/b2cSubActionbg.png');
 }
 .resources-unlockVideo{
     max-width: 450px;  
@@ -6230,9 +6236,12 @@ border-bottom: 3px solid #2845C6;
 
 
 .subscription-plan-card {
-  background: linear-gradient(100deg, #6FBB30 0%, #01A763 100%);
-  border-radius: 12px;
-  padding: 20px;
+    background-image: url('../images/studentimg/b2cCurrentPlanbg.png');
+    background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+   border-radius: 12px;
+  padding: 15px;
   color: white;
   margin-bottom: 16px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -6301,7 +6310,11 @@ justify-content: space-between;
     margin: 0px;
     font-size: 14px;
     font-weight: 700;
+    cursor: pointer;
 }
+
+.NosubscriptionRed,
+.SubscriptionCurrentGreen,
 .payment-card {
     background-image: url('../images/studentimg/b2cPaymentmethodBlue.png');
     background-size: cover;
@@ -6310,10 +6323,18 @@ justify-content: space-between;
     border-radius: 16px;
     padding: 24px;
     color: white;
-    box-shadow: 0 8px 32px rgba(139, 92, 246, 0.3);
     position: relative;
     overflow: hidden;
 }
+.SubscriptionCurrentGreen{
+    background-image: url('../images/studentimg/b2cCurrentPlanbg.png');
+}
+
+.NosubscriptionRed{
+    background-image: url('../images/studentimg/b2cNosubscriptionbg.png');
+}
+
+
 .payment-card-header {
     display: flex;
     flex-direction: column;
@@ -6511,6 +6532,145 @@ justify-content: space-between;
   font-size: 18px;
   font-weight: bold;
   color: #333;
+}
+
+
+
+
+
+.current-plan-card {
+ background-image: url('../images/studentimg/b2cCurrentPlanbg.png');
+    background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 8px;
+  padding: 10px;
+  color: white;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  position: relative;
+  overflow: hidden;
+}
+.current-plan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.current-plan-header h3 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+  color: white;
+}
+
+.renewal-badge {
+  background: #fff;
+  color: #24AD60;
+  padding: 6px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.current-plan-price {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 20px 0;
+    color: white;
+    text-align: left;
+}
+
+.plan-duration-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 500;
+}
+
+.calendar-icon {
+  font-size: 16px;
+}
+
+.next-renewal {
+  font-size: 14px;
+  font-weight: 500;
+  color: white;
+  text-align: right;
+  padding-top: 25px;
+}
+
+.popular-plans-header {
+    text-align: left;
+  margin: 20px 0;
+}
+
+.popular-plans-header h3 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #535353;
+  margin: 0;
+}
+.Renews{
+    padding: 7px 15px;
+    background-color: #fff;
+    color: #0EA1AB;
+    font-size: 12px;
+    border-radius: 8px;
+}
+
+
+
+
+
+
+
+.subscription-active-text {
+  margin: 20px 0;
+}
+
+.subscription-active-text p {
+  font-size: 16px;
+  color: #666;
+  margin: 5px 0;
+  font-weight: 500;
+}
+
+.expiry-date {
+  font-weight: 700;
+  color: #2C3E50;
+}
+
+.subscription-question {
+  margin-bottom: 20px;
+}
+
+.subscription-question h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2C3E50;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.support-info {
+  background: white;
+  border-radius: 8px;
+  padding: 25px;
+  margin-top: 20px;
+}
+
+.support-info p {
+  font-size: 14px;
+  font-weight: 600;
+  color: #949494;
+}
+.support-email {
+  color: #FF8A00;
+  font-weight: 700;
 }
 
 

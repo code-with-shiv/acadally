@@ -11,6 +11,8 @@ import Loader from "../../components/studentcomponent/Loader";
 import defaultProfileImage from "../../../../public/images/studentimg/userprofiledefault.svg";
 import DownloadIcon from "../../../../public/images/studentimg/downloadIcon.svg";
 import SavedIcon from "../../../../public/images/studentimg/SavedIcon.svg";
+import B2cseeting from "../../../../public/images/studentimg/b2cseeting_icon.svg";
+import B2ccalander from "../../../../public/images/studentimg/b2cwhitecalander_icon.svg";
 // import { FiChevronRight } from "react-icons/fi";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { BsBookmark, BsBookmarkFill } from "react-icons/bs";
@@ -28,6 +30,13 @@ const ProfilePage = ({ subjectData }) => {
   const handleBadgeClick = (badge) => {
     setIsloader(true);
     router.push(`/student/achievements?type_of_badge=${badge}`);
+  };
+
+  const handleManageAccount = async (chapter) => {
+    setIsloader(true);
+    router.push(
+      `/student/subscriptiondetails`
+    );
   };
 
   const handleGoBack = () => {
@@ -219,17 +228,49 @@ const ProfilePage = ({ subjectData }) => {
                 </p>
               </div>
 
-              {/* <div
+
+
+
+
+              <div className="subscription-plan-card">
+                <div>
+                  <div className="plan-info">
+                    <h3>Current Plan</h3>
+                    <p className="renewal-label">Next renewal Date</p>
+                  </div>
+                  <div className="renewal-info">
+                    <p className="plan-price">₹417 / month</p>
+                    <p className="renewal-date">24 Aug 2025</p>
+                  </div>
+                </div>
+
+                <div className="plan-duration">
+                  <span className="calendar-icon">
+                    <Image
+                    src={B2ccalander}
+                    alt={`B2ccalander Icon`}
+                    width={20}
+                    height={20}
+                    className="responsive-img1"
+                  />
+                  </span>
+                  <span>24 Aug 2025 - 24 Oct 2025</span>
+                  <span className="arrow-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+
+              <div
                 className="profile-download-btn"
-                onClick={() => {
-                  setShowDownloadPopup(true);
-                  setCurrentDownloadIndex(0);
-                }}
+                onClick={() => handleManageAccount()}
               >
                 <div className="cardimg">
                   <Image
-                    src={DownloadIcon}
-                    alt={`Icon`}
+                    src={B2cseeting}
+                    alt={`B2cseeting Icon`}
                     width={30}
                     height={30}
                     className="responsive-img1"
@@ -238,11 +279,13 @@ const ProfilePage = ({ subjectData }) => {
 
                 <div className="download-rgt" >
                   <p>
-                    Downloads
+                    Manage Accounts
                   </p>
                   <FiChevronRight />
                 </div>
-              </div> */}
+              </div>
+              
+
             </div>
 
             {/* Badge Cards Section */}

@@ -2,6 +2,8 @@
 import "../../../../public/style/student.css";
 import React, { useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import Loader from "../../components/studentcomponent/Loader";
 import { RxCross2 } from "react-icons/rx";
 import TopSvg from "../../../../public/images/studentimg/top-svg.svg";
 import BtmSvg from "../../../../public/images/studentimg/btm-svg.svg";
@@ -24,7 +26,11 @@ import TreePopup from "../../../../public/images/studentimg/TreePopup.svg";
 import MasterPopup from "../../../../public/images/studentimg/MasterPopup.svg";
 import BoosterPopup from "../../../../public/images/studentimg/BoosterPopup.svg";
 
-const MainContent = () => {
+const MainContent = ({userData}) => {
+  console.log("userData", userData);
+  
+  const [isLoader, setIsLoader] = useState(false);
+  const router = useRouter();
   const [showPopup, setShowPopup] = useState({
     readiness: false,
     quest: false,
@@ -35,6 +41,13 @@ const MainContent = () => {
     tree: false,
     master: false,
   });
+  
+  const handleChapterClick = async (chapter) => {
+    setIsLoader(true);
+    router.push(
+      `/student/progress`
+    );
+  };
 
   const handleIconClick = (popupType) => {
     setShowPopup({ ...showPopup, [popupType]: true });
@@ -97,10 +110,18 @@ const MainContent = () => {
           </div>
           <div>
             <span>Know your Quizzes</span>
-            <p>
+            <div style={{display:'flex', alignItems:'center', gap:'10px'}}>
+              <p>
               Click on each icon to understand what they represent and how they
               help your learning journey.
             </p>
+            {userData?.is_b2c == true && (
+              <button className="cancel-btn" style={{width:'145px', fontSize:'12px', padding:'8px 10px'}} onClick={() => handleChapterClick()}>
+                Start Chapter
+              </button>
+            )}
+              
+            </div>
           </div>
         </div>
       </div>
@@ -194,10 +215,18 @@ const MainContent = () => {
           </div>
           <div>
             <span>Know your Progress</span>
-            <p>
-              Click on each icon to understand these growth stages and what they
-              represent in your learning journey.
-            </p>
+            <div style={{display:'flex', alignItems:'center', gap:'10px'}}>
+              <p>
+                Click on each icon to understand these growth stages and what they
+                represent in your learning journey.
+              </p>
+              {userData?.is_b2c == true && (
+                <button className="cancel-btn" style={{width:'145px', fontSize:'12px', padding:'8px 10px'}} onClick={() => handleChapterClick()}>
+                  Start Chapter
+                </button>
+              )}
+            </div>
+            
           </div>
         </div>
       </div>
@@ -277,7 +306,8 @@ const MainContent = () => {
       )}
       {showPopup.quest && <QuestPopupBox handleClosePopup={handleClosePopup} />}
       {showPopup.milestone && (
-        <MilestonePopupBox handleClosePopup={handleClosePopup} />
+        <MilestonePopupBox handleClosePopup={handleClosePopup} userData={userData} 
+        handleChapterClick={handleChapterClick} />
       )}
       {showPopup.magicLamp && (
         <MagicLampPopupBox handleClosePopup={handleClosePopup} />
@@ -288,8 +318,11 @@ const MainContent = () => {
       {showPopup.plant && <PlantPopupBox handleClosePopup={handleClosePopup} />}
       {showPopup.tree && <TreePopupBox handleClosePopup={handleClosePopup} />}
       {showPopup.master && (
-        <MasterPopupBox handleClosePopup={handleClosePopup} />
+        <MasterPopupBox handleClosePopup={handleClosePopup}  
+        userData={userData} 
+        handleChapterClick={handleChapterClick}/>
       )}
+       {isLoader ? <Loader /> : ""}
     </div>
   );
 };
@@ -387,7 +420,7 @@ const QuestPopupBox = ({ handleClosePopup }) => (
 {
   /* Milestone Popup */
 }
-const MilestonePopupBox = ({ handleClosePopup }) => (
+const MilestonePopupBox = ({ handleClosePopup , userData , handleChapterClick }) => (
   <div className="popup-overlay">
     <div className="popup-box">
       <div className="popup-header">
@@ -417,10 +450,12 @@ const MilestonePopupBox = ({ handleClosePopup }) => (
       </div>
       <div className="popup-footer">
         <button
-          onClick={() => handleClosePopup("milestone")}
+          onClick={() => {userData?.is_b2c == false ? handleClosePopup("milestone") : handleChapterClick()}}
           className="understood-btn"
         >
-          I Understand
+          {userData?.is_b2c == false ? (
+            "I Understand "
+          ) : "Start Chapter"}
         </button>
         <div className="three-dots">
           <div className="dot"></div>
@@ -644,7 +679,7 @@ const TreePopupBox = ({ handleClosePopup }) => (
 {
   /* Proficient Popup */
 }
-const MasterPopupBox = ({ handleClosePopup }) => (
+const MasterPopupBox = ({ handleClosePopup , userData , handleChapterClick  }) => (
   <div className="popup-overlay">
     <div className="popup-box">
       <div className="popup-header">
@@ -676,10 +711,12 @@ const MasterPopupBox = ({ handleClosePopup }) => (
       </div>
       <div className="popup-footer">
         <button
-          onClick={() => handleClosePopup("master")}
+          onClick={() => {userData?.is_b2c == false ? handleClosePopup("master") : handleChapterClick()}}
           className="understood-btn"
         >
-          I Understand
+          {userData?.is_b2c == false ? (
+            "I Understand "
+          ) : "Start Chapter"}
         </button>
         <div className="three-dots">
           <div className="dot"></div>
@@ -688,6 +725,8 @@ const MasterPopupBox = ({ handleClosePopup }) => (
         </div>
       </div>
     </div>
+
+    
   </div>
 );
 
