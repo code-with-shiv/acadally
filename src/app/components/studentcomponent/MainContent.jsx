@@ -1,6 +1,6 @@
 "use client";
 import "../../../../public/style/student.css";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
@@ -26,11 +26,13 @@ import TreePopup from "../../../../public/images/studentimg/TreePopup.svg";
 import MasterPopup from "../../../../public/images/studentimg/MasterPopup.svg";
 import BoosterPopup from "../../../../public/images/studentimg/BoosterPopup.svg";
 
-const MainContent = ({userData}) => {
-  console.log("userData", userData);
+const MainContent = () => {
+  
+  
   
   const [isLoader, setIsLoader] = useState(false);
   const router = useRouter();
+  const[userData,setUserData] = useState([]);
   const [showPopup, setShowPopup] = useState({
     readiness: false,
     quest: false,
@@ -42,6 +44,27 @@ const MainContent = ({userData}) => {
     master: false,
   });
   
+
+  
+  useEffect(() => {
+    const getUserData = () => {
+      try {
+        const storedData = localStorage.getItem('userData');
+        if (storedData) {
+          const parsedData = JSON.parse(storedData);
+  
+          // parsedData.start_on = Math.floor(Date.now() / 1000) - (14 * 24 * 60 * 60) - 1;
+          setUserData(parsedData);
+        }
+      } catch (error) {
+        console.error("Error loading user data:", error);
+      }
+    };
+  
+    getUserData();
+  }, []);
+console.log("userData", userData);
+
   const handleChapterClick = async (chapter) => {
     setIsLoader(true);
     router.push(
@@ -99,7 +122,7 @@ const MainContent = ({userData}) => {
       ...(nextPopupType ? { [nextPopupType]: true } : {}), // Open next popup if available
     }));
   };
-
+      
   return (
     <div className="mainContent">
       <div className="sticky">

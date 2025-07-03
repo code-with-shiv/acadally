@@ -954,28 +954,30 @@ const handleChange = (e, index) => {
 )}
 
 {showSchoolLoginBox && (
-    <div className="login-box" >
-                  <div>
-                    <Image
-                      src={SchoolSignin}
-                      alt=""
-                      style={{ maxWidth: "430px !important", height: "auto" }}
-                    />
-                  </div>
-                  <form >
-                    <div className="form-title">
-                      <h2 style={{margin:'30px 0px '}}>Hey Explorer!</h2>
-                    <p style={{fontSize:'14px', fontWeight:'700', color:'#FF8A00' , margin:'15px 0px'}}>D.P.S Gurugram</p>
-                      <p style={{fontSize:'14px', fontWeight:'500', color:'#666666'}}>   
-                        Your school is already registered with us. Sign in with the details provided by your school
-                      </p>
-                    </div>
-                    <div className="space-50"></div>
-                    <button type="submit" >
-                      Sign In
-                    </button>
-                  </form>
-                </div>
+    <div className="login-box">
+    <div>
+      <Image
+        src={SchoolSignin}
+        alt=""
+        style={{ maxWidth: "430px !important", height: "auto" }}
+      />
+    </div>
+    {/* <form> */}
+      <div className="form-title">
+        <h2 style={{ margin: "30px 0px " }}>Hey Explorer!</h2>
+        <p style={{ fontSize: "14px", fontWeight: "700", color: "#FF8A00", margin: "15px 0px" }}>
+          {schoolLoginName || "Your School"}
+        </p>
+        <p style={{ fontSize: "14px", fontWeight: "500", color: "#666666" }}>
+          Your school is already registered with us. Sign in with the details provided by your school
+        </p>
+      </div>
+      <div className="space-50"></div>
+      <button onClick={()=>handleRedirect()}>
+        Sign In
+      </button>
+    {/* </form> */}
+  </div>
 )}       
 
 
