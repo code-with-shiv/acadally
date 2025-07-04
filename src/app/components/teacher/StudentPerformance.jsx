@@ -30,7 +30,7 @@ import ArrowTrend from '../../../../public/images/teacher/arrow-trend-up.svg';
 import RightArrow from '../../../../public/images/teacher/rightArrow.svg';
 import ComplitionPopupBook from '../../../../public/images/teacher/complitionPopupBook.svg';
 import DownloadPopup from '../../../../public/images/teacher/downloadPopupIcon.svg';
-
+import Ai_button from '../../../../public/images/teacher/Ai_Button.svg';
 
 // import ProficiencyPopupModal from './modals//ProficiencyPopupModal';
 import ProficiencyPopupModal from './modals/ProficiencyPopupModal';
@@ -40,7 +40,7 @@ const StudentPerformance = () => {
     const router = useRouter();
     // const [activeTab, setActiveTab] = useState("ongoing");
     const [selectedClass, setSelectedClass] = useState(null);
-    const [showPopup, setShowPopup] = useState(false);
+    // const [showPopup, setShowPopup] = useState(false);
     const [isStudentPopupOpen, setStudentPopupOpen] = useState(false);
     const [class_id, setClassId] = useState(null);
     const [course_id, setCourseId] = useState(null);
@@ -48,7 +48,7 @@ const StudentPerformance = () => {
     const [isLoader, setIsLoader] = useState(false);
     const [isTooltipVisible, setIsTooltipVisible] = useState(false);
     const [selectedOption, setSelectedOption] = useState(null);
-    const [TopicAccuracyPopup, setTopicAccuracyPopup] = useState(null);
+    // const [TopicAccuracyPopup, setTopicAccuracyPopup] = useState(null);
 
 
     // Reference for the tooltip container
@@ -463,9 +463,11 @@ const StudentPerformance = () => {
             const response = await chapter_student_performance_breakdown(class_id, course_id, chapter_id, student_id);
 
             if (response?.status === "success" && response.data) {
-                const { chapter_name, student_name, student_proficiency_level, completion, accuracy, growth, topics } = response.data;
+                console.log("Response dkkkkkkkkkkkkkkata:", response.data);
+                const { chapter_id,chapter_name, student_name, student_proficiency_level, completion, accuracy, growth, topics } = response.data;
 
                 setStudentData({
+                    chapter_id,
                     chapter_name,
                     student_name,
                     student_proficiency_level,
@@ -529,164 +531,66 @@ const StudentPerformance = () => {
     const [insightsData, setInsightsData] = useState(null);
     const [showChapterInsightPopup, setShowChapterInsightPopup] = useState(false);
     const [activeInsight, setActiveInsight] = useState(null);
-    
+    const [currentInsightType, setCurrentInsightType] = useState(null);
 
-        // const handleOpenPopup = async (type) => {
-        //     setIsLoader(true);
-        //     try {
-        //         const chapter_id = studentPerformance?.chapters?.[0]?.chapter_id || null;
-        //         const searchParams = new URLSearchParams(window.location.search);
-        //         const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
-                
-        //         if (class_id && course_id && student_id && chapter_id) {
-        //             const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, "student_overall_level");
-                    
-        //             if (response?.status === "success" && response.data) {
-        //                 setInsightsData(response.data);
-        //             } else {
-        //                 console.error("Error fetching student insights:", response?.message || "Unknown error");
-        //             }
-        //         }
-        //     } catch (error) {
-        //         console.error("Error fetching student insights:", error);
-        //     } finally {
-        //         setIsLoader(false);
-        //         setActivePopup({
-        //             show: true,
-        //             type
-        //         });
-        //     }
-        // };
-
+    const handleOpenPopup = async (type) => {
+        setIsLoader(true);
+        const insightType = "student_overall_level";
+        setCurrentInsightType(insightType); 
         
-        // const handleChapterInsightPopup = async (type) => {
-        //     console.log("Fetching chapter insights for type:", type);
-        //     setIsLoader(true);
-        //     try {
-        //         const chapter_id = studentPerformance?.chapters?.[0]?.chapter_id || null;
-        //         const searchParams = new URLSearchParams(window.location.search);
-        //         const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
-                
-        //         if (class_id && course_id && student_id && chapter_id) {
-        //             const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, "student_chapter_level");
-                    
-        //             if (response?.status === "success" && response.data) {
-        //                 setInsightsData(response.data);
-        //             } else {
-        //                 console.error("Error fetching student insights:", response?.message || "Unknown error");
-        //             }
-        //         }
-        //     } catch (error) {
-        //         console.error("Error fetching student insights:", error);
-        //     } finally {
-        //         setIsLoader(false);
-        //         setActivePopup({
-        //             show: true,
-        //             type
-        //         });
-        //     }
-        // };
-
-
-
-
-
-        // Determine which insight to show based on type
-    
-    
-    
-    
-    
-    
-
-
-
-
-
-
-        // Add this state variable with other useState declarations
-        const [currentInsightType, setCurrentInsightType] = useState(null);
-
-        // Replace the handleOpenPopup function with this:
-        const handleOpenPopup = async (type) => {
-            setIsLoader(true);
-            const insightType = "student_overall_level";
-            setCurrentInsightType(insightType); // Store the insight type
+        try {
+            const chapter_id = studentPerformance?.chapters?.[0]?.chapter_id || null;
             
-            try {
-                const chapter_id = studentPerformance?.chapters?.[0]?.chapter_id || null;
-                const searchParams = new URLSearchParams(window.location.search);
-                const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
-                
-                if (class_id && course_id && student_id && chapter_id) {
-                    const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, insightType);
-                    
-                    if (response?.status === "success" && response.data) {
-                        setInsightsData(response.data);
-                    } else {
-                        console.error("Error fetching student insights:", response?.message || "Unknown error");
-                    }
+            if (class_id && course_id && student_id && chapter_id) {
+                const response = await get_student_insights(class_id, course_id, chapter_id, student_id, 0, insightType);
+                if (response?.status === "success" && response.data) {
+                    setInsightsData(response.data);
+                } else {
+                    console.error("Error fetching student insights:", response?.message || "Unknown error");
                 }
-            } catch (error) {
-                console.error("Error fetching student insights:", error);
-            } finally {
-                setIsLoader(false);
-                setActivePopup({
-                    show: true,
-                    type
-                });
             }
-        };
+        } catch (error) {
+            console.error("Error fetching student insights:", error);
+        } finally {
+            setIsLoader(false);
+            setActivePopup({
+                show: true,
+                type
+            });
+        }
+    };
 
-        // Replace the handleChapterInsightPopup function with this:
-        const handleChapterInsightPopup = async (type) => {
-            console.log("Fetching chapter insights for type:", type);
-            setIsLoader(true);
-            const insightType = "student_chapter_level";
-            setCurrentInsightType(insightType); // Store the insight type
-            
-            try {
-                const chapter_id = studentPerformance?.chapters?.[0]?.chapter_id || null;
-                const searchParams = new URLSearchParams(window.location.search);
-                const topic_id = parseInt(searchParams.get('topic_id'), 10) || 0;
-                
-                if (class_id && course_id && student_id && chapter_id) {
-                    const response = await get_student_insights(class_id, course_id, chapter_id, student_id, topic_id, insightType);
-                    
-                    if (response?.status === "success" && response.data) {
-                        setInsightsData(response.data);
-                    } else {
-                        console.error("Error fetching student insights:", response?.message || "Unknown error");
-                    }
+    const handleChapterInsightPopup = async (type) => {
+        console.log("Fetching chapter insights for type:", type);
+        setIsLoader(true);
+        const insightType = "student_chapter_level";
+        setCurrentInsightType(insightType);
+        
+        try {
+            const chapter_id = studentData.chapter_id;
+            if (class_id && course_id && student_id && chapter_id) {
+                const response = await get_student_insights(class_id, course_id, chapter_id, student_id, 0, insightType);
+                if (response?.status === "success" && response.data) {
+                    response.data.chapter_id = chapter_id;
+                    setInsightsData(response.data);
+                } else {
+                    console.error("Error fetching student insights:", response?.message || "Unknown error");
                 }
-            } catch (error) {
-                console.error("Error fetching student insights:", error);
-            } finally {
-                setIsLoader(false);
-                setActivePopup({
-                    show: true,
-                    type
-                });
             }
-        };
+        } catch (error) {
+            console.error("Error fetching student insights:", error);
+        } finally {
+            setIsLoader(false);
+            setActivePopup({
+                show: true,
+                type
+            });
+        }
+    };
+                
+    
 
-
-        
-        
-        
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-        useEffect(() => {
+    useEffect(() => {
         if (activePopup.show && activePopup.type && insightsData) {
         if (insightsData.insights && Array.isArray(insightsData.insights)) {
             const clickedInsight = insightsData.insights.find(
@@ -700,6 +604,12 @@ const StudentPerformance = () => {
     }, [activePopup, insightsData]);
 
 
+    const handleGoInsights = () => {
+        setIsLoader(true);
+        const insightType = "student_overall_level";
+        const firstChapterId = studentPerformance?.chapters?.[0]?.chapter_id;
+        router.push(`/teacher/insights?class_id=${class_id}&course_id=${course_id}&student_id=${student_id}&chapter_id=${firstChapterId}&insight_type=${insightType}`);
+    };
 
 
     return (
@@ -799,7 +709,11 @@ const StudentPerformance = () => {
                         )}
                     </div>
 
-                    <div className="reportpercentbg3" onClick={() => setShowPopup(true)} style={{ cursor: 'pointer' }}>
+                    <div className="reportpercentbg3" 
+                    onClick={() => handleOpenPopup('accuracy')}
+                    // onClick={() => setShowPopup(true)} 
+                    
+                    style={{ cursor: 'pointer' }}>
                         <div className='metric-title-container'>
                             <span className='metric-title'>Accuracy</span>
                             <div className="tch_repo_tooltip-container">
@@ -889,6 +803,10 @@ const StudentPerformance = () => {
                         Sort by
                     </div>
 
+                    <button className="insights-button" onClick={handleGoInsights}>
+                        <Image src={Ai_button} alt="Flag" width={20} height={20} />
+                        <p style={{ margin: 0, fontSize: '14px', color: '#fff' }}>Insights</p>
+                    </button>
                 </div>
             </div>
 
@@ -974,49 +892,6 @@ const StudentPerformance = () => {
                 )}
             </div>
 
-            {/* Modal Popup */}
-
-            
-            <Modal show={showPopup} onHide={() => setShowPopup(false)} centered>
-                <div className="custom-modal tch-modal-content">
-
-                    <div className="dfjs ">
-                        <h3 className=" ">Overall Accuracy</h3>
-                        <button
-                            className="close-button"
-                            onClick={() => setShowPopup(false)}
-                        >
-                            {" "}
-                            <RxCross2 />{" "}
-                        </button>
-                    </div>
-
-                    <div className="summary">
-                        <p>Total Question Attempted <span className="highlight" >{studentPerformance?.accuracy.total_questions_attempted}</span></p>
-                        <p>Overall Accuracy <span className="highlight">{Math.floor(studentPerformance?.accuracy.overall_accuracy * 100)}%</span></p>
-                    </div>
-
-                    <div className="accuracy-container">
-                        <div className="accuracy-box-blue">
-                            <div className="accuracy-text">
-                                <Image src={ReportBlurMan} alt='book' width={50} height={50} />
-                                <span className="accuracy-text-span">{Math.floor(studentPerformance?.accuracy.level_1_accuracy * 100)}%</span>
-                            </div>
-                            <p className="accuracy-text-p">Remember & Understand (Basic)</p>
-                        </div>
-                        <div className="accuracy-box-orange">
-                            <div className="accuracy-text">
-                                <Image src={ReportRedMan} alt='book' width={50} height={50} />
-                                <span className="accuracy-text-span">{Math.floor(studentPerformance?.accuracy.level_2_accuracy * 100)}%</span>
-                            </div>
-                            <p className="accuracy-text-p">Apply & Analyze (Advanced)</p>
-                        </div>
-                    </div>
-                </div>
-            </Modal>
-            
-
-
 
             {/* ========================================================== */}
             {/* --------------- Student Performance Popup ---------------- */}
@@ -1073,7 +948,7 @@ const StudentPerformance = () => {
                                     onClick={() => handleChapterInsightPopup('proficiency')}
                                 >
                                     <div className='metric-title-container'>
-                                        <span className='metric-title'>Chapter Proficiency Levelllll</span>
+                                        <span className='metric-title'>Chapter Proficiency Level</span>
                                     </div>
                                     <div style={{ width: '100%' }}>
                                         <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
@@ -1140,7 +1015,11 @@ const StudentPerformance = () => {
                                         </div>
                                     </div>
 
-                                    <div className="reportpercentbg3" onClick={() => setTopicAccuracyPopup(true)}>
+                                    <div className="reportpercentbg3" 
+                                    onClick={() => handleChapterInsightPopup('accuracy')}
+                                    // onClick={() => setTopicAccuracyPopup(true)}
+                                    
+                                    >
                                         <div className='metric-title-container'>
                                             <span className='metric-title'>Accuracy</span>
                                         </div>
@@ -1202,16 +1081,6 @@ const StudentPerformance = () => {
                 </div>
             )}
 
-
-
-            {/* <ProficiencyPopupModal
-                show={activePopup.show}
-                onHide={() => setActivePopup({ show: false, type: null })}
-                type={activePopup.type}
-                insightsData={insightsData}
-                activeInsight={activeInsight}
-            /> */}
-
             <ProficiencyPopupModal
                 show={activePopup.show}
                 onHide={() => setActivePopup({ show: false, type: null })}
@@ -1221,46 +1090,6 @@ const StudentPerformance = () => {
                 insight_type={currentInsightType}
             />
 
-
-    
-            {/* Accuracy Popup Modal */}
-            <Modal show={TopicAccuracyPopup} onHide={() => setTopicAccuracyPopup(false)} centered>
-                <div className="custom-modal tch-modal-content">
-
-                    <div className="dfjs ">
-                        <h3 className=" ">Overall Accuracy</h3>
-                        <button
-                            className="close-button"
-                            onClick={() => setTopicAccuracyPopup(false)}
-                        >
-                            {" "}
-                            <RxCross2 />{" "}
-                        </button>
-                    </div>
-
-                    <div className="summary">
-                        <p>Total Question Attempted <span className="highlight">{TopicAccuracy?.total_questions_attempted}</span></p>
-                        <p>Overall Accuracy <span className="highlight">{Math.floor(TopicAccuracy?.overall_accuracy * 100)}%</span></p>
-                    </div>
-                    <div className="accuracy-container">
-                        <div className="accuracy-box-blue">
-                            <div className="accuracy-text">
-                                <Image src={ReportBlurMan} alt='book' width={50} height={50} />
-                                <span className="accuracy-text-span">{Math.floor(TopicAccuracy?.level_1_accuracy * 100)}%</span>
-                            </div>
-                            <p className="accuracy-text-p">Remember & Understand (Basic)</p>
-                        </div>
-                        <div className="accuracy-box-orange">
-                            <div className="accuracy-text">
-                                <Image src={ReportRedMan} alt='book' width={50} height={50} />
-                                <span className="accuracy-text-span">{Math.floor(TopicAccuracy?.level_2_accuracy * 100)}%</span>
-                            </div>
-                            <p className="accuracy-text-p">Apply & Analyze (Advanced)</p>
-                        </div>
-                    </div>
-                </div>
-            </Modal>
-    
             {isLoader ? <Loader /> : ""}
         </div>
     );

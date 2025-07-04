@@ -553,19 +553,10 @@ button.navLink {
     color: #FF8A00;
 } */
 
-.progress {
-    padding-bottom: 20px;
-    width: 100%;
-    height: 100%;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    background-color: transparent;
-}
-
 .std-progress {
     padding-bottom: 20px;
     width: 100%;
+    height: 100%;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
