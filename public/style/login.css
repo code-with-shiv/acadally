@@ -1031,8 +1031,9 @@ div#slide-bg {
   font-size: 14px;
   font-weight: 500;
   text-align: center;
-  margin-top: 8px;
+  margin-top: -20px;
   text-align: right;
+  width: 80%;
 }
 
 .whatsapp-error-input .otp-input {
@@ -1072,6 +1073,21 @@ div#slide-bg {
   padding: 40px 0;
 }
 
+.error-message {
+  color: #e53935;
+  font-size: 12px;
+  margin-top: 4px;
+  margin-bottom: 8px;
+  width: 100%;
+  text-align: right;
+}
+
+.error-input {
+  border-color: #e53935 !important;
+}
+.error-select > div:first-of-type {
+  border-color: #e53935 !important;
+}
 
 
 
