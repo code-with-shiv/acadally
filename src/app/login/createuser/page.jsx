@@ -87,6 +87,12 @@ const [manualSchoolInput, setManualSchoolInput] = useState("");
 const [selectedSchool, setSelectedSchool] = useState(null);
 const [otpError, setOtpError] = useState(false);
 const [otpErrorMessage, setOtpErrorMessage] = useState("");
+const [NameError, setNameError] = useState("");
+const [gradeError, setGradeError] = useState("");
+const [schoolError, setSchoolError] = useState("");
+const [cityError, setCityError] = useState("");
+const [schoolFetchError, setSchoolFetchError] = useState("");
+const [whatsappNumber, setWhatsappNumber] = useState("");
 
 // Handler for school selection
 const handleSchoolChange = (selected) => {
@@ -400,14 +406,69 @@ apiUrl = `${leapApiUrl}onboarding/b2c/register/`;
     // Handle success or error as needed
   } catch (error) {
     setIsLoader(false);
-    // Handle OTP validation error
-    if (currentStep === 7 && error.response?.status === 400) {
+    
+     if (currentStep == 1) {
+      const errorData = error.response?.data;
+      if (errorData?.message) {
+        setNameError(errorData.message);
+      }else {
+        setNameError("Please fill in all required fields correctly");
+      }
+    }else if (currentStep == 2) {
+      const errorData = error.response?.data;
+      if (errorData?.message) {
+        setGradeError(errorData.message);
+        setCurrentStep(2);
+      } else {
+        setGradeError("Please select a valid grade");
+        setCurrentStep(2);
+      }
+    }else if (currentStep == 3) {
+      const errorData = error.response?.data;
+      if (errorData?.message) {
+        setSchoolError(errorData.message);
+        setCurrentStep(3);
+      } else {
+        setSchoolError("Please select a valid school");
+        setCurrentStep(3);
+      }
+    } else if (currentStep === 4 ) {
+      const errorData = error.response?.data;
+      if (errorData?.message) {
+        setCityError(errorData.message);
+        setCurrentStep(4);
+      } else {
+        setCityError("Please select a valid city");
+        setCurrentStep(4);
+      }
+    }else if (currentStep === 5 ) {
+      const errorData = error.response?.data;
+      if (errorData?.message) {
+        setSchoolFetchError(errorData.message);
+        setCurrentStep(5);
+      } else {
+        setSchoolFetchError("Please select a valid school");
+        setCurrentStep(5);
+      }
+    }else if (currentStep === 6 ) {
+      const errorData = error.response?.data;
+      if (errorData?.message) {
+        setWhatsappNumber(errorData.message);
+        setCurrentStep(6);
+      } else {
+        setWhatsappNumber("Please enter a valid WhatsApp number");
+        setCurrentStep(6);
+      }
+    }else if (currentStep === 7 ) {
       const errorMessage = error.response?.data?.message || error.response?.data?.error || "";
       if (errorMessage.toLowerCase().includes("invalid otp") || errorMessage.toLowerCase().includes("otp")) {
         setOtpError(true);
         setOtpErrorMessage("Invalid OTP");
       }
     }
+
+
+
 
     // Handle error (show message, etc.)
     console.error(error);
@@ -600,154 +661,157 @@ const handleChange = (e, index) => {
                             placeholder=""
                             value={firstName}
                             onChange={(e) => setFirstName(e.target.value)}
+                            className={NameError ? "error-input" : ""}
                           />
 
-                          <label>Last Name</label>
+                          <label style={{marginTop: "10px"}}>Last Name</label>
                           <input
                             type="text"
                             placeholder=""
                             value={lastName}
                             onChange={(e) => setLastName(e.target.value)}
+                            className={NameError ? "error-input" : ""}
                           />
+                          {/* error message  */}
+                          {NameError && (
+                            <div className="error-message">
+                              {NameError}
+                            </div>
+                          )}
                         </div>
                       )}
 
                       {currentStep === 2 && (
-                        <div className="grade-options">
-                          {["6", "7", "8", "9", "10"].map((g) => (
-                            <div
-                              key={g}
-                              className={`grade-option ${
-                                grade === g ? "active" : ""
-                              }`}
-                              onClick={() => {
-                                setGrade(g);
-                                setCurrentStep(3),
-                                // setTimeout(() => setCurrentStep(3), 300);
-                                //  handleStepSubmit();
-                                // setTimeout(() => {
-        handleStepSubmit(g);
-      // }, 300);
-                              }}
-                            >
-                              {g}
-                              <sup>th</sup>
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                        <>
+                          <div className="grade-options">
+                            {["6", "7", "8", "9", "10"].map((g) => (
+                              <div
+                                key={g}
+                                className={`grade-option ${
+                                  grade === g ? "active" : ""
+                                }`}
+                                onClick={() => {
+                                  setGrade(g);
+                                  setCurrentStep(3),
+                                  // setTimeout(() => setCurrentStep(3), 300);
+                                  //  handleStepSubmit();
+                                  // setTimeout(() => {
+                                    handleStepSubmit(g);
+                                  // }, 300);
+                                }}
+                              >
+                                {g}
+                                <sup>th</sup>
+                              </div>
+                            ))}
+                          </div>
 
-                      {currentStep === 3 && (
-                        <div className="board-options">
-                          {[
-                            { id: "CBSE", icon: "cbse-icon" },
-                            { id: "ICSE", icon: "icse-icon" },
-                          ].map((b) => (
-                            <div
-                              key={b.id}
-                              className={`board-option ${
-                                board === b.id ? "active" : ""
-                              }`}
-                              onClick={() => {
-                                setBoard(b.id);
-                                setCurrentStep(4);
-                                // setTimeout(() => setCurrentStep(4), 300);
-                                //  handleStepSubmit();
-                                // setTimeout(() => {
-        handleStepSubmit(b.id);
-      // }, 300);
-                              }}
-                            >
-                              <div className={`board-icon ${b.icon}`}></div>
-                              <div className="board-name">{b.id}</div>
+                          {gradeError && (
+                            <div className="error-message">
+                              {gradeError}
                             </div>
-                          ))}
-                        </div>
+                          )}
+                        </>
+                      )}
+ 
+                      {currentStep === 3 && (
+                        <>
+                          <div className="board-options">
+                            {[
+                              { id: "CBSE", icon: "cbse-icon" },
+                              { id: "ICSE", icon: "icse-icon" },
+                            ].map((b) => (
+                              <div
+                                key={b.id}
+                                className={`board-option ${
+                                  board === b.id ? "active" : ""
+                                }`}
+                                onClick={() => {
+                                  setBoard(b.id);
+                                  setCurrentStep(4);
+                                  // setTimeout(() => setCurrentStep(4), 300);
+                                  //  handleStepSubmit();
+                                  // setTimeout(() => {
+                                    handleStepSubmit(b.id);
+                                  // }, 300);
+                                }}
+                              >
+                                <div className={`board-icon ${b.icon}`}></div>
+                                <div className="board-name">{b.id}</div>
+                              </div>
+                            ))}
+                          </div>
+                          {schoolError && (
+                            <div className="error-message">
+                              {schoolError}
+                            </div>
+                          )}
+                        </>
                       )}
 
                       {currentStep === 4 && (
                         <div className="form-field">
                           <label>City</label>
-                            {/* <div className="select-container">
-                              <Select
-                                value={city ? { label: city, value: city } : null}
-                                onChange={(selected) => setCity(selected.value)}
-                                options={[
-                                  { value: "New Delhi", label: "New Delhi" },
-                                  { value: "Mumbai", label: "Mumbai" },
-                                  { value: "Bangalore", label: "Bangalore" },
-                                  { value: "Chennai", label: "Chennai" },
-                                  { value: "Kolkata", label: "Kolkata" },
-                                  { value: "Hyderabad", label: "Hyderabad" },
-                                  { value: "Pune", label: "Pune" },
-                                  { value: "Ahmedabad", label: "Ahmedabad" },
-                                  { value: "Jaipur", label: "Jaipur" },
-                                  { value: "Other", label: "Other" }
-                                ]}
-                                placeholder="Select City"
-                                styles={customStyles}
-                                components={{ DropdownIndicator }}
-                                menuPosition="fixed"
-                                isSearchable={true}
-                              />
-                            </div> */}
+                          <div className="select-container">
+                            <Select
+                              value={city ? { label: city, value: city } : null}
+                              // onChange={(selected) => setCity(selected.value)}
+                              onChange={(selected) => {
+                                setCity(selected.value);
+                                setCityError("");
+                              }}
+                              options={cityOptions}
+                              placeholder="Select City"
+                              styles={customStyles}
+                              components={{ DropdownIndicator }}
+                              menuPosition="fixed"
+                              isSearchable={true}
+                              className={cityError ? "error-select" : ""}
+                            /> 
+                          </div> 
 
-                            <div className="select-container">
-  <Select
-    value={city ? { label: city, value: city } : null}
-    onChange={(selected) => setCity(selected.value)}
-    options={cityOptions}
-    placeholder="Select City"
-    styles={customStyles}
-    components={{ DropdownIndicator }}
-    menuPosition="fixed"
-    isSearchable={true}
-  />
-</div>
+                          {cityError && (
+                            <div className="error-message">
+                              {cityError}
+                            </div>
+                          )}
                         </div>
                       )}
 
                       {currentStep === 5 && (
                         <div className="form-field search-field">
                           <label>School Name</label>
-                          {/* <div className="select-container">
+                          <div className="select-container">
                             <Select
                               value={selectedSchool}
                               onChange={handleSchoolChange}
                               options={schoolOptions}
                               placeholder="Select or search for your school"
                               styles={customStyles}
-                              components={{ DropdownIndicator }}
+                              // components={{ DropdownIndicator }}
+                              components={{
+                              DropdownIndicator,
+                              ClearIndicator: NoClearIndicator, // Hide the cross icon
+                            }}
                               menuPosition="fixed"
                               isSearchable={true}
+                              isClearable={true}
+                              noOptionsMessage={() => null}
+                              onInputChange={(inputValue, { action }) => {
+                                if (action === "input-change" && inputValue) {
+                                  setSelectedSchool({ label: inputValue, value: inputValue });
+                                  setSchoolName(inputValue);
+                                }
+                              }}
                             />
-                          </div> */}
+                          </div> 
 
-                          <div className="select-container">
-  <Select
-    value={selectedSchool}
-    onChange={handleSchoolChange}
-    options={schoolOptions}
-    placeholder="Select or search for your school"
-    styles={customStyles}
-    // components={{ DropdownIndicator }}
-    components={{
-    DropdownIndicator,
-    ClearIndicator: NoClearIndicator, // Hide the cross icon
-  }}
-    menuPosition="fixed"
-    isSearchable={true}
-    isClearable={true}
-    noOptionsMessage={() => null}
-    onInputChange={(inputValue, { action }) => {
-      if (action === "input-change" && inputValue) {
-        setSelectedSchool({ label: inputValue, value: inputValue });
-        setSchoolName(inputValue);
-      }
-    }}
-  />
-</div>
-
+                          {schoolFetchError && (
+                            <div className="error-message">
+                              {schoolFetchError}
+                            </div>
+                          )}
+                          
                         </div>
                       )}
 
@@ -766,9 +830,9 @@ const handleChange = (e, index) => {
                                 maxLength={10}
                                 // onChange={(e) => setPhoneNumber(e.target.value)}
                                 onChange={(e) => {
-    const val = e.target.value.replace(/\D/g, ""); // Remove non-digits
-    setPhoneNumber(val.slice(0, 10)); // Limit to 10 digits
-  }}
+                                  const val = e.target.value.replace(/\D/g, ""); // Remove non-digits
+                                  setPhoneNumber(val.slice(0, 10)); // Limit to 10 digits
+                                }}
                               />
                               <div className="whatsapp-icon">
                                 <Image src={Whatsappicon} alt="Whatsapp Icon"  width={30} height={30} />
@@ -778,6 +842,11 @@ const handleChange = (e, index) => {
                               Please ensure this number is available on Whatsapp
                             </p>
                           </div>
+                          {whatsappNumber && (
+                            <div className="error-message">
+                              {whatsappNumber}
+                            </div>
+                          )}
                           
                         </>
                       )}
