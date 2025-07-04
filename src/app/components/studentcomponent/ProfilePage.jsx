@@ -349,7 +349,8 @@ const checkSubscriptionStatus = async (subscriptionId) => {
     return null;
   }
 };
-const storePaymentDetails = async (payment_id, signature, subscription_id) => {
+const storePaymentDetails = async (payment_id, signature, subscription_id,cancel_subscription_id,
+              new_plan_name) => {
   try {
     const response = await axiosInstance.post(
       "/studentapis/store_payment_details",
@@ -357,6 +358,8 @@ const storePaymentDetails = async (payment_id, signature, subscription_id) => {
         payment_id,
         signature,
         subscription_id,
+        cancel_subscription_id,
+        new_plan_name,
       }
     );
     return response.data;
@@ -403,7 +406,9 @@ const handlePayNow = async () => {
             const storeResult = await storePaymentDetails(
               razorpay_payment_id,
               razorpay_signature,
-              razorpay_subscription_id
+              razorpay_subscription_id,
+              currentSubscriptionId,
+              selectedPlan,
             );
             if (storeResult && storeResult.status == "Success") {
               alert("Payment successful and details stored!");

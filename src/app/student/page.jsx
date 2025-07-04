@@ -123,7 +123,7 @@ const usageOptions = [
         // Store in localStorage
         // console.log("User data fetched and stored in localStorage:", response.data.data);
         localStorage.setItem('userData', JSON.stringify(response.data.data));
-        // setUserData(response.data.data);
+        setUserData(response.data.data);
         
       } else {
         // setError(response.data.message || "Failed to fetch user details");
@@ -574,9 +574,10 @@ useEffect(() => {
         const loginfirstTime = localStorage.setItem("loginfirstTime",firstTime);
         console.log("firstTime", '1111');
         setWelcomePopup(true);
-        {userData?.is_b2c === true &&(
-        setBtcNochapter(true)
-        )}
+        // console.log("firstTimeuserData", userData);
+        // {userData?.is_b2c == true &&(
+        // setBtcNochapter(true)
+        // )}
         
       } else if (todayLogin == true) {
         console.log("firstTime", '22222');
@@ -787,6 +788,8 @@ useEffect(() => {
               chapterStatus={chapterStatus}
               handleBuyGem={handleBuyGem}
               reCallCard={reCallCard}
+              freeTrialBtc1={freeTrialBtc1}
+              freeTrialBtc={freeTrialBtc}
               
             />
           )}
@@ -1374,7 +1377,7 @@ useEffect(() => {
             </div>
           </div>
 )}
-{freeTrialBtc1 &&(<div className="modal-overlay">
+{/* {freeTrialBtc1 &&(<div className="modal-overlay">
             <div className="b2c-modalPopup">
               <div className="popup-header">
                 <h2></h2>
@@ -1410,10 +1413,10 @@ useEffect(() => {
               </div>
             </div>
           </div>
-)}
+)} */}
 
 
-{freeTrialBtc &&(
+{/* {freeTrialBtc &&(
 
   <div className="modal-overlay">
             <div className="b2c-modalPopup">
@@ -1452,7 +1455,7 @@ useEffect(() => {
             </div>
           </div>
 
-)}
+)} */}
 
 {deletewelcomeback &&(
                 <div className="modal-overlay">
@@ -1516,6 +1519,10 @@ useEffect(() => {
                 onClick={() => {
                   handleLoginClick("firsttime");
                   setDiscoveryGemsPopup(false);
+                  console.log("firstTimeuserData", userData);
+                  {userData?.is_b2c == true &&(
+                  setBtcNochapter(true)
+                  )}
                 }}
               >
                 <Image src={Right} alt="Coins Icon" width={40} height={40} />{" "}

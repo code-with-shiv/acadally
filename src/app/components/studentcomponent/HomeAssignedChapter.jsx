@@ -26,7 +26,8 @@ import Resourcebox from "../../../../public/images/studentimg/resourcebox.svg";
 import FreeTrialHomebanner from "../../../../public/images/studentimg/FreeTrialHomebanner.svg";
 import BestValue from "../../../../public/images/studentimg/bestValue_banner.svg";
 import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
-
+import FreetrialOFF from "../../../../public/images/studentimg/freetrialOFF.svg";
+import FreetrialON from "../../../../public/images/studentimg/freetrialON.svg";
 const HomeAssignedChapter = ({
   chapterData,
   balanceData,
@@ -39,7 +40,9 @@ const HomeAssignedChapter = ({
   userName,
   chapterStatus,
   handleBuyGem,
-  reCallCard
+  reCallCard,
+  freeTrialBtc1,
+  freeTrialBtc
 }) => {
   const router = useRouter();
   const [isLoader, setIsLoader] = useState(false);
@@ -107,7 +110,8 @@ const handleTooltipToggle = (tooltipId) => {
   const [isBoosterchapterName, setIsBoosterchapterName] = useState('');
   const [isBoosterheading, setIsBoosterheading] = useState('');
   const [isBoosterVersion,setIsBoosterVersion] = useState(0);
-
+const [freeTrialBtcNew1, setFreeTrialBtcNew1] = useState(false);
+const [freeTrialBtcNew, setFreeTrialBtcNew] = useState(false);
   const [showPopup, setShowPopup] = useState({
     Readiness: false,
     // Quest: false,
@@ -130,6 +134,23 @@ const handleTooltipToggle = (tooltipId) => {
   const boosterPopupRef = useRef(null);
   const reviewClaimPopupRef = useRef(null);
 
+  useEffect(() => {
+    if( freeTrialBtc1 == true){
+      setFreeTrialBtcNew1(true);
+          }else{
+      setFreeTrialBtcNew1(false);
+    }
+
+  },[freeTrialBtc1]);
+
+  
+  useEffect(() => {
+    if(freeTrialBtc == true){
+      setFreeTrialBtcNew(true);
+          }else{
+      setFreeTrialBtcNew(false);
+    }
+  },[freeTrialBtc]);
 
   useEffect(() => {
   // Only add if not already present
@@ -1645,6 +1666,87 @@ setIsLoader(true);
           </div>
         </div>
       )} */}
+
+
+{freeTrialBtcNew &&(
+
+  <div className="modal-overlay">
+            <div className="b2c-modalPopup">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                  onClick={() => setFreeTrialBtcNew(false)}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+              <Image
+                src={FreetrialON}
+                alt="PlantPopup"
+                style={{marginTop: "30px"}}
+              />
+              <div className="popup-content">
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "21px",
+                    width: "95%",
+                    margin: "0 auto",
+                  }}
+                >
+                  You’re on a free trial and can attempt only 1 chapter per subject.
+                </h3>
+                <p style={{margin:'10px 0px'}}>Subscribe to unlock the full experience</p>
+              </div>
+              <div className="popup-footer">
+                <button className="understood-btn" onClick={() => {setFreeTrialBtcNew(false);setIsSubscriptionsPopup(true)}}>Subscribe Now</button>
+              </div>
+            </div>
+          </div>
+
+)}
+
+      {freeTrialBtcNew1 &&(<div className="modal-overlay">
+            <div className="b2c-modalPopup">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                  onClick={() => setFreeTrialBtcNew1(false)}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+              <Image
+                src={FreetrialOFF}
+                alt="PlantPopup"
+                style={{marginTop: "30px"}}
+              />
+              <div className="popup-content">
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "21px",
+                    width: "95%",
+                    margin: "0 auto",
+                  }}
+                >
+                  Your free trial has expired!
+                </h3>
+                <p style={{margin:'10px 0px'}}>Subscribe to continue using AcadAlly.</p>
+              </div>
+              <div className="popup-footer">
+                <button className="understood-btn" onClick={() => {setFreeTrialBtcNew1(false);setIsSubscriptionsPopup(true)}}>Subscribe Now</button>
+              </div>
+            </div>
+          </div>
+)}
+
 {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
   <div className="popup-overlay">
     <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
