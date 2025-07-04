@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import dayjs from "dayjs"; // Make sure to install dayjs: npm install dayjs
+import dayjs from "dayjs";
 import { RxCross2 } from "react-icons/rx";
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import highlightImg from "../../../../public/images/studentimg/highlight.svg";

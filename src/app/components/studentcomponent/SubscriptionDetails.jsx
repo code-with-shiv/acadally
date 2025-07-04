@@ -1685,13 +1685,8 @@ const handleDeleteAccount = async () => {
           {/* =========================================== */}
 
 
-<<<<<<< Updated upstream
           {deleteAccountmsg &&(
             <div className="popup-overlay">
-=======
-        
-            {/* <div className="popup-overlay">
->>>>>>> Stashed changes
               <div className="report-popup-box" style={{maxWidth:'450px'}}>
                 <div
                   className="popup-header"
@@ -1759,13 +1754,8 @@ const handleDeleteAccount = async () => {
                   </button>
                 </div>
               </div>
-<<<<<<< Updated upstream
             </div>
          )}
-=======
-            </div> */}
-        
->>>>>>> Stashed changes
 
 
       {/* ================================================== */}
