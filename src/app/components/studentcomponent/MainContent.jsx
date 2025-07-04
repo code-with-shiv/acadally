@@ -26,10 +26,10 @@ import TreePopup from "../../../../public/images/studentimg/TreePopup.svg";
 import MasterPopup from "../../../../public/images/studentimg/MasterPopup.svg";
 import BoosterPopup from "../../../../public/images/studentimg/BoosterPopup.svg";
 
-const MainContent = () => {
+const MainContent = ({courseId}) => {
   
   
-  
+  console.log("courseId878787", courseId);
   const [isLoader, setIsLoader] = useState(false);
   const router = useRouter();
   const[userData,setUserData] = useState([]);
@@ -68,7 +68,7 @@ console.log("userData", userData);
   const handleChapterClick = async (chapter) => {
     setIsLoader(true);
     router.push(
-      `/student/progress`
+      `/student/progress?courseid=${courseId}`
     );
   };
 
