@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { RxCross2 } from "react-icons/rx";
 import { useRouter } from "next/navigation";
+import dayjs from "dayjs"; // Make sure to install dayjs: npm install dayjs
 import Loader from "../../components/studentcomponent/Loader";
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import B2cseeting from "../../../../public/images/studentimg/b2cseeting_icon.svg";
@@ -104,6 +105,186 @@ const [otpError, setOtpError] = useState("");
 const [otpErrorClass, setOtpErrorClass] = useState(false);
 const [resendTimer, setResendTimer] = useState(0);
 const [accountDeletionRequestPopup,setAccountDeletionRequestPopup] = useState(false);
+
+const [reCallUserData, setReCallUserData] = useState(0);
+const [isSubscriptionsData,setIsSubscriptionsData] = useState([]);
+const [upgradePlanPopup, setUpgradePlanPopup] = useState(false);
+useEffect(() => {
+  // Only add if not already present
+  if (!document.getElementById("razorpay-sdk")) {
+    const script = document.createElement("script");
+    script.id = "razorpay-sdk";
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    document.body.appendChild(script);
+  }
+}, []);
+
+
+useEffect(() => {
+  const getUserData = () => {
+    try {
+      const storedData = localStorage.getItem('userData');
+      if (storedData) {
+        const parsedData = JSON.parse(storedData);
+        setUserData(parsedData);
+      }
+    } catch (error) {
+      console.error("Error loading user data:", error);
+    }
+  };
+
+  getUserData();
+}, [reCallUserData]);
+console.log("User Data:", userData);
+
+
+  useEffect(() => {
+  const fetchPlans = async () => {
+    try {
+      const response = await axiosInstance.get("/studentapis/get_plans"
+      );
+      // Handle your response here
+      console.log("Plans:", response.data);
+      setIsSubscriptionsData(response?.data?.data);
+    } catch (error) {
+      console.error("Error fetching plans:", error);
+    }
+  };
+
+  fetchPlans();
+}, []);
+
+const formatDate = (timestamp) => {
+  if (!timestamp) return "-";
+  return dayjs.unix(timestamp).format("DD MMM YYYY");
+};
+
+
+
+const checkSubscriptionStatus = async (subscriptionId) => {
+  try {
+    const response = await axiosInstance.get(
+      `/studentapis/get_subscription_status?subscription_id=${subscriptionId}`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error checking subscription status:", error);
+    return null;
+  }
+};
+const storePaymentDetails = async (payment_id, signature, subscription_id,cancel_subscription_id,
+              new_plan_name) => {
+  try {
+    const response = await axiosInstance.post(
+      "/studentapis/store_payment_details",
+      {
+        payment_id,
+        signature,
+        subscription_id,
+        cancel_subscription_id,
+        new_plan_name,
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error storing payment details:", error);
+    return null;
+  }
+};
+const handlePayNow = async () => {
+  if (!selectedPlan) return;
+  setIsLoader(true);
+  try {
+    const currentSubscriptionId = isSubscriptionsData.current_plan?.subscription_id;
+    const response = await axiosInstance.post(
+      "/studentapis/upgrade_subscription_plan",
+      {
+        current_subscription_id: currentSubscriptionId,
+        prorate: true,
+        new_plan_name: selectedPlan,
+      }
+    );
+    const resData = response.data;
+    if (
+      resData &&
+      resData.status === "Success" &&
+      resData.data &&
+      resData.data.new_subscription_id &&
+      resData.data.key_id
+    ) {
+      const subscriptionId = resData.data.new_subscription_id;
+
+      // Open Razorpay Checkout (do NOT use short_url)
+      const razorpayOptions = {
+        key: resData.data.key_id,
+        subscription_id: subscriptionId,
+        name: userData?.name || "User",
+        description: resData.data.plan_details?.description || "",
+        handler: async function (paymentResponse) {
+          // Call store_payment_details API after payment
+          console.log("Payment Response:", paymentResponse);
+          const { razorpay_payment_id, razorpay_signature, razorpay_subscription_id } = paymentResponse;
+
+          if (razorpay_payment_id && razorpay_signature && razorpay_subscription_id) {
+            const storeResult = await storePaymentDetails(
+              razorpay_payment_id,
+              razorpay_signature,
+              razorpay_subscription_id,
+              currentSubscriptionId,
+              selectedPlan,
+            );
+            if (storeResult && storeResult.status == "Success") {
+              alert("Payment successful and details stored!");
+            } else {
+              alert("Payment received, but failed to store payment details.");
+            }
+
+            // Call checkSubscriptionStatus after 2 seconds
+            setTimeout(async () => {
+              const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
+              console.log("Subscription Status after 2s:", statusData);
+
+              setIsLoader(true);
+              try {
+                const response = await axiosInstance.get('/studentapis/fetch_user_detail');
+                if (response.data.status == "SUCCESS") {
+                  setReCallUserData(prev => (prev === 1 ? 0 : 1));
+                  localStorage.setItem('userData', JSON.stringify(response.data.data));
+                }
+              } catch (err) {
+                console.error("Error fetching user details:", err);
+              } finally {
+                setIsLoader(false);
+              }
+            }, 2000);
+          } else {
+            alert("Payment was not successful.");
+          }
+        },
+        prefill: {
+          name: userData?.name || "",
+          email: userData?.email || "",
+          contact: userData?.phone || "",
+        },
+        theme: {
+          color: "#FF8A00",
+        },
+      };
+      const rzp = new window.Razorpay(razorpayOptions);
+      rzp.open();
+      setUpgradePlanPopup(false);
+    } else {
+      alert(resData?.message || "Failed to create subscription. Please try again.");
+    }
+  } catch (error) {
+    alert("Error creating subscription. Please try again.");
+    console.error(error);
+  } finally {
+    setIsLoader(false);
+  }
+};
+
 const handleResendOtp = async () => {
   if (resendTimer > 0) return; // Prevent multiple clicks
   try {
@@ -393,22 +574,22 @@ const feedbackOptions = [
   };
 
 
-  useEffect(() => {
-  const getUserData = () => {
-    try {
-      const storedData = localStorage.getItem('userData');
-      if (storedData) {
-        const parsedData = JSON.parse(storedData);
-        setUserData(parsedData);
-      }
-    } catch (error) {
-      console.error("Error loading user data:", error);
-    }
-  };
+//   useEffect(() => {
+//   const getUserData = () => {
+//     try {
+//       const storedData = localStorage.getItem('userData');
+//       if (storedData) {
+//         const parsedData = JSON.parse(storedData);
+//         setUserData(parsedData);
+//       }
+//     } catch (error) {
+//       console.error("Error loading user data:", error);
+//     }
+//   };
 
-  getUserData();
-}, []);
-console.log("User Data:", userData);
+//   getUserData();
+// }, []);
+// console.log("User Data:", userData);
 
 
 
@@ -675,7 +856,7 @@ const handleDeleteAccount = async () => {
       </div>
       <div>
   {userData?.plan_name !== "yearly" ? (
-    <button className="update-payment-btn" style={{ width: '200px' }}onClick={userData?.cancel_at_cycle_end === true ? handleRenewNow : undefined}>
+    <button className="update-payment-btn" style={{ width: '200px' }}onClick={userData?.cancel_at_cycle_end === true ? handleRenewNow : () => setUpgradePlanPopup(true)}>
       {userData?.cancel_at_cycle_end === true ? "Renew Now" : "Upgrade Plan"}
     </button>
   ) : (
@@ -1447,6 +1628,203 @@ const handleDeleteAccount = async () => {
   
 
 
+
+
+{upgradePlanPopup && (
+  <div className="popup-overlay">
+    <div
+      className="quiz-popup-box"
+      style={{ minWidth: "500px", maxHeight: "95vh" }}
+    >
+      <div
+        className="popup-header"
+        style={{ justifyContent: "space-between" }}
+      >
+        <h2>Upgrade plan</h2>
+        <div style={{ position: "relative", right: "50px", display: 'flex', alignItems: 'center' }}>
+          <Image src={b2cpopupHelp} alt="help" width={20} height={20} />
+          <span style={{ marginLeft: '5px', fontWeight: '700', color: '#FF8A00' }}>Contact us</span>
+        </div>
+        <button className="close-btn" onClick={() => setUpgradePlanPopup(false)}>
+          <RxCross2 />
+        </button>
+      </div>
+
+      <div className="subscription-content">
+        {/* Current Plan */}
+        <div className="current-plan-card">
+          <div className="current-plan-header">
+            <h3>Current Plan</h3>
+            <div className="renewal-badge">
+              Renews {isSubscriptionsData.current_plan?.title?.toLowerCase() || ""}
+            </div>
+          </div>
+          <div className="current-plan-price">
+            ₹{isSubscriptionsData.current_plan?.per_month} / month
+          </div>
+          <div className="current-plan-dates">
+            <div className="plan-duration-text">
+              <span className="calendar-icon">
+                <Image
+                  src={b2cWhiteCalander}
+                  alt="help"
+                  width={20}
+                  height={20}
+                />
+              </span>
+              {formatDate(isSubscriptionsData.current_plan?.current_start)} - {formatDate(isSubscriptionsData.current_plan?.current_end)}
+            </div>
+          </div>
+          <div className="next-renewal">
+            Next renewal date :{" "}
+            <span style={{ fontWeight: "700" }}>
+  {formatDate(dayjs.unix(isSubscriptionsData.current_plan?.charge_at).add(1, "day").unix())}
+</span>
+          </div>
+        </div>
+
+        {/* Popular Plans */}
+        <div className="popular-plans-header">
+          <h3>Popular plans</h3>
+        </div>
+
+        {isSubscriptionsData.available_plans?.map((plan, idx) => (
+          <div
+            key={plan.name}
+            // className={`subscription-card ${plan.name}-card`}
+            // className={`subscription-card ${plan.name.replace(/_/g, "-")}-card`}
+
+            className={`subscription-card ${plan.name.replace("_", "-")}-card ${selectedPlan === plan.name ? "active" : ""}`}
+            onClick={() => handlePlanSelect(plan.name)}
+          >
+            <div className="subscription-card-left">
+              <h3>{plan.title}</h3>
+              <p className="duration">
+                {plan.config?.duration_months} Months
+              </p>
+              <p className="savings">
+                You save{" "}
+                <span className="percentage">
+                  ₹
+                  {plan.config?.original_price && plan.config?.discounted_price
+                    ? plan.config.original_price - plan.config.discounted_price
+                    : 0}{" "}
+                  ({plan.config?.original_price && plan.config?.discounted_price
+                    ? Math.round(
+                        ((plan.config.original_price - plan.config.discounted_price) /
+                          plan.config.original_price) *
+                          100
+                      )
+                    : 0}
+                  % off)
+                </span>
+              </p>
+            </div>
+            <div className="card-right">
+              {plan.name === "yearly" && (
+                <div className="best-value-badge">
+                  <Image
+                    src={BestValue}
+                    alt="Best Value"
+                    width={120}
+                    height={70}
+                  />
+                </div>
+              )}
+              <div className="pricing-box">
+                <div className="original-price-container">
+                  <span className="original-price">
+                    ₹{plan.config?.original_price}
+                  </span>
+                  <Image
+                    src={Originalpriceline}
+                    alt="strikethrough"
+                    width={60}
+                    height={8}
+                    className="price-strikethrough-img"
+                  />
+                </div>
+                <div className="price-current-container">
+                  <div className="current-price">
+                    ₹{plan.config?.discounted_price}
+                  </div>
+                  <div className="per-month">
+                    ₹
+                    {plan.config?.discounted_price && plan.config?.duration_months
+                      ? Math.round(plan.config.discounted_price / plan.config.duration_months)
+                      : "-"}{" "}
+                    / month
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+
+        <div className="early-bird-offer">
+          <p style={{ fontWeight: "700", color: "#8AB424" }}>
+            Your previous balance of 750 has been adjusted.{" "}
+          </p>
+        </div>
+
+        <div className="total-section">
+          <div className="total-line">
+            <span>Total (incl. taxes)</span>
+         <span className="total-amount">
+  ₹
+  {(() => {
+    // Find the selected plan object
+    const selected =
+      isSubscriptionsData.available_plans?.find(p => p.name === selectedPlan) ||
+      isSubscriptionsData.available_plans?.[0];
+
+    if (!selected || !selected.config) return "-";
+
+    // Get current plan info
+    const currentPlan = isSubscriptionsData.current_plan;
+
+    // Map plan name to months
+    const planMonthsMap = {
+      yearly: 12,
+      half_yearly: 6,
+      quarterly: 3,
+    };
+
+    // Get months for current plan using its name
+    const currentPlanMonths = planMonthsMap[currentPlan?.name] || 1;
+
+    // Calculate current plan price
+    const currentPlanPrice =
+      currentPlan?.per_month && currentPlanMonths
+        ? currentPlan.per_month * currentPlanMonths
+        : 0;
+
+    // Calculate the difference (upgrade price)
+    const upgradeAmount = selected.config.discounted_price - currentPlanPrice;
+
+    // If upgradeAmount is negative or zero, show selected plan price (for downgrade or same plan)
+    return upgradeAmount > 0
+      ? upgradeAmount
+      : selected.config.discounted_price;
+  })()}
+</span>
+            {/* <span className="total-amount">
+              ₹
+              {isSubscriptionsData.available_plans?.find(p => p.name === "yearly")?.config?.discounted_price ||
+                isSubscriptionsData.available_plans?.[0]?.config?.discounted_price ||
+                "-"}
+            </span> */}
+          </div>
+        </div>
+      </div>
+
+      <div className="popup-footer">
+        <button className="understood-btn" onClick={()=>handlePayNow()}>Pay Now</button>
+      </div>
+    </div>
+  </div>
+
+)}
 
       {/* =============================================== */}
       {/* --------- Subscription Active Popup --------- */}

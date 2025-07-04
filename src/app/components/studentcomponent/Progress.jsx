@@ -16,6 +16,8 @@ import MasterIcon from "../../../../public/images/studentimg/MasterIcon.svg";
 import axiosInstance from "../../auth";
 import { RxCross2 } from 'react-icons/rx';
 import Bookrocket from "../../../../public/images/studentimg/bookrocket.svg";
+import BestValue from "../../../../public/images/studentimg/bestValue_banner.svg";
+import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
 
 const Progress = ({
   progressData,
@@ -47,6 +49,181 @@ const Progress = ({
     3: ProgressFruitTree,
   };
   const popupRef = useRef(null);
+
+  const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState('yearly');
+  const [isSubscriptionsData,setIsSubscriptionsData] = useState([]);
+  const handlePlanSelect = (plan) => {
+      setSelectedPlan(plan);
+    };
+
+
+     useEffect(() => {
+      // Only add if not already present
+      if (!document.getElementById("razorpay-sdk")) {
+        const script = document.createElement("script");
+        script.id = "razorpay-sdk";
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.async = true;
+        document.body.appendChild(script);
+      }
+    }, []);
+
+    useEffect(() => {
+      const fetchPlans = async () => {
+        try {
+          const response = await axiosInstance.get("/studentapis/get_plans"
+          );
+          // Handle your response here
+          console.log("Plans:", response.data);
+          setIsSubscriptionsData(response.data);
+        } catch (error) {
+          console.error("Error fetching plans:", error);
+        }
+      };
+    
+      fetchPlans();
+    }, []);
+
+
+    
+const checkSubscriptionStatus = async (subscriptionId) => {
+  try {
+    const response = await axiosInstance.get(
+      `/studentapis/get_subscription_status?subscription_id=${subscriptionId}`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error checking subscription status:", error);
+    return null;
+  }
+};
+const storePaymentDetails = async (payment_id, signature, subscription_id) => {
+  try {
+    const response = await axiosInstance.post(
+      "/studentapis/store_payment_details",
+      {
+        payment_id,
+        signature,
+        subscription_id,
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error storing payment details:", error);
+    return null;
+  }
+};
+
+
+
+
+const handlePayNow = async () => {
+  if (!selectedPlan) return;
+  setIsLoader(true);
+  try {
+    const response = await axiosInstance.post(
+      "/studentapis/create_subscription",
+      { plan_name: selectedPlan }
+    );
+    if (
+      response.data &&
+      response.data.status === "Success" &&
+      response.data.data &&
+      response.data.data.subscription_id &&
+      response.data.data.key_id
+    ) {
+      const subscriptionId = response.data.data.subscription_id;
+
+      // Open Razorpay Checkout
+      const razorpayOptions = {
+        key: response.data.data.key_id,
+        subscription_id: subscriptionId,
+        name: response.data.data.user_details.name,
+        description: response.data.data.plan_details.description,
+        // image: "/logo.png",
+        handler: async function (paymentResponse) {
+          // Call store_payment_details API after payment
+          console.log("Payment Response:", paymentResponse);
+          const { razorpay_payment_id, razorpay_signature, razorpay_subscription_id } = paymentResponse;
+          // const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
+
+          // const storeResult = await storePaymentDetails(
+          //   razorpay_payment_id,
+          //   razorpay_signature,
+          //   razorpay_subscription_id
+          // );
+          // if (storeResult && storeResult.status === "Success") {
+          //   alert("Payment successful and details stored!");
+          // } else {
+          //   alert("Payment received, but failed to store payment details.");
+          // }
+
+          if (razorpay_payment_id && razorpay_signature && razorpay_subscription_id) {
+    const storeResult = await storePaymentDetails(
+      razorpay_payment_id,
+      razorpay_signature,
+      razorpay_subscription_id
+    );
+    if (storeResult && storeResult.status == "Success") {
+      alert("Payment successful and details stored!");
+    } else {
+      alert("Payment received, but failed to store payment details.");
+    }
+
+     // Call checkSubscriptionStatus after 2 seconds
+    setTimeout(async () => {
+      const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
+      console.log("Subscription Status after 2s:", statusData);
+      // Optionally, handle statusData here (show alert, update UI, etc.)
+  
+setIsLoader(true);
+    try {
+        const response = await axiosInstance.get('/studentapis/fetch_user_detail');
+        if (response.data.status == "SUCCESS") {
+          
+          localStorage.setItem('userData', JSON.stringify(response.data.data));
+          setReCallUserData(prev => (prev === 1 ? 0 : 1));
+          // Optionally: setUserData(response.data.data);
+        } else {
+          // Optionally handle error
+        }
+      } catch (err) {
+        console.error("Error fetching user details:", err);
+      }finally{
+        setIsLoader(false);
+      }
+
+        }, 2000);
+    // Optionally, check subscription status here if needed
+    // const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
+  } else {
+    alert("Payment was not successful.");
+  }
+        },
+        prefill: {
+          name: response.data.data.user_details.name,
+          email: response.data.data.user_details.email,
+          contact: response.data.data.user_details.phone,
+        },
+        theme: {
+          color: "#FF8A00",
+        },
+      };
+      const rzp = new window.Razorpay(razorpayOptions);
+      rzp.open();
+      setIsSubscriptionsPopup(false);
+    } else {
+      alert("Failed to create subscription. Please try again.");
+    }
+  } catch (error) {
+    alert("Error creating subscription. Please try again.");
+    console.error(error);
+  } finally {
+    setIsLoader(false);
+  }
+};
+// onClick={() => setIsSubscriptionsPopup(true)}
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -540,12 +717,12 @@ useEffect(() => {
                     margin: "0 auto",
                   }}
                 >
-                 You’ve completed the chapter under your free trial.
+                 You’ve covered the chapter under your free trial.
                 </h3>
                 <p style={{margin:'10px 0px'}}>Subscribe to unlock the full experience</p>
               </div>
               <div className="popup-footer">
-                <button className="understood-btn">Subscribe Now</button>
+                <button className="understood-btn" onClick={() =>{ setIsSubscriptionsPopup(true);setFreeTrialBtc2(false)}}>Subscribe Now</button>
               </div>
             </div>
           </div>
@@ -577,6 +754,87 @@ useEffect(() => {
 
 )}
 
+{isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
+  <div className="popup-overlay">
+    <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
+      <div className="popup-header" style={{ justifyContent: "flex-start" }}>
+        <h2>Subscriptions</h2>
+        <button className="close-btn" onClick={() => setIsSubscriptionsPopup(false)}>
+          <RxCross2 />
+        </button>
+      </div>
+      <div className="subscription-content">
+        <div className="early-bird-offer">
+          <p>
+            Upto <span className="discount-text">60% off</span> on Early Bird Offers!
+          </p>
+        </div>
+        {isSubscriptionsData?.data?.available_plans.map((plan) => (
+          <div
+            key={plan.name}
+            className={`subscription-card ${plan.name.replace("_", "-")}-card ${selectedPlan === plan.name ? "active" : ""}`}
+            onClick={() => handlePlanSelect(plan.name)}
+          >
+            <div className="subscription-card-left">
+              <h3>{plan.title}</h3>
+              <p className="duration">{plan.config.duration_months} Months</p>
+              <p className="savings">
+                You save{" "}
+                <span className="percentage">
+                  ₹{plan.config.original_price - plan.config.discounted_price} (
+                  {Math.round(
+                    ((plan.config.original_price - plan.config.discounted_price) /
+                      plan.config.original_price) *
+                      100
+                  )}
+                  % off)
+                </span>
+              </p>
+            </div>
+            <div className="card-right">
+              {plan.name === "yearly" && (
+                <div className="best-value-badge">
+                  <Image src={BestValue} alt="Best Value" width={120} height={70} />
+                </div>
+              )}
+              <div className="pricing-box">
+                <div className="original-price-container">
+                  <span className="original-price">₹{plan.config.original_price.toLocaleString()}</span>
+                  <Image
+                    src={Originalpriceline}
+                    alt="strikethrough"
+                    width={60}
+                    height={8}
+                    className="price-strikethrough-img"
+                  />
+                </div>
+                <div className="price-current-container">
+                  <div className="current-price">₹{plan.config.discounted_price.toLocaleString()}</div>
+                  <div className="per-month">₹{plan.per_month} / month</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+        <div className="total-section">
+          <div className="total-line">
+            <span>Total (incl. taxes)</span>
+            <span className="total-amount">
+              ₹
+              {(() => {
+                const selected = isSubscriptionsData?.data?.available_plans.find((p) => p.name === selectedPlan);
+                return selected ? selected.config.discounted_price.toLocaleString() : "";
+              })()}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div className="popup-footer">
+        <button className="understood-btn" onClick={handlePayNow}>Pay Now</button>
+      </div>
+    </div>
+  </div>
+)}
       </div>
       {isLoader ? <Loader /> : ""}
     </div>
