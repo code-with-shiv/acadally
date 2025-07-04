@@ -40,6 +40,7 @@ const Progress = ({
   const popupStartChapterRef = useRef(null);
   const [btcPopupStartChapterDetails, setBtcPopupStartChapterDetails] = useState([]);
   const [freeTrialBtc2, setFreeTrialBtc2] = useState(false);
+  const [reCallUserData, setReCallUserData] = useState(0);
 // console.log("userData", userData);
   // Mapping sequence values to images
   const imageMap = {
@@ -92,6 +93,11 @@ const checkSubscriptionStatus = async (subscriptionId) => {
     const response = await axiosInstance.get(
       `/studentapis/get_subscription_status?subscription_id=${subscriptionId}`
     );
+    
+    // console.log("Subscription Status Response:", courseId);
+    
+    // setNewCourseId(Number(courseId));
+    //  setProgressCall(prev => prev == 0 ? 1 : 0);
     return response.data;
   } catch (error) {
     console.error("Error checking subscription status:", error);
@@ -108,6 +114,7 @@ const storePaymentDetails = async (payment_id, signature, subscription_id) => {
         subscription_id,
       }
     );
+    
     return response.data;
   } catch (error) {
     console.error("Error storing payment details:", error);
@@ -263,7 +270,7 @@ useEffect(() => {
   };
 
   getUserData();
-}, []);
+}, [reCallUserData]);
 
 //   try {
 //   const userData = localStorage.getItem('userData');

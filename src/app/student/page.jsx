@@ -728,7 +728,7 @@ useEffect(() => {
 
   getUserData();
 }, []);
-
+console.log("userDatacourseId", courseId);
   return (
     <div className="student_container">
       <Sidebar
@@ -771,7 +771,7 @@ useEffect(() => {
         <>
           {/* activeTab == "home" && */}
           {data && data.status == "Success" && data.data.default == true ? (
-            <MainContent />
+            <MainContent courseId={courseId}/>
           ) : (
             <HomeAssignedChapter
               chapterData={data}

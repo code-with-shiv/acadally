@@ -412,7 +412,7 @@ apiUrl = `${leapApiUrl}onboarding/b2c/register/`;
       if (errorData?.message) {
         setNameError(errorData.message);
       }else {
-        setNameError("Please fill in all required fields correctly");
+        setNameError("Internal server error, please try again later");
       }
     }else if (currentStep == 2) {
       const errorData = error.response?.data;
@@ -420,7 +420,7 @@ apiUrl = `${leapApiUrl}onboarding/b2c/register/`;
         setGradeError(errorData.message);
         setCurrentStep(2);
       } else {
-        setGradeError("Please select a valid grade");
+        setGradeError("Internal server error, please try again later");
         setCurrentStep(2);
       }
     }else if (currentStep == 3) {
@@ -429,7 +429,7 @@ apiUrl = `${leapApiUrl}onboarding/b2c/register/`;
         setSchoolError(errorData.message);
         setCurrentStep(3);
       } else {
-        setSchoolError("Please select a valid school");
+        setSchoolError("Internal server error, please try again later");
         setCurrentStep(3);
       }
     } else if (currentStep === 4 ) {
@@ -438,7 +438,7 @@ apiUrl = `${leapApiUrl}onboarding/b2c/register/`;
         setCityError(errorData.message);
         setCurrentStep(4);
       } else {
-        setCityError("Please select a valid city");
+        setCityError("Internal server error, please try again later");
         setCurrentStep(4);
       }
     }else if (currentStep === 5 ) {
@@ -447,16 +447,16 @@ apiUrl = `${leapApiUrl}onboarding/b2c/register/`;
         setSchoolFetchError(errorData.message);
         setCurrentStep(5);
       } else {
-        setSchoolFetchError("Please select a valid school");
+        setSchoolFetchError("Internal server error, please try again later");
         setCurrentStep(5);
       }
-    }else if (currentStep === 6 ) {
+    }else if (currentStep === 6 ) { 
       const errorData = error.response?.data;
       if (errorData?.message) {
         setWhatsappNumber(errorData.message);
         setCurrentStep(6);
       } else {
-        setWhatsappNumber("Please enter a valid WhatsApp number");
+        setWhatsappNumber("Internal server error, please try again later");
         setCurrentStep(6);
       }
     }else if (currentStep === 7 ) {
@@ -493,8 +493,15 @@ useEffect(() => {
         // formattedSchools.push({ value: "Other", label: "Other" });
         console.log("Formatted Schools:", formattedSchools);
         setSchoolOptions(formattedSchools);
+         setSchoolFetchError(""); // Clear previous error
+      // If API returns error status, show the message
+      if (response.data?.status?.toLowerCase() === "error") {
+        setSchoolFetchError(response.data?.message || "Failed to fetch school list.");
+      }
       } catch (error) {
-        setSchoolOptions([{ value: "Other", label: "Other" }]);
+        setSchoolOptions([]);
+        const apiMessage = error.response?.data?.message;
+      setSchoolFetchError(apiMessage || "Failed to fetch school list. Please try again.");
         console.error("Failed to fetch school list:", error);
       }
     };
@@ -674,7 +681,7 @@ const handleChange = (e, index) => {
                           />
                           {/* error message  */}
                           {NameError && (
-                            <div className="error-message">
+                            <div className="login-error-message">
                               {NameError}
                             </div>
                           )}
@@ -707,7 +714,7 @@ const handleChange = (e, index) => {
                           </div>
 
                           {gradeError && (
-                            <div className="error-message">
+                            <div className="login-error-message">
                               {gradeError}
                             </div>
                           )}
@@ -742,7 +749,7 @@ const handleChange = (e, index) => {
                             ))}
                           </div>
                           {schoolError && (
-                            <div className="error-message">
+                            <div className="login-error-message">
                               {schoolError}
                             </div>
                           )}
@@ -771,7 +778,7 @@ const handleChange = (e, index) => {
                           </div> 
 
                           {cityError && (
-                            <div className="error-message">
+                            <div className="login-error-message">
                               {cityError}
                             </div>
                           )}
@@ -797,17 +804,34 @@ const handleChange = (e, index) => {
                               isSearchable={true}
                               isClearable={true}
                               noOptionsMessage={() => null}
+                              // onInputChange={(inputValue, { action }) => {
+                              //   if (action === "input-change" && inputValue) {
+                              //     console.log("fdddescewc");
+                              //     console.log("Input value:", inputValue);
+                              //     setSelectedSchool({ label: inputValue, value: inputValue });
+                              //     setSchoolName(inputValue);
+                              //   }else{
+                              //     console.log("Input cleared");
+                              //     setSelectedSchool(null);
+                              //     setSchoolName("");
+                              //   }
+                              // }}
                               onInputChange={(inputValue, { action }) => {
-                                if (action === "input-change" && inputValue) {
+                              if (action === "input-change" && inputValue !== undefined) {
+                                if (inputValue) {
                                   setSelectedSchool({ label: inputValue, value: inputValue });
                                   setSchoolName(inputValue);
+                                } else {
+                                  setSelectedSchool(null);
+                                  setSchoolName("");
                                 }
-                              }}
+                              }
+                            }}
                             />
                           </div> 
 
                           {schoolFetchError && (
-                            <div className="error-message">
+                            <div className="login-error-message">
                               {schoolFetchError}
                             </div>
                           )}
@@ -843,7 +867,7 @@ const handleChange = (e, index) => {
                             </p>
                           </div>
                           {whatsappNumber && (
-                            <div className="error-message">
+                            <div className="login-error-message">
                               {whatsappNumber}
                             </div>
                           )}
@@ -913,7 +937,7 @@ const handleChange = (e, index) => {
         ))}
       </div>
       {otpError && (
-        <div className="otp-error-message">
+        <div className="otp-login-error-message">
           {otpErrorMessage}
         </div>
       )}
@@ -947,6 +971,7 @@ const handleChange = (e, index) => {
                             <button
                             className="continue-btn"
                             onClick={()=>handleStepSubmit(null)}
+                            disabled={currentStep === 5 && !!schoolFetchError}
                           >
                             {currentStep === 6 ? "Send OTP" : "Continue"}
                           </button>
