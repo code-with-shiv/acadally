@@ -1,5 +1,4 @@
 "use client";
-
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Modal from 'react-bootstrap/Modal';
@@ -10,8 +9,11 @@ import { FiChevronDown } from 'react-icons/fi';
 import DownloadPopup from "../../../../../public/images/teacher/downloadPopupIcon.svg";
 import ComplitionPopupBook from "../../../../../public/images/teacher/complitionPopupBook.svg";
 import ArrowTrend from "../../../../../public/images/teacher/arrow-trend-up.svg";
+import ReportBlurMan from '../../../../../public/images/teacher/ReportBlurMan.svg';
+import ReportRedMan from '../../../../../public/images/teacher/ReportRedMan.svg';
 import RightArrow from "../../../../../public/images/teacher/rightArrow.svg";
 import { get_student_insights_pdf } from '../../../api/teacherAPI';
+import Loader from "../Loader";
 
 const ProficiencyPopupModal = ({
   show,
@@ -22,33 +24,51 @@ const ProficiencyPopupModal = ({
   insight_type, 
 }) => {
 
-
-
-
+   const [isDownloading, setIsDownloading] = useState(false);
 
   // ============================================================
   // ------------------- Download Handler -----------------------
   // ============================================================
- 
+
   const handleDownloadPDF = async () => {
     try {
+      setIsDownloading(true);
       const searchParams = new URLSearchParams(window.location.search);
       const class_id = parseInt(searchParams.get('class_id'), 10);
       const course_id = parseInt(searchParams.get('course_id'), 10);
-      const chapter_id = parseInt(searchParams.get('chapter_id'), 10);
+      let chapter_id = parseInt(searchParams.get('chapter_id'), 10);
       const student_id = parseInt(searchParams.get('student_id'), 10) || 0;
-
-      // Use the insight_type prop directly
+      let topic_id = null;
+      
+      if (insightsData?.chapter_id) {
+        chapter_id = insightsData.chapter_id;
+      }
+      
+      if (insight_type === 'topic_level' && insightsData?.topic_id) {
+        topic_id = insightsData.topic_id;
+      }
+      
+      // Log parameters for debugging
       console.log('PDF Download Parameters:', {
         class_id,
         course_id,
         chapter_id,
         student_id,
+        topic_id,
         insight_type
       });
-
-      const response = await get_student_insights_pdf(class_id, course_id, chapter_id, student_id, insight_type);
-
+      
+      // Check if required parameters are present
+      if (!class_id || !course_id || !chapter_id) {
+        console.error('Missing required parameters:', { class_id, course_id, chapter_id });
+        alert('Missing required parameters for PDF download.');
+        return;
+      }
+      
+      const response = await get_student_insights_pdf(class_id, course_id, chapter_id, student_id, topic_id, insight_type);
+      
+      console.log('PDF Download Response:', response);
+      
       if (response?.status === 'success' && response.data?.url) {
         const link = document.createElement('a');
         link.href = response.data.url;
@@ -58,20 +78,18 @@ const ProficiencyPopupModal = ({
         link.click();
         document.body.removeChild(link);
       } else {
-        alert('Failed to download PDF. Please try again.');
+        console.error('PDF download failed:', response);
+        alert(`Failed to download PDF. ${response?.message || 'Please try again.'}`);
       }
     } catch (error) {
       console.error('Error downloading PDF:', error);
-      alert('Error downloading PDF. Please try again.');
+      alert(`Error downloading PDF: ${error.message}`);
+    } finally {
+      setIsDownloading(false);
     }
   };
 
 
-
-
-  // ============================================================
-  // --------------- Expanded State Management ------------------
-  // ============================================================
   const [expandedState, setExpandedState] = useState({
     outerItem: {
       type: null,
@@ -79,6 +97,7 @@ const ProficiencyPopupModal = ({
     },
     innerItems: {}
   });
+
 
   // Function to toggle outer items (boxes, lists, panels)
   const toggleOuterItem = (type, id) => {
@@ -167,14 +186,23 @@ const ProficiencyPopupModal = ({
     <Modal show={show} onHide={onHide} centered>
       <div className="tch-modal-content">
         <div className="dfjs">
-          <h3 className="">
+          <h3 className=""> 
             {type ? type.charAt(0).toUpperCase() + type.slice(1) : ''}
           </h3>
 
           <div style={{display:'flex', gap:'20px'}}>
-            <button className='popupDownloadbtn' onClick={handleDownloadPDF}>
-              <Image src={DownloadPopup} alt="download" width={30} height={30} />
-            </button>
+            {type !== "accuracy" && (
+              <button 
+                className='popupDownloadbtn' 
+                onClick={handleDownloadPDF}
+              >
+                {isDownloading ? (
+                  <Loader size="sm" />
+                ) : (
+                  <Image src={DownloadPopup} alt="download" width={30} height={30} />
+                )}
+              </button>
+            )}
             <button
               className="close-button"
               onClick={onHide}        
@@ -185,6 +213,21 @@ const ProficiencyPopupModal = ({
         </div>
 
         {activeInsight && (
+          <>
+            {(!activeInsight.items || activeInsight.items.length === 0) ? (
+              <div className="no-insights-message" style={{
+                padding: '30px 20px',
+                textAlign: 'center',
+                color: '#666',
+                fontSize: '16px',
+                backgroundColor: '#f8f9fa',
+                borderRadius: '8px',
+                margin: '20px 0',
+                border: '1px dashed #ccc'
+              }}>
+                <p style={{ margin: 0 , fontSize: '21px'}}>No relevant insights available. Please check back later for updates.</p>
+              </div>
+            ) : (
           <>
             {type === 'completion' && activeInsight && (
               <div className="progress-list" style={{ marginTop: '20px', marginBottom: '30px' }}>
@@ -463,8 +506,64 @@ const ProficiencyPopupModal = ({
                   </div>
                 </div>
               ))}
+
+
+              {/* =========================================================== */}
+              {/* --------------------- Accuracy List ------------------------*/}  
+              {/* =========================================================== */}
+              {activeInsight && activeInsight.items && activeInsight.items
+                .filter(item => item.type === "accuracy_summary")
+                .map((accuracyItem, idx) => (
+                  <div key={idx} className="accuracy-item">
+                    <div className="summary">
+                      <p>
+                        Total Question Attempted{" "}
+                        <span className="highlight">
+                          {accuracyItem.children?.total_questions_attempted || 0}
+                        </span>
+                      </p>
+                      <p>
+                        Overall Accuracy{" "}
+                        <span className="highlight">
+                          {accuracyItem.children?.overall_accuracy 
+                            ? Math.floor(accuracyItem.children.overall_accuracy * 100) 
+                            : 0}%
+                        </span>
+                      </p>
+                    </div>
+
+                    <div className="accuracy-container">
+                      <div className="accuracy-box-blue">
+                        <div className="accuracy-text">
+                          <Image src={ReportBlurMan} alt='book' width={50} height={50} />
+                          <span className="accuracy-text-span">
+                            {accuracyItem.children?.level_1_accuracy 
+                              ? Math.floor(accuracyItem.children.level_1_accuracy * 100) 
+                              : 0}%
+                          </span>
+                        </div>
+                        <p className="accuracy-text-p">Remember & Understand (Basic)</p>
+                      </div>
+                      <div className="accuracy-box-orange">
+                        <div className="accuracy-text">
+                          <Image src={ReportRedMan} alt='book' width={50} height={50} />
+                          <span className="accuracy-text-span">
+                            {accuracyItem.children?.level_2_accuracy 
+                              ? Math.floor(accuracyItem.children.level_2_accuracy * 100) 
+                              : 0}%
+                          </span>
+                        </div>
+                        <p className="accuracy-text-p">Apply & Analyze (Advanced)</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
           </>
         )}
+      </>
+      )}
+
+
       </div>
     </Modal>
   );

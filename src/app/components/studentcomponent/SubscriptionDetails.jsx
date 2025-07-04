@@ -803,7 +803,9 @@ const handleDeleteAccount = async () => {
 {/* -------------- cancleSubscriptionfeedbackPopup --------------- */}
 {/* =================================================== */}
 
+
 {cancleSubscriptionfeedbackPopup && (
+
         <div className="popup-overlay">
           <div className="popup-box">
               <div className="popup-header">
@@ -812,9 +814,6 @@ const handleDeleteAccount = async () => {
                 
               <p style={{fontSize:'14px' , margin:'0px' , color:'#535353'}}>Please let us know the reason for cancelling your subscription.</p>
             
-
-
-              {/* ================== Feedback Form ================== */}
               <div className="dlt-feedback-options-container">
                 {feedbackOptions.map((option) => (
                   <div 
@@ -865,6 +864,7 @@ const handleDeleteAccount = async () => {
           </div>
         </div>
 )}
+
 
 
 
@@ -1685,8 +1685,13 @@ const handleDeleteAccount = async () => {
           {/* =========================================== */}
 
 
+<<<<<<< Updated upstream
           {deleteAccountmsg &&(
             <div className="popup-overlay">
+=======
+        
+            {/* <div className="popup-overlay">
+>>>>>>> Stashed changes
               <div className="report-popup-box" style={{maxWidth:'450px'}}>
                 <div
                   className="popup-header"
@@ -1754,8 +1759,13 @@ const handleDeleteAccount = async () => {
                   </button>
                 </div>
               </div>
+<<<<<<< Updated upstream
             </div>
          )}
+=======
+            </div> */}
+        
+>>>>>>> Stashed changes
 
 
       {/* ================================================== */}
