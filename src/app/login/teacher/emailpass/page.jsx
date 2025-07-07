@@ -247,7 +247,7 @@ const [activeTab, setActiveTab] = useState("teacher");
 
 
 
-            <div className="user-type-tabs">
+            {/* <div className="user-type-tabs">
                   <div
                     className={`tab-item ${activeTab === "student" ? "active" : ""}`}
                     onClick={() => handleTabChange("student")}
@@ -287,7 +287,7 @@ const [activeTab, setActiveTab] = useState("teacher");
                     </div>
                     <span>Leaders</span>
                   </div>
-                </div>
+                </div> */}
 
 
 

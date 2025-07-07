@@ -23,7 +23,7 @@ import SubscriptionCancel from "../../../../public/images/studentimg/subscriptio
 import axiosInstance from "../../auth";
 
 import B2cpopupOptionCheck from "../../../../public/images/studentimg/b2cpopupOptionCheck.svg";
-
+import { toast } from "react-toastify";
 
 import Dlt1 from "../../../../public/images/studentimg/dlt-phone.svg";
 import Dlt2 from "../../../../public/images/studentimg/dlt-difficult.svg";
@@ -112,6 +112,10 @@ const [upgradePlanPopup, setUpgradePlanPopup] = useState(false);
 const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
 const [upgradeSuccessfulPopup, setUpgradeSuccessfulPopup] = useState(false);
 const [upgradedPlan, setUpgradedPlan] = useState(null);
+
+const [otherTextError, setOtherTextError] = useState("");
+const [experienceTextError, setExperienceTextError] = useState("");
+
 useEffect(() => {
   // Only add if not already present
   if (!document.getElementById("razorpay-sdk")) {
@@ -780,6 +784,40 @@ const feedbackOptions = [
     experienceText,
   };
   console.log('Feedback Data:', feedbackData);
+
+
+  let valid = true;
+  setOtherTextError("");
+  setExperienceTextError("");
+
+  // Validate "Other" field if shown
+  if (selectedFeedbacks.includes("other")) {
+    const wordCount = otherText.trim().split(/\s+/).length;
+    if (!otherText.trim()) {
+      setOtherTextError("This field is required.");
+      toast.error("Please fill in the 'Other' field.");
+      valid = false;
+    } else if (wordCount < 20) {
+      setOtherTextError("Please enter at least 20 words.");
+      toast.error("Please enter at least 20 words in the 'Other' field.");
+      valid = false;
+    }
+  }
+
+  // Validate Experience field (always shown)
+  const expWordCount = experienceText.trim().split(/\s+/).length;
+  if (!experienceText.trim()) {
+    setExperienceTextError("This field is required.");
+    toast.error("Please share your experience (minimum 20 words).");
+    valid = false;
+  } else if (expWordCount < 20) {
+    setExperienceTextError("Please enter at least 20 words.");
+    toast.error("Please enter at least 20 words in your experience.");
+    valid = false;
+  }
+
+  if (!valid) return;
+
 let selectedTexts = [];
 if (value == 1) {
   selectedTexts = feedbackOptionsdelete
@@ -1151,6 +1189,11 @@ const handleDeleteAccount = async () => {
                     value={otherText}
                     onChange={(e) => setOtherText(e.target.value)}
                   />
+                 
+
+   {otherTextError && (
+      <div style={{ color: "red", fontSize: "12px",textAlign:"left",fontWeight:"600" }}>{otherTextError}</div>
+    )}
                 </div>
               )}
                 <div className="dlt-feedback-mend">
@@ -1162,6 +1205,9 @@ const handleDeleteAccount = async () => {
                     value={experienceText}
                     onChange={(e) => setExperienceText(e.target.value)}
                   />
+                          {experienceTextError && (
+            <div style={{ color: "red", fontSize: "12px" }}>{experienceTextError}</div>
+          )}
                 </div>
 
               <div className="quiz-popup-btn">
@@ -1217,6 +1263,9 @@ const handleDeleteAccount = async () => {
                     value={otherText}
                     onChange={(e) => setOtherText(e.target.value)}
                   />
+                  {otherTextError && (
+      <div style={{ color: "red", fontSize: "12px",textAlign:"left",fontWeight:"600" }}>{otherTextError}</div>
+    )}
                 </div>
               )}
                 <div className="dlt-feedback-mend">
@@ -1228,6 +1277,10 @@ const handleDeleteAccount = async () => {
                     value={experienceText}
                     onChange={(e) => setExperienceText(e.target.value)}
                   />
+
+                  {experienceTextError && (
+    <div style={{ color: "red", fontSize: "12px" }}>{experienceTextError}</div>
+  )}
                 </div>
 
               <div className="quiz-popup-btn">

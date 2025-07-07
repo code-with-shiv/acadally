@@ -283,7 +283,44 @@ const customStyles = {
   // setIsLoader(false);
 };
 
+
 const handleStepSubmit = async (value) => {
+
+
+ if (currentStep === 1) {
+    setGrade("");
+    setBoard("");
+    setCity("");
+    setSelectedSchool(null);
+    setSchoolName("");
+    setPhoneNumber("");
+    setUserOtp(new Array(6).fill(""));
+  }
+  if (currentStep === 2) {
+    setBoard("");
+    setCity("");
+    setSelectedSchool(null);
+    setSchoolName("");
+    setPhoneNumber("");
+    setUserOtp(new Array(6).fill(""));
+  }
+  if (currentStep === 3) {
+    setCity("");
+    setSelectedSchool(null);
+    setSchoolName("");
+    setPhoneNumber("");
+    setUserOtp(new Array(6).fill(""));
+  }
+  if (currentStep === 4) {
+    setSelectedSchool(null);
+    setSchoolName("");
+    setPhoneNumber("");
+    setUserOtp(new Array(6).fill(""));
+  }
+  if (currentStep === 5) {
+    setPhoneNumber("");
+    setUserOtp(new Array(6).fill(""));
+  }
   let payload = {};
   if (currentStep === 1) {
     payload = {
@@ -627,11 +664,11 @@ const handleChange = (e, index) => {
                       }}
                     >
                     {currentStep === 1 ? (
-                        <Link href="/">
+                        <div onClick={() => router.push("/login/student")} className="back-button">
                           <div className="back-button">
                             <Image src={backArrowImg} alt="Back" />
                           </div>
-                        </Link>
+                        </div>
                       ) : currentStep !== 8 ? (
                         <div
                           className="back-button"
@@ -804,18 +841,6 @@ const handleChange = (e, index) => {
                               isSearchable={true}
                               isClearable={true}
                               noOptionsMessage={() => null}
-                              // onInputChange={(inputValue, { action }) => {
-                              //   if (action === "input-change" && inputValue) {
-                              //     console.log("fdddescewc");
-                              //     console.log("Input value:", inputValue);
-                              //     setSelectedSchool({ label: inputValue, value: inputValue });
-                              //     setSchoolName(inputValue);
-                              //   }else{
-                              //     console.log("Input cleared");
-                              //     setSelectedSchool(null);
-                              //     setSchoolName("");
-                              //   }
-                              // }}
                               onInputChange={(inputValue, { action }) => {
                               if (action === "input-change" && inputValue !== undefined) {
                                 if (inputValue) {

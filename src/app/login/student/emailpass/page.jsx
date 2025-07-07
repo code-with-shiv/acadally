@@ -262,7 +262,7 @@ function EmailPass() {
             <div className="right-side">
 
 
-
+{/* 
             <div className="user-type-tabs">
                   <div
                     className={`tab-item ${activeTab === "student" ? "active" : ""}`}
@@ -303,7 +303,7 @@ function EmailPass() {
                     </div>
                     <span>Leaders</span>
                   </div>
-                </div>
+                </div> */}
 
 
 

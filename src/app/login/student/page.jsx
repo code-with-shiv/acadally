@@ -320,7 +320,7 @@ const handleRedirect = () => {
 
 
 
-            <div className="user-type-tabs">
+            {/* <div className="user-type-tabs">
                   <div
                     className={`tab-item ${activeTab === "student" ? "active" : ""}`}
                     onClick={() => handleTabChange("student")}
@@ -360,7 +360,7 @@ const handleRedirect = () => {
                     </div>
                     <span>Leaders</span>
                   </div>
-                </div>
+                </div> */}
 
 
 
@@ -411,7 +411,7 @@ const handleRedirect = () => {
                     {/* <Link href="/login/student/forgotusername">
                       Forgot Username?
                     </Link> */}
-                    <div className="space-50"></div>
+                    <div className="space-180"></div>
                     <button type="submit" disabled={isDisabled}>
                       Sign In
                     </button>

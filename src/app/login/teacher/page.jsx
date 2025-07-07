@@ -288,7 +288,7 @@ function Teacher() {
 
 
 
-
+{/* 
 <div className="user-type-tabs">
                   <div
                     className={`tab-item ${activeTab === "student" ? "active" : ""}`}
@@ -329,7 +329,7 @@ function Teacher() {
                     </div>
                     <span>Leaders</span>
                   </div>
-                </div>
+                </div> */}
 
 
 
@@ -370,7 +370,7 @@ function Teacher() {
                     {/* <Link href="/login/teacher/forgotusername">
                       Forgot Username?
                     </Link> */}
-                    <div className="space-50"></div>
+                    <div className="space-180"></div>
                     <button type="submit" disabled={isDisabled}>
                       Sign In
                     </button>
