@@ -354,7 +354,7 @@ useEffect(() => {
 
     let totalGems = balanceData?.data?.cur_gems || 0;
 
-    if(userData.is_vaild_plan == true){
+    // if(userData.is_vaild_plan == true){
     if (is_submit == false && totalGems < start_gems) {
       setOopspopShow(true);
     } else if (is_submit == false) {
@@ -362,13 +362,13 @@ useEffect(() => {
     } else {
       setReviewPopShow(true);
     }
-  }else{
-    if (is_submit == false) {
-      // setShowPopup({ ...showPopup, [popupType]: true });
-    } else {
-      setReviewPopShow(true);
-    }
-  }
+  // }else{
+  //   if (is_submit == false) {
+  //     // setShowPopup({ ...showPopup, [popupType]: true });
+  //   } else {
+  //     setReviewPopShow(true);
+  //   }
+  // }
   };
 
   const handleClosePopup = (popupType = null, nextPopupType = null) => {
