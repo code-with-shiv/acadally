@@ -186,7 +186,7 @@ const [freeTrialBtcNew, setFreeTrialBtcNew] = useState(false);
   };
 
   fetchPlans();
-}, []);
+}, [reCallUserData]);
 
 //   useEffect(() => {
 //     if(startPaaLoader == true){

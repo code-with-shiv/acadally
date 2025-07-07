@@ -60,6 +60,7 @@ const BoosterQuiz = ({ homeId,startpaaValue ,resourceValue,pageStatus}) => {
        mistake_in_solution: false,
        technical_issue: false,
      });
+     const [quizErrorPopup, setQuizErrorPopup] = useState({ show: false, message: "" });
   useEffect(() => {
     const storedPaa = localStorage.getItem("paa");
     if (storedPaa) {
@@ -221,6 +222,13 @@ const BoosterQuiz = ({ homeId,startpaaValue ,resourceValue,pageStatus}) => {
       }
 
     } catch (error) {
+      setQuizErrorPopup({
+      show: true,
+      message:
+        error.response?.data?.message ||
+        error.message ||
+        "An unexpected error occurred. Please try again.",
+    });
       console.error("Error submitting:", error.response?.data || error.message);
     } finally {
       setIsloader(false);
@@ -869,6 +877,28 @@ const BoosterQuiz = ({ homeId,startpaaValue ,resourceValue,pageStatus}) => {
           </div>
 
 
+)}
+
+
+{quizErrorPopup.show && (
+  <div className="popup-overlay">
+    <div className="quiz-popup-box">
+      <h3>Error</h3>
+      <p>{quizErrorPopup.message}</p>
+      <div className="quiz-popup-btn">
+        <button
+          className="btn-rgt"
+                  style={{ width: "100%" }}
+          onClick={() => {
+            handleQuitReview();
+        setQuizErrorPopup({ show: false, message: "" });
+      }}
+        >
+          Back To Booster
+        </button>
+      </div>
+    </div>
+  </div>
 )}
 
 {readingWomenpopup && (

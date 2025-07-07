@@ -102,6 +102,7 @@ const Quiz = () => {
   const [progressClt, setProgressClt] = useState(0);
   const [pageStatus, setPageStatus] = useState('');
   const [resourceValue, setResourceValue] = useState(0);
+  const [quizErrorPopup, setQuizErrorPopup] = useState({ show: false, message: "" });
   const imageMap = {
     0: ProgressPlant,
     1: ProgressHalfPlant,
@@ -681,19 +682,30 @@ const Quiz = () => {
         }
       }
     } catch (error) {
+      // setIsLoader(false);
+      // if (error.response && error.response.status === 409) {
+      //   console.log("Handled 409 error as successful response");
+      //   // Treat 409 as 200, proceed with the success logic
+      //   // if (value) {
+      //   //   setShowResultPopup(true);
+      //   // } else {
+      //   //   setShowResultPopup(false);
+      //   // }
+      // } else {
+      //   // Handle other errors (network issues, server errors, etc.)
+      //   console.error("Error submitting quiz:", error);
+      // }
+
       setIsLoader(false);
-      if (error.response && error.response.status === 409) {
-        console.log("Handled 409 error as successful response");
-        // Treat 409 as 200, proceed with the success logic
-        if (value) {
-          setShowResultPopup(true);
-        } else {
-          setShowResultPopup(false);
-        }
-      } else {
-        // Handle other errors (network issues, server errors, etc.)
-        console.error("Error submitting quiz:", error);
-      }
+    // Handle other errors (network issues, server errors, etc.)
+    setQuizErrorPopup({
+      show: true,
+      message:
+        error.response?.data?.message ||
+        error.message ||
+        "An unexpected error occurred. Please try again.",
+    });
+    console.error("Error submitting quiz:", error);
     }
   };
 
@@ -1572,6 +1584,25 @@ const Quiz = () => {
           </div>
         )}
 
+{quizErrorPopup.show && (
+  <div className="popup-overlay">
+    <div className="quiz-popup-box">
+      <h3>Error</h3>
+      <p>{quizErrorPopup.message}</p>
+      <div className="quiz-popup-btn">
+        <button
+          className="understood-btn"
+          onClick={() => {
+            handleGoHome();
+        setQuizErrorPopup({ show: false, message: "" });
+      }}
+        >
+          Back To Home
+        </button>
+      </div>
+    </div>
+  </div>
+)}
         {showReportPopup && (
           <div className="popup-overlay">
             <div className="report-popup-box">
