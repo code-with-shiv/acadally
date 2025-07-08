@@ -65,45 +65,45 @@ const [upgradedPlan, setUpgradedPlan] = useState(null);
 
 
 
-  // Password popup states
-  const [showPasswordPopup, setShowPasswordPopup] = useState(false);
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [passwordTouched, setPasswordTouched] = useState(false);
-  const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false);
+  // // Password popup states
+  // const [showPasswordPopup, setShowPasswordPopup] = useState(false);
+  // const [newPassword, setNewPassword] = useState('');
+  // const [confirmPassword, setConfirmPassword] = useState('');
+  // const [showNewPassword, setShowNewPassword] = useState(false);
+  // const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  // const [passwordTouched, setPasswordTouched] = useState(false);
+  // const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false);
 
-  // Password validation function
-  const validatePassword = (password) => {
-    const minLength = password.length >= 7;
-    const hasUppercase = /[A-Z]/.test(password);
-    const hasLowercase = /[a-z]/.test(password);
-    const hasNumber = /\d/.test(password);
-    const hasSymbol = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+  // // Password validation function
+  // const validatePassword = (password) => {
+  //   const minLength = password.length >= 7;
+  //   const hasUppercase = /[A-Z]/.test(password);
+  //   const hasLowercase = /[a-z]/.test(password);
+  //   const hasNumber = /\d/.test(password);
+  //   const hasSymbol = /[!@#$%^&*(),.?":{}|<>]/.test(password);
     
-    const validCount = [minLength, hasUppercase, hasLowercase, hasNumber, hasSymbol].filter(Boolean).length;
+  //   const validCount = [minLength, hasUppercase, hasLowercase, hasNumber, hasSymbol].filter(Boolean).length;
     
-    if (validCount <= 2) return 'weak';
-    if (validCount <= 4) return 'medium';
-    return 'strong';
-  };
+  //   if (validCount <= 2) return 'weak';
+  //   if (validCount <= 4) return 'medium';
+  //   return 'strong';
+  // };
 
-  const passwordStrength = newPassword ? validatePassword(newPassword) : null;
-  const passwordsMatch = newPassword && confirmPassword && newPassword === confirmPassword;
-  const passwordsDontMatch = confirmPasswordTouched && confirmPassword && newPassword !== confirmPassword;
+  // const passwordStrength = newPassword ? validatePassword(newPassword) : null;
+  // const passwordsMatch = newPassword && confirmPassword && newPassword === confirmPassword;
+  // const passwordsDontMatch = confirmPasswordTouched && confirmPassword && newPassword !== confirmPassword;
 
-  const handlePasswordSubmit = () => {
-    if (passwordStrength === 'strong' && passwordsMatch) {
-      // Handle password update logic here
-      console.log('Password updated successfully');
-      setShowPasswordPopup(false);
-      setNewPassword('');
-      setConfirmPassword('');
-      setPasswordTouched(false);
-      setConfirmPasswordTouched(false);
-    }
-  };
+  // const handlePasswordSubmit = () => {
+  //   if (passwordStrength === 'strong' && passwordsMatch) {
+  //     // Handle password update logic here
+  //     console.log('Password updated successfully');
+  //     setShowPasswordPopup(false);
+  //     setNewPassword('');
+  //     setConfirmPassword('');
+  //     setPasswordTouched(false);
+  //     setConfirmPasswordTouched(false);
+  //   }
+  // };
 
 
 
@@ -548,8 +548,8 @@ const plan = isSubscriptionsData.available_plans.find(p => p.name === selectedPl
             <div
               className="dfa signOutButton"
               style={{ gap: "10px", cursor: "pointer" }}
-              onClick={() => setShowPasswordPopup(true)}
-              // onClick={() => setshowSignOutPopup(true)}
+              // onClick={() => setShowPasswordPopup(true)}
+              onClick={() => setshowSignOutPopup(true)}
             >
               <p> Sign Out</p>
               <Image src={Studentlogout} alt="Log Out" width={30} height={30} />
@@ -1307,7 +1307,7 @@ const plan = isSubscriptionsData.available_plans.find(p => p.name === selectedPl
 
 
 {/* Password Change Popup */}
-      {showPasswordPopup && (
+      {/* {showPasswordPopup && (
         <div className="popup-overlay">
           <div className="quiz-popup-box" style={{ maxWidth: "400px" }}>
             <h3>Create New Password</h3>
@@ -1315,7 +1315,6 @@ const plan = isSubscriptionsData.available_plans.find(p => p.name === selectedPl
               Use 7+ characters with at least 1 uppercase and 1 lowercase letter, 1 number, and 1 symbol.
             </p>
 
-            {/* New Password Field */}
             <div className="password-field-container" style={{ marginBottom: "20px" }}>
               <label className="password-label">New Password</label>
               <div className="password-input-wrapper">
@@ -1344,7 +1343,6 @@ const plan = isSubscriptionsData.available_plans.find(p => p.name === selectedPl
               )}
             </div>
 
-            {/* Confirm Password Field */}
             <div className="password-field-container" style={{ marginBottom: "30px" }}>
               <label className="password-label">Confirm New Password</label>
               <div className="password-input-wrapper">
@@ -1395,7 +1393,7 @@ const plan = isSubscriptionsData.available_plans.find(p => p.name === selectedPl
             </button>
           </div>
         </div>
-      )}
+      )} */}
 
 
 
