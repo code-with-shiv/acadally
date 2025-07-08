@@ -1424,7 +1424,7 @@ const handleDeleteAccount = async () => {
 
 
 
-
+{/* 
 {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData?.available_plans && (
   <div className="popup-overlay">
     <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
@@ -1505,8 +1505,94 @@ const handleDeleteAccount = async () => {
       </div>
     </div>
   </div>
+)} */}
+  {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData?.available_plans && (
+  <div className="popup-overlay">
+    <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
+      <div className="popup-header" style={{ justifyContent: "flex-start" }}>
+        <h2>Subscriptions</h2>
+        <button className="close-btn" onClick={() => setIsSubscriptionsPopup(false)}>
+          <RxCross2 />
+        </button>
+      </div>
+      <div className="subscription-content">
+        <div className="early-bird-offer">
+          <p>
+            Upto <span className="discount-text">60% off</span> on Early Bird Offers!
+          </p>
+        </div>
+        {isSubscriptionsData?.available_plans
+          .slice() // Make a copy to avoid mutating original
+          .sort((a, b) => {
+            const order = { yearly: 1, half_yearly: 2, quarterly: 3 };
+            return (order[a.name] || 99) - (order[b.name] || 99);
+          })
+          .map((plan) => (
+            <div
+              key={plan.name}
+              className={`subscription-card ${plan.name.replace("_", "-")}-card ${selectedPlan === plan.name ? "active" : ""}`}
+              onClick={() => handlePlanSelect(plan.name)}
+            >
+              <div className="subscription-card-left">
+                <h3>{plan.title}</h3>
+                <p className="duration">{plan.config.duration_months} Months</p>
+                <p className="savings">
+                  You save{" "}
+                  <span className="percentage">
+                    ₹{plan.config.original_price - plan.config.discounted_price} (
+                    {Math.round(
+                      ((plan.config.original_price - plan.config.discounted_price) /
+                        plan.config.original_price) *
+                        100
+                    )}
+                    % off)
+                  </span>
+                </p>
+              </div>
+              <div className="card-right">
+                {plan.name === "yearly" && (
+                  <div className="best-value-badge">
+                    <Image src={BestValue} alt="Best Value" width={120} height={70} />
+                  </div>
+                )}
+                <div className="pricing-box">
+                  <div className="original-price-container">
+                    <span className="original-price">₹{plan.config.original_price.toLocaleString()}</span>
+                    <Image
+                      src={Originalpriceline}
+                      alt="strikethrough"
+                      width={60}
+                      height={8}
+                      className="price-strikethrough-img"
+                    />
+                  </div>
+                  <div className="price-current-container">
+                    <div className="current-price">₹{plan.config.discounted_price.toLocaleString()}</div>
+                    <div className="per-month">₹{plan.per_month} / month</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        <div className="total-section">
+          <div className="total-line">
+            <span>Total (incl. taxes)</span>
+            <span className="total-amount">
+              ₹
+              {(() => {
+                const selected = isSubscriptionsData?.available_plans.find((p) => p.name === selectedPlan);
+                return selected ? selected.config.discounted_price.toLocaleString() : "";
+              })()}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div className="popup-footer">
+        <button className="understood-btn" onClick={handlePayNow}>Pay Now</button>
+      </div>
+    </div>
+  </div>
 )}
-
 
 {/* =================================================== */}
 {/* -------------- Upgrade Subscription --------------- */}
@@ -1973,7 +2059,7 @@ const handleDeleteAccount = async () => {
           <h3>Popular plans</h3>
         </div>
 
-        {isSubscriptionsData.available_plans?.map((plan, idx) => (
+        {/* {isSubscriptionsData.available_plans?.map((plan, idx) => (
           <div
             key={plan.name}
             // className={`subscription-card ${plan.name}-card`}
@@ -2044,8 +2130,82 @@ const handleDeleteAccount = async () => {
               </div>
             </div>
           </div>
-        ))}
-
+        ))} */}
+{isSubscriptionsData.available_plans
+  ?.slice()
+  .sort((a, b) => {
+    const order = { yearly: 1, half_yearly: 2, quarterly: 3 };
+    return (order[a.name] || 99) - (order[b.name] || 99);
+  })
+  .map((plan, idx) => (
+    <div
+      key={plan.name}
+      className={`subscription-card ${plan.name.replace("_", "-")}-card ${selectedPlan === plan.name ? "active" : ""}`}
+      onClick={() => handlePlanSelect(plan.name)}
+    >
+      <div className="subscription-card-left">
+        <h3>{plan.title}</h3>
+        <p className="duration">
+          {plan.config?.duration_months} Months
+        </p>
+        <p className="savings">
+          You save{" "}
+          <span className="percentage">
+            ₹
+            {plan.config?.original_price && plan.config?.discounted_price
+              ? plan.config.original_price - plan.config.discounted_price
+              : 0}{" "}
+            ({plan.config?.original_price && plan.config?.discounted_price
+              ? Math.round(
+                  ((plan.config.original_price - plan.config.discounted_price) /
+                    plan.config.original_price) *
+                    100
+                )
+              : 0}
+            % off)
+          </span>
+        </p>
+      </div>
+      <div className="card-right">
+        {plan.name === "yearly" && (
+          <div className="best-value-badge">
+            <Image
+              src={BestValue}
+              alt="Best Value"
+              width={120}
+              height={70}
+            />
+          </div>
+        )}
+        <div className="pricing-box">
+          <div className="original-price-container">
+            <span className="original-price">
+              ₹{plan.config?.original_price}
+            </span>
+            <Image
+              src={Originalpriceline}
+              alt="strikethrough"
+              width={60}
+              height={8}
+              className="price-strikethrough-img"
+            />
+          </div>
+          <div className="price-current-container">
+            <div className="current-price">
+              ₹{plan.config?.discounted_price}
+            </div>
+            <div className="per-month">
+              ₹
+              {plan.config?.discounted_price && plan.config?.duration_months
+                ? Math.round(plan.config.discounted_price / plan.config.duration_months)
+                : "-"}{" "}
+              / month
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+))}
         {/* <div className="early-bird-offer">
           <p style={{ fontWeight: "700", color: "#8AB424" }}>
             Your previous balance of 750 has been adjusted.{" "}

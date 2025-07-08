@@ -661,13 +661,15 @@ useEffect(() => {
 
    if (
   userData?.is_b2c === true &&
-  userData?.free === true &&
-  userData?.start_on !== null
+  userData?.start_on !== null &&
+  userData?.subscription_id == null
 ) {
   const trialPeriodSeconds = 14 * 24 * 60 * 60; // 14 days in seconds
   const startTimestamp = userData.start_on * 1000; // convert to ms
   const endTimestamp = startTimestamp + trialPeriodSeconds * 1000;
   const now = Date.now();
+
+  // userData?.free === true &&
 
   if (now < endTimestamp) {
     setFreeTrialBtc1(false);
@@ -675,8 +677,8 @@ useEffect(() => {
   }else {
      setFreeTrialBtc(false);
     setFreeTrialBtc1(true);
-   
   }
+
 }
     localStorage.removeItem("logintodayLogin");
     localStorage.removeItem("loginfirstTime");

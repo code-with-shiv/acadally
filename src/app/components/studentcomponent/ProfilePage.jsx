@@ -23,7 +23,7 @@ import Originalpriceline from "../../../../public/images/studentimg/originalpric
 
 import b2cSubscriptionActive from "../../../../public/images/studentimg/b2cSubscriptionActive.svg";
 import FreetrialON from "../../../../public/images/studentimg/freetrialON.svg";
-
+import B2cpopupOptionCheck from "../../../../public/images/studentimg/b2cpopupOptionCheck.svg";
 // import { FiChevronRight } from "react-icons/fi";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { BsBookmark, BsBookmarkFill } from "react-icons/bs";
@@ -830,12 +830,9 @@ const plan = isSubscriptionsData.available_plans.find(p => p.name === selectedPl
           <h3>Popular plans</h3>
         </div>
 
-        {isSubscriptionsData.available_plans?.map((plan, idx) => (
+        {/* {isSubscriptionsData.available_plans?.map((plan, idx) => (
           <div
             key={plan.name}
-            // className={`subscription-card ${plan.name}-card`}
-            // className={`subscription-card ${plan.name.replace(/_/g, "-")}-card`}
-
             className={`subscription-card ${plan.name.replace("_", "-")}-card ${selectedPlan === plan.name ? "active" : ""}`}
             onClick={() => handlePlanSelect(plan.name)}
           >
@@ -901,8 +898,82 @@ const plan = isSubscriptionsData.available_plans.find(p => p.name === selectedPl
               </div>
             </div>
           </div>
-        ))}
-
+        ))} */}
+{isSubscriptionsData.available_plans
+  ?.slice()
+  .sort((a, b) => {
+    const order = { yearly: 1, half_yearly: 2, quarterly: 3 };
+    return (order[a.name] || 99) - (order[b.name] || 99);
+  })
+  .map((plan, idx) => (
+    <div
+      key={plan.name}
+      className={`subscription-card ${plan.name.replace("_", "-")}-card ${selectedPlan === plan.name ? "active" : ""}`}
+      onClick={() => handlePlanSelect(plan.name)}
+    >
+      <div className="subscription-card-left">
+        <h3>{plan.title}</h3>
+        <p className="duration">
+          {plan.config?.duration_months} Months
+        </p>
+        <p className="savings">
+          You save{" "}
+          <span className="percentage">
+            ₹
+            {plan.config?.original_price && plan.config?.discounted_price
+              ? plan.config.original_price - plan.config.discounted_price
+              : 0}{" "}
+            ({plan.config?.original_price && plan.config?.discounted_price
+              ? Math.round(
+                  ((plan.config.original_price - plan.config.discounted_price) /
+                    plan.config.original_price) *
+                    100
+                )
+              : 0}
+            % off)
+          </span>
+        </p>
+      </div>
+      <div className="card-right">
+        {plan.name === "yearly" && (
+          <div className="best-value-badge">
+            <Image
+              src={BestValue}
+              alt="Best Value"
+              width={120}
+              height={70}
+            />
+          </div>
+        )}
+        <div className="pricing-box">
+          <div className="original-price-container">
+            <span className="original-price">
+              ₹{plan.config?.original_price}
+            </span>
+            <Image
+              src={Originalpriceline}
+              alt="strikethrough"
+              width={60}
+              height={8}
+              className="price-strikethrough-img"
+            />
+          </div>
+          <div className="price-current-container">
+            <div className="current-price">
+              ₹{plan.config?.discounted_price}
+            </div>
+            <div className="per-month">
+              ₹
+              {plan.config?.discounted_price && plan.config?.duration_months
+                ? Math.round(plan.config.discounted_price / plan.config.duration_months)
+                : "-"}{" "}
+              / month
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+))}
         {/* <div className="early-bird-offer">
           <p style={{ fontWeight: "700", color: "#8AB424" }}>
             Your previous balance of 750 has been adjusted.{" "}
