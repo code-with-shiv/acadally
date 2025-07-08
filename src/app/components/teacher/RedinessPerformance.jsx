@@ -31,7 +31,7 @@ import BoosterUpBigArrow from '../../../../public/images/studentimg/BoosterUpBig
 import Loader from "../../components/teacher/Loader";
 import ReportShot from '../../../../public/images/teacher/ReportShot.svg';
 import Ai_button from '../../../../public/images/teacher/Ai_Button.svg';
-
+import RightArrow from "../../../../public/images/teacher/rightArrow.svg";
 import NoChapter from '../../../../public/images/teacher/NoChapter.svg';
 import NoTopic from '../../../../public/images/teacher/NoTopic.svg';
 
@@ -61,7 +61,7 @@ const RedinessPerformance = () => {
     const [isStudentPopupOpen, setStudentPopupOpen] = useState(false);
     const [isTooltipVisible, setIsTooltipVisible] = useState(false);
     const [selectedOption, setSelectedOption] = useState(null);
-
+    const [borderCardLu, setBorderCardShowLu] = useState("");
     const tooltipRef = useRef(null);
     const buttonRef = useRef(null);
 
@@ -380,9 +380,7 @@ const RedinessPerformance = () => {
     };
 
 
-    // const SubtopicBox = ({ status, title, index, toggleState, toggleSubtopic, paaFeedback }) => {
-    // const SubtopicBox = ({ status, title, id, toggleState, toggleSubtopic, paaFeedback }) => {
-    const SubtopicBox = ({ status, title, id, activeSubtopicId, toggleSubtopic, paaFeedback }) => {
+    const SubtopicBox = ({ status, title, id, activeSubtopicId, toggleSubtopic, paaFeedback, preCategory }) => {
         return (
             <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px', cursor: 'pointer' }} 
             onClick={status.toLowerCase() !== 'unattempted' ? () => toggleSubtopic(id) : null}
@@ -393,13 +391,25 @@ const RedinessPerformance = () => {
                         <span className="subtopic-line" style={{ height: '50px' }}></span>
                         <p className="df g5">
                             <span style={{ fontSize: '14px' }}>{title}</span>
-
-                            {/* <span className={`status-badge ${status.toLowerCase()}`}>{status}</span> */}
-                            <span className={`status-badge ${status.toLowerCase()}`}>
-                                {status.charAt(0).toUpperCase() + status.slice(1)}
-                            </span>
-                        </p>
-                    </div>
+                                {preCategory ? (
+                                    <div className="popup-student-info" style={{gap:'15px'}}>
+                                        <span className={`status-badge ${preCategory.toLowerCase()}`} style={{width:'110px'}}>
+                                            {preCategory.charAt(0).toUpperCase() + preCategory.slice(1)}
+                                        </span>
+                                        <span><Image src={RightArrow} alt="Arrow" width={25} height={25} /></span>
+                                        <span className={`status-badge ${status.toLowerCase()}`}>
+                                            {status.charAt(0).toUpperCase() + status.slice(1)}
+                                        </span>
+                                    </div>
+                                ) : (
+                                    <div className="popup-student-info" style={{gap:'15px'}}>
+                                        <span className={`status-badge ${status.toLowerCase()}`} style={{width:'110px'}}>
+                                            {status.charAt(0).toUpperCase() + status.slice(1)}
+                                        </span>
+                                    </div>
+                                )}
+                            </p>
+                        </div>
 
                     {status.toLowerCase() !== 'unattempted' && (
                     <div
@@ -1161,7 +1171,7 @@ const RedinessPerformance = () => {
                                             <ProgressBar now={15} key={3} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>15%</span>} />
                                             <ProgressBar now={64} key={4} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>64%</span>} />
                                         </ProgressBar>
-                                        <p style={{ fontSize: '11px' }}>The above figure means out of total attempted units, 14% are Mastered, 8% are Proficient, 15% are Developing and 64% are in Critical zone.</p>
+                                        <p style={{ fontSize: '11px' }}>The above figure means out of total attempted units, 14% are Mastered, 7% are Proficient, 15% are Developing and 64% are in Critical zone.</p>
                                         <p style={{ fontSize: '11px' }}> <b>Note:</b> Proficiency may not total 100% due to rounding.</p>
                                     </>
                                 )}
@@ -1209,7 +1219,8 @@ const RedinessPerformance = () => {
                             <p style={{ color: '#3EA8FF' }}>{(completion * 100).toFixed(0)}%</p>
                             <div style={{ width: 50 }}>
 
-                                <CircularProgressbar value={completion * 100} strokeWidth={25} styles={buildStyles({
+                                <CircularProgressbar 
+                                value={completion * 100} strokeWidth={25} styles={buildStyles({
                                     textSize: '24px',
                                     pathColor: '#3EA8FF',
                                     textColor: '#3EA8FF',
@@ -1235,12 +1246,6 @@ const RedinessPerformance = () => {
                                 <div className="tch_repo_tooltip">
                                     <h3>Accuracy</h3>
                                     <p>% of correct topic attempts out of total attempts in it</p>
-                                    {/* {selectedChapter === "readiness" && (
-                                        <p>% of correct attempts in Chapter Readiness Quiz out of total attempts in it.</p>
-                                    )}
-                                    {selectedChapter === "performance" && (
-                                        <p>% of correct topic attempts out of total attempts</p>
-                                    )} */}
                                 </div>
                             </div>
                         </div>
@@ -1262,12 +1267,13 @@ const RedinessPerformance = () => {
                                     <Image src={Issue} alt="Issue" width={20} height={20} />
                                     <div className="tch_repo_tooltip">
                                         <h3>Growth</h3>
-                                        <p>Number of level ups achieved in Proficiency.</p>
+                                        <p>% increase in proficiency level</p>
                                     </div>
                                 </div>
                             </div>
                             <div className='dfjs reportmainpercent'>
-                                <p style={{ color: '#24AD60' }}>{Math.round((growth ?? 0) * 10)}<span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' , marginLeft:'5px'}}>level up(s)</span></p>
+                                <p style={{ color: '#24AD60' }}>{(growth * 100).toFixed(0)}%</p>
+                                {/* <p style={{ color: '#24AD60' }}>{Math.round((growth ?? 0) * 100)} %</p> */}
                                 <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
                             </div>
                         </div>
@@ -1660,8 +1666,11 @@ const RedinessPerformance = () => {
                                         </div>
                                         <div style={{ margin: '5px 0px' }}>
                                             <h3 style={{ margin: '0px' }}>Accuracy</h3>
-                                            <p>% of correct topic attempts out of total attempts in it
-                                            </p>
+                                            <p>% of correct topic attempts out of total attempts in it</p>
+                                        </div>
+                                        <div style={{ margin: '5px 0px' }}>
+                                            <h3 style={{ margin: '0px' }}>Growth</h3>
+                                            <p>% increase in proficiency level</p>
                                         </div>
                                     </div>
                                 </div>
@@ -1762,7 +1771,7 @@ const RedinessPerformance = () => {
                                         <span  className='metric-title'>Growth</span>
                                     </div>
                                     <div className='dfjs reportmainpercent'>
-                                        <p style={{ color: '#24AD60' }}>{Math.round((growth ?? 0) * 10)}<span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' , marginLeft:'5px'}}>level up(s)</span></p>
+                                        <p style={{ color: '#24AD60' }}>{(topicPerformance?.growth * 100).toFixed(0)}% </p>
                                         <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
                                     </div>
                                 </div>
@@ -1919,6 +1928,10 @@ const RedinessPerformance = () => {
                                             <h3 style={{ margin: '0px' }}>Accuracy</h3>
                                             <p>% of correct topic attempts out of total attempts in it</p>
                                         </div>
+                                        <div style={{ margin: '5px 0px' }}>
+                                            <h3 style={{ margin: '0px' }}>Growth</h3>
+                                            <p>% increase in proficiency level</p>
+                                        </div>
                                     </div>
                                 </div>
                             </h3>
@@ -2029,6 +2042,7 @@ const RedinessPerformance = () => {
                                         activeSubtopicId={activeSubtopicId}
                                         toggleSubtopic={toggleSubtopic}
                                         paaFeedback={topic.paa_feedback}
+                                        preCategory={topic.pre_category}
                                     />
                                 ))}
                             </div>

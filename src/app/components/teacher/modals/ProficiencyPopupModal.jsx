@@ -34,20 +34,17 @@ const ProficiencyPopupModal = ({
     try {
       setIsDownloading(true);
       const searchParams = new URLSearchParams(window.location.search);
-      const class_id = parseInt(searchParams.get('class_id'), 10);
-      const course_id = parseInt(searchParams.get('course_id'), 10);
-      let chapter_id = parseInt(searchParams.get('chapter_id'), 10);
-      const student_id = parseInt(searchParams.get('student_id'), 10) || 0;
+      const class_id = parseInt(searchParams.get('class_id'));
+      const course_id = parseInt(searchParams.get('course_id'));
+      const chapter_id = parseInt(searchParams.get('chapter_id'));
+      const student_id = parseInt(searchParams.get('student_id'));
       let topic_id = null;
-      
-      if (insightsData?.chapter_id) {
-        chapter_id = insightsData.chapter_id;
-      }
-      
+     
       if (insight_type === 'topic_level' && insightsData?.topic_id) {
         topic_id = insightsData.topic_id;
       }
-      
+
+
       // Log parameters for debugging
       console.log('PDF Download Parameters:', {
         class_id,
@@ -58,12 +55,6 @@ const ProficiencyPopupModal = ({
         insight_type
       });
       
-      // Check if required parameters are present
-      if (!class_id || !course_id || !chapter_id) {
-        console.error('Missing required parameters:', { class_id, course_id, chapter_id });
-        alert('Missing required parameters for PDF download.');
-        return;
-      }
       
       const response = await get_student_insights_pdf(class_id, course_id, chapter_id, student_id, topic_id, insight_type);
       
@@ -182,6 +173,28 @@ const ProficiencyPopupModal = ({
     }
   }, [show]);
 
+
+  const getLevelClassName = (level) => {
+    if (!level) return 'criticalbtnStyle';
+    
+    switch (level.toLowerCase()) {
+      case 'critical':
+        return 'criticalbtnStyle';
+      case 'developing':
+        return 'developingbtnStyle';
+      case 'proficient':
+        return 'proficientbtnStyle';
+      case 'master':
+        return 'masterybtnStyle';
+      default:
+        return 'criticalbtnStyle';
+    }
+  };
+
+
+
+
+
   return (
     <Modal show={show} onHide={onHide} centered>
       <div className="tch-modal-content">
@@ -299,7 +312,7 @@ const ProficiencyPopupModal = ({
                               className="popup-student-header"
                               onClick={(e) => toggleInnerItem('box', boxIndex, 'student', studentIndex, e)}
                             >
-                              <div className="popup-student-info">
+                              <div className="popup-student-info" style={{width: '55%'}}>
                                 <div 
                                   className="popup-vertical-line" 
                                   style={{ backgroundColor: growthItem.children.hexcode }}
@@ -307,25 +320,39 @@ const ProficiencyPopupModal = ({
                                 <span style={{ fontWeight: '600', color: '#4B4B4B' , textAlign:'left' }}>{student.name}</span>
                               </div>
 
-                              <div className="popup-student-info">
-                                {student.current_levelups && student.available_levelups && (
-                                  <span style={{ color: '#666' }}>
-                                    {student.current_levelups}/{student.available_levelups} level ups
+                              {student.progression && student.progression.length > 0 ? (
+                                <div className="popup-student-info" style={{width: '45%' , justifyContent:'flex-end'}}>
+                                  {student.current_levelups && student.available_levelups && (
+                                    <span style={{ color: '#666' }}>
+                                      {student.current_levelups}/{student.available_levelups} level ups
+                                    </span>
+                                  )}
+                                  <span className="percentage-badge">
+                                    {Math.round(student.growth * 100)}%
+                                    <Image src={ArrowTrend} alt="Issue" width={20} height={20} />
                                   </span>
-                                )}
-                                <span className="percentage-badge">
-                                  {Math.round(student.growth * 100)}%
-                                  <Image src={ArrowTrend} alt="Issue" width={20} height={20} />
-                                </span>
-                                <FiChevronDown
-                                  style={{
-                                    transform: isInnerItemExpanded('box', boxIndex, 'student', studentIndex)
-                                      ? 'rotate(180deg)' 
-                                      : 'rotate(0deg)',
-                                    transition: 'transform 0.3s ease'
-                                  }}
-                                />
-                              </div>
+                                  <FiChevronDown
+                                    style={{
+                                      transform: isInnerItemExpanded('box', boxIndex, 'student', studentIndex)
+                                        ? 'rotate(180deg)' 
+                                        : 'rotate(0deg)',
+                                      transition: 'transform 0.3s ease'
+                                    }}
+                                  />
+                                </div>
+                              ) : (
+                                <div className="popup-student-info" style={{gap:'5px',width:'45%'}}>
+                                  <span className={getLevelClassName(student.base_level)}>
+                                     {student.base_level?.charAt(0).toUpperCase() + student.base_level?.slice(1)}
+                                  </span>
+                                  <span style={{ display:'flex', alignItems:'center', fontSize:'11px', fontWeight:'600',color:'#949494'}}>{Math.round(student.growth * 100)}% <Image src={RightArrow} alt="Arrow" width={15} height={15} /></span>
+                                  <span className={getLevelClassName(student.current_level)}>
+                                    {student.current_level?.charAt(0).toUpperCase() + student.current_level?.slice(1)}
+                                  </span>
+                                </div>
+                              )}
+
+
                             </div>
 
                             {isInnerItemExpanded('box', boxIndex, 'student', studentIndex) && student.progression && (
@@ -342,20 +369,22 @@ const ProficiencyPopupModal = ({
                                       textAlign:'left'
                                     }}
                                   >
-                                    <h4 style={{width:'55%'}}>{progressItem.name}</h4>
+                                    <span style={{width:'55%'}}>{progressItem.name}</span>
                                     <div className="popup-student-info" style={{gap:'5px',width:'45%'}}>
-                                      <span className='criticalbtnStyle'>
-                                        {progressItem.base_status}
+                                      <span className={getLevelClassName(progressItem.base_status)}>
+                                        {progressItem.base_status?.charAt(0).toUpperCase() + progressItem.base_status?.slice(1)}
                                       </span>
-                                      <span><Image src={RightArrow} alt="Arrow" width={20} height={20} /></span>
-                                      <span className='proficientbtnStyle'>
-                                        {progressItem.current_status}
+                                      <span><Image src={RightArrow} alt="Arrow" width={15} height={15} /></span>
+                                      <span className={getLevelClassName(progressItem.current_status)}>
+                                        {progressItem.current_status?.charAt(0).toUpperCase() + progressItem.current_status?.slice(1)}
                                       </span>
                                     </div>
                                   </div>
                                 ))}
                               </div>
                             )}
+
+
                           </div>
                         ))}
                       </div>
@@ -493,9 +522,30 @@ const ProficiencyPopupModal = ({
                           <tbody>
                             {getTableRows(studentListItem.children.student_names).map(([left, right], i) => (
                               <tr key={i} style={{ backgroundColor: i % 2 ? hexToRgba(studentListItem.children.hexcode, 0.2) : '#FFFFFF' }}>
-                                <td style={{ border: `1px solid ${studentListItem.children.hexcode}`, padding: '5px', textAlign: 'center', color: '#535353', fontSize: '14px' }}>{left}</td>
+                                <td 
+                                  style={{ 
+                                    border: `1px solid ${studentListItem.children.hexcode}`, 
+                                    padding: '5px', 
+                                    textAlign: 'center', 
+                                    color: '#535353', 
+                                    fontSize: '14px',
+                                    width: right ? '50%' : '100%'
+                                  }}
+                                  colSpan={right ? 1 : 2}
+                                >
+                                  {left}
+                                </td>
                                 {right && (
-                                  <td style={{ border: `1px solid ${studentListItem.children.hexcode}`, padding: '5px', textAlign: 'center', color: '#535353', fontSize: '14px' }}>{right}</td>
+                                  <td style={{ 
+                                    border: `1px solid ${studentListItem.children.hexcode}`, 
+                                    padding: '5px', 
+                                    textAlign: 'center', 
+                                    color: '#535353', 
+                                    fontSize: '14px',
+                                    width: '50%' 
+                                  }}>
+                                    {right}
+                                  </td>
                                 )}
                               </tr>
                             ))}
@@ -537,9 +587,7 @@ const ProficiencyPopupModal = ({
                         <div className="accuracy-text">
                           <Image src={ReportBlurMan} alt='book' width={50} height={50} />
                           <span className="accuracy-text-span">
-                            {accuracyItem.children?.level_1_accuracy 
-                              ? Math.floor(accuracyItem.children.level_1_accuracy * 100) 
-                              : 0}%
+                            {Math.floor(accuracyItem.children.level_1_accuracy * 100)}%
                           </span>
                         </div>
                         <p className="accuracy-text-p">Remember & Understand (Basic)</p>
@@ -548,9 +596,7 @@ const ProficiencyPopupModal = ({
                         <div className="accuracy-text">
                           <Image src={ReportRedMan} alt='book' width={50} height={50} />
                           <span className="accuracy-text-span">
-                            {accuracyItem.children?.level_2_accuracy 
-                              ? Math.floor(accuracyItem.children.level_2_accuracy * 100) 
-                              : 0}%
+                            {Math.floor(accuracyItem.children.level_2_accuracy * 100)}%
                           </span>
                         </div>
                         <p className="accuracy-text-p">Apply & Analyze (Advanced)</p>

@@ -822,7 +822,7 @@ const handleChange = (e, index) => {
                         </div>
                       )}
 
-                      {currentStep === 5 && (
+                      {/* {currentStep === 5 && (
                         <div className="form-field search-field">
                           <label>School Name</label>
                           <div className="select-container">
@@ -862,8 +862,57 @@ const handleChange = (e, index) => {
                           )}
                           
                         </div>
-                      )}
+                      )} */}
 
+
+
+
+
+{currentStep === 5 && (
+                        <div className="form-field search-field">
+                          <label>School Name</label>
+                          <div className="select-container">
+                            <Select
+                              value={selectedSchool}
+                              onChange={handleSchoolChange}
+                              options={schoolOptions}
+                              placeholder="Select or search for your school"
+                              styles={customStyles}
+                              // components={{ DropdownIndicator }}
+                              components={{
+                              DropdownIndicator,
+                              ClearIndicator: NoClearIndicator, // Hide the cross icon
+                            }}
+                              menuPosition="fixed"
+                              isSearchable={true}
+                              isClearable={true}
+                              noOptionsMessage={() => null}
+                              onInputChange={(inputValue, { action }) => {
+                                if (action === "input-change" && inputValue !== undefined) {
+                                  if (inputValue) {
+                                    setSelectedSchool({ label: inputValue, value: inputValue });
+                                    setSchoolName(inputValue);
+                                  } else {
+                                    setSelectedSchool(null);
+                                    setSchoolName("");
+                                  }
+                                }
+                              }}
+                            />
+                          </div> 
+
+                          {schoolFetchError && (
+                            <div className="error-message">
+                              {schoolFetchError}
+                            </div>
+                          )}
+                          
+                        </div>
+                      )} 
+
+
+
+                      
                       {currentStep === 6 && (
                         <>
                           <div className="form-field">

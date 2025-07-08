@@ -34,12 +34,6 @@ const Insights = () => {
   const [chapterName, setChapterName] = useState("");
   console.log(insightsData, "insightsData000000000");
 
-  // Add state for TopicAccuracyPopup and TopicAccuracy data
-  const [TopicAccuracyPopup, setTopicAccuracyPopup] = useState(false);
-  const [TopicAccuracy, setTopicAccuracy] = useState(null);
-
-  console.log("toicAccuracy", TopicAccuracy);
-  // Existing state for other popups
   const [activePopup, setActivePopup] = useState({
     show: false,
     type: null,
@@ -62,13 +56,7 @@ const Insights = () => {
         console.log("Insights API response:", response);
 
         if (response?.status === "success" && response.data) {
-          console.log("Insights data888888  :", response );
           setInsightsData(response.data);
-
-          // Set accuracy data if available
-          if (response.data.accuracy) {
-            setTopicAccuracy(response.data.accuracy);
-          }
 
           // Set chapter name based on insight type and available fields
           if (insight_type === "chapter_performance_level") {
@@ -133,27 +121,12 @@ const Insights = () => {
      router.back();
   };
 
-
- 
   const handleMetricCardClick = (type) => {
-    if (type.toLowerCase() === "accuracy") {
-      setTopicAccuracyPopup(true);
-    } else {
-      setActivePopup({
-        show: true,
-        type: type.toLowerCase(),
-      });
-    }
+    setActivePopup({
+      show: true,
+      type: type.toLowerCase(),
+    });
   };
-
-
-
-
-
-
-
-
-
 
 
   const [grade, setGrade] = useState(null);

@@ -571,20 +571,19 @@ export const get_student_insights = async (class_id, course_id, chapter_id, stud
 };
 
 export const get_student_insights_pdf = async (class_id, course_id, chapter_id, student_id,  topic_id, insight_type) => {
-  let api = `/teacherapis/reports/insights/pdf?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&student_id=${student_id}&insight_type=${insight_type}`;
-  console.log(insight_type,"insight_type0000000000 ");
+  let url = `/teacherapis/reports/insights/pdf?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&student_id=${student_id}&insight_type=${insight_type}`;
   if (insight_type === "chapter_performance_level") {
-    url = `/teacherapis/reports/insights/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&insight_type=${insight_type}`;
+    url = `/teacherapis/reports/insights/pdf?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&insight_type=${insight_type}`;
   }else if (insight_type === "topic_level") {
-    url = `/teacherapis/reports/insights/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&topic_id=${topic_id}&insight_type=${insight_type}`;
+    url = `/teacherapis/reports/insights/pdf?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&topic_id=${topic_id}&insight_type=${insight_type}`;
   }else if (insight_type === "student_overall_level") {
-    url = `/teacherapis/reports/insights/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id} &student_id=${student_id}&insight_type=${insight_type}`;
+    url = `/teacherapis/reports/insights/pdf?class_id=${class_id}&course_id=${course_id}&student_id=${student_id}&insight_type=${insight_type}`;
   }else if (insight_type === "student_chapter_level") {
-    url = `/teacherapis/reports/insights/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&student_id=${student_id}&insight_type=${insight_type}`;
+    url = `/teacherapis/reports/insights/pdf?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&student_id=${student_id}&insight_type=${insight_type}`;
   }
 
   try {
-    const response = await axiosInstance.get(api);
+    const response = await axiosInstance.get(url);
     return response.data;
   } catch (error) {
     console.error("Error fetching student insights PDF:", error);
