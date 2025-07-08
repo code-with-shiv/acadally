@@ -28,6 +28,8 @@ import BestValue from "../../../../public/images/studentimg/bestValue_banner.svg
 import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
 import FreetrialOFF from "../../../../public/images/studentimg/freetrialOFF.svg";
 import FreetrialON from "../../../../public/images/studentimg/freetrialON.svg";
+import SubscriptionEnded from "../../../../public/images/studentimg/subscriptionEnded.svg";
+
 const HomeAssignedChapter = ({
   chapterData,
   balanceData,
@@ -112,6 +114,7 @@ const handleTooltipToggle = (tooltipId) => {
   const [isBoosterVersion,setIsBoosterVersion] = useState(0);
 const [freeTrialBtcNew1, setFreeTrialBtcNew1] = useState(false);
 const [freeTrialBtcNew, setFreeTrialBtcNew] = useState(false);
+const[isSubscriptionEndedPopUp,setIsSubscriptionEndedPopUp] = useState(false);
   const [showPopup, setShowPopup] = useState({
     Readiness: false,
     // Quest: false,
@@ -136,8 +139,10 @@ const [freeTrialBtcNew, setFreeTrialBtcNew] = useState(false);
 
   useEffect(() => {
     if( freeTrialBtc1 == true){
+      console.log("Free Trial BTC 1 is true");
       setFreeTrialBtcNew1(true);
           }else{
+             console.log("Free Trial BTC 1 is false");
       setFreeTrialBtcNew1(false);
     }
 
@@ -146,8 +151,10 @@ const [freeTrialBtcNew, setFreeTrialBtcNew] = useState(false);
   
   useEffect(() => {
     if(freeTrialBtc == true){
+       console.log("Free Trial BTC is true");
       setFreeTrialBtcNew(true);
           }else{
+             console.log("Free Trial BTC is false");
       setFreeTrialBtcNew(false);
     }
   },[freeTrialBtc]);
@@ -354,7 +361,7 @@ useEffect(() => {
 
     let totalGems = balanceData?.data?.cur_gems || 0;
 
-    // if(userData.is_vaild_plan == true){
+    if(userData.b2c == false || (userData.is_vaild_plan == true && userData.b2c == true)){
     if (is_submit == false && totalGems < start_gems) {
       setOopspopShow(true);
     } else if (is_submit == false) {
@@ -362,13 +369,20 @@ useEffect(() => {
     } else {
       setReviewPopShow(true);
     }
-  // }else{
-  //   if (is_submit == false) {
-  //     // setShowPopup({ ...showPopup, [popupType]: true });
-  //   } else {
-  //     setReviewPopShow(true);
-  //   }
-  // }
+  }else{
+    if (is_submit == false) {
+      // setShowPopup({ ...showPopup, [popupType]: true });
+      if(userData.subscription_id == null){
+        setFreeTrialBtcNew1(true);
+      }else{
+        // setFreeTrialBtcNew(true);
+        setIsSubscriptionEndedPopUp(true);
+      }
+      
+    } else {
+      setReviewPopShow(true);
+    }
+  }
   };
 
   const handleClosePopup = (popupType = null, nextPopupType = null) => {
@@ -1649,6 +1663,44 @@ setIsLoader(true);
         </div>
       )}
 
+{isSubscriptionEndedPopUp && (
+<div className="modal-overlay">
+            <div className="b2c-modalPopup">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                  onClick={() => {setIsSubscriptionEndedPopUp(false)}}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+              <Image
+                src={SubscriptionEnded}
+                alt="PlantPopup"
+                style={{marginTop: "30px"}}
+              />
+              <div className="popup-content">
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "21px",
+                    width: "95%",
+                    margin: "0 auto",
+                  }}
+                >
+                  Your subscription has ended!
+                </h3>
+                <p style={{margin:'10px 0px'}}>Subscribe to continue using AcadAlly.</p>
+              </div>
+              <div className="popup-footer">
+                <button className="understood-btn" onClick={() => {setIsSubscriptionEndedPopUp(false);setIsSubscriptionsPopup(true)}}>Subscribe Now</button>
+              </div>
+            </div>
+          </div>
+)}
       {/* {isBoosterPopupOpen && (
         <div className="popup-overlay">
           <div
@@ -1756,7 +1808,7 @@ setIsLoader(true);
           </div>
 )}
 
-{isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
+{/* {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
   <div className="popup-overlay">
     <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
       <div className="popup-header" style={{ justifyContent: "flex-start" }}>
@@ -1818,6 +1870,94 @@ setIsLoader(true);
             </div>
           </div>
         ))}
+        <div className="total-section">
+          <div className="total-line">
+            <span>Total (incl. taxes)</span>
+            <span className="total-amount">
+              ₹
+              {(() => {
+                const selected = isSubscriptionsData?.data?.available_plans.find((p) => p.name === selectedPlan);
+                return selected ? selected.config.discounted_price.toLocaleString() : "";
+              })()}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div className="popup-footer">
+        <button className="understood-btn" onClick={handlePayNow}>Pay Now</button>
+      </div>
+    </div>
+  </div>
+)} */}
+
+  {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
+  <div className="popup-overlay">
+    <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
+      <div className="popup-header" style={{ justifyContent: "flex-start" }}>
+        <h2>Subscriptions</h2>
+        <button className="close-btn" onClick={() => setIsSubscriptionsPopup(false)}>
+          <RxCross2 />
+        </button>
+      </div>
+      <div className="subscription-content">
+        <div className="early-bird-offer">
+          <p>
+            Upto <span className="discount-text">60% off</span> on Early Bird Offers!
+          </p>
+        </div>
+        {isSubscriptionsData?.data?.available_plans
+          .slice() // Make a copy to avoid mutating original
+          .sort((a, b) => {
+            const order = { yearly: 1, half_yearly: 2, quarterly: 3 };
+            return (order[a.name] || 99) - (order[b.name] || 99);
+          })
+          .map((plan) => (
+            <div
+              key={plan.name}
+              className={`subscription-card ${plan.name.replace("_", "-")}-card ${selectedPlan === plan.name ? "active" : ""}`}
+              onClick={() => handlePlanSelect(plan.name)}
+            >
+              <div className="subscription-card-left">
+                <h3>{plan.title}</h3>
+                <p className="duration">{plan.config.duration_months} Months</p>
+                <p className="savings">
+                  You save{" "}
+                  <span className="percentage">
+                    ₹{plan.config.original_price - plan.config.discounted_price} (
+                    {Math.round(
+                      ((plan.config.original_price - plan.config.discounted_price) /
+                        plan.config.original_price) *
+                        100
+                    )}
+                    % off)
+                  </span>
+                </p>
+              </div>
+              <div className="card-right">
+                {plan.name === "yearly" && (
+                  <div className="best-value-badge">
+                    <Image src={BestValue} alt="Best Value" width={120} height={70} />
+                  </div>
+                )}
+                <div className="pricing-box">
+                  <div className="original-price-container">
+                    <span className="original-price">₹{plan.config.original_price.toLocaleString()}</span>
+                    <Image
+                      src={Originalpriceline}
+                      alt="strikethrough"
+                      width={60}
+                      height={8}
+                      className="price-strikethrough-img"
+                    />
+                  </div>
+                  <div className="price-current-container">
+                    <div className="current-price">₹{plan.config.discounted_price.toLocaleString()}</div>
+                    <div className="per-month">₹{plan.per_month} / month</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
         <div className="total-section">
           <div className="total-line">
             <span>Total (incl. taxes)</span>

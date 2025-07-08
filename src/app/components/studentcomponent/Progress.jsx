@@ -19,7 +19,7 @@ import { RxCross2 } from 'react-icons/rx';
 import Bookrocket from "../../../../public/images/studentimg/bookrocket.svg";
 import BestValue from "../../../../public/images/studentimg/bestValue_banner.svg";
 import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
-
+import SubscriptionEnded from "../../../../public/images/studentimg/subscriptionEnded.svg";
 const Progress = ({
   progressData,
   setProgressChapterData,
@@ -44,6 +44,8 @@ const Progress = ({
   const [btcPopupStartChapterDetails, setBtcPopupStartChapterDetails] = useState([]);
   const [freeTrialBtc2, setFreeTrialBtc2] = useState(false);
   const [reCallUserData, setReCallUserData] = useState(0);
+  const[isSubscriptionEndedPopUp,setIsSubscriptionEndedPopUp] = useState(false);
+  
 // console.log("userData", userData);
   // Mapping sequence values to images
   const imageMap = {
@@ -607,8 +609,17 @@ useEffect(() => {
                             if (userData?.free == true && popUpStatus == true) {
                               setFreeTrialBtc2(true);
                             } else {
+                              if(userData?.is_valid_plan == true){
                               setBtcPopupStartChapterDetails(chapter);
                               setBtcPopupStartChapter(true);
+                              }else{
+                                if(userData?.subscription_id == true){
+                                   setIsSubscriptionEndedPopUp(true);
+                                }else{
+                                   setFreeTrialBtc2(true);
+                                }
+                               
+                              }
                             }
                           }}
                         >
@@ -799,7 +810,46 @@ useEffect(() => {
 
 )}
 
-{isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
+{isSubscriptionEndedPopUp && (
+<div className="modal-overlay">
+            <div className="b2c-modalPopup">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                  onClick={() => {setIsSubscriptionEndedPopUp(false)}}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+              <Image
+                src={SubscriptionEnded}
+                alt="PlantPopup"
+                style={{marginTop: "30px"}}
+              />
+              <div className="popup-content">
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "21px",
+                    width: "95%",
+                    margin: "0 auto",
+                  }}
+                >
+                  Your subscription has ended!
+                </h3>
+                <p style={{margin:'10px 0px'}}>Subscribe to continue using AcadAlly.</p>
+              </div>
+              <div className="popup-footer">
+                <button className="understood-btn" onClick={() => {setIsSubscriptionEndedPopUp(false);setIsSubscriptionsPopup(true)}}>Subscribe Now</button>
+              </div>
+            </div>
+          </div>
+)}
+
+{/* {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
   <div className="popup-overlay">
     <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
       <div className="popup-header" style={{ justifyContent: "flex-start" }}>
@@ -861,6 +911,93 @@ useEffect(() => {
             </div>
           </div>
         ))}
+        <div className="total-section">
+          <div className="total-line">
+            <span>Total (incl. taxes)</span>
+            <span className="total-amount">
+              ₹
+              {(() => {
+                const selected = isSubscriptionsData?.data?.available_plans.find((p) => p.name === selectedPlan);
+                return selected ? selected.config.discounted_price.toLocaleString() : "";
+              })()}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div className="popup-footer">
+        <button className="understood-btn" onClick={handlePayNow}>Pay Now</button>
+      </div>
+    </div>
+  </div>
+)} */}
+  {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
+  <div className="popup-overlay">
+    <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
+      <div className="popup-header" style={{ justifyContent: "flex-start" }}>
+        <h2>Subscriptions</h2>
+        <button className="close-btn" onClick={() => setIsSubscriptionsPopup(false)}>
+          <RxCross2 />
+        </button>
+      </div>
+      <div className="subscription-content">
+        <div className="early-bird-offer">
+          <p>
+            Upto <span className="discount-text">60% off</span> on Early Bird Offers!
+          </p>
+        </div>
+        {isSubscriptionsData?.data?.available_plans
+          .slice() // Make a copy to avoid mutating original
+          .sort((a, b) => {
+            const order = { yearly: 1, half_yearly: 2, quarterly: 3 };
+            return (order[a.name] || 99) - (order[b.name] || 99);
+          })
+          .map((plan) => (
+            <div
+              key={plan.name}
+              className={`subscription-card ${plan.name.replace("_", "-")}-card ${selectedPlan === plan.name ? "active" : ""}`}
+              onClick={() => handlePlanSelect(plan.name)}
+            >
+              <div className="subscription-card-left">
+                <h3>{plan.title}</h3>
+                <p className="duration">{plan.config.duration_months} Months</p>
+                <p className="savings">
+                  You save{" "}
+                  <span className="percentage">
+                    ₹{plan.config.original_price - plan.config.discounted_price} (
+                    {Math.round(
+                      ((plan.config.original_price - plan.config.discounted_price) /
+                        plan.config.original_price) *
+                        100
+                    )}
+                    % off)
+                  </span>
+                </p>
+              </div>
+              <div className="card-right">
+                {plan.name === "yearly" && (
+                  <div className="best-value-badge">
+                    <Image src={BestValue} alt="Best Value" width={120} height={70} />
+                  </div>
+                )}
+                <div className="pricing-box">
+                  <div className="original-price-container">
+                    <span className="original-price">₹{plan.config.original_price.toLocaleString()}</span>
+                    <Image
+                      src={Originalpriceline}
+                      alt="strikethrough"
+                      width={60}
+                      height={8}
+                      className="price-strikethrough-img"
+                    />
+                  </div>
+                  <div className="price-current-container">
+                    <div className="current-price">₹{plan.config.discounted_price.toLocaleString()}</div>
+                    <div className="per-month">₹{plan.per_month} / month</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
         <div className="total-section">
           <div className="total-line">
             <span>Total (incl. taxes)</span>
