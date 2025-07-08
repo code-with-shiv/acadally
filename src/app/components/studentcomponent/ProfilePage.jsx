@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import dayjs from "dayjs";
 import { RxCross2 } from "react-icons/rx";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import highlightImg from "../../../../public/images/studentimg/highlight.svg";
 import Studentlogout from "../../../../public/images/studentimg/Studentlogout.svg";
@@ -44,6 +45,75 @@ const [selectedPlan, setSelectedPlan] = useState('yearly');
 const [reCallUserData, setReCallUserData] = useState(0);
 const [upgradeSuccessfulPopup, setUpgradeSuccessfulPopup] = useState(false);
 const [upgradedPlan, setUpgradedPlan] = useState(null);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  // Password popup states
+  const [showPasswordPopup, setShowPasswordPopup] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [passwordTouched, setPasswordTouched] = useState(false);
+  const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false);
+
+  // Password validation function
+  const validatePassword = (password) => {
+    const minLength = password.length >= 7;
+    const hasUppercase = /[A-Z]/.test(password);
+    const hasLowercase = /[a-z]/.test(password);
+    const hasNumber = /\d/.test(password);
+    const hasSymbol = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    
+    const validCount = [minLength, hasUppercase, hasLowercase, hasNumber, hasSymbol].filter(Boolean).length;
+    
+    if (validCount <= 2) return 'weak';
+    if (validCount <= 4) return 'medium';
+    return 'strong';
+  };
+
+  const passwordStrength = newPassword ? validatePassword(newPassword) : null;
+  const passwordsMatch = newPassword && confirmPassword && newPassword === confirmPassword;
+  const passwordsDontMatch = confirmPasswordTouched && confirmPassword && newPassword !== confirmPassword;
+
+  const handlePasswordSubmit = () => {
+    if (passwordStrength === 'strong' && passwordsMatch) {
+      // Handle password update logic here
+      console.log('Password updated successfully');
+      setShowPasswordPopup(false);
+      setNewPassword('');
+      setConfirmPassword('');
+      setPasswordTouched(false);
+      setConfirmPasswordTouched(false);
+    }
+  };
+
+
+
+
+
+
+
+
+
+
   useEffect(() => {
   // Only add if not already present
   if (!document.getElementById("razorpay-sdk")) {
@@ -478,7 +548,8 @@ const plan = isSubscriptionsData.available_plans.find(p => p.name === selectedPl
             <div
               className="dfa signOutButton"
               style={{ gap: "10px", cursor: "pointer" }}
-              onClick={() => setshowSignOutPopup(true)}
+              onClick={() => setShowPasswordPopup(true)}
+              // onClick={() => setshowSignOutPopup(true)}
             >
               <p> Sign Out</p>
               <Image src={Studentlogout} alt="Log Out" width={30} height={30} />
@@ -1185,6 +1256,153 @@ const plan = isSubscriptionsData.available_plans.find(p => p.name === selectedPl
           </button>
         </div>
       )}
+
+
+
+
+{/* 
+          <div className="popup-overlay">
+            <div className="quiz-popup-box" style={{ maxWidth: "400px" }} >
+              <h3>Create New Password</h3>
+              <p style={{margin:'15px 0'}}>Use 7+ characters with at least 1 uppercase and 1 lowercase letter, 1 number, and 1 symbol.</p>
+              
+              
+  
+
+
+              <button className="claim-btn">
+                Claim
+              </button>
+            </div>
+          </div>
+
+
+
+ */}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{/* Password Change Popup */}
+      {showPasswordPopup && (
+        <div className="popup-overlay">
+          <div className="quiz-popup-box" style={{ maxWidth: "400px" }}>
+            <h3>Create New Password</h3>
+            <p style={{margin:'15px 0'}}>
+              Use 7+ characters with at least 1 uppercase and 1 lowercase letter, 1 number, and 1 symbol.
+            </p>
+
+            {/* New Password Field */}
+            <div className="password-field-container" style={{ marginBottom: "20px" }}>
+              <label className="password-label">New Password</label>
+              <div className="password-input-wrapper">
+                <input
+                  type={showNewPassword ? "text" : "password"}
+                  value={newPassword}
+                  onChange={(e) => {
+                    setNewPassword(e.target.value);
+                    setPasswordTouched(true);
+                  }}
+                  placeholder="Enter your New Password"
+                  className={`password-input ${passwordStrength ? `password-${passwordStrength}` : ''}`}
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowNewPassword(!showNewPassword)}
+                >
+                  {showNewPassword ? <FiEye /> : <FiEyeOff />}
+                </button>
+              </div>
+              {passwordTouched && passwordStrength && (
+                <div className={`password-strength password-${passwordStrength}`}>
+                  {passwordStrength.charAt(0).toUpperCase() + passwordStrength.slice(1)}
+                </div>
+              )}
+            </div>
+
+            {/* Confirm Password Field */}
+            <div className="password-field-container" style={{ marginBottom: "30px" }}>
+              <label className="password-label">Confirm New Password</label>
+              <div className="password-input-wrapper">
+                <input
+                  type={showConfirmPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value);
+                    setConfirmPasswordTouched(true);
+                  }}
+                  placeholder="Confirm your New Password"
+                  className={`password-input ${
+                    confirmPasswordTouched 
+                      ? (passwordsMatch ? 'password-match' : (passwordsDontMatch ? 'password-error' : ''))
+                      : ''
+                  }`}
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                >
+                  {showConfirmPassword ?  <FiEye/> : <FiEyeOff />}
+                </button>
+              </div>
+              {passwordsDontMatch && (
+                <div className="password-error-text">
+                  Password doesn't match
+                </div>
+              )}
+              {passwordsMatch && confirmPasswordTouched && (
+                <div className="password-match-text">
+                  Password matched
+                </div>
+              )}
+            </div>
+
+            <button 
+              className={`claim-btn ${
+                passwordStrength === 'strong' && passwordsMatch 
+                  ? 'claim-btn-active' 
+                  : 'claim-btn-disabled'
+              }`}
+              onClick={handlePasswordSubmit}
+              disabled={!(passwordStrength === 'strong' && passwordsMatch)}
+            >
+              Update Password
+            </button>
+          </div>
+        </div>
+      )}
+
+
+
+
+
+
+
 
 
 

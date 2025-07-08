@@ -6885,6 +6885,170 @@ margin: 20px 0;
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.password-label {
+  display: block;
+  margin-bottom: 2px;
+  color: #333;
+  font-weight: 500;
+  font-size: 14px;
+    text-align: left;
+}
+
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input {
+  width: 100%;
+  padding: 12px 45px 12px 12px;
+  border: 1px solid #FF8A00;
+  border-radius: 8px;
+  font-size: 16px;
+  outline: none;
+  transition: all 0.3s ease;
+  background-color: #FFF9F2;
+}
+
+.password-input:focus {
+  border-color: #FF8A00;
+  box-shadow: none;
+}
+
+.password-input::placeholder {
+  color: #999;
+}
+
+.password-input.password-weak {
+  border-color:  #DC1500;
+  background-color: #fff5f5;
+}
+
+.password-input.password-medium {
+  border-color: #ffa502;
+  background-color: #fff8f0;
+}
+
+.password-input.password-strong {
+  border-color: #2ed573;
+  background-color: #f0fff4;
+}
+
+.password-input.password-match {
+  border-color: #2ed573;
+  background-color: #f0fff4;
+}
+
+.password-input.password-error {
+  border-color: #ff4757;
+  background-color: #fff5f5;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: #FF8A00;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.password-strength {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.password-strength.password-weak {
+  color: #ff4757;
+}
+
+.password-strength.password-medium {
+  color: #ffa502;
+}
+
+.password-strength.password-strong {
+  color: #2ed573;
+}
+
+.password-error-text,
+.password-match-text {
+  color: #ff4757;
+  font-size: 12px;
+  text-align: right;
+}
+
+.password-match-text {
+  color: #2ed573;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* ================================================= */
 /* ----------------- Responsive Page --------------- */
 /* ================================================= */

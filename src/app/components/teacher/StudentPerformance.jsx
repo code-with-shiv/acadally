@@ -744,12 +744,12 @@ const StudentPerformance = () => {
                                 <Image src={Issue} alt="Issue" width={20} height={20} />
                                 <div className="tch_repo_tooltip">
                                     <h3>Growth</h3>
-                                    <p>Number of level ups achieved in Proficiency.</p>
+                                    <p>% increase in proficiency level</p>
                                 </div>
                             </div>
                         </div>
                         <div className='dfjs reportmainpercent'>
-                            <p style={{ color: '#24AD60' }}>{Math.round((studentPerformance?.growth ?? 0) * 10)}<span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' , marginLeft:'5px'}}>level up(s)</span></p>
+                            <p style={{ color: '#24AD60' }}>{Math.floor((studentPerformance?.growth * 100).toFixed(2))}%</p>
                             <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
                         </div>
                     </div>
@@ -1040,12 +1040,12 @@ const StudentPerformance = () => {
                                                 <Image src={Issue} alt="Issue" width={20} height={20} />
                                                 <div className="tch_repo_tooltip">
                                                     <h3>Growth</h3>
-                                                    <p>Number of level ups achieved in Proficiency.</p>
+                                                    <p>% increase in proficiency level</p>
                                                 </div>
                                             </div>
                                         </div>
                                         <div className='dfjs reportmainpercent'>
-                                            <p style={{ color: '#24AD60' }}>{Math.round((studentData?.growth ?? 0) * 10)}<span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' , marginLeft:'5px'}}>level up(s)</span></p>
+                                            <p style={{ color: '#24AD60' }}>{Math.floor((studentData.growth * 100).toFixed(2))}%</p>
                                             <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
                                         </div>
                                     </div>
