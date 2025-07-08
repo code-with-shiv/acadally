@@ -176,7 +176,7 @@ useEffect(() => {
       // Start with initial values from balanceData
       let newCoins = Number(balanceData.data.cur_coins);
       let newGems = Number(balanceData.data.cur_gems);
-  
+      console.log("balanceDatanewCoinsnewCoins", newCoins);
       // Calculate new values based on conditions with exact values
       if (review_coin > 0) {
         console.log("A");
@@ -219,6 +219,9 @@ useEffect(() => {
       if (increase) {
         setinitialCoin(initialCoin + Number(increase));
         setIncrease(false);
+        setTimeout(() => {
+        setShouldFetchBalance((prevCoin) => (prevCoin == 1 ? 0 : 1));
+      }, 200);
       }
     }
   
@@ -240,9 +243,13 @@ useEffect(() => {
       if (decrease) {
         console.log('initialCoin decrease',initialCoin - decrease);
         setinitialCoin(initialCoin - decrease);
+        setTimeout(() => {
+        setShouldFetchBalance((prevCoin) => (prevCoin == 1 ? 0 : 1));
+      }, 200);
       } // Stop the timer if conditions are not met
     }
     return () => {
+      
       clearInterval(timer); // Clean up on dependency change
     };
   }, [curCoins, decrease, reCallCoins]);

@@ -23,7 +23,7 @@ import SubscriptionCancel from "../../../../public/images/studentimg/subscriptio
 import axiosInstance from "../../auth";
 
 import B2cpopupOptionCheck from "../../../../public/images/studentimg/b2cpopupOptionCheck.svg";
-
+import { toast } from "react-toastify";
 
 import Dlt1 from "../../../../public/images/studentimg/dlt-phone.svg";
 import Dlt2 from "../../../../public/images/studentimg/dlt-difficult.svg";
@@ -92,7 +92,7 @@ const [selectedFeedbacks, setSelectedFeedbacks] = useState([]);
 const [feedbackText, setFeedbackText] = useState('');
 const [subscriptionActivePopup, setSubscriptionActivePopup] = useState(false);
 const [deletesubscriptionActivePopup, setdeletesubscriptionActivePopup] = useState(false);
-const [cancleSubscriptionfeedbackPopup, setCancleSubscriptionfeedbackPopup] = useState(false);
+const [cancelSubscriptionfeedbackPopup, setCancelSubscriptionfeedbackPopup] = useState(false);
 const[deleteSubscriptionfeedbackPopup,setdeleteSubscriptionfeedbackPopup] =useState(false);
 const [experienceText, setExperienceText] = useState('');
 const [otherText, setOtherText] = useState('');
@@ -109,6 +109,13 @@ const [accountDeletionRequestPopup,setAccountDeletionRequestPopup] = useState(fa
 const [reCallUserData, setReCallUserData] = useState(0);
 const [isSubscriptionsData,setIsSubscriptionsData] = useState([]);
 const [upgradePlanPopup, setUpgradePlanPopup] = useState(false);
+const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
+const [upgradeSuccessfulPopup, setUpgradeSuccessfulPopup] = useState(false);
+const [upgradedPlan, setUpgradedPlan] = useState(null);
+
+const [otherTextError, setOtherTextError] = useState("");
+const [experienceTextError, setExperienceTextError] = useState("");
+
 useEffect(() => {
   // Only add if not already present
   if (!document.getElementById("razorpay-sdk")) {
@@ -153,7 +160,7 @@ console.log("User Data:", userData);
   };
 
   fetchPlans();
-}, []);
+}, [reCallUserData]);
 
 const formatDate = (timestamp) => {
   if (!timestamp) return "-";
@@ -161,6 +168,132 @@ const formatDate = (timestamp) => {
 };
 
 
+const storePaymentDetails = async (payment_id, signature, subscription_id) => {
+  try {
+    const response = await axiosInstance.post(
+      "/studentapis/store_payment_details",
+      {
+        payment_id,
+        signature,
+        subscription_id,
+      }
+    );
+    
+    return response.data;
+  } catch (error) {
+    console.error("Error storing payment details:", error);
+    return null;
+  }
+};
+
+
+
+
+const handlePayNow = async () => {
+  if (!selectedPlan) return;
+  setIsLoader(true);
+  try {
+    const response = await axiosInstance.post(
+      "/studentapis/create_subscription",
+      { plan_name: selectedPlan }
+    );
+    if (
+      response.data &&
+      response.data.status === "Success" &&
+      response.data.data &&
+      response.data.data.subscription_id &&
+      response.data.data.key_id
+    ) {
+      const subscriptionId = response.data.data.subscription_id;
+
+      // Open Razorpay Checkout
+      const razorpayOptions = {
+        key: response.data.data.key_id,
+        subscription_id: subscriptionId,
+        name: response.data.data.user_details.name,
+        description: response.data.data.plan_details.description,
+        // image: "/logo.png",
+        handler: async function (paymentResponse) {
+          // Call store_payment_details API after payment
+          console.log("Payment Response:", paymentResponse);
+          const { razorpay_payment_id, razorpay_signature, razorpay_subscription_id } = paymentResponse;
+          // const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
+
+          // const storeResult = await storePaymentDetails(
+          //   razorpay_payment_id,
+          //   razorpay_signature,
+          //   razorpay_subscription_id
+          // );
+          // if (storeResult && storeResult.status === "Success") {
+          //   alert("Payment successful and details stored!");
+          // } else {
+          //   alert("Payment received, but failed to store payment details.");
+          // }
+
+          if (razorpay_payment_id && razorpay_signature && razorpay_subscription_id) {
+    const storeResult = await storePaymentDetails(
+      razorpay_payment_id,
+      razorpay_signature,
+      razorpay_subscription_id
+    );
+    if (storeResult && storeResult.status == "Success") {
+      alert("Payment successful and details stored!");
+    } else {
+      alert("Payment received, but failed to store payment details.");
+    }
+
+     // Call checkSubscriptionStatus after 2 seconds
+    setTimeout(async () => {
+      const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
+      console.log("Subscription Status after 2s:", statusData);
+      // Optionally, handle statusData here (show alert, update UI, etc.)
+  
+setIsLoader(true);
+    try {
+        const response = await axiosInstance.get('/studentapis/fetch_user_detail');
+        if (response.data.status == "SUCCESS") {
+          
+          localStorage.setItem('userData', JSON.stringify(response.data.data));
+          setReCallUserData(prev => (prev === 1 ? 0 : 1));
+          // Optionally: setUserData(response.data.data);
+        } else {
+          // Optionally handle error
+        }
+      } catch (err) {
+        console.error("Error fetching user details:", err);
+      }finally{
+        setIsLoader(false);
+      }
+
+        }, 2000);
+    // Optionally, check subscription status here if needed
+    // const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
+  } else {
+    alert("Payment was not successful.");
+  }
+        },
+        prefill: {
+          name: response.data.data.user_details.name,
+          email: response.data.data.user_details.email,
+          contact: response.data.data.user_details.phone,
+        },
+        theme: {
+          color: "#FF8A00",
+        },
+      };
+      const rzp = new window.Razorpay(razorpayOptions);
+      rzp.open();
+      setIsSubscriptionsPopup(false);
+    } else {
+      alert("Failed to create subscription. Please try again.");
+    }
+  } catch (error) {
+    alert("Error creating subscription. Please try again.");
+    console.error(error);
+  } finally {
+    setIsLoader(false);
+  }
+};
 
 const checkSubscriptionStatus = async (subscriptionId) => {
   try {
@@ -173,7 +306,7 @@ const checkSubscriptionStatus = async (subscriptionId) => {
     return null;
   }
 };
-const storePaymentDetails = async (payment_id, signature, subscription_id,cancel_subscription_id,
+const storePaymentDetailsUpgarde = async (payment_id, signature, subscription_id,cancel_subscription_id,
               new_plan_name) => {
   try {
     const response = await axiosInstance.post(
@@ -192,7 +325,7 @@ const storePaymentDetails = async (payment_id, signature, subscription_id,cancel
     return null;
   }
 };
-const handlePayNow = async () => {
+const handlePayNowUpgrade = async () => {
   if (!selectedPlan) return;
   setIsLoader(true);
   try {
@@ -214,7 +347,7 @@ const handlePayNow = async () => {
       resData.data.key_id
     ) {
       const subscriptionId = resData.data.new_subscription_id;
-
+      
       // Open Razorpay Checkout (do NOT use short_url)
       const razorpayOptions = {
         key: resData.data.key_id,
@@ -227,7 +360,7 @@ const handlePayNow = async () => {
           const { razorpay_payment_id, razorpay_signature, razorpay_subscription_id } = paymentResponse;
 
           if (razorpay_payment_id && razorpay_signature && razorpay_subscription_id) {
-            const storeResult = await storePaymentDetails(
+            const storeResult = await storePaymentDetailsUpgarde(
               razorpay_payment_id,
               razorpay_signature,
               razorpay_subscription_id,
@@ -235,6 +368,10 @@ const handlePayNow = async () => {
               selectedPlan,
             );
             if (storeResult && storeResult.status == "Success") {
+
+              const plan = isSubscriptionsData.available_plans.find(p => p.name === selectedPlan);
+          setUpgradedPlan(plan);
+          setUpgradeSuccessfulPopup(true);
               alert("Payment successful and details stored!");
             } else {
               alert("Payment received, but failed to store payment details.");
@@ -647,6 +784,40 @@ const feedbackOptions = [
     experienceText,
   };
   console.log('Feedback Data:', feedbackData);
+
+
+  let valid = true;
+  setOtherTextError("");
+  setExperienceTextError("");
+
+  // Validate "Other" field if shown
+  if (selectedFeedbacks.includes("other")) {
+    const wordCount = otherText.trim().split(/\s+/).length;
+    if (!otherText.trim()) {
+      setOtherTextError("This field is required.");
+      toast.error("Please fill in the 'Other' field.");
+      valid = false;
+    } else if (wordCount < 20) {
+      setOtherTextError("Please enter at least 20 words.");
+      toast.error("Please enter at least 20 words in the 'Other' field.");
+      valid = false;
+    }
+  }
+
+  // Validate Experience field (always shown)
+  const expWordCount = experienceText.trim().split(/\s+/).length;
+  if (!experienceText.trim()) {
+    setExperienceTextError("This field is required.");
+    toast.error("Please share your experience (minimum 20 words).");
+    valid = false;
+  } else if (expWordCount < 20) {
+    setExperienceTextError("Please enter at least 20 words.");
+    toast.error("Please enter at least 20 words in your experience.");
+    valid = false;
+  }
+
+  if (!valid) return;
+
 let selectedTexts = [];
 if (value == 1) {
   selectedTexts = feedbackOptionsdelete
@@ -667,7 +838,7 @@ if (value == 1) {
   if (experienceText.trim() && !selectedTexts.includes(experienceText.trim())) {
     selectedTexts.push(experienceText.trim());
   }
-  value == 1 ? selectedTexts.push("delete") : selectedTexts.push("cancle");
+  value == 1 ? selectedTexts.push("delete") : selectedTexts.push("cancel");
   
   console.log('Selected Feedbacks:', selectedTexts);
 
@@ -689,7 +860,7 @@ if (value == 1) {
       console.log("OTP sent successfully:", otpResponse.data);
       // Optionally show a success message here
       if (otpResponse && otpResponse.data && otpResponse.data.status === "Success") {
-    setCancleSubscriptionfeedbackPopup(false);
+    setCancelSubscriptionfeedbackPopup(false);
     setOtpSubscriptionPopup(true);
   }
     } catch (otpError) {
@@ -700,7 +871,7 @@ if (value == 1) {
     // setdeleteSubscriptionfeedbackPopup(false);
 
     setdeleteSubscriptionfeedbackPopup(false);
-    setCancleSubscriptionfeedbackPopup(false);
+    setCancelSubscriptionfeedbackPopup(false);
     setSubscriptionActivePopup(false);
     setdeletesubscriptionActivePopup(false);
 
@@ -722,7 +893,7 @@ const handleCancelSubscriptionClick = () => {
   setFeedbackText('');
   setExperienceText('');
   setOtherText('');
-  // setCancleSubscriptionfeedbackPopup(true);
+  // setCancelSubscriptionfeedbackPopup(true);
   setSubscriptionActivePopup(true);
 };
 
@@ -881,7 +1052,7 @@ const handleDeleteAccount = async () => {
     <div className="payment-card-body" style={{ marginTop: '20px' }}>
       <div></div>
       <div>
-        <button className="update-payment-btn" style={{ width: '200px' }}>
+        <button className="update-payment-btn" style={{ width: '200px' }} onClick={() => {setIsSubscriptionsPopup(true)}}>
           Subscribe Now
         </button>
       </div>
@@ -981,11 +1152,11 @@ const handleDeleteAccount = async () => {
 
 
 {/* =================================================== */}
-{/* -------------- cancleSubscriptionfeedbackPopup --------------- */}
+{/* -------------- cancelSubscriptionfeedbackPopup --------------- */}
 {/* =================================================== */}
 
 
-{cancleSubscriptionfeedbackPopup && (
+{cancelSubscriptionfeedbackPopup && (
 
         <div className="popup-overlay">
           <div className="popup-box">
@@ -1018,6 +1189,11 @@ const handleDeleteAccount = async () => {
                     value={otherText}
                     onChange={(e) => setOtherText(e.target.value)}
                   />
+                 
+
+   {otherTextError && (
+      <div style={{ color: "red", fontSize: "12px",textAlign:"left",fontWeight:"600" }}>{otherTextError}</div>
+    )}
                 </div>
               )}
                 <div className="dlt-feedback-mend">
@@ -1029,14 +1205,17 @@ const handleDeleteAccount = async () => {
                     value={experienceText}
                     onChange={(e) => setExperienceText(e.target.value)}
                   />
+                          {experienceTextError && (
+            <div style={{ color: "red", fontSize: "12px" }}>{experienceTextError}</div>
+          )}
                 </div>
 
               <div className="quiz-popup-btn">
                 <button
                   className="cancel-btn"
-                  onClick={()=>{setCancleSubscriptionfeedbackPopup(false)}}
+                  onClick={()=>{setCancelSubscriptionfeedbackPopup(false)}}
                 >
-                  Don’t Wish to cancle
+                  Don’t Wish to cancel
                 </button>
                 <button className="yes-btn" onClick={()=> {handleFeedbackNext(0)}}>
                   Next
@@ -1084,6 +1263,9 @@ const handleDeleteAccount = async () => {
                     value={otherText}
                     onChange={(e) => setOtherText(e.target.value)}
                   />
+                  {otherTextError && (
+      <div style={{ color: "red", fontSize: "12px",textAlign:"left",fontWeight:"600" }}>{otherTextError}</div>
+    )}
                 </div>
               )}
                 <div className="dlt-feedback-mend">
@@ -1095,6 +1277,10 @@ const handleDeleteAccount = async () => {
                     value={experienceText}
                     onChange={(e) => setExperienceText(e.target.value)}
                   />
+
+                  {experienceTextError && (
+    <div style={{ color: "red", fontSize: "12px" }}>{experienceTextError}</div>
+  )}
                 </div>
 
               <div className="quiz-popup-btn">
@@ -1237,72 +1423,171 @@ const handleDeleteAccount = async () => {
 )}
 
 
+
+
+{isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData?.available_plans && (
+  <div className="popup-overlay">
+    <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
+      <div className="popup-header" style={{ justifyContent: "flex-start" }}>
+        <h2>Subscriptions</h2>
+        <button className="close-btn" onClick={() => setIsSubscriptionsPopup(false)}>
+          <RxCross2 />
+        </button>
+      </div>
+      <div className="subscription-content">
+        <div className="early-bird-offer">
+          <p>
+            Upto <span className="discount-text">60% off</span> on Early Bird Offers!
+          </p>
+        </div>
+        {isSubscriptionsData?.available_plans.map((plan) => (
+          <div
+            key={plan.name}
+            className={`subscription-card ${plan.name.replace("_", "-")}-card ${selectedPlan === plan.name ? "active" : ""}`}
+            onClick={() => handlePlanSelect(plan.name)}
+          >
+            <div className="subscription-card-left">
+              <h3>{plan.title}</h3>
+              <p className="duration">{plan.config.duration_months} Months</p>
+              <p className="savings">
+                You save{" "}
+                <span className="percentage">
+                  ₹{plan.config.original_price - plan.config.discounted_price} (
+                  {Math.round(
+                    ((plan.config.original_price - plan.config.discounted_price) /
+                      plan.config.original_price) *
+                      100
+                  )}
+                  % off)
+                </span>
+              </p>
+            </div>
+            <div className="card-right">
+              {plan.name === "yearly" && (
+                <div className="best-value-badge">
+                  <Image src={BestValue} alt="Best Value" width={120} height={70} />
+                </div>
+              )}
+              <div className="pricing-box">
+                <div className="original-price-container">
+                  <span className="original-price">₹{plan.config.original_price.toLocaleString()}</span>
+                  <Image
+                    src={Originalpriceline}
+                    alt="strikethrough"
+                    width={60}
+                    height={8}
+                    className="price-strikethrough-img"
+                  />
+                </div>
+                <div className="price-current-container">
+                  <div className="current-price">₹{plan.config.discounted_price.toLocaleString()}</div>
+                  <div className="per-month">₹{plan.per_month} / month</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+        <div className="total-section">
+          <div className="total-line">
+            <span>Total (incl. taxes)</span>
+            <span className="total-amount">
+              ₹
+              {(() => {
+                const selected = isSubscriptionsData?.available_plans.find((p) => p.name === selectedPlan);
+                return selected ? selected.config.discounted_price.toLocaleString() : "";
+              })()}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div className="popup-footer">
+        <button className="understood-btn" onClick={handlePayNow}>Pay Now</button>
+      </div>
+    </div>
+  </div>
+)}
+
+
 {/* =================================================== */}
 {/* -------------- Upgrade Subscription --------------- */}
 {/* =================================================== */}
 
-
-{/* 
- <div className="popup-overlay">
-            <div className="b2c-upgrade-subscription">
-              <div className="popup-header">
-                <h2></h2>
-                <button
-                  className="close-btn"
-                  style={{ top: "0px" }}
-                >
-                  <RxCross2 />
-                </button>
-              </div>
-              <Image
-                src={B2cpopupOptionCheck}
-                alt="PlantPopup"
-                width={100}
-                height={100}
-              />
-              <div className="popup-content" style={{ marginTop: "20px" }}>
-                <h3
-                  style={{
-                    color: "#5E5E5E",
-                    marginBottom: "12px",
-                    fontSize: "21px",
-                    width: "95%",
-                    margin: "0 auto",
-                  }}
-                >
-                  Upgrade Successful!
-                </h3>
-                <p style={{margin:'10px 0px'}}>Your subscription has been upgraded to our premium yearly plan</p>
-                <div 
-                  className={`subscription-card yearly-card`}
-                  style={{padding:'20px'}}
-                >
-                  <div className="subscription-card-left" style={{width:'100%' , color:'#fff'}}>
-                    <div style={{display:'flex', justifyContent:'space-between', alignItems:'center'}}>
-                        <h3>Yearly</h3>
-                        <span style={{backgroundColor: '#fff', color: '#8C4CCB', padding: '4px 20px', borderRadius: '3px' , fontWeight:'600'}}>Active</span>
-                    </div>
-                    
-                    <p className="duration" style={{color:'#fff'}}>12 Months</p>
-                    <p className="savings" style={{color:'#fff' , textAlign:'right'}}>
-                      You save 
-                      <span className="percentage" > ₹7,000 (60% off)</span>
-                    </p>
-                  </div>
-                </div>
-                <div className="popup-content" style={{ marginTop: '0px' }}>
-                  <p>You now have access for</p>
-                  <h3 style={{color:'#FF8A00' , fontWeight:'700', margin:'10px 0'}}>12 months</h3>
-                </div>
-              
-              </div>
-              <div className="popup-footer">
-                <button className="understood-btn">Continue to Dasboard</button>
-              </div>
+{upgradeSuccessfulPopup && upgradedPlan && (
+  <div className="popup-overlay">
+    <div className="b2c-upgrade-subscription">
+      <div className="popup-header">
+        <h2></h2>
+        <button
+          className="close-btn"
+          style={{ top: "0px" }}
+          onClick={() => setUpgradeSuccessfulPopup(false)}
+        >
+          <RxCross2 />
+        </button>
+      </div>
+      <Image
+        src={B2cpopupOptionCheck}
+        alt="PlantPopup"
+        width={100}
+        height={100}
+      />
+      <div className="popup-content" style={{ marginTop: "20px" }}>
+        <h3
+          style={{
+            color: "#5E5E5E",
+            marginBottom: "12px",
+            fontSize: "21px",
+            width: "95%",
+            margin: "0 auto",
+          }}
+        >
+          Upgrade Successful!
+        </h3>
+        <p style={{ margin: '10px 0px' }}>
+          Your subscription has been upgraded to our premium {upgradedPlan.title} plan
+        </p>
+        <div
+          className={`subscription-card ${upgradedPlan.name.replace("_", "-")}-card`}
+          style={{ padding: '20px' }}
+        >
+          <div className="subscription-card-left" style={{ width: '100%', color: '#fff' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3>{upgradedPlan.title}</h3>
+              <span style={{ backgroundColor: '#fff', color: '#8C4CCB', padding: '4px 20px', borderRadius: '3px', fontWeight: '600' }}>Active</span>
             </div>
-
-</div> */}
-
+            <p className="duration" style={{ color: '#fff' }}>
+              {upgradedPlan.config?.duration_months} Months
+            </p>
+            <p className="savings" style={{ color: '#fff', textAlign: 'right' }}>
+              You save
+              <span className="percentage">
+                {" "}
+                ₹{upgradedPlan.config?.original_price - upgradedPlan.config?.discounted_price} (
+                {Math.round(
+                  ((upgradedPlan.config?.original_price - upgradedPlan.config?.discounted_price) /
+                    upgradedPlan.config?.original_price) *
+                  100
+                )}
+                % off)
+              </span>
+            </p>
+          </div>
+        </div>
+        <div className="popup-content" style={{ marginTop: '0px' }}>
+          <p>You now have access for</p>
+          <h3 style={{ color: '#FF8A00', fontWeight: '700', margin: '10px 0' }}>
+            {upgradedPlan.config?.duration_months} months
+          </h3>
+        </div>
+      </div>
+      <div className="popup-footer">
+        <button className="understood-btn" onClick={() => setUpgradeSuccessfulPopup(false)}>
+          Continue to Dashboard
+        </button>
+      </div>
+    </div>
+  </div>
+)}
 
 
 
@@ -1643,7 +1928,7 @@ const handleDeleteAccount = async () => {
         <h2>Upgrade plan</h2>
         <div style={{ position: "relative", right: "50px", display: 'flex', alignItems: 'center' }}>
           <Image src={b2cpopupHelp} alt="help" width={20} height={20} />
-          <span style={{ marginLeft: '5px', fontWeight: '700', color: '#FF8A00' }}>Contact us</span>
+          <span style={{ marginLeft: '5px', fontWeight: '700', color: '#FF8A00' }}><Link href="mailto:support@acadally.com" style={{color: "#ff8a00"}}> Contact us</Link></span>
         </div>
         <button className="close-btn" onClick={() => setUpgradePlanPopup(false)}>
           <RxCross2 />
@@ -1761,11 +2046,11 @@ const handleDeleteAccount = async () => {
           </div>
         ))}
 
-        <div className="early-bird-offer">
+        {/* <div className="early-bird-offer">
           <p style={{ fontWeight: "700", color: "#8AB424" }}>
             Your previous balance of 750 has been adjusted.{" "}
           </p>
-        </div>
+        </div> */}
 
         <div className="total-section">
           <div className="total-line">
@@ -1819,7 +2104,7 @@ const handleDeleteAccount = async () => {
       </div>
 
       <div className="popup-footer">
-        <button className="understood-btn" onClick={()=>handlePayNow()}>Pay Now</button>
+        <button className="understood-btn" onClick={()=>handlePayNowUpgrade()}>Pay Now</button>
       </div>
     </div>
   </div>
@@ -1882,7 +2167,7 @@ const handleDeleteAccount = async () => {
           <div className="quiz-popup-btn">
             <button className="cancel-btn" onClick={()=>{
                 setSubscriptionActivePopup(false)
-              setCancleSubscriptionfeedbackPopup(true)}}>Next</button>
+              setCancelSubscriptionfeedbackPopup(true)}}>Next</button>
             <button className="yes-btn" onClick={() => setSubscriptionActivePopup(false)}>Don’t wish to cancel</button>
           </div>
         </div>
@@ -1912,7 +2197,7 @@ const handleDeleteAccount = async () => {
   <h2>Confirm Deletion?</h2>
 )}
             
-            <button className="close-btn" onClick={() => setSubscriptionActivePopup(false)}>
+            <button className="close-btn" onClick={() => setdeletesubscriptionActivePopup(false)}>
               <RxCross2 />
             </button>
           </div>
@@ -2071,7 +2356,7 @@ const handleDeleteAccount = async () => {
                   style={{ justifyContent: "space-between" }}
                 >
                   <h2>Delete Account</h2>
-                  <button className="close-btn">
+                  <button className="close-btn" onClick={() => setDeleteAccountmsg(false)}>
                     <RxCross2 />
                   </button>
                 </div>

@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import React, { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
@@ -27,7 +28,8 @@ const Progress = ({
   courseId,
   studentId,
   setNewCourseId,
-  setProgressCall
+  setProgressCall,
+  setReCallCard
 }) => {
   const router = useRouter();
   const [isLoader, setIsLoader] = useState(false);
@@ -36,6 +38,7 @@ const Progress = ({
   const [userData, setUserData] = useState([]);
   const [btcpopupstartchapter, setBtcPopupStartChapter] = useState(false);
   const [reamingTopics, setReamingTopics] = useState(0);
+  const [reamingChapter, setReamingChapter] = useState("");
   const [popUpStatus, setPopUpStatus] = useState(false);
   const popupStartChapterRef = useRef(null);
   const [btcPopupStartChapterDetails, setBtcPopupStartChapterDetails] = useState([]);
@@ -84,7 +87,7 @@ const Progress = ({
       };
     
       fetchPlans();
-    }, []);
+    }, [reCallUserData]);
 
 
     
@@ -295,7 +298,40 @@ const handleStartChapter = async (btcPopupStartChapterDetails) => {
       section_id: studentId?.section_id,
       school_id: studentId?.school_id
     });
+    
 
+    const handleCardClick = async (
+    courseId,
+    sectionId,
+    // message,
+    // setReCallCard,
+    // setIsLoader
+  ) => {
+    // setReCallCard((prevValue) => (prevValue == 1 ? 0 : 1));
+    // setCourseId(courseId);
+    // if (message && !fetchedCourseIds.has(courseId)) {
+      try {
+        const response = await axiosInstance.post('studentapis/update_subject_card',
+          {
+            section_id: sectionId,
+            course_id: Number(courseId),
+          }
+        );
+        setReCallCard((prevValue) => (prevValue == 1 ? 0 : 1));
+        // setFetchedCourseIds((prevSet) => new Set(prevSet).add(courseId));
+      } catch (error) {
+        if (error.response) {
+          console.error("API call failed:", error.response.status);
+        } else {
+          console.error("Error making API call:", error.message);
+        }
+      } finally {
+        setIsLoader(false);
+      }
+    // }
+  };
+    handleCardClick(
+      courseId,studentId?.section_id);
     if (response.status == 200) {
       // handleChapterClick(chapter);
       setNewCourseId(Number(courseId));
@@ -368,7 +404,9 @@ useEffect(() => {
       console.log("Latest Chapter Data:", latestChapter);
       setPopUpStatus(true);
       const remainingTopics = latestChapter.total_activity - latestChapter.total_activity_completion;
+      const remainingChapterName = latestChapter.chapter_name;
       setReamingTopics(remainingTopics);
+      setReamingChapter(remainingChapterName);
     }else {
       console.log('else',progressData);
       setPopUpStatus(false);
@@ -738,7 +776,7 @@ useEffect(() => {
 {(btcpopupstartchapter == true && popUpStatus == true) && (
 <div className="popup-overlay">
             <div className="quiz-popup-box" style={{ maxWidth: "400px" }} ref={popupStartChapterRef}>
-              <h3>You still have {reamingTopics} quizzes pending for Lines and Angles</h3>
+              <h3>You still have {reamingTopics} quizzes pending for {reamingChapter}</h3>
               <p style={{margin:'25px 0'}}>Do you want to finish them now?</p>
               <div className="quiz-popup-btn">
                 <button

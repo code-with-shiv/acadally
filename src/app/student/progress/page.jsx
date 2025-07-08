@@ -361,7 +361,7 @@ try {
         {activeTab == "progress" &&
         progressData &&
         progressData.status == "Success" ? (
-          <Progress progressData={progressData} courseId={courseId} studentId={studentId} setNewCourseId={setNewCourseId} setProgressCall={setProgressCall}/>
+          <Progress progressData={progressData} courseId={courseId} studentId={studentId} setNewCourseId={setNewCourseId} setProgressCall={setProgressCall} setReCallCard={setReCallCard}/>
         ) : (
           ""
         )}

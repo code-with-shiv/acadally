@@ -580,7 +580,7 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus,showStaticpopup }) 
                                 <button
                                   className={
                                     group?.tag === "Proficient"
-                                      ? "proficient"
+                                      ? "std-proficient"
                                       : group?.tag === "Need Practice"
                                       ? "needspractice"
                                       : ""
@@ -737,7 +737,7 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus,showStaticpopup }) 
                                           <button
                                             className={
                                               item?.tag === "Proficient"
-                                                ? "proficient"
+                                                ? "std-proficient"
                                                 : item?.tag === "Need Practice"
                                                 ? "needspractice"
                                                 : ""
@@ -909,7 +909,7 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus,showStaticpopup }) 
                                           <button
                                             className={
                                               item?.tag === "Proficient"
-                                                ? "proficient"
+                                                ? "std-proficient"
                                                 : item?.tag === "Need Practice"
                                                 ? "needspractice"
                                                 : ""
@@ -1098,7 +1098,7 @@ LockedPaa */}
                                                     className={
                                                       itemchild?.tag ===
                                                       "Proficient"
-                                                        ? "proficient"
+                                                        ? "std-proficient"
                                                         : itemchild?.tag ===
                                                           "Need Practice"
                                                         ? "needspractice"
@@ -1284,7 +1284,7 @@ LockedPaa */}
                                                     className={
                                                       itemchild?.tag ===
                                                       "Proficient"
-                                                        ? "proficient"
+                                                        ? "std-proficient"
                                                         : itemchild?.tag ===
                                                           "Need Practice"
                                                         ? "needspractice"
@@ -1497,7 +1497,7 @@ LockedPaa */}
                                                             className={
                                                               sub?.tag ===
                                                               "Proficient"
-                                                                ? "proficient"
+                                                                ? "std-proficient"
                                                                 : sub?.tag ===
                                                                   "Need Practice"
                                                                 ? "needspractice"
@@ -1703,7 +1703,7 @@ LockedPaa */}
                                                             className={
                                                               sub?.tag ===
                                                               "Proficient"
-                                                                ? "proficient"
+                                                                ? "std-proficient"
                                                                 : sub?.tag ===
                                                                   "Need Practice"
                                                                 ? "needspractice"

@@ -5382,7 +5382,7 @@ input[type=file] {
 
 .lockedPaa,
 .needspractice,
-.proficient {
+.std-proficient {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -5400,7 +5400,7 @@ input[type=file] {
 .lockedPaa{
     background-color: #666666;
 }
-.proficient {
+.std-proficient {
     background-color: #00CD9C;
 }
 .needspractice-card{

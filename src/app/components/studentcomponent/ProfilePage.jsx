@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import dayjs from "dayjs";
 import { RxCross2 } from "react-icons/rx";
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
@@ -41,8 +42,8 @@ const [isSubscriptionsData,setIsSubscriptionsData] = useState([]);
 const [upgradePlanPopup, setUpgradePlanPopup] = useState(false);
 const [selectedPlan, setSelectedPlan] = useState('yearly');
 const [reCallUserData, setReCallUserData] = useState(0);
-
-
+const [upgradeSuccessfulPopup, setUpgradeSuccessfulPopup] = useState(false);
+const [upgradedPlan, setUpgradedPlan] = useState(null);
   useEffect(() => {
   // Only add if not already present
   if (!document.getElementById("razorpay-sdk")) {
@@ -219,7 +220,7 @@ console.log("User Data:", userData);
   };
 
   fetchPlans();
-}, []);
+}, [reCallUserData]);
 
 const formatDate = (timestamp) => {
   if (!timestamp) return "-";
@@ -390,7 +391,9 @@ const handlePayNow = async () => {
       resData.data.key_id
     ) {
       const subscriptionId = resData.data.new_subscription_id;
-
+const plan = isSubscriptionsData.available_plans.find(p => p.name === selectedPlan);
+          setUpgradedPlan(plan);
+          setUpgradeSuccessfulPopup(true);
       // Open Razorpay Checkout (do NOT use short_url)
       const razorpayOptions = {
         key: resData.data.key_id,
@@ -563,8 +566,8 @@ const handlePayNow = async () => {
     <span>
       {formatDate(userData?.current_start)} - {formatDate(userData?.current_end)}
     </span>
-    
-    {userData?.cancel_at_cycle_end == false && userData?.plan_name !== "yearly" && (
+{/* userData?.cancel_at_cycle_end == false &&  */}
+    {userData?.plan_name !== "yearly" && (
       <span className="arrow-icon" onClick={() => setUpgradePlanPopup(true)}>
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="9 18 15 12 9 6"></polyline>
@@ -692,7 +695,82 @@ const handlePayNow = async () => {
       )}
 
 
-
+{upgradeSuccessfulPopup && upgradedPlan && (
+  <div className="popup-overlay">
+    <div className="b2c-upgrade-subscription">
+      <div className="popup-header">
+        <h2></h2>
+        <button
+          className="close-btn"
+          style={{ top: "0px" }}
+          onClick={() => setUpgradeSuccessfulPopup(false)}
+        >
+          <RxCross2 />
+        </button>
+      </div>
+      <Image
+        src={B2cpopupOptionCheck}
+        alt="PlantPopup"
+        width={100}
+        height={100}
+      />
+      <div className="popup-content" style={{ marginTop: "20px" }}>
+        <h3
+          style={{
+            color: "#5E5E5E",
+            marginBottom: "12px",
+            fontSize: "21px",
+            width: "95%",
+            margin: "0 auto",
+          }}
+        >
+          Upgrade Successful!
+        </h3>
+        <p style={{ margin: '10px 0px' }}>
+          Your subscription has been upgraded to our premium {upgradedPlan.title} plan
+        </p>
+        <div
+          className={`subscription-card ${upgradedPlan.name.replace("_", "-")}-card`}
+          style={{ padding: '20px' }}
+        >
+          <div className="subscription-card-left" style={{ width: '100%', color: '#fff' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3>{upgradedPlan.title}</h3>
+              <span style={{ backgroundColor: '#fff', color: '#8C4CCB', padding: '4px 20px', borderRadius: '3px', fontWeight: '600' }}>Active</span>
+            </div>
+            <p className="duration" style={{ color: '#fff' }}>
+              {upgradedPlan.config?.duration_months} Months
+            </p>
+            <p className="savings" style={{ color: '#fff', textAlign: 'right' }}>
+              You save
+              <span className="percentage">
+                {" "}
+                ₹{upgradedPlan.config?.original_price - upgradedPlan.config?.discounted_price} (
+                {Math.round(
+                  ((upgradedPlan.config?.original_price - upgradedPlan.config?.discounted_price) /
+                    upgradedPlan.config?.original_price) *
+                  100
+                )}
+                % off)
+              </span>
+            </p>
+          </div>
+        </div>
+        <div className="popup-content" style={{ marginTop: '0px' }}>
+          <p>You now have access for</p>
+          <h3 style={{ color: '#FF8A00', fontWeight: '700', margin: '10px 0' }}>
+            {upgradedPlan.config?.duration_months} months
+          </h3>
+        </div>
+      </div>
+      <div className="popup-footer">
+        <button className="understood-btn" onClick={() => setUpgradeSuccessfulPopup(false)}>
+          Continue to Dashboard
+        </button>
+      </div>
+    </div>
+  </div>
+)}
 
 {upgradePlanPopup && (
   <div className="popup-overlay">
@@ -707,7 +785,7 @@ const handlePayNow = async () => {
         <h2>Upgrade plan</h2>
         <div style={{ position: "relative", right: "50px", display: 'flex', alignItems: 'center' }}>
           <Image src={b2cpopupHelp} alt="help" width={20} height={20} />
-          <span style={{ marginLeft: '5px', fontWeight: '700', color: '#FF8A00' }}>Contact us</span>
+          <span style={{ marginLeft: '5px', fontWeight: '700', color: '#FF8A00' }}><Link href="mailto:support@acadally.com" style={{color: "#ff8a00"}}> Contact us</Link></span>
         </div>
         <button className="close-btn" onClick={() => setUpgradePlanPopup(false)}>
           <RxCross2 />
@@ -825,11 +903,11 @@ const handlePayNow = async () => {
           </div>
         ))}
 
-        <div className="early-bird-offer">
+        {/* <div className="early-bird-offer">
           <p style={{ fontWeight: "700", color: "#8AB424" }}>
             Your previous balance of 750 has been adjusted.{" "}
           </p>
-        </div>
+        </div> */}
 
         <div className="total-section">
           <div className="total-line">
