@@ -222,13 +222,13 @@ const BoosterQuiz = ({ homeId,startpaaValue ,resourceValue,pageStatus}) => {
       }
 
     } catch (error) {
-      setQuizErrorPopup({
-      show: true,
-      message:
-        error.response?.data?.message ||
-        error.message ||
-        "An unexpected error occurred. Please try again.",
-    });
+    //   setQuizErrorPopup({
+    //   show: true,
+    //   message:
+    //     error.response?.data?.message ||
+    //     error.message ||
+    //     "An unexpected error occurred. Please try again.",
+    // });
       console.error("Error submitting:", error.response?.data || error.message);
     } finally {
       setIsloader(false);
