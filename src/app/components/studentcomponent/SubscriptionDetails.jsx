@@ -913,6 +913,23 @@ const handleDeleteAccount = async () => {
   }
 };
 
+function calculateRemainingAmount(currentStart, currentEnd, discounted_price) {
+    const now = Math.floor(Date.now() / 1000); // current time in seconds
+
+    if (now >= currentEnd) {
+        return 0;
+    }
+    if (now <= currentStart) {
+        return discounted_price;
+    }
+
+    const totalSeconds = currentEnd - currentStart;
+    const remainingSeconds = currentEnd - now;
+    const remainingAmount = (remainingSeconds / totalSeconds) * discounted_price;
+    console.log("Remaining Amount:", remainingAmount);
+    return Math.round(remainingAmount);
+}
+
   return (
     <div className="raiseAticket">
       <div className="dfjs">
@@ -1027,13 +1044,13 @@ const handleDeleteAccount = async () => {
       </div>
       <div>
   {userData?.plan_name !== "yearly" ? (
-    <button className="update-payment-btn" style={{ width: '200px' }}onClick={userData?.cancel_at_cycle_end === true ? handleRenewNow : () => setUpgradePlanPopup(true)}>
+    <button className="update-payment-btn" style={{ width: '200px' }}onClick={()=>{setUpgradePlanPopup(true)}}>
       {userData?.cancel_at_cycle_end === true ? "Renew Now" : "Upgrade Plan"}
     </button>
   ) : (
     userData?.cancel_at_cycle_end === true && (
       <button className="update-payment-btn" style={{ width: '200px' }}
-       onClick={handleRenewNow}>
+       onClick={()=>{setUpgradePlanPopup(true)}}>
         Renew Now
       </button>
     )
@@ -2215,7 +2232,7 @@ const handleDeleteAccount = async () => {
         <div className="total-section">
           <div className="total-line">
             <span>Total (incl. taxes)</span>
-         <span className="total-amount">
+         {/* <span className="total-amount">
   ₹
   {(() => {
     // Find the selected plan object
@@ -2247,6 +2264,43 @@ const handleDeleteAccount = async () => {
     // Calculate the difference (upgrade price)
     const upgradeAmount = selected.config.discounted_price - currentPlanPrice;
 
+    // If upgradeAmount is negative or zero, show selected plan price (for downgrade or same plan)
+    return upgradeAmount > 0
+      ? upgradeAmount
+      : selected.config.discounted_price;
+  })()}
+</span> */}
+<span className="total-amount">
+  ₹
+  {(() => {
+    // Find the selected plan object
+    const selected =
+      isSubscriptionsData.available_plans?.find(p => p.name === selectedPlan) ||
+      isSubscriptionsData.available_plans?.[0];
+
+    if (!selected || !selected.config) return "-";
+
+    // Get current plan info
+    const currentPlan = isSubscriptionsData.current_plan;
+
+    // Calculate remaining value of current plan
+    let remainingAmount = 0;
+    if (
+      currentPlan &&
+      currentPlan.current_start &&
+      currentPlan.current_end &&
+      currentPlan.discounted_price
+    ) {
+      remainingAmount = calculateRemainingAmount(
+        currentPlan.current_start,
+        currentPlan.current_end,
+        currentPlan.discounted_price
+      );
+    }
+
+    // Calculate the difference (upgrade price)
+    const upgradeAmount = selected.config.discounted_price - remainingAmount;
+    console.log("Upgrade Amount:", upgradeAmount);
     // If upgradeAmount is negative or zero, show selected plan price (for downgrade or same plan)
     return upgradeAmount > 0
       ? upgradeAmount

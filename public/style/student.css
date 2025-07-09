@@ -11,7 +11,7 @@
     padding: 0px;
     font-family: var(--font-poppins);
     box-sizing: border-box;
-    user-select: none;
+    /* user-select: none; */
 }
 
 .student_container {

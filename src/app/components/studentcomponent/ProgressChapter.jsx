@@ -473,10 +473,7 @@ setIsloader(true);
         const storedData = localStorage.getItem('userData');
         // if (storedData) {
         //   const parsedData = JSON.parse(storedData);
-  
-  
-  
-  
+
           // --- STATIC TESTING BLOCK START ---
         // Simulate trial started 0 days ago (shows 14 Days Left)
         // parsedData.start_on = Math.floor(Date.now() / 1000);
@@ -554,13 +551,15 @@ setIsloader(true);
     setTestUrl(redirectUrl);
     
 
-    if (userData.b2c == false || (userData.is_vaild_plan == true && userData.b2c == true)) {
+    if ((userData.is_b2c == false) || (userData.is_valid_plan == true && userData.is_b2c == true)) {
+      // console.log("userDatasssss", userData);
       if (is_topic_submit == false && totalGems < required_gem) {
         setOopspopShow(true);
       } else if (is_topic_submit == false) {
         setQuestPopShow(true);
       }
     } else {
+      // console.log("userData1111", userData);
       if (is_topic_submit == false) {
         // setShowPopup({ ...showPopup, [popupType]: true });
         if (userData.subscription_id == null) {
@@ -654,26 +653,26 @@ setIsloader(true);
 
 
 
-    if (userData.is_vaild_plan == true && userData.b2c == false) {
-      if (is_topic_submit == false && totalGems < required_gem) {
-        setOopspopShow(true);
-      } else if (is_topic_submit == false) {
-        setQuestPopShow(true);
-      }
-    } else {
-      if (is_topic_submit == false) {
-        // setShowPopup({ ...showPopup, [popupType]: true });
-        if (userData.subscription_id == null) {
-          setFreeTrialBtcNew1(true);
-        } else {
-          // setFreeTrialBtcNew(true);
-          setIsSubscriptionEndedPopUp(true);
-        }
-      }
-    }
+    // if ((userData.is_b2c == false) || (userData.is_valid_plan == true && userData.is_b2c == true)) {
+    //   if (is_topic_submit == false && totalGems < required_gem) {
+    //     setOopspopShow(true);
+    //   } else if (is_topic_submit == false) {
+    //     setQuestPopShow(true);
+    //   }
+    // } else {
+    //   if (is_topic_submit == false) {
+    //     // setShowPopup({ ...showPopup, [popupType]: true });
+    //     if (userData.subscription_id == null) {
+    //       setFreeTrialBtcNew1(true);
+    //     } else {
+    //       // setFreeTrialBtcNew(true);
+    //       setIsSubscriptionEndedPopUp(true);
+    //     }
+    //   }
+    // }
 
 
-    if (userData.is_vaild_plan == true && userData.b2c == false) {
+    if ((userData.is_b2c == false) || (userData.is_valid_plan == true && userData.is_b2c == true)) {
     if (is_topic_submit == false && totalGems < required_gem) {
       setOopspopShow(true);
     } else if (is_topic_submit == false) {
@@ -795,7 +794,7 @@ setIsloader(true);
 
 
 
-if (userData.is_vaild_plan == true && userData.b2c == false) {
+if ((userData.is_b2c == false) || (userData.is_valid_plan == true && userData.is_b2c == true)) {
     if (is_topic_submit == false && totalGems < required_gem) {
       setOopspopShow(true);
     } else if (is_topic_submit == false) {

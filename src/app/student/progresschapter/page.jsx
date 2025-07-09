@@ -63,6 +63,7 @@ export default function ProgressChpt() {
   const [badges, setBadges] = useState(false);
   const [badgesData, setBadgesData] = useState([]);
   const [chapterStatus, setChapterStatus] = useState(0);
+  const [userData, setUserData] = useState(null);
   const chapterIdparam = searchParams.get("chapterid");
   const courseIdparam = searchParams.get("courseid");
   const testTypeparam = searchParams.get("test_type");

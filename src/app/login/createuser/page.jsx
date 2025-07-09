@@ -97,8 +97,24 @@ const [whatsappNumber, setWhatsappNumber] = useState("");
 // Handler for school selection
 const handleSchoolChange = (selected) => {
   setSelectedSchool(selected);
-  setSchoolName(selected ? selected.value : "");
+  setSchoolName(selected ? selected.label : "");
 };
+
+// useEffect(() => {
+//   // Get all states of India
+//   const states = State.getStatesOfCountry("IN");
+//   let allCities = [];
+//   states.forEach((state) => {
+//     const cities = City.getCitiesOfState("IN", state.isoCode);
+//     cities.forEach((city) => {
+//       allCities.push({
+//         value: `${city.name}, ${state.name}`,
+//         label: `${city.name}, ${state.name}`,
+//       });
+//     });
+//   });
+//   setCityOptions(allCities);
+// }, []);
 
 useEffect(() => {
   // Get all states of India
@@ -113,8 +129,11 @@ useEffect(() => {
       });
     });
   });
+  // Sort cities alphabetically by label
+  allCities.sort((a, b) => a.label.localeCompare(b.label));
   setCityOptions(allCities);
 }, []);
+
 const handleRedirect = () => {
   setIsLoader(true);
   console.log("Redirecting to student login page");

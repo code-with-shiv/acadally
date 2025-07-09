@@ -361,7 +361,7 @@ useEffect(() => {
 
     let totalGems = balanceData?.data?.cur_gems || 0;
 
-    if(userData.b2c == false || (userData.is_vaild_plan == true && userData.b2c == true)){
+    if(userData.is_b2c == false || (userData.is_valid_plan == true && userData.is_b2c == true)){
     if (is_submit == false && totalGems < start_gems) {
       setOopspopShow(true);
     } else if (is_submit == false) {
@@ -947,7 +947,7 @@ setIsLoader(true);
 
 
 {/* Fixed Trial Banner */}
-{userData && userData.is_b2c == true && userData.free == true && userData.start_on !== null && (
+{userData && userData.is_b2c == true && userData.free == true && userData.subscription_id == null && (
       <div className="fixed-trial-banner">
         <div className="trial-banner-container">
           <div className="trial-banner-left">
@@ -985,7 +985,7 @@ setIsLoader(true);
           <div key={chapter.chapter_id}>
             <div className="sticky" style={{
           top:
-            userData && userData.is_b2c === true && userData.free === true && userData.start_on !== null
+            userData && userData.is_b2c == true && userData.free == true && userData.subscription_id == null
               ? "120px"
               : undefined,
         }} id={chapter.chapter_id}>

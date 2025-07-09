@@ -562,7 +562,7 @@ const ResourceList = ({
     console.log("Redirect URL:", redirectUrl);
 
 
-    if(userData.b2c == false || (userData.is_vaild_plan == true && userData.b2c == true)){
+    if(userData.is_b2c == false || (userData.is_valid_plan == true && userData.is_b2c == true)){
     if (is_topic_submit == false && totalGems < required_gem) {
       setIsloader(false);
       setOopspopShow(true);
