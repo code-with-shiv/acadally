@@ -301,7 +301,7 @@ setIsLoader(true);
   return (
     <div className="mainContent">
 
-{userData && userData.is_b2c == true &&(
+{userData && userData.is_b2c == true && userData.free == true && userData.subscription_id == null &&(
     <div className="fixed-trial-banner">
         <div className="trial-banner-container">
           <div className="trial-banner-left">
@@ -329,7 +329,7 @@ setIsLoader(true);
 
       <div className="sticky" style={{
           top:
-            userData && userData.is_b2c === true ? "120px"
+            userData && userData.is_b2c == true && userData.free == true && userData.subscription_id == null ? "120px"
               : undefined,
         }}>
         <div className="progress-head">
