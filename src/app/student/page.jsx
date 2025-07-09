@@ -775,27 +775,25 @@ console.log("userDatacourseId", courseId);
           {data && data.status == "Success" && data.data.default == true ? (
             <MainContent courseId={courseId}/>
           ) : (
-            // <HomeAssignedChapter
-            //   chapterData={data}
-            //   balanceData={balanceData}
-            //   userLoginData={UserLoginvalue}
-            //   setReCall={setReCall}
-            //   LoginCall={setLoginCall}
-            //   loginCall={loginCall}
-            //   setIsLoader={setIsLoader}
-            //   isLoader={isLoader}
-            //   setCallBuyHome={setCallBuyHome}
-            //   newChapterId={newChapterId}
-            //   userName={userName}
-            //   chapterStatus={chapterStatus}
-            //   handleBuyGem={handleBuyGem}
-            //   reCallCard={reCallCard}
-            //   freeTrialBtc1={freeTrialBtc1}
-            //   freeTrialBtc={freeTrialBtc}
+            <HomeAssignedChapter
+              chapterData={data}
+              balanceData={balanceData}
+              userLoginData={UserLoginvalue}
+              setReCall={setReCall}
+              LoginCall={setLoginCall}
+              loginCall={loginCall}
+              setIsLoader={setIsLoader}
+              isLoader={isLoader}
+              setCallBuyHome={setCallBuyHome}
+              newChapterId={newChapterId}
+              userName={userName}
+              chapterStatus={chapterStatus}
+              handleBuyGem={handleBuyGem}
+              reCallCard={reCallCard}
+              freeTrialBtc1={freeTrialBtc1}
+              freeTrialBtc={freeTrialBtc}
               
-            // />
-
-            <MainContent />
+            />
           )}
 
           {subjectData.status == "Success" && (
