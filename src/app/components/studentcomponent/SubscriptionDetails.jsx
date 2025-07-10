@@ -893,12 +893,14 @@ const handleCancelSubscriptionClick = () => {
   setFeedbackText('');
   setExperienceText('');
   setOtherText('');
+  setOtpInputs(["", "", "", "", "", ""]);
   // setCancelSubscriptionfeedbackPopup(true);
   setSubscriptionActivePopup(true);
 };
 
 
 const handleDeleteAccount = async () => {
+  setOtpInputs(["", "", "", "", "", ""]);
   if (textareaValue.trim() !== "delete") return;
   try {
     const otpResponse = await axiosInstance.get("studentapis/send_my_otp");
@@ -2223,12 +2225,15 @@ function calculateRemainingAmount(currentStart, currentEnd, discounted_price) {
       </div>
     </div>
 ))}
-        {/* <div className="early-bird-offer">
+  {isSubscriptionsData?.amount > 0 && (
+    
+        <div className="early-bird-offer">
           <p style={{ fontWeight: "700", color: "#8AB424" }}>
-            Your previous balance of 750 has been adjusted.{" "}
+            If refund is finalized, this text will be {isSubscriptionsData?.amount} will be refunded.
           </p>
-        </div> */}
+        </div>
 
+  )}
         <div className="total-section">
           <div className="total-line">
             <span>Total (incl. taxes)</span>
@@ -2299,7 +2304,7 @@ function calculateRemainingAmount(currentStart, currentEnd, discounted_price) {
     }
 
     // Calculate the difference (upgrade price)
-    const upgradeAmount = selected.config.discounted_price - remainingAmount;
+    const upgradeAmount = selected.config.discounted_price;
     console.log("Upgrade Amount:", upgradeAmount);
     // If upgradeAmount is negative or zero, show selected plan price (for downgrade or same plan)
     return upgradeAmount > 0

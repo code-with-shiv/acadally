@@ -68,11 +68,11 @@ useEffect(() => {
   const fetchUserDetails = async () => {
     try {
       // Check localStorage first
-      const cachedUserData = localStorage.getItem('userData');
-      if (cachedUserData) {
-        setUserData(JSON.parse(cachedUserData));
-        return;
-      }
+      // const cachedUserData = localStorage.getItem('userData');
+      // if (cachedUserData) {
+      //   setUserData(JSON.parse(cachedUserData));
+      //   return;
+      // }
 
       // If no cached data, make API call
       const response = await axiosInstance.get('/studentapis/fetch_user_detail');

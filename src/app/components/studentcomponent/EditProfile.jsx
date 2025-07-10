@@ -3,6 +3,7 @@ import React, { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { RxCross2 } from "react-icons/rx";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import Cam from "../../../../public/images/studentimg/CamBgPro.svg";
 import Lockbg from "../../../../public/images/studentimg/Lockbg.svg";
@@ -13,6 +14,8 @@ import { toast, ToastContainer } from "react-toastify";
 import defaultProfileImage from "../../../../public/images/studentimg/userprofiledefault.svg";
 
 const EditProfile = ({ subjectData, setRecallUserApi }) => {
+  
+    const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
   const router = useRouter();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -23,8 +26,8 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const [dob, setDob] = useState(null);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [email, setEmail] = useState("");
-  const[oldEmail,setOldEmail] = useState('');
-  const[oldPhoneNumber,setOldPhoneNumber] = useState('');
+  const [oldEmail, setOldEmail] = useState("");
+  const [oldPhoneNumber, setOldPhoneNumber] = useState("");
   const [isLoader, setIsloader] = useState(false);
   const [isOtpOpen, setIsOtpOpen] = useState(false);
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
@@ -36,8 +39,80 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const [uploadUrl, setUploadUrl] = useState("");
   const [apiType, setApiType] = useState("");
   const [isOpen, setIsOpen] = useState(false);
-
+  const [userData, setUserData] = useState(null);
+  const [userNameVerfiy, setUserNameVerfiy] = useState(true);
   // const defaultProfileImage = "/_next/static/media/userprofiledefault.81cc067a.svg";
+  const [password, setPassword] = useState("********");
+
+
+
+  // Password popup states
+  const [showPasswordPopup, setShowPasswordPopup] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [passwordTouched, setPasswordTouched] = useState(false);
+  const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false);
+
+  // Password validation function
+  const validatePassword = (password) => {
+    const minLength = password.length >= 7;
+    const hasUppercase = /[A-Z]/.test(password);
+    const hasLowercase = /[a-z]/.test(password);
+    const hasNumber = /\d/.test(password);
+    const hasSymbol = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    
+    const validCount = [minLength, hasUppercase, hasLowercase, hasNumber, hasSymbol].filter(Boolean).length;
+    
+    if (validCount <= 2) return 'weak';
+    if (validCount <= 4) return 'medium';
+    return 'strong';
+  };
+
+  const passwordStrength = newPassword ? validatePassword(newPassword) : null;
+  const passwordsMatch = newPassword && confirmPassword && newPassword === confirmPassword;
+  const passwordsDontMatch = confirmPasswordTouched && confirmPassword && newPassword !== confirmPassword;
+
+
+
+
+  const handlePasswordSubmit = async () => {
+    // if (passwordStrength === 'strong' && passwordsMatch) {
+      // Handle password update logic here
+      // console.log('Password updated successfully');
+      // setShowPasswordPopup(false);
+      // setNewPassword('');
+      
+      // setConfirmPassword('');
+      // setPasswordTouched(false);
+      // setConfirmPasswordTouched(false);
+    // }
+
+
+    try {
+    // Call the API to generate OTP for password update
+    await axiosInstance.patch("/onboarding/b2c/profile/update/", {
+      student_id: localStorage.getItem("user_id") || 2, // or userData.user_id if that's the correct field
+      session_id: API_SESSION_ID || 2, // fallback to 2 if not present
+      field: "password",
+      action: "generate_otp"
+    });
+    toast.success("OTP sent for password update!");
+    setShowPasswordPopup(false);
+    setNewPassword('');
+    setConfirmPassword('');
+    setPasswordTouched(false);
+    setConfirmPasswordTouched(false);
+  } catch (error) {
+    toast.error(
+      error.response?.data?.message ||
+      "Failed to send OTP for password update"
+    );
+    console.error("Password OTP error:", error.response?.data || error.message);
+  }
+
+  };
 
   const handleSubmit = async (e) => {
     // toast.success("Profile updated successfully!");
@@ -61,7 +136,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
       toast.success("Profile updated successfully!");
     } catch (error) {
       toast.error("Failed to update student details");
-      setIsloader(false);     
+      setIsloader(false);
       console.error(
         "Failed to update student details:",
         error.response?.data || error.message
@@ -74,15 +149,60 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   };
 
   useEffect(() => {
+    const getUserData = () => {
+      setIsloader(true);
+      try {
+        const storedData = localStorage.getItem("userData");
+        // if (storedData) {
+        //   const parsedData = JSON.parse(storedData);
+
+        // --- STATIC TESTING BLOCK START ---
+        // Simulate trial started 0 days ago (shows 14 Days Left)
+        // parsedData.start_on = Math.floor(Date.now() / 1000);
+
+        // Simulate trial started 13 days ago (shows 1 Day Left)
+        // parsedData.start_on = Math.floor(Date.now() / 1000) - (13 * 24 * 60 * 60);
+
+        // Simulate trial started 13 days and 23 hours ago (shows countdown)
+        // parsedData.start_on = Math.floor(Date.now() / 1000) - (13 * 24 * 60 * 60) - (23 * 60 * 60);
+
+        // Simulate trial expired (shows Trial Expired)
+        // parsedData.start_on = Math.floor(Date.now() / 1000) - (14 * 24 * 60 * 60) - 1;
+        // --- STATIC TESTING BLOCK END ---
+        if (storedData) {
+          const parsedData = JSON.parse(storedData);
+          setUserData(parsedData);
+        } else {
+          setUserData([]); // fallback to empty object
+        }
+
+        // setUserData(parsedData);
+        // }
+      } catch (error) {
+        setUserData([]);
+        console.error("Error loading user data:", error);
+      } finally {
+        setIsloader(false);
+      }
+    };
+
+    getUserData();
+  }, [subjectData]);
+
+  useEffect(() => {
     setIsloader(true);
+    console.log("subjectData", subjectData);
     if (subjectData) {
-       
       const firstName = subjectData?.data?.first_name || "";
       const lastName = subjectData?.data?.last_name || "";
       const username = subjectData?.data?.username || "";
       const sectionName = subjectData?.data?.section_name || "";
       const schoolName = subjectData?.data?.school_name || "";
-      const gender = subjectData?.data?.gender || "";
+      // const gender = subjectData?.data?.gender || "";
+      const gender =
+        subjectData?.data?.gender === "prefer_not_to_say"
+          ? "other"
+          : subjectData?.data?.gender || "";
       const dob1 = subjectData?.data?.dob || "";
       const phoneNumber = subjectData?.data?.phone_number || "";
       const email = subjectData?.data?.email || "";
@@ -95,19 +215,18 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
       setSectionName(sectionName);
       setSchoolName(schoolName);
       setGender(gender);
-      if (dob1 == null || dob1 == '') {
+      if (dob1 == null || dob1 == "") {
         setDob(dob1);
       } else {
         const formattedDate = new Date(dob1 * 1000).toISOString().split("T")[0];
         setDob(formattedDate);
       }
       setPhoneNumber(phoneNumber);
-      setOldPhoneNumber(phoneNumber)
+      setOldPhoneNumber(phoneNumber);
       setOldEmail(email);
       setEmail(email);
       setIsloader(false);
     }
-    
   }, [subjectData]);
 
   useEffect(() => {
@@ -175,7 +294,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
       setOtp(Array(6).fill("")); // Reset OTP input fields
       inputRefs.current[0]?.focus(); // Move focus to first input field
     } catch (error) {
-        toast.error("Invalid OTP");
+      toast.error("Invalid OTP");
       setErrorMessage("Invalid OTP");
       console.error(
         "Failed to send OTP:",
@@ -236,24 +355,22 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
 
     const file = event.target.files[0];
 
-  if (file) {
-    const maxSize = 3 * 1024 * 1024; // 5MB in bytes
+    if (file) {
+      const maxSize = 3 * 1024 * 1024; // 5MB in bytes
 
-    if (file.size > maxSize) {
-      // alert("File size must be 5MB or less.");
-      event.target.value = ""; // Reset input field
-      toast.error("File size must be 3MB or less.");
-      return;
+      if (file.size > maxSize) {
+        // alert("File size must be 5MB or less.");
+        event.target.value = ""; // Reset input field
+        toast.error("File size must be 3MB or less.");
+        return;
+      }
+
+      const imageUrl = URL.createObjectURL(file); // Create a temporary URL to preview the image
+      setProfilePic(imageUrl);
+      setUploadUrl(file);
     }
 
-    const imageUrl = URL.createObjectURL(file); // Create a temporary URL to preview the image
-    setProfilePic(imageUrl);
-    setUploadUrl(file);
-  }
-
-  event.target.value = ""; // Reset input field after upload
-
-    
+    event.target.value = ""; // Reset input field after upload
   };
   const handleAddEmoji = async () => {
     setIsloader(true);
@@ -304,7 +421,6 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
     setOtp(Array(6).fill("")); // Reset OTP input fields
     inputRefs.current[0]?.focus(); // Move focus to first input field
     setApiType(emailValue === "email" ? "email" : "phone_number");
-    
 
     let apiurl;
     let data;
@@ -318,7 +434,6 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
     }
 
     try {
-        
       const response = await axiosInstance.post(apiurl, data, {
         headers: { "Content-Type": "application/json" },
       });
@@ -326,9 +441,11 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
       setIsloader(false);
       setIsOtpOpen(true);
     } catch (error) {
-        setIsloader(false);
-        setIsOtpOpen(false);
-        emailValue === "email" ? toast.error('Failed to send OTP') : toast.error('Failed to send OTP');
+      setIsloader(false);
+      setIsOtpOpen(false);
+      emailValue === "email"
+        ? toast.error("Failed to send OTP")
+        : toast.error("Failed to send OTP");
       console.error(
         "Failed to send OTP:",
         error.response?.data || error.message
@@ -416,8 +533,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                     //     const input = e.target.value.replace(/[^a-zA-Z\s]/g, ""); // Allow only letters & spaces
                     //     setLastName(input);
                     //   }}
-                      disabled
-                  
+                    disabled
                   />
                 </div>
               </div>
@@ -425,7 +541,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
               {/* ====================== */}
 
               <div className="profileInput">
-                <div className="inputGroup">
+                {/* <div className="inputGroup">
                   <label htmlFor="username">Username</label>
                   <input
                     type="text"
@@ -439,7 +555,91 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                     }}
                     disabled
                   />
+                </div> */}
+
+
+
+<div className="inputGroup">
+                  <label htmlFor="schoolName">School Name</label>
+                  <input
+                    type="text"
+                    id="schoolName"
+                    name="schoolName"
+                    value={schoolName}
+                    style={{
+                      border: "1px solid #949494",
+                      backgroundColor: "#EDEDED",
+                      cursor: "no-drop",
+                    }}
+                    disabled
+                  />
                 </div>
+
+
+
+                {/* <div className="inputGroup">
+  <label htmlFor="username">Username</label>
+  <div className="edit-prof-input-wrapper">
+    <input
+      type="text"
+      id="username"
+      name="username"
+      value={userName}
+      style={
+        userData?.is_b2c === false
+          ? {
+              border: "1px solid #949494",
+              backgroundColor: "#EDEDED",
+              cursor: "no-drop",
+            }
+          : {}
+      }
+      disabled={userData?.is_b2c === false}
+      {...(userData?.is_b2c === true
+        ? {
+            onChange: (e) => {
+              // Allow only alphanumeric and underscores, max 20 chars
+              const input = e.target.value.replace(/[^a-zA-Z0-9_]/g, "");
+              setUserName(input);
+              if (input === subjectData?.data?.username) {
+                setUserNameVerfiy(true);
+              } else {
+                setUserNameVerfiy(false);
+              }
+            },
+            // maxLength: 20,
+          }
+        : {})}
+    />
+    {userData?.is_b2c === true &&
+      (userNameVerfiy === true ? (
+        <div className="verified-section">
+          <Image
+            src={GreenTick}
+            alt="Verified"
+            className="verified-icon"
+            width={15}
+            height={15}
+          />
+          <span className="verified-text">Verified</span>
+        </div>
+      ) : (
+        <div
+          className="verified-section"
+          onClick={() => {
+            // You can add your username verify logic here
+            handleSendOtp("username");
+          }}
+        >
+          <span className="verified-text-Org">Verify</span>
+        </div>
+      ))}
+  </div>
+</div>
+ */}
+
+
+
 
                 <div className="inputGroup">
                   <label htmlFor="className">Class</label>
@@ -461,7 +661,71 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
               {/* ====================== */}
 
               <div className="profileInput">
-                <div className="inputGroup">
+
+
+                             <div className="inputGroup">
+  <label htmlFor="username">Username</label>
+  <div className="edit-prof-input-wrapper">
+    <input
+      type="text"
+      id="username"
+      name="username"
+      value={userName}
+      style={
+        userData?.is_b2c === false
+          ? {
+              border: "1px solid #949494",
+              backgroundColor: "#EDEDED",
+              cursor: "no-drop",
+            }
+          : {}
+      }
+      disabled={userData?.is_b2c === false}
+      {...(userData?.is_b2c === true
+        ? {
+            onChange: (e) => {
+              // Allow only alphanumeric and underscores, max 20 chars
+              const input = e.target.value.replace(/[^a-zA-Z0-9_]/g, "");
+              setUserName(input);
+              if (input === subjectData?.data?.username) {
+                setUserNameVerfiy(true);
+              } else {
+                setUserNameVerfiy(false);
+              }
+            },
+            // maxLength: 20,
+          }
+        : {})}
+    />
+    {userData?.is_b2c === true &&
+      (userNameVerfiy === true ? (
+        <div className="verified-section">
+          <Image
+            src={GreenTick}
+            alt="Verified"
+            className="verified-icon"
+            width={15}
+            height={15}
+          />
+          <span className="verified-text">Verified</span>
+        </div>
+      ) : (
+        <div
+          className="verified-section"
+          onClick={() => {
+            // You can add your username verify logic here
+            handleSendOtp("username");
+          }}
+        >
+          <span className="verified-text-Org">Verify</span>
+        </div>
+      ))}
+  </div>
+</div>
+
+
+
+                {/* <div className="inputGroup">
                   <label htmlFor="schoolName">School Name</label>
                   <input
                     type="text"
@@ -475,9 +739,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                     }}
                     disabled
                   />
-                </div>
-
-
+                </div> */}
 
                 <div className="inputGroup">
                   <label htmlFor="mobileNumber">Mobile Number</label>
@@ -487,52 +749,159 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                       id="mobileNumber"
                       name="mobileNumber"
                       value={phoneNumber}
-                      style={{
-                        border: "1px solid #949494",
-                        backgroundColor: "#EDEDED",
-                        cursor: "no-drop",
-                      }}
-                      disabled
-                      // onChange={(e) => { 
-                      //   const input = e.target.value.replace(/[^0-9]/g, ""); 
-                      //   setPhoneNumber(input);
-                      //   setPhoneVerfiy(false);
-                      // {oldPhoneNumber == input ? setPhoneVerfiy(true) : setPhoneVerfiy(false)}}}
-                      
-
-                      // maxLength={10}
+                      style={
+                        userData?.is_b2c === false
+                          ? {
+                              border: "1px solid #949494",
+                              backgroundColor: "#EDEDED",
+                              cursor: "no-drop",
+                            }
+                          : {}
+                      }
+                      disabled={userData?.is_b2c === false}
+                      {...(userData?.is_b2c === true
+                        ? {
+                            onChange: (e) => {
+                              const input = e.target.value.replace(
+                                /[^0-9]/g,
+                                ""
+                              );
+                              setPhoneNumber(input);
+                              if (oldPhoneNumber === input) {
+                                setPhoneVerfiy(true);
+                              } else {
+                                setPhoneVerfiy(false);
+                              }
+                            },
+                            maxLength: 10,
+                          }
+                        : {})}
                     />
 
-                    {/* {phoneVerfiy == true ? (
-                      <div className="verified-section">
-                        <Image
-                          src={GreenTick}
-                          alt="Verified"
-                          className="verified-icon"
-                          width={15}
-                          height={15}
-                        />
-                        <span className="verified-text">Verified</span>
-                      </div>
-                    ) : (
+                    {userData?.is_b2c === true &&
+                      (phoneVerfiy === true ? (
+                        <div className="verified-section">
+                          <Image
+                            src={GreenTick}
+                            alt="Verified"
+                            className="verified-icon"
+                            width={15}
+                            height={15}
+                          />
+                          <span className="verified-text">Verified</span>
+                        </div>
+                      ) : (
+                        <div
+                          className="verified-section"
+                          onClick={() => {
+                            handleSendOtp("phone");
+                          }}
+                        >
+                          <span className="verified-text-Org">Verify</span>
+                        </div>
+                      ))}
+                  </div>
+                  <span style={{ fontSize: "10px", color: "gray" }}>
+                    Note: This number will also be used for WhatsApp
+                    communications.
+                  </span>
+                </div>
+              </div>
+
+              {userData?.is_b2c == true && (
+                <div className="profileInput">
+                  {/* <div className="inputGroup">
+                    <label htmlFor="schoolName">Password</label>
+                    <div className="edit-prof-input-wrapper">
+                      <input
+                        type="text"
+                        id="password"
+                        name="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                      />
                       <div
                         className="verified-section"
-                        onClick={() => {
-                          handleSendOtp("phone");
-                        }}
+                        // onClick={() => {
+                        //   handleSendOtp("email");
+                        // }}
                       >
                         <span className="verified-text-Org">Verify</span>
                       </div>
-                    )} */}
+                    </div>
+                  </div> */}
+
+<div className="inputGroup">
+  <label htmlFor="schoolName">Password</label>
+  <div className="edit-prof-input-wrapper">
+    <input
+      type="text"
+      id="password"
+      name="password"
+      value={password}
+      onChange={(e) => setPassword(e.target.value)}
+      disabled
+      // style={{
+      //   backgroundColor: "#EDEDED",
+      //   border: "1px solid #949494",
+      //   cursor: "not-allowed",
+      //   color: "#949494"
+      // }}
+    />
+    <div
+      className="verified-section"
+      onClick={() => {
+        console.log("Change Password Clicked");
+        setShowPasswordPopup(true);
+        // handleSendOtp("password");
+      }}
+      style={{ cursor: "pointer" }}
+    >
+      <span className="verified-text-Org">Change</span>
+    </div>
+  </div>
+</div>
+                  <div className="inputGroup">
+                    <label htmlFor="emailId">Email ID</label>
+                    <div className="edit-prof-input-wrapper">
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          {
+                            oldEmail == e.target.value
+                              ? setEmailVerfiy(true)
+                              : setEmailVerfiy(false);
+                          }
+                        }}
+                        placeholder="Email ID"
+                      />
+                      {emailVerfiy == true ? (
+                        <div className="verified-section">
+                          <Image
+                            src={GreenTick}
+                            alt="Verified"
+                            className="verified-icon"
+                            width={15}
+                            height={15}
+                          />
+                          <span className="verified-text">Verified</span>
+                        </div>
+                      ) : (
+                        <div
+                          className="verified-section"
+                          onClick={() => {
+                            handleSendOtp("email");
+                          }}
+                        >
+                          <span className="verified-text-Org">Verify</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                  <span style={{ fontSize: "10px", color: "gray" }}>
-                  Note: This number will also be used for WhatsApp communications.
-                </span>
-
                 </div>
-
-                
-              </div>
+              )}
 
               {/* ====================== */}
 
@@ -562,7 +931,6 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                     <option value="other">Other</option>
                   </select>
                 </div>
-                
               </div>
 
               {/* ====================== */}
@@ -604,31 +972,118 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                   </div>
                 </div> */}
                 <div></div>
-                <button
-                  type="submit"
-                  className="profile-update-btn"
-                >
+                <button type="submit" className="profile-update-btn">
                   Update
                 </button>
-
-               
               </div>
               <ToastContainer
-                  position="bottom-center"
-                  autoClose={5000}
-                  hideProgressBar={false}
-                  newestOnTop={false}
-                  closeOnClick
-                  rtl={false}
-                  pauseOnFocusLoss
-                  draggable
-                  pauseOnHover
-                  theme="colored"
-                />
+                position="bottom-center"
+                autoClose={5000}
+                hideProgressBar={false}
+                newestOnTop={false}
+                closeOnClick
+                rtl={false}
+                pauseOnFocusLoss
+                draggable
+                pauseOnHover
+                theme="colored"
+              />
             </form>
           </div>
         </div>
       </div>
+
+
+
+
+{/* Password Change Popup */}
+      {showPasswordPopup && (
+        <div className="popup-overlay">
+          <div className="quiz-popup-box" style={{ maxWidth: "400px" }}>
+            <h3>Create New Password</h3>
+            {/* <p style={{margin:'15px 0'}}>
+              Use 7+ characters with at least 1 uppercase and 1 lowercase letter, 1 number, and 1 symbol.
+            </p> */}
+
+            <div className="password-field-container" style={{ marginBottom: "20px" }}>
+              <label className="password-label">New Password</label>
+              <div className="password-input-wrapper">
+                <input
+                  type={showNewPassword ? "text" : "password"}
+                  value={newPassword}
+                  onChange={(e) => {
+                    setNewPassword(e.target.value);
+                    setPasswordTouched(true);
+                  }}
+                  placeholder="Enter your New Password"
+                  className={`password-input`}
+
+                  // className={`password-input ${passwordStrength ? `password-${passwordStrength}` : ''}`}
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowNewPassword(!showNewPassword)}
+                >
+                  {showNewPassword ? <FiEye /> : <FiEyeOff />}
+                </button>
+              </div>
+              {/* {passwordTouched && passwordStrength && (
+                <div className={`password-strength password-${passwordStrength}`}>
+                  {passwordStrength.charAt(0).toUpperCase() + passwordStrength.slice(1)}
+                </div>
+              )} */}
+            </div>
+
+            <div className="password-field-container" style={{ marginBottom: "30px" }}>
+              <label className="password-label">Confirm New Password</label>
+              <div className="password-input-wrapper">
+                <input
+                  type={showConfirmPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value);
+                    setConfirmPasswordTouched(true);
+                  }}
+                  placeholder="Confirm your New Password"
+                  className={`password-input ${
+                    confirmPasswordTouched 
+                      ? (passwordsMatch ? 'password-match' : (passwordsDontMatch ? 'password-error' : ''))
+                      : ''
+                  }`}
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                >
+                  {showConfirmPassword ?  <FiEye/> : <FiEyeOff />}
+                </button>
+              </div>
+              {passwordsDontMatch && (
+                <div className="password-error-text">
+                  Password doesn&apos;t match
+                </div>
+              )}
+              {passwordsMatch && confirmPasswordTouched && (
+                <div className="password-match-text">
+                  Password matched
+                </div>
+              )}
+            </div>
+
+            <button
+            className="claim-btn claim-btn-active"
+            onClick={handlePasswordSubmit}
+            disabled={!passwordsMatch}
+          >
+            Update Password
+          </button>
+          </div>
+        </div>
+      )}
+
+
 
       {isOpen && (
         <div className="modal-overlay">
@@ -691,13 +1146,17 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                       }}
                     ></span>
                   </label>
-                  <p style={{
-                    color: "#666666",
-                    fontSize: "14px",
-                    fontWeight: "600",
-                    marginTop: "5px",
-                    textAlign: "center",
-                  }}>File must be less than 3 MB.</p>
+                  <p
+                    style={{
+                      color: "#666666",
+                      fontSize: "14px",
+                      fontWeight: "600",
+                      marginTop: "5px",
+                      textAlign: "center",
+                    }}
+                  >
+                    File must be less than 3 MB.
+                  </p>
 
                   <input
                     type="file"
@@ -707,17 +1166,17 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                     style={{ display: "none" }}
                   />
                   <ToastContainer
-                  position="bottom-center"
-                  autoClose={5000}
-                  hideProgressBar={false}
-                  newestOnTop={false}
-                  closeOnClick
-                  rtl={false}
-                  pauseOnFocusLoss
-                  draggable
-                  pauseOnHover
-                  theme="colored"
-                />
+                    position="bottom-center"
+                    autoClose={5000}
+                    hideProgressBar={false}
+                    newestOnTop={false}
+                    closeOnClick
+                    rtl={false}
+                    pauseOnFocusLoss
+                    draggable
+                    pauseOnHover
+                    theme="colored"
+                  />
                 </div>
               </div>
 
@@ -788,9 +1247,12 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
               }}
             >
               <p style={{ width: "90%", color: "#666666" }}>
-                Please enter the 6-digit code sent to your registered {apiType == 'email'? 'email id' : 'phone number'}
+                Please enter the 6-digit code sent to your registered{" "}
+                {apiType == "email" ? "email id" : "phone number"}
               </p>
-              <p className="otp-email">{apiType == 'email'? email : phoneNumber}</p>
+              <p className="otp-email">
+                {apiType == "email" ? email : phoneNumber}
+              </p>
             </div>
 
             <div style={{ marginBottom: "60px", marginTop: "40px" }}>
@@ -806,9 +1268,12 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                     maxLength="1"
                     value={digit}
                     onChange={(e) => handleOtpChange(index, e.target.value)}
-                    onKeyDown={(e) => {handleKeyDown(index, e); if (e.key === "Enter") {
+                    onKeyDown={(e) => {
+                      handleKeyDown(index, e);
+                      if (e.key === "Enter") {
                         handleOtpSubmit(); // ✅ Submit OTP when Enter is pressed
-                      }}}
+                      }
+                    }}
                     className={errorMessage ? "otp-input error" : "otp-input"}
                     ref={(el) => (inputRefs.current[index] = el)}
                   />

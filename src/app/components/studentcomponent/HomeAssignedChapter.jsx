@@ -1004,19 +1004,37 @@ setIsLoader(true);
                 </div>
                 <div className="progress-details">
                   <div className="progress-info" style={{width:"50%"}}>
-                    <span >{chapter.chapter_name}</span>
-                    <p>
+                    <span>
+                      {userData.is_b2c == true
+                        ? (chapter.chapter_id > 0
+                            ? chapter.chapter_name
+                            : "Start your next chapter")
+                        : chapter.chapter_name}
+                    </span>
+                    {userData.is_b2c == true ?(
+
+                      <p>
+                      {chapter.chapter_id > 0
+                        ? null
+                        : null}
+                    </p>
+                    ):(
+                      <p>
                       {chapter.chapter_id > 0
                         ? chapter.due_date
                         : chapter.chapter_dec}
                     </p>
+                    )
+
+                    }
+                    
                   </div>
 
 
                   <div style={{ display: "flex", gap: "10px" , width:"45%"}}>
 
                     <div className="chapter-info" style={{width:"82%"}}>
-                      <button className="previous-chapter-btn">
+                      {/* <button className="previous-chapter-btn">
                         {chapter.status.charAt(0).toUpperCase() +
                           chapter.status.slice(1) ==
                         "Completed"
@@ -1026,6 +1044,51 @@ setIsLoader(true);
                             "Upcoming"
                           ? "Upcoming"
                           : "Ongoing"}
+                      </button> */}
+
+                      <button
+                        className={
+    chapter.status &&
+    chapter.status.toLowerCase() === "upcoming" &&
+    userData?.is_b2c === true
+      ? "understood-btn"
+      : "previous-chapter-btn"
+  }
+                        style={{
+                          cursor:
+                            chapter.status &&
+                            chapter.status.toLowerCase() === "upcoming" &&
+                            userData?.is_b2c === true
+                              ? "pointer"
+                              : "default",
+                            width:
+    chapter.status &&
+    chapter.status.toLowerCase() === "upcoming" &&
+    userData?.is_b2c === true
+      ? "70%"
+      : undefined,
+
+                        }}
+                        onClick={() => {
+                          // For B2C users, if status is upcoming, redirect to progress
+                          if (
+                            userData?.is_b2c === true &&
+                            chapter.status &&
+                            chapter.status.toLowerCase() === "upcoming"
+                          ) {
+                            router.push(
+                              `/student/progress?courseid=${chapter.course_id}`
+                            );
+                          }
+                        }}
+                      >
+                        {(() => {
+                          const status = chapter.status ? chapter.status.toLowerCase() : "";
+                          if (status === "completed") return "Previous";
+                          if (status === "upcoming" && userData?.is_b2c === true) return "Start Chapter";
+                          if (status === "upcoming") return "Upcoming";
+                          return "Ongoing";
+                        })()}
                       </button>
                       <div
                         style={{
