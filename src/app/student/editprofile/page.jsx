@@ -8,6 +8,8 @@ import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
 export default function StudentWeb() {
+
+
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
@@ -37,6 +39,7 @@ export default function StudentWeb() {
   const [subjectData, setSubjectData] = useState(null);
   const [subjectLoading, setSubjectLoading] = useState(true);
   const [subjectError, setSubjectError] = useState(null);
+  const [userData, setUserData] = useState(null);
 
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -45,11 +48,11 @@ useEffect(() => {
   const fetchUserDetails = async () => {
     try {
       // Check localStorage first
-      const cachedUserData = localStorage.getItem('userData');
-      if (cachedUserData) {
-        setUserData(JSON.parse(cachedUserData));
-        return;
-      }
+      // const cachedUserData = localStorage.getItem('userData');
+      // if (cachedUserData) {
+      //   setUserData(JSON.parse(cachedUserData));
+      //   return;
+      // }
 
       // If no cached data, make API call
       const response = await axiosInstance.get('/studentapis/fetch_user_detail');

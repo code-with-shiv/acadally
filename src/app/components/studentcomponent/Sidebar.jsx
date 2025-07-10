@@ -353,7 +353,9 @@ useEffect(() => {
     : ""}
   {" "}
              {studentData?.last_name}</h3>
-          <p>{studentData?.school_name}</p>
+          <p> {studentData?.school_name
+              ? studentData.school_name.split(" b2c")[0]
+          : ""}</p>
         </div>
         <div className="coin-diamond">
           <div className="cod-1">
