@@ -9,18 +9,12 @@ import ProgressBar from 'react-bootstrap/ProgressBar';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import Issue from '../../../../public/images/teacher/Issue.svg';
-import ReportGrow from '../../../../public/images/teacher/ReportGrow.svg';
-import ArrowTrend from '../../../../public/images/teacher/arrow-trend-up.svg';
-import RightArrow from '../../../../public/images/teacher/rightArrow.svg';
 import ReportVector from '../../../../public/images/teacher/ReportVector.svg';
 import BookAlt from '../../../../public/images/teacher/book-alt.svg';
 import UnlockIcon from '../../../../public/images/teacher/UnlockIcon.svg';
 import Loader from "../../components/teacher/Loader";
 import ReportBlurMan from '../../../../public/images/teacher/ReportBlurMan.svg';
 import ReportRedMan from '../../../../public/images/teacher/ReportRedMan.svg';
-import ComplitionPopupBook from '../../../../public/images/teacher/complitionPopupBook.svg';
-import DownloadPopup from '../../../../public/images/teacher/downloadPopupIcon.svg';
-
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Label } from 'recharts';
 import { Modal } from "react-bootstrap";
 import { getTeacherPerformance } from '../../api/teacherAPI'; 
@@ -39,19 +33,14 @@ const Reports = () => {
     const [isLoader, setIsLoader] = useState(false);
     const [showPopup, setShowPopup] = useState(false);
     const router = useRouter();
-    const [showCompletionPopup, setShowCompletionPopup] = useState(false);
-
-    // States for storing the response data, loading states, and error handling
     const [classes, setClasses] = useState([]);
     const [AssignedChapter, setAssignedChapter] = useState([]);
     const [classesLoading, setClassesLoading] = useState(true);
-    // const [assignedChapterLoading, setAssignedChapterLoading] = useState(true);
     const [classesError, setClassesError] = useState(null);
     const [assignedChapterError, setAssignedChapterError] = useState(null);
 
     useEffect(() => {
         if (selectedSubject?.label) {
-            // setIsLoader(true); 
             setClassesLoading(true);
 
             const fetchClassesAndAssignedChapters = async () => {
@@ -270,158 +259,6 @@ const Reports = () => {
         router.push(`/teacher/class_overview/upcoming_chapters?class_id=${classes?.classes[0]?.section_id}&course_id=${classes?.classes[0]?.course_id}`);
       };
 
-
-    const getTableRows = (names) => {
-    const rows = [];
-    for (let i = 0; i < names.length; i += 2) {
-        rows.push([
-        names[i],
-        names[i + 1] || ""
-        ]);
-    }
-    return rows;
-    };
-
-
-
-    
-    const panels = [
-    {
-        color: "#8AB424",
-        students: ["Jenny Wilson", "Mark Johnson", "Olivia Jones", "Ethan Brown","Liam Smith", "Olivia Jones", "Ethan Brown", "Emma Wilson"],
-        message: "4 student(s) completed more than 70% of the assigned topics",
-        label: "completed more than 70% of the assigned topics"
-    },
-    {
-        color: "#FF8A00",
-        students: ["Tom Hardy", "Amy Adams", "Nick Jonas", "Eva Green"],
-        message: "4 student(s) completed between 50% and 70% of the assigned topics",
-        label: "completed between 50% and 70% of the assigned topics"
-    },
-    {
-        color: "#535353",
-        students: ["Mia Davis", "James Miller", "Ella White", "Luke Adams"],
-        message: "4 student(s) completed between 30% and 50% of the assigned topics",
-        label: "completed between 30% and 50% of the assigned topics"
-    },
-    {
-        color: "#FD6845",
-        students: ["Chloe Martinez", "David Lee", "Sophia Clark"],
-        message: "4 student(s) completed less than 30% of the assigned topics",
-        label: "completed less than 30% of the assigned topics"
-    },
-    {
-        color: "#6166AE",
-        students: ["Liam Smith", "Olivia Jones", "Ethan Brown", "Emma Wilson"],
-        message: "4 student(s) did not attempt any topics",
-        label: "did not attempt any topics"
-    }
-    ];  
-
-    const [expandedPanel, setExpandedPanel] = useState(null);
-
-    // Update the handler:
-    const handlePanelToggle = (idx) => {
-    setExpandedPanel(prev => (prev === idx ? null : idx));
-    };
-
-    function hexToRgba(hex, alpha = 0.3) {
-    let c = hex.replace('#', '');
-    if (c.length === 3) c = c.split('').map(x => x + x).join('');
-    const num = parseInt(c, 16);
-    return `rgba(${(num >> 16) & 255},${(num >> 8) & 255},${num & 255},${alpha})`;
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    const growthData = [
-  {
-    title: "21% improvement in proficiency level has been achieved",
-    color: "#8AB424",
-    students: [
-      { 
-        name: 'Arsh Jijotiya', 
-        levelUps: '4/6', 
-        percentage: '67%', 
-        items: [
-          { topic: 'Reproduction in...', status: 'Critical', progress: '24%', achieved: 'Proficient' },
-          { topic: 'Reproduction in...', status: 'Critical', progress: '24%', achieved: 'Proficient' },
-          { topic: 'Reproduction in...', status: 'Critical', progress: '24%', achieved: 'Proficient' },
-          { topic: 'Reproduction in...', status: 'Critical', progress: '24%', achieved: 'Proficient' }
-        ]
-      },
-      {
-        name: 'Arsh Jijotiya',
-        levelUps: '4/6',
-        percentage: '67%',
-        items: [
-          { topic: 'Photosynthesis...', status: 'Critical', progress: '30%', achieved: 'Proficient' },
-          { topic: 'Cell Division...', status: 'Critical', progress: '28%', achieved: 'Proficient' }
-        ]
-      }
-      // Add more students as needed
-    ]
-  },
-  {
-    title: "4 prerequisite concepts currently have learning gaps impacting the student's ability to grasp the main concept.",
-    color: "#FF8A00",
-    students: [
-      {
-        name: 'Arsh Jijotiya',
-        levelUps: '4/6',
-        percentage: '67%',
-        items: [
-          { topic: 'Photosynthesis...', status: 'Critical', progress: '30%', achieved: 'Proficient' },
-          { topic: 'Cell Division...', status: 'Critical', progress: '28%', achieved: 'Proficient' }
-        ]
-      }
-      // Add more students as needed
-    ]
-  },
-  {
-    title: "12 student(s) didn't attempt the Booster for any topic",
-    color: "#6166AE",
-    students: [
-      {
-        name: 'Arsh Jijotiya',
-        levelUps: '4/6',
-        percentage: '67%',
-        items: [
-          { topic: 'Genetics...', status: 'Critical', progress: '35%', achieved: 'Master' },
-          { topic: 'Evolution...', status: 'Critical', progress: '40%', achieved: 'Master' }
-        ]
-      }
-      // Add more students as needed
-    ]
-  }
-];
-
-
-
- const [expandedBox, setExpandedBox] = useState(null);
-  const [expandedStudent, setExpandedStudent] = useState(null);
-
-
-
-
     return (
         <div className="class-overview-container">
 
@@ -560,32 +397,7 @@ const Reports = () => {
                             )} 
                         </div>
                     </div>
-
-                    {/* Growth */}
-
-                    {/* <div className="reportpercentbg4">
-                        <div className='metric-title-container'>
-                            <span  className='metric-title'>Growth</span>
-                            <div className="tch_repo_tooltip-container">
-                                <Image src={Issue} alt="Issue" width={20} height={20} />
-                                <div className="tch_repo_tooltip">
-                                    <h3>Growth</h3>
-                                    <p>Number of level ups achieved in Proficiency.</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div className='dfjs reportmainpercent'>
-                            <p style={{ color: '#24AD60' }}>{growth} <span style={{ fontWeight: '400', fontSize: '11px', color: '#535353' }}>level up(s)</span></p>
-                            <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
-                        </div>
-                    </div> */}
-
                 </div>
-
-
-
-               
-
             </div>
 
             <div className="class-overview-header mt20">
@@ -961,7 +773,7 @@ const Reports = () => {
             </div>
 
             {/* Modal Popup */}
-             <Modal show={showPopup} onHide={() => setShowPopup(false)} centered>
+             <Modal show={showPopup} onHide={() => setShowPopup(false)} centered backdrop={true}>
                 <div className="tch-modal-content">
 
                     <div className="dfjs ">
@@ -998,231 +810,6 @@ const Reports = () => {
                     </div>
                 </div>
             </Modal>
-
-
-
-
-
-
-
-            {/* 
-            <Modal show={showPopup} onHide={() => setShowPopup(false)} centered>
-                <div className="tch-modal-content">
-
-                    <div className="dfjs ">
-                        <h3 className=" ">Completion</h3>
-
-                        <div style={{display:'flex', gap:'20px'}}>
-                            <button
-                            className='popupDownloadbtn'
-                            >
-                                <Image src={DownloadPopup} alt="book" width={30} height={30} />
-                            </button>
-                            <button
-                                className="close-button"
-                                onClick={() => setShowPopup(false)}
-                            >
-                                <RxCross2 />
-                            </button>
-                        </div>
-                    </div>
-
-
-
-                    <div className="progress-list" style={{ marginTop: '20px' }}>
-                        <div className="progress-item">
-                                <div className="progress-info">
-                                    <div>
-                                        <Image src={ComplitionPopupBook} alt="book" width={40} height={40} />
-                                    </div>
-                                    <p className="ReportPopupTitle" style={{ textAlign: 'left' }}>Total Questions Attempted: <span style={{fontWeight:'800' , color:'#6166AE'}}>233</span></p>
-                                </div>
-                                <div>
-                                    <div style={{ width: 40 }}>
-                                        <CircularProgressbar
-                                            strokeWidth={14}
-                                            value={30}
-                                            text={"30%"}
-                                            styles={buildStyles({
-                                                textSize: '24px',
-                                                pathColor: '#6166AE',
-                                                textColor: '#6166AE',
-                                                trailColor: '#E0E0E0',
-                                            })}
-                                        />
-                                    </div>
-                                </div>
-                        </div>
-                    </div>
-
-
-                    <div style={{ marginTop: '30px' }} className='multi-panel-container'>
-
-                        {panels.map((panel, idx) => (
-                            <div
-                                key={idx}
-                                style={{
-                                border: `1px solid ${panel.color}`,
-                                borderRadius: '8px',
-                                padding: '10px',
-                                marginBottom: '15px',
-                                backgroundColor: hexToRgba(panel.color, 0.1),
-                                cursor: 'pointer',
-                                userSelect: 'none',
-                                }}
-                                onClick={() => handlePanelToggle(idx)}
-                            >
-                                <div style={{ fontWeight: '700', fontSize: '14px', color: '#4B4B4B', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <span style={{ width: '80%', textAlign: 'left' }}>{panel.message}</span>
-                                <FiChevronDown style={{ transform: expandedPanel === idx ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.3s ease' }} />
-                                </div>
-
-                                {expandedPanel === idx && (
-                                <div>
-                                    <table style={{ width: '100%', marginTop: '10px', borderCollapse: 'collapse' }}>
-                                    <tbody>
-                                        {getTableRows(panel.students).map(([left, right], i) => (
-                                        <tr key={i} style={{ backgroundColor: i % 2 ? hexToRgba(panel.color, 0.2) : '#FFFFFF' }}>
-                                            <td style={{ border: `1px solid ${panel.color}`, padding: '5px', textAlign: 'center', color: '#535353', fontSize: '14px' }}>{left}</td>
-                                            <td style={{ border: `1px solid ${panel.color}`, padding: '5px', textAlign: 'center', color: '#535353', fontSize: '14px' }}>{right}</td>
-                                        </tr>
-                                        ))}
-                                    </tbody>
-                                    </table>
-                                </div>
-                                )}
-                            </div>
-                        ))}
-
-                    </div>
-                </div>
-            </Modal> */}
-
-
-
-
-
-            {/* Completion Popup Modal */}
-
-
-            {/* <Modal show={showCompletionPopup} onHide={() => setShowCompletionPopup(false)} centered>
-                <div className="tch-modal-content">
-                    <div className="dfjs ">
-                        <h3 className=" ">Growth</h3>
-
-                        <div style={{display:'flex', gap:'20px'}}>
-                            <button
-                            className='popupDownloadbtn'
-                            >
-                                <Image src={DownloadPopup} alt="book" width={30} height={30} />
-                            </button>
-                            <button
-                                className="close-button"
-                                onClick={() => setShowCompletionPopup(false)}
-                            >
-                                <RxCross2 />
-                            </button>
-                        </div>
-                    </div>
-
-
-                    <div className="growth-summary">
-                        {growthData.map((box, boxIndex) => (
-                            <div
-                            key={boxIndex}
-                            className="popup-summary-box"
-                            style={{
-                                border: `1px solid ${box.color}`,
-                                backgroundColor: `${box.color}10`,
-                            }}
-                            >
-                            <div
-                                className="popup-summary-header"
-                                onClick={() => setExpandedBox(expandedBox === boxIndex ? null : boxIndex)}
-                            >
-                                <h4 >{box.title}</h4>
-                                <FiChevronDown
-                                style={{
-                                    transform: expandedBox === boxIndex ? 'rotate(180deg)' : 'rotate(0deg)',
-                                    transition: 'transform 0.3s ease'
-                                }}
-                                />
-                            </div>
-
-                            {expandedBox === boxIndex && (
-                                <div className="popup-student-list">
-                                {box.students.map((student, studentIndex) => (
-                                    <div
-                                    key={studentIndex}
-                                    className="popup-student-item"
-                                    >
-                                    <div
-                                        className="popup-student-header"
-                                        onClick={() => setExpandedStudent(
-                                        expandedStudent === `${boxIndex}-${studentIndex}` 
-                                            ? null 
-                                            : `${boxIndex}-${studentIndex}`
-                                        )}
-                                    >
-                                        <div className="popup-student-info">
-                                        <div className="popup-vertical-line" style={{ backgroundColor: box.color }}></div>
-                                        <span style={{ fontWeight: '600', color: '#4B4B4B' }}>{student.name}</span>
-                                        </div>
-
-
-
-                                        <div className="popup-student-info">
-                                            <span style={{ color: '#666' }}>{student.levelUps} level ups</span>
-                                        <span 
-                                            className="percentage-badge"
-                                        >
-                                            {student.percentage}
-                                            <Image src={ArrowTrend} alt="Issue" width={20} height={20} />
-                                        </span>
-                                        <FiChevronDown
-                                        style={{
-                                            transform: expandedStudent === `${boxIndex}-${studentIndex}` ? 'rotate(180deg)' : 'rotate(0deg)',
-                                            transition: 'transform 0.3s ease'
-                                        }}
-                                        />
-                                        </div>
-                                        
-                                    </div>
-
-                                    {expandedStudent === `${boxIndex}-${studentIndex}` && (
-                                        <div className="topic-list">
-                                        {student.items.map((item, idx) => (
-                                            <div 
-                                            key={idx} 
-                                            className="topic-list-progress-item"
-                                            >
-                                            <h4 >{item.topic}</h4>
-
-                                            <div className="popup-student-info" style={{gap:'5px'}}>
-                                                <span className='criticalbtnStyle'>
-                                                    {item.status}
-                                                </span>
-                                                <span style={{ color: '#666' }}>{item.progress}</span>
-                                                <span ><Image src={RightArrow} alt="Arrow" width={20} height={20} /></span>
-                                                <span 
-                                                className='proficientbtnStyle'>
-                                                    {item.achieved}
-                                                </span>
-                                            </div>
-                                            </div>
-                                        ))}
-                                        </div>
-                                    )}
-                                    </div>
-                                ))}
-                                </div>
-                            )}
-                            </div>
-                        ))}
-                    </div>
-
-                </div>
-            </Modal> */}
 
             {isLoader ? <Loader /> : ""}
         </div>

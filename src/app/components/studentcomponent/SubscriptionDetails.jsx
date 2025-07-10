@@ -950,7 +950,7 @@ function calculateRemainingAmount(currentStart, currentEnd, discounted_price) {
                 onClick={() => {handleCancelSubscriptionClick()}}
                   >
                   <Image src={B2cseeting} alt="B2c Settings" width={20} height={20} />
-                  <p>Cancel Subscription</p>
+                  <p style={{margin:'0px'}}>Cancel Subscription</p>
                 </div>
         )}
       </div>
@@ -1029,7 +1029,7 @@ function calculateRemainingAmount(currentStart, currentEnd, discounted_price) {
     </p>
     <div className="payment-card-body" style={{ marginTop: '20px' }}>
       <div className="payment-date">
-        <Image src={Visalogo} alt="Visa Logo" width={20} height={20} />
+        <Image src={b2cWhiteCalander} alt="White Calendar" width={20} height={20} />
         <span className="payment-label" style={{ marginLeft: '10px' }}>
           {userData.current_start && userData.current_end
             ? `${new Date(userData.current_start * 1000).toLocaleDateString("en-GB", {
@@ -1119,7 +1119,7 @@ function calculateRemainingAmount(currentStart, currentEnd, discounted_price) {
             </div>
             {activeIndex === index && (
       <div className="faq-content">
-        <p>
+        <p style={{margin:'0px'}}>
           {faq.answer.split('[delete-account]').map((part, i, arr) =>
             i < arr.length - 1 ? (
               <React.Fragment key={i}>

@@ -651,7 +651,6 @@ function calculateRemainingAmount(currentStart, currentEnd, discounted_price) {
         alt={`B2ccalander Icon`}
         width={20}
         height={20}
-        className="responsive-img1"
       />
     </span>
     <span>
@@ -673,7 +672,7 @@ function calculateRemainingAmount(currentStart, currentEnd, discounted_price) {
                 className="profile-download-btn"
                 onClick={() => handleManageAccount()}
               >
-                <div className="cardimg">
+                <div className="cardimg" style={{width: "40px", height: "40px"}}>
                   <Image
                     src={B2cseeting}
                     alt={`B2cseeting Icon`}
@@ -684,7 +683,7 @@ function calculateRemainingAmount(currentStart, currentEnd, discounted_price) {
                 </div>
 
                 <div className="download-rgt" >
-                  <p>
+                  <p style={{ margin: "0px" }}>
                     Manage Accounts
                   </p>
                   <FiChevronRight />

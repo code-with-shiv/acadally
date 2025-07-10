@@ -17,6 +17,8 @@ import { get_student_insights, get_student_insights_pdf } from "../../api/teache
 import { useSearchParams, useRouter } from "next/navigation";
 import ProficiencyPopupModal from "./modals/ProficiencyPopupModal";
 import Loader from "../../components/teacher/Loader";
+import Typewriter from 'typewriter-effect';
+
 
 const Insights = () => {
   // Existing state variables
@@ -266,17 +268,47 @@ const Insights = () => {
                       height={30}
                     />
                     <span className="metric-title">{insight.label}</span>
-                    <span className="metric-percentage">
+                    {/* <span className="metric-percentage">
                       {insight.metrics
+                      
+                        ? `${Math.round(insight.metrics * 100)}%`
+                        : ""}
+                    </span> */}
+
+                    <span className="metric-percentage">
+                      {insight.metrics !== undefined && insight.metrics !== null
                         ? `${Math.round(insight.metrics * 100)}%`
                         : ""}
                     </span>
                     <Image src={UpRight} alt="Trend" width={25} height={25} />
                   </div>
-                  <div className="metric-content">
+                  {/* <div className="metric-content">
                     <ul>
                       {insight.items.map((item, idx) =>
                         item.title ? <li key={idx}>{item.title}</li> : null
+                      )}
+                    </ul>
+                  </div> */}
+                  <div className="metric-content">
+                    <ul>
+                      {insight.items.map((item, idx) =>
+                        item.title ? (
+                          <li key={idx}>
+                            <Typewriter
+                              onInit={(typewriter) => {
+                                typewriter
+                                  .typeString(item.title)
+                                  .start();
+                              }}
+                              options={{
+                                cursor: "",
+                                delay: 10,
+                                loop: false,
+                                autoStart: false,
+                              }}
+                            />
+                          </li>
+                        ) : null
                       )}
                     </ul>
                   </div>
