@@ -1780,7 +1780,11 @@ p {
   display: flex;
   align-items: center;
 }
-
+.dfac1{
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
 .dfjs {
   display: flex;
   align-items: center;
@@ -3686,6 +3690,24 @@ span.unassigned.fw {
 }
 
 
+.paa-tag-button{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.paaChestTooltipimg{
+    width: 40px;
+    height: 40px;
+    margin-right: 5px;
+    background-color: #FFF4E6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    padding: 15px;
+}
 
 .booster-feedback-topcard1,
 .booster-feedback-topcard2,
@@ -3701,7 +3723,7 @@ span.unassigned.fw {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     margin-bottom: 20px;
     position: relative;
-    z-index: 10;
+    /* z-index: 10; */
     height: 85px;
     width: 100%;
 }
@@ -4395,7 +4417,7 @@ mjx-mtd {
   height: 20px;
 }
 .popup-student-item{
-  margin: 5px 0px;
+  margin: 10px 0px;
   font-size: 14px;
 }
 .popup-student-info{
