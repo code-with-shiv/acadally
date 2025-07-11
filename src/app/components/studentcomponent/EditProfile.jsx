@@ -55,6 +55,40 @@ const [emailError, setEmailError] = useState("");
   const [passwordTouched, setPasswordTouched] = useState(false);
   const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false);
 const [phoneError, setPhoneError] = useState("");
+
+
+const [resendTimer, setResendTimer] = useState(0);
+
+const handleResendOtp = async () => {
+  setIsloader(true);
+  setErrorMessage("");
+  setOtp(Array(6).fill(""));
+  try {
+    // Call your OTP generation API here (same as handlePasswordSubmit but with action "generate_otp")
+    await axiosInstance.patch("/onboarding/b2c/profile/update/", {
+      student_id: localStorage.getItem("user_id") || 0,
+      session_id: API_SESSION_ID || 2,
+      field: apiType,
+      action: "generate_otp"
+    });
+    toast.success("OTP resent successfully!");
+    setResendTimer(60); // 30 seconds timer
+  } catch (error) {
+    toast.error("Failed to resend OTP");
+    console.error("Resend OTP error:", error.response?.data || error.message);
+  } finally {
+    setIsloader(false);
+  }
+};
+
+useEffect(() => {
+  let timer;
+  if (resendTimer > 0) {
+    timer = setTimeout(() => setResendTimer(resendTimer - 1), 1000);
+  }
+  return () => clearTimeout(timer);
+}, [resendTimer]);
+
   // Password validation function
   const validatePassword = (password) => {
     const minLength = password.length >= 7;
@@ -1453,6 +1487,23 @@ const validateEmail = (email) => {
                 Submit
               </button>
             </div>
+
+            <button
+        className="resend-link"
+        onClick={handleResendOtp}
+        disabled={resendTimer > 0}
+        style={{
+          marginTop: "16px",
+          cursor: resendTimer > 0 ? "not-allowed" : "pointer",
+          color: "#FF8A00",
+          background: "none",
+          border: "none",
+          fontWeight: "600",
+        }}
+      >
+        {resendTimer > 0 ? `Resend OTP in ${resendTimer}s` : "Resend OTP"}
+      </button>
+
           </div>
         </div>
       )}
