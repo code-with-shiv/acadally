@@ -210,7 +210,7 @@ useEffect(() => {
     };
 
     fetchBadgeProfile();
-  }, []); // Empty dependency array ensures this runs once on mount
+  }, [recallUserApi]); // Empty dependency array ensures this runs once on mount
 
   const handleOverlayClick = (e) => {
     if (e.target.classList.contains("popup-overlay")) {

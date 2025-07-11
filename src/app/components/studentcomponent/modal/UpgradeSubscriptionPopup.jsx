@@ -1,0 +1,180 @@
+import React from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { RxCross2 } from "react-icons/rx";
+import dayjs from "dayjs";
+import BestValue from "../../../../../public/images/studentimg/bestValue_banner.svg";
+import Originalpriceline from "../../../../../public/images/studentimg/originalpriceline.svg";
+import b2cpopupHelp from "../../../../../public/images/studentimg/b2cpopupHelp.svg";
+import b2cWhiteCalander from "../../../../../public/images/studentimg/b2cwhitecalander_icon.svg";
+
+const UpgradePlanPopup = ({
+  open,
+  onClose,
+  plansData,
+  selectedPlan,
+  onSelectPlan,
+  onPayNow,
+  formatDate,
+  calculateRemainingAmount
+}) => {
+  if (!open) return null;
+
+  return (
+    <div className="popup-overlay">
+      <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
+        <div className="popup-header" style={{ justifyContent: "space-between" }}>
+          <h2>Upgrade plan</h2>
+          <div style={{ position: "relative", right: "50px", display: 'flex', alignItems: 'center' }}>
+            <Image src={b2cpopupHelp} alt="help" width={20} height={20} />
+            <span style={{ marginLeft: '5px', fontWeight: '700', color: '#FF8A00' }}>
+              <Link href="mailto:support@acadally.com" style={{color: "#ff8a00"}}> Contact us</Link>
+            </span>
+          </div>
+          <button className="close-btn" onClick={onClose}>
+            <RxCross2 />
+          </button>
+        </div>
+
+        <div className="subscription-content">
+          {/* Current Plan */}
+          <div className="current-plan-card">
+            <div className="current-plan-header">
+              <h3>Current Plan</h3>
+              <div className="renewal-badge">
+                Renews {plansData.current_plan?.title?.toLowerCase() || ""}
+              </div>
+            </div>
+            <div className="current-plan-price">
+              ₹{plansData.current_plan?.per_month} / month
+            </div>
+            <div className="current-plan-dates">
+              <div className="plan-duration-text">
+                <span className="calendar-icon">
+                  <Image src={b2cWhiteCalander} alt="help" width={20} height={20} />
+                </span>
+                {formatDate(plansData.current_plan?.current_start)} - {formatDate(plansData.current_plan?.current_end)}
+              </div>
+            </div>
+            <div className="next-renewal">
+              Next renewal date :{" "}
+              <span style={{ fontWeight: "700" }}>
+                {formatDate(dayjs.unix(plansData.current_plan?.charge_at).add(1, "day").unix())}
+              </span>
+            </div>
+          </div>
+
+          {/* Popular Plans */}
+          <div className="popular-plans-header">
+            <h3>Popular plans</h3>
+          </div>
+          {plansData.available_plans
+            ?.slice()
+            .sort((a, b) => {
+              const order = { yearly: 1, half_yearly: 2, quarterly: 3 };
+              return (order[a.name] || 99) - (order[b.name] || 99);
+            })
+            .map((plan) => (
+              <div
+                key={plan.name}
+                className={`subscription-card ${plan.name.replace("_", "-")}-card ${selectedPlan === plan.name ? "active" : ""}`}
+                onClick={() => onSelectPlan(plan.name)}
+              >
+                <div className="subscription-card-left">
+                  <h3>{plan.title}</h3>
+                  <p className="duration">{plan.config?.duration_months} Months</p>
+                  <p className="savings">
+                    You save{" "}
+                    <span className="percentage">
+                      ₹{plan.config?.original_price && plan.config?.discounted_price
+                        ? plan.config.original_price - plan.config.discounted_price
+                        : 0}{" "}
+                      ({plan.config?.original_price && plan.config?.discounted_price
+                        ? Math.round(
+                            ((plan.config.original_price - plan.config.discounted_price) /
+                              plan.config.original_price) *
+                              100
+                          )
+                        : 0}
+                      % off)
+                    </span>
+                  </p>
+                </div>
+                <div className="card-right">
+                  {plan.name === "yearly" && (
+                    <div className="best-value-badge">
+                      <Image src={BestValue} alt="Best Value" width={120} height={70} />
+                    </div>
+                  )}
+                  <div className="pricing-box">
+                    <div className="original-price-container">
+                      <span className="original-price">₹{plan.config?.original_price}</span>
+                      <Image src={Originalpriceline} alt="strikethrough" width={60} height={8} className="price-strikethrough-img" />
+                    </div>
+                    <div className="price-current-container">
+                      <div className="current-price">₹{plan.config?.discounted_price}</div>
+                      <div className="per-month">
+                        ₹{plan.config?.discounted_price && plan.config?.duration_months
+                          ? Math.round(plan.config.discounted_price / plan.config.duration_months)
+                          : "-"}{" "}
+                        / month
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          {plansData?.amount > 0 && (
+            <div className="early-bird-offer">
+              <p style={{ fontWeight: "700", color: "#8AB424" }}>
+                As part of your upgrade, a prorated refund of ₹{plansData?.amount} will be processed based on the unused time remaining on your current subscription.
+              </p>
+            </div>
+          )}
+
+          <div className="total-section">
+            <div className="total-line">
+              <span>Total (incl. taxes)</span>
+              <span className="total-amount">
+                ₹
+                {(() => {
+                  const selected =
+                    plansData.available_plans?.find(p => p.name === selectedPlan) ||
+                    plansData.available_plans?.[0];
+
+                  if (!selected || !selected.config) return "-";
+
+                  const currentPlan = plansData.current_plan;
+                  let remainingAmount = 0;
+                  if (
+                    currentPlan &&
+                    currentPlan.current_start &&
+                    currentPlan.current_end &&
+                    currentPlan.discounted_price
+                  ) {
+                    remainingAmount = calculateRemainingAmount(
+                      currentPlan.current_start,
+                      currentPlan.current_end,
+                      currentPlan.discounted_price
+                    );
+                  }
+
+                  const upgradeAmount = selected.config.discounted_price;
+                  return upgradeAmount > 0
+                    ? upgradeAmount
+                    : selected.config.discounted_price;
+                })()}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="popup-footer">
+          <button className="understood-btn" onClick={onPayNow}>Pay Now</button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default UpgradePlanPopup;

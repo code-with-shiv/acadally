@@ -3,6 +3,7 @@ import "../../../../public/style/student.css";
 import React, { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { RxCross2 } from "react-icons/rx";
+import SubscriptionPopup from "../../components/studentcomponent/modal/SubscriptionPopup";
 import TopSvg from "../../../../public/images/studentimg/top-svg.svg";
 import BtmSvg from "../../../../public/images/studentimg/btm-svg.svg";
 import MagicLamp from "../../../../public/images/studentimg/MagicLamp.svg";
@@ -29,6 +30,7 @@ import Originalpriceline from "../../../../public/images/studentimg/originalpric
 import FreetrialOFF from "../../../../public/images/studentimg/freetrialOFF.svg";
 import FreetrialON from "../../../../public/images/studentimg/freetrialON.svg";
 import SubscriptionEnded from "../../../../public/images/studentimg/subscriptionEnded.svg";
+import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/SubscriptionSuccessPopup";
 
 const HomeAssignedChapter = ({
   chapterData,
@@ -86,6 +88,9 @@ const [showCountdown, setShowCountdown] = useState(false);
 const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
 const [selectedPlan, setSelectedPlan] = useState('yearly');
 const [isSubscriptionsData,setIsSubscriptionsData] = useState([]);
+const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(true);
+  const [planData, setPlanData] = useState(null);
+
 const handlePlanSelect = (plan) => {
     setSelectedPlan(plan);
   };
@@ -1953,7 +1958,7 @@ setIsLoader(true);
   </div>
 )} */}
 
-  {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
+  {/* {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
   <div className="popup-overlay">
     <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
       <div className="popup-header" style={{ justifyContent: "flex-start" }}>
@@ -2039,7 +2044,7 @@ setIsLoader(true);
       </div>
     </div>
   </div>
-)}
+)} */}
 {isBoosterPopupOpen && (
         <div className="popup-overlay">
           <div
@@ -2087,6 +2092,27 @@ setIsLoader(true);
           </div>
         </div>
       )}
+
+
+      {isSubscriptionsPopup && (
+  <SubscriptionPopup
+    open={isSubscriptionsPopup}
+    onClose={() => setIsSubscriptionsPopup(false)}
+    plansData={isSubscriptionsData.data}
+    selectedPlan={selectedPlan}
+    onSelectPlan={handlePlanSelect}
+    onPayNow={handlePayNow}
+  />
+)}
+
+{subscribeSuccessfulPopup && planData && (
+<SubscriptionSuccessPopup
+  open={subscribeSuccessfulPopup}
+  onClose={() => setSubscribeSuccessfulPopup(false)}
+  plan={planData} // pass the plan object for the bought plan
+  type="buy"
+/>
+)}
       {isLoader ? <Loader /> : ""}
     </div>
   );

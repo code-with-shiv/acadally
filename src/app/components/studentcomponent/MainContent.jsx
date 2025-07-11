@@ -2,6 +2,7 @@
 import "../../../../public/style/student.css";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import SubscriptionPopup from "../../components/studentcomponent/modal/SubscriptionPopup";
 import { useRouter } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
 import { RxCross2 } from "react-icons/rx";
@@ -31,20 +32,22 @@ import Originalpriceline from "../../../../public/images/studentimg/originalpric
 import FreetrialOFF from "../../../../public/images/studentimg/freetrialOFF.svg";
 import FreetrialON from "../../../../public/images/studentimg/freetrialON.svg";
 import axiosInstance from "../../auth";
-const MainContent = ({courseId}) => {
-  
-  
+import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/SubscriptionSuccessPopup";
+const MainContent = ({ courseId }) => {
   console.log("courseId878787", courseId);
   const [isLoader, setIsLoader] = useState(false);
   const router = useRouter();
-  const[userData,setUserData] = useState([]);
+  const [userData, setUserData] = useState([]);
   const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
   const [reCallUserData, setReCallUserData] = useState(0);
-  const [selectedPlan, setSelectedPlan] = useState('yearly');
-  const [isSubscriptionsData,setIsSubscriptionsData] = useState([]);
+  const [selectedPlan, setSelectedPlan] = useState("yearly");
+  const [isSubscriptionsData, setIsSubscriptionsData] = useState([]);
+  const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(true);
+    const [planData, setPlanData] = useState(null);
+  
   const handlePlanSelect = (plan) => {
-      setSelectedPlan(plan);
-    };
+    setSelectedPlan(plan);
+  };
 
   const [showPopup, setShowPopup] = useState({
     readiness: false,
@@ -56,7 +59,7 @@ const MainContent = ({courseId}) => {
     tree: false,
     master: false,
   });
-  
+
   useEffect(() => {
     // Only add if not already present
     if (!document.getElementById("razorpay-sdk")) {
@@ -70,10 +73,10 @@ const MainContent = ({courseId}) => {
   useEffect(() => {
     const getUserData = () => {
       try {
-        const storedData = localStorage.getItem('userData');
+        const storedData = localStorage.getItem("userData");
         if (storedData) {
           const parsedData = JSON.parse(storedData);
-  
+
           // parsedData.start_on = Math.floor(Date.now() / 1000) - (14 * 24 * 60 * 60) - 1;
           setUserData(parsedData);
         }
@@ -81,33 +84,30 @@ const MainContent = ({courseId}) => {
         console.error("Error loading user data:", error);
       }
     };
-  
+
     getUserData();
   }, []);
-console.log("userData", userData);
+  console.log("userData", userData);
 
   const handleChapterClick = async (chapter) => {
     setIsLoader(true);
-    router.push(
-      `/student/progress?courseid=${courseId}`
-    );
+    router.push(`/student/progress?courseid=${courseId}`);
   };
 
   useEffect(() => {
-  const fetchPlans = async () => {
-    try {
-      const response = await axiosInstance.get("/studentapis/get_plans"
-      );
-      // Handle your response here
-      console.log("Plans:", response.data);
-      setIsSubscriptionsData(response.data);
-    } catch (error) {
-      console.error("Error fetching plans:", error);
-    }
-  };
+    const fetchPlans = async () => {
+      try {
+        const response = await axiosInstance.get("/studentapis/get_plans");
+        // Handle your response here
+        console.log("Plans:", response.data);
+        setIsSubscriptionsData(response.data);
+      } catch (error) {
+        console.error("Error fetching plans:", error);
+      }
+    };
 
-  fetchPlans();
-}, [reCallUserData]);
+    fetchPlans();
+  }, [reCallUserData]);
 
   const handleIconClick = (popupType) => {
     setShowPopup({ ...showPopup, [popupType]: true });
@@ -160,196 +160,234 @@ console.log("userData", userData);
     }));
   };
 
-
-
-
-const checkSubscriptionStatus = async (subscriptionId) => {
-  try {
-    const response = await axiosInstance.get(
-      `/studentapis/get_subscription_status?subscription_id=${subscriptionId}`
-    );
-    return response.data;
-  } catch (error) {
-    console.error("Error checking subscription status:", error);
-    return null;
-  }
-};
-const storePaymentDetails = async (payment_id, signature, subscription_id) => {
-  try {
-    const response = await axiosInstance.post(
-      "/studentapis/store_payment_details",
-      {
-        payment_id,
-        signature,
-        subscription_id,
-      }
-    );
-    return response.data;
-  } catch (error) {
-    console.error("Error storing payment details:", error);
-    return null;
-  }
-};
-
-  
-const handlePayNow = async () => {
-  if (!selectedPlan) return;
-  setIsLoader(true);
-  try {
-    const response = await axiosInstance.post(
-      "/studentapis/create_subscription",
-      { plan_name: selectedPlan }
-    );
-    if (
-      response.data &&
-      response.data.status === "Success" &&
-      response.data.data &&
-      response.data.data.subscription_id &&
-      response.data.data.key_id
-    ) {
-      const subscriptionId = response.data.data.subscription_id;
-
-      // Open Razorpay Checkout
-      const razorpayOptions = {
-        key: response.data.data.key_id,
-        subscription_id: subscriptionId,
-        name: response.data.data.user_details.name,
-        description: response.data.data.plan_details.description,
-        // image: "/logo.png",
-        handler: async function (paymentResponse) {
-          // Call store_payment_details API after payment
-          console.log("Payment Response:", paymentResponse);
-          const { razorpay_payment_id, razorpay_signature, razorpay_subscription_id } = paymentResponse;
-          // const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
-
-          // const storeResult = await storePaymentDetails(
-          //   razorpay_payment_id,
-          //   razorpay_signature,
-          //   razorpay_subscription_id
-          // );
-          // if (storeResult && storeResult.status === "Success") {
-          //   alert("Payment successful and details stored!");
-          // } else {
-          //   alert("Payment received, but failed to store payment details.");
-          // }
-
-          if (razorpay_payment_id && razorpay_signature && razorpay_subscription_id) {
-    const storeResult = await storePaymentDetails(
-      razorpay_payment_id,
-      razorpay_signature,
-      razorpay_subscription_id
-    );
-    if (storeResult && storeResult.status == "Success") {
-      alert("Payment successful and details stored!");
-    } else {
-      alert("Payment received, but failed to store payment details.");
-    }
-
-     // Call checkSubscriptionStatus after 2 seconds
-    setTimeout(async () => {
-      const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
-      console.log("Subscription Status after 2s:", statusData);
-      // Optionally, handle statusData here (show alert, update UI, etc.)
-  
-setIsLoader(true);
+  const checkSubscriptionStatus = async (subscriptionId) => {
     try {
-        const response = await axiosInstance.get('/studentapis/fetch_user_detail');
-        if (response.data.status == "SUCCESS") {
-          
-          localStorage.setItem('userData', JSON.stringify(response.data.data));
-          setReCallUserData(prev => (prev === 1 ? 0 : 1));
-          // Optionally: setUserData(response.data.data);
-        } else {
-          // Optionally handle error
-        }
-      } catch (err) {
-        console.error("Error fetching user details:", err);
-      }finally{
-        setIsLoader(false);
-      }
-
-        }, 2000);
-    // Optionally, check subscription status here if needed
-    // const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
-  } else {
-    alert("Payment was not successful.");
-  }
-        },
-        prefill: {
-          name: response.data.data.user_details.name,
-          email: response.data.data.user_details.email,
-          contact: response.data.data.user_details.phone,
-        },
-        theme: {
-          color: "#FF8A00",
-        },
-      };
-      const rzp = new window.Razorpay(razorpayOptions);
-      rzp.open();
-      setIsSubscriptionsPopup(false);
-    } else {
-      alert("Failed to create subscription. Please try again.");
+      const response = await axiosInstance.get(
+        `/studentapis/get_subscription_status?subscription_id=${subscriptionId}`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error checking subscription status:", error);
+      return null;
     }
-  } catch (error) {
-    alert("Error creating subscription. Please try again.");
-    console.error(error);
-  } finally {
-    setIsLoader(false);
-  }
-};
+  };
+  const storePaymentDetails = async (
+    payment_id,
+    signature,
+    subscription_id
+  ) => {
+    try {
+      const response = await axiosInstance.post(
+        "/studentapis/store_payment_details",
+        {
+          payment_id,
+          signature,
+          subscription_id,
+        }
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error storing payment details:", error);
+      return null;
+    }
+  };
+
+  const handlePayNow = async () => {
+    if (!selectedPlan) return;
+    setIsLoader(true);
+    try {
+      const response = await axiosInstance.post(
+        "/studentapis/create_subscription",
+        { plan_name: selectedPlan }
+      );
+      if (
+        response.data &&
+        response.data.status === "Success" &&
+        response.data.data &&
+        response.data.data.subscription_id &&
+        response.data.data.key_id
+      ) {
+        const subscriptionId = response.data.data.subscription_id;
+
+        // Open Razorpay Checkout
+        const razorpayOptions = {
+          key: response.data.data.key_id,
+          subscription_id: subscriptionId,
+          name: response.data.data.user_details.name,
+          description: response.data.data.plan_details.description,
+          // image: "/logo.png",
+          handler: async function (paymentResponse) {
+            // Call store_payment_details API after payment
+            console.log("Payment Response:", paymentResponse);
+            const {
+              razorpay_payment_id,
+              razorpay_signature,
+              razorpay_subscription_id,
+            } = paymentResponse;
+            // const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
+
+            // const storeResult = await storePaymentDetails(
+            //   razorpay_payment_id,
+            //   razorpay_signature,
+            //   razorpay_subscription_id
+            // );
+            // if (storeResult && storeResult.status === "Success") {
+            //   alert("Payment successful and details stored!");
+            // } else {
+            //   alert("Payment received, but failed to store payment details.");
+            // }
+
+            if (
+              razorpay_payment_id &&
+              razorpay_signature &&
+              razorpay_subscription_id
+            ) {
+              const storeResult = await storePaymentDetails(
+                razorpay_payment_id,
+                razorpay_signature,
+                razorpay_subscription_id
+              );
+              if (storeResult && storeResult.status == "Success") {
+                alert("Payment successful and details stored!");
+              } else {
+                alert("Payment received, but failed to store payment details.");
+              }
+
+              // Call checkSubscriptionStatus after 2 seconds
+              setTimeout(async () => {
+                const statusData = await checkSubscriptionStatus(
+                  razorpay_subscription_id
+                );
+                console.log("Subscription Status after 2s:", statusData);
+                // Optionally, handle statusData here (show alert, update UI, etc.)
+
+                setIsLoader(true);
+                try {
+                  const response = await axiosInstance.get(
+                    "/studentapis/fetch_user_detail"
+                  );
+                  if (response.data.status == "SUCCESS") {
+                    localStorage.setItem(
+                      "userData",
+                      JSON.stringify(response.data.data)
+                    );
+                    setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+                    // Optionally: setUserData(response.data.data);
+                  } else {
+                    // Optionally handle error
+                  }
+                } catch (err) {
+                  console.error("Error fetching user details:", err);
+                } finally {
+                  setIsLoader(false);
+                }
+              }, 2000);
+              // Optionally, check subscription status here if needed
+              // const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
+            } else {
+              alert("Payment was not successful.");
+            }
+          },
+          prefill: {
+            name: response.data.data.user_details.name,
+            email: response.data.data.user_details.email,
+            contact: response.data.data.user_details.phone,
+          },
+          theme: {
+            color: "#FF8A00",
+          },
+        };
+        const rzp = new window.Razorpay(razorpayOptions);
+        rzp.open();
+        setIsSubscriptionsPopup(false);
+      } else {
+        alert("Failed to create subscription. Please try again.");
+      }
+    } catch (error) {
+      alert("Error creating subscription. Please try again.");
+      console.error(error);
+    } finally {
+      setIsLoader(false);
+    }
+  };
 
   return (
     <div className="mainContent">
-
-{userData && userData.is_b2c == true && userData.free == true && userData.subscription_id == null &&(
-    <div className="fixed-trial-banner">
-        <div className="trial-banner-container">
-          <div className="trial-banner-left">
-            <Image
-              src={FreeTrialHomebanner}
-              alt="Free Trial"
-              width={80}
-              height={80}
-            />
-            <div className="trial-text">
-              <h3>Free Trial Active</h3>
-              <p>Limited Content Available</p>
+      {userData &&
+        userData.is_b2c == true &&
+        userData.free == true &&
+        userData.subscription_id == null && (
+          <div className="fixed-trial-banner">
+            <div className="trial-banner-container">
+              <div className="trial-banner-left">
+                <Image
+                  src={FreeTrialHomebanner}
+                  alt="Free Trial"
+                  width={80}
+                  height={80}
+                />
+                <div className="trial-text">
+                  <h3>Free Trial Active</h3>
+                  <p>Limited Content Available</p>
+                </div>
+              </div>
+              <div className="trial-banner-right">
+                {/* <p>14 Days Left</p> */}
+                {/* <p>14 days left</p> */}
+                <button
+                  className="cancel-btn"
+                  style={{ fontSize: "12px", width: "120px" }}
+                  onClick={() => setIsSubscriptionsPopup(true)}
+                >
+                  Subscribe Now
+                </button>
+              </div>
             </div>
           </div>
-          <div className="trial-banner-right">
-            {/* <p>14 Days Left</p> */}
-            {/* <p>14 days left</p> */}
-            <button className="cancel-btn" style={{fontSize:'12px', width:'120px'}} onClick={() => setIsSubscriptionsPopup(true)}>
-              Subscribe Now
-            </button>
-          </div>
-        </div>
-      </div>
-)}
+        )}
 
-      <div className="sticky" style={{
+      <div
+        className="sticky"
+        style={{
           top:
-            userData && userData.is_b2c == true && userData.free == true && userData.subscription_id == null ? "120px"
+            userData &&
+            userData.is_b2c == true &&
+            userData.free == true &&
+            userData.subscription_id == null
+              ? "120px"
               : undefined,
-        }}>
+        }}
+      >
         <div className="progress-head">
           <div className="progress-head-icon">
-            <Image src={Quiz} alt="Readiness" className="progress-show" width={30}
-            height={30} />
+            <Image
+              src={Quiz}
+              alt="Readiness"
+              className="progress-show"
+              width={30}
+              height={30}
+            />
           </div>
           <div>
             <span>Know your Quizzes</span>
-            <div style={{display:'flex', alignItems:'center', gap:'10px'}}>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
               <p>
-              Click on each icon to understand what they represent and how they
-              help your learning journey.
-            </p>
-            {userData?.is_b2c == true && (
-              <button className="cancel-btn" style={{width:'145px', fontSize:'12px', padding:'8px 10px'}} onClick={() => handleChapterClick()}>
-                Start Chapter
-              </button>
-            )}
-              
+                Click on each icon to understand what they represent and how
+                they help your learning journey.
+              </p>
+              {userData?.is_b2c == true && (
+                <button
+                  className="cancel-btn"
+                  style={{
+                    width: "145px",
+                    fontSize: "12px",
+                    padding: "8px 10px",
+                  }}
+                  onClick={() => handleChapterClick()}
+                >
+                  Start Chapter
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -382,12 +420,13 @@ setIsLoader(true);
         <div className="stage">
           <div className="stage-icon2">
             <span onClick={() => handleIconClick("quest")}>
-              <Image 
-              src={Quest} 
-              alt="Quest" 
-              className="progress-icon responsive-img2" 
-              width={70}        
-              height={70}/>
+              <Image
+                src={Quest}
+                alt="Quest"
+                className="progress-icon responsive-img2"
+                width={70}
+                height={70}
+              />
             </span>
             <p>Quest</p>
           </div>
@@ -400,7 +439,12 @@ setIsLoader(true);
             <Image
               src={MagicLamp}
               alt="Magic Lamp"
-              style={{ position: "relative", left: "-35%", top: "-15px" , cursor:'pointer' }}
+              style={{
+                position: "relative",
+                left: "-35%",
+                top: "-15px",
+                cursor: "pointer",
+              }}
               onClick={() => handleIconClick("magicLamp")}
               width={200}
               height={70}
@@ -435,27 +479,35 @@ setIsLoader(true);
       <div className="sticky">
         <div className="progress-head">
           <div className="progress-head-icon">
-            <Image 
-            src={TreeIcon} 
-            alt="Readiness" 
-            className="progress-show" 
-            width={30}
-            height={30}/>
+            <Image
+              src={TreeIcon}
+              alt="Readiness"
+              className="progress-show"
+              width={30}
+              height={30}
+            />
           </div>
           <div>
             <span>Know your Progress</span>
-            <div style={{display:'flex', alignItems:'center', gap:'10px'}}>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
               <p>
-                Click on each icon to understand these growth stages and what they
-                represent in your learning journey.
+                Click on each icon to understand these growth stages and what
+                they represent in your learning journey.
               </p>
               {userData?.is_b2c == true && (
-                <button className="cancel-btn" style={{width:'145px', fontSize:'12px', padding:'8px 10px'}} onClick={() => handleChapterClick()}>
+                <button
+                  className="cancel-btn"
+                  style={{
+                    width: "145px",
+                    fontSize: "12px",
+                    padding: "8px 10px",
+                  }}
+                  onClick={() => handleChapterClick()}
+                >
                   Start Chapter
                 </button>
               )}
             </div>
-            
           </div>
         </div>
       </div>
@@ -463,12 +515,13 @@ setIsLoader(true);
         <div className="stage">
           <div className="stage-icon1">
             <span onClick={() => handleIconClick("sapling")}>
-              <Image 
-              src={Sapling} 
-              alt="Sapling" 
-              className="progress-icon responsive-img2"
-              width={70}
-              height={70} />
+              <Image
+                src={Sapling}
+                alt="Sapling"
+                className="progress-icon responsive-img2"
+                width={70}
+                height={70}
+              />
             </span>
             <p>Beginner</p>
           </div>
@@ -481,12 +534,13 @@ setIsLoader(true);
         <div className="stage" style={{ top: "-40px" }}>
           <div className="stage-icon2">
             <span onClick={() => handleIconClick("plant")}>
-              <Image 
-              src={Plant} 
-              alt="Plant" 
-              className="progress-icon responsive-img2" 
-              width={70}
-              height={70}/>
+              <Image
+                src={Plant}
+                alt="Plant"
+                className="progress-icon responsive-img2"
+                width={70}
+                height={70}
+              />
             </span>
             <p>Developing</p>
           </div>
@@ -499,12 +553,13 @@ setIsLoader(true);
         <div className="stage" style={{ top: "-100px" }}>
           <div className="stage-icon1">
             <span onClick={() => handleIconClick("tree")}>
-              <Image 
-              src={Tree} 
-              alt="Tree" 
-              className="progress-icon responsive-img2" 
-              width={70}
-              height={70}/>
+              <Image
+                src={Tree}
+                alt="Tree"
+                className="progress-icon responsive-img2"
+                width={70}
+                height={70}
+              />
             </span>
             <p>Proficient</p>
           </div>
@@ -517,186 +572,234 @@ setIsLoader(true);
         <div className="stage" style={{ top: "-120px", left: "20px" }}>
           <div className="stage-icon2">
             <span onClick={() => handleIconClick("master")}>
-              <Image 
-              src={Master} 
-              alt="Master" 
-              className="progress-icon responsive-img2" 
-              width={70}
-              height={70}/>
+              <Image
+                src={Master}
+                alt="Master"
+                className="progress-icon responsive-img2"
+                width={70}
+                height={70}
+              />
             </span>
             <p>Master</p>
           </div>
         </div>
       </div>
 
-
-{isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
-  <div className="popup-overlay">
-    <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
-      <div className="popup-header" style={{ justifyContent: "flex-start" }}>
-        <h2>Subscriptions</h2>
-        <button className="close-btn" onClick={() => setIsSubscriptionsPopup(false)}>
-          <RxCross2 />
-        </button>
-      </div>
-      <div className="subscription-content">
-        <div className="early-bird-offer">
-          <p>
-            Upto <span className="discount-text">60% off</span> on Early Bird Offers!
-          </p>
-        </div>
-        {/* {isSubscriptionsData?.data?.available_plans.map((plan) => (
-          <div
-            key={plan.name}
-            className={`subscription-card ${plan.name.replace("_", "-")}-card ${selectedPlan === plan.name ? "active" : ""}`}
-            onClick={() => handlePlanSelect(plan.name)}
-          >
-            <div className="subscription-card-left">
-              <h3>{plan.title}</h3>
-              <p className="duration">{plan.config.duration_months} Months</p>
-              <p className="savings">
-                You save{" "}
-                <span className="percentage">
-                  ₹{plan.config.original_price - plan.config.discounted_price} (
-                  {Math.round(
-                    ((plan.config.original_price - plan.config.discounted_price) /
-                      plan.config.original_price) *
-                      100
-                  )}
-                  % off)
-                </span>
-              </p>
-            </div>
-            <div className="card-right">
-              {plan.name === "yearly" && (
-                <div className="best-value-badge">
-                  <Image src={BestValue} alt="Best Value" width={120} height={70} />
-                </div>
-              )}
-              <div className="pricing-box">
-                <div className="original-price-container">
-                  <span className="original-price">₹{plan.config.original_price.toLocaleString()}</span>
-                  <Image
-                    src={Originalpriceline}
-                    alt="strikethrough"
-                    width={60}
-                    height={8}
-                    className="price-strikethrough-img"
-                  />
-                </div>
-                <div className="price-current-container">
-                  <div className="current-price">₹{plan.config.discounted_price.toLocaleString()}</div>
-                  <div className="per-month">₹{plan.per_month} / month</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        ))} */}
-        {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
-  <div className="popup-overlay">
-    <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
-      <div className="popup-header" style={{ justifyContent: "flex-start" }}>
-        <h2>Subscriptions</h2>
-        <button className="close-btn" onClick={() => setIsSubscriptionsPopup(false)}>
-          <RxCross2 />
-        </button>
-      </div>
-      <div className="subscription-content">
-        <div className="early-bird-offer">
-          <p>
-            Upto <span className="discount-text">60% off</span> on Early Bird Offers!
-          </p>
-        </div>
-        {isSubscriptionsData?.data?.available_plans
-          .slice() // Make a copy to avoid mutating original
-          .sort((a, b) => {
-            const order = { yearly: 1, half_yearly: 2, quarterly: 3 };
-            return (order[a.name] || 99) - (order[b.name] || 99);
-          })
-          .map((plan) => (
+      {/* {isSubscriptionsPopup &&
+        isSubscriptionsData &&
+        isSubscriptionsData.data &&
+        isSubscriptionsData.data.available_plans && (
+          <div className="popup-overlay">
             <div
-              key={plan.name}
-              className={`subscription-card ${plan.name.replace("_", "-")}-card ${selectedPlan === plan.name ? "active" : ""}`}
-              onClick={() => handlePlanSelect(plan.name)}
+              className="quiz-popup-box"
+              style={{ minWidth: "500px", maxHeight: "95vh" }}
             >
-              <div className="subscription-card-left">
-                <h3>{plan.title}</h3>
-                <p className="duration">{plan.config.duration_months} Months</p>
-                <p className="savings">
-                  You save{" "}
-                  <span className="percentage">
-                    ₹{plan.config.original_price - plan.config.discounted_price} (
-                    {Math.round(
-                      ((plan.config.original_price - plan.config.discounted_price) /
-                        plan.config.original_price) *
-                        100
-                    )}
-                    % off)
-                  </span>
-                </p>
+              <div
+                className="popup-header"
+                style={{ justifyContent: "flex-start" }}
+              >
+                <h2>Subscriptions</h2>
+                <button
+                  className="close-btn"
+                  onClick={() => setIsSubscriptionsPopup(false)}
+                >
+                  <RxCross2 />
+                </button>
               </div>
-              <div className="card-right">
-                {plan.name === "yearly" && (
-                  <div className="best-value-badge">
-                    <Image src={BestValue} alt="Best Value" width={120} height={70} />
-                  </div>
-                )}
-                <div className="pricing-box">
-                  <div className="original-price-container">
-                    <span className="original-price">₹{plan.config.original_price.toLocaleString()}</span>
-                    <Image
-                      src={Originalpriceline}
-                      alt="strikethrough"
-                      width={60}
-                      height={8}
-                      className="price-strikethrough-img"
-                    />
-                  </div>
-                  <div className="price-current-container">
-                    <div className="current-price">₹{plan.config.discounted_price.toLocaleString()}</div>
-                    <div className="per-month">₹{plan.per_month} / month</div>
+              <div className="subscription-content">
+                <div className="early-bird-offer">
+                  <p>
+                    Upto <span className="discount-text">60% off</span> on Early
+                    Bird Offers!
+                  </p>
+                </div>
+                {isSubscriptionsPopup &&
+                  isSubscriptionsData &&
+                  isSubscriptionsData.data &&
+                  isSubscriptionsData.data.available_plans && (
+                    <div className="popup-overlay">
+                      <div
+                        className="quiz-popup-box"
+                        style={{ minWidth: "500px", maxHeight: "95vh" }}
+                      >
+                        <div
+                          className="popup-header"
+                          style={{ justifyContent: "flex-start" }}
+                        >
+                          <h2>Subscriptions</h2>
+                          <button
+                            className="close-btn"
+                            onClick={() => setIsSubscriptionsPopup(false)}
+                          >
+                            <RxCross2 />
+                          </button>
+                        </div>
+                        <div className="subscription-content">
+                          <div className="early-bird-offer">
+                            <p>
+                              Upto{" "}
+                              <span className="discount-text">60% off</span> on
+                              Early Bird Offers!
+                            </p>
+                          </div>
+                          {isSubscriptionsData?.data?.available_plans
+                            .slice() // Make a copy to avoid mutating original
+                            .sort((a, b) => {
+                              const order = {
+                                yearly: 1,
+                                half_yearly: 2,
+                                quarterly: 3,
+                              };
+                              return (
+                                (order[a.name] || 99) - (order[b.name] || 99)
+                              );
+                            })
+                            .map((plan) => (
+                              <div
+                                key={plan.name}
+                                className={`subscription-card ${plan.name.replace(
+                                  "_",
+                                  "-"
+                                )}-card ${
+                                  selectedPlan === plan.name ? "active" : ""
+                                }`}
+                                onClick={() => handlePlanSelect(plan.name)}
+                              >
+                                <div className="subscription-card-left">
+                                  <h3>{plan.title}</h3>
+                                  <p className="duration">
+                                    {plan.config.duration_months} Months
+                                  </p>
+                                  <p className="savings">
+                                    You save{" "}
+                                    <span className="percentage">
+                                      ₹
+                                      {plan.config.original_price -
+                                        plan.config.discounted_price}{" "}
+                                      (
+                                      {Math.round(
+                                        ((plan.config.original_price -
+                                          plan.config.discounted_price) /
+                                          plan.config.original_price) *
+                                          100
+                                      )}
+                                      % off)
+                                    </span>
+                                  </p>
+                                </div>
+                                <div className="card-right">
+                                  {plan.name === "yearly" && (
+                                    <div className="best-value-badge">
+                                      <Image
+                                        src={BestValue}
+                                        alt="Best Value"
+                                        width={120}
+                                        height={70}
+                                      />
+                                    </div>
+                                  )}
+                                  <div className="pricing-box">
+                                    <div className="original-price-container">
+                                      <span className="original-price">
+                                        ₹
+                                        {plan.config.original_price.toLocaleString()}
+                                      </span>
+                                      <Image
+                                        src={Originalpriceline}
+                                        alt="strikethrough"
+                                        width={60}
+                                        height={8}
+                                        className="price-strikethrough-img"
+                                      />
+                                    </div>
+                                    <div className="price-current-container">
+                                      <div className="current-price">
+                                        ₹
+                                        {plan.config.discounted_price.toLocaleString()}
+                                      </div>
+                                      <div className="per-month">
+                                        ₹{plan.per_month} / month
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          <div className="total-section">
+                            <div className="total-line">
+                              <span>Total (incl. taxes)</span>
+                              <span className="total-amount">
+                                ₹
+                                {(() => {
+                                  const selected =
+                                    isSubscriptionsData?.data?.available_plans.find(
+                                      (p) => p.name === selectedPlan
+                                    );
+                                  return selected
+                                    ? selected.config.discounted_price.toLocaleString()
+                                    : "";
+                                })()}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="popup-footer">
+                          <button
+                            className="understood-btn"
+                            onClick={handlePayNow}
+                          >
+                            Pay Now
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                <div className="total-section">
+                  <div className="total-line">
+                    <span>Total (incl. taxes)</span>
+                    <span className="total-amount">
+                      ₹
+                      {(() => {
+                        const selected =
+                          isSubscriptionsData?.data?.available_plans.find(
+                            (p) => p.name === selectedPlan
+                          );
+                        return selected
+                          ? selected.config.discounted_price.toLocaleString()
+                          : "";
+                      })()}
+                    </span>
                   </div>
                 </div>
               </div>
+              <div className="popup-footer">
+                <button className="understood-btn" onClick={handlePayNow}>
+                  Pay Now
+                </button>
+              </div>
             </div>
-          ))}
-        <div className="total-section">
-          <div className="total-line">
-            <span>Total (incl. taxes)</span>
-            <span className="total-amount">
-              ₹
-              {(() => {
-                const selected = isSubscriptionsData?.data?.available_plans.find((p) => p.name === selectedPlan);
-                return selected ? selected.config.discounted_price.toLocaleString() : "";
-              })()}
-            </span>
           </div>
-        </div>
-      </div>
-      <div className="popup-footer">
-        <button className="understood-btn" onClick={handlePayNow}>Pay Now</button>
-      </div>
-    </div>
-  </div>
+        )} */}
+
+         {isSubscriptionsPopup && (
+  <SubscriptionPopup
+    open={isSubscriptionsPopup}
+    onClose={() => setIsSubscriptionsPopup(false)}
+    plansData={isSubscriptionsData.data}
+    selectedPlan={selectedPlan}
+    onSelectPlan={handlePlanSelect}
+    onPayNow={handlePayNow}
+  />
 )}
-        <div className="total-section">
-          <div className="total-line">
-            <span>Total (incl. taxes)</span>
-            <span className="total-amount">
-              ₹
-              {(() => {
-                const selected = isSubscriptionsData?.data?.available_plans.find((p) => p.name === selectedPlan);
-                return selected ? selected.config.discounted_price.toLocaleString() : "";
-              })()}
-            </span>
-          </div>
-        </div>
-      </div>
-      <div className="popup-footer">
-        <button className="understood-btn" onClick={handlePayNow}>Pay Now</button>
-      </div>
-    </div>
-  </div>
+
+
+{subscribeSuccessfulPopup && planData && (
+<SubscriptionSuccessPopup
+  open={subscribeSuccessfulPopup}
+  onClose={() => setSubscribeSuccessfulPopup(false)}
+  plan={planData} // pass the plan object for the bought plan
+  type="buy"
+/>
 )}
 
       {/* Popups Section */}
@@ -705,8 +808,11 @@ setIsLoader(true);
       )}
       {showPopup.quest && <QuestPopupBox handleClosePopup={handleClosePopup} />}
       {showPopup.milestone && (
-        <MilestonePopupBox handleClosePopup={handleClosePopup} userData={userData} 
-        handleChapterClick={handleChapterClick} />
+        <MilestonePopupBox
+          handleClosePopup={handleClosePopup}
+          userData={userData}
+          handleChapterClick={handleChapterClick}
+        />
       )}
       {showPopup.magicLamp && (
         <MagicLampPopupBox handleClosePopup={handleClosePopup} />
@@ -717,11 +823,13 @@ setIsLoader(true);
       {showPopup.plant && <PlantPopupBox handleClosePopup={handleClosePopup} />}
       {showPopup.tree && <TreePopupBox handleClosePopup={handleClosePopup} />}
       {showPopup.master && (
-        <MasterPopupBox handleClosePopup={handleClosePopup}  
-        userData={userData} 
-        handleChapterClick={handleChapterClick}/>
+        <MasterPopupBox
+          handleClosePopup={handleClosePopup}
+          userData={userData}
+          handleChapterClick={handleChapterClick}
+        />
       )}
-       {isLoader ? <Loader /> : ""}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 };
@@ -789,11 +897,7 @@ const QuestPopupBox = ({ handleClosePopup }) => (
         </button>
       </div>
       <div className="notassignedpopupimg">
-        <Image
-          src={Quest}
-          alt="QuestPopup"
-          className="progress-popup-icon"
-        />
+        <Image src={Quest} alt="QuestPopup" className="progress-popup-icon" />
       </div>
       <div className="popup-content">
         <p>A Quest assesses your understanding of a topic. </p>
@@ -819,7 +923,11 @@ const QuestPopupBox = ({ handleClosePopup }) => (
 {
   /* Milestone Popup */
 }
-const MilestonePopupBox = ({ handleClosePopup , userData , handleChapterClick }) => (
+const MilestonePopupBox = ({
+  handleClosePopup,
+  userData,
+  handleChapterClick,
+}) => (
   <div className="popup-overlay">
     <div className="popup-box">
       <div className="popup-header">
@@ -849,12 +957,14 @@ const MilestonePopupBox = ({ handleClosePopup , userData , handleChapterClick })
       </div>
       <div className="popup-footer">
         <button
-          onClick={() => {userData?.is_b2c == false ? handleClosePopup("milestone") : handleChapterClick()}}
+          onClick={() => {
+            userData?.is_b2c == false
+              ? handleClosePopup("milestone")
+              : handleChapterClick();
+          }}
           className="understood-btn"
         >
-          {userData?.is_b2c == false ? (
-            "I Understand "
-          ) : "Start Chapter"}
+          {userData?.is_b2c == false ? "I Understand " : "Start Chapter"}
         </button>
         <div className="three-dots">
           <div className="dot"></div>
@@ -1078,7 +1188,7 @@ const TreePopupBox = ({ handleClosePopup }) => (
 {
   /* Proficient Popup */
 }
-const MasterPopupBox = ({ handleClosePopup , userData , handleChapterClick  }) => (
+const MasterPopupBox = ({ handleClosePopup, userData, handleChapterClick }) => (
   <div className="popup-overlay">
     <div className="popup-box">
       <div className="popup-header">
@@ -1110,12 +1220,14 @@ const MasterPopupBox = ({ handleClosePopup , userData , handleChapterClick  }) =
       </div>
       <div className="popup-footer">
         <button
-          onClick={() => {userData?.is_b2c == false ? handleClosePopup("master") : handleChapterClick()}}
+          onClick={() => {
+            userData?.is_b2c == false
+              ? handleClosePopup("master")
+              : handleChapterClick();
+          }}
           className="understood-btn"
         >
-          {userData?.is_b2c == false ? (
-            "I Understand "
-          ) : "Start Chapter"}
+          {userData?.is_b2c == false ? "I Understand " : "Start Chapter"}
         </button>
         <div className="three-dots">
           <div className="dot"></div>
@@ -1124,8 +1236,6 @@ const MasterPopupBox = ({ handleClosePopup , userData , handleChapterClick  }) =
         </div>
       </div>
     </div>
-
-    
   </div>
 );
 
