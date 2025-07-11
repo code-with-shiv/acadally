@@ -35,13 +35,14 @@ import RightArrow from "../../../../public/images/teacher/rightArrow.svg";
 import NoChapter from '../../../../public/images/teacher/NoChapter.svg';
 import NoTopic from '../../../../public/images/teacher/NoTopic.svg';
 import LockedPaa from '../../../../public/images/teacher/paaLock.svg';
-
+import PaaChest from '../../../../public/images/teacher/PaaChest.svg';
 
 
 import { FiChevronUp } from 'react-icons/fi';
 import { getChapter_Crq_Performance, getChapterPerformance, getChapterPerformanceBreakdown, getChapterTopicPerformance, chapter_subtopic_student_attempts, chapter_student_performance_breakdown , get_student_insights , get_student_insights_pdf} from '../../api/teacherAPI';
 import ClassDropdown from "./ClassDropdown";
 import ProficiencyPopupModal from './modals/ProficiencyPopupModal';
+import SubtopicBox from './modals/SubtopicBox';
 
 
 const RedinessPerformance = () => {
@@ -77,6 +78,7 @@ const RedinessPerformance = () => {
                 buttonRef.current && !buttonRef.current.contains(event.target)
             ) {
                 setIsTooltipVisible(false);
+                setActiveSubtopicId(null);
             }
         };
 
@@ -269,7 +271,7 @@ const RedinessPerformance = () => {
         if (selectedChapter === "readiness") {
         } else {
             setStudentPopupOpen(true);
-
+            setActiveSubtopicId(null); 
             try {
                 const response = await chapter_student_performance_breakdown(class_id, course_id, chapter_id, student_id);
 
@@ -401,433 +403,6 @@ const RedinessPerformance = () => {
     const toggleSubtopic = (id) => {
         setActiveSubtopicId(prevId => (prevId === id ? null : id));
     };
-
-
-    const SubtopicBox = ({ status, title, id, activeSubtopicId, toggleSubtopic, paaFeedback, preCategory }) => {
-        return (
-            <div className={`BoosterReportsubtopic ${status.toLowerCase()}`} style={{ marginBottom: '10px', cursor: 'pointer' }} 
-            onClick={status.toLowerCase() !== 'unattempted' ? () => toggleSubtopic(id) : null}
-            // onClick={() => toggleSubtopic(id)}
-            >
-                <div className="dfa g5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span className="subtopic-line" style={{ height: '50px' }}></span>
-                        <p className="df g5">
-                            <span style={{ fontSize: '14px' }}>{title}</span>
-                                {preCategory ? (
-                                    <div className="popup-student-info" style={{gap:'15px'}}>
-                                        <span className={`status-badge ${preCategory.toLowerCase()}`} style={{width:'110px'}}>
-                                            {preCategory.charAt(0).toUpperCase() + preCategory.slice(1)}
-                                        </span>
-                                        <span><Image src={RightArrow} alt="Arrow" width={25} height={25} /></span>
-                                        <span className={`status-badge ${status.toLowerCase()}`}>
-                                            {status.charAt(0).toUpperCase() + status.slice(1)}
-                                        </span>
-                                    </div>
-                                ) : (
-                                    <div className="popup-student-info" style={{gap:'15px'}}>
-                                        <span className={`status-badge ${status.toLowerCase()}`} style={{width:'110px'}}>
-                                            {status.charAt(0).toUpperCase() + status.slice(1)}
-                                        </span>
-                                    </div>
-                                )}
-                            </p>
-                        </div>
-
-                    {status.toLowerCase() !== 'unattempted' && (
-                    <div
-                        className="subtopic-toggle-icon"
-                        style={{ cursor: 'pointer', fontSize: '24px' }}
-                    >
-                        {activeSubtopicId === id ? <FiChevronUp /> : <FiChevronDown />}
-                    </div>
-                    )}
-                </div>
-
-                {activeSubtopicId === id && (
-                    <div className="subtopic-content" style={{ gap: '10px' }}>
-                        {paaFeedback?.map((feedback, feedbackIndex) => (
-                            <div key={feedbackIndex} style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                                {/* Parent Learning Unit */}
-                                <div className="d-flex feedback-needscard1">
-                                <div 
-                                    className={`booster-feedback-topcard1
-                                    ${
-                                    feedback?.enable == false
-                                        ? "lockedPaa-card"
-                                        : feedback?.tag === "Proficient"
-                                        ? feedback?.lu_id === borderCardLu
-                                        ? "proficient-card proficient-card-border"
-                                        : "proficient-card"
-                                        : feedback?.tag === "Need Practice"
-                                        ? feedback?.lu_id === borderCardLu
-                                        ? "needspractice-card needspractice-card-border"
-                                        : "needspractice-card"
-                                        : ""
-                                    }`}
-                                    >
-                                        <div className="dfac1">
-                                            <div className="paa-tag-button">
-                                                <div>
-                                                    {feedback?.enable === true ? (
-                                                        feedback?.tag && (
-                                                            <button className={feedback.tag === "Proficient" ? "reportBtnProficient" : feedback.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
-                                                                {feedback.tag}
-                                                            </button>
-                                                        )
-                                                    ) : (
-                                                        <button className="reportBtnlockedPaa">
-                                                            Locked
-                                                        </button>
-                                                    )}
-                                                </div>
-                                                <div>
-                                                    {feedback?.enable == false && (
-                                                        <Image src={LockedPaa} width={30} height={30} />
-                                                    )}
-                                                </div>
-                                            </div>
-                                            
-                                            <p className="topcard-txt">{feedback.lu_name}</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Child Learning Units */}
-                                {Array.isArray(feedback.child) &&
-                                    feedback.child.map((child, childIndex) => (
-
-                                        <div key={childIndex} >
-                                            {childIndex == 0 && (
-                                                <div className="d-flex feedback-needscard1">
-                                                    <div className="flexarrow" style={{ top: "-10px", left: "5px" }} >
-                                                        <Image src={BoosterUpArrow} alt="Coin Icon" width={70} height={70} />
-                                                    </div>
-                                                    <div
-                                                        className={`${
-                                                            {
-                                                            0: "booster-feedback-topcard3 ",
-                                                            1: "booster-feedback-topcard4 ",
-                                                            2: "booster-feedback-topcard5 ",
-                                                            }[childIndex] || ""
-                                                        } ${
-                                                            child?.enable == false
-                                                            ? "lockedPaa-card"
-                                                            : child?.tag == "Proficient"
-                                                            ? child?.lu_id == borderCardLu
-                                                                ? "proficient-card proficient-card-border"
-                                                                : "proficient-card"
-                                                            : child?.tag == "Need Practice"
-                                                            ? child?.lu_id == borderCardLu
-                                                                ? "needspractice-card needspractice-card-border"
-                                                                : "needspractice-card"
-                                                            : ""
-                                                        }`}
-                                                    >
-                                                        <div className="dfac1">
-                                                            <div className="paa-tag-button">
-                                                                <div>
-                                                                    {child?.enable === true ? (
-                                                                        child?.tag && (
-                                                                            <button className={child.tag === "Proficient" ? "reportBtnProficient" : child.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
-                                                                                {child.tag}
-                                                                            </button>
-                                                                        )
-                                                                    ) : (
-                                                                        <button className="reportBtnlockedPaa">
-                                                                            Locked
-                                                                        </button>
-                                                                    )}
-                                                                </div>
-                                                                <div>
-                                                                    {child?.enable == false && (
-                                                                        <Image src={LockedPaa} width={30} height={30} />
-                                                                    )}
-                                                                </div>
-                                                            </div>
-                                                            <p className="topcard-txt">{child.lu_name}</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            )}
-                                            {childIndex > 0 && (
-                                                <div className="d-flex feedback-needscard1">
-                                                    <div className="flexarrow" style={{ top: "-100px", left: "9px", }}>
-                                                        <Image src={BoosterUpBigArrow} alt="Coin Icon" width={70} height={150} />
-                                                    </div>
-
-                                                    <div 
-                                                    className={`booster-feedback-topcard3
-                                                        ${child?.enable == false
-                                                            ? "lockedPaa-card"
-                                                            : child?.tag === "Proficient"
-                                                            ? child?.lu_id === borderCardLu
-                                                            ? "proficient-card proficient-card-border"
-                                                            : "proficient-card"
-                                                            : child?.tag === "Need Practice"
-                                                            ? child?.lu_id === borderCardLu
-                                                            ? "needspractice-card needspractice-card-border"
-                                                            : "needspractice-card"
-                                                            : ""
-                                                        }`}
-                                                    >
-                                                        <div className="dfac1">
-                                                            <div className="paa-tag-button">
-                                                                <div>
-                                                                    {child?.enable === true ? (
-                                                                        child?.tag && (
-                                                                            <button className={child.tag === "Proficient" ? "reportBtnProficient" : child.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
-                                                                                {child.tag}
-                                                                            </button>
-                                                                        )
-                                                                    ) : (
-                                                                        <button className="reportBtnlockedPaa">
-                                                                            Locked
-                                                                        </button>
-                                                                    )}
-                                                                </div>
-                                                                <div>
-                                                                    {child?.enable == false && (
-                                                                        <Image src={LockedPaa} width={30} height={30} />
-                                                                    )}
-                                                                </div>
-                                                            </div>
-                                                            <p className="topcard-txt">{child.lu_name}</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            {/* Grandchild Learning Units */}
-                                            {Array.isArray(child.child) &&
-                                                child.child.map((grandchild, grandchildIndex) => (
-                                                    <div key={grandchildIndex} style={{ display: 'flex', flexDirection: 'column', gap: '10px', margin: '10px 0px' }}>
-
-                                                        {grandchildIndex == 0 && (
-                                                            <div className="d-flex feedback-needscard1">
-                                                                <div className="flexarrow" style={{ top: "-10px", left: "5px" }} >
-                                                                    <Image src={BoosterUpArrow} alt="Coin Icon" width={70} height={70} />
-                                                                </div>
-                                                                <div
-                                                                    className={`${
-                                                                        {
-                                                                        0: "booster-feedback-topcard4 ",
-                                                                        1: "booster-feedback-topcard5 ",
-                                                                        2: "booster-feedback-topcard6 ",
-                                                                        }[grandchildIndex] || ""
-                                                                    } ${
-                                                                        grandchild?.enable == false
-                                                                        ? "lockedPaa-card"
-                                                                        : grandchild?.tag == "Proficient"
-                                                                        ? grandchild?.lu_id == borderCardLu
-                                                                            ? "proficient-card proficient-card-border"
-                                                                            : "proficient-card"
-                                                                        : grandchild?.tag == "Need Practice"
-                                                                        ? grandchild?.lu_id == borderCardLu
-                                                                            ? "needspractice-card needspractice-card-border"
-                                                                            : "needspractice-card"
-                                                                        : ""
-                                                                    }`}
-                                                                >
-                                                                    <div className="dfac1">
-                                                                        <div className="paa-tag-button">
-                                                                            <div>
-                                                                                {grandchild?.enable === true ? (
-                                                                                    grandchild?.tag && (
-                                                                                        <button className={grandchild.tag === "Proficient" ? "reportBtnProficient" : grandchild.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
-                                                                                            {grandchild.tag}
-                                                                                        </button>
-                                                                                    )
-                                                                                ) : (
-                                                                                    <button className="reportBtnlockedPaa">
-                                                                                        Locked
-                                                                                    </button>
-                                                                                )}
-                                                                            </div>
-                                                                            <div>
-                                                                                {grandchild?.enable == false && (
-                                                                                    <Image src={LockedPaa} width={30} height={30} />
-                                                                                )}
-                                                                            </div>
-                                                                        </div>
-                                                                        <p className="topcard-txt">
-                                                                            {grandchild.lu_name}
-                                                                        </p>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        )}
-                                                        {grandchildIndex > 0 && (
-                                                            <div className="d-flex feedback-needscard1">
-                                                                <div className="flexarrow" style={{ top: "-100px", left: "9px" }}>
-                                                                    <Image src={BoosterUpBigArrow} alt="Coin Icon" width={70} height={150} />
-                                                                </div>
-                                                                <div
-                                                                className={`booster-feedback-topcard4
-                                                                ${grandchild?.enable == false
-                                                                    ? "lockedPaa-card"
-                                                                    : grandchild?.tag === "Proficient"
-                                                                    ? grandchild?.lu_id === borderCardLu
-                                                                    ? "proficient-card proficient-card-border"
-                                                                    : "proficient-card"
-                                                                    : grandchild?.tag === "Need Practice"
-                                                                    ? grandchild?.lu_id === borderCardLu
-                                                                    ? "needspractice-card needspractice-card-border"
-                                                                    : "needspractice-card"
-                                                                    : ""
-                                                                }`}
-                                                                >
-                                                                    <div className="dfac1">
-                                                                        <div className="paa-tag-button">
-                                                                            <div>
-                                                                                {grandchild?.enable === true ? (
-                                                                                    grandchild?.tag && (
-                                                                                        <button className={grandchild.tag === "Proficient" ? "reportBtnProficient" : grandchild.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
-                                                                                            {grandchild.tag}
-                                                                                        </button>
-                                                                                    )
-                                                                                ) : (
-                                                                                    <button className="reportBtnlockedPaa">
-                                                                                        Locked
-                                                                                    </button>
-                                                                                )}
-                                                                            </div>
-                                                                            <div>
-                                                                                {grandchild?.enable == false && (
-                                                                                    <Image src={LockedPaa} width={30} height={30} />
-                                                                                )}
-                                                                            </div>
-                                                                        </div>
-                                                                        <p className="topcard-txt">
-                                                                            {grandchild.lu_name}
-                                                                        </p>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        )}
-
-                                                        {/* Nested Sub-Children */}
-                                                        {Array.isArray(grandchild.child) &&
-                                                            grandchild.child.map((subchild, subIndex) => (
-                                                                <div key={subIndex}  >
-                                                                    {subIndex == 0 && (
-                                                                        <div className="d-flex feedback-needscard1">
-                                                                            <div className="flexarrow" style={{ top: "-10px", left: "5px" }} >
-                                                                                <Image src={BoosterUpArrow} alt="Coin Icon" width={70} height={70} />
-                                                                            </div>
-                                                                            <div
-                                                                                className={`${
-                                                                                    {
-                                                                                    0: "booster-feedback-topcard5 ",
-                                                                                    1: "booster-feedback-topcard6 ",
-                                                                                    2: "booster-feedback-topcard7 ",
-                                                                                    }[subIndex] || ""
-                                                                                } ${
-                                                                                    subchild?.enable == false
-                                                                                    ? "lockedPaa-card"
-                                                                                    : subchild?.tag == "Proficient"
-                                                                                    ? subchild?.lu_id == borderCardLu
-                                                                                        ? "proficient-card proficient-card-border"
-                                                                                        : "proficient-card"
-                                                                                    : subchild?.tag == "Need Practice"
-                                                                                    ? subchild?.lu_id == borderCardLu
-                                                                                        ? "needspractice-card needspractice-card-border"
-                                                                                        : "needspractice-card"
-                                                                                    : ""
-                                                                                }`}
-                                                                            >
-                                                                                <div className="dfac1">
-                                                                                    <div className="paa-tag-button">
-                                                                                        <div>
-                                                                                            {subchild?.enable === true ? (
-                                                                                                subchild?.tag && (
-                                                                                                    <button className={subchild.tag === "Proficient" ? "reportBtnProficient" : subchild.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
-                                                                                                        {subchild.tag}
-                                                                                                    </button>
-                                                                                                )
-                                                                                            ) : (
-                                                                                                <button className="reportBtnlockedPaa">
-                                                                                                    Locked
-                                                                                                </button>
-                                                                                            )}
-                                                                                        </div>
-                                                                                        <div>
-                                                                                            {subchild?.enable == false && (
-                                                                                                <Image src={LockedPaa} width={30} height={30} />
-                                                                                            )}
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <p className="topcard-txt">
-                                                                                        {subchild.lu_name}
-                                                                                    </p>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    )}
-                                                                    {subIndex > 0 && (
-                                                                        <div className="d-flex feedback-needscard1">
-                                                                            <div className="flexarrow" style={{ top: "-100px", left: "9px" }}>
-                                                                                <Image src={BoosterUpBigArrow} alt="Coin Icon" width={70} height={150} />
-                                                                            </div>
-                                                                            <div
-                                                                            className={`booster-feedback-topcard3
-                                                                            ${subchild?.enable == false
-                                                                                ? "lockedPaa-card"
-                                                                                : subchild?.tag === "Proficient"
-                                                                                ? subchild?.lu_id === borderCardLu
-                                                                                ? "proficient-card proficient-card-border"
-                                                                                : "proficient-card"
-                                                                                : subchild?.tag === "Need Practice"
-                                                                                ? subchild?.lu_id === borderCardLu
-                                                                                ? "needspractice-card needspractice-card-border"
-                                                                                : "needspractice-card"
-                                                                                : ""
-                                                                            }`}
-                                                                            >
-                                                                                <div className="dfac1">
-                                                                                    <div className="paa-tag-button">
-                                                                                        <div>
-                                                                                            {subchild?.enable === true ? (
-                                                                                                subchild?.tag && (
-                                                                                                    <button className={subchild.tag === "Proficient" ? "reportBtnProficient" : subchild.tag === "Need Practice" ? "reportBtnNeedspractice" : ""}>
-                                                                                                        {subchild.tag}
-                                                                                                    </button>
-                                                                                                )
-                                                                                            ) : (
-                                                                                                <button className="reportBtnlockedPaa">
-                                                                                                    Locked
-                                                                                                </button>
-                                                                                            )}
-                                                                                        </div>
-                                                                                        <div>
-                                                                                            {subchild?.enable == false && (
-                                                                                                <Image src={LockedPaa} width={30} height={30} />
-                                                                                            )}
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <p className="topcard-txt">
-                                                                                        {subchild.lu_name}
-                                                                                    </p>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    )}
-                                                                </div>
-
-                                                            ))}
-                                                    </div>
-                                                ))}
-                                        </div>
-                                    ))}
-                            </div>
-                        ))}
-                    </div>
-                )}
-            </div>
-        );
-    };
-
-
 
 
     // Search State
@@ -1287,16 +862,20 @@ const RedinessPerformance = () => {
         }
     }, [activePopup, insightsData]);
 
-    // const handleGoInsights = () => {
-    //     setIsLoader(true);
-    //     router.push(`/teacher/insights?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}`);
-    // };
-    const handleGoInsights = () => {
-    setIsLoader(true);
-    const insightType = "chapter_performance_level";
-    router.push(`/teacher/insights?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&insight_type=${insightType}`);
+
+    const handleGoInsightsChapterPerformance = () => {
+        setIsLoader(true);
+        const insightType = "chapter_performance_level";
+        router.push(`/teacher/insights?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&insight_type=${insightType}`);
     };
 
+
+    const handleGoInsightsTopicLevel = () => {
+    setIsLoader(true);
+    const insightType = "topic_level";
+    const topic_id = topicPerformance?.topic_id; 
+    router.push(`/teacher/insights?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&topic_id=${topic_id}&insight_type=${insightType}`);
+};
 
 
 
@@ -1421,10 +1000,10 @@ const RedinessPerformance = () => {
 
                     <div className="reportpercentbg3"
                     
-                        style={{cursor: selectedChapter === "performance" ? 'pointer' : 'default'}}
-                        onClick={selectedChapter === "performance" ? () => handleChapterPerformanceInsight('accuracy') : undefined}
+                        // style={{cursor: selectedChapter === "performance" ? 'pointer' : 'default'}}
+                        // onClick={selectedChapter === "performance" ? () => handleChapterPerformanceInsight('accuracy') : undefined}
 
-                    // onClick={() => setAccuracyPopup(true)}
+                    onClick={() => setAccuracyPopup(true)}
                     
                     
                     >
@@ -1546,7 +1125,7 @@ const RedinessPerformance = () => {
                     <button className="reportNotAttempt" onClick={() => setShowPopup(true)} disabled={non_attempted_students?.length === 0}>Not Attempted ({non_attempted_students?.length || 0}) <FaChevronRight /> </button>
                     {/* <button className="reportNotAttempt" onClick={() => setShowPopup(true)}>Not Attempted ({non_attempted_students?.length}) <FaChevronRight /> </button> */}
                     {selectedChapter === "performance" && (
-                        <button className="insights-button" onClick={handleGoInsights}>
+                        <button className="insights-button" onClick={handleGoInsightsChapterPerformance}>
                             <Image src={Ai_button} alt="Flag" width={20} height={20} />
                             <span className="button-text">Insights</span>
                         </button>
@@ -1946,8 +1525,8 @@ const RedinessPerformance = () => {
                                 </div>
                                 <div className="reportpercentbg3"
                                     style={{ cursor: 'pointer' }}
-                                    onClick={() => handleTopicLevelInsight('accuracy', topicPerformance?.topic_id)}
-                                    // onClick={() => setTopicAccuracyPopup(true)}
+                                    // onClick={() => handleTopicLevelInsight('accuracy', topicPerformance?.topic_id)}
+                                    onClick={() => setTopicAccuracyPopup(true)}
                                 >
                                     <div className='metric-title-container'>
                                         <span className='metric-title'>Accuracy</span>
@@ -1977,7 +1556,17 @@ const RedinessPerformance = () => {
 
                         {/* Subtopics */}
                         <div className="triangle-popup-subtopics mt20 mb20">
-                            <h3 className="triangle-popup-heading" style={{ fontSize: '20px', marginBottom: '10px' }}>Subtopics ({topicPerformance?.subtopics.length || 0})</h3>
+
+                            <div className="dfjs mb20">
+                                <h3 className="triangle-popup-heading" style={{ fontSize: '20px', marginBottom: '10px' }}>Subtopics ({topicPerformance?.subtopics.length || 0})</h3>
+                                <button className="insights-button"  onClick={handleGoInsightsTopicLevel}>
+                                    <Image src={Ai_button} alt="Flag" width={20} height={20} />
+                                    <p style={{ margin: 0, fontSize: '14px', color: '#fff' }}>Insights</p>
+                                </button>
+                            </div>
+                            
+
+
                             <div className="subtopic-container">
                                 {topicPerformance?.subtopics.map((subtopic, index) => (
                                     <div key={index} className={`subtopic-box ${subtopic.completion === 1 ? "completed" : subtopic.completion === 0 ? "pending" : "default"} ${selectedSubtopic === subtopic.subtopic_id ? "subtopic-selected" : ""}`} onClick={() => handleSubtopicClick(class_id, course_id, chapter_id, topicPerformance.topic_id, subtopic.subtopic_id)} style={{ cursor: "pointer" }}>
@@ -2011,7 +1600,6 @@ const RedinessPerformance = () => {
                             </div>
                         </div>
 
-                        {/* Students Needing Attention */}
                         <div className="triangle-student-category">
                             <div style={{display:'flex' , }}>
                                 <h3 className="student-need-doing" style={{  width:'61%' }}>Students Needing Attention</h3>
@@ -2134,7 +1722,10 @@ const RedinessPerformance = () => {
                             </h3>
                             <button
                                 className="close-button"
-                                onClick={() => setStudentPopupOpen(false)}
+                                onClick={() => {
+                                    setStudentPopupOpen(false);
+                                    setActiveSubtopicId(null);
+                                }}
                             >
                                 {" "}
                                 <RxCross2 />{" "}
@@ -2240,6 +1831,9 @@ const RedinessPerformance = () => {
                                         toggleSubtopic={toggleSubtopic}
                                         paaFeedback={topic.paa_feedback}
                                         preCategory={topic.pre_category}
+                                        lu_ids={topic.lu_ids}
+                                        studentData={studentData}
+                                        borderCardLu={borderCardLu}
                                     />
                                 ))}
                             </div>

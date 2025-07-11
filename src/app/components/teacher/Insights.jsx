@@ -10,9 +10,6 @@ import Ai_button from "../../../../public/images/teacher/Ai_Blue_Button.svg";
 import Ai_circle from "../../../../public/images/teacher/Ai_circle_button.svg";
 import UpRight from "../../../../public/images/teacher/up_right_Arrow.svg";
 import DownloadPopup from "../../../../public/images/teacher/downloadPopupIcon.svg";
-import ReportBlurMan from "../../../../public/images/teacher/ReportBlurMan.svg";
-import ReportRedMan from "../../../../public/images/teacher/ReportRedMan.svg";
-import ClassDropdown from "./ClassDropdown";
 import { get_student_insights, get_student_insights_pdf } from "../../api/teacherAPI";
 import { useSearchParams, useRouter } from "next/navigation";
 import ProficiencyPopupModal from "./modals/ProficiencyPopupModal";
@@ -58,6 +55,10 @@ const Insights = () => {
         console.log("Insights API response:", response);
 
         if (response?.status === "success" && response.data) {
+          
+            if (insight_type === "topic_level" && topic_id) {
+              response.data.topic_id = parseInt(topic_id);
+            }
           setInsightsData(response.data);
 
           // Set chapter name based on insight type and available fields
@@ -130,22 +131,6 @@ const Insights = () => {
     });
   };
 
-
-  const [grade, setGrade] = useState(null);
-  useEffect(() => {
-    const gradeParam = searchParams.get("grade");
-    if (gradeParam) {
-      setGrade(parseInt(gradeParam, 10));
-    }
-  }, [searchParams]);
-
-  const handleClassSelect = (newClassId, newCourseId, selectedOption) => {
-    setIsLoader(true);
-    router.push(
-      `/teacher/insights?class_id=${newClassId}&course_id=${newCourseId}&chapter_id=${chapter_id}&insight_type=${insight_type}`
-    );
-  };
-
   const handleDownloadPDF = async () => {
     setIsLoader(true);
     try {
@@ -211,26 +196,9 @@ const Insights = () => {
             <Image src={Left} alt="Back Icon" width={20} height={20} />
           </span>
         </div>
-        <div className="dfa" style={{ gap: "10px" }}>
           <button className="popupDownloadbtn" onClick={handleDownloadPDF}>
             <Image src={DownloadPopup} alt="download" width={30} height={30} />
           </button>
-
-          {insight_type !== "student_overall_level" && (
-            <div className="dropdown-container">
-              {grade != null && course_id != null ? (
-                <ClassDropdown
-                  onClassChange={handleClassSelect}
-                  grade={grade}
-                  subject={course_id}
-                />
-              ) : (
-                <ClassDropdown onClassChange={handleClassSelect} />
-              )}
-            </div>
-          )}
-
-        </div>
       </div>
 
       <div className="insights-content">
@@ -244,6 +212,11 @@ const Insights = () => {
             (insightsData &&
               (insightsData.display_name || insightsData.chapter_name))}
         </h2>
+
+        <h2 className="insights-class">
+          {(insightsData && (insightsData.class_name))}
+        </h2>
+
 
         <div className="metrics-grid">
           {insightsData &&
