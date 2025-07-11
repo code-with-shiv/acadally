@@ -2,6 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import React, { useState, useRef, useEffect } from "react";
+import SubscriptionPopup from "../../components/studentcomponent/modal/SubscriptionPopup";
 import { useRouter } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
 import ProgressPlant from "../../../../public/images/studentimg/ProgressNewPlant.svg";
@@ -20,6 +21,7 @@ import Bookrocket from "../../../../public/images/studentimg/bookrocket.svg";
 import BestValue from "../../../../public/images/studentimg/bestValue_banner.svg";
 import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
 import SubscriptionEnded from "../../../../public/images/studentimg/subscriptionEnded.svg";
+import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/SubscriptionSuccessPopup";
 const Progress = ({
   progressData,
   setProgressChapterData,
@@ -45,6 +47,8 @@ const Progress = ({
   const [freeTrialBtc2, setFreeTrialBtc2] = useState(false);
   const [reCallUserData, setReCallUserData] = useState(0);
   const[isSubscriptionEndedPopUp,setIsSubscriptionEndedPopUp] = useState(false);
+  const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(true);
+    const [planData, setPlanData] = useState(null);
   
 // console.log("userData", userData);
   // Mapping sequence values to images
@@ -930,7 +934,7 @@ useEffect(() => {
     </div>
   </div>
 )} */}
-  {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
+  {/* {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
   <div className="popup-overlay">
     <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
       <div className="popup-header" style={{ justifyContent: "flex-start" }}>
@@ -1016,6 +1020,26 @@ useEffect(() => {
       </div>
     </div>
   </div>
+)} */}
+
+ {isSubscriptionsPopup && (
+  <SubscriptionPopup
+    open={isSubscriptionsPopup}
+    onClose={() => setIsSubscriptionsPopup(false)}
+    plansData={isSubscriptionsData.data}
+    selectedPlan={selectedPlan}
+    onSelectPlan={handlePlanSelect}
+    onPayNow={handlePayNow}
+  />
+)}
+
+{subscribeSuccessfulPopup && planData && (
+<SubscriptionSuccessPopup
+  open={subscribeSuccessfulPopup}
+  onClose={() => setSubscribeSuccessfulPopup(false)}
+  plan={planData} // pass the plan object for the bought plan
+  type="buy"
+/>
 )}
       </div>
       {isLoader ? <Loader /> : ""}

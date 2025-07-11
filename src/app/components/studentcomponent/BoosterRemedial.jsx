@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import BoosterUpArrow from "../../../../public/images/studentimg/BoosterUpArrow.svg";
 import BoosterUpBigArrow from "../../../../public/images/studentimg/BoosterUpBigArrow.svg";
-
+import SubscriptionPopup from "../../components/studentcomponent/modal/SubscriptionPopup";
 import v2BoosterUpArrow from "../../../../public/images/studentimg/v2BoosterUpArrow.svg";
 import v2BoosterUpBigArrow from "../../../../public/images/studentimg/v2BoosterUpBigArrow.svg";
 
@@ -40,6 +40,7 @@ import Originalpriceline from "../../../../public/images/studentimg/originalpric
 import FreetrialOFF from "../../../../public/images/studentimg/freetrialOFF.svg";
 import FreetrialON from "../../../../public/images/studentimg/freetrialON.svg";
 import SubscriptionEnded from "../../../../public/images/studentimg/subscriptionEnded.svg";
+import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/SubscriptionSuccessPopup";
 // Component for rendering the question and handling quiz logic
 const BoosterRemedial = ({ homeId, resourceValue, pageStatus,showStaticpopup }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -81,6 +82,9 @@ const BoosterRemedial = ({ homeId, resourceValue, pageStatus,showStaticpopup }) 
 const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
 const [selectedPlan, setSelectedPlan] = useState('yearly');
 const [isSubscriptionsData,setIsSubscriptionsData] = useState([]);
+const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(true);
+  const [planData, setPlanData] = useState(null);
+
 const handlePlanSelect = (plan) => {
     setSelectedPlan(plan);
   };
@@ -2315,7 +2319,7 @@ LockedPaa */}
 )}
 
 
-{isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
+{/* {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
   <div className="popup-overlay">
     <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
       <div className="popup-header" style={{ justifyContent: "flex-start" }}>
@@ -2401,8 +2405,27 @@ LockedPaa */}
       </div>
     </div>
   </div>
+)} */}
+
+{isSubscriptionsPopup && (
+  <SubscriptionPopup
+    open={isSubscriptionsPopup}
+    onClose={() => setIsSubscriptionsPopup(false)}
+    plansData={isSubscriptionsData.data}
+    selectedPlan={selectedPlan}
+    onSelectPlan={handlePlanSelect}
+    onPayNow={handlePayNow}
+  />
 )}
 
+{subscribeSuccessfulPopup && planData && (
+<SubscriptionSuccessPopup
+  open={subscribeSuccessfulPopup}
+  onClose={() => setSubscribeSuccessfulPopup(false)}
+  plan={planData} // pass the plan object for the bought plan
+  type="buy"
+/>
+)}
       {boosterVideocardpopup && (
         <div className="popup-overlay">
           <div

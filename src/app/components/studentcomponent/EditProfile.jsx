@@ -43,7 +43,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const [userNameVerfiy, setUserNameVerfiy] = useState(true);
   // const defaultProfileImage = "/_next/static/media/userprofiledefault.81cc067a.svg";
   const [password, setPassword] = useState("********");
-
+const [emailError, setEmailError] = useState("");
 
 
   // Password popup states
@@ -54,7 +54,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [passwordTouched, setPasswordTouched] = useState(false);
   const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false);
-
+const [phoneError, setPhoneError] = useState("");
   // Password validation function
   const validatePassword = (password) => {
     const minLength = password.length >= 7;
@@ -73,35 +73,30 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const passwordStrength = newPassword ? validatePassword(newPassword) : null;
   const passwordsMatch = newPassword && confirmPassword && newPassword === confirmPassword;
   const passwordsDontMatch = confirmPasswordTouched && confirmPassword && newPassword !== confirmPassword;
+// Email validation function
+const validateEmail = (email) => {
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  return re.test(email);
+};
 
 
-
-
-  const handlePasswordSubmit = async () => {
-    // if (passwordStrength === 'strong' && passwordsMatch) {
-      // Handle password update logic here
-      // console.log('Password updated successfully');
-      // setShowPasswordPopup(false);
-      // setNewPassword('');
-      
-      // setConfirmPassword('');
-      // setPasswordTouched(false);
-      // setConfirmPasswordTouched(false);
-    // }
-
-
+  const handlePasswordSubmit = async (value) => {
+    setErrorMessage("");
+    setOtp(Array(6).fill(""));
+    setIsloader(true);
     try {
     // Call the API to generate OTP for password update
     await axiosInstance.patch("/onboarding/b2c/profile/update/", {
-      student_id: localStorage.getItem("user_id") || 2, // or userData.user_id if that's the correct field
-      session_id: API_SESSION_ID || 2, // fallback to 2 if not present
-      field: "password",
+      student_id: localStorage.getItem("user_id") || 0,
+      session_id: API_SESSION_ID || 2,
+      field: value,
       action: "generate_otp"
     });
     toast.success("OTP sent for password update!");
+    setIsOtpOpen(true);
     setShowPasswordPopup(false);
-    setNewPassword('');
-    setConfirmPassword('');
+    // setNewPassword('');
+    // setConfirmPassword('');
     setPasswordTouched(false);
     setConfirmPasswordTouched(false);
   } catch (error) {
@@ -110,6 +105,8 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
       "Failed to send OTP for password update"
     );
     console.error("Password OTP error:", error.response?.data || error.message);
+  } finally{
+    setIsloader(false);
   }
 
   };
@@ -254,45 +251,80 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   };
 
   const handleOtpSubmit = async () => {
+    setIsloader(true);
     const enteredOtp = otp.join("");
 
+    console.log("Entered OTP:", enteredOtp);
+    console.log("API Type:", confirmPassword);
     let data;
-    if (apiType === "email") {
+    if (apiType == "password") {
       // ✅ Fixed comparison
       data = {
-        request_type: "email",
+        student_id: localStorage.getItem("user_id") || 0,
+        session_id: API_SESSION_ID || 2,
+        field: apiType,
+        value: confirmPassword,
+        otp: enteredOtp,
+        action: "update"
+      };
+    }else if (apiType == "username") {
+      // ✅ Fixed comparison
+      data = {
+        student_id: localStorage.getItem("user_id") || 0,
+        session_id: API_SESSION_ID || 2,
+        field: apiType,
+        value: userName,
+        otp: enteredOtp,
+        action: "update"
+      };
+    }else if (apiType == "email") {
+      // ✅ Fixed comparison
+      data = {
+        student_id: localStorage.getItem("user_id") || 0,
+        session_id: API_SESSION_ID || 2,
+        field: apiType,
         value: email,
         otp: enteredOtp,
+        action: "update"
       };
-    } else {
+    }else if (apiType == "mobile_number") {
+      // ✅ Fixed comparison
       data = {
-        request_type: "phone_number",
+        student_id: localStorage.getItem("user_id") || 0,
+        session_id: API_SESSION_ID || 2,
+        field: apiType,
         value: phoneNumber,
         otp: enteredOtp,
+        action: "update"
       };
     }
 
     try {
-      const response = await axiosInstance.post(
-        "/onboarding/verify-otp/student_details/", // Ensure `axiosInstance` has a proper base URL
-        data,
-        {
-          headers: { "Content-Type": "application/json" },
-        }
+      const response = await axiosInstance.patch(
+        "/onboarding/b2c/profile/update/",
+         // Ensure `axiosInstance` has a proper base URL
+        data
       );
 
-      if (apiType == "email") {
-        toast.success("Email updated successfully!");
-        setEmailVerfiy(true);
-      } else {
-        setPhoneVerfiy(true);
-        toast.success("phone number updated successfully!");
-      }
-
+      // if (apiType == "email") {
+      //   toast.success("Email updated successfully!");
+      //   setEmailVerfiy(true);
+      // } else {
+      //   setPhoneVerfiy(true);
+      //   toast.success("phone number updated successfully!");
+      // }
+      
       setRecallUserApi((prev) => (prev == 0 ? 1 : 0));
       setIsOtpOpen(false);
       setOtp(Array(6).fill("")); // Reset OTP input fields
       inputRefs.current[0]?.focus(); // Move focus to first input field
+      if(apiType == "username"){
+        setUserNameVerfiy(true);
+      }else if(apiType == "email"){
+        setEmailVerfiy(true);
+      }else if(apiType == "mobile_number"){
+        setPhoneVerfiy(true);
+      }
     } catch (error) {
       toast.error("Invalid OTP");
       setErrorMessage("Invalid OTP");
@@ -300,6 +332,8 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
         "Failed to send OTP:",
         error.response?.data || error.message
       );
+    }finally{
+      setIsloader(false);
     }
   };
   const [emojis, setEmojis] = useState([]);
@@ -416,41 +450,41 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
 
   const handleSendOtp = async (emailValue) => {
     // Ensure apiType is correctly set
-    setIsloader(true);
-    setErrorMessage("");
-    setOtp(Array(6).fill("")); // Reset OTP input fields
-    inputRefs.current[0]?.focus(); // Move focus to first input field
-    setApiType(emailValue === "email" ? "email" : "phone_number");
+    // setIsloader(true);
+    // setErrorMessage("");
+    // setOtp(Array(6).fill("")); // Reset OTP input fields
+    // inputRefs.current[0]?.focus(); // Move focus to first input field
+    // setApiType(emailValue);
+    // console.log("API Type:", emailValue);
+    // let apiurl;
+    // let data;
 
-    let apiurl;
-    let data;
+    // if (emailValue === "email") {
+    //   apiurl = "/onboarding/b2c/profile/update/";
+    //   data = { email }; // Ensuring latest email value is used
+    // } else {
+    //   apiurl = "/onboarding/request-reset-phone_number/";
+    //   data = { phone_number: phoneNumber }; // Ensuring latest phone number is used
+    // }
 
-    if (emailValue === "email") {
-      apiurl = "/onboarding/request-reset-email/";
-      data = { email }; // Ensuring latest email value is used
-    } else {
-      apiurl = "/onboarding/request-reset-phone_number/";
-      data = { phone_number: phoneNumber }; // Ensuring latest phone number is used
-    }
+    // try {
+    //   const response = await axiosInstance.post(apiurl, data, {
+    //     headers: { "Content-Type": "application/json" },
+    //   });
 
-    try {
-      const response = await axiosInstance.post(apiurl, data, {
-        headers: { "Content-Type": "application/json" },
-      });
-
-      setIsloader(false);
-      setIsOtpOpen(true);
-    } catch (error) {
-      setIsloader(false);
-      setIsOtpOpen(false);
-      emailValue === "email"
-        ? toast.error("Failed to send OTP")
-        : toast.error("Failed to send OTP");
-      console.error(
-        "Failed to send OTP:",
-        error.response?.data || error.message
-      );
-    }
+    //   setIsloader(false);
+    //   setIsOtpOpen(true);
+    // } catch (error) {
+    //   setIsloader(false);
+    //   setIsOtpOpen(false);
+    //   emailValue === "email"
+    //     ? toast.error("Failed to send OTP")
+    //     : toast.error("Failed to send OTP");
+    //   console.error(
+    //     "Failed to send OTP:",
+    //     error.response?.data || error.message
+    //   );
+    // }
   };
   return (
     <div className="profile-container">
@@ -699,25 +733,14 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
     />
     {userData?.is_b2c === true &&
       (userNameVerfiy === true ? (
-        <div className="verified-section">
-          <Image
-            src={GreenTick}
-            alt="Verified"
-            className="verified-icon"
-            width={15}
-            height={15}
-          />
-          <span className="verified-text">Verified</span>
-        </div>
+        <></>
       ) : (
         <div
           className="verified-section"
-          onClick={() => {
-            // You can add your username verify logic here
-            handleSendOtp("username");
-          }}
+          onClick={()=>{handlePasswordSubmit("username");(setApiType("username"))
+              }}
         >
-          <span className="verified-text-Org">Verify</span>
+          <span className="verified-text-Org">Change</span>
         </div>
       ))}
   </div>
@@ -741,7 +764,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                   />
                 </div> */}
 
-                <div className="inputGroup">
+                {/* <div className="inputGroup">
                   <label htmlFor="mobileNumber">Mobile Number</label>
                   <div className="edit-prof-input-wrapper">
                     <input
@@ -794,10 +817,11 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                         <div
                           className="verified-section"
                           onClick={() => {
-                            handleSendOtp("phone");
+                            handlePasswordSubmit("mobile_number");
+                            setApiType("mobile_number");
                           }}
                         >
-                          <span className="verified-text-Org">Verify</span>
+                          <span className="verified-text-Org">change</span>
                         </div>
                       ))}
                   </div>
@@ -805,7 +829,88 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                     Note: This number will also be used for WhatsApp
                     communications.
                   </span>
-                </div>
+                </div> */}
+
+                <div className="inputGroup">
+  <label htmlFor="mobileNumber">Mobile Number</label>
+  <div className="edit-prof-input-wrapper">
+    <input
+      type="tel"
+      id="mobileNumber"
+      name="mobileNumber"
+      value={phoneNumber}
+      style={
+        userData?.is_b2c === false
+          ? {
+              border: "1px solid #949494",
+              backgroundColor: "#EDEDED",
+              cursor: "no-drop",
+            }
+          : {}
+      }
+      disabled={userData?.is_b2c === false}
+      {...(userData?.is_b2c === true
+        ? {
+            onChange: (e) => {
+              const input = e.target.value.replace(/[^0-9]/g, "");
+              setPhoneNumber(input);
+              if (input.length !== 10) {
+                setPhoneError("Please enter a valid 10-digit mobile number.");
+              } else {
+                setPhoneError("");
+              }
+              // if (oldPhoneNumber === input && input.length === 10) {
+              //   setPhoneVerfiy(true);
+              // } else {
+              //   setPhoneVerfiy(false);
+              // }
+              if (String(oldPhoneNumber).trim() === String(input).trim() && input.length === 10) {
+    setPhoneVerfiy(true);
+  } else {
+    setPhoneVerfiy(false);
+  }
+            },
+            maxLength: 10,
+          }
+        : {})}
+    />
+    {/* <div style={{ width: "100%" }}> */}
+      
+    {/* </div> */}
+    {userData?.is_b2c === true &&
+      !phoneError &&
+      (phoneVerfiy === true ? (
+        <div className="verified-section">
+          <Image
+            src={GreenTick}
+            alt="Verified"
+            className="verified-icon"
+            width={15}
+            height={15}
+          />
+          <span className="verified-text">Verified</span>
+        </div>
+      ) : (
+        <div
+          className="verified-section"
+          onClick={() => {
+            handlePasswordSubmit("mobile_number");
+            setApiType("mobile_number");
+          }}
+        >
+          <span className="verified-text-Org">change</span>
+        </div>
+      ))}
+  </div>
+  {phoneError && (
+        <span style={{ color: "red", fontSize: "12px"}}>
+          {phoneError}
+        </span>
+      )}
+  <span style={{ fontSize: "10px", color: "gray" }}>
+    Note: This number will also be used for WhatsApp communications.
+  </span>
+</div>
               </div>
 
               {userData?.is_b2c == true && (
@@ -861,7 +966,8 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
     </div>
   </div>
 </div>
-                  <div className="inputGroup">
+                  
+                  {/* <div className="inputGroup">
                     <label htmlFor="emailId">Email ID</label>
                     <div className="edit-prof-input-wrapper">
                       <input
@@ -891,15 +997,63 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                       ) : (
                         <div
                           className="verified-section"
-                          onClick={() => {
-                            handleSendOtp("email");
+                          onClick={()=>{handlePasswordSubmit("email");(setApiType("email"))
                           }}
                         >
-                          <span className="verified-text-Org">Verify</span>
+                          <span className="verified-text-Org">Change</span>
                         </div>
                       )}
                     </div>
-                  </div>
+                  </div> */}
+
+                  <div className="inputGroup">
+  <label htmlFor="emailId">Email ID</label>
+  <div className="edit-prof-input-wrapper">
+    <input
+      type="email"
+      value={email}
+      onChange={(e) => {
+        setEmail(e.target.value);
+        if (!validateEmail(e.target.value)) {
+          setEmailError("Please enter a valid email address.");
+          setEmailVerfiy(false);
+        } else {
+          setEmailError("");
+          setEmailVerfiy(oldEmail === e.target.value);
+        }
+      }}
+      placeholder="Email ID"
+    />
+   
+    {emailVerfiy === true && !emailError ? (
+      <div className="verified-section">
+        <Image
+          src={GreenTick}
+          alt="Verified"
+          className="verified-icon"
+          width={15}
+          height={15}
+        />
+        <span className="verified-text">Verified</span>
+      </div>
+    ) : (
+      !emailError && (
+        <div
+          className="verified-section"
+          onClick={() => {
+            handlePasswordSubmit("email");
+            setApiType("email");
+          }}
+        >
+          <span className="verified-text-Org">Change</span>
+        </div>
+      )
+    )}
+  </div>
+   {emailError && (
+      <span style={{ color: "red", fontSize: "12px" }}>{emailError}</span>
+    )}
+</div>
                 </div>
               )}
 
@@ -1074,8 +1228,15 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
 
             <button
             className="claim-btn claim-btn-active"
-            onClick={handlePasswordSubmit}
+            onClick={()=>{handlePasswordSubmit("password");(setApiType("password"))
+              }}
             disabled={!passwordsMatch}
+            style={{
+            opacity: !passwordsMatch ? 0.5 : 1,
+            cursor: !passwordsMatch ? "not-allowed" : "pointer",
+            pointerEvents: !passwordsMatch ? "none" : "auto",
+            transition: "opacity 0.2s"
+          }}
           >
             Update Password
           </button>
@@ -1247,11 +1408,11 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
               }}
             >
               <p style={{ width: "90%", color: "#666666" }}>
-                Please enter the 6-digit code sent to your registered{" "}
+                Please enter the 6-digit code sent to your registered email id and mobile number.
                 {apiType == "email" ? "email id" : "phone number"}
               </p>
               <p className="otp-email">
-                {apiType == "email" ? email : phoneNumber}
+                 {email} | {phoneNumber}
               </p>
             </div>
 

@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { RxCross2 } from "react-icons/rx";
+import SubscriptionPopup from "../../components/studentcomponent/modal/SubscriptionPopup";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
 import ReadinessPink from "../../../../public/images/studentimg/ReadinessPink.svg";
 import Loader from "../../components/studentcomponent/Loader";
@@ -48,7 +49,7 @@ import BestValue from "../../../../public/images/studentimg/bestValue_banner.svg
 import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
 import FreetrialOFF from "../../../../public/images/studentimg/freetrialOFF.svg";
 import FreetrialON from "../../../../public/images/studentimg/freetrialON.svg";
-
+import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/SubscriptionSuccessPopup";
 const Progress = ({
   progressChapterData,
   progressChapterDataTab,
@@ -121,6 +122,9 @@ const [freeTrialBtcNew1, setFreeTrialBtcNew1] = useState(false);
 const [freeTrialBtcNew, setFreeTrialBtcNew] = useState(false);
  const [reCallUserData, setReCallUserData] = useState(0);
 const [userData, setUserData] = useState(null);
+const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(true);
+  const [planData, setPlanData] = useState(null);
+
   // Add refs for modal containers
   const modalRef = useRef(null);
   const questPopupRef = useRef(null);
@@ -2119,8 +2123,16 @@ if ((userData.is_b2c == false) || (userData.is_valid_plan == true && userData.is
           </div>
         )}
 
+{subscribeSuccessfulPopup && planData && (
+<SubscriptionSuccessPopup
+  open={subscribeSuccessfulPopup}
+  onClose={() => setSubscribeSuccessfulPopup(false)}
+  plan={planData} // pass the plan object for the bought plan
+  type="buy"
+/>
+)}
 
-  {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
+  {/* {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
   <div className="popup-overlay">
     <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
       <div className="popup-header" style={{ justifyContent: "flex-start" }}>
@@ -2206,6 +2218,17 @@ if ((userData.is_b2c == false) || (userData.is_valid_plan == true && userData.is
       </div>
     </div>
   </div>
+)} */}
+
+{isSubscriptionsPopup && (
+  <SubscriptionPopup
+    open={isSubscriptionsPopup}
+    onClose={() => setIsSubscriptionsPopup(false)}
+    plansData={isSubscriptionsData.data}
+    selectedPlan={selectedPlan}
+    onSelectPlan={handlePlanSelect}
+    onPayNow={handlePayNow}
+  />
 )}
 
  {freeTrialBtcNew1 &&(<div className="modal-overlay">
