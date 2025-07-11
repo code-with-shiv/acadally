@@ -1164,7 +1164,7 @@ const ProfilePage = ({ subjectData }) => {
         <UpgradePlanPopup
           open={upgradePlanPopup}
           onClose={() => setUpgradePlanPopup(false)}
-          plansData={isSubscriptionsData.data}
+          plansData={isSubscriptionsData}
           selectedPlan={selectedPlan}
           onSelectPlan={handlePlanSelect}
           onPayNow={handlePayNow}
