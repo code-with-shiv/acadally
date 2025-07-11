@@ -557,7 +557,7 @@ export const get_student_insights = async (class_id, course_id, chapter_id, stud
     }else if (insight_type === "topic_level") {
       url = `/teacherapis/reports/insights/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&topic_id=${topic_id}&insight_type=${insight_type}`;
     }else if (insight_type === "student_overall_level") {
-      url = `/teacherapis/reports/insights/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id} &student_id=${student_id}&insight_type=${insight_type}`;
+      url = `/teacherapis/reports/insights/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&student_id=${student_id}&insight_type=${insight_type}`;
     }else if (insight_type === "student_chapter_level") {
       url = `/teacherapis/reports/insights/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&student_id=${student_id}&insight_type=${insight_type}`;
     }

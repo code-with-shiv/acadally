@@ -39,24 +39,31 @@ const ProficiencyPopupModal = ({
       const chapter_id = parseInt(searchParams.get('chapter_id'));
       const student_id = parseInt(searchParams.get('student_id'));
       let topic_id = null;
-     
-      if (insight_type === 'topic_level' && insightsData?.topic_id) {
-        topic_id = insightsData.topic_id;
+      let final_chapter_id = chapter_id;
+      if (insight_type === 'student_chapter_level' && insightsData?.chapter_id) {
+        final_chapter_id = parseInt(insightsData.chapter_id);
+        console.log("Using chapter_id from insights data:", final_chapter_id);
       }
-
+      
+      // if (insight_type === 'topic_level' && insightsData?.topic_id) {
+      //   topic_id = insightsData.topic_id;
+      // }
+      if (insight_type === 'topic_level') {
+        topic_id = insightsData?.topic_id || parseInt(searchParams.get('topic_id')) || null;
+        console.log("Topic ID for topic_level:", topic_id);
+      }
+    
 
       // Log parameters for debugging
       console.log('PDF Download Parameters:', {
         class_id,
         course_id,
-        chapter_id,
+        chapter_id: final_chapter_id,
         student_id,
         topic_id,
         insight_type
       });
-      
-      
-      const response = await get_student_insights_pdf(class_id, course_id, chapter_id, student_id, topic_id, insight_type);
+      const response = await get_student_insights_pdf(class_id, course_id, final_chapter_id, student_id, topic_id, insight_type);
       
       console.log('PDF Download Response:', response);
       
@@ -79,7 +86,6 @@ const ProficiencyPopupModal = ({
       setIsDownloading(false);
     }
   };
-
 
   const [expandedState, setExpandedState] = useState({
     outerItem: {

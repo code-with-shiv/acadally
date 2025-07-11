@@ -4571,6 +4571,7 @@ mjx-mtd {
 }
 .title-section,
 .insights-topic,
+.insights-class,
 .metrics-grid {
   position: relative;
   z-index: 2;
@@ -4596,16 +4597,20 @@ mjx-mtd {
 }
 
 .insights-topic{
-  font-size: 24px;
+  font-size: 30px;
   font-weight: 700;
   color: #383838;
   text-align: center;
-  margin: 20px 0px 40px;
+  margin: 10px;
 }
 
-
-
-
+.insights-class{
+  font-size: 21px;
+  font-weight: 700;
+  color: #3B3E98;
+  text-align: center;
+  margin-bottom:40px;
+}
 /* Metrics Grid */
 .metrics-grid {
   display: grid;

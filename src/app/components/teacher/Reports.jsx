@@ -772,7 +772,7 @@ const Reports = () => {
                 )}
             </div>
 
-            {/* Modal Popup */}
+            {/* Accuracy Modal Popup */}
              <Modal show={showPopup} onHide={() => setShowPopup(false)} centered backdrop={true}>
                 <div className="tch-modal-content">
 

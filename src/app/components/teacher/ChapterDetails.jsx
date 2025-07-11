@@ -946,8 +946,8 @@ const Mensuration = () => {
                                             name: "Sample Video",
                                             url: media.url,
                                             topicName: topic.topic_name,
-                                            count:
-                                              topic?.assignments[0]?.question_count,
+                                            count: topic?.assignments[0]?.question_count,
+                                             metadata: media.metadeta
                                           })
                                         }
                                       >
@@ -1479,19 +1479,21 @@ const Mensuration = () => {
                 </div>
                 <p className="modalDetail">
                   {selectedMedia.topicName} -{" "}
-                  <span>{selectedMedia.count} Questions</span>
+                  <span>{selectedMedia.metadata}</span>
                 </p>
-
                 <div className="video-container" style={{ marginTop: "30px" }}>
                   {selectedMedia?.url ? (
-                    <iframe
+                    <video
                       width="100%"
                       height="400px"
-                      src={selectedMedia.url}
-                      frameBorder="0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    ></iframe>
+                      controls
+                      controlsList="nodownload noremoteplayback"
+                      onContextMenu={(e) => e.preventDefault()}
+                      autoPlay={true}
+                      playsInline
+                    >
+                      <source src={selectedMedia.url} type="video/mp4" />
+                    </video>
                   ) : (
                     <p>No video available</p>
                   )}
