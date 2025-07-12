@@ -118,7 +118,7 @@ const SubscriptionDetails = ({ studentId }) => {
 
   const [otherTextError, setOtherTextError] = useState("");
   const [experienceTextError, setExperienceTextError] = useState("");
-  const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(true);
+  const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   const [planData, setPlanData] = useState(null);
   useEffect(() => {
     // Only add if not already present
@@ -1449,9 +1449,23 @@ const handlePayNowUpgrade = async () => {
               <button
                 className="update-payment-btn"
                 style={{ width: "200px" }}
-                onClick={() => {
-                  setIsSubscriptionsPopup(true);
-                }}
+                // onClick={() => {
+                //   setIsSubscriptionsPopup(true);
+                // }}
+                 onClick={() => {
+          // Find highest plan (assume yearly > half_yearly > quarterly)
+          const plans = isSubscriptionsData?.available_plans || [];
+          let highestPlan = "yearly";
+          if (plans.length) {
+            const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+            highestPlan = plans
+              .slice()
+              .sort((a, b) => (order[b.name] || 0) - (order[a.name] || 0))[0]?.name || "yearly";
+          }
+          setSelectedPlan(highestPlan);
+          setIsSubscriptionsPopup(true);
+          // setFreeTrialBtcNew1(false);
+        }}
               >
                 Subscribe Now
               </button>
