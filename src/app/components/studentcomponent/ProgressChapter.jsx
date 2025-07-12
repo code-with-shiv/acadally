@@ -122,7 +122,7 @@ const [freeTrialBtcNew1, setFreeTrialBtcNew1] = useState(false);
 const [freeTrialBtcNew, setFreeTrialBtcNew] = useState(false);
  const [reCallUserData, setReCallUserData] = useState(0);
 const [userData, setUserData] = useState(null);
-const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(true);
+const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   const [planData, setPlanData] = useState(null);
 
   // Add refs for modal containers
@@ -378,7 +378,7 @@ const handlePayNow = async () => {
                     );
                     setReCallUserData((prev) => (prev === 1 ? 0 : 1));
                     // Set plan and show success popup only after all APIs succeed
-                    const plan = isSubscriptionsData.available_plans.find(
+                    const plan = isSubscriptionsData?.data?.available_plans?.find(
                       (p) => p.name === selectedPlan
                     );
                     setPlanData(plan);
@@ -2259,7 +2259,23 @@ if ((userData.is_b2c == false) || (userData.is_valid_plan == true && userData.is
                 <p style={{margin:'10px 0px'}}>Subscribe to continue using AcadAlly.</p>
               </div>
               <div className="popup-footer">
-                <button className="understood-btn" onClick={() => {setFreeTrialBtcNew1(false);setIsSubscriptionsPopup(true)}}>Subscribe Now</button>
+                <button className="understood-btn" 
+                // onClick={() => {setFreeTrialBtcNew1(false);setIsSubscriptionsPopup(true)}}
+                 onClick={() => {
+          // Find highest plan (assume yearly > half_yearly > quarterly)
+          const plans = isSubscriptionsData?.data?.available_plans || [];
+          let highestPlan = "yearly";
+          if (plans.length) {
+            const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+            highestPlan = plans
+              .slice()
+              .sort((a, b) => (order[b.name] || 0) - (order[a.name] || 0))[0]?.name || "yearly";
+          }
+          setSelectedPlan(highestPlan);
+          setIsSubscriptionsPopup(true);
+          setFreeTrialBtcNew1(false);
+        }}
+                >Subscribe Now</button>
               </div>
             </div>
           </div>
@@ -2298,7 +2314,23 @@ if ((userData.is_b2c == false) || (userData.is_valid_plan == true && userData.is
                 <p style={{margin:'10px 0px'}}>Subscribe to continue using AcadAlly.</p>
               </div>
               <div className="popup-footer">
-                <button className="understood-btn" onClick={() => {setIsSubscriptionEndedPopUp(false);setIsSubscriptionsPopup(true)}}>Subscribe Now</button>
+                <button className="understood-btn" 
+                // onClick={() => {setIsSubscriptionEndedPopUp(false);setIsSubscriptionsPopup(true)}}
+                 onClick={() => {
+          // Find highest plan (assume yearly > half_yearly > quarterly)
+          const plans = isSubscriptionsData?.data?.available_plans || [];
+          let highestPlan = "yearly";
+          if (plans.length) {
+            const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+            highestPlan = plans
+              .slice()
+              .sort((a, b) => (order[b.name] || 0) - (order[a.name] || 0))[0]?.name || "yearly";
+          }
+          setSelectedPlan(highestPlan);
+          setIsSubscriptionsPopup(true);
+          setIsSubscriptionEndedPopUp(false);
+        }}
+                  >Subscribe Now</button>
               </div>
             </div>
           </div>
