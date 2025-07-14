@@ -849,7 +849,7 @@ const SubscriptionDetails = ({ studentId }) => {
           // Optionally handle fetch error
           // console.error("Failed to fetch updated user details:", fetchError);
         }
-
+        setReCallUserData((prev) => (prev === 1 ? 0 : 1));
         setShowCancelSuccessPopup(true);
 
         // Optionally show a success popup here
