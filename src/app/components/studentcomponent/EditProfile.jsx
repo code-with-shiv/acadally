@@ -312,7 +312,7 @@ const validateEmail = (email) => {
         action: "update"
       };
     }else if (apiType == "email") {
-      // ✅ Fixed comparison
+      // Fixed comparison
       data = {
         student_id: localStorage.getItem("user_id") || 0,
         session_id: API_SESSION_ID || 2,
@@ -360,13 +360,17 @@ const validateEmail = (email) => {
         setPhoneVerfiy(true);
       }
     } catch (error) {
-      toast.error("Invalid OTP");
-      setErrorMessage("Invalid OTP");
-      console.error(
-        "Failed to send OTP:",
-        error.response?.data || error.message
-      );
-    }finally{
+  const apiMessage =
+    error.response?.data?.message ||
+    error.response?.data?.detail ||
+    "Invalid OTP";
+  toast.error(apiMessage);
+  setErrorMessage(apiMessage);
+  console.error(
+    "Failed to send OTP:",
+    error.response?.data || error.message
+  );
+}finally{
       setIsloader(false);
     }
   };
