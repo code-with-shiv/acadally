@@ -608,31 +608,91 @@ useEffect(() => {
     };
   }, [activeTooltip]);
   
-  const handleBoostClick = () => {
+  const handleBoostClick = async () => {
     
-    if(userData.is_b2c == false || (userData.is_valid_plan == true && userData.is_b2c == true)){
+
+  try {
+  const response = await axiosInstance.get('/studentapis/fetch_user_detail');
+  if (response.data.status === "SUCCESS") {
+    const user = response.data.data;
+    // Store in localStorage if needed
+    localStorage.setItem('userData', JSON.stringify(user));
+    setUserData(user);
+
+    if (
+      user?.is_b2c === false ||
+      (user?.is_valid_plan === true && user?.is_b2c === true)
+    ) {
       setIsloader(true);
-    router.push(`/student/boosterquiz?home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}`); // Update with your desired route
-    }else{
-      if(userData.subscription_id == null){
+    router.push(`/student/boosterquiz?home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}`);
+    } else {
+      if(user?.subscription_id == null){
         setFreeTrialBtcNew1(true);
       }else{
         // setFreeTrialBtcNew(true);
         setIsSubscriptionEndedPopUp(true);
       }
     }
+  }
+} catch (err) {
+  console.error("Error fetching user details:", err);
+}
+
+
+    // if(userData.is_b2c == false || (userData.is_valid_plan == true && userData.is_b2c == true)){
+    //   setIsloader(true);
+    // router.push(`/student/boosterquiz?home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}`); // Update with your desired route
+    // }else{
+    //   if(userData.subscription_id == null){
+    //     setFreeTrialBtcNew1(true);
+    //   }else{
+    //     // setFreeTrialBtcNew(true);
+    //     setIsSubscriptionEndedPopUp(true);
+    //   }
+    // }
   };
-  const handleBoostClickpopup = () => {
-    if(userData.is_b2c == false || (userData.is_valid_plan == true && userData.is_b2c == true)){
-    setInfoCoin(true);
-    }else{
-      if(userData.subscription_id == null){
+
+  const handleBoostClickpopup = async () => {
+
+
+    try {
+  const response = await axiosInstance.get('/studentapis/fetch_user_detail');
+  if (response.data.status === "SUCCESS") {
+    const user = response.data.data;
+    // Store in localStorage if needed
+    localStorage.setItem('userData', JSON.stringify(user));
+    setUserData(user);
+
+    if (
+      user?.is_b2c === false ||
+      (user?.is_valid_plan === true && user?.is_b2c === true)
+    ) {
+      setInfoCoin(true);
+    } else {
+      if(user?.subscription_id == null){
         setFreeTrialBtcNew1(true);
       }else{
         // setFreeTrialBtcNew(true);
         setIsSubscriptionEndedPopUp(true);
       }
     }
+  }
+} catch (err) {
+  console.error("Error fetching user details:", err);
+}
+
+
+    // if(userData.is_b2c == false || (userData.is_valid_plan == true && userData.is_b2c == true)){
+    // setInfoCoin(true);
+    // }else{
+    //   if(userData.subscription_id == null){
+    //     setFreeTrialBtcNew1(true);
+    //   }else{
+    //     // setFreeTrialBtcNew(true);
+    //     setIsSubscriptionEndedPopUp(true);
+    //   }
+    // }
+
   };
   // Add useEffect for click outside handler
   useEffect(() => {

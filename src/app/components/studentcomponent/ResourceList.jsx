@@ -30,7 +30,6 @@ import Coin from "../../../../public/images/studentimg/Coin.svg";
 
 import UnlockVideo from "../../../../public/images/studentimg/UnlockVideo.svg";
 
-
 import FreeTrialHomebanner from "../../../../public/images/studentimg/FreeTrialHomebanner.svg";
 import BestValue from "../../../../public/images/studentimg/bestValue_banner.svg";
 import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
@@ -76,41 +75,40 @@ const ResourceList = ({
   const [currentDownloadIndex, setCurrentDownloadIndex] = useState(0);
   const [cardAnimation, setCardAnimation] = useState(""); // "slide-left" or "slide-right"
   const [isBookmarked, setIsBookmarked] = useState(false);
-  const[isSubscriptionEndedPopUp,setIsSubscriptionEndedPopUp] = useState(false);
+  const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
+    useState(false);
   const [freeTrialBtcNew1, setFreeTrialBtcNew1] = useState(false);
   const [freeTrialBtcNew, setFreeTrialBtcNew] = useState(false);
-   const [reCallUserData, setReCallUserData] = useState(0);
+  const [reCallUserData, setReCallUserData] = useState(0);
   const [userData, setUserData] = useState(null);
-const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
+  const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] =
+    useState(false);
   const [planData, setPlanData] = useState(null);
 
+  const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState("yearly");
+  const [isSubscriptionsData, setIsSubscriptionsData] = useState([]);
 
-  
-    const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
-    const [selectedPlan, setSelectedPlan] = useState('yearly');
-    const [isSubscriptionsData,setIsSubscriptionsData] = useState([]);
+  const { handlePayNow, isApiLoader } = useSubscriptionPayment({
+    onSuccess: (plan) => {
+      setPlanData(plan);
+      setSubscribeSuccessfulPopup(true);
+      setIsSubscriptionsPopup(false);
+    },
+    onError: (msg) => {
+      // Show toast or error popup
+      console.error(msg);
+    },
+    onUserUpdate: (user) => {
+      setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+    },
+    getPlans: () => isSubscriptionsData?.data?.available_plans || [],
+  });
 
-    const { handlePayNow, isApiLoader } = useSubscriptionPayment({
-      onSuccess: (plan) => {
-        setPlanData(plan);
-        setSubscribeSuccessfulPopup(true);
-        setIsSubscriptionsPopup(false);
-      },
-      onError: (msg) => {
-        // Show toast or error popup
-        console.error(msg);
-      },
-      onUserUpdate: (user) => {
-        setReCallUserData((prev) => (prev === 1 ? 0 : 1));
-      },
-      getPlans: () => isSubscriptionsData?.data?.available_plans || [],
-    });
-    
-
-    const handlePlanSelect = (plan) => {
-        setSelectedPlan(plan);
-      };
-   useEffect(() => {
+  const handlePlanSelect = (plan) => {
+    setSelectedPlan(plan);
+  };
+  useEffect(() => {
     // Only add if not already present
     if (!document.getElementById("razorpay-sdk")) {
       const script = document.createElement("script");
@@ -120,12 +118,11 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
       document.body.appendChild(script);
     }
   }, []);
-  
-    useEffect(() => {
+
+  useEffect(() => {
     const fetchPlans = async () => {
       try {
-        const response = await axiosInstance.get("/studentapis/get_plans"
-        );
+        const response = await axiosInstance.get("/studentapis/get_plans");
         // Handle your response here
         console.log("Plans:", response.data);
         setIsSubscriptionsData(response.data);
@@ -133,13 +130,10 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
         console.error("Error fetching plans:", error);
       }
     };
-  
+
     fetchPlans();
   }, [reCallUserData]);
-  
-  
-  
-  
+
   // const checkSubscriptionStatus = async (subscriptionId) => {
   //   try {
   //     const response = await axiosInstance.get(
@@ -167,8 +161,7 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   //     return null;
   //   }
   // };
-  
-  
+
   // const handlePayNow = async () => {
   //   if (!selectedPlan) return;
   //   setIsloader(true);
@@ -217,8 +210,7 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   //     setIsloader(false);
   //   }
   // };
-  
-  
+
   // const handlePayNow = async () => {
   //   if (!selectedPlan) return;
   //   setIsloader(true);
@@ -235,7 +227,7 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   //       response.data.data.key_id
   //     ) {
   //       const subscriptionId = response.data.data.subscription_id;
-  
+
   //       // Open Razorpay Checkout
   //       const razorpayOptions = {
   //         key: response.data.data.key_id,
@@ -246,7 +238,7 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   //         handler: async function (paymentResponse) {
   //           // 1. Always check subscription status after payment
   //           const statusData = await checkSubscriptionStatus(subscriptionId);
-  
+
   //           // 2. If payment is successful, call upgrade API
   //           if (statusData && statusData.status === "Success" && statusData.data && statusData.data.status === "active") {
   //             // Replace with the correct current_subscription_id if needed
@@ -268,10 +260,10 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   //       const rzp = new window.Razorpay(razorpayOptions);
   //       rzp.open();
   //       setIsSubscriptionsPopup(false);
-  
+
   //       // Always check subscription status after opening Razorpay
   //       await checkSubscriptionStatus(subscriptionId);
-  
+
   //     } else {
   //       alert("Failed to create subscription. Please try again.");
   //     }
@@ -282,7 +274,7 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   //     setIsloader(false);
   //   }
   // };
-  
+
   // const handlePayNow = async () => {
   //   if (!selectedPlan) return;
   //   setIsloader(true);
@@ -299,7 +291,7 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   //       response.data.data.key_id
   //     ) {
   //       const subscriptionId = response.data.data.subscription_id;
-  
+
   //       // Open Razorpay Checkout
   //       const razorpayOptions = {
   //         key: response.data.data.key_id,
@@ -312,7 +304,7 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   //           console.log("Payment Response:", paymentResponse);
   //           const { razorpay_payment_id, razorpay_signature, razorpay_subscription_id } = paymentResponse;
   //           // const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
-  
+
   //           // const storeResult = await storePaymentDetails(
   //           //   razorpay_payment_id,
   //           //   razorpay_signature,
@@ -323,7 +315,7 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   //           // } else {
   //           //   alert("Payment received, but failed to store payment details.");
   //           // }
-  
+
   //           if (razorpay_payment_id && razorpay_signature && razorpay_subscription_id) {
   //     const storeResult = await storePaymentDetails(
   //       razorpay_payment_id,
@@ -335,18 +327,18 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   //     } else {
   //       alert("Payment received, but failed to store payment details.");
   //     }
-  
+
   //      // Call checkSubscriptionStatus after 2 seconds
   //     setTimeout(async () => {
   //       const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
   //       console.log("Subscription Status after 2s:", statusData);
   //       // Optionally, handle statusData here (show alert, update UI, etc.)
-    
+
   // setIsloader(true);
   //     try {
   //         const response = await axiosInstance.get('/studentapis/fetch_user_detail');
   //         if (response.data.status == "SUCCESS") {
-            
+
   //           localStorage.setItem('userData', JSON.stringify(response.data.data));
   //           setReCallUserData(prev => (prev === 1 ? 0 : 1));
   //           // Optionally: setUserData(response.data.data);
@@ -358,7 +350,7 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   //       }finally{
   //         setIsloader(false);
   //       }
-  
+
   //         }, 2000);
   //     // Optionally, check subscription status here if needed
   //     // const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
@@ -389,7 +381,6 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   //   }
   // };
 
-
   // const handlePayNow = async () => {
   //   if (!selectedPlan) return;
   //   setIsloader(true);
@@ -406,7 +397,7 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   //       response.data.data.key_id
   //     ) {
   //       const subscriptionId = response.data.data.subscription_id;
-  
+
   //       // Open Razorpay Checkout
   //       const razorpayOptions = {
   //         key: response.data.data.key_id,
@@ -419,7 +410,7 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   //             razorpay_signature,
   //             razorpay_subscription_id,
   //           } = paymentResponse;
-  
+
   //           if (
   //             razorpay_payment_id &&
   //             razorpay_signature &&
@@ -490,52 +481,46 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   //   }
   // };
 
-  
-    
-    useEffect(() => {
-      const getUserData = () => {
-        setIsloader(true);
-        try {
-          const storedData = localStorage.getItem('userData');
-          // if (storedData) {
-          //   const parsedData = JSON.parse(storedData);
-    
-    
-    
-    
-            // --- STATIC TESTING BLOCK START ---
-          // Simulate trial started 0 days ago (shows 14 Days Left)
-          // parsedData.start_on = Math.floor(Date.now() / 1000);
-    
-          // Simulate trial started 13 days ago (shows 1 Day Left)
-          // parsedData.start_on = Math.floor(Date.now() / 1000) - (13 * 24 * 60 * 60);
-    
-          // Simulate trial started 13 days and 23 hours ago (shows countdown)
-          // parsedData.start_on = Math.floor(Date.now() / 1000) - (13 * 24 * 60 * 60) - (23 * 60 * 60);
-    
-          // Simulate trial expired (shows Trial Expired)
-          // parsedData.start_on = Math.floor(Date.now() / 1000) - (14 * 24 * 60 * 60) - 1;
-          // --- STATIC TESTING BLOCK END ---
-     if (storedData) {
-            const parsedData = JSON.parse(storedData);
-            setUserData(parsedData);
-          } else {
-            setUserData([]); // fallback to empty object
-          }
-    
-            // setUserData(parsedData);
-          // }
-        } catch (error) {
-          setUserData([]);
-          console.error("Error loading user data:", error);
-        }finally{
-          setIsloader(false);
-        }
-      };
-    
-      getUserData();
-    }, [reCallUserData]);
+  useEffect(() => {
+    const getUserData = () => {
+      setIsloader(true);
+      try {
+        const storedData = localStorage.getItem("userData");
+        // if (storedData) {
+        //   const parsedData = JSON.parse(storedData);
 
+        // --- STATIC TESTING BLOCK START ---
+        // Simulate trial started 0 days ago (shows 14 Days Left)
+        // parsedData.start_on = Math.floor(Date.now() / 1000);
+
+        // Simulate trial started 13 days ago (shows 1 Day Left)
+        // parsedData.start_on = Math.floor(Date.now() / 1000) - (13 * 24 * 60 * 60);
+
+        // Simulate trial started 13 days and 23 hours ago (shows countdown)
+        // parsedData.start_on = Math.floor(Date.now() / 1000) - (13 * 24 * 60 * 60) - (23 * 60 * 60);
+
+        // Simulate trial expired (shows Trial Expired)
+        // parsedData.start_on = Math.floor(Date.now() / 1000) - (14 * 24 * 60 * 60) - 1;
+        // --- STATIC TESTING BLOCK END ---
+        if (storedData) {
+          const parsedData = JSON.parse(storedData);
+          setUserData(parsedData);
+        } else {
+          setUserData([]); // fallback to empty object
+        }
+
+        // setUserData(parsedData);
+        // }
+      } catch (error) {
+        setUserData([]);
+        console.error("Error loading user data:", error);
+      } finally {
+        setIsloader(false);
+      }
+    };
+
+    getUserData();
+  }, [reCallUserData]);
 
   console.log("Resource Data:", resourceData);
 
@@ -651,7 +636,7 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
       router.push(`/student/resources?${queryParams.toString()}`);
     }
   };
-  const handleQuestQuiz = (
+  const handleQuestQuiz = async (
     topicId,
     required_gem,
     rewardAwarded,
@@ -683,30 +668,66 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
     // setTestUrl(redirectUrl);
     console.log("Redirect URL:", redirectUrl);
 
+    try {
+      const response = await axiosInstance.get(
+        "/studentapis/fetch_user_detail"
+      );
+      if (response.data.status === "SUCCESS") {
+        const user = response.data.data;
+        // Store in localStorage if needed
+        localStorage.setItem("userData", JSON.stringify(user));
+        setUserData(user);
 
-    if(userData.is_b2c == false || (userData.is_valid_plan == true && userData.is_b2c == true)){
-    if (is_topic_submit == false && totalGems < required_gem) {
-      setIsloader(false);
-      setOopspopShow(true);
-    } else if (is_topic_submit == false) {
-      // setQuestPopShow(true);
-      router.push(redirectUrl);
-    }
-  }else{
-
-
-    if (is_topic_submit == false) {
-      // setShowPopup({ ...showPopup, [popupType]: true });
-      if(userData.subscription_id == null){
-        setFreeTrialBtcNew1(true);
-      }else{
-        // setFreeTrialBtcNew(true);
-        setIsSubscriptionEndedPopUp(true);
+        if (
+          user?.is_b2c === false ||
+          (user?.is_valid_plan === true && user?.is_b2c === true)
+        ) {
+          if (is_topic_submit == false && totalGems < required_gem) {
+            setIsloader(false);
+            setOopspopShow(true);
+          } else if (is_topic_submit == false) {
+            // setQuestPopShow(true);
+            router.push(redirectUrl);
+          }
+        } else {
+          if (is_topic_submit == false) {
+            // setShowPopup({ ...showPopup, [popupType]: true });
+            if (user?.subscription_id == null) {
+              setFreeTrialBtcNew1(true);
+            } else {
+              // setFreeTrialBtcNew(true);
+              setIsSubscriptionEndedPopUp(true);
+            }
+          }
+        }
       }
-      
+    } catch (err) {
+      console.error("Error fetching user details:", err);
     }
 
-  }
+    //   if(userData.is_b2c == false || (userData.is_valid_plan == true && userData.is_b2c == true)){
+    //   if (is_topic_submit == false && totalGems < required_gem) {
+    //     setIsloader(false);
+    //     setOopspopShow(true);
+    //   } else if (is_topic_submit == false) {
+    //     // setQuestPopShow(true);
+    //     router.push(redirectUrl);
+    //   }
+
+    // }else{
+
+    //   if (is_topic_submit == false) {
+    //     // setShowPopup({ ...showPopup, [popupType]: true });
+    //     if(userData.subscription_id == null){
+    //       setFreeTrialBtcNew1(true);
+    //     }else{
+    //       // setFreeTrialBtcNew(true);
+    //       setIsSubscriptionEndedPopUp(true);
+    //     }
+
+    //   }
+
+    // }
   };
   useEffect(() => {
     function handleClickOutside(event) {
@@ -1032,41 +1053,41 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
     if (showDownloadPopup) setCardAnimation("active");
   }, [showDownloadPopup]);
 
-  return (
-     (resourceData?.data[0]?.video_count == 0 && resourceData?.data[0]?.review_card?.length == 0) ? ( 
-      <div className="profile-container">
-<div className="profile-back-arrow">
-            <span onClick={handleGoBack} style={{ cursor: "pointer" }}>
-              <Image src={backArrowImg} alt="Back" />
-            </span>
-            <h2 className="progresstitle" style={{ margin: "0px" }}>
-              {topicName}
-            </h2>
-          </div>
-<div className="popup-center">
-    <Image
-      src={noResources}
-      alt="Readiness Pink"
-      className="progress-popup-icon"
-      width={250}
-      height={250}
-    />
-  </div>
-
-   <div className="progress-chapter-static-content" width="40%">
-     <h3>Hey Explorer!</h3>
-     <p>
-      Once you attempt quizzes on this topic, you&apos;ll be able to review your attempts here.
-       {/* We&apos;re still gathering resources for this topic. Check back soon
-      - we&apos;re on it! */}
-     </p>
- </div>
-
-
-     </div>) :
-      (<>
+  return resourceData?.data[0]?.video_count == 0 &&
+    resourceData?.data[0]?.review_card?.length == 0 ? (
     <div className="profile-container">
-      {/* <div className="profile-back-arrow">
+      <div className="profile-back-arrow">
+        <span onClick={handleGoBack} style={{ cursor: "pointer" }}>
+          <Image src={backArrowImg} alt="Back" />
+        </span>
+        <h2 className="progresstitle" style={{ margin: "0px" }}>
+          {topicName}
+        </h2>
+      </div>
+      <div className="popup-center">
+        <Image
+          src={noResources}
+          alt="Readiness Pink"
+          className="progress-popup-icon"
+          width={250}
+          height={250}
+        />
+      </div>
+
+      <div className="progress-chapter-static-content" width="40%">
+        <h3>Hey Explorer!</h3>
+        <p>
+          Once you attempt quizzes on this topic, you&apos;ll be able to review
+          your attempts here.
+          {/* We&apos;re still gathering resources for this topic. Check back soon
+      - we&apos;re on it! */}
+        </p>
+      </div>
+    </div>
+  ) : (
+    <>
+      <div className="profile-container">
+        {/* <div className="profile-back-arrow">
         <span onClick={handleGoBack} style={{ cursor: "pointer" }}>
           <Image src={backArrowImg} alt="Back" />
         </span>
@@ -1075,7 +1096,7 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
         </h2>
       </div> */}
 
-      {/* <div className="resourcesContainerTopic">
+        {/* <div className="resourcesContainerTopic">
         <div style={{ display: "flex", alignItems: "center" }}>
           <Image
             src={ResourceAudio}
@@ -1103,7 +1124,7 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
         </div>
       </div> */}
 
-      {/* <div className="resourcesContainerTopic">
+        {/* <div className="resourcesContainerTopic">
         <div style={{ display: "flex", alignItems: "center" }}>
           <Image
             src={ResourceVideo}
@@ -1187,185 +1208,202 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
           </div>
         </div>
       </div> */}
-      {/* {(resourceData?.data[0]?.video_count > 0 || resourceData?.data[0]?.review_card?.length > 0) ? ( */}
-      {showVideoPlayer ? (
-        <>
-          <div
-            className="profile-back-arrow"
-            style={{
-              position: "relative",
-              zIndex: "1",
-              margin: "0px",
-              top: "20px",
-              left: "20px",
-            }}
-          >
-            {/* setShowVideoPlayer(false) */}
-            <span style={{ cursor: "pointer" }} onClick={() => handleVideos()}>
-              <Image src={backArrowImg} alt="Back" />
-            </span>
-          </div>
-          <div className="resourceVideoContainer">
-            <video
-              width="100%"
-              height="400"
-              src={videoList[current].videoUrl}
-              controls
-              controlsList="nodownload"
+        {/* {(resourceData?.data[0]?.video_count > 0 || resourceData?.data[0]?.review_card?.length > 0) ? ( */}
+        {showVideoPlayer ? (
+          <>
+            <div
+              className="profile-back-arrow"
               style={{
-                display: "block",
-                width: "100%",
-                background: "#222",
-                border: "none",
+                position: "relative",
+                zIndex: "1",
+                margin: "0px",
+                top: "20px",
+                left: "20px",
               }}
-              title={videoList[current].title}
-            ></video>
-          </div>
-
-          {/* Video Title */}
-          <h2 className="videoTitle">{videoList[current].title}</h2>
-
-          {/* Hidden video for extracting metadata and thumbnail */}
-          <video
-            ref={hiddenVideoRef}
-            src={videoList[current].videoUrl}
-            style={{ display: "none" }}
-            crossOrigin="anonymous"
-          />
-
-          {/* Remaining Videos List */}
-          {videoList
-            .map((video, idx) => ({ ...video, idx }))
-            .filter((video) => video.idx !== current)
-            .map((video) => (
-              <div
-                key={video.idx}
-                className="videoBoxCard"
-                style={{
-                  border: video.idx === current ? "2px solid #2196f3" : "none",
-                }}
-                onClick={() => setCurrent(video.idx)}
+            >
+              {/* setShowVideoPlayer(false) */}
+              <span
+                style={{ cursor: "pointer" }}
+                onClick={() => handleVideos()}
               >
-                <img
-                  src={
-                    thumbnails[video.idx] ||
-                    "/images/studentimg/default-thumb.png"
-                  }
-                  alt="thumbnail"
-                  className="videoBoxImage"
-                />
-
-                <div className="videoBoxCardcontent" style={{ flex: 1 }}>
-                  <p>{video.title}</p>
-
-                  <div
-                    className="videoTime"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      marginTop: 4,
-                      gap: "5px",
-                    }}
-                  >
-                    <Image src={VideoTime} alt="Time" width={20} height={20} />
-                    <span style={{ fontSize: 14, color: "#888" }}>
-                      {durations[video.idx] || "--:--"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ))}
-        </>
-      ) : (
-        <>
-          <div className="profile-back-arrow">
-            <span onClick={handleGoBack} style={{ cursor: "pointer" }}>
-              <Image src={backArrowImg} alt="Back" />
-            </span>
-            <h2 className="progresstitle" style={{ margin: "0px" }}>
-              {topicName}
-            </h2>
-          </div>
-
-          {/* {resourceData?.data[0]?.is_valid_plan == true && ( */}
-          {resourceData?.data[0]?.video_count > 0 && resourceData?.data[0]?.is_valid_plan && (
-            <div className="resourcesContainerTopic">
-              <div style={{ display: "flex", alignItems: "center" }}>
-                <Image
-                  src={ResourceVideo}
-                  alt="icon"
-                  width={120}
-                  height={100}
-                  style={{ marginRight: 5 }}
-                />
-                <div style={{ width: "100%", padding: "20px" }}>
-                  <div className="resourceTitle">Videos</div>
-
-                  <div className="resourceDescription">
-                    <div className="resourceDescriptionText">
-                      <p> Video: {resourceData?.data[0]?.video_count}</p>
-                    </div>
-                    {/* resourceData?.data[0]?.is_valid_plan  */}
-                    {resourceData?.data[0]?.video_count > 0 && (
-                      <button
-                        className="viewResourceButton"
-                        onClick={() => {
-                        if (userData?.is_b2c == true && userData?.is_valid_plan == false) {
-                          // Check if video_urls is empty
-                          const videoUrls = resourceData?.data[0]?.video_urls;
-                          if (Array.isArray(videoUrls) && videoUrls.length === 0) {
-                            if (userData?.subscription_id == null) {
-                              setFreeTrialBtcNew1(true); // Show free trial expired popup
-                            } else {
-                              setIsSubscriptionEndedPopUp(true); // Show subscription ended popup
-                            }
-                            return;
-                          }
-                        }
-                        // Default logic
-                        resourceData?.data[0]?.is_valid_plan
-                          ? setShowVideoPlayer(true)
-                          : setShowUpgradePopup(true);
-                      }}
-                      //   onClick={() => {
-                      //   if (userData?.is_b2c == true && userData?.is_valid_plan == false) {
-                      //     // Check if video_urls is empty
-                      //     const videoUrls = resourceData?.data[0]?.video_urls;
-                      //     if (Array.isArray(videoUrls) && videoUrls.length === 0) {
-                      //       if(userData?.subscription_id == null){
-                      //       setFreeTrialBtcNew1(true); // Show free trial expired popup
-                      //       }else{
-                      //       setIsSubscriptionEndedPopUp(true); // Show subscription ended popup
-                      //       }
-                      //       return;
-                      //     }
-                      //   }
-                      //   // Default logic
-                      //   resourceData?.data[0]?.is_valid_plan
-                      //     ? setShowVideoPlayer(true)
-                      //     : setShowUpgradePopup(true);
-                      // }}
-                        // onClick={() =>
-                        //   resourceData?.data[0]?.is_valid_plan
-                        //     ? setShowVideoPlayer(true)
-                        //     : setShowUpgradePopup(true)
-                        // }
-                      >
-                        <span>
-                          Watch Videos
-                          <FiChevronRight
-                            style={{ color: "#FF8A00", fontSize: 18 }}
-                          />
-                        </span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
+                <Image src={backArrowImg} alt="Back" />
+              </span>
             </div>
-          )}
+            <div className="resourceVideoContainer">
+              <video
+                width="100%"
+                height="400"
+                src={videoList[current].videoUrl}
+                controls
+                controlsList="nodownload"
+                style={{
+                  display: "block",
+                  width: "100%",
+                  background: "#222",
+                  border: "none",
+                }}
+                title={videoList[current].title}
+              ></video>
+            </div>
 
-          {/* 
+            {/* Video Title */}
+            <h2 className="videoTitle">{videoList[current].title}</h2>
+
+            {/* Hidden video for extracting metadata and thumbnail */}
+            <video
+              ref={hiddenVideoRef}
+              src={videoList[current].videoUrl}
+              style={{ display: "none" }}
+              crossOrigin="anonymous"
+            />
+
+            {/* Remaining Videos List */}
+            {videoList
+              .map((video, idx) => ({ ...video, idx }))
+              .filter((video) => video.idx !== current)
+              .map((video) => (
+                <div
+                  key={video.idx}
+                  className="videoBoxCard"
+                  style={{
+                    border:
+                      video.idx === current ? "2px solid #2196f3" : "none",
+                  }}
+                  onClick={() => setCurrent(video.idx)}
+                >
+                  <img
+                    src={
+                      thumbnails[video.idx] ||
+                      "/images/studentimg/default-thumb.png"
+                    }
+                    alt="thumbnail"
+                    className="videoBoxImage"
+                  />
+
+                  <div className="videoBoxCardcontent" style={{ flex: 1 }}>
+                    <p>{video.title}</p>
+
+                    <div
+                      className="videoTime"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        marginTop: 4,
+                        gap: "5px",
+                      }}
+                    >
+                      <Image
+                        src={VideoTime}
+                        alt="Time"
+                        width={20}
+                        height={20}
+                      />
+                      <span style={{ fontSize: 14, color: "#888" }}>
+                        {durations[video.idx] || "--:--"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+          </>
+        ) : (
+          <>
+            <div className="profile-back-arrow">
+              <span onClick={handleGoBack} style={{ cursor: "pointer" }}>
+                <Image src={backArrowImg} alt="Back" />
+              </span>
+              <h2 className="progresstitle" style={{ margin: "0px" }}>
+                {topicName}
+              </h2>
+            </div>
+
+            {/* {resourceData?.data[0]?.is_valid_plan == true && ( */}
+            {resourceData?.data[0]?.video_count > 0 &&
+              resourceData?.data[0]?.is_valid_plan && (
+                <div className="resourcesContainerTopic">
+                  <div style={{ display: "flex", alignItems: "center" }}>
+                    <Image
+                      src={ResourceVideo}
+                      alt="icon"
+                      width={120}
+                      height={100}
+                      style={{ marginRight: 5 }}
+                    />
+                    <div style={{ width: "100%", padding: "20px" }}>
+                      <div className="resourceTitle">Videos</div>
+
+                      <div className="resourceDescription">
+                        <div className="resourceDescriptionText">
+                          <p> Video: {resourceData?.data[0]?.video_count}</p>
+                        </div>
+                        {/* resourceData?.data[0]?.is_valid_plan  */}
+                        {resourceData?.data[0]?.video_count > 0 && (
+                          <button
+                            className="viewResourceButton"
+                            onClick={() => {
+                              if (
+                                userData?.is_b2c == true &&
+                                userData?.is_valid_plan == false
+                              ) {
+                                // Check if video_urls is empty
+                                const videoUrls =
+                                  resourceData?.data[0]?.video_urls;
+                                if (
+                                  Array.isArray(videoUrls) &&
+                                  videoUrls.length === 0
+                                ) {
+                                  if (userData?.subscription_id == null) {
+                                    setFreeTrialBtcNew1(true); // Show free trial expired popup
+                                  } else {
+                                    setIsSubscriptionEndedPopUp(true); // Show subscription ended popup
+                                  }
+                                  return;
+                                }
+                              }
+                              // Default logic
+                              resourceData?.data[0]?.is_valid_plan
+                                ? setShowVideoPlayer(true)
+                                : setShowUpgradePopup(true);
+                            }}
+                            //   onClick={() => {
+                            //   if (userData?.is_b2c == true && userData?.is_valid_plan == false) {
+                            //     // Check if video_urls is empty
+                            //     const videoUrls = resourceData?.data[0]?.video_urls;
+                            //     if (Array.isArray(videoUrls) && videoUrls.length === 0) {
+                            //       if(userData?.subscription_id == null){
+                            //       setFreeTrialBtcNew1(true); // Show free trial expired popup
+                            //       }else{
+                            //       setIsSubscriptionEndedPopUp(true); // Show subscription ended popup
+                            //       }
+                            //       return;
+                            //     }
+                            //   }
+                            //   // Default logic
+                            //   resourceData?.data[0]?.is_valid_plan
+                            //     ? setShowVideoPlayer(true)
+                            //     : setShowUpgradePopup(true);
+                            // }}
+                            // onClick={() =>
+                            //   resourceData?.data[0]?.is_valid_plan
+                            //     ? setShowVideoPlayer(true)
+                            //     : setShowUpgradePopup(true)
+                            // }
+                          >
+                            <span>
+                              Watch Videos
+                              <FiChevronRight
+                                style={{ color: "#FF8A00", fontSize: 18 }}
+                              />
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+            {/* 
     <div className="resourcesContainerTopic">
       <div style={{ display: "flex", alignItems: "center" }}>
         <Image
@@ -1396,281 +1434,288 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
         </div>
       </div>
     </div> */}
-{resourceData?.data[0]?.review_card?.length > 0 && (
-          <div className="resourcesContainerTopic">
-            <div style={{ display: "flex", alignItems: "center" }}>
-              <Image
-                src={ResourceReview}
-                alt="icon"
-                width={120}
-                height={100}
-                style={{ marginRight: 5 }}
-              />
-              <div style={{ width: "100%", padding: "20px" }}>
-                <div className="resourceTitle">Review Attempts</div>
+            {resourceData?.data[0]?.review_card?.length > 0 && (
+              <div className="resourcesContainerTopic">
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  <Image
+                    src={ResourceReview}
+                    alt="icon"
+                    width={120}
+                    height={100}
+                    style={{ marginRight: 5 }}
+                  />
+                  <div style={{ width: "100%", padding: "20px" }}>
+                    <div className="resourceTitle">Review Attempts</div>
 
-                <div className="resourceDescription">
-                  <div className="resourceDescriptionText">
-                    <p>Activity: {resourceData?.data[0]?.review_card?.length}
-                    </p>
+                    <div className="resourceDescription">
+                      <div className="resourceDescriptionText">
+                        <p>
+                          Activity: {resourceData?.data[0]?.review_card?.length}
+                        </p>
+                      </div>
+                      {resourceData?.data[0]?.review_card?.length > 0 && (
+                        <button
+                          className="viewResourceButton"
+                          onClick={() => setShowReviewPopup(true)}
+                        >
+                          <span>
+                            Review Attempts
+                            <FiChevronRight
+                              style={{ color: "#FF8A00", fontSize: 18 }}
+                            />
+                          </span>
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  {resourceData?.data[0]?.review_card?.length > 0 && (
-                    <button
-                      className="viewResourceButton"
-                      onClick={() => setShowReviewPopup(true)}
-                    >
-                      <span>
-                        Review Attempts
-                        <FiChevronRight
-                          style={{ color: "#FF8A00", fontSize: 18 }}
-                        />
-                      </span>
-                    </button>
-                  )}
                 </div>
               </div>
-            </div>
-          </div>
-)}
-        </>
-      )}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          marginTop: "50px",
-        }}
-      >
-        <div></div>
+            )}
+          </>
+        )}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            marginTop: "50px",
+          }}
+        >
+          <div></div>
 
-        {(resourceData?.data[0]?.having_PE ||
-          resourceData?.data[0]?.having_PAA) && (
-          <>
-            {(() => {
-              if (resourceData?.data[0]?.having_PE) {
-                return (
-                  <button
-                    className="understood-btn"
-                    style={{ width: "250px" }}
-                    onClick={() =>
-                      handleQuestQuiz(
-                        topicId,
-                        resourceData.data[0].required_gem,
-                        resourceData.data[0].reward_awarded,
-                        resourceData.data[0].topic_name,
-                        schoolId,
-                        sectionId,
-                        resourceData.data[0].is_topic_submit,
-                        resourceData.data[0].is_topic_open,
-                        chapterName,
-                        subjectName
-                      )
-                    }
-                  >
-                    {resourceData?.data[0]?.is_topic_open ? (
-                      "Resume Quest"
-                    ) : (
-                      <span className="quest-button-content">
-                        Start Quest (Use {resourceData?.data[0]?.required_gem}
-                        <Image
-                          src={Gems}
-                          alt="Gems"
-                          width={15}
-                          height={15}
-                          style={{ verticalAlign: "middle", marginLeft: "4px" }}
-                        />
+          {(resourceData?.data[0]?.having_PE ||
+            resourceData?.data[0]?.having_PAA) && (
+            <>
+              {(() => {
+                if (resourceData?.data[0]?.having_PE) {
+                  return (
+                    <button
+                      className="understood-btn"
+                      style={{ width: "250px" }}
+                      onClick={() =>
+                        handleQuestQuiz(
+                          topicId,
+                          resourceData.data[0].required_gem,
+                          resourceData.data[0].reward_awarded,
+                          resourceData.data[0].topic_name,
+                          schoolId,
+                          sectionId,
+                          resourceData.data[0].is_topic_submit,
+                          resourceData.data[0].is_topic_open,
+                          chapterName,
+                          subjectName
                         )
-                      </span>
-                    )}
-                  </button>
-                );
-              } else if (
-                resourceData?.data[0]?.having_PAA &&
-                resourceData?.data[0]?.topic_button_disable == false
-              ) {
-                return (
-                  <button
-                    className="btn-rgt"
-                    style={{ width: "200px" }}
-                    onClick={() => handleBoosterRedirect()}
-                  >
-                    {/* Boost */}
-                    Start Booster
-                    {/* <Image
+                      }
+                    >
+                      {resourceData?.data[0]?.is_topic_open ? (
+                        "Resume Quest"
+                      ) : (
+                        <span className="quest-button-content">
+                          Start Quest (Use {resourceData?.data[0]?.required_gem}
+                          <Image
+                            src={Gems}
+                            alt="Gems"
+                            width={15}
+                            height={15}
+                            style={{
+                              verticalAlign: "middle",
+                              marginLeft: "4px",
+                            }}
+                          />
+                          )
+                        </span>
+                      )}
+                    </button>
+                  );
+                } else if (
+                  resourceData?.data[0]?.having_PAA &&
+                  resourceData?.data[0]?.topic_button_disable == false
+                ) {
+                  return (
+                    <button
+                      className="btn-rgt"
+                      style={{ width: "200px" }}
+                      onClick={() => handleBoosterRedirect()}
+                    >
+                      {/* Boost */}
+                      Start Booster
+                      {/* <Image
                                 src={ProgressLamp}
                                 alt="Boost Icon"
                                 width={20}
                                 height={20}
                                 className="button-icon"
                               /> */}
-                  </button>
-                );
-              }
-            })()}
-          </>
-        )}
-      </div>
-
-      {/* First Popup */}
-
-      {showUpgardePopup && (
-        <div className="modal-overlay">
-          <div className="resources-unlockVideo">
-            <div className="popup-header">
-              <h2></h2>
-              <button
-                className="close-btn"
-                style={{ top: "0px" }}
-                onClick={() => setShowUpgradePopup(false)}
-              >
-                <RxCross2 />
-              </button>
-            </div>
-
-            <div className="notassignedpopupimg" style={{ marginTop: "70px" }}>
-              <Image
-                src={UnlockVideo}
-                alt="PlantPopup"
-                className="progress-popup-icon"
-              />
-            </div>
-
-            <div className="popup-content">
-              <h3
-                style={{
-                  color: "#5E5E5E",
-                  marginBottom: "12px",
-                  fontSize: "24px",
-                }}
-              >
-                Unlock Video!
-              </h3>
-              <p>Watch all videos with AcadAlly Pro.</p>
-            </div>
-
-            <div className="popup-footer">
-              <button className="understood-btn">Upgrade</button>
-            </div>
-          </div>
-        </div>
-      )}
-      {showAttemptPopup && (
-        <div className="popup-overlay">
-          <div
-            className="quiz-popup-box"
-            style={{ maxWidth: "350px" }}
-            ref={attemptPopupRef}
-          >
-            <h3>Hey Explorer!</h3>
-            <p>
-              Now that you’ve prepared this topic, do you want to attempt its
-              quest?
-            </p>
-
-            <div className="quiz-popup-btn">
-              {/* handleResourceNavigation() */}
-              <button
-                onClick={() => {
-                  setShowVideoPlayer(false);
-                  setShowAttemptPopup(false);
-                }}
-                className="cancel-btn"
-              >
-                Later
-              </button>
-              <button
-                onClick={() =>
-                  handleQuestQuiz(
-                    topicId,
-                    resourceData.data[0].required_gem,
-                    resourceData.data[0].reward_awarded,
-                    resourceData.data[0].topic_name,
-                    schoolId,
-                    sectionId,
-                    resourceData.data[0].is_topic_submit,
-                    resourceData.data[0].is_topic_open,
-                    chapterName,
-                    subjectName
-                  )
+                    </button>
+                  );
                 }
-                className="yes-btn"
+              })()}
+            </>
+          )}
+        </div>
+
+        {/* First Popup */}
+
+        {showUpgardePopup && (
+          <div className="modal-overlay">
+            <div className="resources-unlockVideo">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                  onClick={() => setShowUpgradePopup(false)}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+
+              <div
+                className="notassignedpopupimg"
+                style={{ marginTop: "70px" }}
               >
-                Attempt
-              </button>
+                <Image
+                  src={UnlockVideo}
+                  alt="PlantPopup"
+                  className="progress-popup-icon"
+                />
+              </div>
+
+              <div className="popup-content">
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "24px",
+                  }}
+                >
+                  Unlock Video!
+                </h3>
+                <p>Watch all videos with AcadAlly Pro.</p>
+              </div>
+
+              <div className="popup-footer">
+                <button className="understood-btn">Upgrade</button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+        {showAttemptPopup && (
+          <div className="popup-overlay">
+            <div
+              className="quiz-popup-box"
+              style={{ maxWidth: "350px" }}
+              ref={attemptPopupRef}
+            >
+              <h3>Hey Explorer!</h3>
+              <p>
+                Now that you’ve prepared this topic, do you want to attempt its
+                quest?
+              </p>
 
-      {oopspopShow && (
-        <div className="popup-overlay">
-          <div className="popup-box oops-popup" ref={oopsPopupRef}>
-            <div className="dfa">
-              <Image
-                src={Oops}
-                alt="Icon"
-                className="background-icon"
-                style={{ marginLeft: "10%" }}
-              />
-            </div>
-            <div className="popup-content">
-              <h3 style={{ color: "#5E5E5E", marginBottom: "12px" }}>
-                You need 1 gems to attempt this quiz. Buy them using discovery
-                coins.
-              </h3>
-            </div>
-            <div className="popup-footer">
-              <button
-                onClick={() => {
-                  handleBuyGem();
-                  setOopspopShow(false);
-                  setCallBuyHome(true);
-                }}
-                className="understood-btn"
-              >
-                Buy Now
-              </button>
+              <div className="quiz-popup-btn">
+                {/* handleResourceNavigation() */}
+                <button
+                  onClick={() => {
+                    setShowVideoPlayer(false);
+                    setShowAttemptPopup(false);
+                  }}
+                  className="cancel-btn"
+                >
+                  Later
+                </button>
+                <button
+                  onClick={() =>
+                    handleQuestQuiz(
+                      topicId,
+                      resourceData.data[0].required_gem,
+                      resourceData.data[0].reward_awarded,
+                      resourceData.data[0].topic_name,
+                      schoolId,
+                      sectionId,
+                      resourceData.data[0].is_topic_submit,
+                      resourceData.data[0].is_topic_open,
+                      chapterName,
+                      subjectName
+                    )
+                  }
+                  className="yes-btn"
+                >
+                  Attempt
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Second Popup */}
-      {showBoosterPopup && (
-        <div className="popup-overlay">
-          <div
-            className="quiz-popup-box"
-            style={{ maxWidth: "350px" }}
-            ref={boosterPopupRef}
-          >
-            <h3>Hey Explorer!</h3>
-            <p>
-              Now that you’ve prepared this topic, do you want to attempt its
-              booster?
-            </p>
-            {/* handleResourceNavigation() */}
-            <div className="quiz-popup-btn">
-              <button
-                onClick={() => {
-                  setShowVideoPlayer(false);
-                  setShowBoosterPopup(false);
-                }}
-                className="btn-lft"
-              >
-                Later
-              </button>
-              <button
-                onClick={() => handleBoosterRedirect()}
-                className="btn-rgt"
-              >
-                Boost
-              </button>
+        {oopspopShow && (
+          <div className="popup-overlay">
+            <div className="popup-box oops-popup" ref={oopsPopupRef}>
+              <div className="dfa">
+                <Image
+                  src={Oops}
+                  alt="Icon"
+                  className="background-icon"
+                  style={{ marginLeft: "10%" }}
+                />
+              </div>
+              <div className="popup-content">
+                <h3 style={{ color: "#5E5E5E", marginBottom: "12px" }}>
+                  You need 1 gems to attempt this quiz. Buy them using discovery
+                  coins.
+                </h3>
+              </div>
+              <div className="popup-footer">
+                <button
+                  onClick={() => {
+                    handleBuyGem();
+                    setOopspopShow(false);
+                    setCallBuyHome(true);
+                  }}
+                  className="understood-btn"
+                >
+                  Buy Now
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* 
+        {/* Second Popup */}
+        {showBoosterPopup && (
+          <div className="popup-overlay">
+            <div
+              className="quiz-popup-box"
+              style={{ maxWidth: "350px" }}
+              ref={boosterPopupRef}
+            >
+              <h3>Hey Explorer!</h3>
+              <p>
+                Now that you’ve prepared this topic, do you want to attempt its
+                booster?
+              </p>
+              {/* handleResourceNavigation() */}
+              <div className="quiz-popup-btn">
+                <button
+                  onClick={() => {
+                    setShowVideoPlayer(false);
+                    setShowBoosterPopup(false);
+                  }}
+                  className="btn-lft"
+                >
+                  Later
+                </button>
+                <button
+                  onClick={() => handleBoosterRedirect()}
+                  className="btn-rgt"
+                >
+                  Boost
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 
 {showreviewPopup && (
 <div className="popup-overlay">
     <div className="popup-box" style={{maxWidth:'450px'}}>
@@ -1757,100 +1802,98 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   </div>
 
 )} */}
-      {showreviewPopup && (
-        <div className="popup-overlay">
-          <div className="popup-box" style={{ maxWidth: "450px" }}>
-            <div
-              className="popup-header"
-              style={{ justifyContent: "space-between" }}
-              ref={reviewPopupRef}
-            >
-              <h2>{topicName}</h2>
-              <button
-                className="close-btn"
-                style={{ position: "relative" }}
-                onClick={() => setShowReviewPopup(false)}
+        {showreviewPopup && (
+          <div className="popup-overlay">
+            <div className="popup-box" style={{ maxWidth: "450px" }}>
+              <div
+                className="popup-header"
+                style={{ justifyContent: "space-between" }}
+                ref={reviewPopupRef}
               >
-                <RxCross2 />
-              </button>
-            </div>
-            <div>
-              {resourceData?.data[0]?.review_card?.map((review, index) => (
-                <div
-                  className="reviewPopupQuizList"
-                  key={`${review.test_type}-${index}`}
+                <h2>{topicName}</h2>
+                <button
+                  className="close-btn"
+                  style={{ position: "relative" }}
+                  onClick={() => setShowReviewPopup(false)}
                 >
-                  <div className="reviewPopupQuizListContent-box">
-                    <div className="cardimg">
-                      <Image
-                        src={reviewCardIcons[review.test_type]}
-                        alt={`${review.test_type} Icon`}
-                        width={30}
-                        height={30}
-                        className="responsive-img1"
-                      />
-                    </div>
-                    <div className="reviewPopupQuizListContent">
-                      <p>
-                        {review.test_type == "PE"
-                          ? "Quest"
-                          : review.test_type == "PAA"
-                          ? "Booster"
-                          : review.test_type == "CLT"
-                          ? "Milestone"
-                          : ""}
-                      </p>
-                      <span>{formatTimestamp(review.timestamp)}</span>
-                    </div>
-                  </div>
-                  <button
-                    className="next-btn"
-                    style={{ padding: "7px", width: "100px" }}
-                    onClick={() =>
-                      handleReviewClick(review.test_type, review.timestamp)
-                    }
+                  <RxCross2 />
+                </button>
+              </div>
+              <div>
+                {resourceData?.data[0]?.review_card?.map((review, index) => (
+                  <div
+                    className="reviewPopupQuizList"
+                    key={`${review.test_type}-${index}`}
                   >
-                    Review
-                  </button>
-                </div>
-              ))}
+                    <div className="reviewPopupQuizListContent-box">
+                      <div className="cardimg">
+                        <Image
+                          src={reviewCardIcons[review.test_type]}
+                          alt={`${review.test_type} Icon`}
+                          width={30}
+                          height={30}
+                          className="responsive-img1"
+                        />
+                      </div>
+                      <div className="reviewPopupQuizListContent">
+                        <p>
+                          {review.test_type == "PE"
+                            ? "Quest"
+                            : review.test_type == "PAA"
+                            ? "Booster"
+                            : review.test_type == "CLT"
+                            ? "Milestone"
+                            : ""}
+                        </p>
+                        <span>{formatTimestamp(review.timestamp)}</span>
+                      </div>
+                    </div>
+                    <button
+                      className="next-btn"
+                      style={{ padding: "7px", width: "100px" }}
+                      onClick={() =>
+                        handleReviewClick(review.test_type, review.timestamp)
+                      }
+                    >
+                      Review
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {reviewPopClaimShow && (
-        <div className="modal-overlay">
-          <div className="std-modal-content">
-            <div className="modal-body">
-              <h2>Congratulations!</h2>
-              <Image src={popupImg} alt="Badge Popup" className="popup-img" />
-              <h3 className="modal-badge-title">
-                <span>
-                  <Image
-                    src={Coin}
-                    alt="Discovery Coins"
-                    width={25}
-                    height={25}
-                  />
-                  +{localStorage.getItem("review")}
-                </span>
-              </h3>
-              <p className="modal-badge-description">
-                You have earned {localStorage.getItem("review")} discovery coins
-                for reviewing your attempt.
-              </p>
-              <button className="claim-btn" onClick={handleCloseClaimShow}>
-                Claim
-              </button>
+        {reviewPopClaimShow && (
+          <div className="modal-overlay">
+            <div className="std-modal-content">
+              <div className="modal-body">
+                <h2>Congratulations!</h2>
+                <Image src={popupImg} alt="Badge Popup" className="popup-img" />
+                <h3 className="modal-badge-title">
+                  <span>
+                    <Image
+                      src={Coin}
+                      alt="Discovery Coins"
+                      width={25}
+                      height={25}
+                    />
+                    +{localStorage.getItem("review")}
+                  </span>
+                </h3>
+                <p className="modal-badge-description">
+                  You have earned {localStorage.getItem("review")} discovery
+                  coins for reviewing your attempt.
+                </p>
+                <button className="claim-btn" onClick={handleCloseClaimShow}>
+                  Claim
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-
-
-  {/* {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
+        {/* {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
   <div className="popup-overlay">
     <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
       <div className="popup-header" style={{ justifyContent: "flex-start" }}>
@@ -1938,18 +1981,19 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
   </div>
 )} */}
 
-{isSubscriptionsPopup && (
-  <SubscriptionPopup
-    open={isSubscriptionsPopup}
-    onClose={() => setIsSubscriptionsPopup(false)}
-    plansData={isSubscriptionsData.data}
-    selectedPlan={selectedPlan}
-    onSelectPlan={handlePlanSelect}
-    // onPayNow={handlePayNow}
-    onPayNow={() => handlePayNow(selectedPlan, userData)}
-  />
-)}
- {freeTrialBtcNew1 &&(<div className="modal-overlay">
+        {isSubscriptionsPopup && (
+          <SubscriptionPopup
+            open={isSubscriptionsPopup}
+            onClose={() => setIsSubscriptionsPopup(false)}
+            plansData={isSubscriptionsData.data}
+            selectedPlan={selectedPlan}
+            onSelectPlan={handlePlanSelect}
+            // onPayNow={handlePayNow}
+            onPayNow={() => handlePayNow(selectedPlan, userData)}
+          />
+        )}
+        {freeTrialBtcNew1 && (
+          <div className="modal-overlay">
             <div className="b2c-modalPopup">
               <div className="popup-header">
                 <h2></h2>
@@ -1964,7 +2008,7 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
               <Image
                 src={FreetrialOFF}
                 alt="PlantPopup"
-                style={{marginTop: "30px"}}
+                style={{ marginTop: "30px" }}
               />
               <div className="popup-content">
                 <h3
@@ -1978,49 +2022,61 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
                 >
                   Your free trial has expired!
                 </h3>
-                <p style={{margin:'10px 0px'}}>Subscribe to continue using AcadAlly.</p>
+                <p style={{ margin: "10px 0px" }}>
+                  Subscribe to continue using AcadAlly.
+                </p>
               </div>
               <div className="popup-footer">
-                <button className="understood-btn" 
-                // onClick={() => {setFreeTrialBtcNew1(false);setIsSubscriptionsPopup(true)}}
-                 onClick={() => {
-          // Find highest plan (assume yearly > half_yearly > quarterly)
-          const plans = isSubscriptionsData?.data?.available_plans || [];
-          let highestPlan = "yearly";
-          if (plans.length) {
-            const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
-            highestPlan = plans
-              .slice()
-              .sort((a, b) => (order[b.name] || 0) - (order[a.name] || 0))[0]?.name || "yearly";
-          }
-          setSelectedPlan(highestPlan);
-          setIsSubscriptionsPopup(true);
-          setFreeTrialBtcNew1(false);
-        }}
-                >Subscribe Now</button>
+                <button
+                  className="understood-btn"
+                  // onClick={() => {setFreeTrialBtcNew1(false);setIsSubscriptionsPopup(true)}}
+                  onClick={() => {
+                    // Find highest plan (assume yearly > half_yearly > quarterly)
+                    const plans =
+                      isSubscriptionsData?.data?.available_plans || [];
+                    let highestPlan = "yearly";
+                    if (plans.length) {
+                      const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+                      highestPlan =
+                        plans
+                          .slice()
+                          .sort(
+                            (a, b) =>
+                              (order[b.name] || 0) - (order[a.name] || 0)
+                          )[0]?.name || "yearly";
+                    }
+                    setSelectedPlan(highestPlan);
+                    setIsSubscriptionsPopup(true);
+                    setFreeTrialBtcNew1(false);
+                  }}
+                >
+                  Subscribe Now
+                </button>
               </div>
             </div>
           </div>
-)}
+        )}
 
-{subscribeSuccessfulPopup && planData && (
-<SubscriptionSuccessPopup
-  open={subscribeSuccessfulPopup}
-  onClose={() => setSubscribeSuccessfulPopup(false)}
-  plan={planData} // pass the plan object for the bought plan
-  type="buy"
-/>
-)}
+        {subscribeSuccessfulPopup && planData && (
+          <SubscriptionSuccessPopup
+            open={subscribeSuccessfulPopup}
+            onClose={() => setSubscribeSuccessfulPopup(false)}
+            plan={planData} // pass the plan object for the bought plan
+            type="buy"
+          />
+        )}
 
-{isSubscriptionEndedPopUp && (
-<div className="modal-overlay">
+        {isSubscriptionEndedPopUp && (
+          <div className="modal-overlay">
             <div className="b2c-modalPopup">
               <div className="popup-header">
                 <h2></h2>
                 <button
                   className="close-btn"
                   style={{ top: "0px" }}
-                  onClick={() => {setIsSubscriptionEndedPopUp(false)}}
+                  onClick={() => {
+                    setIsSubscriptionEndedPopUp(false);
+                  }}
                 >
                   <RxCross2 />
                 </button>
@@ -2028,7 +2084,7 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
               <Image
                 src={SubscriptionEnded}
                 alt="PlantPopup"
-                style={{marginTop: "30px"}}
+                style={{ marginTop: "30px" }}
               />
               <div className="popup-content">
                 <h3
@@ -2042,162 +2098,171 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
                 >
                   Your subscription has ended!
                 </h3>
-                <p style={{margin:'10px 0px'}}>Subscribe to continue using AcadAlly.</p>
+                <p style={{ margin: "10px 0px" }}>
+                  Subscribe to continue using AcadAlly.
+                </p>
               </div>
               <div className="popup-footer">
-                <button className="understood-btn" 
-                // onClick={() => {setIsSubscriptionEndedPopUp(false);setIsSubscriptionsPopup(true)}}
-                 onClick={() => {
-          // Find highest plan (assume yearly > half_yearly > quarterly)
-          const plans = isSubscriptionsData?.data?.available_plans || [];
-          let highestPlan = "yearly";
-          if (plans.length) {
-            const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
-            highestPlan = plans
-              .slice()
-              .sort((a, b) => (order[b.name] || 0) - (order[a.name] || 0))[0]?.name || "yearly";
-          }
-          setSelectedPlan(highestPlan);
-          setIsSubscriptionsPopup(true);
-          setIsSubscriptionEndedPopUp(false);
-        }}
-                  >Subscribe Now</button>
-              </div>
-            </div>
-          </div>
-)}
-
-      {showDownloadPopup && (
-        <div className="popup-overlay">
-          {/* Left Arrow */}
-          <button onClick={handlePrevDownload} className="flashCardLeftBtn">
-            <FiChevronLeft />
-          </button>
-
-          <div
-            className={`flashcard-popup-box  flashcard-animate ${
-              cardAnimation || "active"
-            }`}
-          >
-            <div
-              className="popup-header"
-              style={{ justifyContent: "space-between" }}
-            >
-              <div className="popup-header-left">
-                <h3
-                  style={{
-                    color: "#FF8A00",
-                    textAlign: "center",
-                    marginBottom: 12,
+                <button
+                  className="understood-btn"
+                  // onClick={() => {setIsSubscriptionEndedPopUp(false);setIsSubscriptionsPopup(true)}}
+                  onClick={() => {
+                    // Find highest plan (assume yearly > half_yearly > quarterly)
+                    const plans =
+                      isSubscriptionsData?.data?.available_plans || [];
+                    let highestPlan = "yearly";
+                    if (plans.length) {
+                      const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+                      highestPlan =
+                        plans
+                          .slice()
+                          .sort(
+                            (a, b) =>
+                              (order[b.name] || 0) - (order[a.name] || 0)
+                          )[0]?.name || "yearly";
+                    }
+                    setSelectedPlan(highestPlan);
+                    setIsSubscriptionsPopup(true);
+                    setIsSubscriptionEndedPopUp(false);
                   }}
                 >
-                  {downloadCards[currentDownloadIndex].title}
-                </h3>
-              </div>
-
-              <button
-                className="close-btn"
-                onClick={() => setShowDownloadPopup(false)}
-                style={{ position: "relative" }}
-              >
-                <RxCross2 />
-              </button>
-            </div>
-
-            <div style={{ flex: 1, width: "100%" }}>
-              <p style={{ textAlign: "center", marginBottom: 24 }}>
-                {downloadCards[currentDownloadIndex].description}
-              </p>
-              {/* Place your image or other content here if needed */}
-              <div style={{ display: "flex", justifyContent: "center" }}>
-                <Image
-                  src={downloadCards[currentDownloadIndex].image}
-                  alt="Download"
-                  width={180}
-                  height={180}
-                  style={{ objectFit: "contain", borderRadius: 12 }}
-                />
-              </div>
-            </div>
-
-            <div
-              style={{
-                display: "flex",
-                width: "100%",
-                alignItems: "center",
-                justifyContent: "space-between",
-                marginTop: "auto", // This pushes it to the bottom
-                paddingBottom: 10,
-              }}
-            >
-              <div
-                style={{
-                  flex: 1,
-                  display: "flex",
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "flex-start",
-                  gap: "10px",
-                }}
-              >
-                <div>
-                  {downloadCards.map((_, idx) => (
-                    <span
-                      key={idx}
-                      style={{
-                        display: "inline-block",
-                        width: idx === currentDownloadIndex ? 20 : 8,
-                        height: 8,
-                        borderRadius: 8,
-                        background:
-                          idx === currentDownloadIndex ? "#FF8A00" : "#ccc",
-                        margin: "0 3px 0px 0",
-                        transition: "width 0.2s",
-                      }}
-                    />
-                  ))}
-                </div>
-
-                <span
-                  className={`bookmark-icon ${isBookmarked ? "active" : ""}`}
-                  onClick={() => setIsBookmarked((prev) => !prev)}
-                >
-                  {isBookmarked ? (
-                    <BsBookmarkFill color="#FF8A00" />
-                  ) : (
-                    <BsBookmark color="#FF8A00" />
-                  )}
-                </span>
-              </div>
-              <div
-                style={{
-                  flex: 2,
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  alignItems: "center",
-                }}
-              >
-                {/* <button className="next-btn" style={{width:'160px'}} >
-                  Attempt Quest
-                </button> */}
-
-                <button className="btn-lft" style={{ width: "160px" }}>
-                  Attempt Quest
+                  Subscribe Now
                 </button>
               </div>
             </div>
           </div>
+        )}
 
-          <button onClick={handleNextDownload} className="flashCardRightBtn">
-            <FiChevronRight />
-          </button>
-        </div>
-      )}
+        {showDownloadPopup && (
+          <div className="popup-overlay">
+            {/* Left Arrow */}
+            <button onClick={handlePrevDownload} className="flashCardLeftBtn">
+              <FiChevronLeft />
+            </button>
 
-      {isLoader || isApiLoader ? <Loader /> : ""}
-    </div>
+            <div
+              className={`flashcard-popup-box  flashcard-animate ${
+                cardAnimation || "active"
+              }`}
+            >
+              <div
+                className="popup-header"
+                style={{ justifyContent: "space-between" }}
+              >
+                <div className="popup-header-left">
+                  <h3
+                    style={{
+                      color: "#FF8A00",
+                      textAlign: "center",
+                      marginBottom: 12,
+                    }}
+                  >
+                    {downloadCards[currentDownloadIndex].title}
+                  </h3>
+                </div>
+
+                <button
+                  className="close-btn"
+                  onClick={() => setShowDownloadPopup(false)}
+                  style={{ position: "relative" }}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+
+              <div style={{ flex: 1, width: "100%" }}>
+                <p style={{ textAlign: "center", marginBottom: 24 }}>
+                  {downloadCards[currentDownloadIndex].description}
+                </p>
+                {/* Place your image or other content here if needed */}
+                <div style={{ display: "flex", justifyContent: "center" }}>
+                  <Image
+                    src={downloadCards[currentDownloadIndex].image}
+                    alt="Download"
+                    width={180}
+                    height={180}
+                    style={{ objectFit: "contain", borderRadius: 12 }}
+                  />
+                </div>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  width: "100%",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  marginTop: "auto", // This pushes it to the bottom
+                  paddingBottom: 10,
+                }}
+              >
+                <div
+                  style={{
+                    flex: 1,
+                    display: "flex",
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "flex-start",
+                    gap: "10px",
+                  }}
+                >
+                  <div>
+                    {downloadCards.map((_, idx) => (
+                      <span
+                        key={idx}
+                        style={{
+                          display: "inline-block",
+                          width: idx === currentDownloadIndex ? 20 : 8,
+                          height: 8,
+                          borderRadius: 8,
+                          background:
+                            idx === currentDownloadIndex ? "#FF8A00" : "#ccc",
+                          margin: "0 3px 0px 0",
+                          transition: "width 0.2s",
+                        }}
+                      />
+                    ))}
+                  </div>
+
+                  <span
+                    className={`bookmark-icon ${isBookmarked ? "active" : ""}`}
+                    onClick={() => setIsBookmarked((prev) => !prev)}
+                  >
+                    {isBookmarked ? (
+                      <BsBookmarkFill color="#FF8A00" />
+                    ) : (
+                      <BsBookmark color="#FF8A00" />
+                    )}
+                  </span>
+                </div>
+                <div
+                  style={{
+                    flex: 2,
+                    display: "flex",
+                    justifyContent: "flex-end",
+                    alignItems: "center",
+                  }}
+                >
+                  {/* <button className="next-btn" style={{width:'160px'}} >
+                  Attempt Quest
+                </button> */}
+
+                  <button className="btn-lft" style={{ width: "160px" }}>
+                    Attempt Quest
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button onClick={handleNextDownload} className="flashCardRightBtn">
+              <FiChevronRight />
+            </button>
+          </div>
+        )}
+
+        {isLoader || isApiLoader ? <Loader /> : ""}
+      </div>
     </>
-  )
   );
 };
 
