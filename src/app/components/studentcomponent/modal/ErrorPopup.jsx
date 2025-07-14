@@ -39,7 +39,7 @@ export default function ErrorPopup({ message = "Something went wrong!", onClose 
           This action couldn’t be completed right now.
         </p>
         <p style={{ fontSize: '14px', color: '#666', marginBottom: '30px' }}>
-          We're currently fixing the issue. In the meantime, please try closing the app completely and reopening it.
+          We&apos;re currently fixing the issue. In the meantime, please try closing the app completely and reopening it.
         </p>
 
         <button
