@@ -31,6 +31,7 @@ import FreetrialOFF from "../../../public/images/studentimg/freetrialOFF.svg";
 import Bookrocket from "../../../public/images/studentimg/bookrocket.svg";
 import TrialEnded from "../../../public/images/studentimg/trialEnded.svg";
 import WelcomePopupimg from "../../../public/images/studentimg/welcomePopup.svg";
+import ErrorPopup from '../components/studentcomponent/modal/ErrorPopup';
 
 export default function StudentWeb() {
   const searchParams = useSearchParams();
@@ -99,6 +100,9 @@ const usageOptions = [
   "Revision and Exam preparation",
   "Extra practice"
 ];
+
+const [showErrorPopup, setShowErrorPopup] = useState(false);
+const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     chapterIdparam ? setNewChapterId(chapterIdparam) : 0;
@@ -837,6 +841,14 @@ console.log("userDatacourseId", courseId);
       {isLoader ? <Loader /> : ""}
 
       {cardLoading ? <Loader /> : ""}
+
+      {showErrorPopup && (
+  <ErrorPopup
+    message={errorMessage}
+    onClose={() => setShowErrorPopup(false)}
+  />
+)}
+
       {(isPopupOpenBuy || callBuyHome) && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
           <div className="popup-box">
@@ -1181,6 +1193,7 @@ console.log("userDatacourseId", courseId);
           </div>
         </div>
       )}
+
 
 
 {btcNochapter && (

@@ -149,24 +149,47 @@ function MobileOtp() {
   };
 
   const handleChange = (e, index) => {
-    const value = e.target.value;
-    if (/^[0-9]$/.test(value)) {
-      const newOtp = [...userOtp];
-      newOtp[index] = value;
-      setUserOtp(newOtp);
+  const value = e.target.value;
+  const key = e.nativeEvent?.key;
 
-      if (index < 5) {
-        document.getElementById(`otp-input-${index + 1}`).focus();
-      }
-    } else if (value === "") {
-      const newOtp = [...userOtp];
-      newOtp[index] = "";
-      setUserOtp(newOtp);
-      if (index > 0) {
-        document.getElementById(`otp-input-${index - 1}`).focus();
-      }
+  if (/^[0-9]$/.test(value)) {
+    const newOtp = [...userOtp];
+    newOtp[index] = value;
+    setUserOtp(newOtp);
+
+    if (index < 5) {
+      document.getElementById(`otp-input-${index + 1}`).focus();
     }
-  };
+  } else if (value === "") {
+    const newOtp = [...userOtp];
+    newOtp[index] = "";
+    setUserOtp(newOtp);
+
+    // Move focus left only if backspace was pressed
+    if (key === "Backspace" && index > 0) {
+      document.getElementById(`otp-input-${index - 1}`).focus();
+    }
+  }
+};
+  // const handleChange = (e, index) => {
+  //   const value = e.target.value;
+  //   if (/^[0-9]$/.test(value)) {
+  //     const newOtp = [...userOtp];
+  //     newOtp[index] = value;
+  //     setUserOtp(newOtp);
+
+  //     if (index < 5) {
+  //       document.getElementById(`otp-input-${index + 1}`).focus();
+  //     }
+  //   } else if (value === "") {
+  //     const newOtp = [...userOtp];
+  //     newOtp[index] = "";
+  //     setUserOtp(newOtp);
+  //     if (index > 0) {
+  //       document.getElementById(`otp-input-${index - 1}`).focus();
+  //     }
+  //   }
+  // };
 
   useEffect(() => {
     const savedTime = localStorage.getItem("otp-timer-start");
@@ -447,6 +470,7 @@ function MobileOtp() {
                           type="text"
                           value={digit}
                           onChange={(e) => handleChange(e, i)}
+                          onKeyDown={(e) => handleChange(e, i)}
                           maxLength="1"
                           autoComplete="off"
                         />
