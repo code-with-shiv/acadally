@@ -1309,11 +1309,47 @@ const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] = useState(false);
                     {resourceData?.data[0]?.video_count > 0 && (
                       <button
                         className="viewResourceButton"
-                        onClick={() =>
-                          resourceData?.data[0]?.is_valid_plan
-                            ? setShowVideoPlayer(true)
-                            : setShowUpgradePopup(true)
+                        onClick={() => {
+                        if (userData?.is_b2c == true && userData?.is_valid_plan == false) {
+                          // Check if video_urls is empty
+                          const videoUrls = resourceData?.data[0]?.video_urls;
+                          if (Array.isArray(videoUrls) && videoUrls.length === 0) {
+                            if (userData?.subscription_id == null) {
+                              setFreeTrialBtcNew1(true); // Show free trial expired popup
+                            } else {
+                              setIsSubscriptionEndedPopUp(true); // Show subscription ended popup
+                            }
+                            return;
+                          }
                         }
+                        // Default logic
+                        resourceData?.data[0]?.is_valid_plan
+                          ? setShowVideoPlayer(true)
+                          : setShowUpgradePopup(true);
+                      }}
+                      //   onClick={() => {
+                      //   if (userData?.is_b2c == true && userData?.is_valid_plan == false) {
+                      //     // Check if video_urls is empty
+                      //     const videoUrls = resourceData?.data[0]?.video_urls;
+                      //     if (Array.isArray(videoUrls) && videoUrls.length === 0) {
+                      //       if(userData?.subscription_id == null){
+                      //       setFreeTrialBtcNew1(true); // Show free trial expired popup
+                      //       }else{
+                      //       setIsSubscriptionEndedPopUp(true); // Show subscription ended popup
+                      //       }
+                      //       return;
+                      //     }
+                      //   }
+                      //   // Default logic
+                      //   resourceData?.data[0]?.is_valid_plan
+                      //     ? setShowVideoPlayer(true)
+                      //     : setShowUpgradePopup(true);
+                      // }}
+                        // onClick={() =>
+                        //   resourceData?.data[0]?.is_valid_plan
+                        //     ? setShowVideoPlayer(true)
+                        //     : setShowUpgradePopup(true)
+                        // }
                       >
                         <span>
                           Watch Videos
