@@ -3,9 +3,8 @@ import React, { useEffect, useState } from "react";
 import Sidebar from "../../components/studentcomponent/Sidebar";
 import "../../../../public/style/student.css";
 import ProgressChapter from "../../components/studentcomponent/ProgressChapter";
-import ProgressRight from "../../components/studentcomponent/ProgressRight";
 import axiosInstance from "../../auth";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
 import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
@@ -15,8 +14,11 @@ import gogetter_full from "../../../../public/images/studentimg/gogetter_full.sv
 import mastermarvel_full from "../../../../public/images/studentimg/mastermarvel_full.svg";
 import ninja_full from "../../../../public/images/studentimg/ninja_full.svg";
 import rockstar_full from "../../../../public/images/studentimg/rockstar_full.svg";
+import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
+import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 export default function ProgressChpt() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
@@ -30,7 +32,6 @@ export default function ProgressChpt() {
   const [balanceData, setBalanceData] = useState(null);
   const [balanceLoading, setBalanceLoading] = useState(false);
   const [balanceError, setBalanceError] = useState(null);
-  const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [progressChapterData, setProgressChapterData] = useState([]);
   const [progressChapterDataTab, setProgressChapterDataTab] = useState([]);
@@ -60,7 +61,6 @@ export default function ProgressChpt() {
   const [tabValue, setTabValue] = useState("readiness");
   const [redirectValue, setRedirectValue] = useState(0);
   const [typeBadgeValue, setTypeBadgeValue] = useState("");
-  const [badges, setBadges] = useState(false);
   const [badgesData, setBadgesData] = useState([]);
   const [chapterStatus, setChapterStatus] = useState(0);
   const [userData, setUserData] = useState(null);
@@ -70,6 +70,11 @@ export default function ProgressChpt() {
   const tabTypeparam = searchParams.get("tab");
   const redirectstatusparam = searchParams.get("redirectstatus");
   const typeBadgeparam = searchParams.get("typeBadge");
+
+  const [showErrorPopup, setShowErrorPopup] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoaderApi, setIsLoaderApi] = useState(false);
+
   useEffect(() => {
     // Set state based on query parameters
     chapterIdparam ? setChapterId(chapterIdparam) : 0;
@@ -87,35 +92,61 @@ export default function ProgressChpt() {
     typeBadgeparam,
   ]);
 
-  useEffect(() => {
-  const fetchUserDetails = async () => {
-    try {
-      // Check localStorage first
-      // const cachedUserData = localStorage.getItem('userData');
-      // if (cachedUserData) {
-      //   setUserData(JSON.parse(cachedUserData));
-      //   return;
-      // }
+  const showApiError = (apiUrl, error, requestData = null) => {
+    console.log(error);
+    let msg = `API Error: ${apiUrl}`;
+    if (error?.response?.data?.message) {
+      msg += `\nMessage: ${error.response.data.message}`;
+    } else if (error?.message) {
+      msg += `\nMessage: ${error.message}`;
+    }
+    if (requestData) {
+      msg += `\nRequest Data: ${JSON.stringify(requestData)}`;
+    }
+    setErrorMessage(msg);
+    setShowErrorPopup(true);
+  };
 
-      // If no cached data, make API call
-      const response = await axiosInstance.get('/studentapis/fetch_user_detail');
-      if (response.data.status == "SUCCESS") {
-        // Store in localStorage
-        // console.log("User data fetched and stored in localStorage:", response.data.data);
-        localStorage.setItem('userData', JSON.stringify(response.data.data));
-        setUserData(response.data.data);
-        
-      } else {
-        // setError(response.data.message || "Failed to fetch user details");
-      }
-    } catch (err) {
-      // setError(err.response?.data?.message || "Error fetching user details");
-      console.error("Error fetching user details:", err);
+  const handleReportIssue = async (errorMessage) => {
+    setIsLoaderApi(true);
+    try {
+      await reportIssueApi({
+        studentData: studentId,
+        reportedQuestionId: "001",
+        popupType: "001",
+        reviewChapterName: chapterId,
+        reviewTopicName: "001",
+        reviewSubjectName: courseId,
+        description: errorMessage,
+      });
+
+      setShowErrorPopup(false);
+      router.push("/student");
+    } catch (error) {
+      console.error("Error submitting the issue:", error);
+    } finally {
+      setIsLoaderApi(false);
     }
   };
 
-  fetchUserDetails();
-}, []);
+  useEffect(() => {
+    const fetchUserDetails = async () => {
+      try {
+        const response = await axiosInstance.get(
+          "/studentapis/fetch_user_detail"
+        );
+        if (response?.data?.status?.toLowerCase() == "success") {
+          localStorage.setItem("userData", JSON.stringify(response.data.data));
+          setUserData(response.data.data);
+        }
+      } catch (err) {
+        showApiError(`/studentapis/fetch_user_detail`, err);
+        console.error("Error fetching user details:", err);
+      }
+    };
+
+    fetchUserDetails();
+  }, []);
   useEffect(() => {
     // Set state based on query parameters
     if (tabTypeparam == "performance") {
@@ -139,6 +170,7 @@ export default function ProgressChpt() {
         const response = await axiosInstance.get(`studentapis/get_balance`);
         setBalanceData(response.data); // Update with API data
       } catch (error) {
+        showApiError(`/studentapis/get_balance`, error);
         setBalanceError(error); // Capture error
       } finally {
         setBalanceLoading(false); // Stop loading
@@ -157,6 +189,10 @@ export default function ProgressChpt() {
         const data = response.data;
         setProgressChapterDataTab(data);
       } catch (error) {
+        showApiError(
+          `studentapis/get_student_report_data?course_id=${courseId}&chapter_id=${chapterId}`,
+          error
+        );
         console.error("Error fetching Tab 1 data:", error);
       }
     };
@@ -170,12 +206,13 @@ export default function ProgressChpt() {
     const fetchBalance = async () => {
       try {
         const response = await axiosInstance.get(`studentapis/get_balance`);
-        if (response.data.status === "Success") {
+        if (response?.data?.status?.toLowerCase() == "success") {
           setBalanceDataFetch(response.data.data.cur_coins); // Update with API data
           return response.data.data.cur_coins; // Return the current coins
         }
         return 0; // Default to 0 if status is not success
       } catch (error) {
+        showApiError(`studentapis/get_balance`, error);
         console.error("Error fetching balance:", error);
         return 0; // Return 0 on error
       }
@@ -249,11 +286,13 @@ export default function ProgressChpt() {
       setIncreaseGems(gemCount);
       setIncrease(false);
       setReCallCoins((prevCoin) => (prevCoin === 1 ? 0 : 1));
-      // setShouldFetchBalance((prevCoin) => (prevCoin == 1 ? 0 : 1));
-      // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       return response.data;
     } catch (error) {
       setIsPopupOpenBuy(false);
+      showApiError(
+        `/studentapis/convert_coin_to_gems?gem_count=${gemCount}`,
+        error
+      );
       console.error(
         "Error converting coins to gems:",
         error.response ? error.response.data : error.message
@@ -284,6 +323,7 @@ export default function ProgressChpt() {
           setBadgesData(response.data);
         }
       } catch (err) {
+        showApiError(`/studentapis/badge_flag`, err);
         console.error("API call failed:", err); // Log the error
       } finally {
         setLoading(false); // Reset loading state
@@ -294,7 +334,7 @@ export default function ProgressChpt() {
   }, []);
 
   useEffect(() => {
-    if (badgesData?.status == "Success") {
+    if (badgesData?.status?.toLowerCase() == "success") {
       // Get all badges with flag: true
       setVisibleBadges(badgesData.data.filter((badge) => badge.flag));
     }
@@ -327,6 +367,16 @@ export default function ProgressChpt() {
         }
       );
     } catch (error) {
+      showApiError(`/studentapis/badge_flag_seen`, error, {
+        medal_name: medalName,
+        student_id: studentid,
+        section_id: sectionId,
+        course_id: courseId,
+        chapter_id: chapterId,
+        count: count,
+        month: month,
+        year: year,
+      });
       console.error(
         "Error",
         error.response ? error.response.data : error.message
@@ -375,7 +425,6 @@ export default function ProgressChpt() {
         setDecrease(0);
         setIncreaseGems(0);
         setDecreaseGems(0);
-        // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       }
     }
   }, [reCall]); // This effect should run only once on mount (when the component is loaded)
@@ -383,7 +432,7 @@ export default function ProgressChpt() {
   return (
     <div className="student_container">
       <Sidebar
-      keyvalue={balanceData?.data?.cur_coins}
+        keyvalue={balanceData?.data?.cur_coins}
         isCollapsed={isSidebarCollapsed}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -420,7 +469,7 @@ export default function ProgressChpt() {
         }`}
       >
         {progressChapterDataTab &&
-        progressChapterDataTab.status == "Success" ? (
+        progressChapterDataTab?.status?.toLowerCase() == "success" ? (
           <ProgressChapter
             progressChapterData={progressChapterData}
             progressChapterDataTab={progressChapterDataTab}
@@ -450,22 +499,15 @@ export default function ProgressChpt() {
         ) : (
           <Loader />
         )}
-        {/* <ProgressRight
-          progressChapterData={progressChapterData}
-          progressChapterDataTab={progressChapterDataTab}
-          progressChapterRight={progressChapterRight}
-          chapterId={chapterId}
-          courseId={courseId}
-          showBeginner={showBeginner}
-          setShowBeginner={setShowBeginner}
-          showProficient={showProficient}
-          setShowProficient={setShowProficient}
-          showDeveloping={showDeveloping}
-          setShowDeveloping={setShowDeveloping}
-          setShowList={setShowList}
-          showKey={showKey}
-          setShowKey={setShowKey}
-        /> */}
+
+        {showErrorPopup && (
+          <ErrorPopup
+            message={errorMessage}
+            onClose={() => setShowErrorPopup(false)}
+            onReportIssue={handleReportIssue}
+            loading={isLoaderApi}
+          />
+        )}
 
         {(isPopupOpenBuy || callBuyHome) && (
           <div className="popup-overlay" onClick={handleOverlayClick}>

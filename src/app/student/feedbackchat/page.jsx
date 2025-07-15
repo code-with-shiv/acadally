@@ -38,39 +38,28 @@ export default function StudentWeb() {
   const [subjectError, setSubjectError] = useState(null);
   const [studentId, setStudentid] = useState(0);
   const [recallUserApi, setRecallUserApi] = useState(0);
+   const [userData, setUserData] = useState([]);
   // Function to toggle the sidebar
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
-useEffect(() => {
-  const fetchUserDetails = async () => {
-    try {
-      // Check localStorage first
-      // const cachedUserData = localStorage.getItem('userData');
-      // if (cachedUserData) {
-      //   setUserData(JSON.parse(cachedUserData));
-      //   return;
-      // }
-
-      // If no cached data, make API call
-      const response = await axiosInstance.get('/studentapis/fetch_user_detail');
-      if (response.data.status == "SUCCESS") {
-        // Store in localStorage
-        // console.log("User data fetched and stored in localStorage:", response.data.data);
-        localStorage.setItem('userData', JSON.stringify(response.data.data));
-        setUserData(response.data.data);
-        
-      } else {
-        // setError(response.data.message || "Failed to fetch user details");
+  useEffect(() => {
+    const fetchUserDetails = async () => {
+      try {
+        const response = await axiosInstance.get(
+          "/studentapis/fetch_user_detail"
+        );
+        if (response?.data?.status?.toLowerCase() == "success") {
+          localStorage.setItem("userData", JSON.stringify(response.data.data));
+          setUserData(response.data.data);
+        }
+      } catch (err) {
+        console.error("Error fetching user details:", err);
       }
-    } catch (err) {
-      // setError(err.response?.data?.message || "Error fetching user details");
-      console.error("Error fetching user details:", err);
-    }
-  };
+    };
 
-  fetchUserDetails();
-}, []);
+    fetchUserDetails();
+  }, []);
   useEffect(() => {
     // Function to fetch balance data
     const fetchBalance = async () => {
@@ -92,7 +81,7 @@ useEffect(() => {
     const fetchBalance = async () => {
       try {
         const response = await axiosInstance.get(`studentapis/get_balance`);
-        if (response.data.status === "Success") {
+        if (response?.data?.status?.toLowerCase() == "success") {
           setBalanceDataFetch(response.data.data.cur_coins); // Update with API data
           return response.data.data.cur_coins; // Return the current coins
         }
@@ -218,7 +207,7 @@ useEffect(() => {
   return (
     <div className="student_container">
       <Sidebar
-      keyvalue={balanceData?.data?.cur_coins}
+        keyvalue={balanceData?.data?.cur_coins}
         isCollapsed={isSidebarCollapsed}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
