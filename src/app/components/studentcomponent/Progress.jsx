@@ -509,10 +509,16 @@ useEffect(() => {
       console.log('if',progressData);
       console.log("Latest Chapter Data:", latestChapter);
       setPopUpStatus(true);
+      const completionPercent = (latestChapter.total_activity_completion / latestChapter.total_activity) * 100;
       const remainingTopics = latestChapter.total_activity - latestChapter.total_activity_completion;
       const remainingChapterName = latestChapter.chapter_name;
       setReamingTopics(remainingTopics);
       setReamingChapter(remainingChapterName);
+      if (completionPercent >= 50) {
+      setPopUpStatus(false);
+    } else {
+      setPopUpStatus(true);
+    }
     }else {
       console.log('else',progressData);
       setPopUpStatus(false);

@@ -24,6 +24,7 @@ const Feedback = () => {
   const [status, setStatus] = useState(0);
   const [popupType, setPopupType] = useState("");
   const [isLoader, setIsLoader] = useState(false);
+   const [userData, setUserData] = useState([]);
   const [reviewPopClaimShow, setReviewPopClaimShow] = useState(false);
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
@@ -63,23 +64,12 @@ const Feedback = () => {
 useEffect(() => {
   const fetchUserDetails = async () => {
     try {
-      // Check localStorage first
-      // const cachedUserData = localStorage.getItem('userData');
-      // if (cachedUserData) {
-      //   setUserData(JSON.parse(cachedUserData));
-      //   return;
-      // }
-
       // If no cached data, make API call
       const response = await axiosInstance.get('/studentapis/fetch_user_detail');
-      if (response.data.status == "SUCCESS") {
-        // Store in localStorage
-        // console.log("User data fetched and stored in localStorage:", response.data.data);
+      if (response?.data?.status?.toLowerCase() == "success") {
         localStorage.setItem('userData', JSON.stringify(response.data.data));
         setUserData(response.data.data);
         
-      } else {
-        // setError(response.data.message || "Failed to fetch user details");
       }
     } catch (err) {
       // setError(err.response?.data?.message || "Error fetching user details");
@@ -139,7 +129,7 @@ useEffect(() => {
   return (
     <div className="feedback-box-cont">
       <div className="quiz-container">
-        {quizFeedback && quizFeedback.status == "Success" ? (
+        {quizFeedback && quizFeedback?.status?.toLowerCase() == "success" ? (
           <div className="question-section">
             <div className="feedback-head">
               <div className="progress-head-icon">

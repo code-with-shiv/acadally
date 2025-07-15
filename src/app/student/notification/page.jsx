@@ -41,36 +41,24 @@ export default function StudentWeb() {
   const [studentId, setStudentid] = useState(0);
   const [recallUserApi, setRecallUserApi] = useState(0);
   const [notifications, setNotifications] = useState([]);
-
+ const [userData, setUserData] = useState([]);
   useEffect(() => {
-  const fetchUserDetails = async () => {
-    try {
-      // Check localStorage first
-      // const cachedUserData = localStorage.getItem('userData');
-      // if (cachedUserData) {
-      //   setUserData(JSON.parse(cachedUserData));
-      //   return;
-      // }
-
-      // If no cached data, make API call
-      const response = await axiosInstance.get('/studentapis/fetch_user_detail');
-      if (response.data.status == "SUCCESS") {
-        // Store in localStorage
-        // console.log("User data fetched and stored in localStorage:", response.data.data);
-        localStorage.setItem('userData', JSON.stringify(response.data.data));
-        setUserData(response.data.data);
-        
-      } else {
-        // setError(response.data.message || "Failed to fetch user details");
+    const fetchUserDetails = async () => {
+      try {
+        const response = await axiosInstance.get(
+          "/studentapis/fetch_user_detail"
+        );
+        if (response?.data?.status?.toLowerCase() == "success") {
+          localStorage.setItem("userData", JSON.stringify(response.data.data));
+          setUserData(response.data.data);
+        }
+      } catch (err) {
+        console.error("Error fetching user details:", err);
       }
-    } catch (err) {
-      // setError(err.response?.data?.message || "Error fetching user details");
-      console.error("Error fetching user details:", err);
-    }
-  };
+    };
 
-  fetchUserDetails();
-}, []);
+    fetchUserDetails();
+  }, []);
 
   useEffect(() => {
     setIsloader(true);
@@ -79,7 +67,7 @@ export default function StudentWeb() {
         const response = await axiosInstance.get(
           "/studentapis/read_notification"
         );
-        if (response.data.status == "SUCCESS") {
+        if (response?.data?.status?.toLowerCase() == "success") {
           setNotifications(response.data);
         }
       } catch (error) {
@@ -118,7 +106,7 @@ export default function StudentWeb() {
     const fetchBalance = async () => {
       try {
         const response = await axiosInstance.get(`studentapis/get_balance`);
-        if (response.data.status === "Success") {
+        if (response?.data?.status?.toLowerCase() == "success") {
           setBalanceDataFetch(response.data.data.cur_coins); // Update with API data
           return response.data.data.cur_coins; // Return the current coins
         }
@@ -199,7 +187,6 @@ export default function StudentWeb() {
       setIncreaseGems(gemCount);
       setIncrease(false);
       setReCallCoins((prevCoin) => (prevCoin === 1 ? 0 : 1));
-      //  setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       return response.data;
     } catch (error) {
       setIsPopupOpenBuy(false);
@@ -244,7 +231,7 @@ export default function StudentWeb() {
   return (
     <div className="student_container">
       <Sidebar
-      keyvalue={balanceData?.data?.cur_coins}
+        keyvalue={balanceData?.data?.cur_coins}
         isCollapsed={isSidebarCollapsed}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -279,7 +266,6 @@ export default function StudentWeb() {
           isSidebarCollapsed ? "collapsed" : ""
         }`}
       >
-        {/* <Feedback studentId={studentId}/> */}
         <Notification notifications={notifications} setIsloader={setIsloader} />
       </div>
 

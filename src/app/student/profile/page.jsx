@@ -7,12 +7,15 @@ import axiosInstance from "../../auth";
 import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
+import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
+import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import { useRouter } from "next/navigation";
 export default function StudentWeb() {
+  const router = useRouter();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
   const [activeTab, setActiveTab] = useState("");
-  const [reCall, setReCall] = useState(0);
   const [coin, setCoin] = useState(false);
   const [gems, setGems] = useState(false);
   const [increaseGems, setIncreaseGems] = useState(false);
@@ -39,39 +42,70 @@ export default function StudentWeb() {
   const [recallUserApi, setRecallUserApi] = useState(0);
   const [studentId, setStudentid] = useState(0);
   const [userData, setUserData] = useState([]);
+
+  const [showErrorPopup, setShowErrorPopup] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoaderApi, setIsLoaderApi] = useState(false);
+
   // Function to toggle the sidebar
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
-useEffect(() => {
-  const fetchUserDetails = async () => {
-    try {
-      // Check localStorage first
-      // const cachedUserData = localStorage.getItem('userData');
-      // if (cachedUserData) {
-      //   setUserData(JSON.parse(cachedUserData));
-      //   return;
-      // }
+  const showApiError = (apiUrl, error, requestData = null) => {
+    console.log(error);
+    let msg = `API Error: ${apiUrl}`;
+    if (error?.response?.data?.message) {
+      msg += `\nMessage: ${error.response.data.message}`;
+    } else if (error?.message) {
+      msg += `\nMessage: ${error.message}`;
+    }
+    if (requestData) {
+      msg += `\nRequest Data: ${JSON.stringify(requestData)}`;
+    }
+    setErrorMessage(msg);
+    setShowErrorPopup(true);
+  };
 
-      // If no cached data, make API call
-      const response = await axiosInstance.get('/studentapis/fetch_user_detail');
-      if (response.data.status == "SUCCESS") {
-        // Store in localStorage
-        // console.log("User data fetched and stored in localStorage:", response.data.data);
-        localStorage.setItem('userData', JSON.stringify(response.data.data));
-        setUserData(response.data.data);
-        
-      } else {
-        // setError(response.data.message || "Failed to fetch user details");
-      }
-    } catch (err) {
-      // setError(err.response?.data?.message || "Error fetching user details");
-      console.error("Error fetching user details:", err);
+  const handleReportIssue = async (errorMessage) => {
+    setIsLoaderApi(true);
+    try {
+      await reportIssueApi({
+        studentData: studentId,
+        reportedQuestionId: "001",
+        popupType: "001",
+        reviewChapterName: "001",
+        reviewTopicName: "001",
+        reviewSubjectName: "001",
+        description: errorMessage,
+      });
+
+      setShowErrorPopup(false);
+      router.push("/student");
+    } catch (error) {
+      console.error("Error submitting the issue:", error);
+    } finally {
+      setIsLoaderApi(false);
     }
   };
 
-  fetchUserDetails();
-}, []);
+  useEffect(() => {
+    const fetchUserDetails = async () => {
+      try {
+        const response = await axiosInstance.get(
+          "/studentapis/fetch_user_detail"
+        );
+        if (response?.data?.status?.toLowerCase() == "success") {
+          localStorage.setItem("userData", JSON.stringify(response.data.data));
+          setUserData(response.data.data);
+        }
+      } catch (err) {
+        showApiError(`studentapis/fetch_user_detail`, err);
+        console.error("Error fetching user details:", err);
+      }
+    };
+
+    fetchUserDetails();
+  }, []);
   useEffect(() => {
     // Function to fetch balance data
     const fetchBalance = async () => {
@@ -81,6 +115,7 @@ useEffect(() => {
         const response = await axiosInstance.get(`studentapis/get_balance`);
         setBalanceData(response.data); // Update with API data
       } catch (error) {
+        showApiError(`studentapis/get_balance`, error);
         setBalanceError(error); // Capture error
       } finally {
         setBalanceLoading(false); // Stop loading
@@ -93,12 +128,13 @@ useEffect(() => {
     const fetchBalance = async () => {
       try {
         const response = await axiosInstance.get(`studentapis/get_balance`);
-        if (response.data.status === "Success") {
+        if (response?.data?.status?.toLowerCase() == "success") {
           setBalanceDataFetch(response.data.data.cur_coins); // Update with API data
           return response.data.data.cur_coins; // Return the current coins
         }
         return 0; // Default to 0 if status is not success
       } catch (error) {
+        showApiError(`studentapis/get_balance`, error);
         console.error("Error fetching balance:", error);
         return 0; // Return 0 on error
       }
@@ -174,10 +210,13 @@ useEffect(() => {
       setIncreaseGems(gemCount);
       setIncrease(false);
       setReCallCoins((prevCoin) => (prevCoin === 1 ? 0 : 1));
-      // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       return response.data;
     } catch (error) {
       setIsPopupOpenBuy(false);
+      showApiError(
+        `/studentapis/convert_coin_to_gems?gem_count=${gemCount}`,
+        error
+      );
       console.error(
         "Error converting coins to gems:",
         error.response ? error.response.data : error.message
@@ -199,6 +238,7 @@ useEffect(() => {
           setSubjectData(response.data);
         }
       } catch (error) {
+        showApiError(`/studentapis/badge_profile`, error);
         setSubjectError(error.message || "Something went wrong");
       } finally {
         setSubjectLoading(false);
@@ -218,7 +258,7 @@ useEffect(() => {
   return (
     <div className="student_container">
       <Sidebar
-      keyvalue={balanceData?.data?.cur_coins}
+        keyvalue={balanceData?.data?.cur_coins}
         isCollapsed={isSidebarCollapsed}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -255,6 +295,15 @@ useEffect(() => {
       >
         <ProfilePage subjectData={subjectData} />
       </div>
+
+      {showErrorPopup && (
+        <ErrorPopup
+          message={errorMessage}
+          onClose={() => setShowErrorPopup(false)}
+          onReportIssue={handleReportIssue}
+          loading={isLoaderApi}
+        />
+      )}
 
       {isPopupOpenBuy && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
