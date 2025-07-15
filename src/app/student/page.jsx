@@ -739,7 +739,7 @@ export default function StudentWeb() {
       >
         <>
           {/* activeTab == "home" && */}
-          {data && data.status == "Success" && data.data.default == true ? (
+          {data && data?.status?.toLowerCase() == "success" && data.data.default == true ? (
             <MainContent courseId={courseId} />
           ) : (
             <HomeAssignedChapter
@@ -762,7 +762,7 @@ export default function StudentWeb() {
             />
           )}
 
-          {subjectData.status == "Success" && (
+          {subjectData?.status?.toLowerCase() == "success" && (
             <RightSection
               keyvalue={balanceData?.data?.cur_coins}
               activeTab={activeTab}

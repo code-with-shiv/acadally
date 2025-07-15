@@ -514,11 +514,13 @@ useEffect(() => {
       const remainingChapterName = latestChapter.chapter_name;
       setReamingTopics(remainingTopics);
       setReamingChapter(remainingChapterName);
+      if(userData?.is_b2c == true && userData?.subscription_id && userData?.subscription_id != null) {
       if (completionPercent >= 50) {
       setPopUpStatus(false);
     } else {
       setPopUpStatus(true);
     }
+  }
     }else {
       console.log('else',progressData);
       setPopUpStatus(false);
