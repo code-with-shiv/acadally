@@ -123,6 +123,7 @@ export default function StudentWeb() {
         description: errorMessage,
       });
       setShowErrorPopup(false);
+       window.location.reload();
     } catch (error) {
       console.error("Error submitting the issue:", error);
     } finally {
@@ -265,8 +266,8 @@ export default function StudentWeb() {
     // Function to fetch balance data
     const fetchHomeData = async () => {
       setCardLoading(true); // Start loading
-      try {
-        let apiurl;
+      let apiurl;
+      try {        
         if (chapterStatus == 1) {
           setCourseId(newCourseId);
           apiurl = `studentapis/get_home_data?course_id=${newCourseId}`;
@@ -740,7 +741,7 @@ export default function StudentWeb() {
         <>
           {/* activeTab == "home" && */}
           {data && data?.status?.toLowerCase() == "success" && data.data.default == true ? (
-            <MainContent courseId={courseId} />
+            <MainContent courseId={courseId}  studentId={studentId}/>
           ) : (
             <HomeAssignedChapter
               chapterData={data}
@@ -759,6 +760,7 @@ export default function StudentWeb() {
               reCallCard={reCallCard}
               freeTrialBtc1={freeTrialBtc1}
               freeTrialBtc={freeTrialBtc}
+              studentId={studentId}
             />
           )}
 

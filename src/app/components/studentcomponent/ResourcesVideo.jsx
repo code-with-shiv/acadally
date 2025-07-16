@@ -6,14 +6,6 @@ import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import VideoTime from "../../../../public/images/studentimg/videoTime.svg";
 import Gems from "../../../../public/images/studentimg/Gems.svg";
 
-// import ReviewQuest from "../../../../public/images/studentimg/ReviewQuest.svg";
-// import ReviewBooster from "../../../../public/images/studentimg/ReviewBooster.svg";
-// import ReviewMilestone from "../../../../public/images/studentimg/ReviewMilestone.svg";
-
-
-import UnlockVideo from "../../../../public/images/studentimg/UnlockVideo.svg";
-
-
 const ResourcesVideo = () => {
   const videoList = [
     {
@@ -145,7 +137,8 @@ const ResourcesVideo = () => {
             <div className="videoBoxCardcontent" style={{ flex: 1 }}>
               <p>{video.title}</p>
 
-              <div className="videoTime"
+              <div
+                className="videoTime"
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -172,160 +165,6 @@ const ResourcesVideo = () => {
           Start Booster
         </button> */}
       </div>
-
-
-
-
-
-{/* 
-<div className="popup-overlay">
-    <div className="popup-box" style={{maxWidth:'450px'}}>
-      <div className="popup-header" style={{justifyContent:'space-between'}}>
-        <h2>Introduction </h2>
-        <button
-          className="close-btn"
-          style={{ position: "relative" }}
-        >
-          <RxCross2 />
-        </button>
-      </div>
-      
-
-      <div >
-
-
-        <div className="reviewPopupQuizList">
-            <div className="reviewPopupQuizListContent-box">
-                <div className="cardimg">
-                    <Image
-                    src={ReviewQuest}
-                    alt={`Icon`}
-                    width={30}
-                    height={30}
-                    className="responsive-img1"
-                    />
-                </div>
-                <div className="reviewPopupQuizListContent">
-                    <p>Quest</p>
-                    <span>12/01/2025</span>
-                </div>
-            </div>
-            <button className="next-btn" style={{padding:'7px' , width:'100px'}} >
-                Review 
-            </button>
-        </div>
-
-
-        <div className="reviewPopupQuizList">
-            <div className="reviewPopupQuizListContent-box">
-                <div className="cardimg">
-                    <Image
-                    src={ReviewBooster}
-                    alt={`ReviewBooster`}
-                    width={30}
-                    height={30}
-                    className="responsive-img1"
-                    />
-                </div>
-                <div className="reviewPopupQuizListContent">
-                    <p>Booster</p>
-                    <span>12/01/2025</span>
-                </div>
-            </div>
-            <button className="next-btn" style={{padding:'7px' , width:'100px'}} >
-                Review 
-            </button>
-        </div>
-
-
-
-
-        <div className="reviewPopupQuizList">
-            <div className="reviewPopupQuizListContent-box">
-                <div className="cardimg">
-                    <Image
-                    src={ReviewMilestone}
-                    alt={`ReviewMilestone`}
-                    width={30}
-                    height={30}
-                    className="responsive-img1"
-                    />
-                </div>
-                <div className="reviewPopupQuizListContent">
-                    <p>Milestone</p>
-                    <span>12/01/2025</span>
-                </div>
-            </div>
-            <button className="next-btn" style={{padding:'7px' , width:'100px'}} >
-                Review 
-            </button>
-        </div>
-
-
-
-
-      </div>
-      
-    </div>
-  </div>
- */}
-
-
-
-
-
-
-
-
-
-
-
-{/* 
-
-  <div className="modal-overlay">
-    <div className="resources-unlockVideo">
-      <div className="popup-header">
-        <h2></h2>
-        <button
-          className="close-btn"
-          style={{top:'0px'}}
-        >
-          <RxCross2 />
-        </button>
-      </div>
-
-      <div className="notassignedpopupimg" style={{marginTop:'70px'}}>
-        <Image
-          src={UnlockVideo}
-          alt="PlantPopup"
-          className="progress-popup-icon"
-        />
-      </div>
-
-      <div className="popup-content">
-        <h3 style={{ color: "#5E5E5E", marginBottom: "12px" , fontSize:'24px' }}>
-          Unlock Video!
-        </h3>
-        <p>
-          Watch all videos with AcadAlly Pro.
-        </p>
-      </div>
-
-
-      <div className="popup-footer">
-        <button
-          className="understood-btn"
-        >
-          Upgrade
-        </button>
-      </div>
-    </div>
-  </div>
-
- */}
-
-
-
     </div>
   );
 };

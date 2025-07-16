@@ -30,22 +30,21 @@ const ProgressRight = ({
   let proficient_count = 0;
   let no_attempt_count = 0;
   let master_count = 0;
-    no_attempt_count = progressChapterDataTab?.data?.data?.no_attempt ? progressChapterDataTab?.data?.data?.no_attempt
-      : 0;
-    beginner_count = progressChapterDataTab?.data?.data?.beginner_count ? progressChapterDataTab?.data?.data?.beginner_count
-        : 0;
-    developing_count = progressChapterDataTab?.data?.data?.developing_count ? progressChapterDataTab?.data?.data?.developing_count
-        : 0;
-    proficient_count = progressChapterDataTab?.data?.data?.proficient_count ? progressChapterDataTab?.data?.data?.proficient_count
-        : 0;
-        master_count = progressChapterDataTab?.data?.data?.master_count ? progressChapterDataTab?.data?.data?.master_count
-      : 0;
-
-  const handleHomepage = () => {
-    router.push(
-      `/student?courseId=${courseId}&chapterId=${chapterId}&status=1`
-    );
-  };
+  no_attempt_count = progressChapterDataTab?.data?.data?.no_attempt
+    ? progressChapterDataTab?.data?.data?.no_attempt
+    : 0;
+  beginner_count = progressChapterDataTab?.data?.data?.beginner_count
+    ? progressChapterDataTab?.data?.data?.beginner_count
+    : 0;
+  developing_count = progressChapterDataTab?.data?.data?.developing_count
+    ? progressChapterDataTab?.data?.data?.developing_count
+    : 0;
+  proficient_count = progressChapterDataTab?.data?.data?.proficient_count
+    ? progressChapterDataTab?.data?.data?.proficient_count
+    : 0;
+  master_count = progressChapterDataTab?.data?.data?.master_count
+    ? progressChapterDataTab?.data?.data?.master_count
+    : 0;
 
   const handleshow = (id) => {
     setShowKey((prev) => (prev == id ? 0 : id));
@@ -56,7 +55,7 @@ const ProgressRight = ({
       <div
         className={showKey == 1 ? "progress-card-report" : "progress-card"}
         onClick={() => handleshow(1)}
-        style={{cursor: 'pointer'}}
+        style={{ cursor: "pointer" }}
       >
         <div className="progress-content">
           <span className="progress-card-title">Not Attempted</span>
@@ -70,7 +69,7 @@ const ProgressRight = ({
       <div
         className={showKey == 2 ? "progress-card-report" : "progress-card"}
         onClick={() => handleshow(2)}
-        style={{cursor: 'pointer'}}
+        style={{ cursor: "pointer" }}
       >
         <div className="progress-content">
           <span className="progress-card-title">Beginner</span>
@@ -83,7 +82,7 @@ const ProgressRight = ({
       <div
         className={showKey == 3 ? "progress-card-report" : "progress-card"}
         onClick={() => handleshow(3)}
-        style={{cursor: 'pointer'}}
+        style={{ cursor: "pointer" }}
       >
         <div className="progress-content">
           <span className="progress-card-title">Developing</span>
@@ -96,7 +95,7 @@ const ProgressRight = ({
       <div
         className={showKey == 4 ? "progress-card-report" : "progress-card"}
         onClick={() => handleshow(4)}
-        style={{cursor: 'pointer'}}
+        style={{ cursor: "pointer" }}
       >
         <div className="progress-content">
           <span className="progress-card-title">Proficient</span>
@@ -109,7 +108,7 @@ const ProgressRight = ({
       <div
         className={showKey == 5 ? "progress-card-report" : "progress-card"}
         onClick={() => handleshow(5)}
-        style={{cursor: 'pointer'}}
+        style={{ cursor: "pointer" }}
       >
         <div className="progress-content">
           <span className="progress-card-title">Master</span>

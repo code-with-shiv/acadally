@@ -15,7 +15,6 @@ import ProgressChapter2 from "../../../../public/images/studentimg/ProgressChapt
 import ProgressChapter3 from "../../../../public/images/studentimg/ProgressChapter3.svg";
 import ProgressChapter4 from "../../../../public/images/studentimg/ProgressChapter4.svg";
 import ProgressChapter5 from "../../../../public/images/studentimg/ProgressChapter5.svg";
-import ProgressAttempt from "../../../../public/images/studentimg/ProgressAttempt.svg";
 import Resourcebox from "../../../../public/images/studentimg/resourcebox.svg";
 import ProgressLamp from "../../../../public/images/studentimg/ProgressLamp.svg";
 import ProgressPopupTree from "../../../../public/images/studentimg/ProgressPopupTree.svg";
@@ -42,13 +41,11 @@ import ProgressChapterStaticImg from "../../../../public/images/studentimg/Progr
 import JinnyLampbgImg from "../../../../public/images/studentimg/JinnyLampbgImg.svg";
 import Typewriter from "typewriter-effect";
 import SubscriptionEnded from "../../../../public/images/studentimg/subscriptionEnded.svg";
-
-import FreeTrialHomebanner from "../../../../public/images/studentimg/FreeTrialHomebanner.svg";
-import BestValue from "../../../../public/images/studentimg/bestValue_banner.svg";
-import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
 import FreetrialOFF from "../../../../public/images/studentimg/freetrialOFF.svg";
-import FreetrialON from "../../../../public/images/studentimg/freetrialON.svg";
 import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/SubscriptionSuccessPopup";
+import { useSubscriptionPayment } from "../../components/studentcomponent/studentapi/useSubscriptionPayment";
+import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
+import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 const Progress = ({
   progressChapterData,
   progressChapterDataTab,
@@ -74,6 +71,7 @@ const Progress = ({
   setReCall,
   redirectValue,
   typeBadgeValue,
+  studentId,
 }) => {
   // State to manage the active tab (readiness or performance)
   const [activeTab, setActiveTab] = useState("readiness");
@@ -119,12 +117,15 @@ const Progress = ({
   const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
     useState(false);
   const [freeTrialBtcNew1, setFreeTrialBtcNew1] = useState(false);
-  const [freeTrialBtcNew, setFreeTrialBtcNew] = useState(false);
   const [reCallUserData, setReCallUserData] = useState(0);
   const [userData, setUserData] = useState(null);
   const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] =
     useState(false);
   const [planData, setPlanData] = useState(null);
+
+  const [showErrorPopup, setShowErrorPopup] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoaderApi, setIsLoaderApi] = useState(false);
 
   // Add refs for modal containers
   const modalRef = useRef(null);
@@ -160,6 +161,47 @@ const Progress = ({
     }
   }, []);
 
+  const showApiError = (apiUrl, error, requestData = null) => {
+    console.log(error);
+    let msg = `API Error: ${apiUrl}`;
+    if (error?.response?.data?.message) {
+      msg += `\nMessage: ${error.response.data.message}`;
+    } else if (error?.message) {
+      msg += `\nMessage: ${error.message}`;
+    } else if (error) {
+      msg += `\nResponse: ${error}`;
+    }
+    if (requestData) {
+      msg += `\nRequest Data: ${JSON.stringify(requestData)}`;
+    }
+
+    setErrorMessage(msg);
+    setShowErrorPopup(true);
+  };
+
+  const handleReportIssue = async (errorMessage) => {
+    setIsLoaderApi(true);
+    try {
+      await reportIssueApi({
+        studentData: studentId,
+        reportedQuestionId: "001",
+        popupType: "001",
+        reviewChapterName: chapterId,
+
+        reviewTopicName: "001",
+        reviewSubjectName: courseId,
+        description: errorMessage,
+      });
+
+      setShowErrorPopup(false);
+      router.push("/student");
+    } catch (error) {
+      console.error("Error submitting the issue:", error);
+    } finally {
+      setIsLoaderApi(false);
+    }
+  };
+
   useEffect(() => {
     const fetchPlans = async () => {
       try {
@@ -168,6 +210,7 @@ const Progress = ({
         console.log("Plans:", response.data);
         setIsSubscriptionsData(response.data);
       } catch (error) {
+        showApiError(`/studentapis/get_plans`, error);
         console.error("Error fetching plans:", error);
       }
     };
@@ -175,251 +218,21 @@ const Progress = ({
     fetchPlans();
   }, [reCallUserData]);
 
-  const checkSubscriptionStatus = async (subscriptionId) => {
-    try {
-      const response = await axiosInstance.get(
-        `/studentapis/get_subscription_status?subscription_id=${subscriptionId}`
-      );
-      return response.data;
-    } catch (error) {
-      console.error("Error checking subscription status:", error);
-      return null;
-    }
-  };
-  const storePaymentDetails = async (
-    payment_id,
-    signature,
-    subscription_id
-  ) => {
-    try {
-      const response = await axiosInstance.post(
-        "/studentapis/store_payment_details",
-        {
-          payment_id,
-          signature,
-          subscription_id,
-        }
-      );
-      return response.data;
-    } catch (error) {
-      console.error("Error storing payment details:", error);
-      return null;
-    }
-  };
-
-  // const handlePayNow = async () => {
-  //   if (!selectedPlan) return;
-  //   setIsloader(true);
-  //   try {
-  //     const response = await axiosInstance.post(
-  //       "/studentapis/create_subscription",
-  //       { plan_name: selectedPlan }
-  //     );
-  //     if (
-  //       response.data &&
-  //       response.data.status === "Success" &&
-  //       response.data.data &&
-  //       response.data.data.subscription_id &&
-  //       response.data.data.key_id
-  //     ) {
-  //       // Open Razorpay Checkout
-  //       const razorpayOptions = {
-  //         key: response.data.data.key_id,
-  //         subscription_id: response.data.data.subscription_id,
-  //         name: response.data.data.user_details.name,
-  //         description: response.data.data.plan_details.description,
-  //         image: "/logo.png", // Optional: your logo
-  //         handler: function (paymentResponse) {
-  //           // Handle success (you can verify payment on backend)
-  //           alert("Payment successful!");
-  //         },
-  //         prefill: {
-  //           name: response.data.data.user_details.name,
-  //           email: response.data.data.user_details.email,
-  //           contact: response.data.data.user_details.phone,
-  //         },
-  //         theme: {
-  //           color: "#FF8A00",
-  //         },
-  //       };
-  //       const rzp = new window.Razorpay(razorpayOptions);
-  //       rzp.open();
-  //       setIsSubscriptionsPopup(false);
-  //     } else {
-  //       alert("Failed to create subscription. Please try again.");
-  //     }
-  //   } catch (error) {
-  //     alert("Error creating subscription. Please try again.");
-  //     console.error(error);
-  //   } finally {
-  //     setIsloader(false);
-  //   }
-  // };
-
-  // const handlePayNow = async () => {
-  //   if (!selectedPlan) return;
-  //   setIsloader(true);
-  //   try {
-  //     const response = await axiosInstance.post(
-  //       "/studentapis/create_subscription",
-  //       { plan_name: selectedPlan }
-  //     );
-  //     if (
-  //       response.data &&
-  //       response.data.status === "Success" &&
-  //       response.data.data &&
-  //       response.data.data.subscription_id &&
-  //       response.data.data.key_id
-  //     ) {
-  //       const subscriptionId = response.data.data.subscription_id;
-
-  //       // Open Razorpay Checkout
-  //       const razorpayOptions = {
-  //         key: response.data.data.key_id,
-  //         subscription_id: subscriptionId,
-  //         name: response.data.data.user_details.name,
-  //         description: response.data.data.plan_details.description,
-  //         image: "/logo.png",
-  //         handler: async function (paymentResponse) {
-  //           // 1. Always check subscription status after payment
-  //           const statusData = await checkSubscriptionStatus(subscriptionId);
-
-  //           // 2. If payment is successful, call upgrade API
-  //           if (statusData && statusData.status === "Success" && statusData.data && statusData.data.status === "active") {
-  //             // Replace with the correct current_subscription_id if needed
-  //             await upgradeSubscription(subscriptionId, selectedPlan);
-  //             alert("Subscription upgraded successfully!");
-  //           } else {
-  //             alert("Payment received, but subscription not active yet.");
-  //           }
-  //         },
-  //         prefill: {
-  //           name: response.data.data.user_details.name,
-  //           email: response.data.data.user_details.email,
-  //           contact: response.data.data.user_details.phone,
-  //         },
-  //         theme: {
-  //           color: "#FF8A00",
-  //         },
-  //       };
-  //       const rzp = new window.Razorpay(razorpayOptions);
-  //       rzp.open();
-  //       setIsSubscriptionsPopup(false);
-
-  //       // Always check subscription status after opening Razorpay
-  //       await checkSubscriptionStatus(subscriptionId);
-
-  //     } else {
-  //       alert("Failed to create subscription. Please try again.");
-  //     }
-  //   } catch (error) {
-  //     alert("Error creating subscription. Please try again.");
-  //     console.error(error);
-  //   } finally {
-  //     setIsloader(false);
-  //   }
-  // };
-
-  const handlePayNow = async () => {
-    if (!selectedPlan) return;
-    setIsloader(true);
-    try {
-      const response = await axiosInstance.post(
-        "/studentapis/create_subscription",
-        { plan_name: selectedPlan }
-      );
-      if (
-        response.data &&
-        response.data.status === "Success" &&
-        response.data.data &&
-        response.data.data.subscription_id &&
-        response.data.data.key_id
-      ) {
-        const subscriptionId = response.data.data.subscription_id;
-
-        // Open Razorpay Checkout
-        const razorpayOptions = {
-          key: response.data.data.key_id,
-          subscription_id: subscriptionId,
-          name: response.data.data.user_details.name,
-          description: response.data.data.plan_details.description,
-          handler: async function (paymentResponse) {
-            const {
-              razorpay_payment_id,
-              razorpay_signature,
-              razorpay_subscription_id,
-            } = paymentResponse;
-
-            if (
-              razorpay_payment_id &&
-              razorpay_signature &&
-              razorpay_subscription_id
-            ) {
-              const storeResult = await storePaymentDetails(
-                razorpay_payment_id,
-                razorpay_signature,
-                razorpay_subscription_id
-              );
-              if (storeResult && storeResult.status == "Success") {
-                // Call checkSubscriptionStatus after 2 seconds
-                setTimeout(async () => {
-                  const statusData = await checkSubscriptionStatus(
-                    razorpay_subscription_id
-                  );
-                  try {
-                    const userResponse = await axiosInstance.get(
-                      "/studentapis/fetch_user_detail"
-                    );
-                    if (userResponse.data.status == "SUCCESS") {
-                      localStorage.setItem(
-                        "userData",
-                        JSON.stringify(userResponse.data.data)
-                      );
-                      setReCallUserData((prev) => (prev === 1 ? 0 : 1));
-                      // Set plan and show success popup only after all APIs succeed
-                      const plan =
-                        isSubscriptionsData?.data?.available_plans?.find(
-                          (p) => p.name === selectedPlan
-                        );
-                      setPlanData(plan);
-                      setSubscribeSuccessfulPopup(true);
-                    }
-                  } catch (err) {
-                    console.error("Error fetching user details:", err);
-                  } finally {
-                    setIsloader(false);
-                  }
-                }, 2000);
-              } else {
-                // Payment received, but failed to store payment details
-                setIsloader(false);
-              }
-            } else {
-              // Payment was not successful
-              setIsloader(false);
-            }
-          },
-          prefill: {
-            name: response.data.data.user_details.name,
-            email: response.data.data.user_details.email,
-            contact: response.data.data.user_details.phone,
-          },
-          theme: {
-            color: "#FF8A00",
-          },
-        };
-        const rzp = new window.Razorpay(razorpayOptions);
-        rzp.open();
-        setIsSubscriptionsPopup(false);
-      } else {
-        // Failed to create subscription
-        setIsloader(false);
-      }
-    } catch (error) {
-      console.error(error);
-      setIsloader(false);
-    }
-  };
+  const { handlePayNow, isApiLoader } = useSubscriptionPayment({
+    onSuccess: (plan) => {
+      setPlanData(plan);
+      setSubscribeSuccessfulPopup(true);
+      setIsSubscriptionsPopup(false);
+    },
+    onError: (msg, endpoint, param = null) => {
+      showApiError(endpoint, msg, param);
+      console.error(endpoint, msg);
+    },
+    onUserUpdate: (user) => {
+      setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+    },
+    getPlans: () => isSubscriptionsData?.data?.available_plans || [],
+  });
 
   useEffect(() => {
     if (showKey) {
@@ -467,32 +280,12 @@ const Progress = ({
     const getUserData = () => {
       setIsloader(true);
       try {
-        const storedData = localStorage.getItem("userData");
-        // if (storedData) {
-        //   const parsedData = JSON.parse(storedData);
-
-        // --- STATIC TESTING BLOCK START ---
-        // Simulate trial started 0 days ago (shows 14 Days Left)
-        // parsedData.start_on = Math.floor(Date.now() / 1000);
-
-        // Simulate trial started 13 days ago (shows 1 Day Left)
-        // parsedData.start_on = Math.floor(Date.now() / 1000) - (13 * 24 * 60 * 60);
-
-        // Simulate trial started 13 days and 23 hours ago (shows countdown)
-        // parsedData.start_on = Math.floor(Date.now() / 1000) - (13 * 24 * 60 * 60) - (23 * 60 * 60);
-
-        // Simulate trial expired (shows Trial Expired)
-        // parsedData.start_on = Math.floor(Date.now() / 1000) - (14 * 24 * 60 * 60) - 1;
-        // --- STATIC TESTING BLOCK END ---
         if (storedData) {
           const parsedData = JSON.parse(storedData);
           setUserData(parsedData);
         } else {
           setUserData([]); // fallback to empty object
         }
-
-        // setUserData(parsedData);
-        // }
       } catch (error) {
         setUserData([]);
         console.error("Error loading user data:", error);
@@ -507,14 +300,6 @@ const Progress = ({
   useEffect(() => {
     setExpandedIndexes([0]);
   }, []);
-  const toggleExpand = (index) => {
-    setShowList(false);
-    if (expandedIndexes.includes(index)) {
-      setExpandedIndexes(expandedIndexes.filter((i) => i !== index));
-    } else {
-      setExpandedIndexes([...expandedIndexes, index]);
-    }
-  };
 
   const handleQuestQuiz = async (
     topicId,
@@ -528,8 +313,6 @@ const Progress = ({
     chapterName,
     subjectName
   ) => {
-    // setIsloader(true);
-
     const userid = localStorage.getItem("user_id");
     const key = `${userid}_${schoolId}_${chapterId}_${topicId}_Quest`;
     localStorage.removeItem(`quizResponses_${key}`);
@@ -551,7 +334,7 @@ const Progress = ({
       const response = await axiosInstance.get(
         "/studentapis/fetch_user_detail"
       );
-      if (response.data.status === "SUCCESS") {
+      if (response?.data?.status?.toLowerCase() == "success") {
         const user = response.data.data;
         // Store in localStorage if needed
         localStorage.setItem("userData", JSON.stringify(user));
@@ -579,28 +362,9 @@ const Progress = ({
         }
       }
     } catch (err) {
+      showApiError(`/studentapis/fetch_user_detail`, err);
       console.error("Error fetching user details:", err);
     }
-
-    // if ((userData.is_b2c == false) || (userData.is_valid_plan == true && userData.is_b2c == true)) {
-    //   // console.log("userDatasssss", userData);
-    //   if (is_topic_submit == false && totalGems < required_gem) {
-    //     setOopspopShow(true);
-    //   } else if (is_topic_submit == false) {
-    //     setQuestPopShow(true);
-    //   }
-    // } else {
-    //   // console.log("userData1111", userData);
-    //   if (is_topic_submit == false) {
-    //     // setShowPopup({ ...showPopup, [popupType]: true });
-    //     if (userData.subscription_id == null) {
-    //       setFreeTrialBtcNew1(true);
-    //     } else {
-    //       // setFreeTrialBtcNew(true);
-    //       setIsSubscriptionEndedPopUp(true);
-    //     }
-    //   }
-    // }
   };
 
   const handleReviewQuestQuiz = (
@@ -613,21 +377,10 @@ const Progress = ({
     subject
   ) => {
     setIsloader(true);
-    console.log("topic_id", topic_id);
-    console.log("topic_name", topic_name);
-    console.log("school_id", school_id);
-    console.log("section_id", section_id);
-    console.log("lu_ids_on_that_topic", lu_ids_on_that_topic);
-    console.log("chapterName", chapterName);
-    console.log("subject", subject);
-    // router.push(
-    //   `/student/reviewquestion?schoolId=${school_id}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${section_id}&topicId=${topic_id}&lu_ids=${lu_ids_on_that_topic}&topicname=${topic_name}&chapterName=${chapterName}&subject=${subject}`
-    // );
 
     router.push(
       `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${section_id}&topicid=${topic_id}&topicname=${topic_name}&chaptername=${chapterName}&subjectname=${subject}&schoolid=${school_id}&pagestatus=progress&home=3&resourceValue=1`
     );
-    // home=${homeId}&resourceValue=${resourceValue}&
   };
   const handleClosePopup = () => {
     setQuestPopShow(false);
@@ -677,30 +430,11 @@ const Progress = ({
 
     let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Readiness&home=2&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`;
     setTestUrl(redirectUrl);
-
-    // if ((userData.is_b2c == false) || (userData.is_valid_plan == true && userData.is_b2c == true)) {
-    //   if (is_topic_submit == false && totalGems < required_gem) {
-    //     setOopspopShow(true);
-    //   } else if (is_topic_submit == false) {
-    //     setQuestPopShow(true);
-    //   }
-    // } else {
-    //   if (is_topic_submit == false) {
-    //     // setShowPopup({ ...showPopup, [popupType]: true });
-    //     if (userData.subscription_id == null) {
-    //       setFreeTrialBtcNew1(true);
-    //     } else {
-    //       // setFreeTrialBtcNew(true);
-    //       setIsSubscriptionEndedPopUp(true);
-    //     }
-    //   }
-    // }
-
     try {
       const response = await axiosInstance.get(
         "/studentapis/fetch_user_detail"
       );
-      if (response.data.status === "SUCCESS") {
+      if (response?.data?.status?.toLowerCase() == "success") {
         const user = response.data.data;
         // Store in localStorage if needed
         localStorage.setItem("userData", JSON.stringify(user));
@@ -783,79 +517,6 @@ const Progress = ({
     } catch (err) {
       console.error("Error fetching user details:", err);
     }
-
-    //   if ((userData.is_b2c == false) || (userData.is_valid_plan == true && userData.is_b2c == true)) {
-    //   if (is_topic_submit == false && totalGems < required_gem) {
-    //     setOopspopShow(true);
-    //   } else if (is_topic_submit == false) {
-    //     setcrqPopShow(true);
-    //   } else if (is_topic_submit == true) {
-    //     const fetchFeedback = async () => {
-    //       try {
-    //         const response = await axiosInstance.get(
-    //           "/studentapis/get_feedback",
-    //           {
-    //             params: {
-    //               course_id: courseId,
-    //               section_id: sectionId,
-    //               chapter_id: chapterId,
-    //               test_type: "CRQ",
-    //             },
-    //           }
-    //         );
-
-    //         if (response.status == 200) {
-    //           setFeedbackData(response.data.data);
-    //           setFeedbackType(response.data.data.quiz_type);
-    //           setIsPopupOpenFeedback(true);
-    //         }
-    //       } catch (err) {
-    //         console.error("Error fetching feedback:", err);
-    //       }
-    //     };
-    //     if (sectionId > 0) {
-    //       fetchFeedback();
-    //     }
-    //   }
-    // }else{
-    //   if (is_topic_submit == false) {
-    //   if (userData.subscription_id == null) {
-
-    //         setFreeTrialBtcNew1(true);
-    //       } else {
-    //         // setFreeTrialBtcNew(true);
-    //         setIsSubscriptionEndedPopUp(true);
-    //       }
-    //     } else if (is_topic_submit == true){
-
-    //       const fetchFeedback = async () => {
-    //       try {
-    //         const response = await axiosInstance.get(
-    //           "/studentapis/get_feedback",
-    //           {
-    //             params: {
-    //               course_id: courseId,
-    //               section_id: sectionId,
-    //               chapter_id: chapterId,
-    //               test_type: "CRQ",
-    //             },
-    //           }
-    //         );
-
-    //         if (response.status == 200) {
-    //           setFeedbackData(response.data.data);
-    //           setFeedbackType(response.data.data.quiz_type);
-    //           setIsPopupOpenFeedback(true);
-    //         }
-    //       } catch (err) {
-    //         console.error("Error fetching feedback:", err);
-    //       }
-    //     };
-    //     if (sectionId > 0) {
-    //       fetchFeedback();
-    //     }
-    //     }
-    // }
   };
 
   useEffect(() => {
@@ -907,7 +568,7 @@ const Progress = ({
       const response = await axiosInstance.get(
         "/studentapis/fetch_user_detail"
       );
-      if (response.data.status === "SUCCESS") {
+      if (response?.data?.status?.toLowerCase() == "success") {
         const user = response.data.data;
         // Store in localStorage if needed
         localStorage.setItem("userData", JSON.stringify(user));
@@ -1022,107 +683,6 @@ const Progress = ({
     } catch (err) {
       console.error("Error fetching user details:", err);
     }
-
-    // if ((userData.is_b2c == false) || (userData.is_valid_plan == true && userData.is_b2c == true)) {
-    //     if (is_topic_submit == false && totalGems < required_gem) {
-    //       setOopspopShow(true);
-    //     } else if (is_topic_submit == false) {
-    //       setcrqPopShow(true);
-    //     } else if (is_topic_submit == true) {
-    //       const fetchFeedback = async () => {
-    //         try {
-    //           const response = await axiosInstance.get(
-    //             "/studentapis/get_feedback",
-    //             {
-    //               params: {
-    //                 course_id: courseId,
-    //                 section_id: sectionId,
-    //                 chapter_id: chapterId,
-    //                 test_type: "CLT",
-    //               },
-    //             }
-    //           );
-    //           if (response.status == 200) {
-    //             setFeedbackData(response.data.data);
-    //             setFeedbackType(response.data.data.quiz_type);
-    //             setIsPopupOpenFeedbackClt(true);
-    //             const totaltopiccount = response.data.data.topic_bar.length;
-    //             const noAttemptCount = response.data.data.topic_bar.filter(
-    //               (topic) => topic == -1
-    //             ).length;
-
-    //             // Subtract "no_attempt" count
-    //             const finalCount = totaltopiccount - noAttemptCount;
-    //             const progressPercentage =
-    //               totaltopiccount == 0 ? 0 : (finalCount / totaltopiccount) * 100;
-    //             const validSequence = response.data.data.topic_bar.filter((num) =>
-    //               [0, 1, 2, 3].includes(num)
-    //             );
-    //             setValidSequenceClt(validSequence);
-    //             setProgressClt(progressPercentage);
-    //           }
-    //         } catch (err) {
-    //           console.error("Error fetching feedback:", err);
-    //         }
-    //       };
-
-    //       if (sectionId > 0) {
-    //         fetchFeedback();
-    //       }
-    //     }
-
-    //   }else{
-    //     if (is_topic_submit == false) {
-    //     if (userData.subscription_id == null) {
-
-    //           setFreeTrialBtcNew1(true);
-    //         } else {
-    //           // setFreeTrialBtcNew(true);
-    //           setIsSubscriptionEndedPopUp(true);
-    //         }
-    //       } else if (is_topic_submit == true) {
-    //       const fetchFeedback = async () => {
-    //         try {
-    //           const response = await axiosInstance.get(
-    //             "/studentapis/get_feedback",
-    //             {
-    //               params: {
-    //                 course_id: courseId,
-    //                 section_id: sectionId,
-    //                 chapter_id: chapterId,
-    //                 test_type: "CLT",
-    //               },
-    //             }
-    //           );
-    //           if (response.status == 200) {
-    //             setFeedbackData(response.data.data);
-    //             setFeedbackType(response.data.data.quiz_type);
-    //             setIsPopupOpenFeedbackClt(true);
-    //             const totaltopiccount = response.data.data.topic_bar.length;
-    //             const noAttemptCount = response.data.data.topic_bar.filter(
-    //               (topic) => topic == -1
-    //             ).length;
-
-    //             // Subtract "no_attempt" count
-    //             const finalCount = totaltopiccount - noAttemptCount;
-    //             const progressPercentage =
-    //               totaltopiccount == 0 ? 0 : (finalCount / totaltopiccount) * 100;
-    //             const validSequence = response.data.data.topic_bar.filter((num) =>
-    //               [0, 1, 2, 3].includes(num)
-    //             );
-    //             setValidSequenceClt(validSequence);
-    //             setProgressClt(progressPercentage);
-    //           }
-    //         } catch (err) {
-    //           console.error("Error fetching feedback:", err);
-    //         }
-    //       };
-
-    //       if (sectionId > 0) {
-    //         fetchFeedback();
-    //       }
-    //     }
-    //   }
   };
 
   const handlereviewCRQ = () => {
@@ -1325,13 +885,23 @@ const Progress = ({
         topic_name: isBoosterheading,
       });
 
-      if (response.data.status === "Success") {
+      if (response?.data?.status?.toLowerCase() == "success") {
         localStorage.setItem("paa", JSON.stringify(response.data));
         router.push(`/student/booster?home=2&showstaticpopup=1`);
       }
     } catch (error) {
       setIsBoosterPopupOpen(false);
       setIsloader(false);
+      showApiError(`/test_generator/start_paa`, error, {
+        section_id: isBoostersectionId,
+        course_id: isBoostercourseId,
+        chapter_id: isBoosterchapterId,
+        topic_id: isBoostertopicId,
+        lu_ids: isBoosterlu_ids,
+        subject_name: isBoostersubjectName,
+        chapter_name: isBoosterchapterName,
+        topic_name: isBoosterheading,
+      });
       console.error("Error starting PAA test:", error);
     }
   };
@@ -1922,19 +1492,6 @@ const Progress = ({
                   }}
                 >
                   <div style={{ display: "flex", gap: "10px", width: "100%" }}>
-                    {/* <button className="next-btn" style={{width:'70px'}} onClick=  {() =>
-                          handleReviewQuestQuiz(
-                            topicidResource,
-                            topicName,
-                            progressChapterDataTab.data.school_id,
-                            progressChapterDataTab.data.section_id,
-                            [],
-                            progressChapterDataTab?.data?.chapter_name,
-                            progressChapterDataTab?.data?.subject_name
-                          )
-                        }>
-                  <Image src={Resourcebox} alt="Discovery Coins" width={30} height={30} />
-                </button> */}
                     <button
                       onClick={() => {
                         handleQuestionRedirect();
@@ -2270,7 +1827,6 @@ const Progress = ({
               </div>
 
               <div className="progressPopupContent" style={{ margin: "20px" }}>
-                {/* <h3>{feedbackData.feedback_msg}</h3> */}
                 <h3>
                   <Typewriter
                     onInit={(typewriter) => {
@@ -2373,94 +1929,6 @@ const Progress = ({
           />
         )}
 
-        {/* {isSubscriptionsPopup && isSubscriptionsData && isSubscriptionsData.data && isSubscriptionsData.data.available_plans && (
-  <div className="popup-overlay">
-    <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
-      <div className="popup-header" style={{ justifyContent: "flex-start" }}>
-        <h2>Subscriptions</h2>
-        <button className="close-btn" onClick={() => setIsSubscriptionsPopup(false)}>
-          <RxCross2 />
-        </button>
-      </div>
-      <div className="subscription-content">
-        <div className="early-bird-offer">
-          <p>
-            Upto <span className="discount-text">60% off</span> on Early Bird Offers!
-          </p>
-        </div>
-        {isSubscriptionsData?.data?.available_plans
-          .slice() // Make a copy to avoid mutating original
-          .sort((a, b) => {
-            const order = { yearly: 1, half_yearly: 2, quarterly: 3 };
-            return (order[a.name] || 99) - (order[b.name] || 99);
-          })
-          .map((plan) => (
-            <div
-              key={plan.name}
-              className={`subscription-card ${plan.name.replace("_", "-")}-card ${selectedPlan === plan.name ? "active" : ""}`}
-              onClick={() => handlePlanSelect(plan.name)}
-            >
-              <div className="subscription-card-left">
-                <h3>{plan.title}</h3>
-                <p className="duration">{plan.config.duration_months} Months</p>
-                <p className="savings">
-                  You save{" "}
-                  <span className="percentage">
-                    ₹{plan.config.original_price - plan.config.discounted_price} (
-                    {Math.round(
-                      ((plan.config.original_price - plan.config.discounted_price) /
-                        plan.config.original_price) *
-                        100
-                    )}
-                    % off)
-                  </span>
-                </p>
-              </div>
-              <div className="card-right">
-                {plan.name === "yearly" && (
-                  <div className="best-value-badge">
-                    <Image src={BestValue} alt="Best Value" width={120} height={70} />
-                  </div>
-                )}
-                <div className="pricing-box">
-                  <div className="original-price-container">
-                    <span className="original-price">₹{plan.config.original_price.toLocaleString()}</span>
-                    <Image
-                      src={Originalpriceline}
-                      alt="strikethrough"
-                      width={60}
-                      height={8}
-                      className="price-strikethrough-img"
-                    />
-                  </div>
-                  <div className="price-current-container">
-                    <div className="current-price">₹{plan.config.discounted_price.toLocaleString()}</div>
-                    <div className="per-month">₹{plan.per_month} / month</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        <div className="total-section">
-          <div className="total-line">
-            <span>Total (incl. taxes)</span>
-            <span className="total-amount">
-              ₹
-              {(() => {
-                const selected = isSubscriptionsData?.data?.available_plans.find((p) => p.name === selectedPlan);
-                return selected ? selected.config.discounted_price.toLocaleString() : "";
-              })()}
-            </span>
-          </div>
-        </div>
-      </div>
-      <div className="popup-footer">
-        <button className="understood-btn" onClick={handlePayNow}>Pay Now</button>
-      </div>
-    </div>
-  </div>
-)} */}
-
         {isSubscriptionsPopup && (
           <SubscriptionPopup
             open={isSubscriptionsPopup}
@@ -2468,7 +1936,17 @@ const Progress = ({
             plansData={isSubscriptionsData.data}
             selectedPlan={selectedPlan}
             onSelectPlan={handlePlanSelect}
-            onPayNow={handlePayNow}
+            // onPayNow={handlePayNow}
+            onPayNow={() => handlePayNow(selectedPlan, userData)}
+          />
+        )}
+
+        {showErrorPopup && (
+          <ErrorPopup
+            message={errorMessage}
+            onClose={() => setShowErrorPopup(false)}
+            onReportIssue={handleReportIssue}
+            loading={isLoaderApi}
           />
         )}
 
@@ -2509,7 +1987,6 @@ const Progress = ({
               <div className="popup-footer">
                 <button
                   className="understood-btn"
-                  // onClick={() => {setFreeTrialBtcNew1(false);setIsSubscriptionsPopup(true)}}
                   onClick={() => {
                     // Find highest plan (assume yearly > half_yearly > quarterly)
                     const plans =
@@ -2576,7 +2053,6 @@ const Progress = ({
               <div className="popup-footer">
                 <button
                   className="understood-btn"
-                  // onClick={() => {setIsSubscriptionEndedPopUp(false);setIsSubscriptionsPopup(true)}}
                   onClick={() => {
                     // Find highest plan (assume yearly > half_yearly > quarterly)
                     const plans =
@@ -2743,7 +2219,7 @@ const Progress = ({
           </div>
         )}
       </div>
-      {isLoader ? <Loader /> : ""}
+      {isLoader || isApiLoader ? <Loader /> : ""}
     </div>
   );
 };

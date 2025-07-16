@@ -2,12 +2,11 @@
 import React, { useEffect, useState } from "react";
 import { IoAddCircle } from "react-icons/io5";
 import Image from "next/image";
-import Ellipse from '../../../../public/images/studentimg/Ellipse.svg';
+import Ellipse from "../../../../public/images/studentimg/Ellipse.svg";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Diamond from "../../../../public/images/studentimg/Gems.svg";
 import Bell from "../../../../public/images/studentimg/bell.svg";
 import Help from "../../../../public/images/studentimg/help.svg";
-import FAQ from "../../../../public/images/studentimg/faq.svg";
 import "react-toastify/dist/ReactToastify.css";
 import Home from "../../../../public/images/studentimg/HomeWhite.svg";
 import BarChart from "../../../../public/images/studentimg/BarChartWhite.svg";
@@ -43,9 +42,8 @@ const Sidebar = ({
   setChapterStatus,
   recallUserApi,
   setStudentid,
-  courseIdActive
+  courseIdActive,
 }) => {
-
   const [curGems, setCurGems] = useState(null);
   const [curCoins, setCurCoins] = useState(null); // Initially set to null
   const [increase, setIncrease] = useState(false); // State to control the increment
@@ -60,24 +58,14 @@ const Sidebar = ({
   const [remainingCoinsStatus, setRemainingCoinsStatus] = useState(0);
   const [balanceDataFetch, setBalanceDataFetch] = useState(0);
   const [studentData, setStudentData] = useState([]);
-  const [newCourseid,setNewCourseid] = useState(0);
-  const[notificationCount,setNotificationCount] = useState(0);
+  const [newCourseid, setNewCourseid] = useState(0);
+  const [notificationCount, setNotificationCount] = useState(0);
   const router = useRouter();
-  
-// useEffect(() => {
-//   if (studentDataInfo) {
-
-//     setStudentData(studentDataInfo);
-//     setUserName(studentDataInfo.username);
-//     setStudentid(studentDataInfo);
-//   }
- 
-// }, [studentDataInfo,recallUserApi]);
-useEffect(() => {
-  if (courseIdActive > 0) {
-    setNewCourseid(courseIdActive);
-  }
-}, [courseIdActive]);
+  useEffect(() => {
+    if (courseIdActive > 0) {
+      setNewCourseid(courseIdActive);
+    }
+  }, [courseIdActive]);
 
   useEffect(() => {
     const fetchStudentInfo = async () => {
@@ -85,9 +73,14 @@ useEffect(() => {
         const response = await axiosInstance.get(
           "studentapis/get_student_info"
         );
-        if (response.data.status == "Success") {
+        if (response?.data?.status?.toLowerCase() == "success") {
           setStudentData(response.data.data);
-          setUserName(response.data.data.first_name.charAt(0).toUpperCase() + response.data.data.first_name.slice(1) +" "+response.data.data.last_name);
+          setUserName(
+            response.data.data.first_name.charAt(0).toUpperCase() +
+              response.data.data.first_name.slice(1) +
+              " " +
+              response.data.data.last_name
+          );
           setStudentid(response.data.data);
         }
       } catch (err) {
@@ -105,7 +98,6 @@ useEffect(() => {
     router.push(`/student/profile`);
   };
 
-
   const handleRaiseTicket = () => {
     setIsLoader(true);
     router.push(`/student/raiseticket`);
@@ -116,45 +108,14 @@ useEffect(() => {
     router.push(`/student/notification`);
   };
 
-
-
-  const handleGemChange = (increment) => {
-    if (gemCount + increment >= 1) {
-      let totalCount = gemCount + increment;
-      setGemCount(gemCount + increment);
-      let show_msg = true;
-      let count_val = (gemCount + increment) * 50;
-      if (balanceDataFetch >= count_val) {
-        show_msg = true;
-      } else {
-        show_msg = false;
-      }
-      setBuyStatus(show_msg);
-      const calculateMoreGems = (gemCost, studentBalance, totalCount) => {
-        const remainingCoins = Math.abs(gemCost * totalCount - studentBalance);
-        setRemainingCoinsStatus(remainingCoins);
-        let moreGems = 0;
-        if (remainingCoins >= gemCost) {
-          moreGems = Math.floor(remainingCoins / gemCost);
-        }
-        return moreGems;
-      };
-      // Example usage:
-      const gemCost = 50; // Cost of 1 gem in coins
-      const studentBalance = balanceDataFetch; // Example student balance
-      const moreGems = calculateMoreGems(gemCost, studentBalance, totalCount);
-      setBuyMoreGems(moreGems);
-    }
-  };
-
   useEffect(() => {
     if (coinStatus) {
-      console.log('decreaseValuedecreaseValuedecreaseValue',decreaseValue);
+      console.log("decreaseValuedecreaseValuedecreaseValue", decreaseValue);
       setIncrease(increaseValue);
       setDecrease(decreaseValue);
     }
     if (gemStatus) {
-      console.log('decreaseGemsValue',decreaseGemsValue);
+      console.log("decreaseGemsValue", decreaseGemsValue);
       setIncreaseGems(increaseGemsValue);
       setDecreaseGems(decreaseGemsValue);
     }
@@ -166,7 +127,7 @@ useEffect(() => {
     increaseGemsValue,
     decreaseGemsValue,
   ]);
- 
+
   useEffect(() => {
     if (balanceData?.data?.cur_coins !== undefined) {
       const review_coin = Number(localStorage.getItem("review"));
@@ -181,21 +142,24 @@ useEffect(() => {
       if (review_coin > 0) {
         console.log("A");
         // For review coins, subtract exact review amount
-        newCoins = Math.max(0, Number(balanceData.data.cur_coins) - review_coin);
-      } else if(firstTimeLogin) {
+        newCoins = Math.max(
+          0,
+          Number(balanceData.data.cur_coins) - review_coin
+        );
+      } else if (firstTimeLogin) {
         console.log("B");
         // For first time login, subtract exactly 50
         let valuecheck = Number(balanceData.data.cur_coins) - 50;
         newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 50);
         newGems = Math.max(0, Number(balanceData.data.cur_gems) - 50);
-      } else if(todayLogin) {
+      } else if (todayLogin) {
         // For today's login, subtract exactly 10
         console.log("C");
         newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 10);
-      }else{
-        console.log("D",newCoins);
+      } else {
+        console.log("D", newCoins);
       }
-      
+
       // Set the calculated values
       setCurCoins(newCoins);
       setinitialCoin(newCoins);
@@ -212,7 +176,7 @@ useEffect(() => {
     // localStorage.removeItem("UserLoginvaluedata");
     if (increase && curCoins < initialCoin + Number(increase)) {
       timer = setInterval(() => {
-        setCurCoins((prevCoins) => Math.min(prevCoins + 1)); 
+        setCurCoins((prevCoins) => Math.min(prevCoins + 1));
       }, 10);
     } else {
       clearInterval(timer);
@@ -220,18 +184,18 @@ useEffect(() => {
         setinitialCoin(initialCoin + Number(increase));
         setIncrease(false);
         setTimeout(() => {
-        setShouldFetchBalance((prevCoin) => (prevCoin == 1 ? 0 : 1));
-      }, 200);
+          setShouldFetchBalance((prevCoin) => (prevCoin == 1 ? 0 : 1));
+        }, 200);
       }
     }
-  
+
     return () => clearInterval(timer);
   }, [curCoins, increase, initialCoin]);
 
   useEffect(() => {
     let timer;
-    console.log('decreasecoinssssssssssssssssssss',decrease);
-    console.log('initialCoin',initialCoin);
+    console.log("decreasecoinssssssssssssssssssss", decrease);
+    console.log("initialCoin", initialCoin);
     if (decrease && curCoins > initialCoin - decrease) {
       timer = setInterval(() => {
         setCurCoins((prevCoins) => Math.max(prevCoins - 1, 0));
@@ -241,15 +205,14 @@ useEffect(() => {
     } else {
       clearInterval(timer);
       if (decrease) {
-        console.log('initialCoin decrease',initialCoin - decrease);
+        console.log("initialCoin decrease", initialCoin - decrease);
         setinitialCoin(initialCoin - decrease);
         setTimeout(() => {
-        setShouldFetchBalance((prevCoin) => (prevCoin == 1 ? 0 : 1));
-      }, 200);
+          setShouldFetchBalance((prevCoin) => (prevCoin == 1 ? 0 : 1));
+        }, 200);
       } // Stop the timer if conditions are not met
     }
     return () => {
-      
       clearInterval(timer); // Clean up on dependency change
     };
   }, [curCoins, decrease, reCallCoins]);
@@ -276,7 +239,7 @@ useEffect(() => {
   // Auto-decrement curGems only if decreaseGems is true and curGems is greater than 0
   useEffect(() => {
     let timer;
-    console.log('decreaseGemssss',decreaseGems);
+    console.log("decreaseGemssss", decreaseGems);
     if (decreaseGems && curGems > 0) {
       timer = setInterval(() => {
         setCurGems((prevGems) => Math.max(prevGems - 1, 0)); // Decrement by 1 but not below 0
@@ -302,24 +265,25 @@ useEffect(() => {
 
   useEffect(() => {
     // setIsloader(true);
-    
+
     const fetchNotifications = async () => {
       try {
-        const response = await axiosInstance.get("/studentapis/read_notification");
+        const response = await axiosInstance.get(
+          "/studentapis/read_notification"
+        );
 
-        // if(response.data.status == 'SUCCESS'){
-        // const enabledCount = response.data.data.filter(item => item.enable == 1).length;
-        // setNotificationCount(enabledCount);
-        // }
-
-        if (response.data.status === 'SUCCESS' && Array.isArray(response.data.data)) {
-          const enabledCount = response.data.data.filter(item => item.enable === 1).length;
+        if (
+          response.data.status === "SUCCESS" &&
+          Array.isArray(response.data.data)
+        ) {
+          const enabledCount = response.data.data.filter(
+            (item) => item.enable === 1
+          ).length;
           setNotificationCount(enabledCount);
         } else {
           setNotificationCount(0); // or handle no data case
           console.warn("No data received or not in expected format");
         }
-  
       } catch (error) {
         console.error("Error fetching notifications:", error);
       } finally {
@@ -338,24 +302,32 @@ useEffect(() => {
           style={{ cursor: "pointer" }}
         >
           <Image
-            src={studentData?.profile_url ? studentData?.profile_url : userprofiledefault}
+            src={
+              studentData?.profile_url
+                ? studentData?.profile_url
+                : userprofiledefault
+            }
             // User_img
             alt="User Avatar"
             className="avatar"
             width={50}
             height={50}
             priority
-            style={{ objectFit: 'contain' }}
+            style={{ objectFit: "contain" }}
           />
-          {/* <h3>{studentData.username}</h3> */}
-          <h3>{studentData?.first_name
-    ? studentData?.first_name?.charAt(0).toUpperCase() + studentData?.first_name?.slice(1)
-    : ""}
-  {" "}
-             {studentData?.last_name}</h3>
-          <p> {studentData?.school_name
+          <h3>
+            {studentData?.first_name
+              ? studentData?.first_name?.charAt(0).toUpperCase() +
+                studentData?.first_name?.slice(1)
+              : ""}{" "}
+            {studentData?.last_name}
+          </h3>
+          <p>
+            {" "}
+            {studentData?.school_name
               ? studentData.school_name.split(" b2c")[0]
-          : ""}</p>
+              : ""}
+          </p>
         </div>
         <div className="coin-diamond">
           <div className="cod-1">
@@ -377,9 +349,8 @@ useEffect(() => {
         <button
           className={`navLink ${activeTab == "home" ? "active" : ""}`}
           onClick={() => {
-            const url = newCourseid > 0 
-              ? `student?courseId=${newCourseid}` 
-              : `student`;
+            const url =
+              newCourseid > 0 ? `student?courseId=${newCourseid}` : `student`;
             handleRedirect(url);
           }}
         >
@@ -390,25 +361,16 @@ useEffect(() => {
         <button
           className={`navLink ${activeTab == "progress" ? "active" : ""}`}
           onClick={() => {
-            const url = newCourseid > 0 
-              ? `student/progress?courseid=${newCourseid}` 
-              : `student/progress`;
+            const url =
+              newCourseid > 0
+                ? `student/progress?courseid=${newCourseid}`
+                : `student/progress`;
             handleRedirect(url);
           }}
         >
           <Image src={BarChart} alt="Bar Chart" className="hover-image2" />
           <span> Progress</span>{" "}
         </button>
-        {/* <button
-          className={`navLink ${activeTab == "resources" ? "active" : ""}`}
-          onClick={() => {
-            setActiveTab("resources");
-          }}
-        >
-          {" "}
-          <Image src={VideoCamera} alt="Video Camera" className="hover-image3" />
-          <span>Resources</span>{" "}
-        </button> */}
       </nav>
 
       <div className="bottom-icons">
@@ -417,18 +379,20 @@ useEffect(() => {
           <Image src={Bell} alt="Help Icon" width={25} />
           <span className="notification-badge">{notificationCount}</span>
         </button>
-        {/* <button className="bottom-cards" onClick={handleRaiseTicket}>
-          {" "}
-          <Image src={FAQ} alt="Help Icon" width={25} />
-        </button> */}
         <button className="bottom-cards" onClick={handleRaiseTicket}>
           {" "}
           <Image src={Help} alt="Help Icon" width={25} />
         </button>
       </div>
-                  <button className="std-toggle-sidebar" onClick={toggleSidebar}>
-                      <Image src={Ellipse} alt="Expand Sidebar" className="toggle-icon" width={40} height={40} />
-                  </button>
+      <button className="std-toggle-sidebar" onClick={toggleSidebar}>
+        <Image
+          src={Ellipse}
+          alt="Expand Sidebar"
+          className="toggle-icon"
+          width={40}
+          height={40}
+        />
+      </button>
     </div>
   );
 };

@@ -495,6 +495,7 @@ export default function ProgressChpt() {
             setReCall={setReCall}
             redirectValue={redirectValue}
             typeBadgeValue={typeBadgeValue}
+            studentId={studentId}
           />
         ) : (
           <Loader />
