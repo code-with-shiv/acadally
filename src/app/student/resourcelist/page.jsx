@@ -496,6 +496,7 @@ export default function ProgressChpt() {
             resourceValue={resourceValue}
             pageStatus={pageStatus}
             setReCall={setReCall}
+            studentId={studentId}
           />
         ) : (
           <Loader />

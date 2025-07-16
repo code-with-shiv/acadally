@@ -1,10 +1,8 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import dayjs from "dayjs";
 import { RxCross2 } from "react-icons/rx";
-import { FiEye, FiEyeOff } from "react-icons/fi";
 import UpgradePlanPopup from "../../components/studentcomponent/modal/UpgradeSubscriptionPopup";
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import highlightImg from "../../../../public/images/studentimg/highlight.svg";
@@ -17,22 +15,14 @@ import DownloadIcon from "../../../../public/images/studentimg/downloadIcon.svg"
 import SavedIcon from "../../../../public/images/studentimg/SavedIcon.svg";
 import B2cseeting from "../../../../public/images/studentimg/b2cseeting_icon.svg";
 import B2ccalander from "../../../../public/images/studentimg/b2cwhitecalander_icon.svg";
-import b2cpopupHelp from "../../../../public/images/studentimg/b2cpopupHelp.svg";
-
-import b2cWhiteCalander from "../../../../public/images/studentimg/b2cwhitecalander_icon.svg";
-import BestValue from "../../../../public/images/studentimg/bestValue_banner.svg";
-import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
-
-import b2cSubscriptionActive from "../../../../public/images/studentimg/b2cSubscriptionActive.svg";
-import FreetrialON from "../../../../public/images/studentimg/freetrialON.svg";
-import B2cpopupOptionCheck from "../../../../public/images/studentimg/b2cpopupOptionCheck.svg";
-// import { FiChevronRight } from "react-icons/fi";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { BsBookmark, BsBookmarkFill } from "react-icons/bs";
 import axiosInstance from "../../auth";
 import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/SubscriptionSuccessPopup";
 import { useUpgradeSubscription } from "../../components/studentcomponent/studentapi/useUpgradeSubscription";
-const ProfilePage = ({ subjectData }) => {
+import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
+import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+const ProfilePage = ({ subjectData, studentId }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
   const [showSignOutPopup, setshowSignOutPopup] = useState(false);
@@ -46,9 +36,50 @@ const ProfilePage = ({ subjectData }) => {
   const [selectedPlan, setSelectedPlan] = useState("yearly");
   const [reCallUserData, setReCallUserData] = useState(0);
   const [upgradeSuccessfulPopup, setUpgradeSuccessfulPopup] = useState(false);
-  const [upgradedPlan, setUpgradedPlan] = useState(null);
   const [planData, setPlanData] = useState(null);
 
+  const [showErrorPopup, setShowErrorPopup] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoaderApi, setIsLoaderApi] = useState(false);
+
+  const showApiError = (apiUrl, error, requestData = null) => {
+    console.log(error);
+    let msg = `API Error: ${apiUrl}`;
+    if (error?.response?.data?.message) {
+      msg += `\nMessage: ${error.response.data.message}`;
+    } else if (error?.message) {
+      msg += `\nMessage: ${error.message}`;
+    } else if (error) {
+      msg += `\nResponse: ${error}`;
+    }
+    if (requestData) {
+      msg += `\nRequest Data: ${JSON.stringify(requestData)}`;
+    }
+    setErrorMessage(msg);
+    setShowErrorPopup(true);
+  };
+
+  const handleReportIssue = async (errorMessage) => {
+    setIsLoaderApi(true);
+    try {
+      await reportIssueApi({
+        studentData: studentId,
+        reportedQuestionId: "001",
+        popupType: "001",
+        reviewChapterName: "001",
+        reviewTopicName: "001",
+        reviewSubjectName: "001",
+        description: errorMessage,
+      });
+
+      setShowErrorPopup(false);
+      router.push("/student");
+    } catch (error) {
+      console.error("Error submitting the issue:", error);
+    } finally {
+      setIsLoaderApi(false);
+    }
+  };
 
   const { handlePayNowUpgrade, isApiLoader } = useUpgradeSubscription({
     onSuccess: (plan) => {
@@ -56,53 +87,17 @@ const ProfilePage = ({ subjectData }) => {
       setUpgradeSuccessfulPopup(true);
       setUpgradePlanPopup(false);
     },
-    onError: (msg) => toast.error(msg),
+    onError: (msg, endpoint, param = null) => {
+      showApiError(endpoint, msg, param);
+      console.error(endpoint, msg);
+    },
     onUserUpdate: (user) => setReCallUserData((prev) => (prev === 1 ? 0 : 1)),
     getPlans: () => isSubscriptionsData?.available_plans || [],
-    getCurrentSubscriptionId: () => isSubscriptionsData.current_plan?.subscription_id,
+    getCurrentSubscriptionId: () =>
+      isSubscriptionsData.current_plan?.subscription_id,
     getUserData: () => userData,
     onClosePopup: () => setUpgradePlanPopup(false),
   });
-
-  // // Password popup states
-  // const [showPasswordPopup, setShowPasswordPopup] = useState(false);
-  // const [newPassword, setNewPassword] = useState('');
-  // const [confirmPassword, setConfirmPassword] = useState('');
-  // const [showNewPassword, setShowNewPassword] = useState(false);
-  // const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  // const [passwordTouched, setPasswordTouched] = useState(false);
-  // const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false);
-
-  // // Password validation function
-  // const validatePassword = (password) => {
-  //   const minLength = password.length >= 7;
-  //   const hasUppercase = /[A-Z]/.test(password);
-  //   const hasLowercase = /[a-z]/.test(password);
-  //   const hasNumber = /\d/.test(password);
-  //   const hasSymbol = /[!@#$%^&*(),.?":{}|<>]/.test(password);
-
-  //   const validCount = [minLength, hasUppercase, hasLowercase, hasNumber, hasSymbol].filter(Boolean).length;
-
-  //   if (validCount <= 2) return 'weak';
-  //   if (validCount <= 4) return 'medium';
-  //   return 'strong';
-  // };
-
-  // const passwordStrength = newPassword ? validatePassword(newPassword) : null;
-  // const passwordsMatch = newPassword && confirmPassword && newPassword === confirmPassword;
-  // const passwordsDontMatch = confirmPasswordTouched && confirmPassword && newPassword !== confirmPassword;
-
-  // const handlePasswordSubmit = () => {
-  //   if (passwordStrength === 'strong' && passwordsMatch) {
-  //     // Handle password update logic here
-  //     console.log('Password updated successfully');
-  //     setShowPasswordPopup(false);
-  //     setNewPassword('');
-  //     setConfirmPassword('');
-  //     setPasswordTouched(false);
-  //     setConfirmPasswordTouched(false);
-  //   }
-  // };
 
   useEffect(() => {
     // Only add if not already present
@@ -202,18 +197,6 @@ const ProfilePage = ({ subjectData }) => {
     // Add more cards as needed
   ];
 
-  // Download popup navigation handlers
-  // const handlePrevDownload = () => {
-  //   setCurrentDownloadIndex((prev) =>
-  //     prev === 0 ? downloadCards.length - 1 : prev - 1
-  //   );
-  // };
-  // const handleNextDownload = () => {
-  //   setCurrentDownloadIndex((prev) =>
-  //     prev === downloadCards.length - 1 ? 0 : prev + 1
-  //   );
-  // };
-
   const handlePrevDownload = () => {
     setCardAnimation("slide-right");
     setTimeout(() => {
@@ -264,6 +247,7 @@ const ProfilePage = ({ subjectData }) => {
         console.log("Plans:", response.data);
         setIsSubscriptionsData(response?.data?.data);
       } catch (error) {
+        showApiError(`/studentapis/get_plans`, error);
         console.error("Error fetching plans:", error);
       }
     };
@@ -275,370 +259,6 @@ const ProfilePage = ({ subjectData }) => {
     if (!timestamp) return "-";
     return dayjs.unix(timestamp).format("DD MMM YYYY");
   };
-
-  // const handlePayNow = async () => {
-  //   if (!selectedPlan) return;
-  //   setIsloader(true);
-  //   try {
-  //     const currentSubscriptionId = isSubscriptionsData.current_plan?.subscription_id;
-  //     const response = await axiosInstance.post("/studentapis/upgrade_subscription_plan",
-  //       {
-  //         current_subscription_id: currentSubscriptionId,
-  //         prorate: true,
-  //         new_plan_name: selectedPlan,
-  //       }
-  //     );
-  //     if (
-  //       response.data &&
-  //       response.data.status === "Success" &&
-  //       response.data.data &&
-  //       response.data.data.new_subscription_id &&
-  //       response.data.data.key_id
-  //     ) {
-  //       const subscriptionId = response.data.data.subscription_id;
-
-  //       // Open Razorpay Checkout
-  //       const razorpayOptions = {
-  //         key: response.data.data.key_id,
-  //         subscription_id: subscriptionId,
-  //         name: response.data.data.user_details.name,
-  //         description: response.data.data.plan_details.description,
-  //         // image: "/logo.png",
-  //         handler: async function (paymentResponse) {
-  //           // Call store_payment_details API after payment
-  //           console.log("Payment Response:", paymentResponse);
-  //           const { razorpay_payment_id, razorpay_signature, razorpay_subscription_id } = paymentResponse;
-  //           // const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
-
-  //           // const storeResult = await storePaymentDetails(
-  //           //   razorpay_payment_id,
-  //           //   razorpay_signature,
-  //           //   razorpay_subscription_id
-  //           // );
-  //           // if (storeResult && storeResult.status === "Success") {
-  //           //   alert("Payment successful and details stored!");
-  //           // } else {
-  //           //   alert("Payment received, but failed to store payment details.");
-  //           // }
-
-  //           if (razorpay_payment_id && razorpay_signature && razorpay_subscription_id) {
-  //     const storeResult = await storePaymentDetails(
-  //       razorpay_payment_id,
-  //       razorpay_signature,
-  //       razorpay_subscription_id
-  //     );
-  //     if (storeResult && storeResult.status == "Success") {
-  //       alert("Payment successful and details stored!");
-  //     } else {
-  //       alert("Payment received, but failed to store payment details.");
-  //     }
-
-  //      // Call checkSubscriptionStatus after 2 seconds
-  //     setTimeout(async () => {
-  //       const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
-  //       console.log("Subscription Status after 2s:", statusData);
-  //       // Optionally, handle statusData here (show alert, update UI, etc.)
-
-  // setIsloader(true);
-  //     try {
-  //         const response = await axiosInstance.get('/studentapis/fetch_user_detail');
-  //         if (response.data.status == "SUCCESS") {
-  //           setReCallUserData(prev => (prev === 1 ? 0 : 1));
-  //           localStorage.setItem('userData', JSON.stringify(response.data.data));
-  //           // Optionally: setUserData(response.data.data);
-  //         } else {
-  //           // Optionally handle error
-  //         }
-  //       } catch (err) {
-  //         console.error("Error fetching user details:", err);
-  //       }finally{
-  //         setIsloader(false);
-  //       }
-
-  //         }, 2000);
-  //     // Optionally, check subscription status here if needed
-  //     // const statusData = await checkSubscriptionStatus(razorpay_subscription_id);
-  //   } else {
-  //     alert("Payment was not successful.");
-  //   }
-  //         },
-  //         prefill: {
-  //           name: response.data.data.user_details.name,
-  //           email: response.data.data.user_details.email,
-  //           contact: response.data.data.user_details.phone,
-  //         },
-  //         theme: {
-  //           color: "#FF8A00",
-  //         },
-  //       };
-  //       const rzp = new window.Razorpay(razorpayOptions);
-  //       rzp.open();
-  //       // setIsSubscriptionsPopup(false);
-  //     } else {
-  //       alert("Failed to create subscription. Please try again.");
-  //     }
-  //   } catch (error) {
-  //     alert("Error creating subscription. Please try again.");
-  //     console.error(error);
-  //   } finally {
-  //     setIsloader(false);
-  //   }
-  // };
-
-  // const checkSubscriptionStatus = async (subscriptionId) => {
-  //   try {
-  //     const response = await axiosInstance.get(
-  //       `/studentapis/get_subscription_status?subscription_id=${subscriptionId}`
-  //     );
-  //     return response.data;
-  //   } catch (error) {
-  //     console.error("Error checking subscription status:", error);
-  //     return null;
-  //   }
-  // };
-  // const storePaymentDetails = async (
-  //   payment_id,
-  //   signature,
-  //   subscription_id,
-  //   cancel_subscription_id,
-  //   new_plan_name
-  // ) => {
-  //   try {
-  //     const response = await axiosInstance.post(
-  //       "/studentapis/store_payment_details",
-  //       {
-  //         payment_id,
-  //         signature,
-  //         subscription_id,
-  //         cancel_subscription_id,
-  //         new_plan_name,
-  //       }
-  //     );
-  //     return response.data;
-  //   } catch (error) {
-  //     console.error("Error storing payment details:", error);
-  //     return null;
-  //   }
-  // };
-
-//   const handlePayNow = async () => {
-//   if (!selectedPlan) return;
-//   setIsloader(true);
-//   try {
-//     const currentSubscriptionId =
-//       isSubscriptionsData.current_plan?.subscription_id;
-//     const response = await axiosInstance.post(
-//       "/studentapis/upgrade_subscription_plan",
-//       {
-//         current_subscription_id: currentSubscriptionId,
-//         prorate: true,
-//         new_plan_name: selectedPlan,
-//       }
-//     );
-//     const resData = response.data;
-//     if (
-//       resData &&
-//       resData.status === "Success" &&
-//       resData.data &&
-//       resData.data.new_subscription_id &&
-//       resData.data.key_id
-//     ) {
-//       const subscriptionId = resData.data.new_subscription_id;
-
-//       const razorpayOptions = {
-//         key: resData.data.key_id,
-//         subscription_id: subscriptionId,
-//         name: userData?.name || "User",
-//         description: resData.data.plan_details?.description || "",
-//         handler: async function (paymentResponse) {
-//           const {
-//             razorpay_payment_id,
-//             razorpay_signature,
-//             razorpay_subscription_id,
-//           } = paymentResponse;
-
-//           if (
-//             razorpay_payment_id &&
-//             razorpay_signature &&
-//             razorpay_subscription_id
-//           ) {
-//             const storeResult = await storePaymentDetails(
-//               razorpay_payment_id,
-//               razorpay_signature,
-//               razorpay_subscription_id,
-//               currentSubscriptionId,
-//               selectedPlan
-//             );
-//             if (storeResult && storeResult.status == "Success") {
-//               // Call checkSubscriptionStatus after 2 seconds (same as handlePayNow)
-//               setTimeout(async () => {
-//                 const statusData = await checkSubscriptionStatus(
-//                   razorpay_subscription_id
-//                 );
-//                 // Optionally log or use statusData
-//                 try {
-//                   const response = await axiosInstance.get(
-//                     "/studentapis/fetch_user_detail"
-//                   );
-//                   if (response.data.status == "SUCCESS") {
-//                     setReCallUserData((prev) => (prev === 1 ? 0 : 1));
-//                     localStorage.setItem(
-//                       "userData",
-//                       JSON.stringify(response.data.data)
-//                     );
-//                     const plan = isSubscriptionsData.available_plans.find(
-//                       (p) => p.name === selectedPlan
-//                     );
-//                     setPlanData(plan);
-//                     setUpgradeSuccessfulPopup(true);
-//                   }
-//                 } catch (err) {
-//                   console.error("Error fetching user details:", err);
-//                 } finally {
-//                   setIsloader(false);
-//                 }
-//               }, 2000);
-//             } else {
-//               setIsloader(false);
-//             }
-//           } else {
-//             setIsloader(false);
-//           }
-//         },
-//         prefill: {
-//           name: userData?.name || "",
-//           email: userData?.email || "",
-//           contact: userData?.phone || "",
-//         },
-//         theme: {
-//           color: "#FF8A00",
-//         },
-//       };
-//       const rzp = new window.Razorpay(razorpayOptions);
-//       rzp.open();
-//       setUpgradePlanPopup(false);
-//     } else {
-//       setIsloader(false);
-//     }
-//   } catch (error) {
-//     console.error(error);
-//     setIsloader(false);
-//   }
-// };
-  // const handlePayNow = async () => {
-  //   if (!selectedPlan) return;
-  //   setIsloader(true);
-  //   try {
-  //     const currentSubscriptionId =
-  //       isSubscriptionsData.current_plan?.subscription_id;
-  //     const response = await axiosInstance.post(
-  //       "/studentapis/upgrade_subscription_plan",
-  //       {
-  //         current_subscription_id: currentSubscriptionId,
-  //         prorate: true,
-  //         new_plan_name: selectedPlan,
-  //       }
-  //     );
-  //     const resData = response.data;
-  //     if (
-  //       resData &&
-  //       resData.status === "Success" &&
-  //       resData.data &&
-  //       resData.data.new_subscription_id &&
-  //       resData.data.key_id
-  //     ) {
-  //       const subscriptionId = resData.data.new_subscription_id;
-  //       const plan = isSubscriptionsData.available_plans.find(
-  //         (p) => p.name === selectedPlan
-  //       );
-  //       setUpgradedPlan(plan);
-  //       setUpgradeSuccessfulPopup(true);
-  //       // Open Razorpay Checkout (do NOT use short_url)
-  //       const razorpayOptions = {
-  //         key: resData.data.key_id,
-  //         subscription_id: subscriptionId,
-  //         name: userData?.name || "User",
-  //         description: resData.data.plan_details?.description || "",
-  //         handler: async function (paymentResponse) {
-  //           // Call store_payment_details API after payment
-  //           console.log("Payment Response:", paymentResponse);
-  //           const {
-  //             razorpay_payment_id,
-  //             razorpay_signature,
-  //             razorpay_subscription_id,
-  //           } = paymentResponse;
-
-  //           if (
-  //             razorpay_payment_id &&
-  //             razorpay_signature &&
-  //             razorpay_subscription_id
-  //           ) {
-  //             const storeResult = await storePaymentDetails(
-  //               razorpay_payment_id,
-  //               razorpay_signature,
-  //               razorpay_subscription_id,
-  //               currentSubscriptionId,
-  //               selectedPlan
-  //             );
-  //             if (storeResult && storeResult.status == "Success") {
-  //               alert("Payment successful and details stored!");
-  //             } else {
-  //               alert("Payment received, but failed to store payment details.");
-  //             }
-
-  //             // Call checkSubscriptionStatus after 2 seconds
-  //             setTimeout(async () => {
-  //               const statusData = await checkSubscriptionStatus(
-  //                 razorpay_subscription_id
-  //               );
-  //               console.log("Subscription Status after 2s:", statusData);
-
-  //               setIsloader(true);
-  //               try {
-  //                 const response = await axiosInstance.get(
-  //                   "/studentapis/fetch_user_detail"
-  //                 );
-  //                 if (response.data.status == "SUCCESS") {
-  //                   setReCallUserData((prev) => (prev === 1 ? 0 : 1));
-  //                   localStorage.setItem(
-  //                     "userData",
-  //                     JSON.stringify(response.data.data)
-  //                   );
-  //                 }
-  //               } catch (err) {
-  //                 console.error("Error fetching user details:", err);
-  //               } finally {
-  //                 setIsloader(false);
-  //               }
-  //             }, 2000);
-  //           } else {
-  //             alert("Payment was not successful.");
-  //           }
-  //         },
-  //         prefill: {
-  //           name: userData?.name || "",
-  //           email: userData?.email || "",
-  //           contact: userData?.phone || "",
-  //         },
-  //         theme: {
-  //           color: "#FF8A00",
-  //         },
-  //       };
-  //       const rzp = new window.Razorpay(razorpayOptions);
-  //       rzp.open();
-  //       setUpgradePlanPopup(false);
-  //     } else {
-  //       alert(
-  //         resData?.message || "Failed to create subscription. Please try again."
-  //       );
-  //     }
-  //   } catch (error) {
-  //     alert("Error creating subscription. Please try again.");
-  //     console.error(error);
-  //   } finally {
-  //     setIsloader(false);
-  //   }
-  // };
 
   function calculateRemainingAmount(
     currentStart,
@@ -677,7 +297,6 @@ const ProfilePage = ({ subjectData }) => {
             <div
               className="dfa signOutButton"
               style={{ gap: "10px", cursor: "pointer" }}
-              // onClick={() => setShowPasswordPopup(true)}
               onClick={() => setshowSignOutPopup(true)}
             >
               <p> Sign Out</p>
@@ -909,138 +528,23 @@ const ProfilePage = ({ subjectData }) => {
         </div>
       )}
 
-      {/* {upgradeSuccessfulPopup && upgradedPlan && (
-        <div className="popup-overlay">
-          <div className="b2c-upgrade-subscription">
-            <div className="popup-header">
-              <h2></h2>
-              <button
-                className="close-btn"
-                style={{ top: "0px" }}
-                onClick={() => setUpgradeSuccessfulPopup(false)}
-              >
-                <RxCross2 />
-              </button>
-            </div>
-            <Image
-              src={B2cpopupOptionCheck}
-              alt="PlantPopup"
-              width={100}
-              height={100}
-            />
-            <div className="popup-content" style={{ marginTop: "20px" }}>
-              <h3
-                style={{
-                  color: "#5E5E5E",
-                  marginBottom: "12px",
-                  fontSize: "21px",
-                  width: "95%",
-                  margin: "0 auto",
-                }}
-              >
-                Upgrade Successful!
-              </h3>
-              <p style={{ margin: "10px 0px" }}>
-                Your subscription has been upgraded to our premium{" "}
-                {upgradedPlan.title} plan
-              </p>
-              <div
-                className={`subscription-card ${upgradedPlan.name.replace(
-                  "_",
-                  "-"
-                )}-card`}
-                style={{ padding: "20px" }}
-              >
-                <div
-                  className="subscription-card-left"
-                  style={{ width: "100%", color: "#fff" }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                    }}
-                  >
-                    <h3>{upgradedPlan.title}</h3>
-                    <span
-                      style={{
-                        backgroundColor: "#fff",
-                        color: "#8C4CCB",
-                        padding: "4px 20px",
-                        borderRadius: "3px",
-                        fontWeight: "600",
-                      }}
-                    >
-                      Active
-                    </span>
-                  </div>
-                  <p className="duration" style={{ color: "#fff" }}>
-                    {upgradedPlan.config?.duration_months} Months
-                  </p>
-                  <p
-                    className="savings"
-                    style={{ color: "#fff", textAlign: "right" }}
-                  >
-                    You save
-                    <span className="percentage">
-                      {" "}
-                      ₹
-                      {upgradedPlan.config?.original_price -
-                        upgradedPlan.config?.discounted_price}{" "}
-                      (
-                      {Math.round(
-                        ((upgradedPlan.config?.original_price -
-                          upgradedPlan.config?.discounted_price) /
-                          upgradedPlan.config?.original_price) *
-                          100
-                      )}
-                      % off)
-                    </span>
-                  </p>
-                </div>
-              </div>
-              <div className="popup-content" style={{ marginTop: "0px" }}>
-                <p>You now have access for</p>
-                <h3
-                  style={{
-                    color: "#FF8A00",
-                    fontWeight: "700",
-                    margin: "10px 0",
-                  }}
-                >
-                  {upgradedPlan.config?.duration_months} months
-                </h3>
-              </div>
-            </div>
-            <div className="popup-footer">
-              <button
-                className="understood-btn"
-                onClick={() => setUpgradeSuccessfulPopup(false)}
-              >
-                Continue to Dashboard
-              </button>
-            </div>
-          </div>
-        </div>
-      )} */}
+      {upgradeSuccessfulPopup && planData && (
+        <SubscriptionSuccessPopup
+          open={upgradeSuccessfulPopup}
+          onClose={() => setUpgradeSuccessfulPopup(false)}
+          plan={planData}
+          type="upgrade"
+        />
+      )}
 
-{/* {subscribeSuccessfulPopup && planData && (
-<SubscriptionSuccessPopup
-  open={subscribeSuccessfulPopup}
-  onClose={() => setSubscribeSuccessfulPopup(false)}
-  plan={planData} // pass the plan object for the bought plan
-  type="buy"
-/>
-)} */}
-{upgradeSuccessfulPopup && planData && (
-<SubscriptionSuccessPopup
-  open={upgradeSuccessfulPopup}
-  onClose={() => setUpgradeSuccessfulPopup(false)}
-  plan={planData}
-  type="upgrade"
-/>
-)}
+      {showErrorPopup && (
+        <ErrorPopup
+          message={errorMessage}
+          onClose={() => setShowErrorPopup(false)}
+          onReportIssue={handleReportIssue}
+          loading={isLoaderApi}
+        />
+      )}
 
       {showDownloadPopup && (
         <div className="popup-overlay">
@@ -1141,25 +645,6 @@ const ProfilePage = ({ subjectData }) => {
                   alignItems: "center",
                 }}
               >
-                {/* <Image
-                  src={SavedIcon}
-                  alt="Download"
-                  width={40}
-                  height={40}
-                  style={{ objectFit: "contain", borderRadius: 12 }}
-                /> */}
-
-                {/* <span
-                  className={`bookmark-icon ${isBookmarked ? "active" : ""}`}
-                  onClick={() => setIsBookmarked((prev) => !prev)}
-                >
-                  {isBookmarked ? (
-                    <BsBookmarkFill color="#FF8A00" />
-                  ) : (
-                    <BsBookmark color="#FF8A00" />
-                  )}
-                </span> */}
-
                 <span
                   className={`bookmark-circle ${isBookmarked ? "active" : ""}`}
                   onClick={() => setIsBookmarked((prev) => !prev)}
@@ -1176,8 +661,7 @@ const ProfilePage = ({ subjectData }) => {
         </div>
       )}
 
-
-{upgradePlanPopup && (
+      {upgradePlanPopup && (
         <UpgradePlanPopup
           open={upgradePlanPopup}
           onClose={() => setUpgradePlanPopup(false)}
@@ -1191,116 +675,7 @@ const ProfilePage = ({ subjectData }) => {
         />
       )}
 
-      {/* 
-          <div className="popup-overlay">
-            <div className="quiz-popup-box" style={{ maxWidth: "400px" }} >
-              <h3>Create New Password</h3>
-              <p style={{margin:'15px 0'}}>Use 7+ characters with at least 1 uppercase and 1 lowercase letter, 1 number, and 1 symbol.</p>
-              
-              
-  
-
-
-              <button className="claim-btn">
-                Claim
-              </button>
-            </div>
-          </div>
-
-
-
- */}
-
-      {/* Password Change Popup */}
-      {/* {showPasswordPopup && (
-        <div className="popup-overlay">
-          <div className="quiz-popup-box" style={{ maxWidth: "400px" }}>
-            <h3>Create New Password</h3>
-            <p style={{margin:'15px 0'}}>
-              Use 7+ characters with at least 1 uppercase and 1 lowercase letter, 1 number, and 1 symbol.
-            </p>
-
-            <div className="password-field-container" style={{ marginBottom: "20px" }}>
-              <label className="password-label">New Password</label>
-              <div className="password-input-wrapper">
-                <input
-                  type={showNewPassword ? "text" : "password"}
-                  value={newPassword}
-                  onChange={(e) => {
-                    setNewPassword(e.target.value);
-                    setPasswordTouched(true);
-                  }}
-                  placeholder="Enter your New Password"
-                  className={`password-input ${passwordStrength ? `password-${passwordStrength}` : ''}`}
-                />
-                <button
-                  type="button"
-                  className="password-toggle"
-                  onClick={() => setShowNewPassword(!showNewPassword)}
-                >
-                  {showNewPassword ? <FiEye /> : <FiEyeOff />}
-                </button>
-              </div>
-              {passwordTouched && passwordStrength && (
-                <div className={`password-strength password-${passwordStrength}`}>
-                  {passwordStrength.charAt(0).toUpperCase() + passwordStrength.slice(1)}
-                </div>
-              )}
-            </div>
-
-            <div className="password-field-container" style={{ marginBottom: "30px" }}>
-              <label className="password-label">Confirm New Password</label>
-              <div className="password-input-wrapper">
-                <input
-                  type={showConfirmPassword ? "text" : "password"}
-                  value={confirmPassword}
-                  onChange={(e) => {
-                    setConfirmPassword(e.target.value);
-                    setConfirmPasswordTouched(true);
-                  }}
-                  placeholder="Confirm your New Password"
-                  className={`password-input ${
-                    confirmPasswordTouched 
-                      ? (passwordsMatch ? 'password-match' : (passwordsDontMatch ? 'password-error' : ''))
-                      : ''
-                  }`}
-                />
-                <button
-                  type="button"
-                  className="password-toggle"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                >
-                  {showConfirmPassword ?  <FiEye/> : <FiEyeOff />}
-                </button>
-              </div>
-              {passwordsDontMatch && (
-                <div className="password-error-text">
-                  Password doesn't match
-                </div>
-              )}
-              {passwordsMatch && confirmPasswordTouched && (
-                <div className="password-match-text">
-                  Password matched
-                </div>
-              )}
-            </div>
-
-            <button 
-              className={`claim-btn ${
-                passwordStrength === 'strong' && passwordsMatch 
-                  ? 'claim-btn-active' 
-                  : 'claim-btn-disabled'
-              }`}
-              onClick={handlePasswordSubmit}
-              disabled={!(passwordStrength === 'strong' && passwordsMatch)}
-            >
-              Update Password
-            </button>
-          </div>
-        </div>
-      )} */}
-
-      {isLoader || isApiLoader? <Loader /> : ""}
+      {isLoader || isApiLoader ? <Loader /> : ""}
     </div>
   );
 };

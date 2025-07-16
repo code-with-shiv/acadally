@@ -42,8 +42,6 @@ const RightSection = ({
   newCourseId,
   newChapterId,
 }) => {
-
-  const [activeCourseId, setActiveCourseId] = useState(null);
   const [fetchedCourseIds, setFetchedCourseIds] = useState(new Set());
   const [curGems, setCurGems] = useState(null);
   const [curCoins, setCurCoins] = useState(null); // Initially set to null
@@ -51,18 +49,10 @@ const RightSection = ({
   const [decrease, setDecrease] = useState(false);
   const [increaseGems, setIncreaseGems] = useState(false); // State to control the increment for gems
   const [decreaseGems, setDecreaseGems] = useState(false); // State to control the decrement for gems
-  const [gemCount, setGemCount] = useState(1);
   const [initialCoin, setinitialCoin] = useState(0);
   const [initialGems, setinitialGems] = useState(0);
-  const [buyMoreGems, setBuyMoreGems] = useState(0);
-  const [buyStatus, setBuyStatus] = useState(true);
-  const [remainingCoinsStatus, setRemainingCoinsStatus] = useState(0);
-  const [balanceDataFetch, setBalanceDataFetch] = useState(0);
 
   const router = useRouter();
-  const handleClosePopup = () => {
-    setIsPopupOpenBuy(false);
-  };
 
   useEffect(() => {
     if (coinStatus) {
@@ -81,36 +71,39 @@ const RightSection = ({
     increaseGemsValue,
     decreaseGemsValue,
   ]);
- useEffect(() => {
-     if (balanceData?.data?.cur_coins !== undefined) {
-       const review_coin = Number(localStorage.getItem("review"));
-       const firstTimeLogin = localStorage.getItem("loginfirstTime");
-       const todayLogin = localStorage.getItem("logintodayLogin");
- 
-       // Start with initial values from balanceData
-       let newCoins = Number(balanceData.data.cur_coins);
-       let newGems = Number(balanceData.data.cur_gems);
-   
-       // Calculate new values based on conditions with exact values
-       if (review_coin > 0) {
-         // For review coins, subtract exact review amount
-         newCoins = Math.max(0, Number(balanceData.data.cur_coins) - review_coin);
-       } else if(firstTimeLogin) {
-         // For first time login, subtract exactly 50
-         let valuecheck = Number(balanceData.data.cur_coins) - 50;
-         newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 50);
-         newGems = Math.max(0, Number(balanceData.data.cur_gems) - 50);
-       } else if(todayLogin) {
-         // For today's login, subtract exactly 10
-         newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 10);
-       }
-       // Set the calculated values
-       setCurCoins(newCoins);
-       setinitialCoin(newCoins);
-       setCurGems(newGems);
-       setinitialGems(newGems);
-     }
-   }, [balanceData]); // Only depend on balanceData changes
+  useEffect(() => {
+    if (balanceData?.data?.cur_coins !== undefined) {
+      const review_coin = Number(localStorage.getItem("review"));
+      const firstTimeLogin = localStorage.getItem("loginfirstTime");
+      const todayLogin = localStorage.getItem("logintodayLogin");
+
+      // Start with initial values from balanceData
+      let newCoins = Number(balanceData.data.cur_coins);
+      let newGems = Number(balanceData.data.cur_gems);
+
+      // Calculate new values based on conditions with exact values
+      if (review_coin > 0) {
+        // For review coins, subtract exact review amount
+        newCoins = Math.max(
+          0,
+          Number(balanceData.data.cur_coins) - review_coin
+        );
+      } else if (firstTimeLogin) {
+        // For first time login, subtract exactly 50
+        let valuecheck = Number(balanceData.data.cur_coins) - 50;
+        newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 50);
+        newGems = Math.max(0, Number(balanceData.data.cur_gems) - 50);
+      } else if (todayLogin) {
+        // For today's login, subtract exactly 10
+        newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 10);
+      }
+      // Set the calculated values
+      setCurCoins(newCoins);
+      setinitialCoin(newCoins);
+      setCurGems(newGems);
+      setinitialGems(newGems);
+    }
+  }, [balanceData]); // Only depend on balanceData changes
 
   useEffect(() => {
     let timer;
@@ -118,10 +111,10 @@ const RightSection = ({
     localStorage.removeItem("todayLogin");
     localStorage.removeItem("storedReviewclaim");
     // localStorage.removeItem("UserLoginvaluedata");
-  
+
     if (increase && curCoins < initialCoin + Number(increase)) {
       timer = setInterval(() => {
-        setCurCoins((prevCoins) => Math.min(prevCoins + 1)); 
+        setCurCoins((prevCoins) => Math.min(prevCoins + 1));
       }, 10);
     } else {
       clearInterval(timer);
@@ -130,7 +123,7 @@ const RightSection = ({
         setIncrease(false);
       }
     }
-  
+
     return () => clearInterval(timer);
   }, [curCoins, increase, initialCoin]);
   useEffect(() => {
@@ -190,7 +183,8 @@ const RightSection = ({
     setCourseId(courseId);
     if (message && !fetchedCourseIds.has(courseId)) {
       try {
-        const response = await axiosInstance.post('studentapis/update_subject_card',
+        const response = await axiosInstance.post(
+          "studentapis/update_subject_card",
           {
             section_id: sectionId,
             course_id: courseId,
@@ -224,7 +218,7 @@ const RightSection = ({
       `student/progresschapter?chapterid=${newChapterId}&courseid=${newCourseId}`
     );
   };
-console.log("subjectDatasubjectData", subjectData);
+  console.log("subjectDatasubjectData", subjectData);
   return (
     <div className="rightSection">
       <div
@@ -235,7 +229,13 @@ console.log("subjectDatasubjectData", subjectData);
           className="cardimg"
           style={{ border: "1px solid #CE9000", backgroundColor: "#FFF5DD" }}
         >
-          <Image src={Coin} alt="Discovery Coins" width={30} height={30} className="responsive-img1"/>
+          <Image
+            src={Coin}
+            alt="Discovery Coins"
+            width={30}
+            height={30}
+            className="responsive-img1"
+          />
         </div>
         <div className="card-content">
           <div
@@ -271,7 +271,13 @@ console.log("subjectDatasubjectData", subjectData);
           className="cardimg"
           style={{ border: "1px solid #00A763", backgroundColor: "#70D8404A" }}
         >
-          <Image src={Gems} alt="Gems" width={30} height={30} className="responsive-img1"/>
+          <Image
+            src={Gems}
+            alt="Gems"
+            width={30}
+            height={30}
+            className="responsive-img1"
+          />
         </div>
         <div className="card-content">
           <div
