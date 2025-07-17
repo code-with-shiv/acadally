@@ -778,7 +778,73 @@ const HomeAssignedChapter = ({
 
                   <div style={{ display: "flex", gap: "10px", width: "45%" }}>
                     <div className="chapter-info" style={{ width: "82%" }}>
-                      <button
+                      {userData?.is_b2c === true ? (
+                        // For B2C users, show only "Start Chapter" for upcoming chapters
+                        chapter.status &&
+                        chapter.status.toLowerCase() === "upcoming" && (
+                          <button
+                            className="understood-btn"
+                            style={{
+                              cursor: "pointer",
+                              width: "70%",
+                            }}
+                            onClick={() => {
+                              router.push(
+                                `/student/progress?courseid=${chapter.course_id}`
+                              );
+                            }}
+                          >
+                            Start Chapter
+                          </button>
+                        )
+                      ) : (
+                        // For non-B2C users, keep existing logic
+                        <button
+                          className={
+                            chapter.status &&
+                            chapter.status.toLowerCase() === "upcoming" &&
+                            userData?.is_b2c === true
+                              ? "understood-btn"
+                              : "previous-chapter-btn"
+                          }
+                          style={{
+                            cursor:
+                              chapter.status &&
+                              chapter.status.toLowerCase() === "upcoming" &&
+                              userData?.is_b2c === true
+                                ? "pointer"
+                                : "default",
+                            width:
+                              chapter.status &&
+                              chapter.status.toLowerCase() === "upcoming" &&
+                              userData?.is_b2c === true
+                                ? "70%"
+                                : undefined,
+                          }}
+                          onClick={() => {
+                            // For B2C users, if status is upcoming, redirect to progress
+                            if (
+                              userData?.is_b2c === true &&
+                              chapter.status &&
+                              chapter.status.toLowerCase() === "upcoming"
+                            ) {
+                              router.push(
+                                `/student/progress?courseid=${chapter.course_id}`
+                              );
+                            }
+                          }}
+                        >
+                          {(() => {
+                            const status = chapter.status
+                              ? chapter.status.toLowerCase()
+                              : "";
+                            if (status === "completed") return "Previous";
+                            if (status === "upcoming") return "Upcoming";
+                            return "Ongoing";
+                          })()}
+                        </button>
+                      )}
+                      {/* <button
                         className={
                           chapter.status &&
                           chapter.status.toLowerCase() === "upcoming" &&
@@ -826,7 +892,7 @@ const HomeAssignedChapter = ({
                           if (status === "upcoming") return "Upcoming";
                           return "Ongoing";
                         })()}
-                      </button>
+                      </button> */}
                       <div
                         style={{
                           display: "flex",
