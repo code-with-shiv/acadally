@@ -418,6 +418,211 @@ const Progress = ({
 
       <div className="chapterList">
         {progressData && progressData.data
+  ? (() => {
+      // 1. Separate chapters by status and latest
+      const assignedOrOngoingOrCompleted = [];
+      const latestChapters = [];
+      const upcomingChapters = [];
+
+      progressData.data.forEach((chapter) => {
+        if (chapter.status === "upcoming") {
+          upcomingChapters.push(chapter);
+        } else if (chapter.latest === true) {
+          latestChapters.push(chapter);
+        } else {
+          assignedOrOngoingOrCompleted.push(chapter);
+        }
+      });
+
+      // 2. Merge: assigned/ongoing/completed, then latest, then upcoming
+      const orderedChapters = [
+        ...latestChapters,
+        ...assignedOrOngoingOrCompleted,        
+        ...upcomingChapters,
+      ];
+
+      // 3. Render as before
+      return orderedChapters.map((chapter, index) => {
+        const totaltopiccount = chapter?.sequence.length;
+        const noAttemptCount = chapter?.sequence?.filter(
+          (topic) => topic == -1
+        ).length;
+        const finalCount = totaltopiccount - noAttemptCount;
+
+        const progressPercentage =
+          totaltopiccount == 0 ? 0 : (finalCount / totaltopiccount) * 100;
+        const validSequence = chapter.sequence.filter((num) =>
+          [0, 1, 2, 3].includes(num)
+        );
+
+        return (
+          <button
+            key={index}
+            style={{
+              textDecoration: "none",
+              border: "none",
+              background: "none",
+              cursor:
+                chapter.status === "ongoing" ||
+                chapter.status === "completed"
+                  ? "pointer"
+                  : "",
+            }}
+            onClick={() => {
+              if (
+                chapter.status === "ongoing" ||
+                chapter.status === "completed"
+              ) {
+                handleChapterClick(chapter);
+              }
+            }}
+          >
+            <div
+              className={
+                chapter.status == "upcoming"
+                  ? "progressCardupcoming"
+                  : "progressCard"
+              }
+            >
+              <div style={{ width: "100%", padding: "10px 10px 5px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "5px",
+                    width: "100%",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <span className="chapterTitle">
+                      {chapter.chapter_name}
+                    </span>
+                    {userData?.is_b2c == false ? (
+                      chapter.status !== "upcoming" && (
+                        <div
+                          className={
+                            chapter.status === "completed"
+                              ? "statusOngoingcompleted"
+                              : "statusOngoing"
+                          }
+                        >
+                          {chapter.status == "completed"
+                            ? "Assigned"
+                            : "Ongoing"}
+                        </div>
+                      )
+                    ) : chapter.status !== "upcoming" ? (
+                      <div
+                        className={
+                          chapter.status == "completed"
+                            ? "statusOngoingcompletedBtC"
+                            : "statusOngoingcompletedBtC"
+                        }
+                      >
+                        {chapter.status == "completed"
+                          ? "Active Chapter"
+                          : "Active Chapter"}
+                      </div>
+                    ) : (
+                      <div
+                        className="b2cStartChapter"
+                        onClick={(e) => {
+                          e.stopPropagation();
+
+                          if (
+                            userData?.free == true &&
+                            popUpStatus == true
+                          ) {
+                            setFreeTrialBtc2(true);
+                          } else {
+                            if (userData?.is_valid_plan == true) {
+                              setBtcPopupStartChapterDetails(chapter);
+                              setBtcPopupStartChapter(true);
+                            } else {
+                              if (userData?.subscription_id) {
+                                setIsSubscriptionEndedPopUp(true);
+                              } else {
+                                setFreeTrialBtc2(true);
+                              }
+                            }
+                          }
+                        }}
+                      >
+                        Start Chapter
+                      </div>
+                    )}
+                  </div>
+                </div>
+                {chapter.status !== "upcoming" && (
+                  <>
+                    <p
+                      className="quizInfo"
+                      style={{ textAlign: "left", margin: "0px" }}
+                    >
+                      {chapter.total_activity_completion} /{" "}
+                      {chapter.total_activity} Topics Attempted{" "}
+                    </p>
+                  </>
+                )}
+              </div>
+              <div className="progressChapterContent">
+                {validSequence.length > 0 ? (
+                  <div
+                    className="progressChapterTreeBox"
+                    style={{
+                      width: `${progressPercentage}%`,
+                    }}
+                  >
+                    {validSequence.map((num, i) => (
+                      <div
+                        key={i}
+                        style={{
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          flex: 1,
+                        }}
+                      >
+                        <Image
+                          src={imageMap[num]}
+                          alt="progress stage"
+                          width={30}
+                          height={30}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div style={{ minHeight: "30px" }}></div>
+                )}
+
+                <div className="progress-flowerbar-background">
+                  <div
+                    className="progress-flowerbar-fill"
+                    style={{ width: `${progressPercentage}%` }}
+                  ></div>
+                </div>
+
+                <div className="std-progress-bar">
+                  <div
+                    className="progress-fill"
+                    style={{ width: `${progressPercentage}%` }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </button>
+        );
+      });
+    })()
+  : ""}
+        {/* {progressData && progressData.data
           ? progressData.data.map((chapter, index) => {
               console.log("Chapter Data:", chapter);
               const totaltopiccount = chapter?.sequence.length;
@@ -597,8 +802,7 @@ const Progress = ({
                 </button>
               );
             })
-          : // <Loader />
-            ""}
+          : ""} */}
         {btcpopupstartchapter == true && popUpStatus == false && (
           <div className="popup-overlay">
             <div
