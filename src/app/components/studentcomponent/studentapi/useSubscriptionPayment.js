@@ -405,6 +405,11 @@ export function useSubscriptionPayment({ onSuccess, onError, onUserUpdate, getPl
             contact: response.data.data.user_details.phone,
           },
           theme: { color: "#FF8A00" },
+          modal: {
+    ondismiss: function () {
+      setIsApiLoader(false); // Hide loader if modal is closed without payment
+    },
+  },
         };
         const rzp = new window.Razorpay(razorpayOptions);
         rzp.open();

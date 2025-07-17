@@ -329,6 +329,11 @@ export function useUpgradeSubscription({
           theme: {
             color: "#FF8A00",
           },
+          modal: {
+    ondismiss: function () {
+      setIsApiLoaderUp(false); // Hide loader if modal is closed without payment
+    },
+  },
         };
         const rzp = new window.Razorpay(razorpayOptions);
         rzp.open();

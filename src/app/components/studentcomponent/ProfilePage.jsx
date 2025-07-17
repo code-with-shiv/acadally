@@ -81,7 +81,7 @@ const ProfilePage = ({ subjectData, studentId }) => {
     }
   };
 
-  const { handlePayNowUpgrade, isApiLoader } = useUpgradeSubscription({
+  const { handlePayNowUpgrade, isApiLoaderUp } = useUpgradeSubscription({
     onSuccess: (plan) => {
       setPlanData(plan);
       setUpgradeSuccessfulPopup(true);
@@ -675,7 +675,7 @@ const ProfilePage = ({ subjectData, studentId }) => {
         />
       )}
 
-      {isLoader || isApiLoader ? <Loader /> : ""}
+      {isLoader || isApiLoaderUp ? <Loader /> : ""}
     </div>
   );
 };
