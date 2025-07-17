@@ -240,7 +240,7 @@ export default function StudentWeb() {
         showApiError("/studentapis/get_subject_card", error);
         console.log(error);
       } finally {
-        setCardLoading(false); // Stop loading
+        setLoading(false); // Stop loading
       }
     };
     fetchSubjectCard(); // Call the API when the component mounts
