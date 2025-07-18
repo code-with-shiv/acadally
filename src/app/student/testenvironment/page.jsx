@@ -352,11 +352,26 @@ const Quiz = () => {
     popupType,
     resourceValueparam,
   ]);
+  // useEffect(() => {
+  //   const userid = localStorage.getItem("user_id");
+  //   const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
+  //   setQuizKey(key);
+  // }, [schoolId, topicId, chapterId, popupType]);
+
+
   useEffect(() => {
-    const userid = localStorage.getItem("user_id");
+  const userid = localStorage.getItem("user_id");
+  if (
+    userid &&
+    Number(schoolId) > 0 &&
+    Number(chapterId) > 0 &&
+    // Number(topicId) > 0 &&
+    popupType
+  ) {
     const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
     setQuizKey(key);
-  }, [schoolId, topicId, chapterId, popupType]);
+  }
+}, [schoolId, topicId, chapterId, popupType]);
 
   if (typeof window !== "undefined") {
     const point = localStorage.getItem("reward_awarded");
@@ -459,10 +474,14 @@ const Quiz = () => {
           `quizResponses_${quizKey}`
         );
         if (!storedResponses || storedResponses.length < 1) {
-          localStorage.setItem(
-            `quizResponses_${quizKey}`,
-            JSON.stringify(extractedData)
-          );
+
+          if (quizKey && quizKey !== "0") {
+  localStorage.setItem(`quizResponses_${quizKey}`, JSON.stringify(extractedData));
+}
+          // localStorage.setItem(
+          //   `quizResponses_${quizKey}`,
+          //   JSON.stringify(extractedData)
+          // );
         }
 
         setQuestion(questionsdata);
@@ -756,10 +775,13 @@ const Quiz = () => {
         updatedResponses.push({ questionId, selectedOption: index, timeTaken });
       }
       // Persist updated responses to localStorage
-      localStorage.setItem(
-        `quizResponses_${quizKey}`,
-        JSON.stringify(updatedResponses)
-      );
+      if (quizKey && quizKey !== "0") {
+  localStorage.setItem(`quizResponses_${quizKey}`, JSON.stringify(updatedResponses));
+}
+      // localStorage.setItem(
+      //   `quizResponses_${quizKey}`,
+      //   JSON.stringify(updatedResponses)
+      // );
       setQuestionStartTime(Date.now());
       return updatedResponses;
     });
