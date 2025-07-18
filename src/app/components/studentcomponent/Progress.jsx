@@ -14,6 +14,8 @@ import ProficientIcon from "../../../../public/images/studentimg/ProficientIcon.
 import BeginnerIcon from "../../../../public/images/studentimg/BeginnerIcon.svg";
 import DevelopingIcon from "../../../../public/images/studentimg/DevelopingIcon.svg";
 import MasterIcon from "../../../../public/images/studentimg/MasterIcon.svg";
+import ChapterLoading from "../../../../public/images/studentimg/chapterLoading.svg";
+
 import axiosInstance from "../../auth";
 import { RxCross2 } from "react-icons/rx";
 import Bookrocket from "../../../../public/images/studentimg/bookrocket.svg";
@@ -621,7 +623,30 @@ const Progress = ({
         );
       });
     })()
-  : ""}
+  : (<div className="progress-chapter-static">
+              <div className="popup-center">
+                <Image
+                  src={ChapterLoading}
+                  alt="Chapter loading"
+                  className="progress-popup-icon"
+                  width={350}
+                  height={350}
+                />
+              </div>
+              <div className="progress-chapter-static-content">
+                <h3>
+                  Chapters loading soon!
+                </h3>
+                <p> Your course is still being set up. Come back shortly to begin your learning adventure.
+                </p>
+              </div>
+            </div>
+
+
+
+
+
+)}
         {/* {progressData && progressData.data
           ? progressData.data.map((chapter, index) => {
               console.log("Chapter Data:", chapter);
