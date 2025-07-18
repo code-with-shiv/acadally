@@ -476,7 +476,6 @@ const HomeAssignedChapter = ({
       const userid = localStorage.getItem("user_id");
       const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popType}`;
       localStorage.removeItem(`quizResponses_${key}`);
-
       setIsLoader(true);
       router.push(`${testUrl}`);
     }
