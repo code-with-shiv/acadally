@@ -22,7 +22,7 @@ const UpgradePlanPopup = ({
 
   return (
     <div className="popup-overlay">
-      <div className="quiz-popup-box" style={{ minWidth: "500px", maxHeight: "95vh" }}>
+      <div className="quiz-popup-box" style={{ maxHeight: "95vh" }}>
         <div className="popup-header" style={{ justifyContent: "space-between" }}>
           <h2>Upgrade plan</h2>
           <div style={{ position: "relative", right: "50px", display: 'flex', alignItems: 'center' }}>

@@ -1025,7 +1025,7 @@ const Quiz = () => {
                   </button>
                 ))}
               </div>
-              <div className="question-section-report" style={{ width: "10%" }}>
+              <div className="question-section-report">
                 <span onClick={handleReportClick} style={{ cursor: "pointer" }}>
                   <FiFlag style={{ color: "#FD6845" }} /> Report
                 </span>

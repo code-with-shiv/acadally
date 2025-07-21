@@ -20,6 +20,7 @@ import axiosInstance from "../../auth";
 import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/SubscriptionSuccessPopup";
 import { toast } from "react-toastify";
 
+import Calander from "../../../../public/images/studentimg/b2cwhitecalander_icon.svg";
 import Dlt1 from "../../../../public/images/studentimg/dlt-phone.svg";
 import Dlt2 from "../../../../public/images/studentimg/dlt-difficult.svg";
 import Dlt3 from "../../../../public/images/studentimg/dlt-security.svg";
@@ -721,8 +722,7 @@ const SubscriptionDetails = ({ studentId }) => {
           <div className="payment-card-header">
             <div className="plan-info" style={{ width: "100%" }}>
               <h3
-                className="card-email"
-                style={{ display: "flex", gap: "10px" }}
+                className="currentPlan"
               >
                 Current Plan
                 <span className="Renews">
@@ -755,8 +755,8 @@ const SubscriptionDetails = ({ studentId }) => {
           <p className="plan-price">₹{userData.per_month || "-"} / month</p>
           <div className="payment-card-body" style={{ marginTop: "20px" }}>
             <div className="payment-date">
-              <Image src={Visalogo} alt="Visa Logo" width={20} height={20} />
-              <span className="payment-label" style={{ marginLeft: "10px" }}>
+              <Image src={Calander} alt="Calendar Icon" width={20} height={20} />
+              <span className="payment-label">
                 {userData.current_start && userData.current_end
                   ? `${new Date(
                       userData.current_start * 1000
@@ -849,7 +849,7 @@ const SubscriptionDetails = ({ studentId }) => {
         <h3 className="feadbackinnerhead">Quick solution</h3>
       </div>
 
-      <div className="faq-container">
+      <div className="sub-faq-container">
         {faqList.map((faq, index) => (
           <div key={index} className="faq-item">
             <div className="faq-header dfjs" onClick={() => toggleFAQ(index)}>
@@ -1294,7 +1294,7 @@ const SubscriptionDetails = ({ studentId }) => {
         <div className="popup-overlay">
           <div
             className="b2c-subscription-action"
-            style={{ minWidth: "500px", maxHeight: "95vh" }}
+            style={{ maxHeight: "95vh" }}
           >
             <div
               className="popup-header"

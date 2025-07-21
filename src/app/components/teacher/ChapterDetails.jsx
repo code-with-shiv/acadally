@@ -906,7 +906,6 @@ const Mensuration = () => {
                                         }}>
                                         {assignment?.question_count} Questions
                                       </span>
-                                      {assignment.description}
                                     </p>
                                   </div>
                                 </div>
@@ -954,8 +953,20 @@ const Mensuration = () => {
                                         {media.name}
                                       </p>
                                       <p className="subheading">
-                                        {topic.topic_name}
-                                        {media.description}
+                                        {topic.topic_name} - 
+                                        <span style={{ color: "#6166AE", fontWeight: "600", cursor: "pointer" }}
+                                          onClick={() =>
+                                            setSelectedMedia({
+                                              name: "Sample Video",
+                                              url: media.url,
+                                              topicName: topic.topic_name,
+                                              count: topic?.assignments[0]?.question_count,
+                                              metadata: media.metadeta
+                                            })
+                                          }
+                                        >
+                                          {media?.metadeta}
+                                        </span>
                                       </p>
                                     </div>
                                   </div>

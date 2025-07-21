@@ -8,6 +8,15 @@ import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import highlightImg from "../../../../public/images/studentimg/highlight.svg";
 import Studentlogout from "../../../../public/images/studentimg/Studentlogout.svg";
 import rightArrowImg from "../../../../public/images/studentimg/right.svg";
+import Bookmark from "../../../../public/images/studentimg/bookmark.svg";
+import UpgradeAcadally from "../../../../public/images/studentimg/upgradeAcadally.svg";
+
+import Feature1 from "../../../../public/images/studentimg/Feature1.svg";
+import Feature2 from "../../../../public/images/studentimg/Feature2.svg";
+import Feature3 from "../../../../public/images/studentimg/Feature3.svg";
+import Feature4 from "../../../../public/images/studentimg/Feature4.svg";
+
+
 import { useRouter } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
 import defaultProfileImage from "../../../../public/images/studentimg/userprofiledefault.svg";
@@ -351,6 +360,23 @@ const ProfilePage = ({ subjectData, studentId }) => {
                 </p>
               </div>
 
+              {/* <div className="profile-download-btn">
+                <div className="cardimg">
+                  <Image
+                    src={Bookmark}
+                    alt={`Bookmark Icon`}
+                    width={30}
+                    height={30}
+                    className="responsive-img1"
+                  />
+                </div>
+                <div className="download-rgt">
+                  <p style={{ margin: 0 }}>Bookmarks</p>
+                  <FiChevronRight />
+                </div>
+              </div> */}
+
+
               {userData?.is_b2c == true && (
                 <>
                   {userData?.is_valid_plan == true &&
@@ -383,7 +409,7 @@ const ProfilePage = ({ subjectData, studentId }) => {
                                 alt={`B2ccalander Icon`}
                                 width={20}
                                 height={20}
-                                className="responsive-img1"
+                                // className="responsive-img1"
                               />
                             </span>
                             <span>
@@ -430,7 +456,7 @@ const ProfilePage = ({ subjectData, studentId }) => {
                     </div>
 
                     <div className="download-rgt">
-                      <p>Manage Accounts</p>
+                      <p style={{ margin: 0 }}>Manage Accounts</p>
                       <FiChevronRight />
                     </div>
                   </div>
@@ -660,6 +686,72 @@ const ProfilePage = ({ subjectData, studentId }) => {
           </button>
         </div>
       )}
+
+
+{/* 
+        <div className="modal-overlay">
+          <div className="b2c-subscription-action">
+            <div className="popup-header">
+              <h2></h2>
+              <button
+                className="close-btn"
+                style={{ top: "0px" }}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <Image
+              src={UpgradeAcadally}
+              alt="PlantPopup"
+            />
+            <h3 className="upgrade-description">
+              Achieving mastery is about to become a lot <span style={{color: "#FF8A00"}}>easier</span> with access to all premium content and features.
+            </h3>
+            <div className="features-container">
+              <h3 className="features-title">With Pro, You Can:</h3>
+              <div className="feature-item">
+                <Image src={Feature1} alt="Video Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Get Unlimited Video Access</h4>
+                  <p className="feature-description">All concepts, anytime, anywhere</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature2} alt="Clock Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Rewatch Anytime</h4>
+                  <p className="feature-description">Learn at your pace, revisit when needed</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature3} alt="Brain Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Achieve Stronger Conceptual Clarity</h4>
+                  <p className="feature-description">Visual learning that stays with you</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature4} alt="Calendar Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">1-Year Validity</h4>
+                  <p className="feature-description">Continuous access throughout the school year</p>
+                </div>
+              </div>
+              <p className="terms-text">
+                By proceeding, you agree to our <span className="terms-link">Terms & Conditions</span>.
+              </p>
+            </div>
+
+            <div className="popup-footer">
+              <button className="understood-btn">
+                Buy Now
+              </button>
+            </div>
+          </div>
+        </div>
+ */}
+
+
 
       {upgradePlanPopup && (
         <UpgradePlanPopup

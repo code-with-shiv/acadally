@@ -6360,6 +6360,18 @@ justify-content: space-between;
     justify-content: space-between;
     align-items: center;
 }
+
+.currentPlan{
+    font-size: 18px;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
 .card-email {
     font-size: 18px;
     font-weight: 600;
@@ -6494,6 +6506,7 @@ justify-content: space-between;
   background-repeat: no-repeat;
   cursor: pointer;
   transition: all 0.3s ease;
+  gap: 20px;
 }
 .subscription-card.active {
   border: 2px solid #FF8A00;
@@ -6615,13 +6628,6 @@ justify-content: space-between;
     font-size: 12px;
     border-radius: 8px;
 }
-
-
-
-
-
-
-
 .subscription-active-text {
   margin: 20px 0;
 }
@@ -6669,18 +6675,6 @@ margin: 0;
   text-decoration: none;
   text-decoration: underline;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 .otp-container {
   display: flex;
@@ -6748,65 +6742,11 @@ margin: 20px 0;
   color: #0056b3;
 }
 
-
-
-
-
-
 /* Error state for inputs */
 .otp-input-wrapper.error .otp-input {
   border-color: #dc3545;
   background-color: rgba(220, 53, 69, 0.05);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 /* Multiple selection feedback form styles */
@@ -6876,53 +6816,6 @@ margin: 20px 0;
     font-weight: 600;
     text-align: left;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 .password-label {
   display: block;
@@ -7031,11 +6924,72 @@ margin: 20px 0;
 
 
 
+/* ============================================== */
 
+.upgrade-description {
+  color: #666666;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 7px auto;
+}
 
+.features-container {
+  background: #FFEACC;
+  border: 1px solid #FF8A00;
+  border-radius: 16px;
+  padding: 15px;
+  margin-bottom: 20px;
+  text-align: left;
+}
 
+.features-title {
+  color: #FF8A00;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
 
+.feature-item {
+  display: flex;
+  align-items: flex-start;
+    margin-bottom: 6px;
+  gap: 10px;
+}
 
+.feature-item:last-of-type {
+  margin-bottom: 10px;
+}
+
+.feature-content{
+    width: 70%;
+    border-bottom: 1px solid rgba(148, 148, 148, 0.2);
+    padding-bottom: 5px;
+}
+
+.feature-title {
+  color: #535353;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.feature-description {
+  color: #949494;
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.terms-text {
+  color: #383838;
+  font-size: 12px;
+  text-align: left;
+}
+
+.terms-link {
+  color: #FF8A00;
+  font-weight: 600;
+  cursor: pointer;
+}
 
 
 
@@ -7537,6 +7491,9 @@ margin: 20px 0;
     .question-section-report {
         width: 100%;
     }
+    .question-section-report {
+        flex-direction: column;
+    }
 
     .button-section {
         gap: 10px;
@@ -7568,6 +7525,8 @@ margin: 20px 0;
 
     .chapterTitle {
         font-size: 14px;
+        width: 70%;
+        text-align: left;
     }
 
     .profile-content {
@@ -7695,7 +7654,7 @@ margin: 20px 0;
     }
 
     .profile-update-btn {
-        width: 45%;
+        width: 100%;
         height: 45px;
         font-size: 12px;
         margin-top: 20px;
@@ -7771,6 +7730,18 @@ margin: 20px 0;
     .edit-prof-input-wrapper input {
         padding-right: 10px;
     }
-
-
+    .currentPlan{
+        flex-direction: column;
+    }
+    .sub-faq-container{
+        margin-bottom: 80px;
+    }
+    .profileInput {
+    display: flex;
+    flex-direction: column;
+    }
+    .inputGroup {
+        margin-bottom: 10px;
+        width: 100%;
+    }
 }
