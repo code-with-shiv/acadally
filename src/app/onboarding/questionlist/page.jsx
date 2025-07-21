@@ -374,29 +374,14 @@ export default function QuestionPage() {
     
   return (
     // <>
-    <div className="app-container" style={{ 
-    // display: "flex",
-    // minHeight: "100vh",
-    // overflow: "hidden",
-    marginTop: "20px",
-    
-  }}>
+    <div class="container">
     <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive} />
-    <div className={`main-content ${isCollapsed ? "expanded" : ""}`} style={{
-      flex: 1,
-      // marginLeft: isCollapsed ? "80px" : "280px",
-      transition: "margin-left 0.3s ease",
-      overflow: "hidden",
-      display: "flex",
-      flexDirection: "column",
-      height: "100vh",
-      // marginTop:"20px"
-    }}>
+    <div className={`main-content ${isCollapsed ? "expanded" : ""}`}>
       <Header toggleSidebar={toggleSidebar} />
       <div style={{
         flex: 1,
         overflowY: "auto",
-        padding: "20px"
+        padding: "20px 0"
       }}>
          <div id="mathjax-options-wrapper">
         <MathJaxContext config={mathJaxConfig}>

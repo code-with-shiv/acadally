@@ -395,7 +395,17 @@ const MainContent = ({ courseId,studentId }) => {
           />
         </div>
       </div>
-      <div className="sticky">
+      <div className="sticky"
+        style={{
+          top:
+            userData &&
+            userData.is_b2c == true &&
+            userData.free == true &&
+            userData.subscription_id == null
+              ? "120px"
+              : undefined,
+        }}
+      >
         <div className="progress-head">
           <div className="progress-head-icon">
             <Image

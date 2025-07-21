@@ -1145,7 +1145,7 @@ export default function StudentWeb() {
 
       {btcNochapter && (
         <div className="popup-overlay">
-          <div className="quiz-popup-box" style={{ minWidth: "450px" }}>
+          <div className="quiz-popup-box">
             <h2 className="usage-survey-title">Why are you using AcadAlly?</h2>
             <div
               style={{

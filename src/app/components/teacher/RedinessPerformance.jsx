@@ -999,13 +999,9 @@ const RedinessPerformance = () => {
                     </div>
 
                     <div className="reportpercentbg3"
-                    
-                        // style={{cursor: selectedChapter === "performance" ? 'pointer' : 'default'}}
+                        style={{cursor: selectedChapter === "performance" ? 'pointer' : 'default'}}
                         // onClick={selectedChapter === "performance" ? () => handleChapterPerformanceInsight('accuracy') : undefined}
-
-                    onClick={() => setAccuracyPopup(true)}
-                    
-                    
+                        onClick={selectedChapter === "performance" ? () => setAccuracyPopup(true) : undefined}
                     >
                         <div className='metric-title-container' >
                             <span className='metric-title'>Accuracy</span>
@@ -1234,8 +1230,8 @@ const RedinessPerformance = () => {
                             </>
                         ) : (
                             <>
-                                <h5>No subtopics available</h5>
-                                <p>Complete Chapter Readiness Quiz to view subtopic data.</p>
+                                <h5>No Readiness Quiz Available</h5>
+                                <p>There are no related concepts for a readiness quiz in this chapter.</p>
                             </>
                         )}
                     </div>
@@ -1337,8 +1333,8 @@ const RedinessPerformance = () => {
                             </>
                         ) : (
                             <>
-                                <h5>No Student Data</h5>
-                                <p>Students need to complete Chapter Readiness Quiz to view data.</p>
+                                <h5>No Readiness Quiz Available</h5>
+                                <p>There are no related concepts for a readiness quiz in this chapter.</p>
                             </>
                         )}
                     </div>

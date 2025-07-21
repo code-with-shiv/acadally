@@ -14,6 +14,7 @@ import ResourceReview from "../../../../public/images/studentimg/resourceReview.
 import { useRouter } from "next/navigation";
 import axiosInstance from "../../auth";
 import { RxCross2 } from "react-icons/rx";
+import SuccesPopup from '../../../../public/images/studentimg/purchaseComplete.svg';
 import ReviewQuest from "../../../../public/images/studentimg/ReviewQuest.svg";
 import ReviewBooster from "../../../../public/images/studentimg/ReviewBooster.svg";
 import ReviewMilestone from "../../../../public/images/studentimg/ReviewMilestone.svg";
@@ -930,6 +931,17 @@ const ResourceList = ({
             </div>
           </div>
         )}
+
+        <div className="success-popup-overlay">
+          <div className="success-popup" style={{ width: "450px" }}>
+            <div className="success-popup-content">
+              <Image src={SuccesPopup} alt="Success Icon" width={300} height={120} />
+                <h3>Thank you for your Purchase!</h3>
+                <p>The Payment receipt has been sent to your Email Id and Mobile Number. </p>
+            </div>
+          </div>
+        </div>
+
         {showAttemptPopup && (
           <div className="popup-overlay">
             <div

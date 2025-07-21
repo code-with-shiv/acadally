@@ -262,7 +262,10 @@ const Insights = () => {
                       )}
                     </ul>
                   </div> */}
-                  <div className="metric-content">
+                  <div className="metric-content"
+                   onClick={() => handleMetricCardClick(insight.label)}
+                  style={{ cursor: "pointer" }}
+                  >
                     <ul>
                       {insight.items.map((item, idx) =>
                         item.title ? (
