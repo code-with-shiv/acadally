@@ -499,7 +499,14 @@ button.navLink {
 .quizhead-container {
     align-items: center;
 }
-
+.std-progresshead{
+    width: 50%;
+}
+.std-progress-mainheadbar{
+    display: flex;
+    gap: 10px;
+    width: 45%;
+}
 .progress-info {
     display: flex;
     flex-direction: column;
@@ -2292,6 +2299,7 @@ mjx-container {
     padding: 20px;
     border-radius: 8px;
     max-width: 500px;
+    max-height: 98vh;
     text-align: center;
 }
 
@@ -7421,7 +7429,7 @@ margin: 20px 0;
 
     .progress-details {
         flex-direction: column;
-        gap: 10px;
+        gap: 5px;
     }
 
     .chapter-info {
@@ -7597,6 +7605,7 @@ margin: 20px 0;
 
     .progress-chapter-left-container{
         width: 100%;
+        height: 93%;
     }
     .lu-card-container {
         margin: 10px 0px 100px;
@@ -7744,4 +7753,29 @@ margin: 20px 0;
         margin-bottom: 10px;
         width: 100%;
     }
+    .report-btn, .yes-btn, .cancel-btn, .continue-btn {
+        font-size: 14px;
+    }
+    .bosster-gini-popup-box, .popup-box {
+        max-height: 70vh;
+    }
+
+    .quiz-popup-box {
+        max-height: 70vh;
+    }
+    .std-progresshead{
+        width: 100%;
+    }
+    .std-progress-mainheadbar{
+        width: 100%;
+    }
+    .sticky {
+        top: 130px;
+    }
+    .payment-card-body {
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+    }
+
 }

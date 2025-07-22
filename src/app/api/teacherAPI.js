@@ -591,6 +591,16 @@ export const get_student_insights_pdf = async (class_id, course_id, chapter_id, 
   }
 };
 
+export const get_student_individual_report_pdf = async (class_id, course_id, student_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/reports/student_individual_report/pdf?class_id=${class_id}&course_id=${course_id}&student_id=${student_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching student individual report PDF:', error);
+    throw error;
+  }
+}
+
 
 
 

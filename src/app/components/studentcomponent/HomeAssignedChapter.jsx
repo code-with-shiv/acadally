@@ -756,7 +756,7 @@ const HomeAssignedChapter = ({
                   />
                 </div>
                 <div className="progress-details">
-                  <div className="progress-info" style={{ width: "50%" }}>
+                  <div className="progress-info std-progresshead">
                     <span>
                       {userData?.is_b2c == true
                         ? chapter.chapter_id > 0
@@ -775,7 +775,7 @@ const HomeAssignedChapter = ({
                     )}
                   </div>
 
-                  <div style={{ display: "flex", gap: "10px", width: "45%" }}>
+                  <div className="std-progress-mainheadbar">
                     <div className="chapter-info" style={{ width: "82%" }}>
                       {userData?.is_b2c === true ? (
                         // For B2C users, show only "Start Chapter" for upcoming chapters

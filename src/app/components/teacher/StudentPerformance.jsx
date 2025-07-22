@@ -5,6 +5,7 @@ import Image from 'next/image';
 import {useRouter } from "next/navigation";
 import ProgressBar from 'react-bootstrap/ProgressBar';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { student_performance, chapter_student_performance_breakdown , get_student_insights, get_student_individual_report_pdf } from '../../api/teacherAPI';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import Issue from '../../../../public/images/teacher/Issue.svg';
 import Left from '../../../../public/images/teacher/left.svg';
@@ -15,24 +16,15 @@ import ReportBadge from '../../../../public/images/teacher/ReportBadge.svg';
 import ReportBtn from '../../../../public/images/teacher/ReportBtn.svg';
 import { Modal } from "react-bootstrap";
 import ReportVector from '../../../../public/images/teacher/ReportVector.svg';
-import { student_performance, chapter_student_performance_breakdown , get_student_insights } from '../../api/teacherAPI';
-import BoosterUpArrow from '../../../../public/images/studentimg/BoosterUpArrow.svg';
-import BoosterUpBigArrow from '../../../../public/images/studentimg/BoosterUpBigArrow.svg';
 import Loader from "../../components/teacher/Loader";
 import ReportShot from '../../../../public/images/teacher/ReportShot.svg';
-import { FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import { RxCross2 } from "react-icons/rx";
 import ReportBlurMan from '../../../../public/images/teacher/ReportBlurMan.svg';
 import ReportRedMan from '../../../../public/images/teacher/ReportRedMan.svg';
 import Skeleton from '../../components/Skeleton';
 import ReportGrow from '../../../../public/images/teacher/ReportGrow.svg';
-import ArrowTrend from '../../../../public/images/teacher/arrow-trend-up.svg';
-import RightArrow from '../../../../public/images/teacher/rightArrow.svg';
-import ComplitionPopupBook from '../../../../public/images/teacher/complitionPopupBook.svg';
 import DownloadPopup from '../../../../public/images/teacher/downloadPopupIcon.svg';
 import Ai_button from '../../../../public/images/teacher/Ai_Button.svg';
-import LockedPaa from '../../../../public/images/teacher/paaLock.svg';
-import PaaChest from '../../../../public/images/teacher/PaaChest.svg';
 import ProficiencyPopupModal from './modals/ProficiencyPopupModal';
 import SubtopicBox from './modals/SubtopicBox';
 
@@ -53,6 +45,7 @@ const StudentPerformance = () => {
     const buttonRef = useRef(null);
     const [accuracyModalData, setAccuracyModalData] = useState(null);
     const [showAccuracyModal, setShowAccuracyModal] = useState(false);
+    const [isDownloading, setIsDownloading] = useState(false);
 
     // Update the click handlers
     const handleOverallAccuracyClick = () => {
@@ -479,6 +472,47 @@ const StudentPerformance = () => {
     }, [activePopup, insightsData]);
 
 
+    const handleDownloadIndividualReport = async () => {
+        try {
+            setIsDownloading(true);
+            
+            if (!class_id || !course_id || !student_id) {
+                alert('Missing required parameters for PDF download');
+                return;
+            }
+
+            console.log('Downloading individual report PDF with parameters:', {
+                class_id,
+                course_id,
+                student_id
+            });
+
+            const response = await get_student_individual_report_pdf(class_id, course_id, student_id);
+
+            console.log('PDF Download Response:', response);
+
+            if (response?.status === 'success' && response.data?.url) {
+                // Create a temporary link to download the PDF
+                const link = document.createElement('a');
+                link.href = response.data.url;
+                link.download = `student_individual_report_${student_id}.pdf`;
+                link.target = '_blank';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else {
+                console.error('PDF download failed:', response);
+                alert(`Failed to download PDF. ${response?.message || 'Please try again.'}`);
+            }
+        } catch (error) {
+            console.error('Error downloading individual report PDF:', error);
+            alert(`Error downloading PDF: ${error.message}`);
+        } finally {
+            setIsDownloading(false);
+        }
+    };
+
+
     const handleGoInsightsStudentOverall = () => {
         setIsLoader(true);
         const insightType = "student_overall_level";
@@ -507,6 +541,14 @@ const StudentPerformance = () => {
                         <Skeleton width="250px" height="40px" />
                     )}
                 </div>
+                <button 
+                    className="popupDownloadbtn" 
+                    onClick={handleDownloadIndividualReport}
+                    disabled={isDownloading}
+                    style={{ opacity: isDownloading ? 0.6 : 1 }}
+                >
+                    <Image src={DownloadPopup} alt="download" width={30} height={30} />
+                </button>
             </div>
 
             {/* Overall Performance Cards */}

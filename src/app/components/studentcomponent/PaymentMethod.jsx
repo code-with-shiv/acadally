@@ -29,7 +29,7 @@ const PaymentMethod = ({ subjectData }) => {
 
         <div className="cancelSubscription">
           <Image src={B2cdelete} alt="B2c Delete" width={20} height={20} />
-          <p>Cancel Subscription</p>
+          <p style={{margin:'0'}}>Cancel Subscription</p>
         </div>
       </div>
 
