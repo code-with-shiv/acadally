@@ -932,7 +932,7 @@ const ResourceList = ({
           </div>
         )}
 
-        <div className="success-popup-overlay">
+        {/* <div className="success-popup-overlay">
           <div className="success-popup" style={{ width: "450px" }}>
             <div className="success-popup-content">
               <Image src={SuccesPopup} alt="Success Icon" width={300} height={120} />
@@ -940,7 +940,7 @@ const ResourceList = ({
                 <p>The Payment receipt has been sent to your Email Id and Mobile Number. </p>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {showAttemptPopup && (
           <div className="popup-overlay">

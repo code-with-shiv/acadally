@@ -6283,7 +6283,7 @@ justify-content: space-between;
   align-items: center;
   margin-top: 8px;
   gap: 8px;
-  cursor: pointer;
+  /* cursor: pointer; */
 }
 .calendar-icon, .arrow-icon {
   display: flex;

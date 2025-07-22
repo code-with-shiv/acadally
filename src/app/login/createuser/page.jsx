@@ -340,6 +340,10 @@ const handleStepSubmit = async (value) => {
     setPhoneNumber("");
     setUserOtp(new Array(6).fill(""));
   }
+  if (currentStep === 6) {
+    setUserOtp(new Array(6).fill(""));
+  }
+  // console.log("Current Step:", currentStep);
   let payload = {};
   if (currentStep === 1) {
     payload = {

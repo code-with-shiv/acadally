@@ -95,7 +95,7 @@ export default function StudentWeb() {
   const usageOptions = [
     "Personalised improvement paths",
     "Challenge my concepts",
-    "Scholar/Olympiad Preparation",
+    "Scholarship/Olympiad Preparation",
     "Revision and Exam preparation",
     "Extra practice",
   ];

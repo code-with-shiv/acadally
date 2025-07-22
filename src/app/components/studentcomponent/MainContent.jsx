@@ -40,7 +40,8 @@ const MainContent = ({ courseId,studentId }) => {
   const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] =
     useState(false);
   const [planData, setPlanData] = useState(null);
-
+const [trialCountdown, setTrialCountdown] = useState("");
+const [showCountdown, setShowCountdown] = useState(false);
     const [showErrorPopup, setShowErrorPopup] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
     const [isLoaderApi, setIsLoaderApi] = useState(false);
@@ -127,6 +128,53 @@ const MainContent = ({ courseId,studentId }) => {
       document.body.appendChild(script);
     }
   }, []);
+
+  useEffect(() => {
+      if (
+        userData &&
+        userData?.is_b2c === true &&
+        userData?.free === true &&
+        userData?.start_on !== null
+      ) {
+        const trialPeriodSeconds = 14 * 24 * 60 * 60; // 14 days in seconds
+        const startTimestamp = userData?.start_on * 1000; // convert to ms
+        const endTimestamp = startTimestamp + trialPeriodSeconds * 1000;
+  
+        const updateCountdown = () => {
+          const now = Date.now();
+          const timeLeft = endTimestamp - now;
+          const hoursLeft = timeLeft / (1000 * 60 * 60);
+  
+          if (hoursLeft > 24) {
+            // More than 24 hours left, show days
+            const daysLeft = Math.ceil(timeLeft / (1000 * 60 * 60 * 24));
+            setTrialCountdown(`${daysLeft} Days Left`);
+            setShowCountdown(false);
+          } else if (timeLeft > 0) {
+            // Less than 24 hours left, show hh:mm:ss
+            const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+            const minutes = Math.floor(
+              (timeLeft % (1000 * 60 * 60)) / (1000 * 60)
+            );
+            const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+            setTrialCountdown(
+              `${hours.toString().padStart(2, "0")}:${minutes
+                .toString()
+                .padStart(2, "0")}:${seconds.toString().padStart(2, "0")} Left`
+            );
+            setShowCountdown(true);
+          } else {
+            setTrialCountdown("Trial Expired");
+            setShowCountdown(false);
+          }
+        };
+  
+        updateCountdown();
+        let interval = setInterval(updateCountdown, 1000);
+        return () => clearInterval(interval);
+      }
+    }, [userData]);
+
   useEffect(() => {
     const getUserData = () => {
       try {
@@ -236,6 +284,7 @@ const MainContent = ({ courseId,studentId }) => {
                 </div>
               </div>
               <div className="trial-banner-right">
+                <p>{trialCountdown}</p>
                 <button
                   className="cancel-btn"
                   style={{ fontSize: "12px", width: "120px" }}

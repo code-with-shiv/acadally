@@ -531,27 +531,27 @@ const SubscriptionDetails = ({ studentId }) => {
 
     // Validate "Other" field if shown
     if (selectedFeedbacks.includes("other")) {
-      const wordCount = otherText.trim().split(/\s+/).length;
-      if (!otherText.trim()) {
-        setOtherTextError("This field is required.");
-        toast.error("Please fill in the 'Other' field.");
-        valid = false;
-      } else if (wordCount < 20) {
-        setOtherTextError("Please enter at least 20 words.");
-        toast.error("Please enter at least 20 words in the 'Other' field.");
-        valid = false;
-      }
-    }
+  const charCount = otherText.trim().length;
+  if (!otherText.trim()) {
+    setOtherTextError("This field is required.");
+    toast.error("Please fill in the 'Other' field.");
+    valid = false;
+  } else if (charCount < 20) {
+    setOtherTextError("Please enter at least 20 characters.");
+    toast.error("Please enter at least 20 characters in the 'Other' field.");
+    valid = false;
+  }
+}
 
     // Validate Experience field (always shown)
-    const expWordCount = experienceText.trim().split(/\s+/).length;
+    const expWordCount = experienceText.trim().length;
     if (!experienceText.trim()) {
       setExperienceTextError("This field is required.");
-      toast.error("Please share your experience (minimum 20 words).");
+      toast.error("Please share your experience (minimum 20 characters).");
       valid = false;
     } else if (expWordCount < 20) {
-      setExperienceTextError("Please enter at least 20 words.");
-      toast.error("Please enter at least 20 words in your experience.");
+      setExperienceTextError("Please enter at least 20 characters.");
+      toast.error("Please enter at least 20 characters in your experience.");
       valid = false;
     }
 
@@ -725,6 +725,7 @@ const SubscriptionDetails = ({ studentId }) => {
                 className="currentPlan"
               >
                 Current Plan
+                {userData?.cancel_at_cycle_end === false && (
                 <span className="Renews">
                   Renews{" "}
                   {userData.plan_name === "yearly"
@@ -735,7 +736,10 @@ const SubscriptionDetails = ({ studentId }) => {
                     ? "quarterly"
                     : userData.plan_name}
                 </span>
+                )}
               </h3>
+
+              {userData?.cancel_at_cycle_end === false && (
               <p className="renewal-label">
                 Next renewal Date:{" "}
                 <span style={{ fontWeight: "700" }}>
@@ -750,6 +754,7 @@ const SubscriptionDetails = ({ studentId }) => {
                     : "-"}
                 </span>
               </p>
+              )}
             </div>
           </div>
           <p className="plan-price">₹{userData.per_month || "-"} / month</p>
@@ -971,7 +976,7 @@ const SubscriptionDetails = ({ studentId }) => {
               </div>
             )}
             <div className="dlt-feedback-mend">
-              <p>How was your experience with Acadally? *</p>
+              <p>How can we make you stay? *</p>
               <textarea
                 placeholder="Tell us more..."
                 className="dlt-feedback-textarea"
@@ -993,7 +998,7 @@ const SubscriptionDetails = ({ studentId }) => {
                   setCancelSubscriptionfeedbackPopup(false);
                 }}
               >
-                Don’t Wish to cancel
+                Don’t wish to cancel
               </button>
               <button
                 className="yes-btn"
@@ -1069,7 +1074,7 @@ const SubscriptionDetails = ({ studentId }) => {
               </div>
             )}
             <div className="dlt-feedback-mend">
-              <p>How was your experience with Acadally? *</p>
+              <p>How can we make you stay? *</p>
               <textarea
                 placeholder="Tell us more..."
                 className="dlt-feedback-textarea"
@@ -1100,7 +1105,7 @@ const SubscriptionDetails = ({ studentId }) => {
                   setdeleteSubscriptionfeedbackPopup(false);
                 }}
               >
-                Don’t Wish to Delete
+                Don’t wish to Delete
               </button>
             </div>
           </div>

@@ -382,7 +382,16 @@ const ProfilePage = ({ subjectData, studentId }) => {
                   {userData?.is_valid_plan == true &&
                     userData?.free == false && (
                       <>
-                        <div className="subscription-plan-card">
+                        <div className="subscription-plan-card"
+                
+                        //  {userData?.plan_name !== "yearly" && (
+                        //  onClick={() => {userData?.plan_name !== "yearly" ? setUpgradePlanPopup(true) : null}}
+                        onClick={() => {userData?.plan_name !== "yearly" ? setUpgradePlanPopup(true) : null}}
+                        style={{
+                          cursor: userData?.plan_name !== "yearly" ? "pointer" : "default",
+                        }}
+
+                        >
                           <div>
                             <div className="plan-info">
                               <h3>Current Plan</h3>
@@ -417,10 +426,10 @@ const ProfilePage = ({ subjectData, studentId }) => {
                               {formatDate(userData?.current_end)}
                             </span>
                             {/* userData?.cancel_at_cycle_end == false &&  */}
-                            {userData?.plan_name !== "yearly" && (
+                            {/* {userData?.plan_name !== "yearly" && ( */}
                               <span
                                 className="arrow-icon"
-                                onClick={() => setUpgradePlanPopup(true)}
+                                // onClick={() => setUpgradePlanPopup(true)}
                               >
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
@@ -436,7 +445,7 @@ const ProfilePage = ({ subjectData, studentId }) => {
                                   <polyline points="9 18 15 12 9 6"></polyline>
                                 </svg>
                               </span>
-                            )}
+                            {/* // )} */}
                           </div>
                         </div>
                       </>
@@ -456,7 +465,7 @@ const ProfilePage = ({ subjectData, studentId }) => {
                     </div>
 
                     <div className="download-rgt">
-                      <p style={{ margin: 0 }}>Manage Accounts</p>
+                      <p>Manage Account</p>
                       <FiChevronRight />
                     </div>
                   </div>
