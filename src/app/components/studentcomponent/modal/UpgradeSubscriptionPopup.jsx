@@ -27,9 +27,14 @@ const UpgradePlanPopup = ({
           <h2>Upgrade plan</h2>
           <div style={{ position: "relative", right: "50px", display: 'flex', alignItems: 'center' }}>
             <Image src={b2cpopupHelp} alt="help" width={20} height={20} />
-            <span style={{ marginLeft: '5px', fontWeight: '700', color: '#FF8A00' }}>
+            {/* <span style={{ marginLeft: '5px', fontWeight: '700', color: '#FF8A00' }}>
               <Link href="mailto:support@acadally.com" style={{color: "#ff8a00"}}> Contact us</Link>
-            </span>
+            </span> */}
+        <span style={{ marginLeft: '5px', fontWeight: '700', color: '#FF8A00' }}>
+<a href="mailto:support@acadally.com" style={{ color: "#ff8a00", textDecoration: "underline" }}>
+Contact us
+</a>
+</span>
           </div>
           <button className="close-btn" onClick={onClose}>
             <RxCross2 />
