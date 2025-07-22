@@ -24,6 +24,9 @@ import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/Su
 import { useSubscriptionPayment } from "../../components/studentcomponent/studentapi/useSubscriptionPayment";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
+import 'react-circular-progressbar/dist/styles.css';
+
 const Progress = ({
   progressData,
   setProgressChapterData,
@@ -53,7 +56,7 @@ const Progress = ({
   const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] =
     useState(false);
   const [planData, setPlanData] = useState(null);
-
+  const [chapterIdStatus, setChapterIdStatus] = useState(0);
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
@@ -70,6 +73,62 @@ const Progress = ({
   const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState("yearly");
   const [isSubscriptionsData, setIsSubscriptionsData] = useState([]);
+const [showSetupPopup, setShowSetupPopup] = useState(false);
+const [currentSetupStep, setCurrentSetupStep] = useState(1);
+const [setupProgress, setSetupProgress] = useState(25);
+const pollIntervalRef = useRef(null);
+  // Add this data array for the setup steps
+const setupSteps = [
+  { id: 1, title: "Setting up Readiness Quiz", progress: 25 },
+  { id: 2, title: "Preparing Milestone", progress: 50 },
+  { id: 3, title: "Creating Topic Quests", progress: 75 },
+  { id: 4, title: "Building Chapter Journey", progress: 100 }
+];
+const [setupStatusData, setSetupStatusData] = useState(null);
+
+const [blinkingDots, setBlinkingDots] = useState(".");
+
+useEffect(() => {
+  const dotsArr = [".", "..", "..."];
+  let idx = 0;
+  const interval = setInterval(() => {
+    idx = (idx + 1) % dotsArr.length;
+    setBlinkingDots(dotsArr[idx]);
+  }, 500); // Change speed as needed
+
+  return () => clearInterval(interval);
+}, []);
+
+// useEffect(() => {
+//   if (showSetupPopup) {
+//     const interval = setInterval(() => {
+//       setCurrentSetupStep(prev => {
+//         if (prev < 4) {
+//           const nextStep = prev + 1;
+//           setSetupProgress(setupSteps[nextStep - 1].progress);
+//           return nextStep;
+//         } else {
+//           clearInterval(interval);
+//           return prev;
+//         }
+//       });
+//     }, 2000); // 2 seconds per step
+//     return () => clearInterval(interval);
+//   }
+// }, [showSetupPopup]);
+// Add this function to trigger the popup (you can call this from any button/action)
+const handleShowSetupPopup = () => {
+  setCurrentSetupStep(1);
+  setSetupProgress(25);
+  setShowSetupPopup(true);
+};
+
+
+
+
+
+
+
   const handlePlanSelect = (plan) => {
     setSelectedPlan(plan);
   };
@@ -178,6 +237,189 @@ const Progress = ({
       `/student/progresschapter?chapterid=${chapter.chapter_id}&courseid=${courseId}`
     );
   };
+useEffect(() => {
+  if (chapterIdStatus > 0) {
+    const chapterId = chapterIdStatus;
+
+    const getSetupStepFromCurrentStep = (currentStep) => {
+      if (
+        [
+          "validation",
+          "plan_check",
+          "plan_update",
+          "topic_preparation",
+        ].includes(currentStep)
+      ) {
+        return 1;
+      }
+      if (["crq_generation", "clt_generation"].includes(currentStep)) {
+        return 2;
+      }
+      if (["pe_generation"].includes(currentStep)) {
+        return 3;
+      }
+      if (["chapter_initialization", "complete"].includes(currentStep)) {
+        return 4;
+      }
+      return 1; // default to step 1
+    };
+
+    const pollStatus = async () => {
+      try {
+        const res = await axiosInstance.get(
+          `/studentapis/get_chapter_start_status?chapter_id=${chapterId}`
+        );
+        const data = res.data.data;
+        setSetupStatusData(data);
+        if (data?.current_step) {
+          const step = getSetupStepFromCurrentStep(data.current_step);
+          setShowSetupPopup(data.current_step.toLowerCase() !== "complete");
+          setCurrentSetupStep(step);
+          setSetupProgress(setupSteps[step - 1].progress);
+
+          // Stop polling and close popup if complete
+          if (data.current_step.toLowerCase() === "completed") {
+            setChapterIdStatus(0);
+  if (pollIntervalRef.current) {
+    clearInterval(pollIntervalRef.current);
+    pollIntervalRef.current = null;
+  }
+  setShowSetupPopup(false)
+  // setTimeout(() => setShowSetupPopup(false), 1000);
+   // <--- This stops the effect from running again
+  return;
+}
+        }
+      } catch (err) {
+        console.error("get_chapter_start_status error:", err);
+      }
+    };
+
+    // Only set interval if not already set
+    if (!pollIntervalRef.current) {
+      pollIntervalRef.current = setInterval(() => {
+        pollStatus();
+      }, 3000);
+    }
+
+    // Call immediately on mount
+    pollStatus();
+
+    return () => {
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current);
+        pollIntervalRef.current = null;
+      }
+    };
+  }
+}, [chapterIdStatus]);
+// useEffect(() => {
+//   if (chapterIdStatus > 0) {
+//     const chapterId = chapterIdStatus;
+
+//     // Map API step to setup step
+//     const getSetupStepFromCurrentStep = (currentStep) => {
+//       if (
+//         [
+//           "validation",
+//           "plan_check",
+//           "plan_update",
+//           "topic_preparation",
+//         ].includes(currentStep)
+//       ) {
+//         return 1;
+//       }
+//       if (["crq_generation", "clt_generation"].includes(currentStep)) {
+//         return 2;
+//       }
+//       if (["pe_generation"].includes(currentStep)) {
+//         return 3;
+//       }
+//       if (["complete"].includes(currentStep)) {
+//         return 4;
+//       }
+//       return 1; // default to step 1
+//     };
+
+//     const pollStatus = async () => {
+//       try {
+//         const res = await axiosInstance.get(
+//           `/studentapis/get_chapter_start_status?chapter_id=${chapterId}`
+//         );
+//         const data = res.data.data;
+//         console.log("get_chapter_start_status:", data);
+
+//         // Dynamically set setup popup and step
+//         if (data?.current_step) {
+//           setShowSetupPopup(true);
+//           setCurrentSetupStep(getSetupStepFromCurrentStep(data.current_step));
+//           setSetupProgress(setupSteps[getSetupStepFromCurrentStep(data.current_step) - 1].progress);
+//         }
+//         // Optionally, close popup if complete
+//       if (data?.current_step && data?.current_step?.toLowerCase() === "complete") {
+//         setTimeout(() => setShowSetupPopup(false), 1000);
+//       }
+//       } catch (err) {
+//         console.error("get_chapter_start_status error:", err);
+//       }
+//     };
+
+//     const interval = setInterval(() => {
+//       pollStatus();
+//     }, 3000);
+
+//     // Call immediately on mount
+//     pollStatus();
+
+//     return () => clearInterval(interval);
+//   }
+// }, [chapterIdStatus]);
+
+// useEffect(() => {
+//   if (chapterIdStatus > 0) {
+//     const chapterId = chapterIdStatus;
+
+//     const pollStatus = async () => {
+//       try {
+//         const res = await axiosInstance.get(`/studentapis/get_chapter_start_status?chapter_id=${chapterId}`);
+//         console.log("get_chapter_start_status:", res.data);
+//         setShowSetupPopup(true);
+//       } catch (err) {
+//         console.error("get_chapter_start_status error:", err);
+//       }
+//     };
+
+//     const interval = setInterval(() => {
+//       pollStatus();
+//     }, 3000);
+
+//     // Call immediately on mount
+//     pollStatus();
+
+//     return () => clearInterval(interval);
+//   }
+// }, [chapterIdStatus]);
+
+
+const handleContinueChapter = async () => {
+  const chapterId = btcPopupStartChapterDetails?.chapter_id;
+    // || chapterIdStatus;
+setChapterIdStatus(chapterId);
+  try {
+    const response = await axiosInstance.post(
+      "studentapis/continue_chapter_start",
+      { chapter_id: chapterId },
+    );
+
+    // Handle the response as needed
+    console.log("Continue Chapter API response:", response.data);
+    // Optionally update state/UI here
+
+  } catch (error) {
+    console.error("Error calling continue chapter API:", error);
+    // Optionally show error to user
+  }
+};
 
   // Add this useEffect after other useEffect hooks
   useEffect(() => {
@@ -197,9 +439,10 @@ const Progress = ({
   }, [reCallUserData]);
 
   const handleStartChapter = async (btcPopupStartChapterDetails) => {
+    // setChapterIdStatus(btcPopupStartChapterDetails?.chapter_id);
     try {
       setIsLoader(true);
-      const response = await axiosInstance.post("/studentapis/start_chapter", {
+      const response = await axiosInstance.post("/studentapis/start_chapter_complete", {
         chapter_id: btcPopupStartChapterDetails?.chapter_id,
         course_id: Number(courseId),
         section_id: studentId?.section_id,
@@ -258,7 +501,7 @@ const Progress = ({
         fetchUserDetails();
       }
     } catch (error) {
-      showApiError(`/studentapis/start_chapter`, error, {
+      showApiError(`/studentapis/start_chapter_complete`, error, {
         chapter_id: btcPopupStartChapterDetails?.chapter_id,
         course_id: Number(courseId),
         section_id: studentId?.section_id,
@@ -852,6 +1095,7 @@ const Progress = ({
                 <button
                   className="yes-btn"
                   onClick={() => {
+                    setChapterIdStatus(btcPopupStartChapterDetails?.chapter_id);
                     handleStartChapter(btcPopupStartChapterDetails);
                   }}
                 >
@@ -953,6 +1197,7 @@ const Progress = ({
                 <button
                   className="cancel-btn"
                   onClick={() => {
+                    setChapterIdStatus(btcPopupStartChapterDetails?.chapter_id);
                     handleStartChapter(btcPopupStartChapterDetails);
                   }}
                 >
@@ -1036,6 +1281,91 @@ const Progress = ({
             </div>
           </div>
         )}
+
+
+{showSetupPopup && (
+  <div className="popup-overlay">
+    <div className="setup-popup-box">
+      <div className="setup-content">
+        <div className="setup-progress-container">
+          {currentSetupStep === 1 && (
+            <>
+              <div className="setup-progress-line-right"></div>
+              <div className="setup-progress-right-circle">2</div>
+            </>
+          )}
+          {currentSetupStep === 2 && (
+            <>
+              <div className="setup-progress-line-left"></div>
+              <div className="setup-progress-line-right"></div>
+              <div className="setup-progress-left-circle">1</div>
+              <div className="setup-progress-right-circle">3</div>
+            </>
+          )}
+          {currentSetupStep === 3 && (
+            <>
+              <div className="setup-progress-line-left"></div>
+              <div className="setup-progress-line-right"></div>
+              <div className="setup-progress-left-circle">2</div>
+              <div className="setup-progress-right-circle">4</div>
+            </>
+          )}
+          {currentSetupStep === 4 && (
+            <>
+              <div className="setup-progress-line-left"></div>
+              <div className="setup-progress-left-circle">3</div>
+            </>
+          )}
+          <div className="setup-progress-bar-wrapper">
+            <CircularProgressbar
+              strokeWidth={12}
+              value={setupProgress}
+              styles={buildStyles({
+                textSize: '24px',
+                pathColor: '#FF8A00',
+                textColor: '#FF8A00',
+                trailColor: '#E0E0E0',
+              })}
+            />
+          </div>
+        </div>
+        {/* Step title */}
+        {/* <h3 className="setup-title">
+          {setupSteps[currentSetupStep - 1]?.title}
+        </h3> */}
+        <h3 className="setup-title">
+  {setupSteps[currentSetupStep - 1]?.title}
+  <span style={{ display: "inline-block", minWidth: "1.5em" }}>{blinkingDots}</span>
+</h3>
+            {/* <button
+              className="claim-btn"
+              onClick={() => setShowSetupPopup(false)}
+            >
+              Try Again
+            </button> */}
+
+            {(
+  setupStatusData?.current_step?.toLowerCase() !== "complete" &&
+  Array.isArray(setupStatusData?.error_messages) &&
+  setupStatusData.error_messages.length > 0
+) && (
+  <button
+    className="claim-btn"
+    onClick={() => {handleContinueChapter()}}
+  >
+    Try Again
+  </button>
+)}
+          
+      </div>
+    </div>
+  </div>
+)}
+
+
+
+
+
 
         {isSubscriptionsPopup && (
           <SubscriptionPopup

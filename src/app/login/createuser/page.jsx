@@ -21,7 +21,7 @@ import Loader from "../../components/Loader";
 import Select, { components } from "react-select";
 import { FaAngleDown } from "react-icons/fa6";
 import { City, State } from "country-state-city";
-
+import  TermsPage from "../../components/studentcomponent/TermsPage";
 // Import the necessary CSS files
 import "owl.carousel/dist/assets/owl.carousel.css";
 import "owl.carousel/dist/assets/owl.theme.default.css";
@@ -1104,10 +1104,14 @@ const handleChange = (e, index) => {
                                     Privacy Policy
                                   </a>{" "}
                                   and
-                                  <a href="/terms" className="policy-link">
-                                    {" "}
-                                    Terms and Conditions
-                                  </a>
+                                 <a
+                                  href={"/term"}
+                                  className="policy-link"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  Terms and Conditions
+                                </a>
                                 </div>
                               )}
                           </>

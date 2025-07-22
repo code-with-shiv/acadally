@@ -31,7 +31,7 @@ import PlantPopup from "../../../../public/images/studentimg/PlantPopup.svg";
 import TreePopup from "../../../../public/images/studentimg/TreePopup.svg";
 
 import MasterPopup from "../../../../public/images/studentimg/MasterPopup.svg";
-
+import FreetrialOFF from "../../../../public/images/studentimg/FreetrialOFF.svg";
 import lucircle from "../../../../public/images/studentimg/lucircle.svg";
 import axiosInstance from "../../auth";
 import SubscriptionEnded from "../../../../public/images/studentimg/subscriptionEnded.svg";

@@ -7002,6 +7002,104 @@ margin: 20px 0;
 
 
 
+.setup-popup-box {
+    background-image: url('../images/studentimg/b2cSubActionbg.png');
+    background-size: cover;
+    background-position: center;
+  border-radius: 20px;
+  padding: 40px;
+  max-width: 500px;
+  height: 450px;
+  width: 90%;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+.setup-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+}
+.setup-step-indicator {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+}
+.setup-progress-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 20px 0;
+}
+.setup-progress-bar-wrapper {
+  position: relative;
+  width: 170px;
+  height: 170px;
+  z-index: 2;
+}
+.setup-progress-line-left {
+  position: absolute;
+  top: 50%;
+    left: -12px;
+    transform: translateY(-50%);
+    width: 150px;
+    height: 20px;
+  background-color: #E0E0E0;
+  z-index: 1;
+    border-radius: 10px;
+}
+.setup-progress-line-right {
+  position: absolute;
+  top: 50%;
+  right: -10px;
+  transform: translateY(-50%);
+  width: 150px;
+  height: 20px;
+  background-color: #E0E0E0;
+  z-index: 1;
+}
+.setup-progress-left-circle,
+.setup-progress-right-circle {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 16px;
+  border: 2px solid #FF8A00;
+  background: white;
+  color: #FF8A00;
+  z-index: 2;
+}
+.setup-progress-left-circle {
+  left: 40px;
+  background-color: transparent;
+  background-image: url('../images/studentimg/setupleftcirclebg.svg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: none;
+  color: #fff;
+}
+.setup-progress-right-circle {
+  right: 40px;
+}
+.setup-title {
+  color: #FF8A00;
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.3;
+}
+
 
 
 
