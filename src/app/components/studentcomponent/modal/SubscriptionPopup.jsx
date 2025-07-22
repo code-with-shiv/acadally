@@ -16,7 +16,7 @@ const SubscriptionPopup = ({
 
   return (
     <div className="popup-overlay">
-      <div className="quiz-popup-box" style={{maxHeight: "95vh" }}>
+      <div className="quiz-popup-box">
         <div className="popup-header" style={{ justifyContent: "flex-start" }}>
           <h2>Subscriptions</h2>
           <button className="close-btn" onClick={onClose}>
