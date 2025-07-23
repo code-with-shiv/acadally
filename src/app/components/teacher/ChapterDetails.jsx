@@ -50,6 +50,7 @@ const Mensuration = () => {
   const [isAllTopicsAssigned, setIsAllTopicsAssigned] = useState(true);
   const [selectAllChecked, setSelectAllChecked] = useState(false);
   const [quizType,setQuizType] = useState('');
+  const [selectedTopicName, setSelectedTopicName] = useState('');
 
   useEffect(() => {
     if (ChapterData?.end_confirmation_disabled !== undefined) {
@@ -478,10 +479,11 @@ const Mensuration = () => {
     setShowAnswer(false);
   }, [selectedAssignment]);
 
-  const handleQuestionData = async (class_id, chapter_id, course_id, topic_id, type) => {
+  const handleQuestionData = async (class_id, chapter_id, course_id, topic_id, type , topicName = '') => {
     setIsLoader(true);
     setView('teacher');
     setCurrentQuestionIndex(0);
+    setSelectedTopicName(topicName);
 
     const transformApiResponse = (apiResponse) => {
       if (!apiResponse || !apiResponse.data || !apiResponse.data.questions) {
@@ -708,61 +710,61 @@ const Mensuration = () => {
 
           {ChapterData && Object.keys(ChapterData).length > 0 ? (
             <>
-              <div className="chart-section topic-title mb20">
-                {ChapterData?.crq?.is_visible && (
-                  <>
-                    <div className="assignment">
-                      <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
-                        <Image src={ChapterData?.crq?.image} alt="Assignment Icon" width={50} height={50} />
-                      </div>
+              {ChapterData?.crq?.is_visible && ChapterData?.crq?.questions_count > 0 && (
+                <div className="chart-section topic-title mb20">
+                  <div className="assignment">
+                    <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
+                      <Image src={ChapterData?.crq?.image} alt="Assignment Icon" width={50} height={50} />
+                    </div>
 
-                      <div
-                        className="df"
-                        onClick={() => {
+                    <div
+                      className="df"
+                      onClick={() => {
+                        handleQuestionData(
+                          ChapterData.class_id,
+                          ChapterData.chapter_id,
+                          ChapterData.course_id,
+                          null,
+                          "CRQ",
+                          ChapterData?.chapter_name
+                        );
+                      }}
+                    >
+                      <p
+                        className="chapterdetails-Chapter-name-big"
+                      >
+                        {ChapterData?.crq?.name}
+                      </p>
+                      <p className="subheading">
+                        {/* Mensuration -{" "} */}
+                        {ChapterData?.chapter_name} -{" "}
+                        <span style={{ color: "#6166AE", fontWeight: "600", cursor: "pointer" }} onClick={() => {
                           handleQuestionData(
                             ChapterData.class_id,
                             ChapterData.chapter_id,
                             ChapterData.course_id,
                             null,
-                            "CRQ"
+                            "CRQ",
+                            ChapterData?.chapter_name
                           );
-                        }}
-                      >
-                        <p
-                          className="chapterdetails-Chapter-name-big"
-                        >
-                          {ChapterData?.crq?.name}
-                        </p>
-                        <p className="subheading">
-                          {/* Mensuration -{" "} */}
-                          {ChapterData?.chapter_name} -{" "}
-                          <span style={{ color: "#6166AE", fontWeight: "600", cursor: "pointer" }} onClick={() => {
-                            handleQuestionData(
-                              ChapterData.class_id,
-                              ChapterData.chapter_id,
-                              ChapterData.course_id,
-                              null,
-                              "CRQ"
-                            );
-                          }}>
-                            {ChapterData?.crq?.questions_count} Questions
-                          </span>
-                        </p>
-                      </div>
+                        }}>
+                          {ChapterData?.crq?.questions_count} Questions
+                        </span>
+                      </p>
                     </div>
-                    {ChapterData?.crq.is_checkbox_visible && (
-                      <input
-                        type="checkbox"
-                        className="select-topic-checkbox"
-                        defaultChecked={ChapterData?.crq?.is_assigned}
-                        disabled={ChapterData?.crq?.is_disabled}
-                        checked={isCRQChecked}
-                        onChange={(e) => setIsCRQChecked(e.target.checked)} // Update state on change
-                      />
-                    )}
-                  </>
-                )}
-              </div>
+                  </div>
+                  {ChapterData?.crq.is_checkbox_visible && (
+                    <input
+                      type="checkbox"
+                      className="select-topic-checkbox"
+                      defaultChecked={ChapterData?.crq?.is_assigned}
+                      disabled={ChapterData?.crq?.is_disabled}
+                      checked={isCRQChecked}
+                      onChange={(e) => setIsCRQChecked(e.target.checked)} // Update state on change
+                    />
+                  )}
+                </div>
+              )}
 
               {/* Topics Section */}
               <div className="topics-section">
@@ -886,7 +888,8 @@ const Mensuration = () => {
                                           ChapterData.chapter_id,
                                           ChapterData.course_id,
                                           topic.topic_id,
-                                          "PE"
+                                          "PE",
+                                          topic.topic_name
                                         );
                                       }}
                                     >
@@ -901,7 +904,8 @@ const Mensuration = () => {
                                             ChapterData.chapter_id,
                                             ChapterData.course_id,
                                             topic.topic_id,
-                                            "PE"
+                                            "PE",
+                                            topic.topic_name
                                           );
                                         }}>
                                         {assignment?.question_count} Questions
@@ -1032,7 +1036,8 @@ const Mensuration = () => {
                               ChapterData.chapter_id,
                               ChapterData.course_id,
                               null,
-                              "CLT"
+                              "CLT",
+                              ChapterData?.chapter_name
                             );
                           }}
                         >
@@ -1049,7 +1054,8 @@ const Mensuration = () => {
                                 ChapterData.chapter_id,
                                 ChapterData.course_id,
                                 null,
-                                "CLT"
+                                "CLT",
+                                ChapterData?.chapter_name
                               );
                             }} >
                               {ChapterData?.clt?.questions_count
@@ -1278,8 +1284,11 @@ const Mensuration = () => {
                     <RxCross2 />{" "}
                   </button>
                 </div>
-                <p className="modalDetail">
+                {/* <p className="modalDetail">
                   {selectedAssignment?.chapter_name} - <span>{selectedAssignment?.length} Questions</span>
+                </p> */}
+                <p className="modalDetail">
+                  {selectedTopicName} - <span>{selectedAssignment?.length} Questions</span>
                 </p>
                 <div className="view-toggle">
                   <button
