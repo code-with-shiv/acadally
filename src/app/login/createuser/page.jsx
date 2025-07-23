@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import "../../../../public/style/student.css";
@@ -9,7 +8,6 @@ import sliderimage2 from "../../../../public/images/student-sliderimg2.svg";
 import sliderimage3 from "../../../../public/images/student-sliderimg3.svg";
 import ios from "../../../../public/images/ios-black.svg";
 import android from "../../../../public/images/android-black.svg";
-import logo from "../../../../public/images/orange-logo.svg";
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import SuccesPopup from '../../../../public/images/teacher/SuccesPopup.svg';
 import Whatsappicon from '../../../../public/images/whatsappicon.svg';
@@ -99,22 +97,6 @@ const handleSchoolChange = (selected) => {
   setSelectedSchool(selected);
   setSchoolName(selected ? selected.label : "");
 };
-
-// useEffect(() => {
-//   // Get all states of India
-//   const states = State.getStatesOfCountry("IN");
-//   let allCities = [];
-//   states.forEach((state) => {
-//     const cities = City.getCitiesOfState("IN", state.isoCode);
-//     cities.forEach((city) => {
-//       allCities.push({
-//         value: `${city.name}, ${state.name}`,
-//         label: `${city.name}, ${state.name}`,
-//       });
-//     });
-//   });
-//   setCityOptions(allCities);
-// }, []);
 
 useEffect(() => {
   // Get all states of India
@@ -405,12 +387,6 @@ const handleStepSubmit = async (value) => {
       registration_id: registrationId,
       school_name: schoolName,
     };
-
-    // payload = {
-    //   step: 5,
-    //   registration_id: registrationId,
-    //   school_name: schoolName,
-    // };
   } else if (currentStep === 6) {
     payload = {
       step: 6,
@@ -434,13 +410,10 @@ apiUrl = `${leapApiUrl}onboarding/b2c/register/`;
     setIsLoader(false);
     setOtpError(false);
     setOtpErrorMessage("");
-  
-    // console.log("Response:", response.data.data.registration_id);
     // Save registration_id if returned (usually after step 1)
     if (response.data?.data?.registration_id) {
       setRegistrationId(response?.data?.data?.registration_id);
     }
-
 
     // OTP verification success logic
   if (currentStep == 7 && response.data?.status?.toLowerCase() == "success") {
@@ -452,7 +425,6 @@ apiUrl = `${leapApiUrl}onboarding/b2c/register/`;
         localStorage.setItem("accessToken", tokens.access);
         localStorage.setItem("role", "student");
         localStorage.setItem("refreshToken", tokens.refresh);
-
     }
     // Redirect to student login
     router.push("/student");
@@ -527,14 +499,10 @@ apiUrl = `${leapApiUrl}onboarding/b2c/register/`;
       }
     }
 
-
-
-
     // Handle error (show message, etc.)
     console.error(error);
   }
 };
-
 
 useEffect(() => {
   // Only fetch when on step 5
@@ -570,8 +538,6 @@ useEffect(() => {
   // eslint-disable-next-line
 }, []);
 
-
-
 const handleChange = (e, index) => {
   const value = e.target.value;
   const key = e.nativeEvent?.key;
@@ -595,26 +561,6 @@ const handleChange = (e, index) => {
     }
   }
 };
-// const handleChange = (e, index) => {
-//     const value = e.target.value;
-//     if (/^[0-9]$/.test(value)) {
-//       const newOtp = [...userOtp];
-//       newOtp[index] = value;
-//       setUserOtp(newOtp);
-
-//       if (index < 5) {
-//         document.getElementById(`otp-input-${index + 1}`).focus();
-//       }
-//     } else if (value === "") {
-//       const newOtp = [...userOtp];
-//       newOtp[index] = "";
-//       setUserOtp(newOtp);
-//       if (index > 0) {
-//         document.getElementById(`otp-input-${index - 1}`).focus();
-//       }
-//     }
-//   };
-
   return (
     <>
       <div className="container-fluid p-0">
@@ -781,12 +727,8 @@ const handleChange = (e, index) => {
                                 }`}
                                 onClick={() => {
                                   setGrade(g);
-                                  setCurrentStep(3),
-                                  // setTimeout(() => setCurrentStep(3), 300);
-                                  //  handleStepSubmit();
-                                  // setTimeout(() => {
+                                  setCurrentStep(3);
                                     handleStepSubmit(g);
-                                  // }, 300);
                                 }}
                               >
                                 {g}
@@ -818,11 +760,7 @@ const handleChange = (e, index) => {
                                 onClick={() => {
                                   setBoard(b.id);
                                   setCurrentStep(4);
-                                  // setTimeout(() => setCurrentStep(4), 300);
-                                  //  handleStepSubmit();
-                                  // setTimeout(() => {
                                     handleStepSubmit(b.id);
-                                  // }, 300);
                                 }}
                               >
                                 <div className={`board-icon ${b.icon}`}></div>
@@ -844,7 +782,6 @@ const handleChange = (e, index) => {
                           <div className="select-container">
                             <Select
                               value={city ? { label: city, value: city } : null}
-                              // onChange={(selected) => setCity(selected.value)}
                               onChange={(selected) => {
                                 setCity(selected.value);
                                 setCityError("");
@@ -867,52 +804,6 @@ const handleChange = (e, index) => {
                         </div>
                       )}
 
-                      {/* {currentStep === 5 && (
-                        <div className="form-field search-field">
-                          <label>School Name</label>
-                          <div className="select-container">
-                            <Select
-                              value={selectedSchool}
-                              onChange={handleSchoolChange}
-                              options={schoolOptions}
-                              placeholder="Select or search for your school"
-                              styles={customStyles}
-                              // components={{ DropdownIndicator }}
-                              components={{
-                              DropdownIndicator,
-                              ClearIndicator: NoClearIndicator, // Hide the cross icon
-                            }}
-                              menuPosition="fixed"
-                              isSearchable={true}
-                              isClearable={true}
-                              noOptionsMessage={() => null}
-                              onInputChange={(inputValue, { action }) => {
-                              if (action === "input-change" && inputValue !== undefined) {
-                                if (inputValue) {
-                                  setSelectedSchool({ label: inputValue, value: inputValue });
-                                  setSchoolName(inputValue);
-                                } else {
-                                  setSelectedSchool(null);
-                                  setSchoolName("");
-                                }
-                              }
-                            }}
-                            />
-                          </div> 
-
-                          {schoolFetchError && (
-                            <div className="login-error-message">
-                              {schoolFetchError}
-                            </div>
-                          )}
-                          
-                        </div>
-                      )} */}
-
-
-
-
-
 {currentStep === 5 && (
                         <div className="form-field search-field">
                           <label>School Name</label>
@@ -923,7 +814,6 @@ const handleChange = (e, index) => {
                               options={schoolOptions}
                               placeholder="Select or search for your school"
                               styles={customStyles}
-                              // components={{ DropdownIndicator }}
                               components={{
                               DropdownIndicator,
                               ClearIndicator: NoClearIndicator, // Hide the cross icon
@@ -944,20 +834,14 @@ const handleChange = (e, index) => {
                                 }
                               }}
                             />
-                          </div> 
-
+                          </div>
                           {schoolFetchError && (
                             <div className="error-message">
                               {schoolFetchError}
                             </div>
                           )}
-                          
                         </div>
-                      )} 
-
-
-
-                      
+                      )}
                       {currentStep === 6 && (
                         <>
                           <div className="form-field">
@@ -971,7 +855,6 @@ const handleChange = (e, index) => {
                                 placeholder=""
                                 value={phoneNumber}
                                 maxLength={10}
-                                // onChange={(e) => setPhoneNumber(e.target.value)}
                                 onChange={(e) => {
                                   const val = e.target.value.replace(/\D/g, ""); // Remove non-digits
                                   setPhoneNumber(val.slice(0, 10)); // Limit to 10 digits
@@ -990,44 +873,8 @@ const handleChange = (e, index) => {
                               {whatsappNumber}
                             </div>
                           )}
-                          
                         </>
                       )}
-
-                      {/* {currentStep === 7 && (
-                        <>
-                          <p className="verification-text">
-                            Please enter the 6-digit code sent to the WhatsApp
-                            number you provided
-                          </p>
-                          <div className="phone-display">+91 {phoneNumber}</div>
-                          <div className="otp-container">
-                            <label>Verification code</label>
-                            <div className="otp-inputs">
-
-
-                              {userOtp.map((digit, i) => (
-                                <div
-                                  key={i}
-                                  // className={`col-2 ${otpError ? "error-input" : ""}`}
-                                >
-                                  <input
-                                    id={`otp-input-${i}`}
-                                    className='otp-input'
-                                    type="text"
-                                    value={digit}
-                                    onChange={(e) => handleChange(e, i)}
-                                    maxLength="1"
-                                    autoComplete="off"
-                                  />
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </>
-                      )} */}
-
-
                       {currentStep === 7 && (
   <>
     <p className="verification-text">
@@ -1081,13 +928,6 @@ const handleChange = (e, index) => {
                         currentStep !== 2 &&
                         currentStep !== 3 && (
                           <>
-                            {/* <button
-                              className="continue-btn"
-                              onClick={() => setCurrentStep(currentStep + 1)}
-                            >
-                              {currentStep === 6 ? "Send OTP" : "Continue"}
-                            </button> */}
-
                             <button
                             className="continue-btn"
                             onClick={()=>handleStepSubmit(null)}
@@ -1115,7 +955,6 @@ const handleChange = (e, index) => {
                                 </div>
                               )}
                           </>
-                          
                         )}
 
                       {currentStep === 7 && (
@@ -1196,12 +1035,7 @@ const handleChange = (e, index) => {
       </button>
     {/* </form> */}
   </div>
-)}       
-
-
-
-
-
+)}
 
                 <div className="download-app">
                   <p>For Best Experience Download AcadAlly Student App</p>
@@ -1225,5 +1059,4 @@ const handleChange = (e, index) => {
     </>
   );
 }
-
 export default Signup;

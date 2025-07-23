@@ -99,36 +99,6 @@ useEffect(() => {
   return () => clearInterval(interval);
 }, []);
 
-// useEffect(() => {
-//   if (showSetupPopup) {
-//     const interval = setInterval(() => {
-//       setCurrentSetupStep(prev => {
-//         if (prev < 4) {
-//           const nextStep = prev + 1;
-//           setSetupProgress(setupSteps[nextStep - 1].progress);
-//           return nextStep;
-//         } else {
-//           clearInterval(interval);
-//           return prev;
-//         }
-//       });
-//     }, 2000); // 2 seconds per step
-//     return () => clearInterval(interval);
-//   }
-// }, [showSetupPopup]);
-// Add this function to trigger the popup (you can call this from any button/action)
-const handleShowSetupPopup = () => {
-  setCurrentSetupStep(1);
-  setSetupProgress(25);
-  setShowSetupPopup(true);
-};
-
-
-
-
-
-
-
   const handlePlanSelect = (plan) => {
     setSelectedPlan(plan);
   };
@@ -279,13 +249,17 @@ useEffect(() => {
 
           // Stop polling and close popup if complete
           if (data.current_step.toLowerCase() === "completed") {
-            setChapterIdStatus(0);
+         
+  setShowSetupPopup(false);
+  setIsLoader(true);
+    router.push(
+      `/student/progresschapter?chapterid=${chapterId}&courseid=${courseId}`
+    );
+       setChapterIdStatus(0);
   if (pollIntervalRef.current) {
     clearInterval(pollIntervalRef.current);
     pollIntervalRef.current = null;
   }
-  setShowSetupPopup(false)
-  // setTimeout(() => setShowSetupPopup(false), 1000);
    // <--- This stops the effect from running again
   return;
 }
@@ -313,94 +287,6 @@ useEffect(() => {
     };
   }
 }, [chapterIdStatus]);
-// useEffect(() => {
-//   if (chapterIdStatus > 0) {
-//     const chapterId = chapterIdStatus;
-
-//     // Map API step to setup step
-//     const getSetupStepFromCurrentStep = (currentStep) => {
-//       if (
-//         [
-//           "validation",
-//           "plan_check",
-//           "plan_update",
-//           "topic_preparation",
-//         ].includes(currentStep)
-//       ) {
-//         return 1;
-//       }
-//       if (["crq_generation", "clt_generation"].includes(currentStep)) {
-//         return 2;
-//       }
-//       if (["pe_generation"].includes(currentStep)) {
-//         return 3;
-//       }
-//       if (["complete"].includes(currentStep)) {
-//         return 4;
-//       }
-//       return 1; // default to step 1
-//     };
-
-//     const pollStatus = async () => {
-//       try {
-//         const res = await axiosInstance.get(
-//           `/studentapis/get_chapter_start_status?chapter_id=${chapterId}`
-//         );
-//         const data = res.data.data;
-//         console.log("get_chapter_start_status:", data);
-
-//         // Dynamically set setup popup and step
-//         if (data?.current_step) {
-//           setShowSetupPopup(true);
-//           setCurrentSetupStep(getSetupStepFromCurrentStep(data.current_step));
-//           setSetupProgress(setupSteps[getSetupStepFromCurrentStep(data.current_step) - 1].progress);
-//         }
-//         // Optionally, close popup if complete
-//       if (data?.current_step && data?.current_step?.toLowerCase() === "complete") {
-//         setTimeout(() => setShowSetupPopup(false), 1000);
-//       }
-//       } catch (err) {
-//         console.error("get_chapter_start_status error:", err);
-//       }
-//     };
-
-//     const interval = setInterval(() => {
-//       pollStatus();
-//     }, 3000);
-
-//     // Call immediately on mount
-//     pollStatus();
-
-//     return () => clearInterval(interval);
-//   }
-// }, [chapterIdStatus]);
-
-// useEffect(() => {
-//   if (chapterIdStatus > 0) {
-//     const chapterId = chapterIdStatus;
-
-//     const pollStatus = async () => {
-//       try {
-//         const res = await axiosInstance.get(`/studentapis/get_chapter_start_status?chapter_id=${chapterId}`);
-//         console.log("get_chapter_start_status:", res.data);
-//         setShowSetupPopup(true);
-//       } catch (err) {
-//         console.error("get_chapter_start_status error:", err);
-//       }
-//     };
-
-//     const interval = setInterval(() => {
-//       pollStatus();
-//     }, 3000);
-
-//     // Call immediately on mount
-//     pollStatus();
-
-//     return () => clearInterval(interval);
-//   }
-// }, [chapterIdStatus]);
-
-
 const handleContinueChapter = async () => {
   const chapterId = btcPopupStartChapterDetails?.chapter_id;
     // || chapterIdStatus;
@@ -449,57 +335,57 @@ setChapterIdStatus(chapterId);
         school_id: studentId?.school_id,
       });
 
-      const handleCardClick = async (courseId, sectionId) => {
-        try {
-          const response = await axiosInstance.post(
-            "studentapis/update_subject_card",
-            {
-              section_id: sectionId,
-              course_id: Number(courseId),
-            }
-          );
-          setReCallCard((prevValue) => (prevValue == 1 ? 0 : 1));
-        } catch (error) {
-          showApiError(`/studentapis/update_subject_card`, error, {
-            section_id: sectionId,
-            course_id: Number(courseId),
-          });
-          if (error.response) {
-            console.error("API call failed:", error.response.status);
-          } else {
-            console.error("Error making API call:", error.message);
-          }
-        } finally {
-          setIsLoader(false);
-        }
-      };
-      handleCardClick(courseId, studentId?.section_id);
-      if (response.status == 200) {
-        setNewCourseId(Number(courseId));
-        setProgressCall((prev) => (prev == 0 ? 1 : 0));
-        console.log("Chapter started successfully:", response);
+      // const handleCardClick = async (courseId, sectionId) => {
+      //   try {
+      //     const response = await axiosInstance.post(
+      //       "studentapis/update_subject_card",
+      //       {
+      //         section_id: sectionId,
+      //         course_id: Number(courseId),
+      //       }
+      //     );
+      //     setReCallCard((prevValue) => (prevValue == 1 ? 0 : 1));
+      //   } catch (error) {
+      //     showApiError(`/studentapis/update_subject_card`, error, {
+      //       section_id: sectionId,
+      //       course_id: Number(courseId),
+      //     });
+      //     if (error.response) {
+      //       console.error("API call failed:", error.response.status);
+      //     } else {
+      //       console.error("Error making API call:", error.message);
+      //     }
+      //   } finally {
+      //     setIsLoader(false);
+      //   }
+      // };
+      // handleCardClick(courseId, studentId?.section_id);
+      // if (response.status == 200) {
+      //   setNewCourseId(Number(courseId));
+      //   setProgressCall((prev) => (prev == 0 ? 1 : 0));
+      //   console.log("Chapter started successfully:", response);
 
-        const fetchUserDetails = async () => {
-          try {
-            // If no cached data, make API call
-            const response = await axiosInstance.get(
-              "/studentapis/fetch_user_detail"
-            );
-            if (response?.data?.status?.toLowerCase() == "success") {
-              // Store in localStorage
-              localStorage.setItem(
-                "userData",
-                JSON.stringify(response.data.data)
-              );
-              setUserData(response.data.data);
-            }
-          } catch (err) {
-            showApiError(`/studentapis/fetch_user_detail`, err);
-            console.error("Error fetching user details:", err);
-          }
-        };
-        fetchUserDetails();
-      }
+      //   const fetchUserDetails = async () => {
+      //     try {
+      //       // If no cached data, make API call
+      //       const response = await axiosInstance.get(
+      //         "/studentapis/fetch_user_detail"
+      //       );
+      //       if (response?.data?.status?.toLowerCase() == "success") {
+      //         // Store in localStorage
+      //         localStorage.setItem(
+      //           "userData",
+      //           JSON.stringify(response.data.data)
+      //         );
+      //         setUserData(response.data.data);
+      //       }
+      //     } catch (err) {
+      //       showApiError(`/studentapis/fetch_user_detail`, err);
+      //       console.error("Error fetching user details:", err);
+      //     }
+      //   };
+      //   fetchUserDetails();
+      // }
     } catch (error) {
       showApiError(`/studentapis/start_chapter_complete`, error, {
         chapter_id: btcPopupStartChapterDetails?.chapter_id,
@@ -884,193 +770,8 @@ setChapterIdStatus(chapterId);
                 </p>
               </div>
             </div>
-
-
-
-
-
 )}
-        {/* {progressData && progressData.data
-          ? progressData.data.map((chapter, index) => {
-              console.log("Chapter Data:", chapter);
-              const totaltopiccount = chapter?.sequence.length;
-              const noAttemptCount = chapter?.sequence?.filter(
-                (topic) => topic == -1
-              ).length;
-              const finalCount = totaltopiccount - noAttemptCount;
 
-              const progressPercentage =
-                totaltopiccount == 0 ? 0 : (finalCount / totaltopiccount) * 100;
-              const validSequence = chapter.sequence.filter((num) =>
-                [0, 1, 2, 3].includes(num)
-              );
-
-              return (
-                <button
-                  key={index}
-                  style={{
-                    textDecoration: "none",
-                    border: "none",
-                    background: "none",
-                    cursor:
-                      chapter.status === "ongoing" ||
-                      chapter.status === "completed"
-                        ? "pointer"
-                        : "",
-                  }}
-                  onClick={() => {
-                    if (
-                      chapter.status === "ongoing" ||
-                      chapter.status === "completed"
-                    ) {
-                      handleChapterClick(chapter);
-                    }
-                  }}
-                >
-                  <div
-                    className={
-                      chapter.status == "upcoming"
-                        ? "progressCardupcoming"
-                        : "progressCard"
-                    }
-                  >
-                    <div style={{ width: "100%", padding: "10px 10px 5px" }}>
-                      <div
-                        style={{
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: "5px",
-                          width: "100%",
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                          }}
-                        >
-                          <span className="chapterTitle">
-                            {chapter.chapter_name}
-                          </span>
-                          {userData?.is_b2c == false ? (
-                            chapter.status !== "upcoming" && (
-                              <div
-                                className={
-                                  chapter.status === "completed"
-                                    ? "statusOngoingcompleted"
-                                    : "statusOngoing"
-                                }
-                              >
-                                {chapter.status == "completed"
-                                  ? "Assigned"
-                                  : "Ongoing"}
-                              </div>
-                            )
-                          ) : chapter.status !== "upcoming" ? (
-                            <div
-                              className={
-                                chapter.status == "completed"
-                                  ? "statusOngoingcompletedBtC"
-                                  : "statusOngoingcompletedBtC"
-                              }
-                            >
-                              {chapter.status == "completed"
-                                ? "Active Chapter"
-                                : "Active Chapter"}
-                            </div>
-                          ) : (
-                            <div
-                              className="b2cStartChapter"
-                              onClick={(e) => {
-                                e.stopPropagation();
-
-                                if (
-                                  userData?.free == true &&
-                                  popUpStatus == true
-                                ) {
-                                  setFreeTrialBtc2(true);
-                                } else {
-                                  if (userData?.is_valid_plan == true) {
-                                    setBtcPopupStartChapterDetails(chapter);
-                                    setBtcPopupStartChapter(true);
-                                  } else {
-                                    if (userData?.subscription_id) {
-                                      setIsSubscriptionEndedPopUp(true);
-                                    } else {
-                                      setFreeTrialBtc2(true);
-                                    }
-                                  }
-                                }
-                              }}
-                            >
-                              Start Chapter
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      {chapter.status !== "upcoming" && (
-                        <>
-                          <p
-                            className="quizInfo"
-                            style={{ textAlign: "left", margin: "0px" }}
-                          >
-                            {chapter.total_activity_completion} /{" "}
-                            {chapter.total_activity} Topics Attempted{" "}
-                          </p>
-                        </>
-                      )}
-                    </div>
-                    <div className="progressChapterContent">
-                      {validSequence.length > 0 ? (
-                        <div
-                          className="progressChapterTreeBox"
-                          style={{
-                            width: `${progressPercentage}%`,
-                          }}
-                        >
-                          {validSequence.map((num, i) => (
-                            <div
-                              key={i}
-                              style={{
-                                display: "flex",
-                                justifyContent: "center",
-                                alignItems: "center",
-                                flex: 1,
-                              }}
-                            >
-                              <Image
-                                src={imageMap[num]}
-                                alt="progress stage"
-                                width={30}
-                                height={30}
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <div style={{ minHeight: "30px" }}></div>
-                      )}
-
-                      <div className="progress-flowerbar-background">
-                        <div
-                          className="progress-flowerbar-fill"
-                          style={{ width: `${progressPercentage}%` }}
-                        ></div>
-                      </div>
-
-                      <div className="std-progress-bar">
-                        <div
-                          className="progress-fill"
-                          style={{ width: `${progressPercentage}%` }}
-                        ></div>
-                      </div>
-                    </div>
-                  </div>
-                </button>
-              );
-            })
-          : ""} */}
         {btcpopupstartchapter == true && popUpStatus == false && (
           <div className="popup-overlay">
             <div
@@ -1329,21 +1030,19 @@ setChapterIdStatus(chapterId);
             />
           </div>
         </div>
-        {/* Step title */}
-        {/* <h3 className="setup-title">
-          {setupSteps[currentSetupStep - 1]?.title}
-        </h3> */}
-        <h3 className="setup-title">
-  {setupSteps[currentSetupStep - 1]?.title}
+<h3 className="setup-title">
+  
+  <span
+    style={{
+      marginLeft: "10px",
+      fontWeight: "bold",
+      animation: "blinker 1s linear infinite"
+    }}
+  >
+    {setupSteps[currentSetupStep - 1]?.title}
   <span style={{ display: "inline-block", minWidth: "1.5em" }}>{blinkingDots}</span>
+  </span>
 </h3>
-            {/* <button
-              className="claim-btn"
-              onClick={() => setShowSetupPopup(false)}
-            >
-              Try Again
-            </button> */}
-
             {(
   setupStatusData?.current_step?.toLowerCase() !== "complete" &&
   Array.isArray(setupStatusData?.error_messages) &&
@@ -1356,16 +1055,10 @@ setChapterIdStatus(chapterId);
     Try Again
   </button>
 )}
-          
       </div>
     </div>
   </div>
 )}
-
-
-
-
-
 
         {isSubscriptionsPopup && (
           <SubscriptionPopup
