@@ -427,14 +427,7 @@ const StudentPerformance = () => {
             const chapter_id = studentData.chapter_id;
             if (class_id && course_id && student_id && chapter_id) {
                 const response = await get_student_insights(class_id, course_id, chapter_id, student_id, 0, insightType);
-                // if (response?.status === "success" && response.data) {
-                //     response.data.chapter_id = chapter_id;
-                //     setInsightsData(response.data);
-                // } else {
-                //     console.error("Error fetching student insights:", response?.message || "Unknown error");
-                // }
                 if (response?.status === "success" && response.data) {
-                // Ensure chapter_id is properly set in the response data
                 const updatedInsightsData = {
                     ...response.data,
                     chapter_id: parseInt(chapter_id) // Ensure it's a number

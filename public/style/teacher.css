@@ -4550,7 +4550,7 @@ mjx-mtd {
 
 .insights-content {
   position: relative;
-  padding: 20px 0;
+  padding-bottom: 20px;
   z-index: 1;
   min-height: 100vh; /* Ensures the container takes full viewport height */
 }
