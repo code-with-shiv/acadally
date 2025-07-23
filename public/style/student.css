@@ -7112,7 +7112,9 @@ margin: 20px 0;
 /* ================================================= */
 
 
-
+@keyframes blinker {
+  50% { opacity: 0; }
+}
 @media only screen and (max-width:1000px) {
     /* For tablet */
 
