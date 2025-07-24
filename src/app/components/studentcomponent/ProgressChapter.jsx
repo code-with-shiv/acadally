@@ -1707,7 +1707,7 @@ const[topicidResource,settopicidResource] = useState(0);
       </div>
 
       <div className="progress-chapter-right-container">
-        {progressChapterDataTab?.data?.crq_test_id == 0 && (
+        {progressChapterDataTab?.data?.crq_test_id == 0 && progressChapterDataTab?.data?.is_crq_available == true && (
           <div
             className="progress-card-report"
             onClick={() => {
@@ -1741,7 +1741,7 @@ const[topicidResource,settopicidResource] = useState(0);
             </div>
           </div>
         )}
-        {progressChapterDataTab?.data?.clt_test_id == 0 && (
+        {progressChapterDataTab?.data?.clt_test_id == 0 && progressChapterDataTab?.data?.is_clt_available == true && (
           <div
             className="progress-card-report"
             onClick={() => {
