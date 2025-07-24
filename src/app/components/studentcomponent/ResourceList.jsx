@@ -32,6 +32,13 @@ import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/Su
 import { useSubscriptionPayment } from "../../components/studentcomponent/studentapi/useSubscriptionPayment";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import UpgradeAcadally from "../../../../public/images/studentimg/upgradeAcadally.svg";
+import Feature1 from "../../../../public/images/studentimg/Feature1.svg";
+import Feature2 from "../../../../public/images/studentimg/Feature2.svg";
+import Feature3 from "../../../../public/images/studentimg/Feature3.svg";
+import Feature4 from "../../../../public/images/studentimg/Feature4.svg";
+import Link from "next/link";
+
 const ResourceList = ({
   resourceData,
   topicName,
@@ -83,7 +90,7 @@ const ResourceList = ({
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
-
+  const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
       setPlanData(plan);
@@ -710,8 +717,8 @@ const ResourceList = ({
             </div>
 
             {/* {resourceData?.data[0]?.is_valid_plan == true && ( */}
-            {resourceData?.data[0]?.video_count > 0 &&
-              resourceData?.data[0]?.is_valid_plan && (
+            {/* {resourceData?.data[0]?.video_count > 0 &&
+              resourceData?.data[0]?.is_valid_plan && ( */}
                 <div className="resourcesContainerTopic">
                   <div style={{ display: "flex", alignItems: "center" }}>
                     <Image
@@ -770,7 +777,7 @@ const ResourceList = ({
                     </div>
                   </div>
                 </div>
-              )}
+              {/* )} */}
 
             {resourceData?.data[0]?.review_card?.length > 0 && (
               <div className="resourcesContainerTopic">
@@ -924,12 +931,85 @@ const ResourceList = ({
               </div>
 
               <div className="popup-footer">
-                <button className="understood-btn">Upgrade</button>
+                <button className="understood-btn" onClick={()=>{setShowUpgradePopup(false);setAcadAllyProPopup(true);}}>Upgrade</button>
               </div>
             </div>
           </div>
         )}
 
+
+{acadAllyProPopup && (
+        <div className="modal-overlay">
+          <div className="b2c-subscription-action">
+            <div className="popup-header">
+              <h2></h2>
+              <button
+                className="close-btn"
+                style={{ top: "0px" }}
+                onClick={() => {setAcadAllyProPopup(false)}}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <Image
+              src={UpgradeAcadally}
+              alt="PlantPopup"
+            />
+            <h3 className="upgrade-description">
+              Achieving mastery is about to become a lot <span style={{color: "#FF8A00"}}>easier</span> with access to all premium content and features.
+            </h3>
+            <div className="features-container">
+              <h3 className="features-title">With Pro, You Can:</h3>
+              <div className="feature-item">
+                <Image src={Feature1} alt="Video Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Get Unlimited Video Access</h4>
+                  <p className="feature-description">All concepts, anytime, anywhere</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature2} alt="Clock Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Rewatch Anytime</h4>
+                  <p className="feature-description">Learn at your pace, revisit when needed</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature3} alt="Brain Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Achieve Stronger Conceptual Clarity</h4>
+                  <p className="feature-description">Visual learning that stays with you</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature4} alt="Calendar Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">1-Year Validity</h4>
+                  <p className="feature-description">Continuous access throughout the school year</p>
+                </div>
+              </div>
+              <p className="terms-text">
+                By proceeding, you agree to our <span className="terms-link">
+                  <Link style={{ color: "#ff8a00" }}
+                                  href={"/login/term"}
+                                  className="policy-link"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  Terms and Conditions
+                                </Link>
+                  </span>.
+              </p>
+            </div>
+
+            <div className="popup-footer">
+              <button className="understood-btn">
+                Buy Now
+              </button>
+            </div>
+          </div>
+        </div>
+)}
         {/* <div className="success-popup-overlay">
           <div className="success-popup" style={{ width: "450px" }}>
             <div className="success-popup-content">

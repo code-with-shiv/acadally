@@ -542,13 +542,14 @@ const BoosterRemedial = ({
               </span>
 
               {/* {paaData?.data?.review && ( */}
-              {/* <span
+               <span
                 onClick={() => handletopicressourcesback()}
                 style={{ cursor: "pointer" }}
               >
                 <Image src={Resourcebox} alt="plant" width={25} height={25} />
-              </span> */}
-              {/* )} */}
+              </span> 
+               {/* )} */}
+
             </div>
           </div>
         </div>
@@ -716,10 +717,12 @@ const BoosterRemedial = ({
                           )}
                         </div>
 
-                        <div>
-                          {group?.enable == false && (
+                        <div
+                          onClick={() => { group?.enable == true ? handletopicressourcesback() : null }}
+                          style={{ cursor: group?.enable == true ? "pointer" : "not-allowed" }}>
+                          {group?.enable == false ? (
                             <Image src={LockedPaa} width={30} height={30} />
-                          )}
+                          ) : (<Image src={Resourcebox} width={30} height={30}/>)}
                         </div>
                       </div>
                       <p className="topcard-txt">
@@ -864,14 +867,16 @@ const BoosterRemedial = ({
                                       </button>
                                     )}
                                   </div>
-                                  <div>
-                                    {item?.enable == false && (
+                                  <div
+                          onClick={() => { item?.enable == true ? handletopicressourcesback() : null }}
+                          style={{ cursor: item?.enable == true ? "pointer" : "not-allowed" }}>
+                                    {item?.enable == false ? (
                                       <Image
                                         src={LockedPaa}
                                         width={30}
                                         height={30}
                                       />
-                                    )}
+                                    ):(<Image src={Resourcebox} width={30} height={30}/>)}
                                   </div>
                                 </div>
 
@@ -1011,14 +1016,16 @@ const BoosterRemedial = ({
                                     )}
                                   </div>
 
-                                  <div>
-                                    {item?.enable == false && (
+                                  <div
+                          onClick={() => { item?.enable == true ? handletopicressourcesback() : null }}
+                          style={{ cursor: item?.enable == true ? "pointer" : "not-allowed" }}>
+                                    {item?.enable == false ? (
                                       <Image
                                         src={LockedPaa}
                                         width={30}
                                         height={30}
                                       />
-                                    )}
+                                    ):(<Image src={Resourcebox} width={30} height={30}/>)}
                                   </div>
                                 </div>
                                 <p className="topcard-txt">{item.lu_name}</p>
@@ -1174,16 +1181,16 @@ const BoosterRemedial = ({
                                             )}
                                           </div>
 
-                                          <div>
-                                            {/* Resourcebox
-LockedPaa */}
-                                            {itemchild?.enable == false && (
+                                          <div
+                          onClick={() => { itemchild?.enable == true ? handletopicressourcesback() : null }}
+                          style={{ cursor: itemchild?.enable == true ? "pointer" : "not-allowed" }}>
+                                            {itemchild?.enable == false ? (
                                               <Image
                                                 src={LockedPaa}
                                                 width={30}
                                                 height={30}
                                               />
-                                            )}
+                                            ):(<Image src={Resourcebox} width={30} height={30}/>)}
                                           </div>
                                         </div>
                                         <p className="topcard-txt">
@@ -1334,14 +1341,16 @@ LockedPaa */}
                                             )}
                                           </div>
 
-                                          <div>
-                                            {itemchild?.enable == false && (
+                                          <div
+                          onClick={() => { itemchild?.enable == true ? handletopicressourcesback() : null }}
+                          style={{ cursor: itemchild?.enable == true ? "pointer" : "not-allowed" }}>
+                                            {itemchild?.enable == false ? (
                                               <Image
                                                 src={LockedPaa}
                                                 width={30}
                                                 height={30}
                                               />
-                                            )}
+                                            ):(<Image src={Resourcebox} width={30} height={30}/>)}
                                           </div>
                                         </div>
                                         <p className="topcard-txt">
@@ -1518,14 +1527,16 @@ LockedPaa */}
                                                     )}
                                                   </div>
 
-                                                  <div>
-                                                    {sub?.enable == false && (
+                                                  <div
+                          onClick={() => { sub?.enable == true ? handletopicressourcesback() : null }}
+                          style={{ cursor: sub?.enable == true ? "pointer" : "not-allowed" }}>
+                                                    {sub?.enable == false ? (
                                                       <Image
                                                         src={LockedPaa}
                                                         width={30}
                                                         height={30}
                                                       />
-                                                    )}
+                                                    ):(<Image src={Resourcebox} width={30} height={30}/>)}
                                                   </div>
                                                 </div>
                                                 <p className="topcard-txt">
@@ -1696,14 +1707,16 @@ LockedPaa */}
                                                     )}
                                                   </div>
 
-                                                  <div>
-                                                    {sub?.enable == false && (
+                                                  <div
+                          onClick={() => { sub?.enable == true ? handletopicressourcesback() : null }}
+                          style={{ cursor: sub?.enable == true ? "pointer" : "not-allowed" }}>
+                                                    {sub?.enable == false ? (
                                                       <Image
                                                         src={LockedPaa}
                                                         width={30}
                                                         height={30}
                                                       />
-                                                    )}
+                                                    ):(<Image src={Resourcebox} width={30} height={30}/>)}
                                                   </div>
                                                 </div>
                                                 <p className="topcard-txt">
