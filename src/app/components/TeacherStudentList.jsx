@@ -2070,7 +2070,7 @@ const ActionMenu = ({
     if (matchString == confirmText) {
       try {
         let data = {
-          user_ids: [userid],
+          user_ids: [parseInt(userid)],
           action: typeDelete.toUpperCase(),
         };
         // Make the API call with axios
