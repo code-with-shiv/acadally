@@ -152,14 +152,17 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsloader(true);
-    const dobEpoch = Math.floor(new Date(dob).getTime() / 1000);
+   const data = {
+  gender: gender,
+};
 
-    const data = {
-      date_of_birth: dobEpoch,
-      gender: gender,
-      // first_name: firstName,
-      // last_name: lastName,
-    };
+if (dob) {
+  const dobEpoch = Math.floor(new Date(dob).getTime() / 1000);
+  // Only add if dob is a valid date
+  if (!isNaN(dobEpoch)) {
+    data.date_of_birth = dobEpoch;
+  }
+}
 
     try {
       const response = await axiosInstance.patch("onboarding/student/", data, {
@@ -1091,7 +1094,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                 {apiType == "email" ? "email id" : "phone number"}
               </p>
               <p className="otp-email">
-                {email} | {phoneNumber}
+                {subjectData?.data?.email} | {apiType == 'mobile_number' ? phoneNumber : subjectData?.data?.phone_number}
               </p>
             </div>
 
