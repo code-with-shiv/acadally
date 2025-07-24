@@ -23,6 +23,7 @@ import  TermsPage from "../../components/studentcomponent/TermsPage";
 // Import the necessary CSS files
 import "owl.carousel/dist/assets/owl.carousel.css";
 import "owl.carousel/dist/assets/owl.theme.default.css";
+import Link from "next/link";
 
 // Dynamic import of jQuery
 const loadJQueryAndOwlCarousel = async () => {
@@ -939,19 +940,22 @@ const handleChange = (e, index) => {
                               {currentStep === 6 && (
                                 <div className="terms-text">
                                   By Signing Up, you agree to our 
-                                  <a href="/privacy-policy" className="policy-link">
+                                  <Link href={"/login/term?id=0"} 
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="policy-link">
                                     {" "}
                                     Privacy Policy
-                                  </a>{" "}
+                                  </Link>{" "}
                                   and
-                                 <a
-                                  href={"/term"}
+                                 <Link
+                                  href={"/login/term?id=1"}
                                   className="policy-link"
                                   target="_blank"
                                   rel="noopener noreferrer"
                                 >
                                   Terms and Conditions
-                                </a>
+                                </Link>
                                 </div>
                               )}
                           </>
