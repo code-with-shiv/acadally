@@ -2149,7 +2149,7 @@ const Progress = ({
       </div>
 
       <div className="progress-chapter-right-container">
-        {progressChapterDataTab?.data?.crq_test_id == 0 && progressChapterDataTab?.data?.is_crq_available == 0 && (
+        {progressChapterDataTab?.data?.crq_test_id == 0 && progressChapterDataTab?.data?.is_crq_available == true && (
           <div
             className="progress-card-report"
             onClick={() => {
@@ -2183,7 +2183,7 @@ const Progress = ({
             </div>
           </div>
         )}
-        {progressChapterDataTab?.data?.clt_test_id == 0 && progressChapterDataTab?.data?.is_clt_available == 0 && (
+        {progressChapterDataTab?.data?.clt_test_id == 0 && progressChapterDataTab?.data?.is_clt_available == true && (
           <div
             className="progress-card-report"
             onClick={() => {
