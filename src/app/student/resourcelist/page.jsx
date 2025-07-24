@@ -24,6 +24,7 @@ export default function ProgressChpt() {
   const [decrease, setDecrease] = useState(false);
   const [activeTab, setActiveTab] = useState("");
   const [recallUserApi, setRecallUserApi] = useState(0);
+  const [recallResource, setRecallResource] = useState(0);
   const [studentId, setStudentid] = useState(0);
   const [reCall, setReCall] = useState(0);
   const [coin, setCoin] = useState(false);
@@ -164,7 +165,7 @@ export default function ProgressChpt() {
     };
 
     fetchUserDetails();
-  }, []);
+  }, [recallResource]);
   useEffect(() => {
     // Function to fetch balance data
     const fetchBalance = async () => {
@@ -399,7 +400,7 @@ export default function ProgressChpt() {
     if (courseId && chapterId && sectionId && topicId) {
       fetchResources();
     }
-  }, [courseId, chapterId, sectionId, topicId]); // Dependencies array
+  }, [courseId, chapterId, sectionId, topicId,recallResource]); // Dependencies array
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -497,6 +498,7 @@ export default function ProgressChpt() {
             pageStatus={pageStatus}
             setReCall={setReCall}
             studentId={studentId}
+            setRecallResource={setRecallResource}
           />
         ) : (
           <Loader />

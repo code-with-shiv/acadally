@@ -38,7 +38,11 @@ import Feature2 from "../../../../public/images/studentimg/Feature2.svg";
 import Feature3 from "../../../../public/images/studentimg/Feature3.svg";
 import Feature4 from "../../../../public/images/studentimg/Feature4.svg";
 import Link from "next/link";
+import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
 
+import BlueCloud from "../../../../public/images/studentimg/blueCloud.svg";
+import { useVasSubscriptionPay } from "../../components/studentcomponent/studentapi/useVasSubscriptionPay";
+import Resources from "./Resources";
 const ResourceList = ({
   resourceData,
   topicName,
@@ -57,6 +61,7 @@ const ResourceList = ({
   pageStatus,
   setReCall,
   studentId,
+  setRecallResource
 }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
@@ -91,6 +96,9 @@ const ResourceList = ({
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
   const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
+  const [showPlanPopup, setShowPlanPopup] = useState(false);
+  const [amountGrade, setAmountGrade] = useState(null);
+  const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
       setPlanData(plan);
@@ -110,6 +118,40 @@ const ResourceList = ({
   const handlePlanSelect = (plan) => {
     setSelectedPlan(plan);
   };
+
+
+  const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } = useVasSubscriptionPay({
+  onSuccess: () => {
+    // Handle success (e.g., show a success popup, refresh user data, etc.)
+    // setPlanData(plan);
+    // setSubscribeSuccessfulPopup(true);
+    setResourceSuccessPopUp(true);
+    setShowPlanPopup(false);
+    //  setRecallResource((prev) => (prev === 1 ? 0 : 1));
+    setTimeout(() => {
+  setRecallResource((prev) => (prev === 1 ? 0 : 1));
+  setResourceSuccessPopUp(false);
+}, 1000);
+  },
+  onError: (msg, endpoint, param) => {
+    showApiError(endpoint, msg, param);
+  }
+});
+
+  const handleGetAmountByGrade = async () => {
+  try {
+    setIsloader(true);
+    const response = await axiosInstance.post("/studentapis/get_amount_by_grade");
+    // Handle the response as needed
+    console.log("Amount by grade:", response.data);
+    setAmountGrade(response.data);
+    // You can set state here if you want to show the amount in the UI
+  } catch (error) {
+    // showApiError(`/studentapis/get_amount_by_grade`, error);
+  } finally {
+    setIsloader(false);
+  }
+};
   useEffect(() => {
     // Only add if not already present
     if (!document.getElementById("razorpay-sdk")) {
@@ -552,6 +594,33 @@ const ResourceList = ({
     // Add more cards as needed
   ];
 
+
+  const [timer, setTimer] = useState({
+    hours: "00",
+    minutes: "00",
+    seconds: "00",
+  });
+
+  useEffect(() => {
+    if (!showPlanPopup) return;
+    const updateTimer = () => {
+      const now = new Date();
+      const tomorrow = new Date();
+      tomorrow.setHours(24, 0, 0, 0); // next midnight
+      const diff = tomorrow - now;
+
+      const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, "0");
+      const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, "0");
+      const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+
+      setTimer({ hours, minutes, seconds });
+    };
+
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
+  }, [showPlanPopup]);
+
   const handlePrevDownload = () => {
     setCardAnimation("slide-right");
     setTimeout(() => {
@@ -931,7 +1000,7 @@ const ResourceList = ({
               </div>
 
               <div className="popup-footer">
-                <button className="understood-btn" onClick={()=>{setShowUpgradePopup(false);setAcadAllyProPopup(true);}}>Upgrade</button>
+                <button className="understood-btn" onClick={()=>{handleGetAmountByGrade();setShowUpgradePopup(false);setAcadAllyProPopup(true);}}>Upgrade</button>
               </div>
             </div>
           </div>
@@ -991,7 +1060,7 @@ const ResourceList = ({
               <p className="terms-text">
                 By proceeding, you agree to our <span className="terms-link">
                   <Link style={{ color: "#ff8a00" }}
-                                  href={"/login/term"}
+                                  href={"/login/term?id=1"}
                                   className="policy-link"
                                   target="_blank"
                                   rel="noopener noreferrer"
@@ -1003,14 +1072,15 @@ const ResourceList = ({
             </div>
 
             <div className="popup-footer">
-              <button className="understood-btn">
+              <button className="understood-btn" onClick={() => {setAcadAllyProPopup(false);setShowPlanPopup(true);}}>
                 Buy Now
               </button>
             </div>
           </div>
         </div>
 )}
-        {/* <div className="success-popup-overlay">
+{resourceSuccessPopUp && (
+        <div className="success-popup-overlay">
           <div className="success-popup" style={{ width: "450px" }}>
             <div className="success-popup-content">
               <Image src={SuccesPopup} alt="Success Icon" width={300} height={120} />
@@ -1018,8 +1088,196 @@ const ResourceList = ({
                 <p>The Payment receipt has been sent to your Email Id and Mobile Number. </p>
             </div>
           </div>
-        </div> */}
+        </div>
+)}
+{/* {showPlanPopup && (
+<div className="popup-overlay">
+      <div className="b2c-subscription-action">
+        <div className="popup-header" style={{ justifyContent: "flex-start" }}>
+          <h2>Confirm Your Subscription</h2>
+          <button className="close-btn" onClick={()=>{setShowPlanPopup(false)}} >
+            <RxCross2 />
+          </button>
+        </div>
+        <div className="subscription-content">
+            <div className="subscription-card b2byear-card">
+                <div className="card-right">
+                    <div className="pricing-box" style={{textAlign: "center"}}>
+                        <div className="original-price-container">
+                            <span className="original-price">₹2,000</span>
+                            <Image
+                            src={Originalpriceline}
+                            alt="strikethrough"
+                            width={60}
+                            height={8}
+                            className="price-strikethrough-img"
+                            />
+                        </div>
+                        <div className="price-current-container" style={{justifyContent: "center"}}>
+                            <div className="current-price">₹999</div>
+                        </div>
+                    </div>
+                </div>
+                <div className="subscription-card-left">
+                    <div className="discount-cloud-container">
+                         <div className="cloud-background-with-image">
+                            <Image 
+                                src={BlueCloud}
+                                alt="Cloud Background" 
+                                width={60}
+                                height={30}
+                                className="cloud-background-img"
+                            />
+                            <div className="discount-content">
+                                <div className="discount-percentage">50%</div>
+                                <div className="discount-text">Discount</div>
+                            </div>
+                        </div>
+                        <div className="countdown-timer">
+                        <div className="timer-box">
+                            <div className="timer-number">00</div>
+                        </div>
+                        <div className="timer-separator">:</div>
+                        <div className="timer-box">
+                            <div className="timer-number">23</div>
+                        </div>
+                        <div className="timer-separator">:</div>
+                        <div className="timer-box">
+                            <div className="timer-number">59</div>
+                        </div>
+                        <div className="timer-separator">:</div>
+                        <div className="timer-box">
+                            <div className="timer-number">59</div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
+            <div className="order-summary-container">
+                <h4 className="order-summary-header">Order Summary</h4>
+                <div className="order-summary-content">
+                <div className="order-summary-item">
+                    <span className="order-item-label">Acadally Pro</span>
+                    <span className="order-item-price">Rs. 2,000</span>
+                </div>
+                <div className="order-summary-item">
+                    <span className="order-item-label">Limited Time Discount</span>
+                    <span className="order-item-price order-item-discount">-Rs. 1,001</span>
+                </div>
+                <div className="order-summary-item">
+                    <span className="order-total-label">Total</span>
+                    <span className="order-total-price">Rs. 999</span>
+                </div>
+                </div>
+            </div>
+
+        </div>
+        <div className="popup-footer">
+          <button className="understood-btn" >Pay Now</button>
+        </div>
+      </div>
+    </div>
+
+)} */}
+
+{showPlanPopup && (
+  <div className="popup-overlay">
+    <div className="b2c-subscription-action">
+      <div className="popup-header" style={{ justifyContent: "flex-start" }}>
+        <h2>Confirm Your Subscription</h2>
+        <button className="close-btn" onClick={() => setShowPlanPopup(false)}>
+          <RxCross2 />
+        </button>
+      </div>
+      <div className="subscription-content">
+        <div className="subscription-card b2byear-card">
+          <div className="card-right">
+            <div className="pricing-box" style={{ textAlign: "center" }}>
+              <div className="original-price-container">
+                <span className="original-price">
+                  ₹{amountGrade?.data?.total_amount ?? 2000}
+                </span>
+                <Image
+                  src={Originalpriceline}
+                  alt="strikethrough"
+                  width={60}
+                  height={8}
+                  className="price-strikethrough-img"
+                />
+              </div>
+              <div className="price-current-container" style={{ justifyContent: "center" }}>
+                <div className="current-price">
+                  ₹{amountGrade?.data?.final_amount ?? 999}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="subscription-card-left">
+            <div className="discount-cloud-container">
+              <div className="cloud-background-with-image">
+                <Image
+                  src={BlueCloud}
+                  alt="Cloud Background"
+                  width={60}
+                  height={30}
+                  className="cloud-background-img"
+                />
+                <div className="discount-content">
+                  <div className="discount-percentage">
+                    {amountGrade?.data?.discount_percent ?? 50}%
+                  </div>
+                  <div className="discount-text">Discount</div>
+                </div>
+              </div>
+              <div className="countdown-timer">
+                  <div className="timer-box">
+                    <div className="timer-number">{timer.hours}</div>
+                  </div>
+                  <div className="timer-separator">:</div>
+                  <div className="timer-box">
+                    <div className="timer-number">{timer.minutes}</div>
+                  </div>
+                  <div className="timer-separator">:</div>
+                  <div className="timer-box">
+                    <div className="timer-number">{timer.seconds}</div>
+                  </div>
+                </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="order-summary-container">
+          <h4 className="order-summary-header">Order Summary</h4>
+          <div className="order-summary-content">
+            <div className="order-summary-item">
+              <span className="order-item-label">Acadally Pro</span>
+              <span className="order-item-price">
+                Rs. {amountGrade?.data?.total_amount ?? 2000}
+              </span>
+            </div>
+            <div className="order-summary-item">
+              <span className="order-item-label">Limited Time Discount</span>
+              <span className="order-item-price order-item-discount">
+                -Rs. {amountGrade?.data?.discount_amount ?? 1001}
+              </span>
+            </div>
+            <div className="order-summary-item">
+              <span className="order-total-label">Total</span>
+              <span className="order-total-price">
+                Rs. {amountGrade?.data?.final_amount ?? 999}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="popup-footer">
+        <button className="understood-btn" onClick={handleVasPayNow}
+    disabled={isVasApiLoader}>Pay Now</button>
+      </div>
+    </div>
+  </div>
+)}
         {showAttemptPopup && (
           <div className="popup-overlay">
             <div
@@ -1507,8 +1765,7 @@ const ResourceList = ({
             </button>
           </div>
         )}
-
-        {isLoader || isApiLoader ? <Loader /> : ""}
+        {isLoader || isApiLoader || isVasApiLoader ? <Loader /> : ""}
       </div>
     </>
   );
