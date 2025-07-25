@@ -47,6 +47,8 @@ const HomeAssignedChapter = ({
   freeTrialBtc1,
   freeTrialBtc,
   studentId,
+  setFreeTrialBtc,
+  setFreeTrialBtc1
 }) => {
   const router = useRouter();
   const [isLoader, setIsLoader] = useState(false);
@@ -96,8 +98,8 @@ const HomeAssignedChapter = ({
   const [isBoosterchapterName, setIsBoosterchapterName] = useState("");
   const [isBoosterheading, setIsBoosterheading] = useState("");
   const [isBoosterVersion, setIsBoosterVersion] = useState(0);
-  const [freeTrialBtcNew1, setFreeTrialBtcNew1] = useState(false);
-  const [freeTrialBtcNew, setFreeTrialBtcNew] = useState(false);
+  // const [freeTrialBtcNew1, setFreeTrialBtcNew1] = useState(false);
+  // const [freeTrialBtcNew, setFreeTrialBtcNew] = useState(false);
   const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
     useState(false);
   const [showPopup, setShowPopup] = useState({
@@ -195,25 +197,25 @@ const HomeAssignedChapter = ({
     }
   };
 
-  useEffect(() => {
-    if (freeTrialBtc1 == true) {
-      console.log("Free Trial BTC 1 is true");
-      setFreeTrialBtcNew1(true);
-    } else {
-      console.log("Free Trial BTC 1 is false");
-      setFreeTrialBtcNew1(false);
-    }
-  }, [freeTrialBtc1]);
+  // useEffect(() => {
+  //   if (freeTrialBtc1 == true) {
+  //     console.log("Free Trial BTC 1 is true");
+  //     setFreeTrialBtcNew1(true);
+  //   } else {
+  //     console.log("Free Trial BTC 1 is false");
+  //     setFreeTrialBtcNew1(false);
+  //   }
+  // }, [freeTrialBtc1]);
 
-  useEffect(() => {
-    if (freeTrialBtc == true) {
-      console.log("Free Trial BTC is true");
-      setFreeTrialBtcNew(true);
-    } else {
-      console.log("Free Trial BTC is false");
-      setFreeTrialBtcNew(false);
-    }
-  }, [freeTrialBtc]);
+  // useEffect(() => {
+  //   if (freeTrialBtc == true) {
+  //     console.log("Free Trial BTC is true");
+  //     setFreeTrialBtcNew(true);
+  //   } else {
+  //     console.log("Free Trial BTC is false");
+  //     setFreeTrialBtcNew(false);
+  //   }
+  // }, [freeTrialBtc]);
 
   useEffect(() => {
     // Only add if not already present
@@ -371,7 +373,7 @@ const HomeAssignedChapter = ({
         } else {
           if (is_submit === false) {
             if (user?.subscription_id == null) {
-              setFreeTrialBtcNew1(true);
+              setFreeTrialBtc1(true);
             } else {
               setIsSubscriptionEndedPopUp(true);
             }
@@ -1577,7 +1579,7 @@ const HomeAssignedChapter = ({
         </div>
       )}
 
-      {freeTrialBtcNew && (
+      {freeTrialBtc && (
         <div className="modal-overlay">
           <div className="b2c-modalPopup">
             <div className="popup-header">
@@ -1585,7 +1587,7 @@ const HomeAssignedChapter = ({
               <button
                 className="close-btn"
                 style={{ top: "0px" }}
-                onClick={() => setFreeTrialBtcNew(false)}
+                onClick={() => setFreeTrialBtc(false)}
               >
                 <RxCross2 />
               </button>
@@ -1631,7 +1633,7 @@ const HomeAssignedChapter = ({
                   }
                   setSelectedPlan(highestPlan);
                   setIsSubscriptionsPopup(true);
-                  setFreeTrialBtcNew(false);
+                  setFreeTrialBtc(false);
                 }}
               >
                 Subscribe Now
@@ -1648,7 +1650,7 @@ const HomeAssignedChapter = ({
           loading={isLoaderApi}
         />
       )}
-      {freeTrialBtcNew1 && (
+      {freeTrialBtc1 && (
         <div className="modal-overlay">
           <div className="b2c-modalPopup">
             <div className="popup-header">
@@ -1656,7 +1658,7 @@ const HomeAssignedChapter = ({
               <button
                 className="close-btn"
                 style={{ top: "0px" }}
-                onClick={() => setFreeTrialBtcNew1(false)}
+                onClick={() => setFreeTrialBtc1(false)}
               >
                 <RxCross2 />
               </button>
@@ -1701,7 +1703,7 @@ const HomeAssignedChapter = ({
                   }
                   setSelectedPlan(highestPlan);
                   setIsSubscriptionsPopup(true);
-                  setFreeTrialBtcNew1(false);
+                  setFreeTrialBtc1(false);
                 }}
               >
                 Subscribe Now
