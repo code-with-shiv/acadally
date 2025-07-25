@@ -16,6 +16,8 @@ export default function Paa() {
   const resourceValueparam = searchParams.get("resourceValue");
   const [pageStatus, setPageStatus] = useState("");
   const pagestatusparam = searchParams.get("pagestatus");
+  const lu_idparam = searchParams.get("lu_id");
+          const [luId, setsetluId] = useState(0);
   const [resourceValue, setResourceValue] = useState(0);
   const [userData, setUserData] = useState([]);
   useEffect(() => {
@@ -51,6 +53,7 @@ export default function Paa() {
         startpaaValue={startpaaValue}
         resourceValue={resourceValue}
         pageStatus={pageStatus}
+        luId={luId}
       />
     </div>
   );

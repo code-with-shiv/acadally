@@ -45,6 +45,7 @@ const BoosterRemedial = ({
   resourceValue,
   pageStatus,
   showStaticpopup,
+  luId
 }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
@@ -290,9 +291,11 @@ const BoosterRemedial = ({
           (user?.is_valid_plan === true && user?.is_b2c === true)
         ) {
           setIsloader(true);
-          router.push(
-            `/student/boosterquiz?home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-          );
+          // router.push(
+          //   `/student/boosterquiz?home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
+          // );
+          const url = `/student/boosterquiz?home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
+            router.push(url);
         } else {
           if (user?.subscription_id == null) {
             setFreeTrialBtcNew1(true);
@@ -389,26 +392,45 @@ const BoosterRemedial = ({
         `/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}`
       );
     } else if (homeId == 3) {
-      router.push(
-        `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}`
-      );
+      
+      // router.push(
+      //   `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}`
+      // );
+      const url = `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}${luId ? `&lu_id=${luId}` : ""}`;
+router.push(url);
+
     } else {
       router.push(`/student/`);
     }
   };
 
-  const handletopicressourcesback = () => {
-    setIsloader(true);
-    router.push(
-      `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}&pagestatus=booster`
-    );
-  };
+  const handletopicressourcesback = (lu_id = null) => {
+  setIsloader(true);
+  const baseUrl = `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}&pagestatus=booster`;
+
+  const url = lu_id ? `${baseUrl}&lu_id=${lu_id}` : baseUrl;
+  router.push(url);
+};
+  // const handletopicressourcesback = (lu_id = null) => {
+
+  //   setIsloader(true);
+  //   if (lu_id) {
+  //     router.push(
+  //     `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}&pagestatus=booster&lu_id=${lu_id}`
+  //   );
+  //   }
+  //   router.push(
+  //     `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}&pagestatus=booster`
+  //   );
+  // };
 
   const handleReview = () => {
     setIsloader(true);
-    router.push(
-      `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-    );
+    // router.push(
+    //   `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
+    // );
+    const url = `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
+router.push(url);
   };
 
   const quizlength = paaData?.data?.booster_module?.length || 0;
@@ -718,7 +740,7 @@ const BoosterRemedial = ({
                         </div>
 
                         <div
-                          onClick={() => { group?.enable == true ? handletopicressourcesback() : null }}
+                          onClick={() => { group?.enable == true ? handletopicressourcesback(group.lu_id) : null }}
                           style={{ cursor: group?.enable == true ? "pointer" : "not-allowed" }}>
                           {group?.enable == false ? (
                             <Image src={LockedPaa} width={30} height={30} />
@@ -868,7 +890,7 @@ const BoosterRemedial = ({
                                     )}
                                   </div>
                                   <div
-                          onClick={() => { item?.enable == true ? handletopicressourcesback() : null }}
+                          onClick={() => { item?.enable == true ? handletopicressourcesback(item.lu_id) : null }}
                           style={{ cursor: item?.enable == true ? "pointer" : "not-allowed" }}>
                                     {item?.enable == false ? (
                                       <Image
@@ -1017,7 +1039,7 @@ const BoosterRemedial = ({
                                   </div>
 
                                   <div
-                          onClick={() => { item?.enable == true ? handletopicressourcesback() : null }}
+                          onClick={() => { item?.enable == true ? handletopicressourcesback(item.lu_id) : null }}
                           style={{ cursor: item?.enable == true ? "pointer" : "not-allowed" }}>
                                     {item?.enable == false ? (
                                       <Image
@@ -1182,7 +1204,7 @@ const BoosterRemedial = ({
                                           </div>
 
                                           <div
-                          onClick={() => { itemchild?.enable == true ? handletopicressourcesback() : null }}
+                          onClick={() => { itemchild?.enable == true ? handletopicressourcesback(itemchild.lu_id) : null }}
                           style={{ cursor: itemchild?.enable == true ? "pointer" : "not-allowed" }}>
                                             {itemchild?.enable == false ? (
                                               <Image
@@ -1342,7 +1364,7 @@ const BoosterRemedial = ({
                                           </div>
 
                                           <div
-                          onClick={() => { itemchild?.enable == true ? handletopicressourcesback() : null }}
+                          onClick={() => { itemchild?.enable == true ? handletopicressourcesback(itemchild.lu_id) : null }}
                           style={{ cursor: itemchild?.enable == true ? "pointer" : "not-allowed" }}>
                                             {itemchild?.enable == false ? (
                                               <Image
@@ -1528,7 +1550,7 @@ const BoosterRemedial = ({
                                                   </div>
 
                                                   <div
-                          onClick={() => { sub?.enable == true ? handletopicressourcesback() : null }}
+                          onClick={() => { sub?.enable == true ? handletopicressourcesback(sub.lu_id) : null }}
                           style={{ cursor: sub?.enable == true ? "pointer" : "not-allowed" }}>
                                                     {sub?.enable == false ? (
                                                       <Image
@@ -1708,7 +1730,7 @@ const BoosterRemedial = ({
                                                   </div>
 
                                                   <div
-                          onClick={() => { sub?.enable == true ? handletopicressourcesback() : null }}
+                          onClick={() => { sub?.enable == true ? handletopicressourcesback(sub.lu_id) : null }}
                           style={{ cursor: sub?.enable == true ? "pointer" : "not-allowed" }}>
                                                     {sub?.enable == false ? (
                                                       <Image

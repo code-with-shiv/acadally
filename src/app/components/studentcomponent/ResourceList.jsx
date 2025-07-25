@@ -61,7 +61,8 @@ const ResourceList = ({
   pageStatus,
   setReCall,
   studentId,
-  setRecallResource
+  setRecallResource,
+  luId
 }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
@@ -463,9 +464,17 @@ const ResourceList = ({
 
       if (response?.data?.status?.toLowerCase() == "success") {
         localStorage.setItem("paa", JSON.stringify(response.data));
-        router.push(
-          `/student/booster?home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&showstaticpopup=1`
-        );
+        const url = `/student/booster?home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&showstaticpopup=1${luId ? `&lu_id=${luId}` : ""}`;
+router.push(url);
+      //   if(luId) {
+      //     router.push(
+      //       `/student/booster?home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&showstaticpopup=1&lu_id=${luId}`
+      //     );
+      //   }else{
+      //   router.push(
+      //     `/student/booster?home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&showstaticpopup=1`
+      //   );
+      // }
       }
     } catch (error) {
       setIsloader(false);
@@ -507,9 +516,18 @@ const ResourceList = ({
         `/student/reviewquestion?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&home=3&resourceValue=${resourceValue}&topicId=${topicId}&lu_ids=${lu_ids_on_that_topic}&topicname=${topicName}&chapterName=${chapterName}&pagestatus=${pageStatus}&subject=${subjectName}`
       );
     } else if (testType == "PAA") {
-      router.push(
-        `/student/boosterreview?&chapterid=${chapterId}&sectionid=${sectionId}&courseid=${courseId}&topicid=${topicId}&home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`
-      );
+
+      const url = `/student/boosterreview?&chapterid=${chapterId}&sectionid=${sectionId}&courseid=${courseId}&topicid=${topicId}&home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}${luId ? `&lu_id=${luId}` : ""}`;
+      router.push(url);
+    //   if (luId) {
+    //     router.push(
+    //       `/student/boosterreview?&chapterid=${chapterId}&sectionid=${sectionId}&courseid=${courseId}&topicid=${topicId}&home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}&lu_id=${luId}`
+    //     );
+    //   }else{
+    //   router.push(
+    //     `/student/boosterreview?&chapterid=${chapterId}&sectionid=${sectionId}&courseid=${courseId}&topicid=${topicId}&home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`
+    //   );
+    // }
     }
     // Add your review navigation/action logic here
   };

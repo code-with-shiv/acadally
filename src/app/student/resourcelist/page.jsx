@@ -66,8 +66,11 @@ export default function ProgressChpt() {
   const [resourceValue, setResourceValue] = useState(0);
   const resourceValueparam = searchParams.get("resourceValue");
   const pagestatusparam = searchParams.get("pagestatus");
+  const lu_idparam = searchParams.get("lu_id");
+  const [luId, setsetluId] = useState(0);
   const [pageStatus, setPageStatus] = useState("");
-  const [sectionId, setSectionId] = useState(0);
+  
+   const [sectionId, setSectionId] = useState(0);
   const [chapterName, setChapterName] = useState("");
   const [home, setHome] = useState(0);
   // Add this near your other state declarations
@@ -93,6 +96,7 @@ export default function ProgressChpt() {
     schoolidparam ? setSchoolId(schoolidparam) : 0;
     resourceValueparam ? setResourceValue(resourceValueparam) : 0;
     pagestatusparam ? setPageStatus(pagestatusparam) : "";
+    lu_idparam ? setsetluId(lu_idparam) : '';
   }, [
     chapterIdparam,
     courseIdparam,
@@ -105,6 +109,7 @@ export default function ProgressChpt() {
     subjectnameparam,
     resourceValueparam,
     pagestatusparam,
+    lu_idparam,
   ]);
 
   const toggleSidebar = () => {
@@ -379,7 +384,7 @@ export default function ProgressChpt() {
       setIsLoader(true);
       try {
         const response = await axiosInstance.get(
-          `/studentapis/get_resource?course_id=${courseId}&chapter_id=${chapterId}&section_id=${sectionId}&topic_id=${topicId}`
+          `/studentapis/get_resource?course_id=${courseId}&chapter_id=${chapterId}&section_id=${sectionId}&topic_id=${topicId}${luId ? `&lu_id=${luId}` : ""}`
         );
         if (response.status == 200) {
           setResourceData(response.data);
@@ -387,7 +392,7 @@ export default function ProgressChpt() {
         }
       } catch (error) {
         showApiError(
-          `/studentapis/get_resource?course_id=${courseId}&chapter_id=${chapterId}&section_id=${sectionId}&topic_id=${topicId}`,
+          `/studentapis/get_resource?course_id=${courseId}&chapter_id=${chapterId}&section_id=${sectionId}&topic_id=${topicId}${luId ? `&lu_id=${luId}` : ""}`,
           error
         );
         console.error("Error fetching resources:", error);
@@ -400,7 +405,7 @@ export default function ProgressChpt() {
     if (courseId && chapterId && sectionId && topicId) {
       fetchResources();
     }
-  }, [courseId, chapterId, sectionId, topicId,recallResource]); // Dependencies array
+  }, [courseId, chapterId, sectionId, topicId,recallResource,luId]); // Dependencies array
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -499,6 +504,7 @@ export default function ProgressChpt() {
             setReCall={setReCall}
             studentId={studentId}
             setRecallResource={setRecallResource}
+            luId={luId}
           />
         ) : (
           <Loader />
