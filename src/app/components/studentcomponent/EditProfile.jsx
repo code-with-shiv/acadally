@@ -122,14 +122,20 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
     setErrorMessage("");
     setOtp(Array(6).fill(""));
     setIsloader(true);
+   // Build the payload correctly
+  let payload = {
+    student_id: localStorage.getItem("user_id") || 0,
+    session_id: API_SESSION_ID || 2,
+    field: value,
+    action: "generate_otp",
+  };
+
+  if (value == "mobile_number") {
+    payload.value = phoneNumber;
+  }
     try {
       // Call the API to generate OTP for password update
-      await axiosInstance.patch("/onboarding/b2c/profile/update/", {
-        student_id: localStorage.getItem("user_id") || 0,
-        session_id: API_SESSION_ID || 2,
-        field: value,
-        action: "generate_otp",
-      });
+      await axiosInstance.patch("/onboarding/b2c/profile/update/", payload);
       toast.success("OTP sent for password update!");
       setIsOtpOpen(true);
       setShowPasswordPopup(false);
