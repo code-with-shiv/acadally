@@ -639,7 +639,7 @@ export default function StudentWeb() {
       const now = Date.now();
 
       // userData?.free === true &&
-
+      console.log("startTimestampstartTimestamp");
       if (now < endTimestamp) {
         setFreeTrialBtc1(false);
         setFreeTrialBtc(true);
@@ -761,6 +761,8 @@ export default function StudentWeb() {
               freeTrialBtc1={freeTrialBtc1}
               freeTrialBtc={freeTrialBtc}
               studentId={studentId}
+              setFreeTrialBtc={setFreeTrialBtc}
+              setFreeTrialBtc1={setFreeTrialBtc1}
             />
           )}
 
