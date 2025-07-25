@@ -133,6 +133,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   if (value == "mobile_number") {
     payload.value = phoneNumber;
   }
+  
     try {
       // Call the API to generate OTP for password update
       await axiosInstance.patch("/onboarding/b2c/profile/update/", payload);
