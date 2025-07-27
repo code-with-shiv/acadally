@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Prepare1 from "../../../../public/images/studentimg/prepare1.svg";
 import Prepare2 from "../../../../public/images/studentimg/prepare2.svg";
