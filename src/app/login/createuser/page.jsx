@@ -297,6 +297,7 @@ const handleStepSubmit = async (value) => {
   });
 }
 
+
  if (currentStep === 1) {
     setGrade("");
     setBoard("");
