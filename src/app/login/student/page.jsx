@@ -24,7 +24,7 @@ import LoginLeaders from "../../../../public/images/LoginLeaders.svg";
 
 import "owl.carousel/dist/assets/owl.carousel.css";
 import "owl.carousel/dist/assets/owl.theme.default.css";
-
+import moengage from "@moengage/web-sdk";
 // Dynamic import of jQuery
 const loadJQueryAndOwlCarousel = async () => {
   try {
@@ -228,6 +228,9 @@ function Student() {
     }
   }, [submit, username, router]);
 const handleRedirect = () => {
+
+   moengage.track_event('sign_up_clicked');
+
   setIsLoader(true);
   router.push("/login/createuser");
 
