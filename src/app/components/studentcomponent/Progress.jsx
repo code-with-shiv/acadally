@@ -45,6 +45,7 @@ const Progress = ({
   const [btcpopupstartchapter, setBtcPopupStartChapter] = useState(false);
   const [reamingTopics, setReamingTopics] = useState(0);
   const [reamingChapter, setReamingChapter] = useState("");
+  const [reamingChapterId, setReamingChapterId] = useState(0);
   const [popUpStatus, setPopUpStatus] = useState(false);
   const popupStartChapterRef = useRef(null);
   const [btcPopupStartChapterDetails, setBtcPopupStartChapterDetails] =
@@ -433,8 +434,10 @@ setChapterIdStatus(chapterId);
       const remainingTopics =
         latestChapter.total_activity - latestChapter.total_activity_completion;
       const remainingChapterName = latestChapter.chapter_name;
+       const remainingChapterId = latestChapter.chapter_id;
       setReamingTopics(remainingTopics);
       setReamingChapter(remainingChapterName);
+      setReamingChapterId(remainingChapterId);
       console.log("Remaining Topics:", completionPercent);
       if (userData?.is_b2c == true && userData?.subscription_id) {
         if (completionPercent > 50) {
@@ -907,8 +910,11 @@ setChapterIdStatus(chapterId);
                 <button
                   className="yes-btn"
                   onClick={() => {
-                    setBtcPopupStartChapter(false);
-                  }}
+                  setBtcPopupStartChapter(false);
+                  setIsLoader(true);
+                  // Track event or refresh data here if needed
+                  router.push(`/student/progresschapter?chapterid=${reamingChapterId}&courseid=${courseId}`);
+                }}
                 >
                   Yes
                 </button>

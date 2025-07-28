@@ -1,4 +1,7 @@
 import { Inter } from "next/font/google";
+import Script from "next/script";
+import MoengageProvider from "../app/components/MoengageProvider.jsx"; // Create this file
+
 // import "./globals.css";
 import Maintenance from "../app/components/studentcomponent/Maintenance.jsx";
 const inter = Inter({ subsets: ["latin"] });
@@ -14,9 +17,24 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <head>
         <link rel="icon" href="/images/Acadally_Logo_colleps.svg" type="image/svg+xml" />
+        {/* <Script id="moengage-sdk" strategy="beforeInteractive">
+  {`
+    (function(i,s,o,g,r,a,m){i['MoengageObject']=r;
+    i[r]=i[r]||function(){(i[r].q=i[r].q||[]).push(arguments)};
+    a=s.createElement(o), m=s.getElementsByTagName(o)[0];
+    a.async=1; a.src=g; m.parentNode.insertBefore(a,m)
+    })(window,document,'script','https://cdn.moengage.com/webpush/moe_webSdk.min.latest.js','moe');
+    moe('init', {
+      app_id: 'L0SICY0G2AR1NYL4FZN3KXJP',
+      debug_logs: 1,
+      enableSPA: true
+    });
+  `}
+</Script> */}
       </head>
      
         <body className={inter.className}>
+          <MoengageProvider />
         {isUnderMaintenance ? <Maintenance /> : children}
       </body>
     </html>

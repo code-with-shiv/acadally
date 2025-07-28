@@ -26,7 +26,7 @@ const SubscriptionPopup = ({
         <div className="subscription-content">
           <div className="early-bird-offer">
             <p>
-              Upto <span className="discount-text">60% off</span> on Early Bird Offers!
+              Upto <span className="discount-text" style={{color:'#ff8a00'}}>60% off</span> on Early Bird Offers!
             </p>
           </div>
           {plansData.available_plans
