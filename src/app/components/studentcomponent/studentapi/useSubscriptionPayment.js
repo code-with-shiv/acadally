@@ -410,7 +410,9 @@ export function useSubscriptionPayment({ onSuccess, onError, onUserUpdate, getPl
       setIsApiLoader(false); // Hide loader if modal is closed without payment
     },
   },
+  
         };
+        
         const rzp = new window.Razorpay(razorpayOptions);
         rzp.open();
       } else {

@@ -276,26 +276,26 @@ const Progress = ({
     }
   }, [progressChapterDataTab, showList, progressChapterRight]);
 
-  useEffect(() => {
-    const getUserData = () => {
-      setIsloader(true);
-      try {
-        if (storedData) {
-          const parsedData = JSON.parse(storedData);
-          setUserData(parsedData);
-        } else {
-          setUserData([]); // fallback to empty object
-        }
-      } catch (error) {
-        setUserData([]);
-        console.error("Error loading user data:", error);
-      } finally {
-        setIsloader(false);
-      }
-    };
+  // useEffect(() => {
+  //   const getUserData = () => {
+  //     setIsloader(true);
+  //     try {
+  //       if (storedData) {
+  //         const parsedData = JSON.parse(storedData);
+  //         setUserData(parsedData);
+  //       } else {
+  //         setUserData([]); // fallback to empty object
+  //       }
+  //     } catch (error) {
+  //       setUserData([]);
+  //       console.error("Error loading user data:", error);
+  //     } finally {
+  //       setIsloader(false);
+  //     }
+  //   };
 
-    getUserData();
-  }, [reCallUserData]);
+  //   getUserData();
+  // }, [reCallUserData]);
 
   useEffect(() => {
     setExpandedIndexes([0]);

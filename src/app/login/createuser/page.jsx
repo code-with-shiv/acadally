@@ -24,7 +24,7 @@ import  TermsPage from "../../components/studentcomponent/TermsPage";
 import "owl.carousel/dist/assets/owl.carousel.css";
 import "owl.carousel/dist/assets/owl.theme.default.css";
 import Link from "next/link";
-
+import moengage from "@moengage/web-sdk";
 // Dynamic import of jQuery
 const loadJQueryAndOwlCarousel = async () => {
   try {
@@ -287,7 +287,15 @@ const customStyles = {
 
 
 const handleStepSubmit = async (value) => {
-
+  
+   // Track specific event for 1st step
+ if (currentStep === 1) {
+  console.log("Tracking");
+  moengage.track_event('Signup Name Entered', {
+    first_name: firstName,
+    last_name: lastName
+  });
+}
 
  if (currentStep === 1) {
     setGrade("");
