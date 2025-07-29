@@ -1,12 +1,16 @@
+"use client";
 import Link from "next/link";
 import Image from "next/image";
-import React from "react";
+import React, { useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "../../../public/style/login.css";
 import studentImage from "../../../public/images/student.svg";
 import teacherImage from "../../../public/images/teacher.svg";
-
+import moengage from "@moengage/web-sdk";
 function Login() {
+  useEffect(() => {
+    moengage.destroy_session();
+  }, []);
   return (
     <div className="main-container">
       <div className="main">

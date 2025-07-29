@@ -53,7 +53,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false);
   const [phoneError, setPhoneError] = useState("");
   const [resendTimer, setResendTimer] = useState(0);
-
+ const passwordPopupRef = useRef(null);
   const handleResendOtp = async () => {
     setIsloader(true);
     setErrorMessage("");
@@ -212,6 +212,22 @@ if (dob) {
 
     getUserData();
   }, [subjectData]);
+
+
+  // Close password popup on outside click
+  useEffect(() => {
+    if (!showPasswordPopup) return;
+    const handleClickOutside = (event) => {
+      if (
+        passwordPopupRef.current &&
+        !passwordPopupRef.current.contains(event.target)
+      ) {
+        setShowPasswordPopup(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [showPasswordPopup]);
 
   useEffect(() => {
     setIsloader(true);
@@ -846,7 +862,7 @@ if (dob) {
       {/* Password Change Popup */}
       {showPasswordPopup && (
         <div className="popup-overlay">
-          <div className="quiz-popup-box" style={{ maxWidth: "400px" }}>
+          <div className="quiz-popup-box" style={{ maxWidth: "400px" }} ref={passwordPopupRef}>
             <h3>Create New Password</h3>
 
             <div

@@ -353,10 +353,13 @@ function Signup() {
     // console.log("Current Step:", currentStep);
     let payload = {};
     if (currentStep === 1) {
-      moengage.track_event("name_entered", {
-        first_name: firstName,
-        last_name: lastName,
-      });
+      // moengage.track_event("name_entered", {
+      //   first_name: firstName,
+      //   last_name: lastName,
+      // });
+      moengage.add_first_name(firstName);
+    moengage.add_last_name(lastName);
+
       payload = {
         step: 1,
         first_name: firstName,
@@ -364,21 +367,24 @@ function Signup() {
         // full_name: firstName + " " + lastName,
       };
     } else if (currentStep === 2) {
+    //   moengage.add_first_name(firstName);
+    // moengage.add_last_name(lastName);
       moengage.track_event("grade_entered", {
-        first_name: firstName,
-        last_name: lastName,
         registration_id: registrationId,
         grade: value,
       });
+      
       payload = {
         step: 2,
         registration_id: registrationId,
         grade: value,
       };
     } else if (currentStep === 3) {
+    //   moengage.add_first_name(firstName);
+    // moengage.add_last_name(lastName);
       moengage.track_event("board_selected", {
-        first_name: firstName,
-        last_name: lastName,
+        // first_name: firstName,
+        // last_name: lastName,
         registration_id: registrationId,
         board: value,
       });
@@ -388,9 +394,11 @@ function Signup() {
         board: value,
       };
     } else if (currentStep === 4) {
+    //   moengage.add_first_name(firstName);
+    // moengage.add_last_name(lastName);
       moengage.track_event("city_selected", {
-        first_name: firstName,
-        last_name: lastName,
+        // first_name: firstName,
+        // last_name: lastName,
         registration_id: registrationId,
         city: cityOptions.find((opt) => opt.value === city)?.label || "",
       });
@@ -419,9 +427,11 @@ function Signup() {
           setIsLoader(false);
           const checkData = checkGradeRes.data?.data;
           if (checkData?.should_login) {
+    //         moengage.add_first_name(firstName);
+    // moengage.add_last_name(lastName);
             moengage.track_event("school_login_popup_clicked", {
-              first_name: firstName,
-              last_name: lastName,
+              // first_name: firstName,
+              // last_name: lastName,
               registration_id: registrationId,
               city: cityOptions.find((opt) => opt.value === city)?.label || "",
               school_name: selectedSchool.label,
@@ -440,9 +450,11 @@ function Signup() {
       } else {
         setShowSchoolLoginBox(false);
       }
+    //   moengage.add_first_name(firstName);
+    // moengage.add_last_name(lastName);
       moengage.track_event("school_selected", {
-        first_name: firstName,
-        last_name: lastName,
+        // first_name: firstName,
+        // last_name: lastName,
         registration_id: registrationId,
         city: cityOptions.find((opt) => opt.value === city)?.label || "",
         school_name: schoolName,
@@ -453,9 +465,12 @@ function Signup() {
         school_name: schoolName,
       };
     } else if (currentStep === 6) {
+    //   moengage.add_first_name(firstName);
+    // moengage.add_last_name(lastName);
+    moengage.add_mobile(phoneNumber);
       moengage.track_event("mobile_number_entered", {
-        first_name: firstName,
-        last_name: lastName,
+        // first_name: firstName,
+        // last_name: lastName,
         registration_id: registrationId,
         city: cityOptions.find((opt) => opt.value === city)?.label || "",
         school_name: schoolName,
@@ -492,9 +507,12 @@ function Signup() {
         currentStep == 7 &&
         response.data?.status?.toLowerCase() == "success"
       ) {
+    //     moengage.add_first_name(firstName);
+    // moengage.add_last_name(lastName);
+    // moengage.add_mobile(phoneNumber);
         moengage.track_event("sign_up_successful", {
-          first_name: firstName,
-          last_name: lastName,
+          // first_name: firstName,
+          // last_name: lastName,
           registration_id: registrationId,
           city: cityOptions.find((opt) => opt.value === city)?.label || "",
           school_name: schoolName,
