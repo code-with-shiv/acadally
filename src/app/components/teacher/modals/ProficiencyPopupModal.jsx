@@ -22,6 +22,7 @@ const ProficiencyPopupModal = ({
   insightsData,
   activeInsight,
   insight_type, 
+  currentStudentId,
 }) => {
 
    const [isDownloading, setIsDownloading] = useState(false);
@@ -37,7 +38,15 @@ const ProficiencyPopupModal = ({
       const class_id = parseInt(searchParams.get('class_id'));
       const course_id = parseInt(searchParams.get('course_id'));
       const chapter_id = parseInt(searchParams.get('chapter_id'));
-      const student_id = parseInt(searchParams.get('student_id'));
+
+      // Use currentStudentId prop for student_chapter_level, otherwise get from URL
+      let student_id = null;
+      if (insight_type === 'student_chapter_level' && currentStudentId) {
+        student_id = currentStudentId;
+      } else {
+        student_id = parseInt(searchParams.get('student_id')) || null;
+      }
+
       let topic_id = null;
       let final_chapter_id = chapter_id;
       if (insight_type === 'student_chapter_level' && insightsData?.chapter_id) {
@@ -50,23 +59,8 @@ const ProficiencyPopupModal = ({
       // }
       if (insight_type === 'topic_level') {
         topic_id = insightsData?.topic_id || parseInt(searchParams.get('topic_id')) || null;
-        console.log("Topic ID for topic_level:", topic_id);
       }
-    
-
-      // Log parameters for debugging
-      console.log('PDF Download Parameters:', {
-        class_id,
-        course_id,
-        chapter_id: final_chapter_id,
-        student_id,
-        topic_id,
-        insight_type
-      });
       const response = await get_student_insights_pdf(class_id, course_id, final_chapter_id, student_id, topic_id, insight_type);
-      
-      console.log('PDF Download Response:', response);
-      
       if (response?.status === 'success' && response.data?.url) {
         const link = document.createElement('a');
         link.href = response.data.url;
@@ -76,11 +70,9 @@ const ProficiencyPopupModal = ({
         link.click();
         document.body.removeChild(link);
       } else {
-        console.error('PDF download failed:', response);
         alert(`Failed to download PDF. ${response?.message || 'Please try again.'}`);
       }
     } catch (error) {
-      console.error('Error downloading PDF:', error);
       alert(`Error downloading PDF: ${error.message}`);
     } finally {
       setIsDownloading(false);
