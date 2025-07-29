@@ -964,12 +964,14 @@ div#slide-bg {
   color: #FF8A00;
 }
 .board-options {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  display: flex;
+  justify-content: center;
   gap: 16px;
   margin-bottom: 24px;
 }
+
 .board-option {
+  width: 48%;
   height: 120px;
   display: flex;
   flex-direction: column;

@@ -69,8 +69,6 @@ const RedinessPerformance = () => {
     const tooltipRef = useRef(null);
     const buttonRef = useRef(null);
     const [currentStudentId, setCurrentStudentId] = useState(null);
-
-
     // Close the tooltip if clicked outside
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -1325,22 +1323,6 @@ const RedinessPerformance = () => {
                         );
                     })
                     ) : (
-                    // <div className="data-not-found">
-                    //     <Image src={NoTopic} alt="No data" width={500} height={300} />
-                    //     {selectedChapter === "performance" ? (
-                    //         <>
-                    //             <h5>No topics assigned</h5>
-                    //             <p>Assign topics now to view reports for them.</p>
-                    //         </>
-                    //     ) : (
-                    //         <>
-                    //             <h5>No Readiness Quiz Available</h5>
-                    //             <p>There are no related concepts for a readiness quiz in this chapter.</p>
-                    //         </>
-                    //     )}
-                    // </div>
-
-
                         <div className="data-not-found">
                             <Image src={NoTopic} alt="No data" width={500} height={300} />
                             {searchQuery ? (
@@ -1842,6 +1824,10 @@ const RedinessPerformance = () => {
                                             <h3 style={{ margin: '0px' }}>Accuracy</h3>
                                             <p>% of correct topic attempts out of total attempts in it</p>
                                         </div>
+                                        <div style={{ margin: '5px 0px' }}>
+                                            <h3 style={{ margin: '0px' }}>Growth</h3>
+                                            <p>% increase in proficiency level</p>
+                                        </div>
                                     </div>
                                 </div>
                             </h3>
@@ -2067,6 +2053,7 @@ const RedinessPerformance = () => {
                 insightsData={insightsData}
                 activeInsight={activeInsight}
                 insight_type={currentInsightType}   
+                currentStudentId={currentStudentId} 
             />
 
     
