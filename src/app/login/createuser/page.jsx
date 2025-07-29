@@ -353,13 +353,13 @@ function Signup() {
     // console.log("Current Step:", currentStep);
     let payload = {};
     if (currentStep === 1) {
-      // moengage.track_event("name_entered", {
-      //   first_name: firstName,
-      //   last_name: lastName,
-      // });
+      
       moengage.add_first_name(firstName);
     moengage.add_last_name(lastName);
-
+moengage.track_event("name_entered", {
+        first_name: firstName,
+        last_name: lastName,
+      });
       payload = {
         step: 1,
         first_name: firstName,
