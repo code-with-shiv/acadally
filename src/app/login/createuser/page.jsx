@@ -862,13 +862,20 @@ function Signup() {
                           </>
                         )}
 
-                        {currentStep === 3 && (
+                        {/* {currentStep === 3 && (
                           <>
-                            <div className="board-options">
+                          
+                            <div className="board-options"
+                            
+                            >
                               {[
                                 { id: "CBSE", icon: "cbse-icon" },
                                 { id: "ICSE", icon: "icse-icon" },
-                              ].map((b) => (
+                              ].filter(
+          (b) =>
+            b.id !== "ICSE" ||
+            (grade !== "9" && grade !== "10")
+        ).map((b) => (
                                 <div
                                   key={b.id}
                                   className={`board-option ${
@@ -891,8 +898,92 @@ function Signup() {
                               </div>
                             )}
                           </>
-                        )}
+                        )} */}
 
+                        {currentStep === 3 && (
+  <>
+    {(() => {
+      const boards = [
+        { id: "CBSE", icon: "cbse-icon" },
+        { id: "ICSE", icon: "icse-icon" },
+      ].filter(
+        (b) => b.id !== "ICSE" || (grade !== "9" && grade !== "10")
+      );
+      return (
+        <div
+          className="board-options"
+          // style={
+          //   boards.length === 1
+          //     ? { marginLeft:'2px',justifyContent: "center", margin: "0 auto" }
+          //     : undefined
+          // }
+        >
+          {boards.map((b) => (
+            <div
+              key={b.id}
+              className={`board-option ${board === b.id ? "active" : ""}`}
+              onClick={() => {
+                setBoard(b.id);
+                setCurrentStep(4);
+                handleStepSubmit(b.id);
+              }}
+            >
+              <div className={`board-icon ${b.icon}`}></div>
+              <div className="board-name">{b.id}</div>
+            </div>
+          ))}
+        </div>
+      );
+    })()}
+    {schoolError && (
+      <div className="login-error-message">
+        {schoolError}
+      </div>
+    )}
+  </>
+)}
+{/* {currentStep === 3 && (
+  <>
+    <div className="board-options"
+    style={
+        // Center if only one board (CBSE) is shown
+        (["6", "7", "8"].includes(grade) ? false : true) &&
+        [ "9", "10" ].includes(grade) // Only CBSE for 9/10
+          ? { justifyContent: "center", display: "flex" }
+          : undefined
+      }
+    >
+      {[
+        { id: "CBSE", icon: "cbse-icon" },
+        { id: "ICSE", icon: "icse-icon" },
+      ]
+        .filter(
+          (b) =>
+            b.id !== "ICSE" ||
+            (grade !== "9" && grade !== "10")
+        )
+        .map((b) => (
+          <div
+            key={b.id}
+            className={`board-option ${board === b.id ? "active" : ""}`}
+            onClick={() => {
+              setBoard(b.id);
+              setCurrentStep(4);
+              handleStepSubmit(b.id);
+            }}
+          >
+            <div className={`board-icon ${b.icon}`}></div>
+            <div className="board-name">{b.id}</div>
+          </div>
+        ))}
+    </div>
+    {schoolError && (
+      <div className="login-error-message">
+        {schoolError}
+      </div>
+    )}
+  </>
+)} */}
                         {currentStep === 4 && (
                           <div className="form-field">
                             <label>City</label>
