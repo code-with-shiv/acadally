@@ -11,6 +11,7 @@ function Login() {
   useEffect(() => {
     moengage.destroy_session();
   }, []);
+  
   return (
     <div className="main-container">
       <div className="main">

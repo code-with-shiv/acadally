@@ -3,7 +3,7 @@ name: Deploy Web Frontend to Azure VM
 on:
   push:
     branches:
-      - UserOnboarding
+      - UAT
       
 concurrency:
   group: my-workflow-${{ github.ref }}
@@ -40,7 +40,8 @@ jobs:
         port: 22
         script: |
           cd ${{ secrets.deployment }}
-          bash web-frontend.sh
+          # Build the Docker image on the Azure VM 
+          bash web-frontend-uat.sh
 
     - name: Send Slack Notification
       if: always()  # This ensures the notification is sent regardless of success or failure
