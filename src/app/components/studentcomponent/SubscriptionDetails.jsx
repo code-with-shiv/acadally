@@ -261,7 +261,7 @@ const SubscriptionDetails = ({ studentId }) => {
         setOtpErrorClass(true);
       }
     } catch (error) {
-      showApiError(`/studentapis/send_my_otp`, error);
+      // showApiError(`/studentapis/send_my_otp`, error);
       setOtpError(
         error.response?.data?.message ||
           "Failed to resend OTP. Please try again."
@@ -334,9 +334,9 @@ const SubscriptionDetails = ({ studentId }) => {
         setOtpErrorClass(true);
       }
     } catch (error) {
-      showApiError(`/studentapis/delete_request`, error, {
-        otp: parseInt(otp, 10),
-      });
+      // showApiError(`/studentapis/delete_request`, error, {
+      //   otp: parseInt(otp, 10),
+      // });
       setOtpError(
         error.response?.data?.message ||
           "Something went wrong. Please try again."
@@ -398,10 +398,10 @@ const SubscriptionDetails = ({ studentId }) => {
         setOtpErrorClass(true);
       }
     } catch (error) {
-      showApiError(`/studentapis/get_subscription_cancel`, error, {
-        subscription_id: userData?.subscription_id,
-        otp: parseInt(otp, 10),
-      });
+      // showApiError(`/studentapis/get_subscription_cancel`, error, {
+      //   subscription_id: userData?.subscription_id,
+      //   otp: parseInt(otp, 10),
+      // });
       setOtpError(
         error.response?.data?.message ||
           "Something went wrong. Please try again."
@@ -615,7 +615,7 @@ const SubscriptionDetails = ({ studentId }) => {
             setOtpSubscriptionPopup(true);
           }
         } catch (otpError) {
-          showApiError(`/studentapis/send_my_otp`, otpError);
+          // showApiError(`/studentapis/send_my_otp`, otpError);
           console.error("OTP send error:", otpError);
           // Optionally show an error message here
         }
@@ -757,7 +757,23 @@ const SubscriptionDetails = ({ studentId }) => {
               )}
             </div>
           </div>
-          <p className="plan-price">₹{userData.per_month || "-"} / month</p>
+             {(() => {
+  const planMap = {
+    yearly: { label: "yearly", multiplier: 12, months: 12 },
+    half_yearly: { label: "half yearly", multiplier: 6, months: 6 },
+    quarterly: { label: "quarterly", multiplier: 3, months: 3 },
+    monthly: { label: "monthly", multiplier: 1, months: 1 },
+  };
+  const plan = planMap[userData?.plan_name];
+  if (!plan || !userData?.per_month) return "—";
+  const total = userData.per_month * plan.multiplier;
+  return (
+    <p>
+      ₹ {total} {plan.label}
+    </p>
+  );
+})()}
+          {/* <p className="plan-price">₹{userData.per_month || "-"} / month</p> */}
           <div className="payment-card-body" style={{ marginTop: "20px" }}>
             <div className="payment-date">
               <Image src={Calander} alt="Calendar Icon" width={20} height={20} />

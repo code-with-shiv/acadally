@@ -326,7 +326,7 @@ const ProfilePage = ({ subjectData, studentId }) => {
               >
                 <div className="profile-class-edit">
                   <p className="profile-class-circle">
-                    {subjectData.data.badge_data.class_name}
+                    {userData?.is_b2c == true ? subjectData.data.badge_data.class_name?.split("-")[0].trim() : subjectData.data.badge_data.class_name}
                   </p>
                   <span
                     onClick={handleEditProfile}
@@ -395,17 +395,42 @@ const ProfilePage = ({ subjectData, studentId }) => {
                           <div>
                             <div className="plan-info">
                               <h3>Current Plan</h3>
-                              <p className="renewal-label">Next renewal Date</p>
+                              <p className="renewal-label">
+                                {userData?.cancel_at_cycle_end == false &&
+          userData?.subscription_id &&
+          userData?.status == "active" ? (
+                                "Next renewal Date"
+                                ) : (
+                                "Expires on"
+                                )}
+                                
+                                </p>
                             </div>
                             <div className="renewal-info">
-                              <p className="plan-price">
+                              {/* <p className="plan-price">
                                 ₹{userData?.per_month || "-"} / month
-                              </p>
+                              </p> */}
+                              {(() => {
+  const planMap = {
+    yearly: { label: "yearly", multiplier: 12, months: 12 },
+    half_yearly: { label: "half yearly", multiplier: 6, months: 6 },
+    quarterly: { label: "quarterly", multiplier: 3, months: 3 },
+    monthly: { label: "monthly", multiplier: 1, months: 1 },
+  };
+  const plan = planMap[userData?.plan_name];
+  if (!plan || !userData?.per_month) return "—";
+  const total = userData.per_month * plan.multiplier;
+  return (
+    <p>
+      ₹ {total} {plan.label}
+    </p>
+  );
+})()}
                               <p className="renewal-date">
                                 {formatDate(
                                   dayjs
                                     .unix(userData?.current_end)
-                                    .add(1, "day")
+                                    .add(0, "day")
                                     .unix()
                                 )}
                               </p>

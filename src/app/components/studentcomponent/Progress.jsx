@@ -254,7 +254,7 @@ useEffect(() => {
   setShowSetupPopup(false);
   setIsLoader(true);
     router.push(
-      `/student/progresschapter?chapterid=${chapterId}&courseid=${courseId}`
+      `/student?chapterId=${chapterId}&courseId=${courseId}`
     );
        setChapterIdStatus(0);
   if (pollIntervalRef.current) {
@@ -598,7 +598,7 @@ setChapterIdStatus(chapterId);
               background: "none",
               cursor:
                 chapter.status === "ongoing" ||
-                chapter.status === "completed"
+                chapter.status === "completed" || userData?.is_b2c == true
                   ? "pointer"
                   : "",
             }}
@@ -608,6 +608,24 @@ setChapterIdStatus(chapterId);
                 chapter.status === "completed"
               ) {
                 handleChapterClick(chapter);
+              } else if (chapter.status === "upcoming" && userData?.is_b2c == true) {
+                if (
+                            userData?.free == true &&
+                            popUpStatus == true
+                          ) {
+                            setFreeTrialBtc2(true);
+                          } else {
+                            if (userData?.is_valid_plan == true) {
+                              setBtcPopupStartChapterDetails(chapter);
+                              setBtcPopupStartChapter(true);
+                            } else {
+                              if (userData?.subscription_id) {
+                                setIsSubscriptionEndedPopUp(true);
+                              } else {
+                                setFreeTrialBtc2(true);
+                              }
+                            }
+                          }
               }
             }}
           >
@@ -666,27 +684,27 @@ setChapterIdStatus(chapterId);
                     ) : (
                       <div
                         className="b2cStartChapter"
-                        onClick={(e) => {
-                          e.stopPropagation();
+                        // onClick={(e) => {
+                        //   e.stopPropagation();
 
-                          if (
-                            userData?.free == true &&
-                            popUpStatus == true
-                          ) {
-                            setFreeTrialBtc2(true);
-                          } else {
-                            if (userData?.is_valid_plan == true) {
-                              setBtcPopupStartChapterDetails(chapter);
-                              setBtcPopupStartChapter(true);
-                            } else {
-                              if (userData?.subscription_id) {
-                                setIsSubscriptionEndedPopUp(true);
-                              } else {
-                                setFreeTrialBtc2(true);
-                              }
-                            }
-                          }
-                        }}
+                        //   if (
+                        //     userData?.free == true &&
+                        //     popUpStatus == true
+                        //   ) {
+                        //     setFreeTrialBtc2(true);
+                        //   } else {
+                        //     if (userData?.is_valid_plan == true) {
+                        //       setBtcPopupStartChapterDetails(chapter);
+                        //       setBtcPopupStartChapter(true);
+                        //     } else {
+                        //       if (userData?.subscription_id) {
+                        //         setIsSubscriptionEndedPopUp(true);
+                        //       } else {
+                        //         setFreeTrialBtc2(true);
+                        //       }
+                        //     }
+                        //   }
+                        // }}
                       >
                         Start Chapter
                       </div>
@@ -913,7 +931,7 @@ setChapterIdStatus(chapterId);
                   setBtcPopupStartChapter(false);
                   setIsLoader(true);
                   // Track event or refresh data here if needed
-                  router.push(`/student/progresschapter?chapterid=${reamingChapterId}&courseid=${courseId}`);
+                  router.push(`/student?chapterId=${reamingChapterId}&courseId=${courseId}`);
                 }}
                 >
                   Yes
