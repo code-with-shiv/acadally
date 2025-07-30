@@ -46,12 +46,36 @@ Contact us
           <div className="current-plan-card">
             <div className="current-plan-header">
               <h3>Current Plan</h3>
+              {plansData.current_plan?.cancel_at_cycle_end === false &&
+  plansData.current_plan?.subscription_id && (
               <div className="renewal-badge">
+                
                 Renews {plansData.current_plan?.title?.toLowerCase() || ""}
               </div>
+  )}
             </div>
+            
             <div className="current-plan-price">
-              ₹{plansData.current_plan?.per_month} / month
+
+              
+               {(() => {
+  const planMap = {
+    yearly: { label: "yearly", multiplier: 12, months: 12 },
+    half_yearly: { label: "half yearly", multiplier: 6, months: 6 },
+    quarterly: { label: "quarterly", multiplier: 3, months: 3 },
+    monthly: { label: "monthly", multiplier: 1, months: 1 },
+  };
+  const plan = planMap[plansData?.current_plan?.name];
+  if (!plan || !plansData?.current_plan?.per_month) return "—";
+  const total = plansData?.current_plan?.per_month * plan.multiplier;
+  return (
+    <p>
+      ₹ {total} {plan.label}
+    </p>
+  );
+})()}
+
+              {/* ₹{plansData.current_plan?.per_month} / month */}
             </div>
             <div className="current-plan-dates">
               <div className="plan-duration-text">
@@ -62,9 +86,17 @@ Contact us
               </div>
             </div>
             <div className="next-renewal">
-              Next renewal date :{" "}
+
+             {plansData.current_plan?.cancel_at_cycle_end === false &&
+  plansData.current_plan?.subscription_id ? (
+    <>Next renewal date:{" "}</>
+  ) : (
+    <>Expires on:{" "}</>
+  )
+}
+              {/* Next renewal date :{" "} */}
               <span style={{ fontWeight: "700" }}>
-                {formatDate(dayjs.unix(plansData.current_plan?.charge_at).add(1, "day").unix())}
+                {formatDate(dayjs.unix(plansData.current_plan?.charge_at).add(0, "day").unix())}
               </span>
             </div>
           </div>

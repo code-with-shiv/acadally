@@ -129,7 +129,13 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
     field: value,
     action: "generate_otp",
   };
-
+  console.log('valuevaluevaluevalue',value);
+  if(value == "email") {
+    payload.value = email;
+  }
+  if(value == "username") {
+    payload.value = userName;
+  }
   if (value == "mobile_number") {
     payload.value = phoneNumber;
   }
@@ -357,6 +363,8 @@ if (dob) {
       } else if (apiType == "mobile_number") {
         setPhoneVerfiy(true);
       }
+      // toast.success("Profile updated successfully!");
+      toast.success(response?.data?.message || "Profile updated successfully!");
     } catch (error) {
       const apiMessage =
         error.response?.data?.message ||
@@ -492,7 +500,9 @@ if (dob) {
             }}
           >
             <div className="profile-class-edit">
-              <p className="profile-class-circle">{sectionName}</p>
+              <p className="profile-class-circle">
+                {userData?.is_b2c == true ?sectionName?.split("-")[0].trim() : sectionName}
+               </p>
               <span
                 onClick={() => setIsOpen(true)}
                 style={{ cursor: "pointer" }}
@@ -573,7 +583,8 @@ if (dob) {
                     type="text"
                     id="className"
                     name="className"
-                    value={sectionName}
+                    
+                    value={userData?.is_b2c == true ?sectionName?.split("-")[0].trim() : sectionName}
                     style={{
                       border: "1px solid #949494",
                       backgroundColor: "#EDEDED",
@@ -755,7 +766,7 @@ if (dob) {
                     <div className="edit-prof-input-wrapper">
                       <input
                         type="email"
-                        value={email}
+                        value={subjectData?.data?.is_email_verified == true ? email :null}
                         onChange={(e) => {
                           setEmail(e.target.value);
                           if (!validateEmail(e.target.value)) {
@@ -771,7 +782,7 @@ if (dob) {
                         placeholder="Email ID"
                       />
 
-                      {emailVerfiy === true && !emailError ? (
+                      {subjectData?.data?.is_email_verified == true && emailVerfiy === true && !emailError ? (
                         <div className="verified-section">
                           <Image
                             src={GreenTick}
@@ -783,7 +794,7 @@ if (dob) {
                           <span className="verified-text">Verified</span>
                         </div>
                       ) : (
-                        !emailError && (
+                        !emailError && email && email !== oldEmail && (
                           <div
                             className="verified-section"
                             onClick={() => {
@@ -1117,7 +1128,7 @@ if (dob) {
                 {apiType == "email" ? "email id" : "phone number"}
               </p>
               <p className="otp-email">
-                {subjectData?.data?.email} | {apiType == 'mobile_number' ? phoneNumber : subjectData?.data?.phone_number}
+                {apiType == 'email' ? email : subjectData?.data?.email} | {apiType == 'mobile_number' ? phoneNumber : subjectData?.data?.phone_number}
               </p>
             </div>
 
