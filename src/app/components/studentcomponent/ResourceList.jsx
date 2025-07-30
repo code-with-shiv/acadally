@@ -43,6 +43,12 @@ import Originalpriceline from "../../../../public/images/studentimg/originalpric
 import BlueCloud from "../../../../public/images/studentimg/blueCloud.svg";
 import { useVasSubscriptionPay } from "../../components/studentcomponent/studentapi/useVasSubscriptionPay";
 import Resources from "./Resources";
+import { FaChevronRight, FaChevronLeft } from "react-icons/fa6";
+import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
+import { FaBookmark, FaRegBookmark } from "react-icons/fa";
+import FlashcardLI from "../../../../public/images/studentimg/flashcardLI.svg";
+import StdVideo from "../../../../public/images/studentimg/stdVideo.svg";
+import { MathJax, MathJaxContext } from "better-react-mathjax";
 const ResourceList = ({
   resourceData,
   topicName,
@@ -100,7 +106,850 @@ const ResourceList = ({
   const [showPlanPopup, setShowPlanPopup] = useState(false);
   const [amountGrade, setAmountGrade] = useState(null);
   const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
-  const { handlePayNow, isApiLoader } = useSubscriptionPayment({
+
+  const [showFlashcard, setShowFlashcard] = useState(false);
+  const closeFlashcard = () => {
+    setShowFlashcard(false);
+  };
+//   const FlashcardApp = ({ isOpen, onClose }) => {
+//   const [currentCard, setCurrentCard] = useState(0);
+//   const [isAnimating, setIsAnimating] = useState(false);
+//   const [animationDirection, setAnimationDirection] = useState('');
+//   const [bookmarkedCards, setBookmarkedCards] = useState(new Set());
+
+//   // Sample flashcard data
+//   // const flashcards = [
+//   //   {
+//   //     id: 1,
+//   //     title: "Commutative Property of Addition of Integers (LU name)",
+//   //     content: {
+//   //       definition: "A constant polynomial is a polynomial containing only a constant term.",
+//   //       formula: "Constant polynomials have the form p(x) = c, where c is a constant.",
+//   //       examples: "Examples of constant polynomials are 2, -5, 7, etc. The degree of a non-zero constant polynomial is zero, as c can be written as cx^0.",
+//   //       note: "The constant polynomial 0 is called the zero polynomial, while 5 is a constant polynomial, x is not a constant polynomial."
+//   //     },
+//   //     example: "Corem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum, ac aliquet odio mattis."
+//   //   },
+//   //   {
+//   //     id: 2,
+//   //     title: "Linear Polynomials",
+//   //     content: {
+//   //       definition: "A linear polynomial is a polynomial of degree 1.",
+//   //       formula: "Linear polynomials have the form p(x) = ax + b, where a ≠ 0.",
+//   //       examples: "Examples: 2x + 3, -x + 5, 7x - 2",
+//   //       note: "The graph of a linear polynomial is always a straight line."
+//   //     },
+//   //     example: "Find the value of 3x + 2 when x = 4. Solution: 3(4) + 2 = 12 + 2 = 14"
+//   //   },
+//   //   {
+//   //     id: 3,
+//   //     title: "Quadratic Polynomials",
+//   //     content: {
+//   //       definition: "A quadratic polynomial is a polynomial of degree 2.",
+//   //       formula: "Quadratic polynomials have the form p(x) = ax² + bx + c, where a ≠ 0.",
+//   //       examples: "Examples: x² + 2x + 1, -2x² + 5x - 3, 3x²",
+//   //       note: "The graph of a quadratic polynomial is a parabola."
+//   //     },
+//   //     example: "Factor x² + 5x + 6. Solution: (x + 2)(x + 3)"
+//   //   },
+//   //   {
+//   //     id: 4,
+//   //     title: "Polynomial Addition",
+//   //     content: {
+//   //       definition: "Polynomial addition involves combining like terms.",
+//   //       formula: "Add coefficients of terms with the same degree.",
+//   //       examples: "(2x² + 3x + 1) + (x² - 2x + 4) = 3x² + x + 5",
+//   //       note: "Only like terms can be combined in polynomial addition."
+//   //     },
+//   //     example: "Add: (3x³ + 2x - 1) + (x³ - x² + 5) = 4x³ - x² + 2x + 4"
+//   //   },
+//   //   {
+//   //     id: 5,
+//   //     title: "Polynomial Multiplication",
+//   //     content: {
+//   //       definition: "Polynomial multiplication uses the distributive property.",
+//   //       formula: "Multiply each term in the first polynomial by each term in the second.",
+//   //       examples: "(x + 2)(x + 3) = x² + 3x + 2x + 6 = x² + 5x + 6",
+//   //       note: "The degree of the product equals the sum of the degrees."
+//   //     },
+//   //     example: "Multiply: (2x + 1)(x - 3) = 2x² - 6x + x - 3 = 2x² - 5x - 3"
+//   //   },
+//   //   {
+//   //     id: 6,
+//   //     title: "Polynomial Division",
+//   //     content: {
+//   //       definition: "Polynomial division can be done using long division or synthetic division.",
+//   //       formula: "Dividend = Divisor × Quotient + Remainder",
+//   //       examples: "x² + 3x + 2 ÷ (x + 1) = x + 2",
+//   //       note: "The remainder degree is always less than the divisor degree."
+//   //     },
+//   //     example: "Divide x³ - 8 by x - 2 using synthetic division."
+//   //   }
+//   // ];
+
+//   const lus = resourceData?.data[0]?.lus || [];
+
+// const flashcards = lus.map((lu, idx) => {
+//   // Map core_concept (definition)
+//   let definition = [];
+//   if (
+//     Array.isArray(lu.core_concept) &&
+//     lu.core_concept[0] &&
+//     Array.isArray(lu.core_concept[0])
+//   ) {
+//     definition = lu.core_concept[0].map(item => ({
+//       type: item.type,
+//       content: item.content,
+//       isLatex: lu.is_latex
+//     }));
+//   }
+
+//   // Map solved_problem (examples)
+//   let examples = [];
+//   if (
+//     Array.isArray(lu.solved_problem) &&
+//     lu.solved_problem[0] &&
+//     Array.isArray(lu.solved_problem[0])
+//   ) {
+//     examples = lu.solved_problem[0].map(item => ({
+//       type: item.type,
+//       content: item.content,
+//       isLatex: lu.is_latex
+//     }));
+//   }
+
+//   return {
+//     id: idx + 1,
+//     title: lu.lu_name,
+//     content: {
+//       definition, // array of {type, content, isLatex}
+//       formula: "", // map if you have formula
+//       examples,    // array of {type, content, isLatex}
+//       note: "",    // map if you have note
+//     },
+//     example: lu.example || "",
+//     isLatex: lu.is_latex,
+//   };
+// });
+
+//   const totalCards = flashcards.length;
+
+//   useEffect(() => {
+//     if (isOpen) {
+//       setCurrentCard(0);
+//       setIsAnimating(false);
+//       setAnimationDirection('');
+//     }
+//   }, [isOpen]);
+
+//   useEffect(() => {
+//     const handleKeyPress = (e) => {
+//       if (!isOpen) return;
+      
+//       if (e.key === 'ArrowLeft') {
+//         e.preventDefault();
+//         handlePrevious();
+//       } else if (e.key === 'ArrowRight') {
+//         e.preventDefault();
+//         handleNext();
+//       } else if (e.key === 'b' || e.key === 'B') {
+//         e.preventDefault();
+//         toggleBookmark();
+//       } else if (e.key === 'Escape') {
+//         e.preventDefault();
+//         onClose();
+//       }
+//     };
+
+//     window.addEventListener('keydown', handleKeyPress);
+//     return () => window.removeEventListener('keydown', handleKeyPress);
+//   }, [isOpen, currentCard, isAnimating]);
+
+//   const handleNext = () => {
+//     if (currentCard < totalCards - 1 && !isAnimating) {
+//       setIsAnimating(true);
+//       setAnimationDirection('next');
+//       setTimeout(() => {
+//         setCurrentCard(currentCard + 1);
+//         setIsAnimating(false);
+//         setAnimationDirection('');
+//       }, 500);
+//     }
+//   };
+
+//   const handlePrevious = () => {
+//     if (currentCard > 0 && !isAnimating) {
+//       setIsAnimating(true);
+//       setAnimationDirection('prev');
+//       setTimeout(() => {
+//         setCurrentCard(currentCard - 1);
+//         setIsAnimating(false);
+//         setAnimationDirection('');
+//       }, 500);
+//     }
+//   };
+
+//   const toggleBookmark = () => {
+//     const newBookmarked = new Set(bookmarkedCards);
+//     if (newBookmarked.has(currentCard)) {
+//       newBookmarked.delete(currentCard);
+//     } else {
+//       newBookmarked.add(currentCard);
+//     }
+//     setBookmarkedCards(newBookmarked);
+//   };
+
+//   const progressPercentage = ((currentCard + 1) / totalCards) * 100;
+
+//   if (!isOpen) return null;
+
+//   return (
+//     <div className="enhanced-flashcard-overlay">
+//       <div className="enhanced-flashcard-container">
+//         {/* Next Card (Background) */}
+//         {currentCard < totalCards - 1 && (
+//           <div className={`enhanced-flashcard-background next-card ${isAnimating && animationDirection === 'next' ? 'animating' : ''}`}>
+//             {/* Card Header */}
+//             <div className="enhanced-flashcard-header">
+//               <h2 className="enhanced-flashcard-title">
+//                 {flashcards[currentCard + 1].title}
+//               </h2>
+//               <button className="close-btn" style={{position:'relative'}}>
+//                 <RxCross2 />
+//               </button>
+//             </div>
+
+//             {/* Card Content */}
+//             <div className="enhanced-flashcard-content">
+//               <div className="enhanced-flashcard-progress-section">
+//                 <div className="enhanced-flashcard-progress-info">
+//                   <div className="enhanced-flashcard-counter">
+//                     <span style={{color: "#8AB424"}}>{currentCard + 2}</span> of {totalCards}
+//                   </div>
+//                   <div className="enhanced-flashcard-progress-bar">
+//                     <div 
+//                       className="enhanced-flashcard-progress-fill"
+//                       style={{ width: `${((currentCard + 2) / totalCards) * 100}%` }}
+//                     ></div>
+//                   </div>
+//                 </div>
+//                 <button className="enhanced-flashcard-bookmark-btn">
+//                   <FaRegBookmark className="not-bookmarked" />
+//                 </button>
+//               </div>
+//             </div>
+//           </div>
+//         )}
+
+//         {/* Previous Card (Background) */}
+//         {currentCard > 0 && (
+//           <div className={`enhanced-flashcard-background prev-card ${isAnimating && animationDirection === 'prev' ? 'animating' : ''}`}>
+//             {/* Card Header */}
+//             <div className="enhanced-flashcard-header">
+//               <h2 className="enhanced-flashcard-title">
+//                 {flashcards[currentCard - 1].title}
+//               </h2>
+//               <button className="close-btn" style={{position:'relative'}}>
+//                 <RxCross2 />
+//               </button>
+//             </div>
+
+//             {/* Card Content */}
+//             <div className="enhanced-flashcard-content">
+//               <div className="enhanced-flashcard-progress-section">
+//                 <div className="enhanced-flashcard-progress-info">
+//                   <div className="enhanced-flashcard-counter">
+//                     <span style={{color: "#8AB424"}}>{currentCard}</span> of {totalCards}
+//                   </div>
+//                   <div className="enhanced-flashcard-progress-bar">
+//                     <div 
+//                       className="enhanced-flashcard-progress-fill"
+//                       style={{ width: `${(currentCard / totalCards) * 100}%` }}
+//                     ></div>
+//                   </div>
+//                 </div>
+//                 <button className="enhanced-flashcard-bookmark-btn">
+//                   <FaRegBookmark className="not-bookmarked" />
+//                 </button>
+//               </div>
+//             </div>
+//           </div>
+//         )}
+
+//         {/* Main Current Card */}
+//         <div className={`enhanced-flashcard-main ${isAnimating ? 'animating' : ''}`}>
+//           {/* Card Header */}
+//           <div className="enhanced-flashcard-header">
+//             <h2 className="enhanced-flashcard-title">
+//               {flashcards[currentCard].title}
+//             </h2>
+//             <button onClick={onClose} className="close-btn" style={{position:'relative'}}>
+//               <RxCross2 />
+//             </button>
+//           </div>
+
+//           {/* Card Content */}
+//           <div className="enhanced-flashcard-content">
+//             <div className="enhanced-flashcard-progress-section">
+//               <div className="enhanced-flashcard-progress-info">
+//                 <div className="enhanced-flashcard-counter">
+//                   <span style={{color: "#8AB424"}}>{currentCard + 1}</span> of {totalCards}
+//                 </div>
+//                 <div className="enhanced-flashcard-progress-bar">
+//                   <div 
+//                     className="enhanced-flashcard-progress-fill"
+//                     style={{ width: `${progressPercentage}%` }}
+//                   ></div>
+//                 </div>
+//               </div>
+//               <button onClick={toggleBookmark} className="enhanced-flashcard-bookmark-btn">
+//                 {bookmarkedCards.has(currentCard) ? 
+//                   <FaBookmark className="bookmarked" /> :
+//                   <FaRegBookmark className="not-bookmarked" />
+//                 }
+//               </button>
+//             </div>
+
+//             <div className="enhanced-flashcard-points">
+//               {[
+//                 flashcards[currentCard].content.definition,
+//                 flashcards[currentCard].content.formula,
+//                 flashcards[currentCard].content.examples,
+//                 flashcards[currentCard].content.note
+//               ].map((content, index) => (
+//                 <>
+//                 <div key={index} className="enhanced-flashcard-point">
+//                   <div className="enhanced-flashcard-point-icon">
+//                     <Image 
+//                       src={FlashcardLI}
+//                       alt="flashcard icon" 
+//                       width={15}
+//                       height={15}
+//                   />
+//                   </div>
+//                   <p className="enhanced-flashcard-point-text">
+//                     {content}
+//                   </p>
+//                 </div>
+//                  <Image 
+//                       src={FlashcardLI}
+//                       alt="flashcard icon" 
+//                       width={150}
+//                       height={150}
+//                   />
+//                 </>
+//               ))}
+//             </div>
+
+//             {/* Example Box */}
+//             <div className="enhanced-flashcard-example">
+//               <div className="enhanced-flashcard-example-header">
+//                 <h3 className="enhanced-flashcard-example-title">
+//                   Example
+//                 </h3>
+//                 <button className="enhanced-flashcard-example-video-btn">
+//                   <Image 
+//                       src={StdVideo}
+//                       alt="flashcard icon" 
+//                       width={20}
+//                       height={20}
+//                   />
+//                   Watch Video
+//                 </button>
+//               </div>
+              
+//               <p className="enhanced-flashcard-example-text">
+//                 {flashcards[currentCard].example}
+//               </p>
+//             </div>
+//           </div>
+
+//           {/* Navigation */}
+//           <div className="enhanced-flashcard-navigation">
+//             <button 
+//               onClick={handlePrevious}
+//               disabled={currentCard === 0 || isAnimating}
+//               className="enhanced-flashcard-nav-btn"
+//             >
+//               <FiArrowLeft />
+//             </button>
+
+//             <button className="btn-rgt" style={{width:'70%'}}>
+//               Start Quest
+//             </button>
+
+//             <button 
+//               onClick={handleNext}
+//               disabled={currentCard === totalCards - 1 || isAnimating}
+//               className="enhanced-flashcard-nav-btn"
+//             >
+//               <FiArrowRight />
+//             </button>
+//           </div>
+//         </div>
+//       </div>
+
+//       {/* Bottom Instructions */}
+//       <div className="enhanced-flashcard-instructions">
+//         {/* Press ← or → to navigate, 'B' to bookmark, 'Esc' to close */}
+//       </div>
+//     </div>
+//   );
+// };
+  
+const mathJaxConfig = {
+    tex: {
+      inlineMath: [
+        ["$", "$"],
+        ["\\(", "\\)"],
+      ],
+      displayMath: [
+        ["$$", "$$"],
+        ["\\[", "\\]"],
+      ],
+      processEscapes: true,
+    },
+    svg: {
+      fontCache: "global",
+    },
+    startup: {
+      typeset: true,
+    },
+  };
+useEffect(() => {
+    // We only need to manually trigger typesetting in special cases
+    const timer = setTimeout(() => {
+      const container = document.getElementById("mathjax-options-wrapper");
+      if (
+        container &&
+        window.MathJax &&
+        typeof window.MathJax.typesetPromise === "function"
+      ) {
+        window.MathJax.typesetPromise([container]).catch((err) =>
+          console.error("MathJax typesetting failed:", err)
+        );
+      }
+    }, 200); // Small delay to ensure content is rendered
+
+    return () => clearTimeout(timer);
+  }, [resourceData]);
+
+const FlashcardApp = ({ isOpen, onClose }) => {
+  const flashcardContentRef = useRef(null);
+  const [currentCard, setCurrentCard] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [animationDirection, setAnimationDirection] = useState('');
+  const [bookmarkedCards, setBookmarkedCards] = useState(new Set());
+
+  const lus = resourceData?.data[0]?.lus || [];
+
+  const flashcards = lus.map((lu, idx) => {
+    // Map core_concept (definition)
+    let definition = [];
+    if (
+      Array.isArray(lu.core_concept) &&
+      lu.core_concept[0] &&
+      Array.isArray(lu.core_concept[0])
+    ) {
+      definition = lu.core_concept[0].map(item => ({
+        type: item.type,
+        content: item.content,
+        isLatex: lu.is_latex
+      }));
+    }
+
+    // Map solved_problem (examples)
+ let examples = [];
+if (Array.isArray(lu.solved_problem)) {
+  if (Array.isArray(lu.solved_problem[0])) {
+    // 2D array
+    examples = lu.solved_problem.flat().map(item => ({
+      type: item.type,
+      content: item.content,
+      isLatex: lu.is_latex
+    }));
+  } else {
+    // 1D array
+    examples = lu.solved_problem.map(item => ({
+      type: item.type,
+      content: item.content,
+      isLatex: lu.is_latex
+    }));
+  }
+}
+
+    return {
+      id: idx + 1,
+      title: lu.lu_name,
+      content: {
+        definition, // array of {type, content, isLatex}
+        formula: "", // map if you have formula
+        examples,    // array of {type, content, isLatex}
+        note: "",    // map if you have note
+      },
+      example: lu.example || "",
+      isLatex: lu.is_latex,
+    };
+  });
+
+  const totalCards = flashcards.length;
+
+  useEffect(() => {
+    if (isOpen) {
+      setCurrentCard(0);
+      setIsAnimating(false);
+      setAnimationDirection('');
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    const handleKeyPress = (e) => {
+      if (!isOpen) return;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handlePrevious();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNext();
+      } else if (e.key === 'b' || e.key === 'B') {
+        e.preventDefault();
+        toggleBookmark();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [isOpen, currentCard, isAnimating]);
+
+  const handleNext = () => {
+    if (currentCard < totalCards - 1 && !isAnimating) {
+      setIsAnimating(true);
+      setAnimationDirection('next');
+      setTimeout(() => {
+        setCurrentCard(currentCard + 1);
+        setIsAnimating(false);
+        setAnimationDirection('');
+        if (flashcardContentRef.current) {
+  flashcardContentRef.current.scrollTop = 0;
+}
+        // if (flashcardTopRef.current) {
+        //   flashcardTopRef.current.scrollIntoView({ behavior: "auto" });
+        // } else {
+        //   window.scrollTo(0, 0);
+        // }
+        // window.scrollTo({ top: 0, behavior: "auto" });
+      }, 500);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentCard > 0 && !isAnimating) {
+      setIsAnimating(true);
+      setAnimationDirection('prev');
+      setTimeout(() => {
+        setCurrentCard(currentCard - 1);
+        setIsAnimating(false);
+        setAnimationDirection('');
+        if (flashcardContentRef.current) {
+  flashcardContentRef.current.scrollTop = 0;
+}
+        // if (flashcardTopRef.current) {
+        //   flashcardTopRef.current.scrollIntoView({ behavior: "auto" });
+        // } else {
+        //   window.scrollTo(0, 0);
+        // }
+        // window.scrollTo({ top: 0, behavior: "auto" });
+      }, 500);
+    }
+  };
+
+  const toggleBookmark = () => {
+    const newBookmarked = new Set(bookmarkedCards);
+    if (newBookmarked.has(currentCard)) {
+      newBookmarked.delete(currentCard);
+    } else {
+      newBookmarked.add(currentCard);
+    }
+    setBookmarkedCards(newBookmarked);
+  };
+
+  const progressPercentage = ((currentCard + 1) / totalCards) * 100;
+
+  if (!isOpen) return null;
+
+  // Helper to render array of {type, content}
+  const renderContentArray = (arr) =>
+    Array.isArray(arr) && arr.length > 0
+      ? arr.map((item, idx) =>
+          item.type === "text" ? (
+            <span key={idx}>{item.content}</span>
+          ) : item.type === "image" ? (
+            // If image is a relative path, adjust as needed
+            <img key={idx} src={item.content} alt="" style={{ maxWidth: 200, maxHeight: 200, display: "block", margin: "8px 0" }} />
+          ) : null
+        )
+      : null;
+
+  return (
+    <div id="mathjax-options-wrapper">
+      <MathJaxContext config={mathJaxConfig}>
+    <div className="enhanced-flashcard-overlay">
+      <div className="enhanced-flashcard-container">
+        {/* Next Card (Background) */}
+        {currentCard < totalCards - 1 && (
+          <div className={`enhanced-flashcard-background next-card ${isAnimating && animationDirection === 'next' ? 'animating' : ''}`}>
+            <div className="enhanced-flashcard-header">
+              <h2 className="enhanced-flashcard-title">
+                {flashcards[currentCard + 1].title}
+              </h2>
+              <button className="close-btn" style={{ position: 'relative' }}>
+                <RxCross2 />
+              </button>
+            </div>
+            <div className="enhanced-flashcard-content" ref={flashcardContentRef}>
+              <div className="enhanced-flashcard-progress-section">
+                <div className="enhanced-flashcard-progress-info">
+                  <div className="enhanced-flashcard-counter">
+                    <span style={{ color: "#8AB424" }}>{currentCard + 2}</span> of {totalCards}
+                  </div>
+                  <div className="enhanced-flashcard-progress-bar">
+                    <div
+                      className="enhanced-flashcard-progress-fill"
+                      style={{ width: `${((currentCard + 2) / totalCards) * 100}%` }}
+                    ></div>
+                  </div>
+                </div>
+                <button className="enhanced-flashcard-bookmark-btn">
+                  <FaRegBookmark className="not-bookmarked" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Previous Card (Background) */}
+        {currentCard > 0 && (
+          <div className={`enhanced-flashcard-background prev-card ${isAnimating && animationDirection === 'prev' ? 'animating' : ''}`}>
+            <div className="enhanced-flashcard-header">
+              <h2 className="enhanced-flashcard-title">
+                {flashcards[currentCard - 1].title}
+              </h2>
+              <button className="close-btn" style={{ position: 'relative' }}>
+                <RxCross2 />
+              </button>
+            </div>
+            <div className="enhanced-flashcard-content">
+              <div className="enhanced-flashcard-progress-section">
+                <div className="enhanced-flashcard-progress-info">
+                  <div className="enhanced-flashcard-counter">
+                    <span style={{ color: "#8AB424" }}>{currentCard}</span> of {totalCards}
+                  </div>
+                  <div className="enhanced-flashcard-progress-bar">
+                    <div
+                      className="enhanced-flashcard-progress-fill"
+                      style={{ width: `${(currentCard / totalCards) * 100}%` }}
+                    ></div>
+                  </div>
+                </div>
+                <button className="enhanced-flashcard-bookmark-btn">
+                  <FaRegBookmark className="not-bookmarked" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Main Current Card */}
+        <div className={`enhanced-flashcard-main ${isAnimating ? 'animating' : ''}`}>
+          <div className="enhanced-flashcard-header">
+            <h2 className="enhanced-flashcard-title">
+              {flashcards[currentCard].title}
+            </h2>
+            <button onClick={onClose} className="close-btn" style={{ position: 'relative' }}>
+              <RxCross2 />
+            </button>
+          </div>
+
+          <div className="enhanced-flashcard-content">
+            <div className="enhanced-flashcard-progress-section">
+              <div className="enhanced-flashcard-progress-info">
+                <div className="enhanced-flashcard-counter">
+                  <span style={{ color: "#8AB424" }}>{currentCard + 1}</span> of {totalCards}
+                </div>
+                <div className="enhanced-flashcard-progress-bar">
+                  <div
+                    className="enhanced-flashcard-progress-fill"
+                    style={{ width: `${progressPercentage}%` }}
+                  ></div>
+                </div>
+              </div>
+              <button onClick={toggleBookmark} className="enhanced-flashcard-bookmark-btn">
+                {bookmarkedCards.has(currentCard) ?
+                  <FaBookmark className="bookmarked" /> :
+                  <FaRegBookmark className="not-bookmarked" />
+                }
+              </button>
+            </div>
+
+            <div className="enhanced-flashcard-points">
+{Array.isArray(flashcards[currentCard].content.definition) && flashcards[currentCard].content.definition.length > 0 && (
+  <div className="enhanced-flashcard-point">
+    <div className="enhanced-flashcard-point-text">
+      {flashcards[currentCard].content.definition.map((fItem, index) => {
+        if (fItem.type === "text") {
+          // Split by <BP> if present, otherwise treat as one concept
+          const parts = fItem.content.includes("<BP>")
+            ? fItem.content.split("<BP>").filter(Boolean)
+            : [fItem.content];
+          return parts.map((part, subIdx) => (
+            <React.Fragment key={`${index}-${subIdx}`}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  marginBottom: 16,
+                  justifyContent: "center",
+                }}
+              >
+                <Image src={FlashcardLI} alt="flashcard icon" width={15} height={15} />
+                {fItem.isLatex ? (
+                  <MathJax dangerouslySetInnerHTML={{ __html: part.trim() }} />
+                ) : (
+                  <p
+                    style={{ margin: 0, textAlign: "center" }}
+                    dangerouslySetInnerHTML={{
+                      __html: DOMPurify.sanitize(part.trim()),
+                    }}
+                  ></p>
+                )}
+              </div>
+              <hr style={{ width: "100%", margin: "12px auto", border: "0", borderTop: "1px solid #e0e0e0" }} />
+            </React.Fragment>
+          ));
+        } else if (fItem.type === "image" && fItem.content) {
+          return (
+            <React.Fragment key={index}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  marginBottom: 16,
+                  justifyContent: "center",
+                }}
+              >
+                <Image
+                  src={fItem.content}
+                  width={200}
+                  height={200}
+                  style={{ marginTop: "20px" }}
+                  alt="Formula Image"
+                />
+              </div>
+              <hr style={{ width: "60%", margin: "12px auto", border: "0", borderTop: "1px solid #e0e0e0" }} />
+            </React.Fragment>
+          );
+        } else {
+          return null;
+        }
+      })}
+    </div>
+  </div>
+)}
+
+            </div>
+
+            {/* Example Box */}
+            <div className="enhanced-flashcard-example">
+              <div className="enhanced-flashcard-example-header">
+                <h3 className="enhanced-flashcard-example-title">
+                  Example
+                </h3>
+                <button className="enhanced-flashcard-example-video-btn">
+                  <Image
+                    src={StdVideo}
+                    alt="flashcard icon"
+                    width={20}
+                    height={20}
+                  />
+                  Watch Video
+                </button>
+              </div>
+              <p className="enhanced-flashcard-example-text">
+
+    {flashcards[currentCard].content.examples && flashcards[currentCard].content.examples.length > 0 ? (
+  flashcards[currentCard].content.examples.map((item, idx) => (
+    <React.Fragment key={idx}>
+      {item.type === "text" ? (
+        item.isLatex ? (
+          <MathJax
+            dangerouslySetInnerHTML={{
+              __html: item.content,
+            }}
+          />
+        ) : (
+          <p
+            dangerouslySetInnerHTML={{
+              __html: DOMPurify.sanitize(item.content),
+            }}
+          />
+        )
+      ) : item.type === "image" && item.content ? (
+        <></>
+        // <Image
+        //   src={item.content}
+        //   width={200}
+        //   height={200}
+        //   style={{ marginTop: "20px" }}
+        //   alt="Example Image"
+        // />
+      ) : null}
+    </React.Fragment>
+  ))
+) : (
+  <span>No examples available.</span>
+)}
+              </p>
+            </div>
+          </div>
+
+          {/* Navigation */}
+          <div className="enhanced-flashcard-navigation">
+            <button
+              onClick={handlePrevious}
+              disabled={currentCard === 0 || isAnimating}
+              className="enhanced-flashcard-nav-btn"
+            >
+              <FiArrowLeft />
+            </button>
+
+            <button className="btn-rgt" style={{ width: '70%' }}>
+              Start Quest
+            </button>
+
+            <button
+              onClick={handleNext}
+              disabled={currentCard === totalCards - 1 || isAnimating}
+              className="enhanced-flashcard-nav-btn"
+            >
+              <FiArrowRight />
+            </button>
+          </div>
+        </div>
+      </div>
+      <div className="enhanced-flashcard-instructions">
+        {/* Press ← or → to navigate, 'B' to bookmark, 'Esc' to close */}
+      </div>
+    </div>
+    </MathJaxContext>
+    </div>
+  );
+};
+const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
       setPlanData(plan);
       setSubscribeSuccessfulPopup(true);
@@ -665,7 +1514,7 @@ router.push(url);
   }, [showDownloadPopup]);
 
   return resourceData?.data[0]?.video_count == 0 &&
-    resourceData?.data[0]?.review_card?.length == 0 ? (
+    resourceData?.data[0]?.review_card?.length == 0 && resourceData?.data[0]?.lus?.length == 0 ? (
     <div className="profile-container">
       <div className="profile-back-arrow">
         <span onClick={handleGoBack} style={{ cursor: "pointer" }}>
@@ -865,6 +1714,49 @@ router.push(url);
                   </div>
                 </div>
               {/* )} */}
+
+
+
+ {resourceData?.data[0]?.lus?.length > 0 && (
+              <div className="resourcesContainerTopic">
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  <Image
+                    src={ResourceFlashcard}
+                    alt="icon"
+                    width={120}
+                    height={100}
+                    style={{ marginRight: 5 }}
+                  />
+                  <div style={{ width: "100%", padding: "20px" }}>
+                    <div className="resourceTitle">SnapNotes</div>
+
+                    <div className="resourceDescription">
+                      <div className="resourceDescriptionText">
+                        <p>
+                          {resourceData?.data[0]?.lus?.length} SnapNotes
+                        </p>
+                      </div>
+                      {resourceData?.data[0]?.lus?.length > 0 && (
+                        <button
+                          className="viewResourceButton"
+                          onClick={() => setShowFlashcard(true)}
+                        >
+                          <span>
+                            View Snap Notes
+                            <FiChevronRight
+                              style={{ color: "#FF8A00", fontSize: 18 }}
+                            />
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+
+
 
             {resourceData?.data[0]?.review_card?.length > 0 && (
               <div className="resourcesContainerTopic">
@@ -1097,6 +1989,7 @@ router.push(url);
           </div>
         </div>
 )}
+<FlashcardApp isOpen={showFlashcard} onClose={closeFlashcard} />
 {resourceSuccessPopUp && (
         <div className="success-popup-overlay">
           <div className="success-popup" style={{ width: "450px" }}>
