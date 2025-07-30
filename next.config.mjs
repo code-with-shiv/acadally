@@ -154,7 +154,7 @@ export default nextConfig;
 //     return [
 //       {
 //         source: '/api/onboarding/schools/',  // Proxy API calls starting with /api/onboarding/schools
-//         destination: 'https://uat-leap2.acadally.com/onboarding/schools/',  // Your actual API URL
+//         destination: 'https://leap2.acadally.com/onboarding/schools/',  // Your actual API URL
 //       },
 //     ];
 //   },
