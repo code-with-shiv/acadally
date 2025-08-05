@@ -253,7 +253,7 @@ const Sidebar = ({
 
   const handleRedirect = (path) => {
     // setChapterStatus((prevKey) => (prevKey == 1 ? 0 : 1));
-
+    
     setKey((prevKey) => prevKey + 1);
     router.push(`/${path}`);
   };
