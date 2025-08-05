@@ -147,8 +147,8 @@ const RevisionZone = ({
           courseId,
           sectionId,
           res?.data.data?.rev_id,
-          "review_name",
-          "subjectName",
+          res?.data.data?.test_name,
+          res?.data.data?.subject_name,
           chapterIds.join(",")
         );
       } catch (error) {
@@ -246,7 +246,7 @@ const RevisionZone = ({
         return (
           <button
             className="revision-btn"
-            onClick={() =>
+            onClick={() =>{
               fetchRevisionFeedback(
                 courseId,
                 sectionId,
@@ -255,6 +255,7 @@ const RevisionZone = ({
                 subjectName,
                 chapterIdsString
               )
+            }
             }
           >
             Start Test <FaChevronRight />
@@ -314,7 +315,7 @@ const RevisionZone = ({
     setIsLoader(true);
     try {
       const response = await axiosInstance.get(
-        `studentapis/show_flash_card?chapter_ids=${chapterIdsString}&course_id=${courseId}`
+        `studentapis/show_flash_card?chapter_ids=${chapterIdsString}&course_id=${courseId}&revision_test=true`
       );
 
       if (response?.data?.status?.toLowerCase() == "success") {
@@ -817,7 +818,7 @@ const RevisionZone = ({
       )}
       <FlashcardApp
         isOpen={showFlashcard}
-        onClose={() => setShowFlashcard(false)}
+        onClose={() => {setShowFlashcard(false);setRstudentRecall((prev) => (prev == 0 ? 1 : 0))}}
         rFeedbackData={rFeedbackData}
         revId={currentRevId}
         sectionId={currentSectionId}
