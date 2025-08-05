@@ -1343,7 +1343,7 @@ const Mensuration = () => {
                             ) : (item.type == "image" && item.content !== null) ? (
                               <React.Fragment key={idx}>
                                 <br />
-                                <img src={item.content} alt="question" style={{ width: "100px", height: "100px" }} />
+                                <Image src={item.content} alt="question" style={{ width: "100px", height: "100px" }} />
                               </React.Fragment>
                             ) : null
                           )}
@@ -1365,7 +1365,7 @@ const Mensuration = () => {
                                       <span key={i} dangerouslySetInnerHTML={{ __html: item.content }} />
                                     )
                                   ) : (item.type == "image" && item.content !== null) ? (
-                                    <img key={i} src={item.content} alt="option" style={{ width: "100px", height: "100px" }} />
+                                    <Image key={i} src={item.content} alt="option" style={{ width: "100px", height: "100px" }} />
                                   ) : null
                                 )}
                               </div>
@@ -1400,7 +1400,7 @@ const Mensuration = () => {
                             ) : (item.type == "image" && item.content !== null) ? (
                               <React.Fragment key={idx}>
                                 <br />
-                                <img src={item.content} alt="question" style={{ width: "100px", height: "100px" }} />
+                                <Image src={item.content} alt="question" style={{ width: "100px", height: "100px" }} />
                               </React.Fragment>
                             ) : null
                           )}
@@ -1420,7 +1420,7 @@ const Mensuration = () => {
                                       <span key={i} dangerouslySetInnerHTML={{ __html: item.content }} />
                                     )
                                   ) : (item.type == "image" && item.content !== null) ? (
-                                    <img key={i} src={item.content} alt="option" style={{ width: "100px", height: "100px" }} />
+                                    <Image key={i} src={item.content} alt="option" style={{ width: "100px", height: "100px" }} />
                                   ) : null
                                 )}
                               </div>
@@ -1449,7 +1449,7 @@ const Mensuration = () => {
                               ) : (item.type == "image" && item.content !== null) ? (
                                 <React.Fragment key={idx}>
                                   <br />
-                                  <img src={item.content} alt="solution" style={{ width: "100px", height: "100px" }} />
+                                  <Image src={item.content} alt="solution" style={{ width: "100px", height: "100px" }} />
                                 </React.Fragment>
                               ) : null
                             )}

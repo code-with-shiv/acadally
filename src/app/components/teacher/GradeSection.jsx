@@ -498,7 +498,7 @@ const GradeSection = () => {
                             <div className="report-search-icon"><Image src={ReportSearch} alt="Issue" width={20} height={20} /></div>
                             <input type="text" className="report-search-input" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                         </div>
-                        <div style={{ fontSize: '12px',cursor: 'pointer' }} 
+                        <div style={{ fontSize: '12px',cursor: 'pointer' , width:'65px'}} 
                                     onClick={handleTooltipToggle}>
                             <div className="tch_repo_tooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
                                 <Image src={ReportShot}
@@ -537,7 +537,12 @@ const GradeSection = () => {
                     </div>
                     
                     <div className="Report-chart-Legend">
-                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                        {
+                            chapters?.school_version === 2 && (
+                                <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span> Mastery</p>
+                            )
+                        }
+                        
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
@@ -633,12 +638,14 @@ const GradeSection = () => {
                                         <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
                                         <div style={{ width: '100%' }}>
                                             <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
-                                                <ProgressBar
-                                                    now={chapter.proficiency_level.master * 100}
-                                                    key={1}
-                                                    style={{ backgroundColor: '#24AD60' }}
-                                                    label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.master * 100)}%</span>}
-                                                />
+                                                {chapter?.school_version !== 2 && (
+                                                    <ProgressBar
+                                                        now={chapter.proficiency_level.master * 100}
+                                                        key={1}
+                                                        style={{ backgroundColor: '#24AD60' }}
+                                                        label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.master * 100)}%</span>}
+                                                    />
+                                                )}
                                                 <ProgressBar
                                                     now={chapter.proficiency_level.proficiency * 100}
                                                     key={2}
@@ -764,7 +771,9 @@ const GradeSection = () => {
                                             <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
                                             <div style={{ width: '100%' }}>
                                                 <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
-                                                    <ProgressBar now={student.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.master * 100)}%</span>} />
+                                                    {student?.school_version !== 2 && (
+                                                        <ProgressBar now={student.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.master * 100)}%</span>} />
+                                                    )}
                                                     <ProgressBar now={student.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.proficiency * 100)}%</span>} />
                                                     <ProgressBar now={student.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.developing * 100)}%</span>} />
                                                     <ProgressBar now={student.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.critical * 100)}%</span>} />

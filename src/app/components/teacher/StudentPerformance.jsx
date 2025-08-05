@@ -560,12 +560,16 @@ const StudentPerformance = () => {
                                 <h3>Proficiency</h3>
                                 <p style={{ fontSize: '11px' }}>Represents the distribution across different proficiency levels. Eg. -</p>
                                 <ProgressBar style={{ height: '15px', borderRadius: '5px', margin: '5px 0px' }}>
-                                    <ProgressBar now={14} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>14%</span>} />
+                                    {studentPerformance?.school_version !== 2 && (
+                                        <ProgressBar now={14} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>14%</span>} />
+                                    )}
                                     <ProgressBar now={7} key={2} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>7%</span>} />
                                     <ProgressBar now={15} key={3} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>15%</span>} />
                                     <ProgressBar now={64} key={4} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>64%</span>} />
                                 </ProgressBar>
-                                <p style={{ fontSize: '11px' }}>The above figure means out of total attempted units, 14% are Mastered, 8% are Proficient, 15% are Developing and 64% are in Critical zone.</p>
+                                <p style={{ fontSize: '11px' }}>
+                                    The above figure means out of total attempted units, {studentPerformance?.school_version !== 2 ? '14% are Mastered, ' : ''}8% are Proficient, 15% are Developing and 64% are in Critical zone.
+                                </p>
                                 <p style={{ fontSize: '11px' }}> <b>Note:</b> Proficiency may not total 100% due to rounding.</p>
                             </div>
                         </div>
@@ -574,7 +578,9 @@ const StudentPerformance = () => {
                     <div style={{ width: '100%' }}>
                     {studentPerformance ? (
                         <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
-                            <ProgressBar now={studentPerformance?.student_proficiency_level.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{Math.floor(studentPerformance?.student_proficiency_level.master * 100)}% </span>} />
+                            {studentPerformance?.school_version !== 2 && (
+                                <ProgressBar now={studentPerformance?.student_proficiency_level.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{Math.floor(studentPerformance?.student_proficiency_level.master * 100)}% </span>} />
+                            )}
                             <ProgressBar now={studentPerformance?.student_proficiency_level.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{Math.floor(studentPerformance?.student_proficiency_level.proficiency * 100)}% </span>} />
                             <ProgressBar now={studentPerformance?.student_proficiency_level.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{Math.floor(studentPerformance?.student_proficiency_level.developing * 100)}% </span>} />
                             <ProgressBar now={studentPerformance?.student_proficiency_level.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{Math.floor(studentPerformance?.student_proficiency_level.critical * 100)}% </span>} />
@@ -585,7 +591,9 @@ const StudentPerformance = () => {
                     </div>
 
                     <div className="Report-chart-Legend">
-                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                        {studentPerformance?.school_version !== 2 && (
+                            <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                        )}
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
@@ -795,7 +803,9 @@ const StudentPerformance = () => {
                                 <p className="subheading" style={{ fontSize: "12px" }}>Proficiency</p>
                                 <div style={{ width: '100%' }}>
                                     <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
-                                        <ProgressBar now={chapter?.chapter_proficiency_level.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }} >{Math.floor(chapter?.chapter_proficiency_level.master * 100)}% </span>} />
+                                        {studentPerformance?.school_version !== 2 && (
+                                            <ProgressBar now={chapter?.chapter_proficiency_level.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }} >{Math.floor(chapter?.chapter_proficiency_level.master * 100)}% </span>} />
+                                        )}
                                         <ProgressBar now={chapter?.chapter_proficiency_level.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter?.chapter_proficiency_level.proficiency * 100)}% </span>} />
                                         <ProgressBar now={chapter?.chapter_proficiency_level.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter?.chapter_proficiency_level.developing * 100)}% </span>} />
                                         <ProgressBar now={chapter?.chapter_proficiency_level.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter?.chapter_proficiency_level.critical * 100)}% </span>} />
@@ -836,12 +846,16 @@ const StudentPerformance = () => {
                                                 <h3>Proficiency</h3>
                                                 <p style={{ fontSize: '11px' }}>Represents the distribution across different proficiency levels. Eg. -</p>
                                                 <ProgressBar style={{ height: '15px', borderRadius: '5px', margin: '5px 0px' }}>
-                                                    <ProgressBar now={14} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>14%</span>} />
+                                                    {studentPerformance?.school_version !== 2 && (
+                                                        <ProgressBar now={14} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>14%</span>} />
+                                                    )}
                                                     <ProgressBar now={7} key={2} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>7%</span>} />
                                                     <ProgressBar now={15} key={3} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>15%</span>} />
                                                     <ProgressBar now={64} key={4} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>64%</span>} />
                                                 </ProgressBar>
-                                                <p style={{ fontSize: '11px' }}>The above figure means out of total attempted units, 14% are Mastered, 8% are Proficient, 15% are Developing and 64% are in Critical zone.</p>
+                                                <p style={{ fontSize: '11px' }}>
+                                                    The above figure means out of total attempted units, {studentPerformance?.school_version !== 2 ? '14% are Mastered, ' : ''}8% are Proficient, 15% are Developing and 64% are in Critical zone.
+                                                </p>
                                                 <p style={{ fontSize: '11px' }}> <b>Note:</b> Proficiency may not total 100% due to rounding.</p>
 
                                                 <div style={{ margin: '5px 0px' }}>
@@ -852,10 +866,12 @@ const StudentPerformance = () => {
                                                     <h3 style={{ margin: '0px' }}>Accuracy</h3>
                                                     <p>% of correct attempts out of total attempts in it</p>
                                                 </div>
-                                                <div style={{ margin: '5px 0px' }}>
-                                                    <h3 style={{ margin: '0px' }}>Growth</h3>
-                                                    <p>% increase in proficiency level</p>
-                                                </div>
+                                                {studentData?.show_growth && (
+                                                    <div style={{ margin: '5px 0px' }}>
+                                                        <h3 style={{ margin: '0px' }}>Growth</h3>
+                                                        <p>% increase in proficiency level</p>
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
                                 </h3>
@@ -884,13 +900,15 @@ const StudentPerformance = () => {
                                     </div>
                                     <div style={{ width: '100%' }}>
                                         <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
-                                            <ProgressBar
-                                                now={studentData.student_proficiency_level.master * 100}
-                                                key={1}
-                                                style={{ backgroundColor: '#24AD60' }}
-                                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>
-                                                    {Math.floor(studentData?.student_proficiency_level.master * 100)}%</span>}
-                                            />
+                                            {studentPerformance?.school_version !== 2 && (
+                                                <ProgressBar
+                                                    now={studentData.student_proficiency_level.master * 100}
+                                                    key={1}
+                                                    style={{ backgroundColor: '#24AD60' }}
+                                                    label={<span style={{ fontSize: '14px', fontWeight: '700' }}>
+                                                        {Math.floor(studentData?.student_proficiency_level.master * 100)}%</span>}
+                                                />
+                                            )}
                                             <ProgressBar
                                                 now={studentData.student_proficiency_level.proficiency * 100}
                                                 key={2}
@@ -914,7 +932,9 @@ const StudentPerformance = () => {
 
                                     
                                     <div className="chart-Legend" style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', justifyContent: 'flex-end' }}>
-                                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                                        {studentPerformance?.school_version !== 2 && (
+                                            <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                                        )}
                                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
