@@ -677,9 +677,10 @@ setChapterIdStatus(chapterId);
                             : "statusOngoingcompletedBtC"
                         }
                       >
-                        {chapter.status == "completed"
+                        {chapter.latest == true ? "Active Chapter" : "Previous Chapter"}
+                        {/* {chapter.status == "completed"
                           ? "Active Chapter"
-                          : "Active Chapter"}
+                          : "Active Chapter"} */}
                       </div>
                     ) : (
                       <div
