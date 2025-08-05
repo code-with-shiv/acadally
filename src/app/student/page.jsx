@@ -176,7 +176,7 @@ export default function StudentWeb() {
         const response = await axiosInstance.post(
           "/studentapis/welcome_back_read"
         );
-        console.log("responseresponseresponse", response?.data?.data?.flag);
+        
         if (response?.data && response?.data?.data?.flag == true) {
           setDeletewelcomeback(true);
         }
@@ -539,10 +539,10 @@ export default function StudentWeb() {
           "loginfirstTime",
           firstTime
         );
-        console.log("firstTime", "1111");
+        
         setWelcomePopup(true);
       } else if (todayLogin == true) {
-        console.log("firstTime", "22222");
+        
         const logintodayLogin = localStorage.setItem(
           "logintodayLogin",
           todayLogin
@@ -638,8 +638,6 @@ export default function StudentWeb() {
       const endTimestamp = startTimestamp + trialPeriodSeconds * 1000;
       const now = Date.now();
 
-      // userData?.free === true &&
-      console.log("startTimestampstartTimestamp");
       if (now < endTimestamp) {
         setFreeTrialBtc1(false);
         setFreeTrialBtc(true);
@@ -668,8 +666,7 @@ export default function StudentWeb() {
         { items: selectedTexts },
         { headers: { "Content-Type": "application/json" } }
       );
-      console.log("Feedback selectedTexts successfully:", selectedTexts);
-      console.log("Feedback submitted successfully:", response.data);
+      
       // Optionally show a success message here
     } catch (error) {
       showApiError("/studentapis/insert_info_feedback", error, {
@@ -698,7 +695,6 @@ export default function StudentWeb() {
     getUserData();
   }, []);
 
-  console.log("userDatacourseId", courseId);
   return (
     <div className="student_container">
       <Sidebar
@@ -1388,7 +1384,7 @@ export default function StudentWeb() {
                 onClick={() => {
                   handleLoginClick("firsttime");
                   setDiscoveryGemsPopup(false);
-                  console.log("firstTimeuserData", userData);
+                  
                   {
                     userData?.is_b2c == true && setBtcNochapter(true);
                   }

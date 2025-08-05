@@ -116,7 +116,7 @@ useEffect(() => {
   }, []);
 
   const showApiError = (apiUrl, error, requestData = null) => {
-    console.log(error);
+   
     let msg = `API Error: ${apiUrl}`;
     if (error?.response?.data?.message) {
       msg += `\nMessage: ${error.response.data.message}`;
@@ -159,7 +159,7 @@ useEffect(() => {
       try {
         const response = await axiosInstance.get("/studentapis/get_plans");
         // Handle your response here
-        console.log("Plans:", response.data);
+        
         setIsSubscriptionsData(response.data);
       } catch (error) {
         showApiError(`/studentapis/get_plans`, error);
@@ -298,10 +298,6 @@ setChapterIdStatus(chapterId);
       { chapter_id: chapterId },
     );
 
-    // Handle the response as needed
-    console.log("Continue Chapter API response:", response.data);
-    // Optionally update state/UI here
-
   } catch (error) {
     console.error("Error calling continue chapter API:", error);
     // Optionally show error to user
@@ -424,8 +420,7 @@ setChapterIdStatus(chapterId);
       (chapter) => chapter?.latest == true
     );
     if (latestChapter) {
-      console.log("if", progressData);
-      console.log("Latest Chapter Data:", latestChapter);
+      
       setPopUpStatus(true);
       const completionPercent =
         (latestChapter.total_activity_completion /
@@ -438,18 +433,18 @@ setChapterIdStatus(chapterId);
       setReamingTopics(remainingTopics);
       setReamingChapter(remainingChapterName);
       setReamingChapterId(remainingChapterId);
-      console.log("Remaining Topics:", completionPercent);
+      
       if (userData?.is_b2c == true && userData?.subscription_id) {
         if (completionPercent > 50) {
-          console.log("Completion Percent:11111", completionPercent);
+          
           setPopUpStatus(false);
         } else {
-          console.log("Completion Percent:2222", completionPercent);
+          
           setPopUpStatus(true);
         }
       }
     } else {
-      console.log("else", progressData);
+      
       setPopUpStatus(false);
       setReamingTopics(0);
     }

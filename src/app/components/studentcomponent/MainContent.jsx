@@ -47,7 +47,7 @@ const [showCountdown, setShowCountdown] = useState(false);
     const [isLoaderApi, setIsLoaderApi] = useState(false);
 
       const showApiError = (apiUrl, error, requestData = null) => {
-        console.log(error);
+        
         let msg = `API Error: ${apiUrl}`;
         if (error?.response?.data?.message) {
           msg += `\nMessage: ${error.response.data.message}`;
@@ -190,7 +190,7 @@ const [showCountdown, setShowCountdown] = useState(false);
 
     getUserData();
   }, [reCallUserData]);
-  console.log("userData", userData);
+  
 
   const handleChapterClick = async (chapter) => {
     setIsLoader(true);
@@ -201,8 +201,7 @@ const [showCountdown, setShowCountdown] = useState(false);
     const fetchPlans = async () => {
       try {
         const response = await axiosInstance.get("/studentapis/get_plans");
-        // Handle your response here
-        console.log("Plans:", response.data);
+        
         setIsSubscriptionsData(response.data);
       } catch (error) {
         showApiError(`/studentapis/get_plans`, error);

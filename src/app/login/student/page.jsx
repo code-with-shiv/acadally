@@ -52,10 +52,6 @@ const loadJQueryAndOwlCarousel = async () => {
 
 function Student() {
   const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
-  console.log("process.env.NEXT_PUBLIC_LEAP_API_URL");
-  console.log(process.env.NEXT_PUBLIC_LEAP_API_URL);
-  console.log("leapApiUrl");
-  console.log(leapApiUrl);
   const [username, setUsername] = useState("");
   const [isDisabled, setIsDisabled] = useState(true);
   const [submit, setSubmit] = useState(false);

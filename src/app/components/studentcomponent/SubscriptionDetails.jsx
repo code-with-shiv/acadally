@@ -169,7 +169,7 @@ const SubscriptionDetails = ({ studentId }) => {
   }, []);
 
   const showApiError = (apiUrl, error, requestData = null) => {
-    console.log(error);
+   
     let msg = `API Error: ${apiUrl}`;
     if (error?.response?.data?.message) {
       msg += `\nMessage: ${error.response.data.message}`;
@@ -222,14 +222,12 @@ const SubscriptionDetails = ({ studentId }) => {
 
     getUserData();
   }, [reCallUserData]);
-  console.log("User Data:", userData);
 
   useEffect(() => {
     const fetchPlans = async () => {
       try {
         const response = await axiosInstance.get("/studentapis/get_plans");
-        // Handle your response here
-        console.log("Plans:", response.data);
+       
         setIsSubscriptionsData(response?.data?.data);
       } catch (error) {
         showApiError(`/studentapis/get_plans`, error);
@@ -523,7 +521,6 @@ const SubscriptionDetails = ({ studentId }) => {
       feedbackText: selectedFeedbacks.includes("other") ? feedbackText : "",
       experienceText,
     };
-    console.log("Feedback Data:", feedbackData);
 
     let valid = true;
     setOtherTextError("");
@@ -587,16 +584,11 @@ const SubscriptionDetails = ({ studentId }) => {
     }
     value == 1 ? selectedTexts.push("delete") : selectedTexts.push("cancel");
 
-    console.log("Selected Feedbacks:", selectedTexts);
-
     try {
       const response = await axiosInstance.post(
         "/studentapis/insert_info_delete",
         { items: selectedTexts }
       );
-      console.log("Feedback items successfully:", selectedTexts);
-      console.log("Feedback submitted successfully:", response.data);
-      // Optionally show a success message here
 
       // Call OTP API after successful feedback insert
       if (value == 0) {
@@ -604,8 +596,7 @@ const SubscriptionDetails = ({ studentId }) => {
           const otpResponse = await axiosInstance.get(
             "studentapis/send_my_otp"
           );
-          console.log("OTP sent successfully:", otpResponse.data);
-          // Optionally show a success message here
+          
           if (
             otpResponse &&
             otpResponse.data &&
@@ -651,7 +642,7 @@ const SubscriptionDetails = ({ studentId }) => {
     if (textareaValue.trim() !== "delete") return;
     try {
       const otpResponse = await axiosInstance.get("studentapis/send_my_otp");
-      console.log("OTP sent successfully:", otpResponse.data);
+      
       if (otpResponse?.data && otpResponse?.data?.status == "Success") {
         setDeleteAccountmsg(false);
         setdeleteOtpSubscriptionPopup(true);
@@ -681,7 +672,7 @@ const SubscriptionDetails = ({ studentId }) => {
     const remainingSeconds = currentEnd - now;
     const remainingAmount =
       (remainingSeconds / totalSeconds) * discounted_price;
-    console.log("Remaining Amount:", remainingAmount);
+    
     return Math.round(remainingAmount);
   }
 

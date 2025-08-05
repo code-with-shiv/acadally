@@ -106,7 +106,7 @@ const MainContent = () => {
 
   // Fetches details of a specific chapter when clicked
   const handleQuickEndDetails = async (chapterId, classId, courseId, chapterName, className) => {
-    console.log('chapterName', chapterName);
+    
     setIsLoader(true);
     setClassId(classId);
     setCourseId(courseId);

@@ -115,7 +115,7 @@ const ResourceList = ({
   }, []);
 
   const showApiError = (apiUrl, error, requestData = null) => {
-    console.log(error);
+    
     let msg = `API Error: ${apiUrl}`;
     if (error?.response?.data?.message) {
       msg += `\nMessage: ${error.response.data.message}`;
@@ -158,7 +158,7 @@ const ResourceList = ({
       try {
         const response = await axiosInstance.get("/studentapis/get_plans");
         // Handle your response here
-        console.log("Plans:", response.data);
+        
         setIsSubscriptionsData(response.data);
       } catch (error) {
         showApiError(`/studentapis/get_plans`, error);
@@ -210,7 +210,6 @@ const ResourceList = ({
     getUserData();
   }, [reCallUserData]);
 
-  console.log("Resource Data:", resourceData);
   const reviewClaimPopupRef = useRef(null);
 
   useEffect(() => {
@@ -304,8 +303,7 @@ const ResourceList = ({
     const totalGems = balanceData?.data?.cur_gems;
 
     let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Quest&home=3&resourceValue=${resourceValue}&chapterName=${chapterName}&topic=${topicName}&pagestatus=${pageStatus}&subject=${subjectName}`;
-    console.log("Redirect URL:", redirectUrl);
-
+    
     try {
       const response = await axiosInstance.get(
         "/studentapis/fetch_user_detail"
@@ -447,7 +445,7 @@ const ResourceList = ({
   };
 
   const handleReviewClick = (testType) => {
-    console.log("testType", testType);
+    
     setIsloader(true);
     if (testType == "PE") {
       router.push(

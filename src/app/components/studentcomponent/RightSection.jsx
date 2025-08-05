@@ -218,7 +218,7 @@ const RightSection = ({
       `student/progresschapter?chapterid=${newChapterId}&courseid=${newCourseId}`
     );
   };
-  console.log("subjectDatasubjectData", subjectData);
+  
   return (
     <div className="rightSection">
       <div

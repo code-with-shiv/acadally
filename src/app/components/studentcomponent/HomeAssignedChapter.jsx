@@ -131,7 +131,7 @@ const HomeAssignedChapter = ({
   const [isLoaderApi, setIsLoaderApi] = useState(false);
 
   const showApiError = (apiUrl, error, requestData = null) => {
-    console.log(error);
+    
     let msg = `API Error: ${apiUrl}`;
     if (error?.response?.data?.message) {
       msg += `\nMessage: ${error.response.data.message}`;
@@ -196,27 +196,6 @@ const HomeAssignedChapter = ({
       setVisibleTooltipId(tooltipId); // Open this specific tooltip
     }
   };
-
-  // useEffect(() => {
-  //   if (freeTrialBtc1 == true) {
-  //     console.log("Free Trial BTC 1 is true");
-  //     setFreeTrialBtcNew1(true);
-  //   } else {
-  //     console.log("Free Trial BTC 1 is false");
-  //     setFreeTrialBtcNew1(false);
-  //   }
-  // }, [freeTrialBtc1]);
-
-  // useEffect(() => {
-  //   if (freeTrialBtc == true) {
-  //     console.log("Free Trial BTC is true");
-  //     setFreeTrialBtcNew(true);
-  //   } else {
-  //     console.log("Free Trial BTC is false");
-  //     setFreeTrialBtcNew(false);
-  //   }
-  // }, [freeTrialBtc]);
-
   useEffect(() => {
     // Only add if not already present
     if (!document.getElementById("razorpay-sdk")) {
@@ -240,8 +219,7 @@ const HomeAssignedChapter = ({
     const fetchPlans = async () => {
       try {
         const response = await axiosInstance.get("/studentapis/get_plans");
-        // Handle your response here
-        console.log("Plans:", response.data);
+       
         setIsSubscriptionsData(response.data);
       } catch (error) {
         showApiError(`/studentapis/get_plans`, error);
@@ -306,7 +284,6 @@ const HomeAssignedChapter = ({
       setIsBoostersubjectName(subjectName);
       setIsBoosterchapterName(chapterName);
       setIsBoosterheading(heading);
-      console.log(boosterVersion);
       setIsBoosterVersion(boosterVersion);
       return;
     }

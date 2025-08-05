@@ -112,7 +112,7 @@ const [canResend, setCanResend] = useState(true);
         }));
         // Sort cities alphabetically by label
         allCities.sort((a, b) => a.label.localeCompare(b.label));
-        console.log("Fetched cities:", allCities);
+        
         setCityOptions(allCities);
       } catch (error) {
         setCityOptions([]);
@@ -144,7 +144,7 @@ const [canResend, setCanResend] = useState(true);
     moengage.track_event("sign_in_from_sign_up");
 
     setIsLoader(true);
-    console.log("Redirecting to student login page");
+    
     router.push("/login/student");
   };
   const DropdownIndicator = (props) => {
@@ -634,8 +634,7 @@ moengage.track_event("name_entered", {
           value: school.school_id,
           label: school.school_name,
         }));
-        // formattedSchools.push({ value: "Other", label: "Other" });
-        console.log("Formatted Schools:", formattedSchools);
+       
         setSchoolOptions(formattedSchools);
         setSchoolFetchError(""); // Clear previous error
         // If API returns error status, show the message
