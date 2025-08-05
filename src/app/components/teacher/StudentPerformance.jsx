@@ -292,6 +292,7 @@ const StudentPerformance = () => {
         accuracy: {},
         growth: 0,
         topics: [],
+        show_growth: false,
     });
 
     const [TopicAccuracy, setTopicAccuracy] = useState(null);
@@ -321,7 +322,7 @@ const StudentPerformance = () => {
                 // Use the chapter_id parameter if it's not in the response
                 const responseChapterId = response.data.chapter_id || chapter_id;
                 
-                const { chapter_name, student_name, student_proficiency_level, completion, accuracy, growth, topics } = response.data;
+                const { chapter_name, student_name, student_proficiency_level, completion, accuracy, growth, topics, show_growth } = response.data;
 
                 setStudentData({
                     chapter_id: responseChapterId, // Use the parameter value as fallback
@@ -332,6 +333,7 @@ const StudentPerformance = () => {
                     accuracy,
                     growth,
                     topics,
+                    show_growth,
                 });
 
                 setTopicAccuracy(accuracy);
@@ -652,28 +654,30 @@ const StudentPerformance = () => {
                         )}
                     </div>
 
-                    <div className="reportpercentbg4"
-                    onClick={() => handleOpenPopup('growth')}
-                    style={{cursor:'pointer'}} >
-                        <div className='metric-title-container'>
-                            <span  className='metric-title'>Growth</span>
-                            <div className="tch_repo_tooltip-container">
-                                <Image src={Issue} alt="Issue" width={20} height={20} />
-                                <div className="tch_repo_tooltip">
-                                    <h3>Growth</h3>
-                                    <p>% increase in proficiency level</p>
+                    {studentPerformance?.show_growth && (
+                        <div className="reportpercentbg4"
+                        onClick={() => handleOpenPopup('growth')}
+                        style={{cursor:'pointer'}} >
+                            <div className='metric-title-container'>
+                                <span  className='metric-title'>Growth</span>
+                                <div className="tch_repo_tooltip-container">
+                                    <Image src={Issue} alt="Issue" width={20} height={20} />
+                                    <div className="tch_repo_tooltip">
+                                        <h3>Growth</h3>
+                                        <p>% increase in proficiency level</p>
+                                    </div>
                                 </div>
                             </div>
+                            {studentPerformance ? (
+                                <div className='dfjs reportmainpercent'>
+                                    <p style={{ color: '#24AD60' }}>{Math.floor((studentPerformance?.growth * 100).toFixed(2))}%</p>
+                                    <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
+                                </div>
+                            ) : (
+                                <Skeleton width="100%" height="40px" />
+                            )}
                         </div>
-                        {studentPerformance ? (
-                            <div className='dfjs reportmainpercent'>
-                                <p style={{ color: '#24AD60' }}>{Math.floor((studentPerformance?.growth * 100).toFixed(2))}%</p>
-                                <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
-                            </div>
-                        ) : (
-                            <Skeleton width="100%" height="40px" />
-                        )}
-                    </div>
+                    )}
 
                 </div>
             </div>
@@ -958,18 +962,20 @@ const StudentPerformance = () => {
                                     </div>
 
                                 
-                                    <div className="reportpercentbg4"
-                                    style={{ cursor: 'pointer' }}
-                                     onClick={() => handleChapterInsightPopup('growth')}
-                                    >
-                                        <div className='metric-title-container'>
-                                            <span  className='metric-title'>Growth</span>
+                                    {studentData?.show_growth && (
+                                        <div className="reportpercentbg4"
+                                        style={{ cursor: 'pointer' }}
+                                         onClick={() => handleChapterInsightPopup('growth')}
+                                        >
+                                            <div className='metric-title-container'>
+                                                <span  className='metric-title'>Growth</span>
+                                            </div>
+                                            <div className='dfjs reportmainpercent'>
+                                                <p style={{ color: '#24AD60' }}>{Math.floor((studentData.growth * 100).toFixed(2))}%</p>
+                                                <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
+                                            </div>
                                         </div>
-                                        <div className='dfjs reportmainpercent'>
-                                            <p style={{ color: '#24AD60' }}>{Math.floor((studentData.growth * 100).toFixed(2))}%</p>
-                                            <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
-                                        </div>
-                                    </div>
+                                    )}
 
                                 </div>
                             </div>

@@ -44,7 +44,7 @@ const Header = ({ toggleSidebar }) => {
   }, [dropdownOpen]);
 
   // Define pages where header should be visible
-  const allowedPages = ['dashboard', 'class_overview', 'reports', 'todo'];
+  const allowedPages = ['dashboard', 'class_overview', 'reports', 'todo' , 'revision'];
   
   // Hide header if current page is not in allowed pages
   if (!allowedPages.includes(currentPage)) {
@@ -89,6 +89,11 @@ const Header = ({ toggleSidebar }) => {
         <div className="header-title-section">
           <h2 className="header-title">To-Do Task</h2>
           <p className="subheading">Stay on track with your tasks</p>
+        </div>
+      ) : currentPage === "revision" ? (
+        <div className="header-title-section">
+          <h2 className="header-title">Revision</h2>
+          <p className="subheading">Manage and track your  revision tests</p>
         </div>
       ) : (
         <div className="header-title-placeholder"></div>

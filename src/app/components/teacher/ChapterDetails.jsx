@@ -771,7 +771,7 @@ const Mensuration = () => {
 
                 <div className='dfjs'>
                   <h3 className="section-title">
-                    Topics ({ChapterData?.topics.length})
+                    {ChapterData?.school_version === 2 ? "Topics for Milestone" : `Topics (${ChapterData?.topics.length})`}
                   </h3>
 
                   <div className='dfa g10'>
@@ -822,9 +822,11 @@ const Mensuration = () => {
                         </div>
                         <div className="topic-info">
                           <div className="resources-info">
-                            <span className="class-students fw">
-                              Assignment - {topic.assignments.length}
-                            </span>
+                            {ChapterData?.school_version !== 2 && (
+                              <span className="class-students fw">
+                                Assignment - {topic.assignments.length}
+                              </span>
+                            )}
                             {/* if multimedias length is greater than 0 then show */}
                             {topic.multimedias.length > 0 && (
                               <>
@@ -1101,23 +1103,25 @@ const Mensuration = () => {
                 )}
               <div className="action-section topic-title mt30">
                 <>
-                  {isMilestoneVisible ? null : (
-                    <div className="due-date df">
-                      <label htmlFor="due-date">Due Date</label>
-                      <input
-                        type="date"
-                        id="due-date"
-                        value={dueDate}
-                        onChange={(e) => setDueDate(e.target.value)}
-                        // min={new Date().toISOString().split("T")[0]} // Disable past dates
-                        min={
-                          startDate && !isNaN(startDate)
-                            ? new Date(startDate * 1000).toISOString().split("T")[0]
-                            : new Date().toISOString().split("T")[0]
-                        }
-                      />
-                    </div>
-                  )}
+                  {isMilestoneVisible ? null : 
+                    !(ChapterData?.school_version === 2 && (!ChapterData?.crq?.is_visible || ChapterData?.crq?.questions_count === 0)) && (
+                      <div className="due-date df">
+                        <label htmlFor="due-date">Due Date</label>
+                        <input
+                          type="date"
+                          id="due-date"
+                          value={dueDate}
+                          onChange={(e) => setDueDate(e.target.value)}
+                          // min={new Date().toISOString().split("T")[0]} // Disable past dates
+                          min={
+                            startDate && !isNaN(startDate)
+                              ? new Date(startDate * 1000).toISOString().split("T")[0]
+                              : new Date().toISOString().split("T")[0]
+                          }
+                        />
+                      </div>
+                    )
+                  }
                 </>
 
                 {/* isAllTopicsAssigned == false && ChapterData?.chapter_status === "completed" ? "" : */}
@@ -1177,31 +1181,33 @@ const Mensuration = () => {
                     </div>
 
                     <div className='mt20 dfa' style={{ gap: "10px" }}>
-                      <button
-                        onClick={() =>
-                          ChapterData?.chapter_status === "completed"
-                            ? handleCompletetopic()
-                            : openAssignModal()
-                        }
-                        className={
-                          isMilestoneVisible
-                            ? "modal-yes-button"
-                            : "no-Button"
-                        }
-                        style={
-                          !isMilestoneVisible
-                            ? {}
-                            : {}
-                        }
-                      >
-                        {ChapterData?.chapter_status === "completed"
-                          ? "Assign Pending"
-                          : isMilestoneVisible
-                            ? "End Chapter"
-                            : ChapterData?.chapter_status === "ongoing"
-                              ? "Assign Topic"
-                              : "Start & Assign"}
-                      </button>
+                      {!(ChapterData?.chapter_status === "completed" && ChapterData?.school_version === 2) && (
+                        <button
+                          onClick={() =>
+                            ChapterData?.chapter_status === "completed"
+                              ? handleCompletetopic()
+                              : openAssignModal()
+                          }
+                          className={
+                            isMilestoneVisible
+                              ? "modal-yes-button"
+                              : "no-Button"
+                          }
+                          style={
+                            !isMilestoneVisible
+                              ? {}
+                              : {}
+                          }
+                        >
+                          {ChapterData?.chapter_status === "completed"
+                            ? "Assign Pending"
+                            : isMilestoneVisible
+                              ? "End Chapter"
+                              : ChapterData?.chapter_status === "ongoing"
+                                ? "Assign Topic"
+                                : "Start & Assign"}
+                        </button>
+                      )}
                       {ChapterData?.chapter_status == "completed" ? (
                         <button
                           className="no-Button"
@@ -1222,9 +1228,11 @@ const Mensuration = () => {
                 )}
               </div>
 
-
-
-
+              {ChapterData?.school_version === 2 && ChapterData?.chapter_status !== "completed" && (
+                <p  style={{ textAlign: "right", color: "#FD6845", fontSize: '14px', marginTop: '10px' }}>
+                  Milestone will only be unlocked when you end the chapter
+                </p>
+              )}
 
               {isAssignModalOpen && (
                 <div className="tch-modal-overlay ">
@@ -1235,7 +1243,11 @@ const Mensuration = () => {
                         ? "end this chapter and assign the milestone?"
                         : ChapterData?.chapter_status === "ongoing"
                           ? "assign the selected topic(s) in this chapter?"
-                          : "start this chapter and assign the selected topics?"}{" "}
+                          : ChapterData?.school_version === 2
+                            ? (ChapterData?.crq?.is_visible && ChapterData?.crq?.questions_count > 0
+                              ? "start this chapter and assign the Readiness quiz?"
+                              : "start the chapter?")
+                            : "start this chapter and assign the selected topics?"}{" "}
                     </h2>
                     <div className="modal-buttons" style={{ margin: '0px' }}>
                       <button
@@ -1582,6 +1594,34 @@ const Mensuration = () => {
               </div>
             </div>
           )}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         </>
       )
       }

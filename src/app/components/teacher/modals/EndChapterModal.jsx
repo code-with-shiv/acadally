@@ -39,14 +39,18 @@ const EndChapterModal = ({ isOpen, onClose, chapterData, loading, error }) => {
             <div className="tch-modal-content" style={{padding:'0px'}}>
                 {/* Modal Header */}
                 <div className="tch-modal-content-header">
-                    <h2>Do you want to end this chapter and assign the milestone?</h2>
+                    <h2>
+                        {chapterData?.school_version === 2
+                            ? "Do you want to end this chapter and assign the milestone?"
+                            : "Do you want to end this chapter and assign the milestone?"}
+                    </h2>
                     {loading ? (
                         <p>Loading...</p>
                     ) : error ? (
                         <p style={{ color: 'red' }}>Error: {error}</p>
                     ) : (
                         <div className="chapter-title">
-                            <span style={{ color: '#fff' }}> {chapterData?.chapter_name || ''}</span>
+                            <span style={{ color: '#fff' , width: '70%' , textAlign:'left' }}> {chapterData?.chapter_name || ''}</span>
                             <span className="chapter-class">{chapterData?.class_name || ''}</span>
                         </div>
                     )}
@@ -54,26 +58,37 @@ const EndChapterModal = ({ isOpen, onClose, chapterData, loading, error }) => {
 
                 {!loading && !error && chapterData && (
                     <div className="chapter-topics-section chapter-info">
-                        {chapterData.topics?.map((topic, index) => (
-                            <div key={index} className="chapter-topics-line">
-                                <p style={{width:'70%'}}>{topic.topic_name}</p>
-                                <div className="concept-reach">
-                                    <span>Concept Reach</span>
-                                    <div style={{ width: 40, height: 40 }}>
-                                        <CircularProgressbar
-                                            value={topic.concept_reach !== null ? Math.floor(topic.concept_reach * 100) : 0}
-                                            text={topic.concept_reach !== null ? `${Math.floor(topic.concept_reach * 100)}%` : "0%"}
-                                            styles={buildStyles({
-                                                textSize: '24px',
-                                                pathColor: '#6166AE',
-                                                textColor: '#6166AE',
-                                                trailColor: '#E0E0E0',
-                                            })}
-                                        />
-                                    </div>
+                        {chapterData.topics?.map((topic, index) => {
+                            // For school version 2, only show assigned topics
+                            if (chapterData?.school_version === 2 && topic.topic_assigned !== true) {
+                                return null;
+                            }
+                            
+                            return (
+                                <div key={index} className="chapter-topics-line">
+                                    <p style={{width:'70%'}}>{topic.topic_name}</p>
+                                    
+                                    {chapterData?.school_version !== 2 && (
+                                        // Only show concept reach for non-version 2 schools
+                                        <div className="concept-reach">
+                                            <span>Concept Reach</span>
+                                            <div style={{ width: 40, height: 40 }}>
+                                                <CircularProgressbar
+                                                    value={topic.concept_reach !== null ? Math.floor(topic.concept_reach * 100) : 0}
+                                                    text={topic.concept_reach !== null ? `${Math.floor(topic.concept_reach * 100)}%` : "0%"}
+                                                    styles={buildStyles({
+                                                        textSize: '24px',
+                                                        pathColor: '#6166AE',
+                                                        textColor: '#6166AE',
+                                                        trailColor: '#E0E0E0',
+                                                    })}
+                                                />
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
 
                         <div className="milestone-section topic-title mb20 mt20">
                             <div className="assignment">
