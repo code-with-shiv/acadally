@@ -279,12 +279,16 @@ const Reports = () => {
                                 <h3>Proficiency</h3>
                                 <p style={{fontSize:'11px'}}>Represents the distribution across different proficiency levels. Eg. -</p>
                                 <ProgressBar style={{ height: '15px', borderRadius: '5px' , margin:'5px 0px' }}>
-                                    <ProgressBar now={14}  key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>14%</span>}/>
+                                    {teacherData?.school_version !== 2 && (
+                                        <ProgressBar now={14}  key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>14%</span>}/>
+                                    )}
                                     <ProgressBar now={7} key={2} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>7%</span>}/>
                                     <ProgressBar now={15} key={3} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>15%</span>}/>
                                         <ProgressBar now={64} key={4} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>64%</span>} />
                                 </ProgressBar>
-                                <p style={{fontSize:'11px'}}>The above figure means out of total attempted units, 14% are Mastered, 8% are Proficient, 15% are Developing and 64% are in Critical zone.</p>
+                                <p style={{fontSize:'11px'}}>
+                                    The above figure means out of total attempted units, {teacherData?.school_version !== 2 ? '14% are Mastered, ' : ''}8% are Proficient, 15% are Developing and 64% are in Critical zone.
+                                </p>
                                 <p style={{fontSize:'11px'}}> <b>Note:</b> Proficiency may not total 100% due to rounding.</p>
                             </div>
                         </div>
@@ -294,12 +298,14 @@ const Reports = () => {
                         <Skeleton width="100%" height="40px" />
                         ) : (
                             <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
-                                <ProgressBar
-                                    now={teacher_proficiency_level?.master * 100}
-                                    key={1}
-                                    style={{ backgroundColor: '#24AD60' }}
-                                    label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(teacher_proficiency_level?.master * 100)}%</span>}
-                                />
+                                {teacherData?.school_version !== 2 && (
+                                    <ProgressBar
+                                        now={teacher_proficiency_level?.master * 100}
+                                        key={1}
+                                        style={{ backgroundColor: '#24AD60' }}
+                                        label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(teacher_proficiency_level?.master * 100)}%</span>}
+                                    />
+                                )}
                                 <ProgressBar
                                     now={teacher_proficiency_level?.proficiency * 100 || 0}
                                     key={2}
@@ -322,7 +328,12 @@ const Reports = () => {
                         )}
                     </div>
                     <div className="Report-chart-Legend">
-                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+
+                        {teacherData?.school_version !== 2 && (
+                            <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                        )}
+
+
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>

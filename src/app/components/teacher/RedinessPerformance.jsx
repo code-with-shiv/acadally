@@ -117,6 +117,7 @@ const RedinessPerformance = () => {
         accuracy: {},
         growth: 0,
         topics: [],
+        show_growth: false,
     });
     const handleClosePopup = () => {
         setPopupOpen(false);
@@ -186,7 +187,7 @@ const RedinessPerformance = () => {
         fetchData();
     }, [class_id, course_id, chapter_id, selectedChapter]); // ✅ Added selectedChapter as a dependency
 
-    const { chapter_name, chapter_proficiency_level, completion, accuracy, sub_topics = [], topics = [], students, non_attempted_students , growth } = performanceData || {};
+    const { chapter_name, chapter_proficiency_level, completion, accuracy, sub_topics = [], topics = [], students, non_attempted_students, growth, show_growth } = performanceData || {};
     const displayedTopics = selectedChapter === "readiness" ? sub_topics : topics;
 
     const [progressData, setProgressData] = useState([]);
@@ -277,7 +278,7 @@ const RedinessPerformance = () => {
 
                 if (response?.status === "success" && response.data) {
                     // Destructure the response data for use in rendering
-                    const { chapter_name, student_name, student_proficiency_level, completion, accuracy, growth, topics } = response.data;
+                    const { chapter_name, student_name, student_proficiency_level, completion, accuracy, growth, topics, show_growth } = response.data;
 
                     // Render the content dynamically
                     setStudentData({
@@ -289,6 +290,7 @@ const RedinessPerformance = () => {
                         accuracy,
                         growth,
                         topics,
+                        show_growth,
                     });
                     setTopicAccuracy(response.data.accuracy);
                 }
@@ -885,67 +887,7 @@ const RedinessPerformance = () => {
             });
         }
     };
-           
-
-
-
-
-
-
-
-
-
-    // const handleChapterInsightPopup = async (type) => {
-    //     console.log("Fetching chapter insights for type:", type);
-    //     console.log("Current studentData:", studentData);
-    //     setIsLoader(true);
-    //     const insightType = "student_chapter_level";
-    //     setCurrentInsightType(insightType);
         
-    //     try {
-    //         // Get chapter_id from studentData, and if not available, get it from the chapter_id state
-    //         const chapter_id = studentData.chapter_id || chapter_id;
-    //         console.log("Using chapter_id:", chapter_id);
-    //         console.log("Using currentStudentId:", currentStudentId);
-            
-    //         if (class_id && course_id && currentStudentId && chapter_id) {
-    //             console.log("Making API call with:", { class_id, course_id, chapter_id, currentStudentId, insightType });
-    //             const response = await get_student_insights(class_id, course_id, chapter_id, currentStudentId, 0, insightType);
-    //             console.log("API Response:", response);
-                
-    //             if (response?.status === "success" && response.data) {
-    //                 const updatedInsightsData = {
-    //                     ...response.data,
-    //                     chapter_id: parseInt(chapter_id) // Ensure it's a number
-    //                 };
-    //                 console.log("Setting insights data with chapter_id:", updatedInsightsData.chapter_id);
-    //                 setInsightsData(updatedInsightsData);
-    //             } else {
-    //                 console.error("Error fetching student insights:", response?.message || "Unknown error");
-    //             }
-    //         } else {
-    //             console.error("Missing required parameters:", { class_id, course_id, currentStudentId, chapter_id });
-    //         }
-    //     } catch (error) {
-    //         console.error("Error fetching student insights:", error);
-    //     } finally {
-    //         setIsLoader(false);
-    //         setActivePopup({
-    //             show: true,
-    //             type
-    //         });
-    //     }
-    // };
-
-
-
-
-
-
-
-
-
-
     useEffect(() => {
         if (activePopup.show && activePopup.type && insightsData) {
         if (insightsData.insights && Array.isArray(insightsData.insights)) {
@@ -1036,12 +978,16 @@ const RedinessPerformance = () => {
                                     <>
                                         <p style={{ fontSize: '11px' }}>Represents the distribution across different proficiency levels. Eg. -</p>
                                         <ProgressBar style={{ height: '15px', borderRadius: '5px', margin: '5px 0px' }}>
-                                            <ProgressBar now={14} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>14%</span>} />
+                                            {performanceData?.school_version !== 2 && (
+                                                <ProgressBar now={14} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>14%</span>} />
+                                            )}
                                             <ProgressBar now={7} key={2} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>7%</span>} />
                                             <ProgressBar now={15} key={3} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>15%</span>} />
                                             <ProgressBar now={64} key={4} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>64%</span>} />
                                         </ProgressBar>
-                                        <p style={{ fontSize: '11px' }}>The above figure means out of total attempted units, 14% are Mastered, 7% are Proficient, 15% are Developing and 64% are in Critical zone.</p>
+                                        <p style={{ fontSize: '11px' }}>
+                                            The above figure means out of total attempted units, {performanceData?.school_version !== 2 ? '14% are Mastered, ' : ''}7% are Proficient, 15% are Developing and 64% are in Critical zone.
+                                        </p>
                                         <p style={{ fontSize: '11px' }}> <b>Note:</b> Proficiency may not total 100% due to rounding.</p>
                                     </>
                                 )}
@@ -1050,7 +996,7 @@ const RedinessPerformance = () => {
                     </div>
                     <div style={{ width: '100%' }}>
                         <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
-                            {selectedChapter === "performance" && (
+                            {selectedChapter === "performance" && performanceData?.school_version !== 2 && (
                                 <ProgressBar now={chapter_proficiency_level?.master * 100} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(chapter_proficiency_level?.master * 100)}%</span>} />
                             )}
                             <ProgressBar now={chapter_proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(chapter_proficiency_level?.proficiency * 100)}%</span>} />
@@ -1060,7 +1006,7 @@ const RedinessPerformance = () => {
                     </div>
 
                     <div className="Report-chart-Legend">
-                        {selectedChapter === "performance" && (
+                        {selectedChapter === "performance" && performanceData?.school_version !== 2 && (
                             <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
                         )}
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
@@ -1122,7 +1068,7 @@ const RedinessPerformance = () => {
                     </div>
 
 
-                    {selectedChapter === "performance" && (
+                    {selectedChapter === "performance" && show_growth && (
                         <div className="reportpercentbg4"
                            style={{cursor: selectedChapter === "performance" ? 'pointer' : 'default'}}
                            onClick={selectedChapter === "performance" ? () => handleChapterPerformanceInsight('growth') : undefined}
@@ -1533,12 +1479,16 @@ const RedinessPerformance = () => {
                                         <h3>Proficiency</h3>
                                         <p style={{ fontSize: '11px' }}>Represents the distribution across different proficiency levels. Eg. -</p>
                                         <ProgressBar style={{ height: '15px', borderRadius: '5px', margin: '5px 0px' }}>
-                                            <ProgressBar now={14} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>14%</span>} />
+                                            {performanceData?.school_version !== 2 && (
+                                                <ProgressBar now={14} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>14%</span>} />
+                                            )}
                                             <ProgressBar now={7} key={2} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>7%</span>} />
                                             <ProgressBar now={15} key={3} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>15%</span>} />
                                             <ProgressBar now={64} key={4} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>64%</span>} />
                                         </ProgressBar>
-                                        <p style={{ fontSize: '11px' }}>The above figure means out of total attempted units, 14% are Mastered, 8% are Proficient, 15% are Developing and 64% are in Critical zone.</p>
+                                        <p style={{ fontSize: '11px' }}>
+                                            The above figure means out of total attempted units, {performanceData?.school_version !== 2 ? '14% are Mastered, ' : ''}8% are Proficient, 15% are Developing and 64% are in Critical zone.
+                                        </p>
                                         <p style={{ fontSize: '11px' }}> <b>Note:</b> Proficiency may not total 100% due to rounding.</p>
 
                                         <div style={{ margin: '5px 0px' }}>
@@ -1549,10 +1499,12 @@ const RedinessPerformance = () => {
                                             <h3 style={{ margin: '0px' }}>Accuracy</h3>
                                             <p>% of correct topic attempts out of total attempts in it</p>
                                         </div>
-                                        <div style={{ margin: '5px 0px' }}>
-                                            <h3 style={{ margin: '0px' }}>Growth</h3>
-                                            <p>% increase in proficiency level</p>
-                                        </div>
+                                        {topicPerformance?.show_growth && (
+                                            <div style={{ margin: '5px 0px' }}>
+                                                <h3 style={{ margin: '0px' }}>Growth</h3>
+                                                <p>% increase in proficiency level</p>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
 
@@ -1578,9 +1530,11 @@ const RedinessPerformance = () => {
                                 </div>
                                 <div style={{ width: '100%' }}>
                                     <ProgressBar style={{ height: "40px", borderRadius: "10px" }}>
-                                        <ProgressBar now={topicPerformance?.topic_proficiency_level.master * 100} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>
-                                            {Math.floor(topicPerformance?.topic_proficiency_level.master * 100)}%</span>}
-                                        />
+                                        {performanceData?.school_version !== 2 && (
+                                            <ProgressBar now={topicPerformance?.topic_proficiency_level.master * 100} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>
+                                                {Math.floor(topicPerformance?.topic_proficiency_level.master * 100)}%</span>}
+                                            />
+                                        )}
                                         <ProgressBar now={topicPerformance?.topic_proficiency_level.proficiency * 100} key={1} style={{ backgroundColor: "#9DCA45" }}
                                             label={<span style={{ fontSize: '14px', fontWeight: '700' }}>
                                                 {Math.floor(topicPerformance?.topic_proficiency_level.proficiency * 100)}%</span>}
@@ -1597,7 +1551,9 @@ const RedinessPerformance = () => {
                                 </div>
 
                                 <div className="Report-chart-Legend">
-                                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                                    {performanceData?.school_version !== 2 && (
+                                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                                    )}
                                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
@@ -1644,18 +1600,20 @@ const RedinessPerformance = () => {
                                     </div>
                                 </div>
 
-                                <div className="reportpercentbg4"
-                                style={{ cursor: 'pointer' }}
-                                onClick={() => handleTopicLevelInsight('growth', topicPerformance?.topic_id)}
-                                >
-                                    <div className='metric-title-container'>
-                                        <span  className='metric-title'>Growth</span>
+                                {topicPerformance?.show_growth && (
+                                    <div className="reportpercentbg4"
+                                    style={{ cursor: 'pointer' }}
+                                    onClick={() => handleTopicLevelInsight('growth', topicPerformance?.topic_id)}
+                                    >
+                                        <div className='metric-title-container'>
+                                            <span  className='metric-title'>Growth</span>
+                                        </div>
+                                        <div className='dfjs reportmainpercent'>
+                                            <p style={{ color: '#24AD60' }}>{(topicPerformance?.growth * 100).toFixed(0)}% </p>
+                                            <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
+                                        </div>
                                     </div>
-                                    <div className='dfjs reportmainpercent'>
-                                        <p style={{ color: '#24AD60' }}>{(topicPerformance?.growth * 100).toFixed(0)}% </p>
-                                        <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
-                                    </div>
-                                </div>
+                                )}
 
 
                             </div>
@@ -1735,7 +1693,7 @@ const RedinessPerformance = () => {
                                 </>
 
                                 <>
-                                {Object.keys(studentsDoingWell).filter((key) => !(selectedSubtopic && key === "master")).map((key, index) => (
+                                {Object.keys(studentsDoingWell).filter((key) => !(selectedSubtopic && key === "master") && !(performanceData?.school_version === 2 && key === "master")).map((key, index) => (
                                     <div key={index} className={`triangle-group`}>
                                         <h4 style={{ backgroundColor: studentCategoryColors[key]?.main || "#9DCA45" }}>
                                             {key.replace("_", " ").toUpperCase()}
@@ -1808,12 +1766,16 @@ const RedinessPerformance = () => {
                                         <h3>Proficiency</h3>
                                         <p style={{ fontSize: '11px' }}>Represents the distribution across different proficiency levels. Eg. -</p>
                                         <ProgressBar style={{ height: '15px', borderRadius: '5px', margin: '5px 0px' }}>
-                                            <ProgressBar now={14} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>14%</span>} />
+                                            {performanceData?.school_version !== 2 && (
+                                                <ProgressBar now={14} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>14%</span>} />
+                                            )}
                                             <ProgressBar now={7} key={2} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>7%</span>} />
                                             <ProgressBar now={15} key={3} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>15%</span>} />
                                             <ProgressBar now={64} key={4} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>64%</span>} />
                                         </ProgressBar>
-                                        <p style={{ fontSize: '11px' }}>The above figure means out of total attempted units, 14% are Mastered, 8% are Proficient, 15% are Developing and 64% are in Critical zone.</p>
+                                        <p style={{ fontSize: '11px' }}>
+                                            The above figure means out of total attempted units, {performanceData?.school_version !== 2 ? '14% are Mastered, ' : ''}8% are Proficient, 15% are Developing and 64% are in Critical zone.
+                                        </p>
                                         <p style={{ fontSize: '11px' }}> <b>Note:</b> Proficiency may not total 100% due to rounding.</p>
 
                                         <div style={{ margin: '5px 0px' }}>
@@ -1824,10 +1786,12 @@ const RedinessPerformance = () => {
                                             <h3 style={{ margin: '0px' }}>Accuracy</h3>
                                             <p>% of correct topic attempts out of total attempts in it</p>
                                         </div>
-                                        <div style={{ margin: '5px 0px' }}>
-                                            <h3 style={{ margin: '0px' }}>Growth</h3>
-                                            <p>% increase in proficiency level</p>
-                                        </div>
+                                        {studentData?.show_growth && (
+                                            <div style={{ margin: '5px 0px' }}>
+                                                <h3 style={{ margin: '0px' }}>Growth</h3>
+                                                <p>% increase in proficiency level</p>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </h3>
@@ -1854,12 +1818,14 @@ const RedinessPerformance = () => {
                                 </div>
                                 <div style={{ width: '100%' }}>
                                     <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
-                                        <ProgressBar
-                                            now={studentData.student_proficiency_level.master * 100}
-                                            key={1}
-                                            style={{ backgroundColor: '#24AD60' }}
-                                            label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(studentData.student_proficiency_level.master * 100)}%</span>}
-                                        />
+                                        {performanceData?.school_version !== 2 && (
+                                            <ProgressBar
+                                                now={studentData.student_proficiency_level.master * 100}
+                                                key={1}
+                                                style={{ backgroundColor: '#24AD60' }}
+                                                label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(studentData.student_proficiency_level.master * 100)}%</span>}
+                                            />
+                                        )}
                                         <ProgressBar
                                             now={studentData.student_proficiency_level.proficiency * 100}
                                             key={2}
@@ -1881,7 +1847,9 @@ const RedinessPerformance = () => {
                                     </ProgressBar>
                                 </div>
                                 <div className="Report-chart-Legend">
-                                    <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                                    {performanceData?.school_version !== 2 && (
+                                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                                    )}
                                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                                     <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
@@ -1921,18 +1889,20 @@ const RedinessPerformance = () => {
                                     </div>
                                 </div>
 
-                                <div className="reportpercentbg4"
-                                    style={{ cursor: 'pointer' }}
-                                    onClick={() => handleChapterInsightPopup('growth')}
-                                >
-                                    <div className='metric-title-container'>
-                                        <span  className='metric-title'>Growth</span>
+                                {studentData?.show_growth && (
+                                    <div className="reportpercentbg4"
+                                        style={{ cursor: 'pointer' }}
+                                        onClick={() => handleChapterInsightPopup('growth')}
+                                    >
+                                        <div className='metric-title-container'>
+                                            <span  className='metric-title'>Growth</span>
+                                        </div>
+                                        <div className='dfjs reportmainpercent'>
+                                            <p style={{ color: '#24AD60' }}>{(studentData?.growth * 100).toFixed(0)}% </p>
+                                            <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
+                                        </div>
                                     </div>
-                                    <div className='dfjs reportmainpercent'>
-                                        <p style={{ color: '#24AD60' }}>{(studentData?.growth * 100).toFixed(0)}% </p>
-                                        <Image src={ReportGrow} alt="ReportGrow" width={40} height={40} />
-                                    </div>
-                                </div>
+                                )}
 
                             </div>
                         </div>

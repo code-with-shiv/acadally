@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { toast } from 'react-toastify'; // Importing toast
 import { startChapter } from '../../../api/teacherAPI'; // Importing the startChapter function
 import Loader from "../../../components/teacher/Loader";
+import CRQIcon from '../../../../../public/images/teacher/CRQ.svg';
+
 
 const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => {
     const [isLoading, setIsLoading] = useState(false);
@@ -74,7 +77,12 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
             <div className="tch-modal-content" style={{ padding: '0px' }}>
                 {/* Modal Header */}
                 <div className="tch-modal-content-header">
-                    <h2>Are you sure you want to assign all the topics below and start the chapter?</h2>
+
+                    {ChapterData?.school_version === 2 ? (
+                        <h2>Are you sure you want to start this chaptert?</h2>
+                    ) : (
+                        <h2>Are you sure you want to assign all the topics below and start the chapter?</h2>
+                    )}
 
                       {isLoader ? <Loader /> : ""}
                     {isLoading ? (
@@ -89,8 +97,7 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
                     )}
                 </div>
 
-                {/* If not loading or errors, show the chapter info and topics */}
-                {!isLoading && !error && ChapterData && (
+                {!isLoading && !error && ChapterData && ChapterData?.school_version !== 2 && (
                     <div className="chapter-topics-section chapter-info">
                         {ChapterData.crq?.is_visible && (
                             <div className="chapter-topics-line">
@@ -102,7 +109,11 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
                             <div key={index} className="chapter-topics-line">
                                 <p>{topic.topic_name}</p>
                                 <div className="resources-info">
-                                    <span style={{ width: '100px' }}> Assignment - {topic.assignments.length}</span>
+
+                                    {ChapterData?.school_version !== 2 && (
+                                        <span style={{ width: '100px' }}> Assignment - {topic.assignments.length}</span>
+                                    )}
+                                    
                                     {topic.multimedias.length > 0 ? (
                                         <>
                                             <span className="vertical-line"></span>
@@ -126,6 +137,30 @@ const StartChapterModal = ({ isOpen, onClose, ChapterData, loading, error }) => 
                         </div>
                     </div>
                 )}
+
+                {/* Version 2 School Content */}
+                {ChapterData?.school_version === 2 && (
+                    <>
+                        {ChapterData.crq?.is_visible && ChapterData.crq?.questions_count > 0 ? (
+                            <div className="milestone-section topic-title " style={{margin:'20px'}}>
+                                <div className="assignment">
+                                    <Image src={CRQIcon} className="icon-container" alt="Assignment Icon" width={20} height={20} />
+                                    <div className='df'>
+                                        <p className="chapter-name" style={{ fontSize: '18px', color: '#5E5E5E' }}>Readiness</p>
+                                        <p className="subheading">{ChapterData.crq?.questions_count} Questions</p>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : (
+                            <h5 style={{margin:'30px' , fontSize:'21px', fontWeight:'700' , color:'#6166AE'  }}>This chapter doesn&lsquo;t have a Readiness quiz.</h5>
+                        )}
+                        
+                        <h5 style={{margin:'80px 30px 30px' , fontSize:'21px', fontWeight:'700' , color:'#FD6845'  }}>Milestone will only be unlocked when you end the chapter</h5>
+                    </>
+                )}
+
+
+
 
                 {/* Modal Buttons */}
                 <div className="modal-buttons" style={{ marginTop: '5px' }}>

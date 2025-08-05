@@ -10,6 +10,7 @@ import Help from "../../../../public/images/studentimg/help.svg";
 import "react-toastify/dist/ReactToastify.css";
 import Home from "../../../../public/images/studentimg/HomeWhite.svg";
 import BarChart from "../../../../public/images/studentimg/BarChartWhite.svg";
+import Prepare from "../../../../public/images/studentimg/PrepareWhite.svg";
 import { useRouter } from "next/navigation";
 import axiosInstance from "../../auth";
 import userprofiledefault from "../../../../public/images/studentimg/userprofiledefault.svg";
@@ -371,6 +372,19 @@ const Sidebar = ({
           <Image src={BarChart} alt="Bar Chart" className="hover-image2" />
           <span> Progress</span>{" "}
         </button>
+        {/* <button
+          className={`navLink ${activeTab == "prepare" ? "active" : ""}`}
+          onClick={() => {
+            const url =
+              newCourseid > 0
+                ? `student/prepare?courseid=${newCourseid}`
+                : `student/prepare`;
+            handleRedirect(url);
+          }}
+        >
+          <Image src={Prepare} alt="Prepare" className="hover-image4" />
+          <span> Prepare</span>{" "}
+        </button> */}
       </nav>
 
       <div className="bottom-icons">
