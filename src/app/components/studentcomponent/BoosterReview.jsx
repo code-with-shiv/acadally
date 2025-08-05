@@ -106,11 +106,9 @@ const BoosterReview = ({
     onlytopic,
     homeId,
   ]);
-  console.log("paramshomeIdhomeIdhomeIdhomeId", homeId);
-
-
+  
   const showApiError = (apiUrl, error, requestData = null) => {
-      console.log(error);
+     
       let msg = `API Error: ${apiUrl}`;
       if (error?.response?.data?.message) {
         msg += `\nMessage: ${error.response.data.message}`;
@@ -206,7 +204,7 @@ const BoosterReview = ({
         console.error("Error fetching data:", err.message);
       }
     };
-    console.log("params", params);
+    
     if (params.section_id > 0) {
       fetchData();
     }

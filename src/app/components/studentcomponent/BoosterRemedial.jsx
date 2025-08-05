@@ -126,7 +126,7 @@ const BoosterRemedial = ({
 
   
     const showApiError = (apiUrl, error, requestData = null) => {
-        console.log(error);
+        
         let msg = `API Error: ${apiUrl}`;
         if (error?.response?.data?.message) {
           msg += `\nMessage: ${error.response.data.message}`;
@@ -188,7 +188,7 @@ const BoosterRemedial = ({
       try {
         const response = await axiosInstance.get("/studentapis/get_plans");
         // Handle your response here
-        console.log("Plans:", response.data);
+       
         setIsSubscriptionsData(response.data);
       } catch (error) {
         showApiError(`/studentapis/get_plans`, error);
@@ -358,7 +358,7 @@ const BoosterRemedial = ({
       setIsloader(true);
       try {
         const parsedPaa = JSON.parse(storedPaa);
-        console.log("parsedPaa", parsedPaa);
+        
         if (parsedPaa?.status?.toLowerCase() == "success") {
           const currentTime = Math.floor(Date.now() / 1000); // Current time in epoch
           const targetTime = parsedPaa?.data?.lu_time?.time + 24 * 60 * 60;
@@ -461,7 +461,7 @@ const BoosterRemedial = ({
               if (response?.data?.status?.toLowerCase() == "success") {
                 localStorage.removeItem("paa");
                 localStorage.setItem("paa", JSON.stringify(response.data));
-                console.log(response);
+                
                 const currentTime = Math.floor(Date.now() / 1000);
                 const targetTime =
                   response.data?.data?.lu_time?.time + 24 * 60 * 60;

@@ -356,7 +356,7 @@ const Mensuration = () => {
       const date = new Date(dueDateTopic);
       timestamp = Math.floor(date.getTime() / 1000);
     }
-    console.log(timestamp, "timestamp");
+    
     try {
       const response = await updateEndedChapter(
         chapterId,

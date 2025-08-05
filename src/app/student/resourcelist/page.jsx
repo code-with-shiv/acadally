@@ -382,7 +382,7 @@ export default function ProgressChpt() {
         );
         if (response.status == 200) {
           setResourceData(response.data);
-          console.log("Resource Data:", response.data);
+          
         }
       } catch (error) {
         showApiError(

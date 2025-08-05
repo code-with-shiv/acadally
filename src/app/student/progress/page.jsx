@@ -350,7 +350,7 @@ export default function StudentWeb() {
     const userData = localStorage.getItem("userData");
     if (userData) {
       const parsedData = JSON.parse(userData);
-      console.log("User Data:", parsedData);
+     
     } else {
       console.log("No user data found in localStorage");
     }

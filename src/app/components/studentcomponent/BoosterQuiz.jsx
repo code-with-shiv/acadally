@@ -69,7 +69,7 @@ const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus }) => {
 
 
        const showApiError = (apiUrl, error, requestData = null) => {
-              console.log(error);
+      
               let msg = `API Error: ${apiUrl}`;
               if (error?.response?.data?.message) {
                 msg += `\nMessage: ${error.response.data.message}`;
@@ -134,7 +134,7 @@ const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus }) => {
     is_latex: item.is_latex,
     lu_name: item.name,
   }));
-  // console.log("questions", questions);
+  
   const handleOptionSelect = (index) => {
     setSelectedOptionIndex(index);
     setTestResponse((prev) => ({

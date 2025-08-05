@@ -266,8 +266,7 @@ export default function QuestionPage() {
       );
 
       const data = response.data;
-      console.log(data);
-
+      
       if (data.status === "success") {
         if (data.data && data.data.length > 0) {
           setQuestionData(data);

@@ -11,7 +11,7 @@ const SubscriptionSuccessPopup = ({
   type = "upgrade", // "buy" or "upgrade"
 }) => {
   if (!open || !plan) return null;
-console.log("SubscriptionSuccessPopup", plan);
+
   return (
     <div className="popup-overlay">
       <div className="b2c-upgrade-subscription">

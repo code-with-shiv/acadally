@@ -118,8 +118,7 @@ const Feedback = () => {
     setIsLoader(true);
     try {
       const response = await getTicketsList(userid,0,100);
-      console.log("TicketsList API Response:", response);
-
+     
       if (response.data?.status === "success") {
         const tickets = response.data.data.message.values?.map((ticket) => ({
           ticketNo: ticket[0] || "N/A", // "name"

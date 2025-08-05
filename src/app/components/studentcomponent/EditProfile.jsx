@@ -129,7 +129,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
     field: value,
     action: "generate_otp",
   };
-  console.log('valuevaluevaluevalue',value);
+  
   if(value == "email") {
     payload.value = email;
   }
@@ -301,9 +301,6 @@ if (dob) {
   const handleOtpSubmit = async () => {
     setIsloader(true);
     const enteredOtp = otp.join("");
-
-    console.log("Entered OTP:", enteredOtp);
-    console.log("API Type:", confirmPassword);
     let data;
     if (apiType == "password") {
       // ✅ Fixed comparison
@@ -751,7 +748,7 @@ if (dob) {
                       <div
                         className="verified-section"
                         onClick={() => {
-                          console.log("Change Password Clicked");
+                      
                           setShowPasswordPopup(true);
                         }}
                         style={{ cursor: "pointer" }}
