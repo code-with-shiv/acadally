@@ -663,7 +663,7 @@ const ResourceList = ({
                   }}
                   onClick={() => setCurrent(video.idx)}
                 >
-                  <img
+                  <Image
                     src={
                       thumbnails[video.idx] ||
                       "/images/studentimg/default-thumb.png"
