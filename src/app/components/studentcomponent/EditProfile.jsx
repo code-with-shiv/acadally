@@ -1123,12 +1123,19 @@ if (dob) {
               }}
             >
               <p style={{ width: "90%", color: "#666666" }}>
-                Please enter the 6-digit code sent to your registered email id
-                and mobile number.
-                {apiType == "email" ? "email id" : "phone number"}
+                Please enter the 6-digit code sent to your registered {""}
+                {/* email id
+                and mobile number. */}
+                {subjectData?.data?.is_email_verified === true &&(
+                  "email id and "
+                )}
+               mobile number.
               </p>
               <p className="otp-email">
-                {apiType == 'email' ? email : subjectData?.data?.email} | {apiType == 'mobile_number' ? phoneNumber : subjectData?.data?.phone_number}
+                {subjectData?.data?.is_email_verified === true || apiType === 'email' && 
+                  `${apiType === 'email' ? email : subjectData?.data?.email} | `
+                }
+                {apiType === 'mobile_number' ? phoneNumber : subjectData?.data?.phone_number}
               </p>
             </div>
 

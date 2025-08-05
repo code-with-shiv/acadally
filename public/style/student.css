@@ -504,6 +504,7 @@ button.navLink {
 }
 .std-progress-mainheadbar{
     display: flex;
+    align-items: center;
     gap: 10px;
     width: 45%;
 }
@@ -6584,8 +6585,8 @@ margin: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
-  margin: 30px 0 60px ;
+  gap: 0px;
+  margin: 30px 0 40px ;
 }
 
 .otp-input-wrapper {
