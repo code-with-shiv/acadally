@@ -79,7 +79,9 @@ function Signup() {
   const [cityOptions, setCityOptions] = useState([]);
   const [registrationId, setRegistrationId] = useState(null);
   const [otpValue, setOtpValue] = useState(""); // Add this if not already present
-
+// Add these state variables after your existing states (around line 80)
+const [resendTimer, setResendTimer] = useState(0);
+const [canResend, setCanResend] = useState(true);
   // In your component, add state for school options
   const [schoolOptions, setSchoolOptions] = useState([]);
   const [manualSchoolInput, setManualSchoolInput] = useState("");
@@ -296,11 +298,15 @@ function Signup() {
         registration_id: registrationId,
         phone_number: phoneNumber,
       });
+      // Start the timer
+    setResendTimer(30); // 30 seconds timer
+    setCanResend(false);
       // Optionally show a toast/message: "OTP sent again"
     } catch (error) {
       // Optionally show a toast/message: "Failed to resend OTP"
     }
     // setIsLoader(false);
+     setIsLoader(false);
   };
 
   const handleStepSubmit = async (value) => {
@@ -535,6 +541,11 @@ moengage.track_event("name_entered", {
       // Move to next step if successful
       if (currentStep < 8) {
         setCurrentStep(currentStep + 1);
+         // Start timer when moving to OTP step (step 7)
+      if (currentStep === 6) {
+        setResendTimer(30); // 30 seconds timer
+        setCanResend(false);
+      }
       }
       // Handle success or error as needed
     } catch (error) {
@@ -670,6 +681,19 @@ moengage.track_event("name_entered", {
       }
     }
   };
+// Add this useEffect after your existing useEffects (around line 150)
+useEffect(() => {
+  let interval = null;
+  if (resendTimer > 0) {
+    interval = setInterval(() => {
+      setResendTimer(timer => timer - 1);
+    }, 1000);
+  } else if (resendTimer === 0 && !canResend) {
+    setCanResend(true);
+  }
+  return () => clearInterval(interval);
+}, [resendTimer, canResend]);
+  
   return (
     <>
       <div className="container-fluid p-0">
@@ -1169,7 +1193,7 @@ moengage.track_event("name_entered", {
                                 ))}
                               </div>
                               {otpError && (
-                                <div className="otp-login-error-message">
+                                <div className="otp-login-error-message" style={{marginLeft:'auto' , marginRight:'40px' , color: "#E95436"}}>
                                   {otpErrorMessage}
                                 </div>
                               )}
@@ -1239,7 +1263,7 @@ moengage.track_event("name_entered", {
                             </>
                           )}
 
-                        {currentStep === 7 && (
+                        {/* {currentStep === 7 && (
                           <>
                             <button
                               className="continue-btn"
@@ -1256,8 +1280,46 @@ moengage.track_event("name_entered", {
                               Resend
                             </div>
                           </>
-                        )}
-
+                        )} */}
+{currentStep === 7 && (
+  <>
+    <button
+      className="continue-btn"
+      onClick={() => handleStepSubmit(null)}
+    >
+      Let&apos;s Get Started
+    </button>
+    
+    {/* Timer and Resend Section */}
+    <div style={{ textAlign: "center", marginTop: "15px" }}>
+      {resendTimer > 0 ? (
+        <div 
+          style={{ 
+            color: "#666666", 
+            fontSize: "14px", 
+            marginBottom: "8px",
+            fontWeight: "500"
+          }}
+        >
+          Resend OTP in {resendTimer}s
+        </div>
+      ) :(
+      
+      <div
+        className={`resend-link ${!canResend ? 'disabled' : ''}`}
+        onClick={canResend ? handleResendOtp : undefined}
+        style={{ 
+          cursor: canResend ? "pointer" : "not-allowed",
+          opacity: canResend ? 1 : 0.5,
+          color: canResend ? "#FF8A00" : "#999999"
+        }}
+      >
+        Resend
+      </div>
+      )}
+    </div>
+  </>
+)}
                         {currentStep < 7 && (
                           <>
                             <div
