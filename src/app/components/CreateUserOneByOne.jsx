@@ -270,24 +270,12 @@ const[recall,setRecall] = useState(0);
   };
   const handleSubmit = async (value) => {
     setIsLoader(true);
-    // Front-end email validation
-    
-    const emailRegex = /^[a-z0-9._-]+@[a-z0-9-]+\.[a-z]+$/;
-    if (!emailRegex.test(emailId)) {
-      setIsLoader(false);
-      toast.error("Please enter a valid email address.", {
-        position: "bottom-center",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "colored",
-      });
-      return;
-    }
+    console.log("valuevalue", value);
+    // Construct the desired output
+    // const baseURL = "https://uat-leap2.acadally.com/onboarding/";
     if (userid < 1) {
+      console.log('1111');
+      // const baseURL = "https://uat-leap2.acadally.com/onboarding/";
       const headers = {
         "Content-Type": "application/json",
       };
