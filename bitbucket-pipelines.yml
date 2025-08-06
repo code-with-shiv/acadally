@@ -5,7 +5,7 @@ definitions:
       memory: 4072
 pipelines:
   branches:
-    UserOnboarding:
+    UAT:
       - step:
           name: test and build
           size: 2x
@@ -19,9 +19,9 @@ pipelines:
           script:
             - export NODE_OPTIONS="--max-old-space-size=5096"
             - npm ci 
-            - docker build -t $ACR_REGISTRY/web-frontend:v2.0 .
+            - docker build -t $ACR_REGISTRY/web-frontend:UAT .
             - docker login -u $ACR_USERNAME -p $ACR_PASSWORD $ACR_REGISTRY
-            - docker push $ACR_REGISTRY/web-frontend:v2.0
+            - docker push $ACR_REGISTRY/web-frontend:UAT
             - |
               if [ $? -eq 0 ]; then
                 echo "SUCCESS" > step1_status.txt;
@@ -49,7 +49,7 @@ pipelines:
             - chmod 600 ~/.ssh/id_rsa
             - eval $(ssh-agent -s)
             - ssh-add ~/.ssh/id_rsa
-            - ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i ~/.ssh/id_rsa -tt "$AZURE_VM_USER"@"$AZURE_VM_HOST" 'bash /root/update.sh'
+            - ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i ~/.ssh/id_rsa -tt "$AZURE_VM_USER"@"$UAT_AZURE_VM_HOST" 'bash /root/update.sh'
             - |
               if [ $? -eq 0 ]; then
                 echo "SUCCESS" > step2_status.txt;
@@ -75,7 +75,7 @@ pipelines:
               else
                 STATUS="FAILED";
               fi
-              curl -X POST -H 'Content-type: application/json' --data "{\"text\":\"Deployment Status for $BITBUCKET_REPO_SLUG branch: main is $STEP2_STATUS.\nDependency-Check: $STEP1_STATUS\nDeployment: $STEP2_STATUS\nDeploy-commit: $BITBUCKET_COMMIT\nURL: https://leap2.acadally.com\"}" $SLACK_WEBHOOK_URL
+              curl -X POST -H 'Content-type: application/json' --data "{\"text\":\"Deployment Status for $BITBUCKET_REPO_SLUG branch: $BITBUCKET_BRANCH is $STEP2_STATUS.\nDependency-Check: $STEP1_STATUS\nDeployment: $STEP2_STATUS\nDeploy-commit: $BITBUCKET_COMMIT\nURL: https://leap2.acadally.com\"}" $SLACK_WEBHOOK_URL
       
       - step:
           name: Send 2nd Slack Notification
@@ -93,6 +93,4 @@ pipelines:
               else
                 STATUS="FAILED";
               fi
-              curl -X POST -H 'Content-type: application/json' --data "{\"text\":\"Deployment Status for $BITBUCKET_REPO_SLUG branch: main is $STEP2_STATUS.\nDependency-Check: $STEP1_STATUS\nDeployment: $STEP2_STATUS\nDeploy-commit: $BITBUCKET_COMMIT\nURL: https://leap2.acadally.com\"}" $SLACK_WEBHOOK_URL_Acad
-
-# test 
+              curl -X POST -H 'Content-type: application/json' --data "{\"text\":\"Deployment Status for $BITBUCKET_REPO_SLUG branch: $BITBUCKET_BRANCH is $STEP2_STATUS.\nDependency-Check: $STEP1_STATUS\nDeployment: $STEP2_STATUS\nDeploy-commit: $BITBUCKET_COMMIT\nURL: https://leap2.acadally.com\"}" $SLACK_WEBHOOK_URL_Acad
