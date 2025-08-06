@@ -58,14 +58,28 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
     setIsloader(true);
     setErrorMessage("");
     setOtp(Array(6).fill(""));
+// Build the payload correctly BEFORE using it
+  let payload = {
+    student_id: localStorage.getItem("user_id") || 0,
+    session_id: API_SESSION_ID || 2,
+    field: apiType,
+    action: "generate_otp",
+  };
+
+  // Add the value based on apiType using strict equality
+  if (apiType === "email") {
+    payload.value = email;
+  }
+  if (apiType === "username") {
+    payload.value = userName;
+  }
+  if (apiType === "mobile_number") {
+    payload.value = phoneNumber;
+  }
+
     try {
       // Call your OTP generation API here (same as handlePasswordSubmit but with action "generate_otp")
-      await axiosInstance.patch("/onboarding/b2c/profile/update/", {
-        student_id: localStorage.getItem("user_id") || 0,
-        session_id: API_SESSION_ID || 2,
-        field: apiType,
-        action: "generate_otp",
-      });
+      await axiosInstance.patch("/onboarding/b2c/profile/update/", payload);
       toast.success("OTP resent successfully!");
       setResendTimer(60); // 30 seconds timer
     } catch (error) {
@@ -1123,13 +1137,13 @@ if (dob) {
                 Please enter the 6-digit code sent to your registered {""}
                 {/* email id
                 and mobile number. */}
-                {subjectData?.data?.is_email_verified === true &&(
+                {subjectData?.data?.is_email_verified == true &&(
                   "email id and "
                 )}
                mobile number.
               </p>
               <p className="otp-email">
-                {subjectData?.data?.is_email_verified === true || apiType === 'email' && 
+                {(subjectData?.data?.is_email_verified == true || apiType === 'email') &&
                   `${apiType === 'email' ? email : subjectData?.data?.email} | `
                 }
                 {apiType === 'mobile_number' ? phoneNumber : subjectData?.data?.phone_number}
