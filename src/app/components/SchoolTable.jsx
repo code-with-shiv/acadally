@@ -728,46 +728,11 @@ const ActionMenu = ({
     setIsLoader(true);
     router.push(`/onboarding/course/list?school_id=${schoolId}`);
   };
-  // https://uat-acadally.com/onboarding/course/addchapter/1
-  const handleDelete = (schoolId) => {
-    const deleteSchool = schoolId; // Get the value of the button
-    const formData = new FormData();
-    formData.append("deleted", true);
-    // Function to send form data
-    async function delete_School() {
-      function logFormData(formData) {
-        for (const [key, value] of formData.entries()) {
-          // console.log(`${key}:`, value);
-        }
-      }
-      logFormData(formData);
-      try {
-        if (deleteSchool > 0) {
-          const formData = new FormData();
-          formData.append("deleted", true);
-          const response = await axiosInstance.patch(
-            `onboarding/schools/${deleteSchool}/update`,
-            formData,
-            {
-              headers: {
-                "Content-Type": "multipart/form-data", // Important for form data
-              },
-            }
-          );
-          setOpenMenu(false);
-          if (response.status == 200 || response.status == 201) {
-            setReqValue((prevValue) => 1 - prevValue);
-          }
-        }
-      } catch (error) {
-        setOpenMenu(false);
-        console.error(
-          "Error creating school:",
-          error.response?.data || error.message
-        );
-      }
-    }
-    delete_School();
+
+  const handleDelete = (schoolId, setShowModal, schoolNameValue, setSchoolName, setSchoolIdDelete) => {
+    setSchoolName(schoolNameValue);
+    setSchoolIdDelete(schoolId);
+    setShowModal(true);
   };
 
   const usersEdit = (
@@ -781,7 +746,7 @@ const ActionMenu = ({
       `/onboarding/userdashboard?schoolEditId=${schoolId}&schoolName=${schoolNameValue}&schoolCode=${schoolShortcodeValue}&schoolBoard=${schoolBoardValue}`
     );
   };
-  // https://uat-acadally.com/onboarding/course/addchapter/1
+
   return (
     <div className="action-buttons">
       <button
