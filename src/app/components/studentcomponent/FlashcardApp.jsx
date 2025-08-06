@@ -40,7 +40,7 @@ const FlashcardApp = ({ isOpen, onClose, rFeedbackData }) => {
    const [animationDirection, setAnimationDirection] = useState('');
    const [bookmarkedCards, setBookmarkedCards] = useState(new Set());
  console.log("Flashcard data:", rFeedbackData);
-   const lus = rFeedbackData?.learning_units || [];
+   const lus = rFeedbackData || [];
  console.log("Learning Units:", lus);
  //   const flashcards = lus.map((lu, idx) => {
  //     // Map core_concept (definition)

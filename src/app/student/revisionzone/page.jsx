@@ -47,6 +47,7 @@ export default function StudentWeb() {
   const [filteredChapters, setFilteredChapters] = useState([]);
   const [selectedSubject, setSelectedSubject] = useState("");
   const [rFeedbackData, setRfeedbackData] = useState([]);
+  const [rstudentRecall, setRstudentRecall] = useState(0);
   useEffect(() => {
     const fetchChapters = async () => {
       try {
@@ -100,7 +101,7 @@ console.log("Fetched Subjects:", subjects);
     };
 
     fetchRevisionTests();
-  }, []);
+  }, [rstudentRecall]);
 
   useEffect(() => {
     const fetchTeacherTeststeacher = async () => {
@@ -294,7 +295,7 @@ console.log("Fetched Subjects:", subjects);
     try {
       const response = await axiosInstance.get(`studentapis/show_flash_card?topic_ids=314,315,316&chapter_ids=1457247480&course_id=730`);
       if (response?.data?.status?.toLowerCase() == "success") {
-        const feedbackData = response.data.data;
+        const feedbackData = response?.data?.data?.learning_units;
         console.log("Revision feedback received:", feedbackData);
         setRfeedbackData(feedbackData);
       }
@@ -348,7 +349,7 @@ console.log("Fetched Subjects:", subjects);
           isSidebarCollapsed ? "collapsed" : ""
         }`}
       >
-        <RevisionZone userData={userData} myRevisionTests={myRevisionTests} teacherAssignedTests={teacherAssignedTests} subjectList={subjectList} chapterList={chapterList} rFeedbackData={rFeedbackData}/>
+        <RevisionZone userData={userData} myRevisionTests={myRevisionTests} teacherAssignedTests={teacherAssignedTests} subjectList={subjectList} chapterList={chapterList} rFeedbackData={rFeedbackData} setRstudentRecall={setRstudentRecall}/>
       </div>
 
       {isPopupOpenBuy && (

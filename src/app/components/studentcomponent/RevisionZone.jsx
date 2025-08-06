@@ -26,9 +26,9 @@ import { FaBookmark, FaRegBookmark } from "react-icons/fa";
 import FlashcardLI from "../../../../public/images/studentimg/flashcardLI.svg";
 import StdVideo from "../../../../public/images/studentimg/stdVideo.svg";
 import { MathJax, MathJaxContext } from "better-react-mathjax";
-import { 
-  FaPlay, 
-  FaPlus, 
+import {
+  FaPlay,
+  FaPlus,
   FaChevronRight,
   FaPause
 } from "react-icons/fa";
@@ -36,7 +36,7 @@ import DOMPurify from 'dompurify';
 import FlashcardApp from "../../components/studentcomponent/FlashcardApp";
 import axiosInstance from "../../auth";
 
-const RevisionZone = ({userData,myRevisionTests,teacherAssignedTests,subjectList,chapterList,rFeedbackData}) => {
+const RevisionZone = ({userData,myRevisionTests,teacherAssignedTests,subjectList,chapterList,rFeedbackData,setRstudentRecall}) => {
   const router = useRouter();
   const [isLoader, setIsLoader] = useState(false);
   const [activeTab, setActiveTab] = useState("teacher"); // "teacher" or "revision"
@@ -258,6 +258,7 @@ const handleContinue = async () => {
         }
       );
       // Optionally, refresh revision tests or show a success message here
+      setRstudentRecall(prev => prev == 0 ? 1 : 0); 
       handleClosePopup();
     } catch (error) {
       // Handle error (show error message, etc.)
@@ -362,7 +363,7 @@ const getActionButtons = (is_open = null, session_status = null, rev_id = null,s
     }
     if (is_open === false && session_status === "active") {
       return (
-        <button className="revision-btn" onClick={() => router.push(`/student/revisiontest?revid=${rev_id}`)}>
+        <button className="revision-btn" onClick={() => router.push(`/student/revisiontest?revid=${rev_id}&section_id=${sectionId}`)}>
           Start Test <FaChevronRight />
         </button>
       );
@@ -1091,63 +1092,192 @@ useEffect(() => {
         <p>Create your first revision test to get started.</p>
       </div>
     )
-  ) : getCurrentTests().length > 0 ? (
-    getCurrentTests().map((test) => (
-      <div key={test.id} className="revision-test-card">
-        <div className="revision-test-header">
-          <Image
-            src={getRevisionIcon(test.status)}
-            alt="Revision Icon"
-            className="revision-header-icon"
-          />
-          <div className="revision-test-info">
-            <h3 className="revision-test-title">{test.title}</h3>
-            <p className="revision-test-subtitle">{test.subtitle}</p>
-          </div>
-          {/* Conditional rendering based on status */}
-          {test.status === "reviewAttempt" && (
-            <div className="revision-accuracy-percentage">
-              <span className="revision-accuracy-percentage-txt">
-                {test.accuracy}%
-              </span>
-              <p style={{ fontSize: "12px", color: "#7CB342", fontWeight: "600", margin: "0" }}>
-                Accuracy
-              </p>
-            </div>
-          )}
-          {test.status === "resumeTest" && (
-            <button className="revision-play-icon">
-              <FaPause />
-            </button>
-          )}
-        </div>
-        <div className="revision-topics-list">
-          {test.topics.map((topic, index) => (
-            <div key={index} className="revision-topic-item">
+  ) :
+  // (
+  //   myRevisionTests.length > 0 ? (
+  //     myRevisionTests.map((test) => (
+  //       console.log("Test data:", test), // Debugging line
+  //       <div key={test.rev_id} className="revision-test-card">
+  //         <div className="revision-test-header">
+  //           <Image
+  //             src={getRevisionIcon(test.status)}
+  //             alt="Revision Icon"
+  //             className="revision-header-icon"
+  //           />
+  //           <div className="revision-test-info">
+  //             <h3 className="revision-test-title">{test.test_name}</h3>
+  //             <p className="revision-test-subtitle">
+                
+  //               {test.is_open == false || test.session_status == "active" ? "Assigned on: 12 Aug 20225": "Submitted on: 12 Aug 20225"}</p>
+  //           </div>
+  //           {/* Conditional rendering based on status */}
+  //           {test.is_open == true || test.session_status == "completed" && (
+  //             <div className="revision-accuracy-percentage">
+  //               <span className="revision-accuracy-percentage-txt">
+  //                 {test.total_questions > 0
+  //       ? Math.round((test.total_correct / test.total_questions) * 100)
+  //       : 0
+  //     }%
+  //               </span>
+  //               <p style={{ fontSize: "12px", color: "#7CB342", fontWeight: "600", margin: "0" }}>
+  //                 Accuracy
+  //               </p>
+  //             </div>
+  //           )}
+  //           {test.is_open == true && test.session_status == "active" && (
+  //             <button className="revision-play-icon">
+  //               <FaPause />
+  //             </button>
+  //           )}
+  //         </div>
+  //         <div className="revision-topics-list">
+  //           {test.chapter_names.map((topic, index) => (
+  //             <div key={index} className="revision-topic-item">
+  //               <Image
+  //                 src={RaiseBook}
+  //                 alt="Raise Book Icon"
+  //                 className="revision-topic-icon"
+  //               />
+  //               <span>{topic}</span>
+  //             </div>
+  //           ))}
+  //         </div>
+  //         <div className="revision-action-buttons">
+  //           {getActionButtons(test.is_open,test.session_status,test.rev_id,test.chapter_ids[0],test.test_name)}
+  //         </div>
+  //       </div>
+  //     ))
+  //   ) : (
+  //     <div className="revision-empty-state">
+  //       <h3>No Revision Tests Available</h3>
+  //       <p>Create your first revision test to get started.</p>
+  //     </div>
+  //   )
+  // )}
+   (
+    // B2B users see different tests based on active tab
+    activeTab === "teacher" ? (
+      // Show Teacher Assigned Tests
+      teacherAssignedTests.length > 0 ? (
+        teacherAssignedTests.map((test) => (
+          <div key={test.rev_id || test.id} className="revision-test-card">
+            <div className="revision-test-header">
               <Image
-                src={RaiseBook}
-                alt="Raise Book Icon"
-                className="revision-topic-icon"
+                src={getRevisionIcon(test.status)}
+                alt="Revision Icon"
+                className="revision-header-icon"
               />
-              <span>{topic}</span>
+              <div className="revision-test-info">
+                <h3 className="revision-test-title">{test.test_name || test.title}</h3>
+                <p className="revision-test-subtitle">
+                  Assigned on: 12 Aug 2025
+                </p>
+              </div>
+              {/* Show accuracy for teacher assigned tests */}
+              <div className="revision-accuracy-percentage">
+                <span className="revision-accuracy-percentage-txt">
+                  {test.total_questions > 0
+                    ? Math.round((test.total_correct / test.total_questions) * 100)
+                    : test.accuracy || 0
+                  }%
+                </span>
+                <p style={{ fontSize: "12px", color: "#7CB342", fontWeight: "600", margin: "0" }}>
+                  Accuracy
+                </p>
+              </div>
             </div>
-          ))}
+            <div className="revision-topics-list">
+              {(test.chapter_names || test.topics || []).map((topic, index) => (
+                <div key={index} className="revision-topic-item">
+                  <Image
+                    src={RaiseBook}
+                    alt="Raise Book Icon"
+                    className="revision-topic-icon"
+                  />
+                  <span>{topic}</span>
+                </div>
+              ))}
+            </div>
+            <div className="revision-action-buttons">
+              {test.rev_id ? (
+                getActionButtons(test.is_open, test.session_status, test.rev_id, test.chapter_ids?.[0], test.test_name)
+              ) : (
+                <button className="revision-btn">
+                  Start Test <FaChevronRight />
+                </button>
+              )}
+            </div>
+          </div>
+        ))
+      ) : (
+        <div className="revision-empty-state">
+          <h3>No Teacher Assigned Tests</h3>
+          <p>No tests have been assigned by your teacher yet.</p>
         </div>
-        <div className="revision-action-buttons">
-          {getActionButtons(test)}
+      )
+    ) : (
+      // Show My Revision Tests for B2B users
+      myRevisionTests.length > 0 ? (
+        myRevisionTests.map((test) => (
+          <div key={test.rev_id} className="revision-test-card">
+            <div className="revision-test-header">
+              <Image
+                src={getRevisionIcon(test.status)}
+                alt="Revision Icon"
+                className="revision-header-icon"
+              />
+              <div className="revision-test-info">
+                <h3 className="revision-test-title">{test.test_name}</h3>
+                <p className="revision-test-subtitle">
+                  {test.is_open === false || test.session_status === "active" 
+                    ? "Created on: 12 Aug 2025" 
+                    : "Submitted on: 12 Aug 2025"}
+                </p>
+              </div>
+              {/* Conditional rendering based on status */}
+              {(test.is_open === true || test.session_status === "completed") && (
+                <div className="revision-accuracy-percentage">
+                  <span className="revision-accuracy-percentage-txt">
+                    {test.total_questions > 0
+                      ? Math.round((test.total_correct / test.total_questions) * 100)
+                      : 0
+                    }%
+                  </span>
+                  <p style={{ fontSize: "12px", color: "#7CB342", fontWeight: "600", margin: "0" }}>
+                    Accuracy
+                  </p>
+                </div>
+              )}
+              {test.is_open === true && test.session_status === "active" && (
+                <button className="revision-play-icon">
+                  <FaPause />
+                </button>
+              )}
+            </div>
+            <div className="revision-topics-list">
+              {test.chapter_names.map((topic, index) => (
+                <div key={index} className="revision-topic-item">
+                  <Image
+                    src={RaiseBook}
+                    alt="Raise Book Icon"
+                    className="revision-topic-icon"
+                  />
+                  <span>{topic}</span>
+                </div>
+              ))}
+            </div>
+            <div className="revision-action-buttons">
+              {getActionButtons(test.is_open, test.session_status, test.rev_id, test.chapter_ids[0], test.test_name)}
+            </div>
+          </div>
+        ))
+      ) : (
+        <div className="revision-empty-state">
+          <h3>No Revision Tests Available</h3>
+          <p>Create your first revision test to get started.</p>
         </div>
-      </div>
-    ))
-  ) : (
-    <div className="revision-empty-state">
-      <h3>No Revision Tests Available</h3>
-      <p>
-        {activeTab === "teacher"
-          ? "No tests have been assigned by your teacher yet."
-          : "Create your first revision test to get started."
-        }
-      </p>
-    </div>
+      )
+    )
   )}
 </div>
       </div>
