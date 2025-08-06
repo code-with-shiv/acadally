@@ -307,7 +307,7 @@ export default function SchoolCreation({ schoolEditId }) {
       !schoolType &&
       !board &&
       !address &&
-      !location &&
+      !city &&
       !country &&
       !postCode &&
       !startDate &&
@@ -331,7 +331,7 @@ export default function SchoolCreation({ schoolEditId }) {
     schoolType &&
     board &&
     address.trim() &&
-    location.trim() &&
+    city &&
     typeof country == "string" &&
     /^[A-Za-z\s]+$/.test(country.trim()) &&
     country.trim() &&
@@ -358,7 +358,7 @@ export default function SchoolCreation({ schoolEditId }) {
           setSchoolType(response.data.data.school_type);
           setBoard(response.data.data.board_id);
           setAddress(response.data.data.school_address);
-          setLocation(response.data.data.school_city);
+          setCity(response.data.data.school_city);
           setCountry(response.data.data.school_country);
           setPostCode(response.data.data.school_pincode);
           // Match city value to dropdown option
@@ -430,7 +430,7 @@ export default function SchoolCreation({ schoolEditId }) {
     schoolType,
     board,
     address,
-    location,
+    city,
     country,
     postCode,
     startDate,
@@ -621,7 +621,7 @@ export default function SchoolCreation({ schoolEditId }) {
     setSchoolType("");
     setBoard("");
     setAddress("");
-    setLocation("");
+    setCity("");
     setCountry("");
     setPostCode("");
     setAcademicSession(null);
