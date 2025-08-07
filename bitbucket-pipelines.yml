@@ -4,33 +4,7 @@ pipelines:
   branches:
     aks-prod:
       - step:
-          name: test and build
-          size: 2x
-          caches:
-            - node
-          runs-on:
-            - self.hosted
-            - linux
-          services:
-            - docker
-          script:
-            
-            - export NODE_OPTIONS="--max-old-space-size=5096"
-            - npm ci 
-            - docker build -t $ACR_REGISTRY/web-frontend:UAT .
-            - docker login -u $ACR_USERNAME -p $ACR_PASSWORD $ACR_REGISTRY
-            - docker push $ACR_REGISTRY/web-frontend:UAT
-            - |
-              if [ $? -eq 0 ]; then
-                echo "SUCCESS" > step1_status.txt;
-              else
-                echo "FAILED" > step1_status.txt;
-              fi
-          artifacts:
-            - step1_status.txt
-
-      - step:
-          name: Deploy to Azure VM
+          name: Build and Push to ACR
           runs-on:
             - self.hosted
             - linux
