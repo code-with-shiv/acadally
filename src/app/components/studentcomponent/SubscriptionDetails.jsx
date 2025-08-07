@@ -760,7 +760,7 @@ const SubscriptionDetails = ({ studentId }) => {
   const total = userData.per_month * plan.multiplier;
   return (
     <p>
-      ₹ {total} {plan.label}
+      ₹{total} {plan.label}
     </p>
   );
 })()}
