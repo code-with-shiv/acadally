@@ -63,7 +63,7 @@ const Quiz = () => {
   const statusIdparam = searchParams.get("status");
   const chapterNameParam = searchParams.get("chapterName");
   const Topicparam = searchParams.get("topic");
-  const Subjectparam = searchParams.get("subject");
+  const Subjectparam = searchParams.get("subject_name");
   const resourceValueparam = searchParams.get("resourceValue");
   const pagestatusparam = searchParams.get("pagestatus");
   const reviewnameparam = searchParams.get("review_name");
@@ -154,18 +154,18 @@ const Quiz = () => {
     }
   };
 
-  useEffect(() => {
-    const userid = localStorage.getItem("user_id");
-    const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
-    setQuizKey(key);
-  }, [schoolId, topicId, chapterId, popupType]);
+  // useEffect(() => {
+  //   const userid = localStorage.getItem("user_id");
+  //   const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
+  //   setQuizKey(key);
+  // }, [schoolId, topicId, chapterId, popupType]);
 
-  // Hook for clearing quiz responses
-  useEffect(() => {
-    if (quizKey) {
-      localStorage.removeItem(`quizResponses_${quizKey}`);
-    }
-  }, [quizKey]);
+  // // Hook for clearing quiz responses
+  // useEffect(() => {
+  //   if (quizKey) {
+  //     localStorage.removeItem(`quizResponses_${quizKey}`);
+  //   }
+  // }, [quizKey]);
 
   // Hook for fetching quiz data
   useEffect(() => {
@@ -212,7 +212,7 @@ const Quiz = () => {
           setStudentData(response.data.data);
         }
       } catch (err) {
-        showApiError("studentapis/get_student_ifo", err);
+        // showApiError("studentapis/get_student_ifo", err);
         console.error("Error fetching student info:", err);
       }
     };
@@ -240,9 +240,6 @@ const Quiz = () => {
   let questions = [];
   if (data) {
     questions = data.data.test.responses;
-    if (data.data.show_popup === true) {
-      localStorage.setItem("review", Number(data.data.points));
-    }
   }
 
   // Early return after all hooks
@@ -257,14 +254,14 @@ const Quiz = () => {
       setShowSubmitPopup(false);
       setShowResultPopup(false);
 
-      let redirectValue;
-      if (popupType == "CRQ") {
-        redirectValue = `${chapterId}1`;
-      } else if (popupType == "CLT") {
-        redirectValue = `${chapterId}0`;
-      } else {
-        redirectValue = `${topicId}1`;
-      }
+      // let redirectValue;
+      // if (popupType == "CRQ") {
+      //   redirectValue = `${chapterId}1`;
+      // } else if (popupType == "CLT") {
+      //   redirectValue = `${chapterId}0`;
+      // } else {
+      //   redirectValue = `${topicId}1`;
+      // }
 
     //   if (homeId == 1) {
     //     router.push(
@@ -289,6 +286,14 @@ const Quiz = () => {
 
   const handleReportClick = () => {
     setTextareaValue("");
+    // Clear all checkboxes
+  setCheckboxValues({
+    typo_in_question: false,
+    wrong_answer: false,
+    image_not_visible: false,
+    mistake_in_solution: false,
+    technical_issue: false,
+  });
     const currentQuestion = questions[currentQuestionIndex];
     setReportedQuestionId(currentQuestion.question_id);
     setShowReportPopup(true);
@@ -304,14 +309,14 @@ const Quiz = () => {
     setIsLoader(true);
     setShowSubmitPopup(false);
     setShowResultPopup(false);
-    let redirectValue;
-    if (popupType == "CRQ") {
-      redirectValue = `${chapterId}1`;
-    } else if (popupType == "CLT") {
-      redirectValue = `${chapterId}0`;
-    } else {
-      redirectValue = `${topicId}1`;
-    }
+    // let redirectValue;
+    // if (popupType == "CRQ") {
+    //   redirectValue = `${chapterId}1`;
+    // } else if (popupType == "CLT") {
+    //   redirectValue = `${chapterId}0`;
+    // } else {
+    //   redirectValue = `${topicId}1`;
+    // }
     // if (homeId == 1) {
     //   router.push(
     //     `/student?courseId=${courseId}&chapterId=${redirectValue}&status=${status}`
@@ -388,9 +393,9 @@ const Quiz = () => {
     formData.append("is_parent", "No");
     formData.append("email", studentData?.email || "");
     formData.append("school", studentData?.school_name || "");
-    formData.append("chapter", reviewChapterName || "");
-    formData.append("topic", reviewTopicName || "");
-    formData.append("activities", data?.data?.test?.quiz_type || "");
+    formData.append("chapter", reviewName || "");
+    formData.append("topic", reviewName || "");
+    formData.append("activities", reviewName || "");
     formData.append("subject", questionValue || "");
     formData.append("status", "Open");
     formData.append("priority", "");
@@ -427,9 +432,9 @@ const Quiz = () => {
       });
     } catch (error) {
       setIsLoader(false);
-      showApiError("/onboarding/add_ticket/", err, {
-        formData,
-      });
+      // showApiError("/onboarding/add_ticket/", err, {
+      //   formData,
+      // });
       toast.error(error, {
         position: "bottom-center",
         autoClose: 5000,

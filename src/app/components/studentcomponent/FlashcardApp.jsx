@@ -7,6 +7,7 @@ import { FaRegBookmark, FaBookmark } from 'react-icons/fa';
 import { FiArrowLeft, FiArrowRight } from 'react-icons/fi';
 import FlashcardLI from "../../../../public/images/studentimg/flashcardLI.svg";
 import StdVideo from "../../../../public/images/studentimg/stdVideo.svg";
+import { useRouter } from 'next/navigation';
 // MathJax configuration
 const mathJaxConfig = {
   tex: {
@@ -33,12 +34,22 @@ const mathJaxConfig = {
   },
 };
 
-const FlashcardApp = ({ isOpen, onClose, rFeedbackData }) => {
+const FlashcardApp = ({ isOpen, onClose, rFeedbackData,revId,sectionId,setIsLoader }) => {
+  const router = useRouter();
  const flashcardContentRef = useRef(null);
    const [currentCard, setCurrentCard] = useState(0);
    const [isAnimating, setIsAnimating] = useState(false);
    const [animationDirection, setAnimationDirection] = useState('');
    const [bookmarkedCards, setBookmarkedCards] = useState(new Set());
+
+
+   const handleStartTest = () => {
+    if (setIsLoader) {
+      setIsLoader(true); // Show loader from parent component
+    }
+    router.push(`/student/revisiontest?revid=${revId}&section_id=${sectionId}`);
+  };
+
  console.log("Flashcard data:", rFeedbackData);
    const lus = rFeedbackData || [];
  console.log("Learning Units:", lus);
@@ -533,8 +544,8 @@ const FlashcardApp = ({ isOpen, onClose, rFeedbackData }) => {
                <FiArrowLeft />
              </button>
  
-             <button className="btn-rgt" style={{ width: '70%' }}>
-               Start Quest
+             <button className="understood-btn" style={{ width: '70%' }} onClick={handleStartTest}>
+               Start Test
              </button>
  
              <button

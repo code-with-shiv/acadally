@@ -36,6 +36,7 @@ import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import revisionsuccess from "../../../../public/images/studentimg/revisionsuccess.svg";
 import revisionwrong from "../../../../public/images/studentimg/revisionwrong.svg";
+import FlashcardsubmitTest from "../../components/studentcomponent/FlashcardsubmitTest";
 const Quiz = () => {
   const searchParams = useSearchParams();
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -44,6 +45,7 @@ const Quiz = () => {
   const [showSavePopup, setSavePopup] = useState(false);
   const [showResultPopup, setShowResultPopup] = useState(false);
   const [responses, setResponses] = useState([]);
+  const [showFlashcard, setShowFlashcard] = useState(false);
   const [questions, setQuestion] = useState([]);
   const [chapterId, setChapterId] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -95,7 +97,7 @@ const Quiz = () => {
   const [isBoosterPopupOpen, setIsBoosterPopupOpen] = useState(false);
   const [reportedQuestionId, setReportedQuestionId] = useState(0);
   const [isFirstRender, setIsFirstRender] = useState(1);
-  const [feedbackData, setFeedbackData] = useState([]);
+  const [rFeedbackData, setRFeedbackData] = useState([]);
   const [feedbackType, setFeedbackType] = useState("");
   const [studentData, setStudentData] = useState();
   const [showReportPopup, setShowReportPopup] = useState(false);
@@ -574,12 +576,13 @@ const handleNextQuestion = async () => {
     // setIsLoader(true);
     setShowSubmitPopup(false);
     setShowResultPopup(false);
-
-    if (popupType == "Quest" || popupType == "Readiness") {
-      setIsPopupOpenFeedback(true);
-    } else if (popupType == "Milestone") {
-      setIsPopupOpenFeedbackClt(true);
-    }
+    handleQuizCompletion();
+    setShowFlashcard(true);
+    // if (popupType == "Quest" || popupType == "Readiness") {
+    //   setIsPopupOpenFeedback(true);
+    // } else if (popupType == "Milestone") {
+    //   setIsPopupOpenFeedbackClt(true);
+    // }
   };
 
 console.log("currentQuestioncurrentQuestioncurrentQuestion", currentQuestion);
@@ -816,15 +819,48 @@ console.log("currentQuestioncurrentQuestioncurrentQuestion", currentQuestion);
     setSubmittedIds(res.data.data.submitted_question_ids);
     setShowReview(true);
 
-    if (review?.is_last_question == true) {
-      console.log("Last question submitted, calling rfeedback API...");
-      setTimeout(() => {
-        handleQuizCompletion();
-      }, 1000);
+    if (review?.is_last_question === true && review?.final_results) {
+      const finalResults = review.final_results;
+      
+      // Set popup data from final_results
+      setPopupAccuracy(Math.round(finalResults.percentage || 0));
+      setPopupCorrect(finalResults.total_correct || 0);
+      setPopupTotal(finalResults.total_questions || totalQuestions);
+      setPopupTime(formatTime(finalResults.total_time || 0)); // Format time in minutes/seconds
+      
+      // Set other popup data (you might want to get these from API or set defaults)
+      setTitle("Revision Test Completed!");
+      setPopupCoin(calculateCoins(finalResults.percentage)); // Calculate coins based on performance
+      setTargetCoins(calculateCoins(finalResults.percentage));
+      
+      console.log("Final results received:", finalResults);
     }
   } catch (error) {
     toast.error("Failed to submit answer");
   }
+};
+
+
+// Add helper functions
+const formatTime = (seconds) => {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+  
+  if (minutes > 0) {
+    return `${minutes}m ${remainingSeconds}s`;
+  } else {
+    return `${remainingSeconds}s`;
+  }
+};
+
+const calculateCoins = (percentage) => {
+  // Calculate coins based on performance
+  if (percentage >= 90) return 50;
+  if (percentage >= 80) return 40;
+  if (percentage >= 70) return 30;
+  if (percentage >= 60) return 20;
+  if (percentage >= 50) return 10;
+  return 5; // Participation coins
 };
 
 const handleQuizCompletion = async () => {
@@ -836,7 +872,7 @@ const handleQuizCompletion = async () => {
     
     if (response?.data?.status?.toLowerCase() === "success") {
       const feedback = response.data.data;
-      setFeedbackData(feedback);
+      setRFeedbackData(feedback);
       
       console.log("Quiz feedback received:", feedback);
       
@@ -850,7 +886,7 @@ const handleQuizCompletion = async () => {
       setTargetCoins(feedback.coins_earned || 0);
       
       // Show result popup
-      setShowResultPopup(true);
+      // setShowResultPopup(true);
       
     } else {
       console.error("rfeedback API returned error status");
@@ -963,7 +999,7 @@ onClick={async () => {
     return (
       <button
         key={index}
-        className={`nav-btn ${isCurrent ? "active" : ""} ${isSubmitted ? "orange" : ""}`}
+        className={`nav-btn ${isCurrent ? "active" : ""} ${isSubmitted || isAccessible? "orange" : ""}`}
         disabled={!isAccessible} // Only disable if not accessible
         style={
           !isAccessible
@@ -1442,29 +1478,58 @@ style={
           ? { opacity: 0.5, cursor: "not-allowed" }
           : {}
       }
-      onClick={currentQuestion?.status == "answered" ?handleNextQuestion : handleSubmitAnswer}
+      // onClick={currentQuestion?.status == "answered" ?handleNextQuestion : handleSubmitAnswer}
+      onClick={() => {
+        if (currentQuestion?.status === "answered") {
+          // For answered questions
+          if (currentQuestionIndex === questions.length - 1) {
+            // This is the last question and it's answered - show result popup
+            setShowResultPopup(true);
+          } else {
+            // Move to next question
+            handleNextQuestion();
+          }
+        } else {
+          // For unanswered questions - submit the answer
+          handleSubmitAnswer();
+        }
+      }}
       disabled={selectedOptionIndex === null || selectedOptionIndex === -1}
     >
-      {currentQuestionIndex === questions.length - 1
+      {/* {currentQuestionIndex === questions.length - 1
         ? "Submit Quiz"
-        : "Next Question11"}
+        : "Next Question11"} */}
+        
+        {currentQuestion?.status == "answered"
+        ? (currentQuestionIndex == questions.length - 1 ? "Finish" : "Next Question")
+        : (currentQuestionIndex == questions.length - 1 ? "Next Question" : "Submit")
+      }
     </button>
   ) : (
     <button
       className="next-btn"
-      onClick={() => {
-    setShowReview(false);
-    if (currentQuestionIndex === questions.length - 1) {
-      // Handle quiz completion
-      handleSubmitAnswer();
-    } else {
-      handleNextQuestion();
-    }
-  }}
+  //     onClick={() => {
+  //   setShowReview(false);
+  //   if (currentQuestionIndex === questions.length - 1) {
+  //     // Handle quiz completion
+  //     handleSubmitAnswer();
+  //   } else {
+  //     handleNextQuestion();
+  //   }
+  // }}
+  onClick={() => {
+        setShowReview(false);
+        if (currentQuestionIndex === questions.length - 1) {
+          // Handle quiz completion - show result popup
+          setShowResultPopup(true);
+        } else {
+          handleNextQuestion();
+        }
+      }}
     >
       {currentQuestionIndex === questions.length - 1
         ? "Finish"
-        : "Next Question22"}
+        : "Next Question"}
     </button>
   )}
 </div>
@@ -1533,6 +1598,15 @@ style={
             />
           )}
 
+<FlashcardsubmitTest
+  isOpen={showFlashcard} 
+  onClose={() => setShowFlashcard(false)} 
+  rFeedbackData={rFeedbackData} 
+  revId={revId}
+  sectionId="30"
+  setIsLoader={setIsLoader}
+  
+/>
           {showResultPopup && (
             <div className="popup-overlay">
               <div

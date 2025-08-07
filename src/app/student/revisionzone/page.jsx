@@ -7,6 +7,7 @@ import axiosInstance from "../../auth";
 import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
+import Loader from "../../components/studentcomponent/Loader";
 
 export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -349,7 +350,7 @@ console.log("Fetched Subjects:", subjects);
           isSidebarCollapsed ? "collapsed" : ""
         }`}
       >
-        <RevisionZone userData={userData} myRevisionTests={myRevisionTests} teacherAssignedTests={teacherAssignedTests} subjectList={subjectList} chapterList={chapterList} rFeedbackData={rFeedbackData} setRstudentRecall={setRstudentRecall}/>
+        <RevisionZone userData={userData} myRevisionTests={myRevisionTests} teacherAssignedTests={teacherAssignedTests} subjectList={subjectList} chapterList={chapterList} setRstudentRecall={setRstudentRecall}/>
       </div>
 
       {isPopupOpenBuy && (
@@ -464,6 +465,7 @@ console.log("Fetched Subjects:", subjects);
           </div>
         </div>
       )}
+      {isLoader && <Loader/>}
     </div>
   );
 }

@@ -8306,6 +8306,12 @@ width: 170px;
 }
 
 
+.enhanced-flashcard-submit-test {
+    background-color: #F8F8F8;
+    border: 1.5px solid #D1D1D1;
+    border-radius: 12px;
+    padding: 15px;
+}
 
 /* ================================================= */
 /* ----------------- Responsive Page --------------- */
