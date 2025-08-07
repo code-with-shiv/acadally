@@ -286,11 +286,8 @@ export default function ProgressChpt() {
       setIncreaseGems(gemCount);
       setIncrease(false);
       setReCallCoins((prevCoin) => (prevCoin === 1 ? 0 : 1));
-<<<<<<< HEAD
-=======
       setShouldFetchBalance((prevCoin) => (prevCoin == 1 ? 0 : 1));
       // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
->>>>>>> e7a10ae (fixed gems and question bank issues)
       return response.data;
     } catch (error) {
       setIsPopupOpenBuy(false);
