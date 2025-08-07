@@ -350,7 +350,7 @@ console.log("Fetched Subjects:", subjects);
           isSidebarCollapsed ? "collapsed" : ""
         }`}
       >
-        <RevisionZone userData={userData} myRevisionTests={myRevisionTests} teacherAssignedTests={teacherAssignedTests} subjectList={subjectList} chapterList={chapterList} rFeedbackData={rFeedbackData} setRstudentRecall={setRstudentRecall}/>
+        <RevisionZone userData={userData} myRevisionTests={myRevisionTests} teacherAssignedTests={teacherAssignedTests} subjectList={subjectList} chapterList={chapterList} setRstudentRecall={setRstudentRecall}/>
       </div>
 
       {isPopupOpenBuy && (
