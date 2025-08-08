@@ -70,7 +70,7 @@ Contact us
   const total = plansData?.current_plan?.per_month * plan.multiplier;
   return (
     <p>
-      ₹{total} {plan.label}
+      ₹{plansData?.current_plan?.discounted_price} {plan.label}
     </p>
   );
 })()}
