@@ -420,7 +420,7 @@ const ProfilePage = ({ subjectData, studentId }) => {
   const total = userData.per_month * plan.multiplier;
   return (
     <p>
-      ₹{total} {plan.label}
+      ₹{userData?.discounted_price} {plan.label}
     </p>
   );
 })()}
