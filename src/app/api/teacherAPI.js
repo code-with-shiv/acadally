@@ -602,3 +602,23 @@ export const getTeacherGradesBySubject = async (subject) => {
     throw error;
   }
 };
+
+export const fetchGradeSubjects = async () => {
+  try {
+    const response = await axiosInstance.get('/teacherapis/revision/grade/subjects/');
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching grade subjects:', error);
+    throw error;
+  }
+};
+
+export const fetchSubjectChapters = async (courseId) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/revision/grade/subject/chapters/?course_id=${courseId}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching subject chapters:', error);
+    throw error;
+  }
+};
