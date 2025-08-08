@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
+import { fetchTeacherDetails } from '../../api/teacherAPI';
 import Image from 'next/image';
 import { useRouter } from "next/navigation";
 import ProgressBar from 'react-bootstrap/ProgressBar';
@@ -19,6 +20,20 @@ import Loader from "../../components/teacher/Loader";
 import Skeleton from '../../components/Skeleton';
 
 const GradeSection = () => {
+    // School version state
+    const [schoolVersion, setSchoolVersion] = useState(null);
+
+    useEffect(() => {
+        async function getTeacherDetails() {
+            try {
+                const res = await fetchTeacherDetails();
+                setSchoolVersion(res?.data?.school_version);
+            } catch (e) {
+                setSchoolVersion(null);
+            }
+        }
+        getTeacherDetails();
+    }, []);
     const router = useRouter();
     const [activeTab, setActiveTab] = useState("chapters");
     const [selectedClass, setSelectedClass] = useState(null);
@@ -537,12 +552,9 @@ const GradeSection = () => {
                     </div>
                     
                     <div className="Report-chart-Legend">
-                        {
-                            chapters?.school_version === 2 && (
-                                <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span> Mastery</p>
-                            )
-                        }
-                        
+                        {schoolVersion !== 2 && (
+                            <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span> Mastery</p>
+                        )}
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
                         <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
@@ -638,14 +650,12 @@ const GradeSection = () => {
                                         <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
                                         <div style={{ width: '100%' }}>
                                             <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
-                                                {chapter?.school_version !== 2 && (
-                                                    <ProgressBar
-                                                        now={chapter.proficiency_level.master * 100}
-                                                        key={1}
-                                                        style={{ backgroundColor: '#24AD60' }}
-                                                        label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.master * 100)}%</span>}
-                                                    />
-                                                )}
+                                                <ProgressBar
+                                                    now={chapter.proficiency_level.master * 100}
+                                                    key={1}
+                                                    style={{ backgroundColor: '#24AD60' }}
+                                                    label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.master * 100)}%</span>}
+                                                />
                                                 <ProgressBar
                                                     now={chapter.proficiency_level.proficiency * 100}
                                                     key={2}
@@ -771,9 +781,7 @@ const GradeSection = () => {
                                             <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
                                             <div style={{ width: '100%' }}>
                                                 <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
-                                                    {student?.school_version !== 2 && (
-                                                        <ProgressBar now={student.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.master * 100)}%</span>} />
-                                                    )}
+                                                    <ProgressBar now={student.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.master * 100)}%</span>} />
                                                     <ProgressBar now={student.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.proficiency * 100)}%</span>} />
                                                     <ProgressBar now={student.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.developing * 100)}%</span>} />
                                                     <ProgressBar now={student.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.critical * 100)}%</span>} />
