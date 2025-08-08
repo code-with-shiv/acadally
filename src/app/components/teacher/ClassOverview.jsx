@@ -25,10 +25,25 @@ import { useTeacherClassOverview } from '../../hooks/teacher/useTeacherClassOver
 import { useChapterAssignTimeline } from '../../hooks/teacher/useChapterAssignTimeline';
 import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList';
 import Skeleton from '../../components/Skeleton';
-import { fetchQuickEndChapterData, QuickEndChapter } from '../../api/teacherAPI';
+import { fetchQuickEndChapterData, QuickEndChapter, fetchTeacherDetails } from '../../api/teacherAPI';
 import Loader from "../../components/teacher/Loader";
 
 const ClassOverview = () => {
+
+  // School version state
+  const [schoolVersion, setSchoolVersion] = useState(null);
+
+  useEffect(() => {
+    async function getTeacherDetails() {
+      try {
+        const res = await fetchTeacherDetails();
+        setSchoolVersion(res?.data?.school_version);
+      } catch (e) {
+        setSchoolVersion(null);
+      }
+    }
+    getTeacherDetails();
+  }, []);
 
   const router = useRouter();
   const [selectedClass, setSelectedClass] = useState(null);
@@ -154,7 +169,7 @@ const ClassOverview = () => {
   const barChartDataCount = (classOverview?.ongoing_chapter?.students_attempted_readiness?.length || 0)
     + (classOverview?.ongoing_chapter?.students_not_attempted_readiness?.length || 0);
 
-  const barChartData = activeTab === "ongoing" ? [
+  const baseBarChartData = activeTab === "ongoing" ? [
     {
       name: 'Readiness',
       Attempted: classOverview?.ongoing_chapter?.students_attempted_readiness?.length || 0,
@@ -182,6 +197,10 @@ const ClassOverview = () => {
     //   NotAttempted: classOverview?.recent_ended_chapter?.students_not_attempted_milstone?.length || 0
     // }
   ];
+
+  const barChartData = schoolVersion === 2
+    ? baseBarChartData.filter(item => item.name !== 'Quest')
+    : baseBarChartData;
 
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {

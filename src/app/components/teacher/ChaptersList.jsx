@@ -53,11 +53,12 @@ const ChaptersList = () => {
         learning_index: chapter.learning_index,
         proficiency_level: chapter.proficiency_level,
         assignments_count: chapter.assignments_count,
-        multimedia_count: chapter.multimedia_count
+        multimedia_count: chapter.multimedia_count,
     }));
 
-    const chapters_count = ChaptersList?.chapters_count;
 
+    const chapters_count = ChaptersList?.chapters_count;
+    const school_version = ChaptersList?.school_version;
 
     const handleStartChapterClick = (chapter) => {
         setActiveModal('startChapter');
@@ -179,10 +180,16 @@ const ChaptersList = () => {
                                             </div>
                                         ) : chapter.status === "upcoming" ? (
                                             <div className="resources-info" style={{ fontSize: '10px', color: '#949494' }}>
-                                                <span> Assignment - {chapter.assignments_count}</span>
+                                                { (chapter.assignments_count > 0 || school_version !== 2) ? (
+                                                <>
+                                                    <span> Assignment - {chapter.assignments_count}</span>
+                                                    {chapter.multimedia_count > 0 && <span className="vertical-line"></span>}
+                                                </>
+                                                ) : null}
+
+                                            
                                                 { chapter.multimedia_count > 0 ? (
                                                 <>
-                                                    <span className="vertical-line"></span>
                                                     <span> Multimedia - {chapter.multimedia_count}</span>
                                                 </>
                                                 ) : null}

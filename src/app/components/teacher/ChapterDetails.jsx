@@ -794,17 +794,16 @@ const Mensuration = () => {
                     <div key={index} className="topic-item chart-section">
                       <div className="topic-header">
                         <div
-                          className="topic-title"
-                          onClick={() =>
-                            setExpandedTopic(
-                              expandedTopic === index ? null : index
-                            )
+                          className="topic-title-chapterDetails"
+                          onClick={
+                            (topic.assignments.length === 0 && topic.multimedias.length === 0)
+                              ? undefined
+                              : () => setExpandedTopic(expandedTopic === index ? null : index)
                           }
                         >
                           <Image
                             src={expandedTopic === index ? Up : Down}
-                            className={`toggle-icon icon-container ${expandedTopic === index ? "expanded" : ""
-                              }`}
+                            className={`toggle-icon icon-container ${expandedTopic === index ? "expanded" : ""}`}
                             alt={
                               expandedTopic === index
                                 ? "Collapse Icon"
@@ -812,7 +811,7 @@ const Mensuration = () => {
                             }
                             width={20}
                             height={20}
-                            style={{ cursor: "pointer" }}
+                            style={{ cursor: (topic.assignments.length === 0 && topic.multimedias.length === 0) ? "not-allowed" : "pointer" }}
                           />
                           <span
                             className="chapterdetails-Chapter-name"
@@ -825,12 +824,14 @@ const Mensuration = () => {
                             {ChapterData?.school_version !== 2 && (
                               <span className="class-students fw">
                                 Assignment - {topic.assignments.length}
+                                 {topic.multimedias.length > 0 &&
+                                <span className="vertical-line"></span>
+                                 }
                               </span>
                             )}
-                            {/* if multimedias length is greater than 0 then show */}
+                            
                             {topic.multimedias.length > 0 && (
                               <>
-                                <span className="vertical-line"></span>
                                 <span className="class-students fw">
                                   Multimedia - {topic.multimedias.length}
                                 </span>
@@ -846,15 +847,17 @@ const Mensuration = () => {
                               <span className="unassigned fw">Unassigned</span>
                             )}
                           </div>
-                          <input
-                            type="checkbox"
-                            className="select-topic-checkbox"
-                            onChange={(e) =>
-                              handleTopicSelection(e, topic.topic_id)
-                            }
-                            checked={selectedTopicIds.includes(topic.topic_id)}
-                            disabled={topic.is_disabled}
-                          />
+                          {!(ChapterData?.school_version === 2 && topic.topic_status === false) && (
+                            <input
+                              type="checkbox"
+                              className="select-topic-checkbox"
+                              onChange={(e) =>
+                                handleTopicSelection(e, topic.topic_id)
+                              }
+                              checked={selectedTopicIds.includes(topic.topic_id)}
+                              disabled={topic.is_disabled}
+                            />
+                          )}
                         </div>
                       </div>
                       {expandedTopic === index && (

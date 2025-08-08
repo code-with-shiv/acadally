@@ -1,6 +1,9 @@
 'use client';
 import '../../../../public/style/teacher.css';
 import React, { useState, useEffect, useMemo } from 'react';
+import { fetchTeacherDetails } from '../../api/teacherAPI';
+    // School version state
+   
 import Select from 'react-select';
 import { FiChevronDown } from 'react-icons/fi';
 import Image from 'next/image';
@@ -36,6 +39,21 @@ const UpcomingChapter = () => {
         setIsLoader(false);
     }, []);
 
+
+     const [schoolVersion, setSchoolVersion] = useState(null);
+
+    useEffect(() => {
+        async function getTeacherDetails() {
+            try {
+                const res = await fetchTeacherDetails();
+                setSchoolVersion(res?.data?.school_version);
+            } catch (e) {
+                setSchoolVersion(null);
+            }
+        }
+        getTeacherDetails();
+    }, []);
+
     const { UpcomingChaptersList, loading: UpcomingChapterLoading, error: UpcomingChapterError } = useUpcomingChapters(classId, courseId);
     const { ChapterData, loading, error, fetchData } = useChapterData();
 
@@ -49,6 +67,7 @@ const UpcomingChapter = () => {
     }));
 
     const upcoming_chapters_count = UpcomingChaptersList?.upcoming_chapters_count;
+    const school_version = UpcomingChaptersList?.school_version;
 
     const handleStartChapterClick = (chapter) => {
         console.log("selectedClass", selectedClass);
@@ -143,10 +162,17 @@ const UpcomingChapter = () => {
                                     </td> */}
                                     <td className="class-students">
                                         <div className="resources-info">
-                                            <span> Assignment - {chapter.assignment}</span>
-                                            { chapter.multimedia_count > 0 ? (
+
+
+                                            {((schoolVersion === 2 && chapter.assignment > 0)) && (
                                                 <>
-                                                    <span className="vertical-line"></span>
+                                                    <span> Assignment - {chapter.assignment}</span>
+                                                    {chapter.multimedia > 0 && <span className="vertical-line"></span>}
+                                                </>
+                                            )}
+
+                                            { chapter.multimedia > 0 ? (
+                                                <>
                                                     <span> Multimedia - {chapter.multimedia}</span>
                                                 </>
                                             ) : null}

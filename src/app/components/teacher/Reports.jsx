@@ -329,14 +329,18 @@ const Reports = () => {
                     </div>
                     <div className="Report-chart-Legend">
 
-                        {teacherData?.school_version !== 2 && (
-                            <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                    {classesLoading ? (
+                        <Skeleton width="50%" height="20px" style={{ marginLeft: 'auto' }} />
+                        ) : (
+                        <>
+                            {teacherData?.school_version !== 2 && (
+                                <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#24AD60' }}></span>Master</p>
+                            )}
+                            <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
+                            <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
+                            <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
+                        </>
                         )}
-
-
-                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#9DCA45' }}></span> Proficient</p>
-                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FFCA28' }}></span> Developing</p>
-                        <p style={{ fontSize: '12px' }}><span style={{ backgroundColor: '#FD6845' }}></span> Critical</p>
                     </div>
                 </div>
 

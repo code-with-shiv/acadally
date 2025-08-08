@@ -493,6 +493,11 @@
   margin: 0;
 }
 
+.class-students{
+  display: flex;
+  align-items: center;
+}
+
 .class-students,
 .class-chapters {
   font-size: 14px;
@@ -1080,6 +1085,15 @@ thead th:last-child {
   gap: 10px;
   align-items: center;
 }
+
+.topic-title-chapterDetails{
+  width: 60%;
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  align-items: center;
+}
+
 
 .toggle-section {
   display: flex;
@@ -5087,7 +5101,7 @@ mjx-mtd {
   right: 0;
   bottom: 0;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-  animation: shimmer 2s ease-in-out infinite;
+  animation: shimmerr 2s ease-in-out infinite;
 }
 
 @keyframes progressAnimation {
@@ -5104,7 +5118,7 @@ mjx-mtd {
   }
 }
 
-@keyframes shimmer {
+@keyframes shimmerr {
   0% {
     transform: translateX(-100%);
   }

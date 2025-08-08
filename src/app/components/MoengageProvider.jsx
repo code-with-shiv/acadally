@@ -6,7 +6,7 @@ export default function MoengageProvider() {
   useEffect(() => {
     moengage.initialize({
       app_id: 'L0SICY0G2AR1NYL4FZN3KXJP',
-      debug_logs: 1,
+      debug_logs: 0,
       enableSPA: true,
       cluster: 'DC_4'
     });
