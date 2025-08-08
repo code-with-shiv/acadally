@@ -202,10 +202,17 @@
   content: url('../../public/images/teacher/TodoHover.svg');
 }
 
+.tch-navink.tch-active .hover-image6 {
+  content: url('../../public/images/teacher/RevisionHover.svg');
+}
+
+
 .hover-image1,
 .hover-image2,
 .hover-image3,
-.hover-image4 {
+.hover-image4,
+.hover-image5,
+.hover-image6 {
   width: 25px;
   height: auto;
   transition: all 0.3s ease;
@@ -415,11 +422,9 @@
 .main-content-wrapper {
   flex-grow: 1;
   margin-left: 250px;
-  /* margin-top: 80px; */
   overflow-y: auto;
   scrollbar-width: none;
   display: inline-block;
-  /* height: calc(100vh - 80px); */
   transition: margin-left 0.3s ease;
 }
 
@@ -4829,7 +4834,7 @@ mjx-mtd {
   font-size: 24px;
   font-weight: 600;
   color: #535353;
-  margin-bottom: 20px;
+  margin: 0px;
 }
 
 
@@ -4929,22 +4934,7 @@ mjx-mtd {
 
 /* Step 2: Chapter Selection */
 .subject-dropdown {
-  margin-bottom: 30px;
-}
-
-.subject-dropdown label {
-  display: block;
-  font-weight: 500;
-  color: #374151;
-  margin-bottom: 8px;
-}
-
-.subject-dropdown select {
-  width: 200px;
-  padding: 8px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 14px;
+  width: 250px;
 }
 
 .chapters-grid {
@@ -5087,7 +5077,7 @@ mjx-mtd {
   right: 0;
   bottom: 0;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-  animation: shimmer 2s ease-in-out infinite;
+  animation: shimmerr 2s ease-in-out infinite;
 }
 
 @keyframes progressAnimation {
@@ -5104,7 +5094,7 @@ mjx-mtd {
   }
 }
 
-@keyframes shimmer {
+@keyframes shimmerr {
   0% {
     transform: translateX(-100%);
   }
@@ -5548,7 +5538,7 @@ mjx-mtd {
 }
 
 .generate-revision-footer {
-  padding: 20px 30px;
+  padding-top: 30px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -5556,6 +5546,12 @@ mjx-mtd {
 }
 
 
+
+
+
+/* ---------------------------------------------------------------- */
+/* ====================== Revision REPORT ========================= */
+/* ---------------------------------------------------------------- */
 
 
 

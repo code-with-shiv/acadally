@@ -8,6 +8,11 @@ import Assessment from '../../../../public/images/teacher/Assessment.svg';
 import DataAnalytics from '../../../../public/images/teacher/DataAnalytics.svg';
 import BookOpen from '../../../../public/images/teacher/BookOpen.svg';
 import Todo from '../../../../public/images/teacher/Todo.svg';
+import Revision from '../../../../public/images/teacher/Revision.svg';
+
+
+
+
 import Ellipse from '../../../../public/images/teacher/Ellipse.svg';
 import { useTeacher } from '../../context/TeacherContext';
 import Skeleton from '../../components/Skeleton';
@@ -49,7 +54,8 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
         'classOverview': '/teacher/class_overview',
         'reports': '/teacher/reports',
         'lesson_plans': '/teacher/lesson_plans',
-        'todo': '/teacher/todo'
+        'todo': '/teacher/todo',
+        'revision': '/teacher/revision'
     };
 
     const handleLinkClick = (link) => {
@@ -142,6 +148,14 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 >
                     <Image src={Todo} alt="todo" className="hover-image5" width={24} height={24} />
                     <span>To-Do Task</span>
+                </button>
+                <button 
+                    onClick={() => handleLinkClick('revision')} 
+                    className={`tch-navink ${pathname.startsWith('/teacher/revision') ? 'tch-active' : ''}`}
+                    disabled={isNavigating.current}
+                >
+                    <Image src={Revision} alt="revision" className="hover-image6" width={24} height={24} />
+                    <span>Revision</span>
                 </button>
             </div>
 
