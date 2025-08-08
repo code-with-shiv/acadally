@@ -428,7 +428,7 @@ moengage.track_event("name_entered", {
         try {
           setIsLoader(true);
           const checkGradeRes = await axios.get(
-            `${leapApiUrl}onboarding/schools/check-grade/?school_id=${selectedSchool.value}&grade=${grade}`
+            `${leapApiUrl}onboarding/schools/check-grade/?school_id=${selectedSchool.value}&grade=${grade}&school_city=${city}`
           );
           setIsLoader(false);
           const checkData = checkGradeRes.data?.data;
@@ -451,11 +451,19 @@ moengage.track_event("name_entered", {
         } catch (err) {
           setIsLoader(false);
           setShowSchoolLoginBox(false);
-          // Optionally handle error
+          
+          // Handle error and show error message - DO NOT PROCEED
+      const errorMessage = err.response?.data?.message || "Unable to verify school details. Please try again.";
+      setSchoolFetchError(errorMessage);
+      console.error("Error checking grade:", err);
+      return; // Stop execution here - don't proceed to next step
+    
         }
       } else {
         setShowSchoolLoginBox(false);
       }
+      // Clear any previous errors
+  setSchoolFetchError("");
     //   moengage.add_first_name(firstName);
     // moengage.add_last_name(lastName);
       moengage.track_event("school_selected", {
@@ -801,7 +809,20 @@ useEffect(() => {
                         ) : currentStep !== 8 ? (
                           <div
                             className="back-button"
-                            onClick={() => setCurrentStep(currentStep - 1)}
+                            // onClick={() => setCurrentStep(currentStep - 1)}
+
+                            onClick={() => {
+      setCurrentStep(currentStep - 1);
+      // Clear all error messages when going back
+      setSchoolFetchError("");
+      setNameError("");
+      setGradeError("");
+      setSchoolError("");
+      setCityError("");
+      setWhatsappNumber("");
+      setOtpError(false);
+      setOtpErrorMessage("");
+    }}
                           >
                             <Image src={backArrowImg} alt="Back" />
                           </div>
