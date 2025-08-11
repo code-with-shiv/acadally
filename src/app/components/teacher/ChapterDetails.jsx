@@ -847,13 +847,15 @@ const Mensuration = () => {
                               <span className="unassigned fw">Unassigned</span>
                             )}
                           </div>
-                          {!(ChapterData?.school_version === 2 && topic.topic_status === false) && (
+                          {!(
+                            ChapterData?.school_version === 2 &&
+                            topic.topic_status === false &&
+                            ChapterData?.chapter_status === "completed"
+                          ) && (
                             <input
                               type="checkbox"
                               className="select-topic-checkbox"
-                              onChange={(e) =>
-                                handleTopicSelection(e, topic.topic_id)
-                              }
+                              onChange={(e) => handleTopicSelection(e, topic.topic_id)}
                               checked={selectedTopicIds.includes(topic.topic_id)}
                               disabled={topic.is_disabled}
                             />
