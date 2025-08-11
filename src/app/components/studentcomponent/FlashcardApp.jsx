@@ -322,7 +322,7 @@ const FlashcardApp = ({
               >
                 <div className="enhanced-flashcard-header">
                   <h2 className="enhanced-flashcard-title">
-                    {flashcards[currentCard - 1].title}
+                    {flashcards[currentCard - 1]?.title}
                   </h2>
                   <button
                     className="close-btn"
