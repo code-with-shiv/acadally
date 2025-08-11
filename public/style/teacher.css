@@ -1087,7 +1087,7 @@ thead th:last-child {
 }
 
 .topic-title-chapterDetails{
-  width: 60%;
+  width: 55%;
   display: flex;
   justify-content: flex-start;
   gap: 10px;
