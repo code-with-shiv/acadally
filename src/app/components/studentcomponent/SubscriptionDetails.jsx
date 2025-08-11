@@ -1142,7 +1142,7 @@ const SubscriptionDetails = ({ studentId }) => {
                   textAlign: "left",
                   width: "70%",
                   fontSize: "12px",
-                  marginBottom: "-16px",
+                  marginBottom: "5px",
                 }}
               >
                 Verification code
@@ -1160,7 +1160,7 @@ const SubscriptionDetails = ({ studentId }) => {
                   />
                 ))}
               </div>
-              {otpError && <div className="error-message">{otpError}</div>}
+              {otpError && <div className="error-message" style={{ marginTop:"4px" }}>{otpError}</div>}
             </div>
             <div className="quiz-popup-btn">
               <button
@@ -1206,7 +1206,7 @@ const SubscriptionDetails = ({ studentId }) => {
                   textAlign: "left",
                   width: "70%",
                   fontSize: "12px",
-                  marginBottom: "-16px",
+                  marginBottom: "5px",
                 }}
               >
                 Verification code
@@ -1224,7 +1224,7 @@ const SubscriptionDetails = ({ studentId }) => {
                   />
                 ))}
               </div>
-              {otpError && <div className="error-message">{otpError}</div>}
+              {otpError && <div className="error-message" style={{ marginTop:"4px" }}>{otpError}</div>}
             </div>
             <div className="quiz-popup-btn">
               <button
