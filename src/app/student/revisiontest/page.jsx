@@ -749,6 +749,7 @@ const handleQuizCompletion = async () => {
     setIsLoader(false);
   }
 };
+
 console.log("11currentQuestion", currentQuestion);
   return (
     <div id="mathjax-options-wrapper">
