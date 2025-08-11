@@ -155,6 +155,26 @@ console.log('sectionId',sectionId);
     };
   }, []);
 
+
+  
+
+useEffect(() => {
+    let interval;
+    if (coinValue < targetCoins) {
+      interval = setInterval(() => {
+        setCoinValue((prevValue) => {
+          if (prevValue < targetCoins) {
+            return prevValue + 1;
+          } else {
+            clearInterval(interval);
+            return prevValue;
+          }
+        });
+      }, 50);
+    }
+    return () => clearInterval(interval);
+  }, [coinValue, targetCoins]);
+
   const showApiError = (apiUrl, error, requestData = null) => {
     console.log(error);
     let msg = `API Error: ${apiUrl}`;
@@ -497,26 +517,6 @@ console.log("currentQuestioncurrentQuestioncurrentQuestion", currentQuestion);
 
   };
 
-  useEffect(() => {
-    let interval;
-    // Increment coins one by one until targetCoins
-    if (coinValue < targetCoins) {
-      interval = setInterval(() => {
-        setCoinValue((prevValue) => {
-          if (prevValue < targetCoins) {
-            return prevValue + 1; // Increment by 1
-          } else {
-            clearInterval(interval); // Stop the interval when the target is reached
-            return prevValue;
-          }
-        });
-      }, 50); // Adjust speed by changing the interval duration
-    }
-    return () => clearInterval(interval); // Clean up the interval
-  }, [coinValue, targetCoins, homeId, router, startGems]);
-
- 
-
   const handleGoHome = () => {
     setIsLoader(true);
   
@@ -711,23 +711,6 @@ const calculateCoins = (percentage) => {
 };
 
 
-useEffect(() => {
-    let interval;
-    // Increment coins one by one until targetCoins
-    if (coinValue < targetCoins) {
-      interval = setInterval(() => {
-        setCoinValue((prevValue) => {
-          if (prevValue < targetCoins) {
-            return prevValue + 1; // Increment by 1
-          } else {
-            clearInterval(interval); // Stop the interval when the target is reached
-            return prevValue;
-          }
-        });
-      }, 50); // Adjust speed by changing the interval duration
-    }
-    return () => clearInterval(interval); // Clean up the interval
-  }, [coinValue, targetCoins]);
 
 const handleQuizCompletion = async () => {
   setIsLoader(true);
@@ -766,6 +749,7 @@ const handleQuizCompletion = async () => {
     setIsLoader(false);
   }
 };
+
 console.log("11currentQuestion", currentQuestion);
   return (
     <div id="mathjax-options-wrapper">

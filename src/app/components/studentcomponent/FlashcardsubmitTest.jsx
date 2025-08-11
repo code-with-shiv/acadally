@@ -542,7 +542,7 @@ const FlashcardsubmitTest = ({
                 textAlign: "center",
               }}
             >
-              Press ← or → to navigate between chapters • 'Esc' to close
+              Press ← or → to navigate between chapters • &apos;Esc&apos; to close
             </p>
           </div>
         </div>
