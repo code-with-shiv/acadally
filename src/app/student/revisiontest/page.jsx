@@ -85,11 +85,13 @@ const Quiz = () => {
   const resourceValueparam = searchParams.get("resourceValue");
   const statusIdparam = searchParams.get("status");
   const startGemsparam = searchParams.get("startGems");
-  const chapterNameParam = searchParams.get("chapterName");
+  // const chapterNameParam = searchParams.get("chapterName");
   const Topicparam = searchParams.get("topic");
-  const Subjectparam = searchParams.get("subject");
+  // const Subjectparam = searchParams.get("subject");
   const pagestatusparam = searchParams.get("pagestatus");
   const revidstatusparam = searchParams.get("revid");
+  const chapterNameParam = searchParams.get("review_name");
+  const Subjectparam = searchParams.get("subject_name");
     const [revId,setRevId] = useState("");
   const [reviewChapterName, setReviewChapterName] = useState("");
   const [reviewTopicName, setReviewTopicName] = useState("");
@@ -188,11 +190,6 @@ console.log('sectionId',sectionId);
       setIsLoaderApi(false);
     }
   };
-
-
- // Replace the existing fetchStudentInfoq useEffect (lines 191-204) with this:
-
-
 
 useEffect(() => {
   const fetchRevisionFeedback1 = async () => {
@@ -295,14 +292,6 @@ useEffect(() => {
 
     let description = descriptions.join(", ");
     let questionValue = `RQ - ${reportedQuestionId}`;
-    let quiz_type =
-      popupType == "Quest"
-        ? "PE"
-        : popupType == "Milestone"
-        ? "CLT"
-        : popupType == "Readiness"
-        ? "CRQ"
-        : "";
 
     const formData = new FormData();
     formData.append("userid", studentData?.student_id || "");
@@ -311,8 +300,8 @@ useEffect(() => {
     formData.append("email", studentData?.email || "");
     formData.append("school", studentData?.school_name || "");
     formData.append("chapter", reviewChapterName || "");
-    formData.append("topic", reviewTopicName || "");
-    formData.append("activities", quiz_type || "");
+    formData.append("topic", reviewChapterName || "");
+    formData.append("activities", "revision test");
     formData.append("subject", questionValue || "");
     formData.append("status", "Open");
     formData.append("priority", "");
@@ -396,31 +385,6 @@ useEffect(() => {
     resourceValueparam,
     revidstatusparam
   ]);
-  // useEffect(() => {
-  //   const userid = localStorage.getItem("user_id");
-  //   const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
-  //   setQuizKey(key);
-  // }, [schoolId, topicId, chapterId, popupType]);
-
-
-//   useEffect(() => {
-//   const userid = localStorage.getItem("user_id");
-//   if (
-//     userid &&
-//     Number(schoolId) > 0 &&
-//     Number(chapterId) > 0 &&
-//     // Number(topicId) > 0 &&
-//     popupType
-//   ) {
-//     const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
-//     setQuizKey(key);
-//   }
-// }, [schoolId, topicId, chapterId, popupType]);
-
-//   if (typeof window !== "undefined") {
-//     const point = localStorage.getItem("reward_awarded");
-//   }
-
  useEffect(() => {
   const fetchCurrentQuestion = async () => {
     setIsLoader(true);
@@ -432,7 +396,6 @@ useEffect(() => {
   const arr = Array(total).fill(null);
   arr[qNum - 1] = response.data.data.question;
   setSubmittedIds(response.data.data.submitted_question_ids);
-        // console.log("nextQ.data.data.submitted_question_ids", response.data.data.submitted_question_ids);
   setQuestion(arr); // Fill array with nulls, set current question at correct index
   setCurrentQuestion(response.data.data.question);
   setQuestionNumber(qNum);
@@ -474,63 +437,6 @@ useEffect(() => {
     showSubmitPopup,
     showSavePopup,
   ]);
-  // Handle next question
-//   const handleNextQuestion = async () => {
-//   const questionId = questions[currentQuestionIndex]?.question_id;
-//   const timeTaken = Math.max(Math.floor((Date.now() - questionStartTime) / 1000), 1);
-//   try {
-//     const res = await axiosInstance.post("studentapis/submit-answer",
-//       {
-//         question_id: Number(questionId),
-//         answer_option: Number(selectedOptionIndex) ?? -1,
-//         rev_id: revId,
-//         time_taken: Number(timeTaken),
-//         section_id: Number(sectionId),
-//       }
-//     );
-
-//     // Use next_question from response to update state
-//     const nextQ = res.data?.data?.next_question;
-//     if (nextQ) {
-        
-//       setCurrentQuestion(nextQ.question); // update current question
-//       setQuestionNumber(nextQ.question_number);
-//       setTotalQuestions(nextQ.total_questions);
-//       setSelectedOptionIndex(null); // reset selection for next question
-//       setCurrentQuestionIndex(nextQ.question_number - 1); // <-- Add this line
-//       // Optionally update questions array if you use it for navigation
-//       setQuestion((prev) => {
-//         const updated = [...prev];
-//         updated[nextQ.question_number - 1] = nextQ.question;
-//         return updated;
-//       });
-//     }
-
-//     console.log("test resres", res);
-//   } catch (error) {
-//     console.log(error);
-//     // showApiError("studentapis/submit-answer", error, {
-//     //   question_id: questionId,
-//     //   answer_option: selectedOptionIndex ?? -1,
-//     //   rev_id: revId,
-//     //   time_taken: timeTaken,
-//     //   section_id: sectionId,
-//     // });
-//   }
-//   };
-// const handleNextQuestion = () => {
-//   // Move to the next question in the array
-//   if (currentQuestionIndex < questions.length - 1) {
-//     const nextIndex = currentQuestionIndex + 1;
-//     const nextQuestion = questions[nextIndex];
-//     setCurrentQuestion(nextQuestion);
-//     setCurrentQuestionIndex(nextIndex);
-//     setSelectedOptionIndex(null);
-//     setShowReview(false);
-//     setQuestionNumber(nextIndex + 1);
-//     setQuestionStartTime(Date.now());
-//   }
-// };
 const handleNextQuestion = async () => {
   const nextIndex = currentQuestionIndex + 1;
   if (nextIndex >= questions.length) return;
@@ -578,11 +484,6 @@ const handleNextQuestion = async () => {
     setShowResultPopup(false);
     handleQuizCompletion();
     setShowFlashcard(true);
-    // if (popupType == "Quest" || popupType == "Readiness") {
-    //   setIsPopupOpenFeedback(true);
-    // } else if (popupType == "Milestone") {
-    //   setIsPopupOpenFeedbackClt(true);
-    // }
   };
 
 console.log("currentQuestioncurrentQuestioncurrentQuestion", currentQuestion);
@@ -614,75 +515,30 @@ console.log("currentQuestioncurrentQuestioncurrentQuestion", currentQuestion);
     return () => clearInterval(interval); // Clean up the interval
   }, [coinValue, targetCoins, homeId, router, startGems]);
 
-  const handlereview = () => {
-    setIsLoader(true);
-
-    let quiz_type =
-      popupType == "Quest"
-        ? "PE"
-        : popupType == "Milestone"
-        ? "CLT"
-        : popupType == "Readiness"
-        ? "CRQ"
-        : "";
-
-    router.push(
-      `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&topic_id=${topicId}&chapterName=${chapterNameParam}&topic=${Topicparam}&subject=${Subjectparam}`
-    );
-  };
-
-  const handlegotojournybooster = () => {
-    setIsLoader(true);
-    router.push(
-      `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`
-    );
-  };
+ 
 
   const handleGoHome = () => {
     setIsLoader(true);
-    let quiz_type =
-      popupType == "Quest"
-        ? "PE"
-        : popupType == "Milestone"
-        ? "CLT"
-        : popupType == "Readiness"
-        ? "CRQ"
-        : "";
-
-    let redirectValue;
-    if (quiz_type == "CRQ") {
-      redirectValue = `${chapterId}1`;
-    } else if (quiz_type == "CLT") {
-      redirectValue = `${chapterId}0`;
-    } else {
-      redirectValue = `${topicId}1`;
-    }
-    if (homeId == 1) {
-      router.push(`/student?courseId=${courseId}&chapterId=${redirectValue}`);
-    } else if (homeId == 2) {
-      router.push(
-        `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`
-      );
-    } else if (homeId == 3) {
-      router.push(
-        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${Topicparam}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${chapterNameParam}&subjectname=${Subjectparam}&schoolid=${schoolId}`
-      );
-    } else {
-      router.push(
-        `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&tab=performance`
-      );
-    }
+  
+      router.push(`/student`);
   };
 
   const handleReportClick = () => {
+    setTextareaValue("");
+    // Clear all checkboxes
+  setCheckboxValues({
+    typo_in_question: false,
+    wrong_answer: false,
+    image_not_visible: false,
+    mistake_in_solution: false,
+    technical_issue: false,
+  });
+
     const currentQuestion = questions[currentQuestionIndex];
-    setReportedQuestionId(currentQuestion.questionId);
+    setReportedQuestionId(currentQuestion.question_id);
     setShowReportPopup(true); // Open modal
     // Report
   };
-
-  // if (questions.length < 1 || !localStorage.getItem(`quizResponses_${quizKey}`)) {
-
   if (questionLengthCheck == true) {
     return (
       <div className="quiz-container">
@@ -742,9 +598,6 @@ console.log("currentQuestioncurrentQuestioncurrentQuestion", currentQuestion);
     );
   }
 
-  //   return <Loader />;
-  // }
-
   const mathJaxConfig = {
     tex: {
       inlineMath: [
@@ -779,12 +632,6 @@ console.log("currentQuestioncurrentQuestioncurrentQuestion", currentQuestion);
     });
     // Update current question with review data
     const review = res.data?.data;
-    // setCurrentQuestion({
-    //   ...currentQuestion,
-    //   ...review,
-    //   status: "answered",
-    //   option: selectedOptionIndex,
-    // });
     
     setCurrentQuestion(prev => ({
       ...prev, // Keep original question structure
@@ -830,8 +677,8 @@ console.log("currentQuestioncurrentQuestioncurrentQuestion", currentQuestion);
       
       // Set other popup data (you might want to get these from API or set defaults)
       setTitle("Revision Test Completed!");
-      setPopupCoin(calculateCoins(finalResults.percentage)); // Calculate coins based on performance
-      setTargetCoins(calculateCoins(finalResults.percentage));
+      setPopupCoin(calculateCoins(200)); // Calculate coins based on performance
+      setTargetCoins(calculateCoins(400));
       
       console.log("Final results received:", finalResults);
     }
@@ -863,6 +710,25 @@ const calculateCoins = (percentage) => {
   return 5; // Participation coins
 };
 
+
+useEffect(() => {
+    let interval;
+    // Increment coins one by one until targetCoins
+    if (coinValue < targetCoins) {
+      interval = setInterval(() => {
+        setCoinValue((prevValue) => {
+          if (prevValue < targetCoins) {
+            return prevValue + 1; // Increment by 1
+          } else {
+            clearInterval(interval); // Stop the interval when the target is reached
+            return prevValue;
+          }
+        });
+      }, 50); // Adjust speed by changing the interval duration
+    }
+    return () => clearInterval(interval); // Clean up the interval
+  }, [coinValue, targetCoins]);
+
 const handleQuizCompletion = async () => {
   setIsLoader(true);
   try {
@@ -878,12 +744,12 @@ const handleQuizCompletion = async () => {
       
       // Set popup data for results
       setTitle(feedback.title || "Quiz Completed!");
-      setPopupCoin(feedback.coins_earned || 0);
+      setPopupCoin(200);
       setPopupAccuracy(feedback.accuracy || 0);
       setPopupCorrect(feedback.correct_answers || 0);
       setPopupTotal(feedback.total_questions || totalQuestions);
       setPopupTime(feedback.time_spent || "0 min");
-      setTargetCoins(feedback.coins_earned || 0);
+      setTargetCoins(400);
       
       // Show result popup
       // setShowResultPopup(true);
@@ -911,7 +777,7 @@ console.log("11currentQuestion", currentQuestion);
             </div>
             <div className="quizhead-container">
               <div className="progress-info">
-                <span>{popupType}</span>
+                <span style={{ color:"#FF8A00" }}>{reviewChapterName}</span>
                 <p>{quizTitle}</p>
               </div>
               <div className="chapter-info">
@@ -927,64 +793,6 @@ console.log("11currentQuestion", currentQuestion);
 
           <div className="question-section">
             <div className="question-section-header">
-  {/* <div>
-   {Array.from({ length: totalQuestions }, (_, index) => {
-  const questionObj = questions[index];
-  const questionId = questionObj?.question_id;
-  const isSubmitted = submittedIds.includes(questionId);
-  const isCurrent = index === currentQuestionIndex;
-  const submittedQuestionId = submittedIds[index]; // <-- Get questionId from submittedIds array
-console.log("submittedIds",submittedQuestionId);
-console.log("isCurrent",isCurrent);
-const isDisabled = index > questionNumber - 1;
-console.log("isDisabled",questionNumber - 1);
-  return (
-    <button
-      key={index}
-      className={`nav-btn ${index === currentQuestionIndex ? "active" : ""} ${!isDisabled ? "orange" : ""}`}
-      disabled={isDisabled}
-      style={
-        isDisabled
-          ? {
-            //   opacity: 0.5,
-              cursor: "not-allowed",
-            }
-          : {}
-      }
-onClick={async () => {
-//   if (index === currentQuestionIndex) return;
-  const questionObj = questions[index];
-  const questionId = questionObj?.question_id;
-  
-  const submittedQuestionId = submittedIds[index];
-  console.log("submittedQuestionIdsubmittedQuestionId", submittedQuestionId);
-  if (submittedQuestionId) {
-    try {
-      const reviewRes = await axiosInstance.get(
-        `studentapis/r-review?rev_id=${revId}&question_id=${submittedQuestionId}`
-      );
-      const questionData = reviewRes?.data?.data;
-      setCurrentQuestion(questionData);
-      setSelectedOptionIndex(questionData.option ?? null);
-      setCurrentQuestionIndex(index);
-      setReviewMode(true);
-    } catch (err) {
-        console.log(err);
-      toast.error("Review fetch failed");
-    }
-  } else {
-    setCurrentQuestion(questionObj);
-    setSelectedOptionIndex(null);
-    setCurrentQuestionIndex(index);
-    setReviewMode(false);
-  }
-}}
-    >
-      {index + 1}
-    </button>
-  );
-})}
-  </div> */}
   <div>
   {Array.from({ length: totalQuestions }, (_, index) => {
     const questionObj = questions[index];
@@ -1091,143 +899,6 @@ onClick={async () => {
                   )}
                 </div>
               </>
-              {/* <div className="options">
-                {currentQuestion?.options?.map(
-                  (option, index) => (
-                    <div
-                      key={index}
-                      className={`option-card ${selectedOptionIndex === index ? "selected" : ""}`}
-                      onClick={() => {
-                        const value = selectedOptionIndex == index ? -1 : index;
-                        handleCheckBox(value);
-                        setSelectedOptionIndex(value);
-                        }}
-                    >
-                      <span className="option-label-box">
-                        {String.fromCharCode(65 + index)}
-                      </span>
-                      <>
-                        {option.map((optionchild, optIndex) => (
-                          <div key={optIndex} className="option-text">
-                            {optionchild.type === "text" ? (
-                              currentQuestion.is_latex ? (
-                                <div style={{ marginBottom: "5px" }}>
-                                  <MathJax
-                                    dangerouslySetInnerHTML={{
-                                      __html: optionchild.content,
-                                    }}
-                                  ></MathJax>
-                                </div>
-                              ) : (
-                                <span
-                                  className="option-text"
-                                  dangerouslySetInnerHTML={{
-                                    __html: DOMPurify.sanitize(
-                                      optionchild.content
-                                    ),
-                                  }}
-                                ></span>
-                              )
-                            ) : optionchild.type === "image" &&
-                              optionchild.content ? (
-                              <Image
-                                src={optionchild.content}
-                                width={200}
-                                height={200}
-                                alt="Option Image"
-                              />
-                            ) : null}
-                          </div>
-                        ))}
-                      </>
-                    </div>
-                  )
-                )}
-              </div> */}
-              {/* <div className="options">
-  {currentQuestion?.options?.map((option, index) => {
-    let labelClass = "";
-    let labelWrongClass = "";
-
-   // Use review API fields if present
-    if (currentQuestion.status === "answered") {
-      // Highlight user's selected option
-      if (currentQuestion.option === index) {
-        if (currentQuestion.is_correct) {
-          labelClass = "green-card correctanswer";
-        } else {
-          labelWrongClass = "red-card";
-        }
-      }
-      // Highlight correct option if user was wrong
-      if (!currentQuestion.is_correct && currentQuestion.is_correct_option === index) {
-        labelClass = "green-card";
-      }
-    }
-
-    const optionClass =
-      labelClass || labelWrongClass
-        ? `option-card ${labelWrongClass} ${labelClass}`
-        : `option-card ${selectedOptionIndex === index ? "selected" : ""}`;
-const hasReviewHighlight = labelClass || labelWrongClass;
-    return (
-      <div
-        key={index}
-        className={`${optionClass}`}
-        style={
-          hasReviewHighlight
-            ? { pointerEvents: "none" }
-            : {}
-        }
-       onClick={
-          hasReviewHighlight
-            ? undefined
-            : () => {
-                const value = selectedOptionIndex == index ? -1 : index;
-                handleCheckBox(value);
-                setSelectedOptionIndex(value);
-              }
-        }
-      >
-        <span className="option-label-box">
-          {String.fromCharCode(65 + index)}
-        </span>
-        <>
-          {option.map((optionchild, optIndex) => (
-            <div key={optIndex} className="option-text">
-              {optionchild.type === "text" ? (
-                currentQuestion.is_latex ? (
-                  <div style={{ marginBottom: "5px" }}>
-                    <MathJax
-                      dangerouslySetInnerHTML={{
-                        __html: optionchild.content,
-                      }}
-                    ></MathJax>
-                  </div>
-                ) : (
-                  <span
-                    className="option-text"
-                    dangerouslySetInnerHTML={{
-                      __html: DOMPurify.sanitize(optionchild.content),
-                    }}
-                  ></span>
-                )
-              ) : optionchild.type === "image" && optionchild.content ? (
-                <Image
-                  src={optionchild.content}
-                  width={200}
-                  height={200}
-                  alt="Option Image"
-                />
-              ) : null}
-            </div>
-          ))}
-        </>
-      </div>
-    );
-  })}
-</div> */}
-
 <div className="options">
   {currentQuestion?.options?.map((option, index) => {
     let labelClass = "";
@@ -1314,117 +985,6 @@ let hasReviewHighlight = false;
             </div>
 )}
 
-            {/* <div className="button-section">
-              <button
-                className="prev-btn"
-                onClick={() => {
-                  handlePreviousQuestion();
-                  handleCheckBox(-1, "skip");
-                }}
-                disabled={currentQuestionIndex === 0}
-              >
-                Previous Question
-              </button>
-              <button
-                className={
-  selectedOptionIndex !== null && selectedOptionIndex > -1
-    ? "selected-btn"
-    : "next-btn"
-}
-style={
-    selectedOptionIndex === null || selectedOptionIndex === -1
-      ? {
-          opacity: 0.5,
-          cursor: "not-allowed",
-        //   background: "#e0e0e0",
-        //   color: "#888",
-        //   border: "1px solid #ccc",
-        }
-      : {}
-  }
-                onClick={() => {
-                  handleCheckBox(-1, "skip");
-                  handleNextQuestion();
-                }}
-                disabled={selectedOptionIndex === null || selectedOptionIndex === -1}
-              >
-                
-                {currentQuestionIndex === questions.length - 1
-                  ? "Submit Quiz"
-                  : "Next Question"}
-              </button>
-            </div> */}
-
-            {/* <div className="button-section">
-  <button
-    className="prev-btn"
-    // onClick={handlePreviousQuestion}
-    onClick={async () => {
-  if (currentQuestionIndex > 0) {
-    const prevIndex = currentQuestionIndex - 1;
-    const prevQuestionObj = questions[prevIndex];
-    const prevQuestionId = prevQuestionObj?.question_id;
-    const prevSubmittedId = submittedIds[prevIndex];
-    if (prevSubmittedId) {
-      try {
-        const reviewRes = await axiosInstance.get(
-          `studentapis/r-review?rev_id=${revId}&question_id=${prevSubmittedId}`
-        );
-        const questionData = reviewRes.data.data;
-        setCurrentQuestion(questionData);
-        setSelectedOptionIndex(questionData.option ?? null);
-        setCurrentQuestionIndex(prevIndex);
-        setReviewMode(true);
-      } catch (err) {
-        console.log(err);
-        // toast.error("Review fetch failed");
-      }
-    } else {
-      setCurrentQuestion(prevQuestionObj);
-      setSelectedOptionIndex(null);
-      setCurrentQuestionIndex(prevIndex);
-      setReviewMode(false);
-    }
-  }
-}}
-    disabled={currentQuestionIndex === 0}
-  >
-    Previous Question
-  </button>
-  {!showReview ? (
-    <button
-      className={
-        selectedOptionIndex !== null && selectedOptionIndex > -1
-          ? "selected-btn"
-          : "next-btn"
-      }
-      style={
-        selectedOptionIndex === null || selectedOptionIndex === -1
-          ? { opacity: 0.5, cursor: "not-allowed" }
-          : {}
-      }
-      onClick={handleSubmitAnswer}
-      disabled={selectedOptionIndex === null || selectedOptionIndex === -1}
-    >
-      {currentQuestionIndex === questions.length - 1
-        ? "Submit Quiz"
-        : "Next Question"}
-    </button>
-  ) : (
-    <button
-      className="next-btn"
-      onClick={() => {
-        setShowReview(false);
-        handleNextQuestion();
-      }}
-    >
-      {currentQuestionIndex === questions.length - 1
-        ? "Finish"
-        : "Next Question"}
-    </button>
-  )}
-</div> */}
-
 <div style={{
   padding: "20px",
  backgroundColor: currentQuestion?.status === "answered" 
@@ -1473,11 +1033,23 @@ style={
           ? "selected-btn"
           : "next-btn"
       }
-      style={
-        selectedOptionIndex === null || selectedOptionIndex === -1
-          ? { opacity: 0.5, cursor: "not-allowed" }
-          : {}
-      }
+      // style={
+      //   selectedOptionIndex === null || selectedOptionIndex === -1
+      //     ? { opacity: 0.5, cursor: "not-allowed" }
+      //     : {}
+
+      // }
+      style={{
+    ...(selectedOptionIndex === null || selectedOptionIndex === -1
+      ? { opacity: 0.5, cursor: "not-allowed" }
+      : {}),
+    // Add color styling for answered questions
+    ...(currentQuestion?.status === "answered" && {
+      backgroundColor: currentQuestion?.is_correct ? "#07803C" : "#FD6845",
+      borderColor: currentQuestion?.is_correct ? "#07803C" : "#FD6845",
+      color: "white"
+    })
+  }}
       // onClick={currentQuestion?.status == "answered" ?handleNextQuestion : handleSubmitAnswer}
       onClick={() => {
         if (currentQuestion?.status === "answered") {
@@ -1496,10 +1068,6 @@ style={
       }}
       disabled={selectedOptionIndex === null || selectedOptionIndex === -1}
     >
-      {/* {currentQuestionIndex === questions.length - 1
-        ? "Submit Quiz"
-        : "Next Question11"} */}
-        
         {currentQuestion?.status == "answered"
         ? (currentQuestionIndex == questions.length - 1 ? "Finish" : "Next Question")
         : (currentQuestionIndex == questions.length - 1 ? "Next Question" : "Submit")
@@ -1508,15 +1076,15 @@ style={
   ) : (
     <button
       className="next-btn"
-  //     onClick={() => {
-  //   setShowReview(false);
-  //   if (currentQuestionIndex === questions.length - 1) {
-  //     // Handle quiz completion
-  //     handleSubmitAnswer();
-  //   } else {
-  //     handleNextQuestion();
-  //   }
-  // }}
+
+      style={{
+    // Add color styling for answered questions
+    ...(currentQuestion?.status === "answered" && {
+      backgroundColor: currentQuestion?.is_correct ? "#07803C" : "#FD6845",
+      borderColor: currentQuestion?.is_correct ? "#07803C" : "#FD6845",
+      color: "white"
+    })
+  }}
   onClick={() => {
         setShowReview(false);
         if (currentQuestionIndex === questions.length - 1) {
@@ -1535,37 +1103,6 @@ style={
 </div>
 </div>
           </div>
-          {showSubmitPopup && (
-            <div className="popup-overlay">
-              <div className="quiz-popup-box">
-                <h3>Submit Quiz?</h3>
-                <p>Are you sure you want to submit this quiz?</p>
-
-                {responsesCheck && (
-                  <div className="quiz-popup-red">
-                    <p style={{ margin: "0px" }}>Attention!</p>
-                    <p style={{ margin: "0px" }}>
-                      Any unanswered questions will be scored as zero.
-                    </p>
-                  </div>
-                )}
-                <div className="quiz-popup-btn">
-                  <button
-                    onClick={() => setShowSubmitPopup(false)}
-                    className="cancel-btn"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={() => handleSaveQuiz(true)}
-                    className="yes-btn"
-                  >
-                    Submit
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
           {showSavePopup && (
             <div className="popup-overlay">
               <div className="quiz-popup-box">
@@ -1579,7 +1116,7 @@ style={
                     Cancel
                   </button>
                   <button
-                    onClick={() => handleSaveQuiz(false)}
+                    onClick={() => {setIsLoader(true);router.push("/student/revisionzone");}}
                     className="yes-btn"
                   >
                     Yes
@@ -1605,6 +1142,8 @@ style={
   revId={revId}
   sectionId="30"
   setIsLoader={setIsLoader}
+  reviewSubjectName={reviewSubjectName}
+  reviewChapterName={reviewChapterName}
   
 />
           {showResultPopup && (
@@ -1686,278 +1225,6 @@ style={
             </div>
           )}
 
-          {isPopupOpenFeedback && (
-            <div className="modal-overlay">
-              <div
-                className="progress-modal-content"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <h2>{popupTitle}</h2>
-                <div className="button-icon">
-                  <Image
-                    src={
-                      feedbackData?.icon_tag == "developing"
-                        ? feedback2
-                        : feedbackData?.icon_tag == "proficient"
-                        ? feedback3
-                        : feedbackData?.icon_tag == "beginner"
-                        ? feedback1
-                        : feedbackData?.icon_tag == "master"
-                        ? feedback4
-                        : feedback1 // Default fallback
-                    }
-                    alt="Boost Icon"
-                    width={180}
-                    height={180}
-                  />
-                </div>
-                <div className="progressPopupContent">
-                  <h3>
-                    <Typewriter
-                      onInit={(typewriter) => {
-                        typewriter
-                          .typeString(feedbackData.feedback_msg)
-                          .start();
-                      }}
-                      options={{
-                        cursor: "",
-                        delay: 10,
-                        loop: false,
-                        autoStart: false,
-                      }}
-                    />
-                  </h3>
-                  <div className="progressConceptList">
-                    {feedbackData?.lu_list?.length > 0 ? (
-                      <>
-                        <div className="progressConceptBox">
-                          <Image
-                            src={ProgressConcept}
-                            alt="Boost Icon"
-                            width={30}
-                            height={30}
-                          />
-                          <p>
-                            <Typewriter
-                              onInit={(typewriter) => {
-                                typewriter
-                                  .typeString("Concepts that need practice:")
-                                  .start();
-                              }}
-                              options={{
-                                cursor: "",
-                                delay: 10,
-                                loop: false,
-                                autoStart: false,
-                              }}
-                            />
-                          </p>
-                        </div>
-
-                        {feedbackData?.lu_list?.map((item, index) => (
-                          <p key={index}>
-                            <Typewriter
-                              onInit={(typewriter) => {
-                                typewriter.typeString(item.lu_name).start();
-                              }}
-                              options={{
-                                cursor: "",
-                                delay: 10,
-                                loop: false,
-                                autoStart: false,
-                              }}
-                            />
-                          </p>
-                        ))}
-                      </>
-                    ) : null}
-                  </div>
-                </div>
-                <div className="quiz-popup-btn">
-                  <button className="cancel-btn" onClick={handleGoHome}>
-                    Go to journey
-                  </button>
-                  <button className="yes-btn" onClick={handlereview}>
-                    Review my attempt
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {isPopupOpenFeedbackClt && (
-            <div className="modal-overlay">
-              <div
-                className="progress-modal-content-progressbar"
-                onClick={(e) => e.stopPropagation()}
-                style={{ padding: "0px" }}
-              >
-                <div className="progress-modal-progressbar">
-                  <h2 style={{ padding: "20px", marginBottom: "10px" }}>
-                    {popupTitle}
-                  </h2>
-
-                  <div style={{ position: "relative", top: "10px" }}>
-                    {validSequenceClt.length > 0 ? (
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          width: `${progressClt}%`,
-                          transition: "width 0.3s ease-in-out",
-                          position: "relative",
-                          top: "20px",
-                          zIndex: "10",
-                          minHeight: "30px",
-                        }}
-                      >
-                        {validSequenceClt.map((num, i) => (
-                          <div
-                            key={i}
-                            style={{
-                              display: "flex",
-                              justifyContent: "center",
-                              alignItems: "center",
-                              flex: 1,
-                            }}
-                          >
-                            <Image
-                              src={imageMap[num]}
-                              alt="progress stage"
-                              width={35}
-                              height={35}
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div style={{ minHeight: "35px" }}></div>
-                    )}
-
-                    <div className="progress-flowerbar-background">
-                      <div
-                        className="progress-flowerbar-fill"
-                        style={{ width: `${progressClt}%` }}
-                      ></div>
-                    </div>
-                    <div className="std-progress-bar">
-                      <div
-                        className="progress-fill"
-                        style={{ width: `${progressClt}%` }}
-                      ></div>
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  className="progressPopupContent"
-                  style={{ margin: "20px" }}
-                >
-                  <h3>
-                    <Typewriter
-                      onInit={(typewriter) => {
-                        typewriter
-                          .typeString(feedbackData.feedback_msg)
-                          .start();
-                      }}
-                      options={{
-                        cursor: "",
-                        delay: 10,
-                        loop: false,
-                        autoStart: false,
-                      }}
-                    />
-                  </h3>
-
-                  <div className="progressConceptList">
-                    {feedbackData?.lu_list?.length > 0 && (
-                      <>
-                        <div className="progressConceptBox">
-                          <Image
-                            src={ProgressConcept}
-                            alt="Boost Icon"
-                            width={20}
-                            height={20}
-                          />
-                          <p>
-                            <Typewriter
-                              onInit={(typewriter) => {
-                                typewriter
-                                  .typeString("Concepts that need practice:")
-                                  .start();
-                              }}
-                              options={{
-                                cursor: "",
-                                delay: 10,
-                                loop: false,
-                                autoStart: false,
-                              }}
-                            />
-                          </p>
-                        </div>
-                        {feedbackData?.lu_list?.map((item, index) => (
-                          <div
-                            className="dfjs"
-                            key={index}
-                            style={{ gap: "10px" }}
-                          >
-                            <div className="progress-icon">
-                              <Image
-                                src={
-                                  item.lu_status === "developing"
-                                    ? DevelopingIcon
-                                    : item.lu_status === "proficient"
-                                    ? ProficientIcon
-                                    : item.lu_status === "beginner"
-                                    ? BeginnerIcon
-                                    : item.lu_status === "master"
-                                    ? MasterIcon
-                                    : BeginnerIcon // Default fallback
-                                }
-                                alt="Progress Icon"
-                              />
-                            </div>
-
-                            <p>
-                              <Typewriter
-                                onInit={(typewriter) => {
-                                  typewriter.typeString(item.lu_name).start();
-                                }}
-                                options={{
-                                  cursor: "",
-                                  delay: 10,
-                                  loop: false,
-                                  autoStart: false,
-                                }}
-                              />
-                            </p>
-                          </div>
-                        ))}
-                      </>
-                    )}
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                    <button
-                      className="gotojournybooster"
-                      onClick={handlegotojournybooster}
-                    >
-                      View Progress
-                    </button>
-                  </div>
-                </div>
-
-                <div className="quiz-popup-btn" style={{ margin: "20px" }}>
-                  <button className="cancel-btn" onClick={handleGoHome}>
-                    Go to journey
-                  </button>
-                  <button className="yes-btn" onClick={handlereview}>
-                    Review my attempt
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
 
           {quizErrorPopup.show && (
             <div className="popup-overlay">

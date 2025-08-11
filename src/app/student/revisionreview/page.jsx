@@ -62,11 +62,11 @@ const Quiz = () => {
   const homeIdparam = searchParams.get("home");
   const statusIdparam = searchParams.get("status");
   const chapterNameParam = searchParams.get("chapterName");
-  const Topicparam = searchParams.get("topic");
-  const Subjectparam = searchParams.get("subject_name");
+  const Topicparam = searchParams.get("topic");  
   const resourceValueparam = searchParams.get("resourceValue");
   const pagestatusparam = searchParams.get("pagestatus");
   const reviewnameparam = searchParams.get("review_name");
+  const Subjectparam = searchParams.get("subject_name");
   const revidparam = searchParams.get("revid");
   // Hook for setting state from search params
   useEffect(() => {
