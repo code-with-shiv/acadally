@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import '../../../../public/style/student.css';
 import BoosterRemedial from '../../components/studentcomponent/BoosterRemedial';
 import { useSearchParams } from 'next/navigation';
+import axiosInstance from '../../auth';
 
 export default function Booster() {
 
@@ -12,6 +13,7 @@ export default function Booster() {
     const [resourceValue, setResourceValue] = useState(0);
     const [pageStatus, setPageStatus] = useState('');
     const[showStaticpopup,setShowStaticpopup] = useState(0);
+    const [userData, setUserData] = useState([]);
     const showstaticpopupparam = searchParams.get("showstaticpopup");
     const pagestatusparam = searchParams.get("pagestatus");
       const resourceValueparam = searchParams.get("resourceValue");
@@ -22,7 +24,22 @@ export default function Booster() {
     pagestatusparam ? setPageStatus(pagestatusparam) : '';
     showstaticpopupparam ? setShowStaticpopup(showstaticpopupparam) : 0;
   }, [idparam,resourceValueparam,pagestatusparam],showstaticpopupparam);
+useEffect(() => {
+  const fetchUserDetails = async () => {
+    try {
+      // If no cached data, make API call
+      const response = await axiosInstance.get('/studentapis/fetch_user_detail');
+      if (response?.data?.status?.toLowerCase() == "success") {
+        localStorage.setItem('userData', JSON.stringify(response.data.data));
+        setUserData(response.data.data);
+      }
+    } catch (err) {
+      console.error("Error fetching user details:", err);
+    }
+  };
 
+  fetchUserDetails();
+}, []);
   return (
     <div >
       <BoosterRemedial homeId={homeId} resourceValue={resourceValue} pageStatus={pageStatus} showStaticpopup={showStaticpopup}/>

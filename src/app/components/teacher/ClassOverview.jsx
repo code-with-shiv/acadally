@@ -25,10 +25,25 @@ import { useTeacherClassOverview } from '../../hooks/teacher/useTeacherClassOver
 import { useChapterAssignTimeline } from '../../hooks/teacher/useChapterAssignTimeline';
 import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList';
 import Skeleton from '../../components/Skeleton';
-import { fetchQuickEndChapterData, QuickEndChapter } from '../../api/teacherAPI';
+import { fetchQuickEndChapterData, QuickEndChapter, fetchTeacherDetails } from '../../api/teacherAPI';
 import Loader from "../../components/teacher/Loader";
 
 const ClassOverview = () => {
+
+  // School version state
+  const [schoolVersion, setSchoolVersion] = useState(null);
+
+  useEffect(() => {
+    async function getTeacherDetails() {
+      try {
+        const res = await fetchTeacherDetails();
+        setSchoolVersion(res?.data?.school_version);
+      } catch (e) {
+        setSchoolVersion(null);
+      }
+    }
+    getTeacherDetails();
+  }, []);
 
   const router = useRouter();
   const [selectedClass, setSelectedClass] = useState(null);
@@ -154,7 +169,7 @@ const ClassOverview = () => {
   const barChartDataCount = (classOverview?.ongoing_chapter?.students_attempted_readiness?.length || 0)
     + (classOverview?.ongoing_chapter?.students_not_attempted_readiness?.length || 0);
 
-  const barChartData = activeTab === "ongoing" ? [
+  const baseBarChartData = activeTab === "ongoing" ? [
     {
       name: 'Readiness',
       Attempted: classOverview?.ongoing_chapter?.students_attempted_readiness?.length || 0,
@@ -182,6 +197,10 @@ const ClassOverview = () => {
     //   NotAttempted: classOverview?.recent_ended_chapter?.students_not_attempted_milstone?.length || 0
     // }
   ];
+
+  const barChartData = schoolVersion === 2
+    ? baseBarChartData.filter(item => item.name !== 'Quest')
+    : baseBarChartData;
 
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
@@ -747,45 +766,56 @@ const ClassOverview = () => {
           <div className="tch-modal-content" style={{ padding: '0px' }}>
             <div className="tch-modal-content-header">
               <h2>
-                {checkAssigned
-                  ? "Do you want to end this chapter and assign the milestone along with all the unassigned topics?"
-                  : "Do you want to end this chapter and assign the milestone?"}
+                {quickChapterData?.data?.school_version === 2
+                  ? "Do you want to end this chapter and assign the milestone?"
+                  : checkAssigned
+                    ? "Do you want to end this chapter and assign the milestone along with all the unassigned topics?"
+                    : "Do you want to end this chapter and assign the milestone?"}
               </h2>
               <div className="chapter-title">
-                <span style={{ color: '#fff' }}> {chapterNamePopup}</span>
+                <span style={{ color: '#fff' , width: '70%' , textAlign:'left' }}> {chapterNamePopup}</span>
                 <span className="chapter-class">{classNamePopup}</span>
               </div>
             </div>
             <div className="chapter-topics-section chapter-info">
 
-              {quickChapterData?.data?.topics?.map((topic, index) => (
-                <div key={index} className="chapter-topics-line">
-                  <p style={{width:'70%'}}>{topic.topic_name}</p>
+              {quickChapterData?.data?.topics?.map((topic, index) => {
+                // For school version 2, only show assigned topics
+                if (quickChapterData?.data?.school_version === 2 && topic.topic_assigned !== true) {
+                  return null;
+                }
+                
+                return (
+                  <div key={index} className="chapter-topics-line">
+                    <p style={{width:'70%'}}>{topic.topic_name}</p>
 
-                  {(topic.topic_assigned == true) ?
-                    <div className="concept-reach" >
-                      <span>Completion Rate</span>
-                      <div style={{ width: 40, height: 40 }}>
+                    {quickChapterData?.data?.school_version !== 2 && (
+                      // Only show completion rate for non-version 2 schools
+                      (topic.topic_assigned == true) ?
+                        <div className="concept-reach" >
+                          <span>Completion Rate</span>
+                          <div style={{ width: 40, height: 40 }}>
 
-                        <CircularProgressbar
-                          value={topic.topic_completion_reach == null ? 0 : topic.topic_completion_reach * 100}
-                          text={topic.topic_completion_reach == null ? '0%' : `${topic.topic_completion_reach * 100}%`}
-                          styles={buildStyles({
-                            textSize: '24px',
-                            pathColor: `#6166AE`,
-                            textColor: '#6166AE',
-                            trailColor: '#E0E0E0',
-                          })}
-                        />
-                      </div>
-                    </div>
-                    : <div className="resources-info">
-                      <span className="unassigned-btn" >Unassigned</span>
-                    </div>
-                  }
+                            <CircularProgressbar
+                              value={topic.topic_completion_reach == null ? 0 : topic.topic_completion_reach * 100}
+                              text={topic.topic_completion_reach == null ? '0%' : `${topic.topic_completion_reach * 100}%`}
+                              styles={buildStyles({
+                                textSize: '24px',
+                                pathColor: `#6166AE`,
+                                textColor: '#6166AE',
+                                trailColor: '#E0E0E0',
+                              })}
+                            />
+                          </div>
+                        </div>
+                        : <div className="resources-info">
+                          <span className="unassigned-btn" >Unassigned</span>
+                        </div>
+                    )}
 
-                </div>
-              ))}
+                  </div>
+                );
+              })}
 
 
 

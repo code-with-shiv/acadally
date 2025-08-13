@@ -107,7 +107,6 @@ export const updateEndedChapter = async (chapterId, courseId, sectionId,topic_id
       is_CLT_available: isCLTAvailable,
       chapter_due_date: timestamp,
     };
-    console.log("payload1", payload);
     const response = await axiosInstance.patch('/teacherapis/end_assign_chapter/', payload);
 
     if (response.status === 200 && response.data.status === 'success') {
@@ -202,12 +201,7 @@ export const fetchChapterData = async (class_id, course_id, chapter_id) => {
 
 export const startChapter = async (class_id, course_id, chapter_id, payload) => {
   try {
-
-    console.log('Sending API request with payload:', payload);
-
     const response = await axiosInstance.post('/teacherapis/assign_chapter/', payload);
-
-    console.log('API Response:', response);
     if (response.status >= 200 && response.status < 300) {
       toast.success( response.data.message);
     } else {
@@ -224,10 +218,7 @@ export const startChapter = async (class_id, course_id, chapter_id, payload) => 
 
 export const UpdateAssignChapter = async (payload) => {
   try {
-
     const response = await axiosInstance.patch('/teacherapis/update_assign_chapter/', payload);
-    console.log('API Response:new', response);
-
     if (response.status >= 200 && response.status < 300) {
       if(response.data.message !== ''){
       toast.success( response.data.message);
@@ -278,9 +269,7 @@ export const fetchQuickEndChapterData = async (class_id, course_id,chapter_id) =
 
 
 export const QuickEndChapter = async (class_id, chapter_id,topic_ids,isAssigned) => {
-  console.log('Sending API request with payload:', { chapter_id, class_id, topic_ids,isAssigned });
   try {
-    console.log('Sending API request with payload:', { chapter_id, class_id, topic_ids,isAssigned });
     const response = await axiosInstance.patch(`/teacherapis/end_assign_chapter/`,
       {
         chapter_id: chapter_id,
@@ -323,9 +312,7 @@ case_message,
 class_id,  
   course_id,
   chapter_id) => {
-  // console.log('Sending API request with payload:', { chapter_id, class_id, topic_ids });
   try {
-    // console.log('Sending API request with payload:', { chapter_id, class_id, topic_ids });
     const response = await axiosInstance.post(`/teacherapis/update_notification/`,
       {
         school_id:school_id,
@@ -370,27 +357,20 @@ export const fetchQuestionList= async (class_id,chapter_id,course_id,topic_id,te
 
 export const updateEndedChapterTopic = async (payload) => {
   try {
-
-    // console.log("payload1", payload);
-
     const response = await axiosInstance.patch('/teacherapis/update_ended_chapter/', payload);
-
     if (response.status == 200 && response.data.status === 'success') {
       toast.success(response.data.message || 'Topic assigned successfully!');
     } else {
       toast.warning(response.data.message || 'Something went wrong, please try again.');
     }
     return response.data;
-
   } catch (error) {
 
     // Handle errors
     if (error.response && error.response.data) {
-      // API-specific error messages
       const apiMessage = error.response.data.message || 'Something went wrong.';
       toast.error(apiMessage);
     } else {
-      // General network or unexpected errors
       console.error('Error updating ended chapter:', error);
       toast.error('Failed to update the chapter. Please try again.');
     }
@@ -402,12 +382,10 @@ export const addTicket = async (payload) => {
   try {
     const response = await axiosInstance.post('/onboarding/add_ticket/', payload, {
       headers: {
-        "Content-Type": "multipart/form-data",  // ✅ Ensures correct format for file uploads
+        "Content-Type": "multipart/form-data",
       },
     });
-
-    console.log('API Response:', response);
-    return response;  // ✅ Axios returns full response
+    return response;
   } catch (error) {
     console.error('Error adding ticket:', error.response?.data || error.message);
     throw error;
@@ -426,7 +404,6 @@ export const getTicketsList = async (userid,start,limit ) => {
 }
 
 // get ticket details api {{url}}/onboarding/get_ticket/TS-01269
-
 export const getTicketDetails = async (ticketid ) => {
   try {
     const response = await axiosInstance.get('/onboarding/get_ticket/' + ticketid + '/');
@@ -438,7 +415,6 @@ export const getTicketDetails = async (ticketid ) => {
 }
 
 // report apis
-
 export const getTeacherPerformance = async (class_id, course_id) => {
   try {
     const response = await axiosInstance.get('/teacherapis/reports/teacher_performance/');
@@ -548,6 +524,60 @@ export const student_performance = async (class_id, course_id, student_id) => {
     throw error;
   }
 }
+
+export const get_student_insights = async (class_id, course_id, chapter_id, student_id, topic_id, insight_type = null) => {
+  try {
+    let url = `/teacherapis/reports/insights/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&insight_type=${insight_type}`;
+    if (insight_type === "chapter_performance_level") {
+      url = `/teacherapis/reports/insights/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&insight_type=${insight_type}`;
+    }else if (insight_type === "topic_level") {
+      url = `/teacherapis/reports/insights/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&topic_id=${topic_id}&insight_type=${insight_type}`;
+    }else if (insight_type === "student_overall_level") {
+      url = `/teacherapis/reports/insights/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&student_id=${student_id}&insight_type=${insight_type}`;
+    }else if (insight_type === "student_chapter_level") {
+      url = `/teacherapis/reports/insights/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&student_id=${student_id}&insight_type=${insight_type}`;
+    }
+
+    const response = await  axiosInstance.get(url);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching student insights:", error);
+    throw error;
+  }
+};
+
+export const get_student_insights_pdf = async (class_id, course_id, chapter_id, student_id,  topic_id, insight_type) => {
+  let url = `/teacherapis/reports/insights/pdf?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&student_id=${student_id}&insight_type=${insight_type}`;
+  if (insight_type === "chapter_performance_level") {
+    url = `/teacherapis/reports/insights/pdf?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&insight_type=${insight_type}`;
+  }else if (insight_type === "topic_level") {
+    url = `/teacherapis/reports/insights/pdf?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&topic_id=${topic_id}&insight_type=${insight_type}`;
+  }else if (insight_type === "student_overall_level") {
+    url = `/teacherapis/reports/insights/pdf?class_id=${class_id}&course_id=${course_id}&student_id=${student_id}&insight_type=${insight_type}`;
+  }else if (insight_type === "student_chapter_level") {
+    url = `/teacherapis/reports/insights/pdf?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}&student_id=${student_id}&insight_type=${insight_type}`;
+  }
+
+  try {
+    const response = await axiosInstance.get(url);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching student insights PDF:", error);
+    throw error;
+  }
+};
+
+export const get_student_individual_report_pdf = async (class_id, course_id, student_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/reports/student_individual_report/pdf?class_id=${class_id}&course_id=${course_id}&student_id=${student_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching student individual report PDF:', error);
+    throw error;
+  }
+}
+
+
 
 
 export const chapter_student_performance_breakdown = async (class_id, course_id, chapter_id, student_id) => {

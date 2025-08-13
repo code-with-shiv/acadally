@@ -36,11 +36,14 @@ export default function SchoolTable({
   totalItems,
   totalPages,
   handlePageChange,
-  handlePageSizeChange
+  handlePageSizeChange,
+  setSearchTerm
 }) {
   const router = useRouter();
   const [showModal, setShowModal] = useState(false);
   const [confirmText, setConfirmText] = useState("");
+  const [schoolSearchTerm, setSchoolSearchTerm] = useState("");
+  const [searchTimeout, setSearchTimeout] = useState(null);
   const data = React.useMemo(() => schools, [schools]);
   const columns = React.useMemo(
     () => [
@@ -115,6 +118,40 @@ export default function SchoolTable({
   const handleModalClose = () => {
     setShowModal(false);
   };
+
+  // School search functionality
+  const handleSchoolSearch = (searchTerm) => {
+    setSchoolSearchTerm(searchTerm);
+    
+    // Clear existing timeout
+    if (searchTimeout) {
+      clearTimeout(searchTimeout);
+    }
+    
+    // Set new timeout for debounced search
+    const newTimeout = setTimeout(() => {
+      if (searchTerm.trim()) {
+        // Pass search term to parent component
+        setSearchTerm(searchTerm.trim());
+      } else {
+        // If search is empty, clear search term in parent
+        setSearchTerm("");
+      }
+      // Trigger API call through parent component
+      setReqValue(prev => (prev === 0 ? 1 : 0));
+    }, 500); // 500ms delay
+    
+    setSearchTimeout(newTimeout);
+  };
+
+  // Cleanup timeout on component unmount
+  useEffect(() => {
+    return () => {
+      if (searchTimeout) {
+        clearTimeout(searchTimeout);
+      }
+    };
+  }, [searchTimeout]);
 
   const handleDeleteSchool = async () => {
     const matchString = `Delete ${schoolName}`;
@@ -275,7 +312,7 @@ export default function SchoolTable({
             onChange={(e) => handlePageSizeChange(Number(e.target.value))}
             className="pagination-size-selector"
           >
-            {[10, 25, 50, 100].map(size => (
+            {[10, 25, 50, 100, 200, 500].map(size => (
               <option key={`size-${size}`} value={size}>
                 {size} per page
               </option>
@@ -288,13 +325,27 @@ export default function SchoolTable({
 
   return (
     <div className="right_content">
+
       {isFilterOpen && (
         <div className="overlay active" onClick={toggleFilter}></div>
       )}
 
       <div className="table_head">
-        <p>School Overview</p>
-        <div className="table_head_right">
+      <p>School Overview {`(${schools.length})`}</p>
+
+      <div className="table_head_right">
+
+        <div className="search-container">
+            <input
+              type="text"
+              className="custom-input"
+              placeholder="Search schools by name..."
+              value={schoolSearchTerm}
+              onChange={(e) => handleSchoolSearch(e.target.value)}
+              style={{ padding: "12px 40px 12px 40px" }}
+            />
+        </div>
+
           <button onClick={toggleFilter} style={{ width: "auto" }}>
             <LuFilter /> Filter
           </button>
@@ -706,9 +757,15 @@ const ActionMenu = ({
     };
   }, []);
 
-  const handleEdit = (schoolId) => {
-    setIsLoader(true);
-    router.push(`/onboarding/createschool?schoolEditId=${schoolId}`);
+  const handleEdit = (schoolId, event) => {
+    if (event.ctrlKey || event.metaKey) {
+      // Open in new tab
+      window.open(`/onboarding/createschool?schoolEditId=${schoolId}`, '_blank');
+    } else {
+      // Open in same tab
+      setIsLoader(true);
+      router.push(`/onboarding/createschool?schoolEditId=${schoolId}`);
+    }
   };
 
   const handleEditClass = (
@@ -716,17 +773,33 @@ const ActionMenu = ({
     schoolNameValue,
     schoolShortcodeValue,
     schoolBoardValue,
-    schoolBoardID
+    schoolBoardID,
+    event
   ) => {
-    setIsLoader(true);
-    router.push(
-      `/onboarding/createclass?schoolname=${schoolNameValue}&schoolcode=${schoolShortcodeValue}&board=${schoolBoardValue}&schoolid=${schoolId}&boardid=${schoolBoardID}`
-    );
+    if (event.ctrlKey || event.metaKey) {
+      // Open in new tab
+      window.open(
+        `/onboarding/createclass?schoolname=${schoolNameValue}&schoolcode=${schoolShortcodeValue}&board=${schoolBoardValue}&schoolid=${schoolId}&boardid=${schoolBoardID}`,
+        '_blank'
+      );
+    } else {
+      // Open in same tab
+      setIsLoader(true);
+      router.push(
+        `/onboarding/createclass?schoolname=${schoolNameValue}&schoolcode=${schoolShortcodeValue}&board=${schoolBoardValue}&schoolid=${schoolId}&boardid=${schoolBoardID}`
+      );
+    }
   };
 
-  const handleEditCourse = (schoolId) => {
-    setIsLoader(true);
-    router.push(`/onboarding/course/list?school_id=${schoolId}`);
+  const handleEditCourse = (schoolId, event) => {
+    if (event.ctrlKey || event.metaKey) {
+      // Open in new tab
+      window.open(`/onboarding/course/list?school_id=${schoolId}`, '_blank');
+    } else {
+      // Open in same tab
+      setIsLoader(true);
+      router.push(`/onboarding/course/list?school_id=${schoolId}`);
+    }
   };
 
   const handleDelete = (schoolId, setShowModal, schoolNameValue, setSchoolName, setSchoolIdDelete) => {
@@ -740,36 +813,48 @@ const ActionMenu = ({
     schoolNameValue,
     schoolShortcodeValue,
     schoolBoardValue,
+    event
   ) => {
-    setIsLoader(true);
-    router.push(
-      `/onboarding/userdashboard?schoolEditId=${schoolId}&schoolName=${schoolNameValue}&schoolCode=${schoolShortcodeValue}&schoolBoard=${schoolBoardValue}`
-    );
+    if (event.ctrlKey || event.metaKey) {
+      // Open in new tab
+      window.open(
+        `/onboarding/userdashboard?schoolEditId=${schoolId}&schoolName=${schoolNameValue}&schoolCode=${schoolShortcodeValue}&schoolBoard=${schoolBoardValue}`,
+        '_blank'
+      );
+    } else {
+      // Open in same tab
+      setIsLoader(true);
+      router.push(
+        `/onboarding/userdashboard?schoolEditId=${schoolId}&schoolName=${schoolNameValue}&schoolCode=${schoolShortcodeValue}&schoolBoard=${schoolBoardValue}`
+      );
+    }
   };
 
   return (
     <div className="action-buttons">
       <button
-        onClick={() =>
+        onClick={(event) =>
           handleEditClass(
             schoolId,
             schoolNameValue,
             schoolShortcodeValue,
             schoolBoardValue,
-            schoolBoardID
+            schoolBoardID,
+            event
           )
         }
       >
         Class
       </button>
-      <button onClick={() => handleEditCourse(schoolId)}>Course</button>
+      <button onClick={(event) => handleEditCourse(schoolId, event)}>Course</button>
       <button
-        onClick={() =>
+        onClick={(event) =>
           usersEdit(
             schoolId,
             schoolNameValue,
             schoolShortcodeValue,
-            schoolBoardValue
+            schoolBoardValue,
+            event
           )
         }
       >
@@ -779,7 +864,7 @@ const ActionMenu = ({
         <BsThreeDotsVertical onClick={toggleMenu} />
         {openMenu && (
           <div className="optionmenu">
-            <div onClick={() => handleEdit(schoolId)}>Edit</div>
+            <div onClick={(event) => handleEdit(schoolId, event)}>Edit</div>
             <div onClick={() => handleDelete(schoolId, setShowModal, schoolNameValue, setSchoolName, setSchoolIdDelete)}>Delete</div>
           </div>
         )}

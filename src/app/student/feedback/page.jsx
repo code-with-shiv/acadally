@@ -10,6 +10,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
 import popupImg from "../../../../public/images/studentimg/CoinSparc.svg";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
+import axiosInstance from "../../auth";
 const Feedback = () => {
   const [quizFeedback, setQuizFeedback] = useState(null);
   const router = useRouter();
@@ -23,6 +24,7 @@ const Feedback = () => {
   const [status, setStatus] = useState(0);
   const [popupType, setPopupType] = useState("");
   const [isLoader, setIsLoader] = useState(false);
+   const [userData, setUserData] = useState([]);
   const [reviewPopClaimShow, setReviewPopClaimShow] = useState(false);
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
@@ -59,7 +61,24 @@ const Feedback = () => {
       setQuizFeedback(feedback ? JSON.parse(feedback) : null);
     }
   }, []);
+useEffect(() => {
+  const fetchUserDetails = async () => {
+    try {
+      // If no cached data, make API call
+      const response = await axiosInstance.get('/studentapis/fetch_user_detail');
+      if (response?.data?.status?.toLowerCase() == "success") {
+        localStorage.setItem('userData', JSON.stringify(response.data.data));
+        setUserData(response.data.data);
+        
+      }
+    } catch (err) {
+      // setError(err.response?.data?.message || "Error fetching user details");
+      console.error("Error fetching user details:", err);
+    }
+  };
 
+  fetchUserDetails();
+}, []);
   const handleGoHome = () => {
     setIsLoader(true);
 
@@ -110,7 +129,7 @@ const Feedback = () => {
   return (
     <div className="feedback-box-cont">
       <div className="quiz-container">
-        {quizFeedback && quizFeedback.status == "Success" ? (
+        {quizFeedback && quizFeedback?.status?.toLowerCase() == "success" ? (
           <div className="question-section">
             <div className="feedback-head">
               <div className="progress-head-icon">

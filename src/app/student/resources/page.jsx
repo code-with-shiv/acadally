@@ -1,72 +1,10 @@
-// "use client";
-// import "../../../../public/style/student.css";
-// import React from "react";
-// import Image from "next/image";
-// // import other assets/components as needed
-
-// const Resources = () => {
-//   // State, effects, data fetching here (if needed)
-
-//   return (
-//     <div className="mainContent">
-//       <h2>Resources</h2>
-//       {/* Optional: Search/filter bar */}
-//       <div className="resource-list">
-//         {/* Map over resources and render cards/items */}
-//         {/* Example static card: */}
-//         <div className="resource-card">
-//           {/* <Image src={...} alt="..." /> */}
-//           <h3>Resource Title</h3>
-//           <p>Description of the resource.</p>
-//           <button className="resource-btn">Download</button>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Resources;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 "use client";
 import React, { useEffect, useState } from "react";
 import Sidebar from "../../components/studentcomponent/Sidebar";
 import "../../../../public/style/student.css";
-
 import Resources from "../../components/studentcomponent/Resources";
-import ResourceList from "../../components/studentcomponent/ResourceList";
-import ResourcesVideo from "../../components/studentcomponent/ResourcesVideo";
-// import ProgressChapter from "../../components/studentcomponent/ProgressChapter";
-import ProgressRight from "../../components/studentcomponent/ProgressRight";
 import axiosInstance from "../../auth";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
 import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
@@ -76,8 +14,11 @@ import gogetter_full from "../../../../public/images/studentimg/gogetter_full.sv
 import mastermarvel_full from "../../../../public/images/studentimg/mastermarvel_full.svg";
 import ninja_full from "../../../../public/images/studentimg/ninja_full.svg";
 import rockstar_full from "../../../../public/images/studentimg/rockstar_full.svg";
+import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
+import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 export default function ProgressChpt() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
@@ -91,17 +32,12 @@ export default function ProgressChpt() {
   const [balanceData, setBalanceData] = useState(null);
   const [balanceLoading, setBalanceLoading] = useState(false);
   const [balanceError, setBalanceError] = useState(null);
-  const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [progressChapterData, setProgressChapterData] = useState([]);
-  const [progressChapterDataTab, setProgressChapterDataTab] = useState([]);
-  const [progressChapterRight, setProgressChapterRight] = useState(true);
   const [increaseGems, setIncreaseGems] = useState(false);
   const [decreaseGems, setDecreaseGems] = useState(false);
   const [reCallCoins, setReCallCoins] = useState(1);
   const [courseId, setCourseId] = useState(0);
   const [chapterId, setChapterId] = useState(0);
-  const [testType, setTestType] = useState("");
   const [isPopupOpenBuy, setIsPopupOpenBuy] = useState(false);
   const [buyMoreGems, setBuyMoreGems] = useState(0);
   const [buyStatus, setBuyStatus] = useState(true);
@@ -114,9 +50,6 @@ export default function ProgressChpt() {
   const [visibleBadges, setVisibleBadges] = useState([]);
   const [userName, setUserName] = useState("");
   const [chapterName, setChapterName] = useState(0);
-  const [tabValue, setTabValue] = useState("readiness");
-  const [redirectValue, setRedirectValue] = useState(0);
-  const [typeBadgeValue, setTypeBadgeValue] = useState("");
   const [badgesData, setBadgesData] = useState([]);
   const [chapterStatus, setChapterStatus] = useState(0);
   const chapterIdparam = searchParams.get("chapterid");
@@ -128,17 +61,22 @@ export default function ProgressChpt() {
   const subjectnameparam = searchParams.get("subjectname");
   const [sectionId, setSectionId] = useState(0);
   const [home, setHome] = useState(0);
-const [resourceData, setResourceData] = useState(null);
-const [subjectName, setSubjectName] = useState('');
-const [schoolId, setSchoolId] = useState(0);
+  const [resourceData, setResourceData] = useState(null);
+  const [subjectName, setSubjectName] = useState("");
+  const [schoolId, setSchoolId] = useState(0);
+  const [userData, setUserData] = useState([]);
+  const [showErrorPopup, setShowErrorPopup] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoaderApi, setIsLoaderApi] = useState(false);
+
   useEffect(() => {
     // Set state based on query parameters
     chapterIdparam ? setChapterId(chapterIdparam) : 0;
     courseIdparam ? setCourseId(courseIdparam) : 0;
     sectionIdparam ? setSectionId(sectionIdparam) : 0;
     homeparam ? setHome(homeparam) : 1;
-    chapternameparam ? setChapterName(chapternameparam) : '';
-    subjectnameparam ? setSubjectName(subjectnameparam) : '';
+    chapternameparam ? setChapterName(chapternameparam) : "";
+    subjectnameparam ? setSubjectName(subjectnameparam) : "";
     schoolidparam ? setSchoolId(schoolidparam) : 0;
   }, [
     chapterIdparam,
@@ -147,14 +85,69 @@ const [schoolId, setSchoolId] = useState(0);
     homeparam,
     chapternameparam,
     subjectnameparam,
-    schoolidparam
+    schoolidparam,
   ]);
 
+  const showApiError = (apiUrl, error, requestData = null) => {
+    console.log(error);
+    let msg = `API Error: ${apiUrl}`;
+    if (error?.response?.data?.message) {
+      msg += `\nMessage: ${error.response.data.message}`;
+    } else if (error?.message) {
+      msg += `\nMessage: ${error.message}`;
+    }
+    if (requestData) {
+      msg += `\nRequest Data: ${JSON.stringify(requestData)}`;
+    }
+    setErrorMessage(msg);
+    setShowErrorPopup(true);
+  };
+
+  const handleReportIssue = async (errorMessage) => {
+    setIsLoaderApi(true);
+    try {
+      await reportIssueApi({
+        studentData: studentId,
+        reportedQuestionId: "001",
+        popupType: "001",
+        reviewChapterName: chapterName,
+        reviewTopicName: "001",
+        reviewSubjectName: subjectName,
+        description: errorMessage,
+      });
+
+      setShowErrorPopup(false);
+      router.push("/student");
+    } catch (error) {
+      console.error("Error submitting the issue:", error);
+    } finally {
+      setIsLoaderApi(false);
+    }
+  };
 
   // setProgressChapterRight
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
+
+  useEffect(() => {
+    const fetchUserDetails = async () => {
+      try {
+        // If no cached data, make API call
+        const response = await axiosInstance.get(
+          "/studentapis/fetch_user_detail"
+        );
+        if (response?.data?.status?.toLowerCase() == "success") {
+          localStorage.setItem("userData", JSON.stringify(response.data.data));
+          setUserData(response.data.data);
+        }
+      } catch (err) {
+        showApiError(`/studentapis/fetch_user_detail`, err);
+        console.error("Error fetching user details:", err);
+      }
+    };
+    fetchUserDetails();
+  }, []);
 
   useEffect(() => {
     // Function to fetch balance data
@@ -165,6 +158,7 @@ const [schoolId, setSchoolId] = useState(0);
         const response = await axiosInstance.get(`studentapis/get_balance`);
         setBalanceData(response.data); // Update with API data
       } catch (error) {
+        showApiError(`/studentapis/get_balance`, error);
         setBalanceError(error); // Capture error
       } finally {
         setBalanceLoading(false); // Stop loading
@@ -174,39 +168,21 @@ const [schoolId, setSchoolId] = useState(0);
     fetchBalance(); // Call the API when the component mounts
   }, [shouldFetchBalance]);
 
-  useEffect(() => {
-    const fetchChapterDataTab1 = async () => {
-      try {
-        const response = await axiosInstance.get(
-          `studentapis/get_student_report_data?course_id=${courseId}&chapter_id=${chapterId}`
-        );
-        const data = response.data;
-        setProgressChapterDataTab(data);
-      } catch (error) {
-        console.error("Error fetching Tab 1 data:", error);
-      }
-    };
-
-    if (courseId && chapterId) {
-      fetchChapterDataTab1();
-    }
-  }, [chapterId, courseId]); // Dependency array ensures the effect runs when chapterId or courseId changes
-
   const handleBuyGem = async () => {
     const fetchBalance = async () => {
       try {
         const response = await axiosInstance.get(`studentapis/get_balance`);
-        if (response.data.status === "Success") {
+        if (response?.data?.status?.toLowerCase() == "success") {
           setBalanceDataFetch(response.data.data.cur_coins); // Update with API data
           return response.data.data.cur_coins; // Return the current coins
         }
         return 0; // Default to 0 if status is not success
       } catch (error) {
+        showApiError(`studentapis/get_balance`, error);
         console.error("Error fetching balance:", error);
         return 0; // Return 0 on error
       }
     };
-
     const fetchcoins = await fetchBalance(); // Await the balance fetch
     let show_msg = true;
     if (fetchcoins >= 50) {
@@ -224,7 +200,6 @@ const [schoolId, setSchoolId] = useState(0);
       }
       return moreGems;
     };
-
     // Example usage:
     const gemCost = 50; // Cost of 1 gem in coins
     const studentBalance = fetchcoins; // Example student balance
@@ -255,7 +230,6 @@ const [schoolId, setSchoolId] = useState(0);
         }
         return moreGems;
       };
-
       // Example usage:
       const gemCost = 50; // Cost of 1 gem in coins
       const studentBalance = balanceDataFetch; // Example student balance
@@ -281,6 +255,10 @@ const [schoolId, setSchoolId] = useState(0);
       return response.data;
     } catch (error) {
       setIsPopupOpenBuy(false);
+      showApiError(
+        `/studentapis/convert_coin_to_gems?gem_count=${gemCount}`,
+        error
+      );
       console.error(
         "Error converting coins to gems:",
         error.response ? error.response.data : error.message
@@ -292,7 +270,6 @@ const [schoolId, setSchoolId] = useState(0);
       setGemCount(1);
     }
   };
-
   const handleOverlayClick = (e) => {
     if (e.target.classList.contains("popup-overlay")) {
       setIsPopupOpenBuy(false);
@@ -311,6 +288,7 @@ const [schoolId, setSchoolId] = useState(0);
           setBadgesData(response.data);
         }
       } catch (err) {
+        showApiError(`/studentapis/badge_flag`, err);
         console.error("API call failed:", err); // Log the error
       } finally {
         setLoading(false); // Reset loading state
@@ -321,7 +299,7 @@ const [schoolId, setSchoolId] = useState(0);
   }, []);
 
   useEffect(() => {
-    if (badgesData?.status == "Success") {
+    if (badgesData?.status?.toLowerCase() == "success") {
       // Get all badges with flag: true
       setVisibleBadges(badgesData.data.filter((badge) => badge.flag));
     }
@@ -354,6 +332,16 @@ const [schoolId, setSchoolId] = useState(0);
         }
       );
     } catch (error) {
+      showApiError(`/studentapis/badge_flag_seen`, error,{
+          medal_name: medalName,
+          student_id: studentid,
+          section_id: sectionId,
+          course_id: courseId,
+          chapter_id: chapterId,
+          count: count,
+          month: month,
+          year: year,
+        });
       console.error(
         "Error",
         error.response ? error.response.data : error.message
@@ -365,30 +353,33 @@ const [schoolId, setSchoolId] = useState(0);
       setIsLoader(false);
     }
   };
-
-  
-// Add this useEffect
-useEffect(() => {
-  const fetchResources = async () => {
-    setIsLoader(true);
-    try {
-      const response = await axiosInstance.get(`/studentapis/get_resource?course_id=${courseId}&chapter_id=${chapterId}&section_id=${sectionId}`);
-      if (response.status == 200) {
-        setResourceData(response.data);
-        console.log("Resource Data:", response.data);
+  // Add this useEffect
+  useEffect(() => {
+    const fetchResources = async () => {
+      setIsLoader(true);
+      try {
+        const response = await axiosInstance.get(
+          `/studentapis/get_resource?course_id=${courseId}&chapter_id=${chapterId}&section_id=${sectionId}`
+        );
+        if (response.status == 200) {
+          setResourceData(response.data);
+          
+        }
+      } catch (error) {
+        showApiError(
+          `/studentapis/get_resource?course_id=${courseId}&chapter_id=${chapterId}&section_id=${sectionId}`,
+          error
+        );
+        console.error("Error fetching resources:", error);
+      } finally {
+        setIsLoader(false);
       }
-    } catch (error) {
-      console.error("Error fetching resources:", error);
-    } finally {
-      setIsLoader(false);
+    };
+    // Only fetch if we have all required IDs
+    if (courseId && chapterId && sectionId) {
+      fetchResources();
     }
-  };
-
-  // Only fetch if we have all required IDs
-  if (courseId && chapterId && sectionId) {
-    fetchResources();
-  }
-}, [courseId, chapterId, sectionId]); // Dependencies array
+  }, [courseId, chapterId, sectionId]); // Dependencies array
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -400,17 +391,14 @@ useEffect(() => {
       if (storedFirstTime || storedTodayLogin || storedReview) {
         setCoin(true);
         setDecrease(false);
-        // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
         if (storedFirstTime) {
           setIncrease(50);
         } else if (storedTodayLogin) {
           setIncrease(10);
         }
-
         if (storedReview) {
           setIncrease(storedReview);
         }
-
         if (storedFirstTime) {
           setGems(true);
           setIncreaseGems(50);
@@ -426,15 +414,14 @@ useEffect(() => {
         setDecrease(0);
         setIncreaseGems(0);
         setDecreaseGems(0);
-        // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       }
     }
-  }, [reCall]); // This effect should run only once on mount (when the component is loaded)
+  }, [reCall]);
 
   return (
     <div className="student_container">
       <Sidebar
-      keyvalue={balanceData?.data?.cur_coins}
+        keyvalue={balanceData?.data?.cur_coins}
         isCollapsed={isSidebarCollapsed}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -470,18 +457,29 @@ useEffect(() => {
           isSidebarCollapsed ? "collapsed" : ""
         }`}
       >
-{resourceData?.status == "SUCCESS" ?
-<Resources resourceData={resourceData} chapterName={chapterName} chapterId={chapterId} courseId={courseId} sectionId={sectionId} home={home} subjectName={subjectName} schoolId={schoolId}/>
-  : <Loader />} 
+        {resourceData?.status?.toLowerCase() == "success" ? (
+          <Resources
+            resourceData={resourceData}
+            chapterName={chapterName}
+            chapterId={chapterId}
+            courseId={courseId}
+            sectionId={sectionId}
+            home={home}
+            subjectName={subjectName}
+            schoolId={schoolId}
+          />
+        ) : (
+          <Loader />
+        )}
 
-
-
-
-
-{/* <ResourceList/> */}
-
-{/* <ResourcesVideo/> */}
-
+        {showErrorPopup && (
+          <ErrorPopup
+            message={errorMessage}
+            onClose={() => setShowErrorPopup(false)}
+            onReportIssue={handleReportIssue}
+            loading={isLoaderApi}
+          />
+        )}
 
         {(isPopupOpenBuy || callBuyHome) && (
           <div className="popup-overlay" onClick={handleOverlayClick}>
@@ -595,7 +593,6 @@ useEffect(() => {
             </div>
           </div>
         )}
-
         {visibleBadges.map((badge, index) => (
           <div className="modal-overlay" key={index}>
             <div className="modal-content">
@@ -665,7 +662,6 @@ useEffect(() => {
             </div>
           </div>
         ))}
-
       </div>
     </div>
   );

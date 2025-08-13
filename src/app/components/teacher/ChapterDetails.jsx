@@ -50,6 +50,7 @@ const Mensuration = () => {
   const [isAllTopicsAssigned, setIsAllTopicsAssigned] = useState(true);
   const [selectAllChecked, setSelectAllChecked] = useState(false);
   const [quizType,setQuizType] = useState('');
+  const [selectedTopicName, setSelectedTopicName] = useState('');
 
   useEffect(() => {
     if (ChapterData?.end_confirmation_disabled !== undefined) {
@@ -355,7 +356,7 @@ const Mensuration = () => {
       const date = new Date(dueDateTopic);
       timestamp = Math.floor(date.getTime() / 1000);
     }
-    console.log(timestamp, "timestamp");
+    
     try {
       const response = await updateEndedChapter(
         chapterId,
@@ -478,10 +479,11 @@ const Mensuration = () => {
     setShowAnswer(false);
   }, [selectedAssignment]);
 
-  const handleQuestionData = async (class_id, chapter_id, course_id, topic_id, type) => {
+  const handleQuestionData = async (class_id, chapter_id, course_id, topic_id, type , topicName = '') => {
     setIsLoader(true);
     setView('teacher');
     setCurrentQuestionIndex(0);
+    setSelectedTopicName(topicName);
 
     const transformApiResponse = (apiResponse) => {
       if (!apiResponse || !apiResponse.data || !apiResponse.data.questions) {
@@ -708,68 +710,68 @@ const Mensuration = () => {
 
           {ChapterData && Object.keys(ChapterData).length > 0 ? (
             <>
-              <div className="chart-section topic-title mb20">
-                {ChapterData?.crq?.is_visible && (
-                  <>
-                    <div className="assignment">
-                      <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
-                        <Image src={ChapterData?.crq?.image} alt="Assignment Icon" width={50} height={50} />
-                      </div>
+              {ChapterData?.crq?.is_visible && ChapterData?.crq?.questions_count > 0 && (
+                <div className="chart-section topic-title mb20">
+                  <div className="assignment">
+                    <div style={{ height: '40px', width: '50px', marginLeft: '-5px' }} >
+                      <Image src={ChapterData?.crq?.image} alt="Assignment Icon" width={50} height={50} />
+                    </div>
 
-                      <div
-                        className="df"
-                        onClick={() => {
+                    <div
+                      className="df"
+                      onClick={() => {
+                        handleQuestionData(
+                          ChapterData.class_id,
+                          ChapterData.chapter_id,
+                          ChapterData.course_id,
+                          null,
+                          "CRQ",
+                          ChapterData?.chapter_name
+                        );
+                      }}
+                    >
+                      <p
+                        className="chapterdetails-Chapter-name-big"
+                      >
+                        {ChapterData?.crq?.name}
+                      </p>
+                      <p className="subheading">
+                        {/* Mensuration -{" "} */}
+                        {ChapterData?.chapter_name} -{" "}
+                        <span style={{ color: "#6166AE", fontWeight: "600", cursor: "pointer" }} onClick={() => {
                           handleQuestionData(
                             ChapterData.class_id,
                             ChapterData.chapter_id,
                             ChapterData.course_id,
                             null,
-                            "CRQ"
+                            "CRQ",
+                            ChapterData?.chapter_name
                           );
-                        }}
-                      >
-                        <p
-                          className="chapterdetails-Chapter-name-big"
-                        >
-                          {ChapterData?.crq?.name}
-                        </p>
-                        <p className="subheading">
-                          {/* Mensuration -{" "} */}
-                          {ChapterData?.chapter_name} -{" "}
-                          <span style={{ color: "#6166AE", fontWeight: "600", cursor: "pointer" }} onClick={() => {
-                            handleQuestionData(
-                              ChapterData.class_id,
-                              ChapterData.chapter_id,
-                              ChapterData.course_id,
-                              null,
-                              "CRQ"
-                            );
-                          }}>
-                            {ChapterData?.crq?.questions_count} Questions
-                          </span>
-                        </p>
-                      </div>
+                        }}>
+                          {ChapterData?.crq?.questions_count} Questions
+                        </span>
+                      </p>
                     </div>
-                    {ChapterData?.crq.is_checkbox_visible && (
-                      <input
-                        type="checkbox"
-                        className="select-topic-checkbox"
-                        defaultChecked={ChapterData?.crq?.is_assigned}
-                        disabled={ChapterData?.crq?.is_disabled}
-                        checked={isCRQChecked}
-                        onChange={(e) => setIsCRQChecked(e.target.checked)} // Update state on change
-                      />
-                    )}
-                  </>
-                )}
-              </div>
+                  </div>
+                  {ChapterData?.crq.is_checkbox_visible && (
+                    <input
+                      type="checkbox"
+                      className="select-topic-checkbox"
+                      defaultChecked={ChapterData?.crq?.is_assigned}
+                      disabled={ChapterData?.crq?.is_disabled}
+                      checked={isCRQChecked}
+                      onChange={(e) => setIsCRQChecked(e.target.checked)} // Update state on change
+                    />
+                  )}
+                </div>
+              )}
 
               {/* Topics Section */}
               <div className="topics-section">
 
                 <div className='dfjs'>
                   <h3 className="section-title">
-                    Topics ({ChapterData?.topics.length})
+                    {ChapterData?.school_version === 2 ? "Topics for Milestone" : `Topics (${ChapterData?.topics.length})`}
                   </h3>
 
                   <div className='dfa g10'>
@@ -792,17 +794,16 @@ const Mensuration = () => {
                     <div key={index} className="topic-item chart-section">
                       <div className="topic-header">
                         <div
-                          className="topic-title"
-                          onClick={() =>
-                            setExpandedTopic(
-                              expandedTopic === index ? null : index
-                            )
+                          className="topic-title-chapterDetails"
+                          onClick={
+                            (topic.assignments.length === 0 && topic.multimedias.length === 0)
+                              ? undefined
+                              : () => setExpandedTopic(expandedTopic === index ? null : index)
                           }
                         >
                           <Image
                             src={expandedTopic === index ? Up : Down}
-                            className={`toggle-icon icon-container ${expandedTopic === index ? "expanded" : ""
-                              }`}
+                            className={`toggle-icon icon-container ${expandedTopic === index ? "expanded" : ""}`}
                             alt={
                               expandedTopic === index
                                 ? "Collapse Icon"
@@ -810,7 +811,7 @@ const Mensuration = () => {
                             }
                             width={20}
                             height={20}
-                            style={{ cursor: "pointer" }}
+                            style={{ cursor: (topic.assignments.length === 0 && topic.multimedias.length === 0) ? "not-allowed" : "pointer" }}
                           />
                           <span
                             className="chapterdetails-Chapter-name"
@@ -820,13 +821,17 @@ const Mensuration = () => {
                         </div>
                         <div className="topic-info">
                           <div className="resources-info">
-                            <span className="class-students fw">
-                              Assignment - {topic.assignments.length}
-                            </span>
-                            {/* if multimedias length is greater than 0 then show */}
+                            {ChapterData?.school_version !== 2 && (
+                              <span className="class-students fw">
+                                Assignment - {topic.assignments.length}
+                                 {topic.multimedias.length > 0 &&
+                                <span className="vertical-line"></span>
+                                 }
+                              </span>
+                            )}
+                            
                             {topic.multimedias.length > 0 && (
                               <>
-                                <span className="vertical-line"></span>
                                 <span className="class-students fw">
                                   Multimedia - {topic.multimedias.length}
                                 </span>
@@ -842,15 +847,19 @@ const Mensuration = () => {
                               <span className="unassigned fw">Unassigned</span>
                             )}
                           </div>
-                          <input
-                            type="checkbox"
-                            className="select-topic-checkbox"
-                            onChange={(e) =>
-                              handleTopicSelection(e, topic.topic_id)
-                            }
-                            checked={selectedTopicIds.includes(topic.topic_id)}
-                            disabled={topic.is_disabled}
-                          />
+                          {!(
+                            ChapterData?.school_version === 2 &&
+                            topic.topic_status === false &&
+                            ChapterData?.chapter_status === "completed"
+                          ) && (
+                            <input
+                              type="checkbox"
+                              className="select-topic-checkbox"
+                              onChange={(e) => handleTopicSelection(e, topic.topic_id)}
+                              checked={selectedTopicIds.includes(topic.topic_id)}
+                              disabled={topic.is_disabled}
+                            />
+                          )}
                         </div>
                       </div>
                       {expandedTopic === index && (
@@ -886,7 +895,8 @@ const Mensuration = () => {
                                           ChapterData.chapter_id,
                                           ChapterData.course_id,
                                           topic.topic_id,
-                                          "PE"
+                                          "PE",
+                                          topic.topic_name
                                         );
                                       }}
                                     >
@@ -901,12 +911,12 @@ const Mensuration = () => {
                                             ChapterData.chapter_id,
                                             ChapterData.course_id,
                                             topic.topic_id,
-                                            "PE"
+                                            "PE",
+                                            topic.topic_name
                                           );
                                         }}>
                                         {assignment?.question_count} Questions
                                       </span>
-                                      {assignment.description}
                                     </p>
                                   </div>
                                 </div>
@@ -946,16 +956,28 @@ const Mensuration = () => {
                                             name: "Sample Video",
                                             url: media.url,
                                             topicName: topic.topic_name,
-                                            count:
-                                              topic?.assignments[0]?.question_count,
+                                            count: topic?.assignments[0]?.question_count,
+                                             metadata: media.metadeta
                                           })
                                         }
                                       >
                                         {media.name}
                                       </p>
                                       <p className="subheading">
-                                        {topic.topic_name}
-                                        {media.description}
+                                        {topic.topic_name} - 
+                                        <span style={{ color: "#6166AE", fontWeight: "600", cursor: "pointer" }}
+                                          onClick={() =>
+                                            setSelectedMedia({
+                                              name: "Sample Video",
+                                              url: media.url,
+                                              topicName: topic.topic_name,
+                                              count: topic?.assignments[0]?.question_count,
+                                              metadata: media.metadeta
+                                            })
+                                          }
+                                        >
+                                          {media?.metadeta}
+                                        </span>
                                       </p>
                                     </div>
                                   </div>
@@ -1021,7 +1043,8 @@ const Mensuration = () => {
                               ChapterData.chapter_id,
                               ChapterData.course_id,
                               null,
-                              "CLT"
+                              "CLT",
+                              ChapterData?.chapter_name
                             );
                           }}
                         >
@@ -1038,7 +1061,8 @@ const Mensuration = () => {
                                 ChapterData.chapter_id,
                                 ChapterData.course_id,
                                 null,
-                                "CLT"
+                                "CLT",
+                                ChapterData?.chapter_name
                               );
                             }} >
                               {ChapterData?.clt?.questions_count
@@ -1084,23 +1108,25 @@ const Mensuration = () => {
                 )}
               <div className="action-section topic-title mt30">
                 <>
-                  {isMilestoneVisible ? null : (
-                    <div className="due-date df">
-                      <label htmlFor="due-date">Due Date</label>
-                      <input
-                        type="date"
-                        id="due-date"
-                        value={dueDate}
-                        onChange={(e) => setDueDate(e.target.value)}
-                        // min={new Date().toISOString().split("T")[0]} // Disable past dates
-                        min={
-                          startDate && !isNaN(startDate)
-                            ? new Date(startDate * 1000).toISOString().split("T")[0]
-                            : new Date().toISOString().split("T")[0]
-                        }
-                      />
-                    </div>
-                  )}
+                  {isMilestoneVisible ? null : 
+                    !(ChapterData?.school_version === 2 && (!ChapterData?.crq?.is_visible || ChapterData?.crq?.questions_count === 0)) && (
+                      <div className="due-date df">
+                        <label htmlFor="due-date">Due Date</label>
+                        <input
+                          type="date"
+                          id="due-date"
+                          value={dueDate}
+                          onChange={(e) => setDueDate(e.target.value)}
+                          // min={new Date().toISOString().split("T")[0]} // Disable past dates
+                          min={
+                            startDate && !isNaN(startDate)
+                              ? new Date(startDate * 1000).toISOString().split("T")[0]
+                              : new Date().toISOString().split("T")[0]
+                          }
+                        />
+                      </div>
+                    )
+                  }
                 </>
 
                 {/* isAllTopicsAssigned == false && ChapterData?.chapter_status === "completed" ? "" : */}
@@ -1160,31 +1186,33 @@ const Mensuration = () => {
                     </div>
 
                     <div className='mt20 dfa' style={{ gap: "10px" }}>
-                      <button
-                        onClick={() =>
-                          ChapterData?.chapter_status === "completed"
-                            ? handleCompletetopic()
-                            : openAssignModal()
-                        }
-                        className={
-                          isMilestoneVisible
-                            ? "modal-yes-button"
-                            : "no-Button"
-                        }
-                        style={
-                          !isMilestoneVisible
-                            ? {}
-                            : {}
-                        }
-                      >
-                        {ChapterData?.chapter_status === "completed"
-                          ? "Assign Pending"
-                          : isMilestoneVisible
-                            ? "End Chapter"
-                            : ChapterData?.chapter_status === "ongoing"
-                              ? "Assign Topic"
-                              : "Start & Assign"}
-                      </button>
+                      {!(ChapterData?.chapter_status === "completed" && ChapterData?.school_version === 2) && (
+                        <button
+                          onClick={() =>
+                            ChapterData?.chapter_status === "completed"
+                              ? handleCompletetopic()
+                              : openAssignModal()
+                          }
+                          className={
+                            isMilestoneVisible
+                              ? "modal-yes-button"
+                              : "no-Button"
+                          }
+                          style={
+                            !isMilestoneVisible
+                              ? {}
+                              : {}
+                          }
+                        >
+                          {ChapterData?.chapter_status === "completed"
+                            ? "Assign Pending"
+                            : isMilestoneVisible
+                              ? "End Chapter"
+                              : ChapterData?.chapter_status === "ongoing"
+                                ? "Assign Topic"
+                                : "Start & Assign"}
+                        </button>
+                      )}
                       {ChapterData?.chapter_status == "completed" ? (
                         <button
                           className="no-Button"
@@ -1205,9 +1233,11 @@ const Mensuration = () => {
                 )}
               </div>
 
-
-
-
+              {ChapterData?.school_version === 2 && ChapterData?.chapter_status !== "completed" && (
+                <p  style={{ textAlign: "right", color: "#FD6845", fontSize: '14px', marginTop: '10px' }}>
+                  Milestone will only be unlocked when you end the chapter
+                </p>
+              )}
 
               {isAssignModalOpen && (
                 <div className="tch-modal-overlay ">
@@ -1218,7 +1248,11 @@ const Mensuration = () => {
                         ? "end this chapter and assign the milestone?"
                         : ChapterData?.chapter_status === "ongoing"
                           ? "assign the selected topic(s) in this chapter?"
-                          : "start this chapter and assign the selected topics?"}{" "}
+                          : ChapterData?.school_version === 2
+                            ? (ChapterData?.crq?.is_visible && ChapterData?.crq?.questions_count > 0
+                              ? "start this chapter and assign the Readiness quiz?"
+                              : "start the chapter?")
+                            : "start this chapter and assign the selected topics?"}{" "}
                     </h2>
                     <div className="modal-buttons" style={{ margin: '0px' }}>
                       <button
@@ -1267,8 +1301,11 @@ const Mensuration = () => {
                     <RxCross2 />{" "}
                   </button>
                 </div>
-                <p className="modalDetail">
+                {/* <p className="modalDetail">
                   {selectedAssignment?.chapter_name} - <span>{selectedAssignment?.length} Questions</span>
+                </p> */}
+                <p className="modalDetail">
+                  {selectedTopicName} - <span>{selectedAssignment?.length} Questions</span>
                 </p>
                 <div className="view-toggle">
                   <button
@@ -1311,7 +1348,7 @@ const Mensuration = () => {
                             ) : (item.type == "image" && item.content !== null) ? (
                               <React.Fragment key={idx}>
                                 <br />
-                                <img src={item.content} alt="question" style={{ width: "100px", height: "100px" }} />
+                                <Image src={item.content} alt="question" style={{ width: "100px", height: "100px" }} />
                               </React.Fragment>
                             ) : null
                           )}
@@ -1333,7 +1370,7 @@ const Mensuration = () => {
                                       <span key={i} dangerouslySetInnerHTML={{ __html: item.content }} />
                                     )
                                   ) : (item.type == "image" && item.content !== null) ? (
-                                    <img key={i} src={item.content} alt="option" style={{ width: "100px", height: "100px" }} />
+                                    <Image key={i} src={item.content} alt="option" style={{ width: "100px", height: "100px" }} />
                                   ) : null
                                 )}
                               </div>
@@ -1368,7 +1405,7 @@ const Mensuration = () => {
                             ) : (item.type == "image" && item.content !== null) ? (
                               <React.Fragment key={idx}>
                                 <br />
-                                <img src={item.content} alt="question" style={{ width: "100px", height: "100px" }} />
+                                <Image src={item.content} alt="question" style={{ width: "100px", height: "100px" }} />
                               </React.Fragment>
                             ) : null
                           )}
@@ -1388,7 +1425,7 @@ const Mensuration = () => {
                                       <span key={i} dangerouslySetInnerHTML={{ __html: item.content }} />
                                     )
                                   ) : (item.type == "image" && item.content !== null) ? (
-                                    <img key={i} src={item.content} alt="option" style={{ width: "100px", height: "100px" }} />
+                                    <Image key={i} src={item.content} alt="option" style={{ width: "100px", height: "100px" }} />
                                   ) : null
                                 )}
                               </div>
@@ -1417,7 +1454,7 @@ const Mensuration = () => {
                               ) : (item.type == "image" && item.content !== null) ? (
                                 <React.Fragment key={idx}>
                                   <br />
-                                  <img src={item.content} alt="solution" style={{ width: "100px", height: "100px" }} />
+                                  <Image src={item.content} alt="solution" style={{ width: "100px", height: "100px" }} />
                                 </React.Fragment>
                               ) : null
                             )}
@@ -1479,19 +1516,21 @@ const Mensuration = () => {
                 </div>
                 <p className="modalDetail">
                   {selectedMedia.topicName} -{" "}
-                  <span>{selectedMedia.count} Questions</span>
+                  <span>{selectedMedia.metadata}</span>
                 </p>
-
                 <div className="video-container" style={{ marginTop: "30px" }}>
                   {selectedMedia?.url ? (
-                    <iframe
+                    <video
                       width="100%"
                       height="400px"
-                      src={selectedMedia.url}
-                      frameBorder="0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    ></iframe>
+                      controls
+                      controlsList="nodownload noremoteplayback"
+                      onContextMenu={(e) => e.preventDefault()}
+                      autoPlay={true}
+                      playsInline
+                    >
+                      <source src={selectedMedia.url} type="video/mp4" />
+                    </video>
                   ) : (
                     <p>No video available</p>
                   )}
@@ -1560,6 +1599,34 @@ const Mensuration = () => {
               </div>
             </div>
           )}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         </>
       )
       }

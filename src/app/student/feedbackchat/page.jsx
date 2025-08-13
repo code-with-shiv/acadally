@@ -38,11 +38,28 @@ export default function StudentWeb() {
   const [subjectError, setSubjectError] = useState(null);
   const [studentId, setStudentid] = useState(0);
   const [recallUserApi, setRecallUserApi] = useState(0);
+   const [userData, setUserData] = useState([]);
   // Function to toggle the sidebar
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
+  useEffect(() => {
+    const fetchUserDetails = async () => {
+      try {
+        const response = await axiosInstance.get(
+          "/studentapis/fetch_user_detail"
+        );
+        if (response?.data?.status?.toLowerCase() == "success") {
+          localStorage.setItem("userData", JSON.stringify(response.data.data));
+          setUserData(response.data.data);
+        }
+      } catch (err) {
+        console.error("Error fetching user details:", err);
+      }
+    };
 
+    fetchUserDetails();
+  }, []);
   useEffect(() => {
     // Function to fetch balance data
     const fetchBalance = async () => {
@@ -64,7 +81,7 @@ export default function StudentWeb() {
     const fetchBalance = async () => {
       try {
         const response = await axiosInstance.get(`studentapis/get_balance`);
-        if (response.data.status === "Success") {
+        if (response?.data?.status?.toLowerCase() == "success") {
           setBalanceDataFetch(response.data.data.cur_coins); // Update with API data
           return response.data.data.cur_coins; // Return the current coins
         }
@@ -145,7 +162,7 @@ export default function StudentWeb() {
       setIncreaseGems(gemCount);
       setIncrease(false);
       setReCallCoins((prevCoin) => (prevCoin === 1 ? 0 : 1));
-      // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
+      //  setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       return response.data;
     } catch (error) {
       setIsPopupOpenBuy(false);
@@ -190,7 +207,7 @@ export default function StudentWeb() {
   return (
     <div className="student_container">
       <Sidebar
-      keyvalue={balanceData?.data?.cur_coins}
+        keyvalue={balanceData?.data?.cur_coins}
         isCollapsed={isSidebarCollapsed}
         activeTab={activeTab}
         setActiveTab={setActiveTab}

@@ -3,9 +3,9 @@ import "../../../../public/style/student.css";
 import React, { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { RxCross2 } from "react-icons/rx";
+import SubscriptionPopup from "../../components/studentcomponent/modal/SubscriptionPopup";
 import TopSvg from "../../../../public/images/studentimg/top-svg.svg";
 import BtmSvg from "../../../../public/images/studentimg/btm-svg.svg";
-import MagicLamp from "../../../../public/images/studentimg/MagicLamp.svg";
 import ReadinessPink from "../../../../public/images/studentimg/ReadinessPink.svg";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Gems from "../../../../public/images/studentimg/Gems.svg";
@@ -23,8 +23,14 @@ import axiosInstance from "../../auth";
 import JinnyLampbgImg from "../../../../public/images/studentimg/JinnyLampbgImg.svg";
 import TooltipLock from "../../../../public/images/studentimg/TooltipLock.svg";
 import Resourcebox from "../../../../public/images/studentimg/resourcebox.svg";
-
-
+import FreeTrialHomebanner from "../../../../public/images/studentimg/FreeTrialHomebanner.svg";
+import FreetrialOFF from "../../../../public/images/studentimg/freetrialOFF.svg";
+import FreetrialON from "../../../../public/images/studentimg/freetrialON.svg";
+import SubscriptionEnded from "../../../../public/images/studentimg/subscriptionEnded.svg";
+import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/SubscriptionSuccessPopup";
+import { useSubscriptionPayment } from "../../components/studentcomponent/studentapi/useSubscriptionPayment";
+import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
+import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 const HomeAssignedChapter = ({
   chapterData,
   balanceData,
@@ -38,6 +44,11 @@ const HomeAssignedChapter = ({
   chapterStatus,
   handleBuyGem,
   reCallCard,
+  freeTrialBtc1,
+  freeTrialBtc,
+  studentId,
+  setFreeTrialBtc,
+  setFreeTrialBtc1
 }) => {
   const router = useRouter();
   const [isLoader, setIsLoader] = useState(false);
@@ -64,39 +75,33 @@ const HomeAssignedChapter = ({
   const [reviewTopicName, setReviewTopicName] = useState("");
   const [reviewSubjectName, setReviewSubjectName] = useState("");
   const [isBoosterPopupOpen, setIsBoosterPopupOpen] = useState(false);
-  const[boosterResponseIsLoader,setBoosterResponseIsLoader] =useState(false);
-  const[startPaaLoader,setstartPaaLoader] =useState(false);
-  const [progress, setProgress] = useState(0);
   const [visibleTooltipId, setVisibleTooltipId] = useState(null);
-
-  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+  const [userData, setUserData] = useState(null);
+  const [reCallUserData, setReCallUserData] = useState(0);
   // Reference for the tooltip container
   const tooltipRef = useRef(null);
   const buttonRef = useRef(null);
-  // const handleTooltipToggle = () => {
-  //   setIsTooltipVisible(!isTooltipVisible);
-  // };
-
-  // 2. Update toggle function to take an ID parameter
-const handleTooltipToggle = (tooltipId) => {
-  if (visibleTooltipId === tooltipId) {
-    setVisibleTooltipId(null); // Close if already open
-  } else {
-    setVisibleTooltipId(tooltipId); // Open this specific tooltip
-  }
-};
-
+  const [trialCountdown, setTrialCountdown] = useState("");
+  const [showCountdown, setShowCountdown] = useState(false);
+  const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState("yearly");
+  const [isSubscriptionsData, setIsSubscriptionsData] = useState([]);
+  const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] =
+    useState(false);
 
   const [isBoostersectionId, setIsBoostersectionId] = useState(0);
   const [isBoostercourseId, setIsBoostercourseId] = useState(0);
   const [isBoosterchapterId, setIsBoosterchapterId] = useState(0);
   const [isBoostertopicId, setIsBoostertopicId] = useState(0);
   const [isBoosterlu_ids, setIsBoosterlu_ids] = useState([]);
-  const [isBoostersubjectName, setIsBoostersubjectName] = useState('');
-  const [isBoosterchapterName, setIsBoosterchapterName] = useState('');
-  const [isBoosterheading, setIsBoosterheading] = useState('');
-  const [isBoosterVersion,setIsBoosterVersion] = useState(0);
-
+  const [isBoostersubjectName, setIsBoostersubjectName] = useState("");
+  const [isBoosterchapterName, setIsBoosterchapterName] = useState("");
+  const [isBoosterheading, setIsBoosterheading] = useState("");
+  const [isBoosterVersion, setIsBoosterVersion] = useState(0);
+  // const [freeTrialBtcNew1, setFreeTrialBtcNew1] = useState(false);
+  // const [freeTrialBtcNew, setFreeTrialBtcNew] = useState(false);
+  const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
+    useState(false);
   const [showPopup, setShowPopup] = useState({
     Readiness: false,
     // Quest: false,
@@ -119,6 +124,89 @@ const handleTooltipToggle = (tooltipId) => {
   const boosterPopupRef = useRef(null);
   const reviewClaimPopupRef = useRef(null);
 
+  const [planData, setPlanData] = useState(null);
+
+  const [showErrorPopup, setShowErrorPopup] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoaderApi, setIsLoaderApi] = useState(false);
+
+  const showApiError = (apiUrl, error, requestData = null) => {
+    
+    let msg = `API Error: ${apiUrl}`;
+    if (error?.response?.data?.message) {
+      msg += `\nMessage: ${error.response.data.message}`;
+    } else if (error?.message) {
+      msg += `\nMessage: ${error.message}`;
+    } else if (error) {
+      msg += `\nResponse: ${error}`;
+    }
+    if (requestData) {
+      msg += `\nRequest Data: ${JSON.stringify(requestData)}`;
+    }
+    setErrorMessage(msg);
+    setShowErrorPopup(true);
+  };
+
+  const handleReportIssue = async (errorMessage) => {
+    setIsLoaderApi(true);
+    try {
+      await reportIssueApi({
+        studentData: studentId,
+        reportedQuestionId: "001",
+        popupType: "001",
+        reviewChapterName: newChapterId ? newChapterId : "001",
+        reviewTopicName: "001",
+        reviewSubjectName: "001",
+        description: errorMessage,
+      });
+
+      setShowErrorPopup(false);
+      window.location.reload();
+    } catch (error) {
+      console.error("Error submitting the issue:", error);
+    } finally {
+      setIsLoaderApi(false);
+    }
+  };
+
+  const { handlePayNow, isApiLoader } = useSubscriptionPayment({
+    onSuccess: (plan) => {
+      setPlanData(plan);
+      setSubscribeSuccessfulPopup(true);
+      setIsSubscriptionsPopup(false);
+    },
+    onError: (msg, endpoint, param = null) => {
+      showApiError(endpoint, msg, param);
+      console.error(endpoint, msg);
+    },
+    onUserUpdate: (user) => {
+      setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+    },
+    getPlans: () => isSubscriptionsData?.data?.available_plans || [],
+  });
+
+  const handlePlanSelect = (plan) => {
+    setSelectedPlan(plan);
+  };
+
+  const handleTooltipToggle = (tooltipId) => {
+    if (visibleTooltipId === tooltipId) {
+      setVisibleTooltipId(null); // Close if already open
+    } else {
+      setVisibleTooltipId(tooltipId); // Open this specific tooltip
+    }
+  };
+  useEffect(() => {
+    // Only add if not already present
+    if (!document.getElementById("razorpay-sdk")) {
+      const script = document.createElement("script");
+      script.id = "razorpay-sdk";
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  }, []);
+
   // startPaaLoader
   useEffect(() => {
     const storedReview = localStorage.getItem("review");
@@ -127,21 +215,44 @@ const handleTooltipToggle = (tooltipId) => {
     }
   }, []);
 
-//   useEffect(() => {
-//     if(startPaaLoader == true){
-//     if(boosterResponseIsLoader == true){
-//       // setIsLoader(true);
-//       alert("Booster Response is loading");
-//     }else if(boosterResponseIsLoader == false){
-//       alert("Booster Response");
-//   }
-// }
-//     // const storedReview = localStorage.getItem("review");
-//     // if (storedReview) {
-//     //   setReviewPopClaimShow(true);
-//     // 
-//   }, [startPaaLoader,boosterResponseIsLoader]);
-  const handleIconClick = (
+  useEffect(() => {
+    const fetchPlans = async () => {
+      try {
+        const response = await axiosInstance.get("/studentapis/get_plans");
+       
+        setIsSubscriptionsData(response.data);
+      } catch (error) {
+        showApiError(`/studentapis/get_plans`, error);
+        console.error("Error fetching plans:", error);
+      }
+    };
+
+    fetchPlans();
+  }, [reCallUserData]);
+
+  useEffect(() => {
+    const getUserData = () => {
+      setIsLoader(true);
+      try {
+        const storedData = localStorage.getItem("userData");
+        if (storedData) {
+          const parsedData = JSON.parse(storedData);
+          setUserData(parsedData);
+        } else {
+          setUserData([]); // fallback to empty object
+        }
+      } catch (error) {
+        setUserData([]);
+        console.error("Error loading user data:", error);
+      } finally {
+        setIsLoader(false);
+      }
+    };
+
+    getUserData();
+  }, [chapterData, reCallUserData]);
+
+  const handleIconClick = async (
     popupType,
     heading,
     required_gem,
@@ -164,9 +275,7 @@ const handleTooltipToggle = (tooltipId) => {
   ) => {
     setReviewTopicName(heading);
     if (popupType == "Booster") {
-      // setBoosterResponseIsLoader(true);
       setIsBoosterPopupOpen(true);
-
       setIsBoostersectionId(sectionId);
       setIsBoostercourseId(courseId);
       setIsBoosterchapterId(chapterId);
@@ -175,36 +284,7 @@ const handleTooltipToggle = (tooltipId) => {
       setIsBoostersubjectName(subjectName);
       setIsBoosterchapterName(chapterName);
       setIsBoosterheading(heading);
-      console.log(boosterVersion);
       setIsBoosterVersion(boosterVersion);
-      // const startPaaTest = async () => {
-      //   try {
-      //     const response = await axiosInstance.post(
-      //       "/test_generator/start_paa",
-      //       {
-      //         section_id: sectionId,
-      //         course_id: courseId,
-      //         chapter_id: chapterId,
-      //         topic_id: topicId,
-      //         lu_ids: lu_ids,
-      //         subject_name: subjectName,
-      //         chapter_name: chapterName,
-      //         topic_name: heading,
-      //       }
-      //     );
-      //     if (response.data.status == "Success") {
-      //       localStorage.setItem("paa", JSON.stringify(response.data));
-      //       setBoosterResponseIsLoader(false);
-      //       // setIsBoosterPopupOpen(false);
-      //       // router.push(`/student/booster?home=1`);
-      //     }
-      //   } catch (error) {
-      //     setBoosterResponseIsLoader(false);
-      //     setIsBoosterPopupOpen(false);
-      //     console.error("Error starting PAA test:", error);
-      //   }
-      // };
-      // startPaaTest();
       return;
     }
 
@@ -245,12 +325,43 @@ const handleTooltipToggle = (tooltipId) => {
     }
 
     let totalGems = balanceData?.data?.cur_gems || 0;
-    if (is_submit == false && totalGems < start_gems) {
-      setOopspopShow(true);
-    } else if (is_submit == false) {
-      setShowPopup({ ...showPopup, [popupType]: true });
-    } else {
-      setReviewPopShow(true);
+
+    try {
+      const response = await axiosInstance.get(
+        "/studentapis/fetch_user_detail"
+      );
+      if (response?.data?.status?.toLowerCase() == "success") {
+        const user = response.data.data;
+        // Store in localStorage if needed
+        localStorage.setItem("userData", JSON.stringify(user));
+        setUserData(user);
+
+        if (
+          user?.is_b2c === false ||
+          (user?.is_valid_plan === true && user?.is_b2c === true)
+        ) {
+          if (is_submit === false && totalGems < start_gems) {
+            setOopspopShow(true);
+          } else if (is_submit === false) {
+            setShowPopup({ ...showPopup, [popupType]: true });
+          } else {
+            setReviewPopShow(true);
+          }
+        } else {
+          if (is_submit === false) {
+            if (user?.subscription_id == null) {
+              setFreeTrialBtc1(true);
+            } else {
+              setIsSubscriptionEndedPopUp(true);
+            }
+          } else {
+            setReviewPopShow(true);
+          }
+        }
+      }
+    } catch (err) {
+      showApiError(`/studentapis/fetch_user_detail`, err);
+      console.error("Error fetching user details:", err);
     }
   };
 
@@ -269,40 +380,39 @@ const handleTooltipToggle = (tooltipId) => {
   };
 
   // boosterResponseIsLoader
-
   const handleBoosterRedirect = async () => {
     setIsLoader(true);
     try {
-      const response = await axiosInstance.post(
-        "/test_generator/start_paa",
-        {
-          section_id: isBoostersectionId,
-          course_id: isBoostercourseId,
-          chapter_id: isBoosterchapterId,
-          topic_id: isBoostertopicId,
-          lu_ids: isBoosterlu_ids,
-          subject_name: isBoostersubjectName,
-          chapter_name: isBoosterchapterName,
-          topic_name: isBoosterheading,
-        }
-      );
+      const response = await axiosInstance.post("/test_generator/start_paa", {
+        section_id: isBoostersectionId,
+        course_id: isBoostercourseId,
+        chapter_id: isBoosterchapterId,
+        topic_id: isBoostertopicId,
+        lu_ids: isBoosterlu_ids,
+        subject_name: isBoostersubjectName,
+        chapter_name: isBoosterchapterName,
+        topic_name: isBoosterheading,
+      });
 
-      if (response.data.status === "Success") {
+      if (response?.data?.status?.toLowerCase() == "success") {
         localStorage.setItem("paa", JSON.stringify(response.data));
-        // setBoosterResponseIsLoader(false);
-        // Optional routing if needed:
-        // setIsBoosterPopupOpen(false);
-        // setIsLoader(false);
         router.push(`/student/booster?home=1&showstaticpopup=1`);
       }
     } catch (error) {
-      // setBoosterResponseIsLoader(false);
       setIsBoosterPopupOpen(false);
       setIsLoader(false);
+      showApiError(`/test_generator/start_paa`, error, {
+        section_id: isBoostersectionId,
+        course_id: isBoostercourseId,
+        chapter_id: isBoosterchapterId,
+        topic_id: isBoostertopicId,
+        lu_ids: isBoosterlu_ids,
+        subject_name: isBoostersubjectName,
+        chapter_name: isBoosterchapterName,
+        topic_name: isBoosterheading,
+      });
       console.error("Error starting PAA test:", error);
     }
-
-    
   };
 
   const handleProgressRedirect = () => {
@@ -336,23 +446,18 @@ const handleTooltipToggle = (tooltipId) => {
   };
 
   const handleQuestionRedirect = (status) => {
-
-
-if(status == 1){
-  setIsLoader(true);
-  router.push(
-    `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${heading}&chaptername=${chapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}&pagestatus=homequest&home=3&resourceValue=1`
-  )
-}else{
-  const userid = localStorage.getItem("user_id");
-    const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popType}`;
-    localStorage.removeItem(`quizResponses_${key}`);
-
-    setIsLoader(true);
-    router.push(`${testUrl}`);
-}
-    
-
+    if (status == 1) {
+      setIsLoader(true);
+      router.push(
+        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${heading}&chaptername=${chapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}&pagestatus=homequest&home=3&resourceValue=1`
+      );
+    } else {
+      const userid = localStorage.getItem("user_id");
+      const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popType}`;
+      localStorage.removeItem(`quizResponses_${key}`);
+      setIsLoader(true);
+      router.push(`${testUrl}`);
+    }
   };
 
   const handleCloseClaimShow = () => {
@@ -393,20 +498,51 @@ if(status == 1){
     }
   }, [reCallCard]);
 
-  // useEffect(() => {
-  //   if (isBoosterPopupOpen) {
-  //     const interval = setInterval(() => {
-  //       setProgress((oldProgress) => {
-  //         if (oldProgress >= 100) {
-  //           return 0; // Restart progress from 0 when it reaches 100
-  //         }
-  //         return Math.min(oldProgress + 2, 100);
-  //       });
-  //     }, 100); // Adjust speed of progress
+  useEffect(() => {
+    if (
+      userData &&
+      userData?.is_b2c === true &&
+      userData?.free === true &&
+      userData?.start_on !== null
+    ) {
+      const trialPeriodSeconds = 14 * 24 * 60 * 60; // 14 days in seconds
+      const startTimestamp = userData?.start_on * 1000; // convert to ms
+      const endTimestamp = startTimestamp + trialPeriodSeconds * 1000;
 
-  //     return () => clearInterval(interval); // Cleanup interval on unmount
-  //   }
-  // }, [isBoosterPopupOpen]);
+      const updateCountdown = () => {
+        const now = Date.now();
+        const timeLeft = endTimestamp - now;
+        const hoursLeft = timeLeft / (1000 * 60 * 60);
+
+        if (hoursLeft > 24) {
+          // More than 24 hours left, show days
+          const daysLeft = Math.ceil(timeLeft / (1000 * 60 * 60 * 24));
+          setTrialCountdown(`${daysLeft} Days Left`);
+          setShowCountdown(false);
+        } else if (timeLeft > 0) {
+          // Less than 24 hours left, show hh:mm:ss
+          const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+          const minutes = Math.floor(
+            (timeLeft % (1000 * 60 * 60)) / (1000 * 60)
+          );
+          const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+          setTrialCountdown(
+            `${hours.toString().padStart(2, "0")}:${minutes
+              .toString()
+              .padStart(2, "0")}:${seconds.toString().padStart(2, "0")} Left`
+          );
+          setShowCountdown(true);
+        } else {
+          setTrialCountdown("Trial Expired");
+          setShowCountdown(false);
+        }
+      };
+
+      updateCountdown();
+      let interval = setInterval(updateCountdown, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [userData]);
 
   // Handle outside click for all popups
   useEffect(() => {
@@ -414,13 +550,14 @@ if(status == 1){
       if (isLoader) {
         return;
       }
-
-      if (visibleTooltipId !== null && 
-        tooltipRef.current && 
+      if (
+        visibleTooltipId !== null &&
+        tooltipRef.current &&
         !tooltipRef.current.contains(event.target) &&
-        !buttonRef.current.contains(event.target)) {
-      setVisibleTooltipId(null);
-    }
+        !buttonRef.current.contains(event.target)
+      ) {
+        setVisibleTooltipId(null);
+      }
 
       // For regular popups (Readiness, Quest, Milestone, etc.)
       if (
@@ -498,21 +635,92 @@ if(status == 1){
     isBoosterPopupOpen,
     reviewPopClaimShow,
     isLoader,
-    visibleTooltipId
+    visibleTooltipId,
   ]);
 
-  const handleChapterRedirect = (chapterid,sectionid,courseid,chaptername,schoolid,subjectname) => {
+  const handleChapterRedirect = (
+    chapterid,
+    sectionid,
+    courseid,
+    chaptername,
+    schoolid,
+    subjectname
+  ) => {
     setIsLoader(true);
-    router.push(`/student/resources?chapterid=${chapterid}&sectionid=${sectionid}&courseid=${courseid}&chaptername=${chaptername}&home=1&schoolid=${schoolid}&subjectname=${subjectname}`);
+    router.push(
+      `/student/resources?chapterid=${chapterid}&sectionid=${sectionid}&courseid=${courseid}&chaptername=${chaptername}&home=1&schoolid=${schoolid}&subjectname=${subjectname}`
+    );
   };
 
   return (
     <div className="mainContent">
+      {/* Fixed Trial Banner */}
+      {userData &&
+        userData?.is_b2c == true &&
+        userData?.free == true &&
+        userData?.subscription_id == null && (
+          <div className="fixed-trial-banner">
+            <div className="trial-banner-container">
+              <div className="trial-banner-left">
+                <Image
+                  src={FreeTrialHomebanner}
+                  alt="Free Trial"
+                  width={80}
+                  height={80}
+                />
+                <div className="trial-text">
+                  <h3>Free Trial Active</h3>
+                  <p>Limited Content Available</p>
+                </div>
+              </div>
+              <div className="trial-banner-right">
+                {/* <p>14 Days Left</p> */}
+                <p>{trialCountdown}</p>
+                <button
+                  className="cancel-btn"
+                  onClick={() => {
+                    // Find highest plan (assume yearly > half_yearly > quarterly)
+                    const plans =
+                      isSubscriptionsData?.data?.available_plans || [];
+                    let highestPlan = "yearly";
+                    if (plans.length) {
+                      const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+                      highestPlan =
+                        plans
+                          .slice()
+                          .sort(
+                            (a, b) =>
+                              (order[b.name] || 0) - (order[a.name] || 0)
+                          )[0]?.name || "yearly";
+                    }
+                    setSelectedPlan(highestPlan);
+                    setIsSubscriptionsPopup(true);
+                  }}
+                  style={{ fontSize: "12px", width: "120px" }}
+                >
+                  Subscribe Now
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
       {chapterData && chapterData.data && chapterData.data.chapter_data ? (
         chapterData.data.chapter_data.map((chapter) => (
-          console.log("chapter", chapter),
           <div key={chapter.chapter_id}>
-            <div className="sticky" id={chapter.chapter_id}>
+            <div
+              className="sticky"
+              style={{
+                top:
+                  userData &&
+                  userData?.is_b2c == true &&
+                  userData?.free == true &&
+                  userData?.subscription_id == null
+                    ? "120px"
+                    : undefined,
+              }}
+              id={chapter.chapter_id}
+            >
               <div className="progress-head">
                 <div
                   className="progress-head-icon"
@@ -527,30 +735,142 @@ if(status == 1){
                   />
                 </div>
                 <div className="progress-details">
-                  <div className="progress-info" style={{width:"50%"}}>
-                    <span >{chapter.chapter_name}</span>
-                    <p>
-                      {chapter.chapter_id > 0
-                        ? chapter.due_date
-                        : chapter.chapter_dec}
-                    </p>
+                  <div className="progress-info std-progresshead">
+                    <span>
+                      {userData?.is_b2c == true
+                        ? chapter.chapter_id > 0
+                          ? chapter.chapter_name
+                          : "Start your next chapter"
+                        : chapter.chapter_name}
+                    </span>
+                    {userData?.is_b2c == true ? (
+                      <p>{chapter.chapter_id > 0 ? null : null}</p>
+                    ) : (
+                      <p>
+                        {chapter.chapter_id > 0
+                          ? chapter.due_date
+                          : chapter.chapter_dec}
+                      </p>
+                    )}
                   </div>
 
-
-                  <div style={{ display: "flex", gap: "10px" , width:"45%"}}>
-
-                    <div className="chapter-info" style={{width:"82%"}}>
-                      <button className="previous-chapter-btn">
-                        {chapter.status.charAt(0).toUpperCase() +
-                          chapter.status.slice(1) ==
-                        "Completed"
-                          ? "Previous"
-                          : chapter.status.charAt(0).toUpperCase() +
-                              chapter.status.slice(1) ==
-                            "Upcoming"
-                          ? "Upcoming"
-                          : "Ongoing"}
-                      </button>
+                  <div className="std-progress-mainheadbar">
+                    <div className="chapter-info" style={{ width: "82%" }}>
+                      {userData?.is_b2c === true ? (
+                        // For B2C users, show only "Start Chapter" for upcoming chapters
+                        chapter.status &&
+                        chapter.status.toLowerCase() === "upcoming" && (
+                          <button
+                            className="understood-btn"
+                            style={{
+                              cursor: "pointer",
+                              width: "70%",
+                            }}
+                            onClick={() => {
+                              router.push(
+                                `/student/progress?courseid=${chapter.course_id}`
+                              );
+                            }}
+                          >
+                            Start Chapter
+                          </button>
+                        )
+                      ) : (
+                        // For non-B2C users, keep existing logic
+                        <button
+                          className={
+                            chapter.status &&
+                            chapter.status.toLowerCase() === "upcoming" &&
+                            userData?.is_b2c === true
+                              ? "understood-btn"
+                              : "previous-chapter-btn"
+                          }
+                          style={{
+                            cursor:
+                              chapter.status &&
+                              chapter.status.toLowerCase() === "upcoming" &&
+                              userData?.is_b2c === true
+                                ? "pointer"
+                                : "default",
+                            width:
+                              chapter.status &&
+                              chapter.status.toLowerCase() === "upcoming" &&
+                              userData?.is_b2c === true
+                                ? "70%"
+                                : undefined,
+                          }}
+                          onClick={() => {
+                            // For B2C users, if status is upcoming, redirect to progress
+                            if (
+                              userData?.is_b2c === true &&
+                              chapter.status &&
+                              chapter.status.toLowerCase() === "upcoming"
+                            ) {
+                              router.push(
+                                `/student/progress?courseid=${chapter.course_id}`
+                              );
+                            }
+                          }}
+                        >
+                          {(() => {
+                            const status = chapter.status
+                              ? chapter.status.toLowerCase()
+                              : "";
+                            if (status === "completed") return "Previous";
+                            if (status === "upcoming") return "Upcoming";
+                            return "Ongoing";
+                          })()}
+                        </button>
+                      )}
+                      {/* <button
+                        className={
+                          chapter.status &&
+                          chapter.status.toLowerCase() === "upcoming" &&
+                          userData?.is_b2c === true
+                            ? "understood-btn"
+                            : "previous-chapter-btn"
+                        }
+                        style={{
+                          cursor:
+                            chapter.status &&
+                            chapter.status.toLowerCase() === "upcoming" &&
+                            userData?.is_b2c === true
+                              ? "pointer"
+                              : "default",
+                          width:
+                            chapter.status &&
+                            chapter.status.toLowerCase() === "upcoming" &&
+                            userData?.is_b2c === true
+                              ? "70%"
+                              : undefined,
+                        }}
+                        onClick={() => {
+                          // For B2C users, if status is upcoming, redirect to progress
+                          if (
+                            userData?.is_b2c === true &&
+                            chapter.status &&
+                            chapter.status.toLowerCase() === "upcoming"
+                          ) {
+                            router.push(
+                              `/student/progress?courseid=${chapter.course_id}`
+                            );
+                          }
+                        }}
+                      >
+                        {(() => {
+                          const status = chapter.status
+                            ? chapter.status.toLowerCase()
+                            : "";
+                          if (status === "completed") return "Previous";
+                          if (
+                            status === "upcoming" &&
+                            userData?.is_b2c === true
+                          )
+                            return "Start Chapter";
+                          if (status === "upcoming") return "Upcoming";
+                          return "Ongoing";
+                        })()}
+                      </button> */}
                       <div
                         style={{
                           display: "flex",
@@ -590,36 +910,28 @@ if(status == 1){
                     </div>
 
                     {chapter.status.toLowerCase() !== "upcoming" && (
-                <button 
-                  className="resource-btn" 
-                  onClick={() => handleChapterRedirect(
-                    chapter.chapter_id,
-                    chapter.section_id,
-                    chapter.course_id,
-                    chapter.chapter_name,
-                    chapter.school_id,
-                    chapter.subject_name,
-                  )}
-                >
-                    <Image
-                      src={Resourcebox}
-                      width={40}
-                      height={40}
-                      alt="Resource Icon"
-                    />
-                  </button>
-                )}
-                    {/* <button className="resource-btn" onClick={() => handleChapterRedirect(chapter.chapter_id,chapter.section_id,chapter.course_id,chapter.chapter_name)}>
-                      <Image
-                        src={Resourcebox}
-                        width={40}
-                        height={40}
-                        alt="Image"
-                      />
-                    </button> */}
-              
+                      <button
+                        className="resource-btn"
+                        onClick={() =>
+                          handleChapterRedirect(
+                            chapter.chapter_id,
+                            chapter.section_id,
+                            chapter.course_id,
+                            chapter.chapter_name,
+                            chapter.school_id,
+                            chapter.subject_name
+                          )
+                        }
+                      >
+                        <Image
+                          src={Resourcebox}
+                          width={40}
+                          height={40}
+                          alt="Resource Icon"
+                        />
+                      </button>
+                    )}
                   </div>
-               
                 </div>
               </div>
             </div>
@@ -627,73 +939,94 @@ if(status == 1){
             {chapter.crq && chapter.crq.length > 0 && (
               <div className="stage">
                 <div className={isTopSvg ? "stage-icon1" : "stage-icon2"}>
-
-                  <div style={{ fontSize: '12px', cursor: 'pointer' }}
-                      // onClick={chapter.chapter_id == -1 ? handleTooltipToggle : null}
-                      onClick={chapter.chapter_id == -1 ? () => handleTooltipToggle(`tooltip-readiness-${chapter.chapter_id}`) : null}>
-                      <div className="locktooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
-                  <span
-                    onClick={() =>
-                      handleIconClick(
-                        "Readiness",
-                        chapter.chapter_name,
-                        chapter.chapter_id == -1 ? -1 : chapter.crq[0].is_open,
-                        chapter.chapter_id == -1
-                          ? -1
-                          : chapter.crq[0].reward_awarded,
-                        chapter.crq[0].is_submit,
-                        chapter.school_id,
-                        chapter.chapter_id,
-                        chapter.section_id,
-                        chapter.course_id,
-                        0,
-                        chapter.crq[0].no_of_correct,
-                        chapter.crq[0].total_question,
-                        chapter.crq[0].percentage,
-                        chapter.crq_locked,
-                        chapter.crq[0].required_gem,
-                        chapter.chapter_name,
-                        chapter.subject_name,
-                        [],
-                        0
-                      )
+                  <div
+                    style={{ fontSize: "12px", cursor: "pointer" }}
+                    onClick={
+                      chapter.chapter_id == -1
+                        ? () =>
+                            handleTooltipToggle(
+                              `tooltip-readiness-${chapter.chapter_id}`
+                            )
+                        : null
                     }
-                    id={`${chapter.chapter_id}1`}
                   >
-                    <Image
-                      src={chapter.crq[0].icon}
-                      width={70}
-                      height={70}
-                      alt="Image"
-                      className="progress-icon responsive-img2"
-                    />
-                  </span>
+                    <div
+                      className="locktooltip-container-click"
+                      style={{ marginRight: "5px" }}
+                      ref={buttonRef}
+                    >
+                      <span
+                        onClick={() =>
+                          handleIconClick(
+                            "Readiness",
+                            chapter.chapter_name,
+                            chapter.chapter_id == -1
+                              ? -1
+                              : chapter.crq[0].is_open,
+                            chapter.chapter_id == -1
+                              ? -1
+                              : chapter.crq[0].reward_awarded,
+                            chapter.crq[0].is_submit,
+                            chapter.school_id,
+                            chapter.chapter_id,
+                            chapter.section_id,
+                            chapter.course_id,
+                            0,
+                            chapter.crq[0].no_of_correct,
+                            chapter.crq[0].total_question,
+                            chapter.crq[0].percentage,
+                            chapter.crq_locked,
+                            chapter.crq[0].required_gem,
+                            chapter.chapter_name,
+                            chapter.subject_name,
+                            [],
+                            0
+                          )
+                        }
+                        id={`${chapter.chapter_id}1`}
+                      >
+                        <Image
+                          src={chapter.crq[0].icon}
+                          width={70}
+                          height={70}
+                          alt="Image"
+                          className="progress-icon responsive-img2"
+                        />
+                      </span>
 
-				{/* {isTooltipVisible && ( */}
-        {visibleTooltipId === `tooltip-readiness-${chapter.chapter_id}` && (
-                          <div className={isTopSvg ? "locktooltip-click1" : "locktooltip-click2"} ref={tooltipRef}>
-                            <div
-                              style={{
-                                display: 'flex',
-                                alignItems: 'flex-start',
-                                flexDirection: 'row',
-                                gap:'5px'
-                              }}
-                            >
-                              <Image src={TooltipLock}
-                                alt="Issue"
-                                width={50}
-                                height={50}
-                              />
-                              <div className="locktooltip-content">
-                                <h5>Readiness</h5>
-                                <p>Stay tuned! This quiz will unlock soon.</p>
-                              </div>
+                      {visibleTooltipId ===
+                        `tooltip-readiness-${chapter.chapter_id}` && (
+                        <div
+                          className={
+                            isTopSvg
+                              ? "locktooltip-click1"
+                              : "locktooltip-click2"
+                          }
+                          ref={tooltipRef}
+                        >
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "flex-start",
+                              flexDirection: "row",
+                              gap: "5px",
+                            }}
+                          >
+                            <Image
+                              src={TooltipLock}
+                              alt="Issue"
+                              width={50}
+                              height={50}
+                            />
+                            <div className="locktooltip-content">
+                              <h5>Readiness</h5>
+                              <p>Stay tuned! This quiz will unlock soon.</p>
                             </div>
                           </div>
-                        )}
-                      </div>
+                        </div>
+                      )}
                     </div>
+                  </div>
                   <p>{chapter.crq[0].module_name}</p>{" "}
                 </div>
                 <Image
@@ -739,147 +1072,116 @@ if(status == 1){
                             style={{ top: index === 0 ? "0px" : "-40px" }}
                           >
                             <div className={currentPath}>
-                              {/* <span
-                                onClick={() =>
-                                  handleIconClick(
-                                    // "Quest",
-                                    activity.module_name,
-                                    topic.name,
-                                    chapter.chapter_id === -1
-                                      ? -1
-                                      : activity.is_topic_open,
-                                    chapter.chapter_id === -1
-                                      ? -1
-                                      : activity.reward_awarded,
-                                    activity.is_topic_submit,
-                                    chapter.school_id,
-                                    chapter.chapter_id,
-                                    chapter.section_id,
-                                    chapter.course_id,
-                                    topic.id,
-                                    activity.no_of_correct,
-                                    activity.total_question,
-                                    activity.percentage,
-                                    false,
-                                    activity.required_gem,
-                                    chapter.chapter_name,
-                                    chapter.subject_name,
-                                    activity?.lu_ids ? activity?.lu_ids : []
-                                  )
-                                }
-                                id={
-                                  activity.module_name == "Quest"
-                                    ? `${topic.id}1`
-                                    : `${topic.id}0`
+                              <div
+                                style={{ fontSize: "12px", cursor: "pointer" }}
+                                onClick={
+                                  chapter.chapter_id == -1
+                                    ? () =>
+                                        handleTooltipToggle(
+                                          `tooltip-activity-${topic.id}-${index}`
+                                        )
+                                    : null
                                 }
                               >
-                                {activity.module_name == "Quest" ? (
-                                  <Image
-                                    src={activity.icon}
-                                    width={70}
-                                    height={70}
-                                    className="progress-icon"
-                                    alt="Image"
-                                  />
-                                ) : (
-                                  <Image
-                                    src={activity.icon}
-                                    width={200}
-                                    height={70}
-                                    className="progress-icon"
-                                    alt="Image"
-                                    style={{
-                                      left: "-40px",
-                                      position: "relative",
-                                    }}
-                                  />
-                                )}
-                              </span> */}
+                                <div
+                                  className="locktooltip-container-click"
+                                  style={{ marginRight: "5px" }}
+                                  ref={buttonRef}
+                                >
+                                  <span
+                                    onClick={() =>
+                                      handleIconClick(
+                                        // "Quest",
+                                        activity.module_name,
+                                        topic.name,
+                                        chapter.chapter_id === -1
+                                          ? -1
+                                          : activity.is_topic_open,
+                                        chapter.chapter_id === -1
+                                          ? -1
+                                          : activity.reward_awarded,
+                                        activity.is_topic_submit,
+                                        chapter.school_id,
+                                        chapter.chapter_id,
+                                        chapter.section_id,
+                                        chapter.course_id,
+                                        topic.id,
+                                        activity.no_of_correct,
+                                        activity.total_question,
+                                        activity.percentage,
+                                        false,
+                                        activity.required_gem,
+                                        chapter.chapter_name,
+                                        chapter.subject_name,
+                                        activity?.lu_ids
+                                          ? activity?.lu_ids
+                                          : [],
+                                        activity?.version
+                                          ? activity?.version
+                                          : 0
+                                      )
+                                    }
+                                    id={
+                                      activity.module_name == "Quest"
+                                        ? `${topic.id}1`
+                                        : `${topic.id}0`
+                                    }
+                                  >
+                                    {activity.module_name == "Quest" ? (
+                                      <Image
+                                        src={activity.icon}
+                                        width={70}
+                                        height={70}
+                                        className="progress-icon responsive-img2"
+                                        alt="Image"
+                                      />
+                                    ) : (
+                                      <Image
+                                        src={activity.icon}
+                                        width={200}
+                                        height={70}
+                                        className="progress-icon responsive-img3"
+                                        alt="Image"
+                                      />
+                                    )}
+                                  </span>
 
-<div style={{ fontSize: '12px', cursor: 'pointer' }}
-                      // onClick={chapter.chapter_id == -1 ? handleTooltipToggle : null}
-                      onClick={chapter.chapter_id == -1 ? () => handleTooltipToggle(`tooltip-activity-${topic.id}-${index}`) : null}
-                      >
-                      <div className="locktooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
-                  <span
-                                onClick={() =>
-                                  handleIconClick(
-                                    // "Quest",
-                                    activity.module_name,
-                                    topic.name,
-                                    chapter.chapter_id === -1
-                                      ? -1
-                                      : activity.is_topic_open,
-                                    chapter.chapter_id === -1
-                                      ? -1
-                                      : activity.reward_awarded,
-                                    activity.is_topic_submit,
-                                    chapter.school_id,
-                                    chapter.chapter_id,
-                                    chapter.section_id,
-                                    chapter.course_id,
-                                    topic.id,
-                                    activity.no_of_correct,
-                                    activity.total_question,
-                                    activity.percentage,
-                                    false,
-                                    activity.required_gem,
-                                    chapter.chapter_name,
-                                    chapter.subject_name,
-                                    activity?.lu_ids ? activity?.lu_ids : [],
-                                    activity?.version ? activity?.version : 0
-                                  )
-                                }
-                                id={
-                                  activity.module_name == "Quest"
-                                    ? `${topic.id}1`
-                                    : `${topic.id}0`
-                                }
-                              >
-                                {activity.module_name == "Quest" ? (
-                                  <Image
-                                    src={activity.icon}
-                                    width={70}
-                                    height={70}
-                                    className="progress-icon responsive-img2"
-                                    alt="Image"
-                                  />
-                                ) : (
-                                  <Image
-                                    src={activity.icon}
-                                    width={200}
-                                    height={70}
-                                    className="progress-icon responsive-img3"
-                                    alt="Image"
-                                  />
-                                )}
-                              </span>
-
-				{/* {isTooltipVisible && ( */}
-        {visibleTooltipId === `tooltip-activity-${topic.id}-${index}` && (
-                          <div className={currentPath == "stage-icon1" ? "locktooltip-click1" : "locktooltip-click2"} ref={tooltipRef}>
-                            <div
-                              style={{
-                                display: 'flex',
-                                alignItems: 'flex-start',
-                                flexDirection: 'row',
-                                gap:'5px'
-                              }}
-                            >
-                              <Image src={TooltipLock}
-                                alt="Issue"
-                                width={50}
-                                height={50}
-                              />
-                              <div className="locktooltip-content">
-                                <h5>Quest</h5>
-                                <p>Stay tuned! This quiz will unlock soon.</p>
+                                  {visibleTooltipId ===
+                                    `tooltip-activity-${topic.id}-${index}` && (
+                                    <div
+                                      className={
+                                        currentPath == "stage-icon1"
+                                          ? "locktooltip-click1"
+                                          : "locktooltip-click2"
+                                      }
+                                      ref={tooltipRef}
+                                    >
+                                      <div
+                                        style={{
+                                          display: "flex",
+                                          alignItems: "flex-start",
+                                          flexDirection: "row",
+                                          gap: "5px",
+                                        }}
+                                      >
+                                        <Image
+                                          src={TooltipLock}
+                                          alt="Issue"
+                                          width={50}
+                                          height={50}
+                                        />
+                                        <div className="locktooltip-content">
+                                          <h5>Quest</h5>
+                                          <p>
+                                            Stay tuned! This quiz will unlock
+                                            soon.
+                                          </p>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
                               <p>
                                 {activity.module_name == "Quest"
                                   ? activity.module_name
@@ -907,64 +1209,81 @@ if(status == 1){
                 </div>
                 <div className="stage">
                   <div className={isTopSvg ? "stage-icon1" : "stage-icon2"}>
-
-<div style={{ fontSize: '12px', cursor: 'pointer' }}
-                      // onClick={chapter.chapter_id == -1 ? handleTooltipToggle : null}
-                      onClick={chapter.chapter_id == -1 ? () => handleTooltipToggle(`tooltip-milestone-${chapter.chapter_id}`) : null}
-                      >
-                      <div className="locktooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
-                           
-
- <span
-                      onClick={() =>
-                        handleIconClick(
-                          "Milestone",
-                          chapter.chapter_name,
-                          chapter.chapter_id == -1
-                            ? -1
-                            : chapter.clt[0].is_clt_open,
-                          chapter.chapter_id == -1
-                            ? -1
-                            : chapter.clt[0].reward_awarded,
-                          chapter.clt[0].is_clt_submit,
-                          chapter.school_id,
-                          chapter.chapter_id,
-                          chapter.section_id,
-                          chapter.course_id,
-                          0,
-                          chapter.clt[0].no_of_correct,
-                          chapter.clt[0].total_question,
-                          chapter.clt[0].percentage,
-                          chapter.clt_locked,
-                          chapter.clt[0].required_gem,
-                          chapter.chapter_name,
-                          chapter.subject_name,
-                          [],
-                          0
-                        )
+                    <div
+                      style={{ fontSize: "12px", cursor: "pointer" }}
+                      onClick={
+                        chapter.chapter_id == -1
+                          ? () =>
+                              handleTooltipToggle(
+                                `tooltip-milestone-${chapter.chapter_id}`
+                              )
+                          : null
                       }
-                      id={`${chapter.chapter_id}0`}
                     >
-                      <Image
-                        src={chapter.clt[0].icon}
-                        width={70}
-                        height={70}
-                        alt="Image"
-                        className="progress-icon responsive-img2"
-                      />
-                    </span>
+                      <div
+                        className="locktooltip-container-click"
+                        style={{ marginRight: "5px" }}
+                        ref={buttonRef}
+                      >
+                        <span
+                          onClick={() =>
+                            handleIconClick(
+                              "Milestone",
+                              chapter.chapter_name,
+                              chapter.chapter_id == -1
+                                ? -1
+                                : chapter.clt[0].is_clt_open,
+                              chapter.chapter_id == -1
+                                ? -1
+                                : chapter.clt[0].reward_awarded,
+                              chapter.clt[0].is_clt_submit,
+                              chapter.school_id,
+                              chapter.chapter_id,
+                              chapter.section_id,
+                              chapter.course_id,
+                              0,
+                              chapter.clt[0].no_of_correct,
+                              chapter.clt[0].total_question,
+                              chapter.clt[0].percentage,
+                              chapter.clt_locked,
+                              chapter.clt[0].required_gem,
+                              chapter.chapter_name,
+                              chapter.subject_name,
+                              [],
+                              0
+                            )
+                          }
+                          id={`${chapter.chapter_id}0`}
+                        >
+                          <Image
+                            src={chapter.clt[0].icon}
+                            width={70}
+                            height={70}
+                            alt="Image"
+                            className="progress-icon responsive-img2"
+                          />
+                        </span>
 
-                    {visibleTooltipId === `tooltip-milestone-${chapter.chapter_id}` && (
-                          <div className={isTopSvg ? "locktooltip-click1" : "locktooltip-click2"} ref={tooltipRef}>
+                        {visibleTooltipId ===
+                          `tooltip-milestone-${chapter.chapter_id}` && (
+                          <div
+                            className={
+                              isTopSvg
+                                ? "locktooltip-click1"
+                                : "locktooltip-click2"
+                            }
+                            ref={tooltipRef}
+                          >
                             <div
                               style={{
-                                display: 'flex',
-                                alignItems: 'flex-start',
-                                flexDirection: 'row',
-                                gap:'5px'
+                                display: "flex",
+                                alignItems: "flex-start",
+                                flexDirection: "row",
+                                gap: "5px",
                               }}
                             >
-                              <Image src={TooltipLock}
+                              <Image
+                                src={TooltipLock}
                                 alt="Issue"
                                 width={50}
                                 height={50}
@@ -986,20 +1305,6 @@ if(status == 1){
                     className="progress-show responsive-svg"
                     priority
                   />
-                  {/* {chapter.paa && chapter.paa.length > 0 && (
-                    <Image
-                      className={isTopSvg ? "magicright" : "magicleft"}
-                      src={MagicLamp}
-                      alt="Magic Lamp"
-                      style={{
-                        position: "relative",
-                        left: "-35%",
-                        top: "-15px",
-                        cursor: "pointer",
-                      }}
-                      onClick={() => handleIconClick("magicLamp")}
-                    />
-                  )} */}
                   {(isTopSvg = !isTopSvg)}
                 </div>
               </>
@@ -1009,7 +1314,6 @@ if(status == 1){
       ) : (
         <Loader />
       )}
-      {/* Popups Section - Add refs to each popup container */}
       {(showPopup.Readiness || showPopup.Milestone || showPopup.Quest) && (
         <div className="popup-overlay">
           <div className="popup-box" ref={modalRef}>
@@ -1187,81 +1491,262 @@ if(status == 1){
         </div>
       )}
 
-      {/* {isBoosterPopupOpen && (
-        <div className="popup-overlay">
-          <div
-            className="quiz-popup-box"
-            ref={boosterPopupRef}
-            style={{ width: "450px" }}
-          >
-            <h3 style={{ marginBottom: "20px" }}>
-              Hey Explorer, we are loading your progress for this topic:
-            </h3>
-            <p>{reviewTopicName}</p>
-            <div className="quiz-popup-btn" style={{ marginTop: "30px" }}>
-              <div className=" customProgressWrapper">
-                <div
-                  className="customProgressBar"
-                  style={{
-                    width: `${progress}%`,
-                  }}
-                >
-                  {/* {progress}% */}
-                {/* </div>
-              </div>
+      {isSubscriptionEndedPopUp && (
+        <div className="modal-overlay">
+          <div className="b2c-modalPopup">
+            <div className="popup-header">
+              <h2></h2>
+              <button
+                className="close-btn"
+                style={{ top: "0px" }}
+                onClick={() => {
+                  setIsSubscriptionEndedPopUp(false);
+                }}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <Image
+              src={SubscriptionEnded}
+              alt="PlantPopup"
+              style={{ marginTop: "30px" }}
+            />
+            <div className="popup-content">
+              <h3
+                style={{
+                  color: "#5E5E5E",
+                  marginBottom: "12px",
+                  fontSize: "21px",
+                  width: "95%",
+                  margin: "0 auto",
+                }}
+              >
+                Your subscription has ended!
+              </h3>
+              <p style={{ margin: "10px 0px" }}>
+                Subscribe to continue using AcadAlly.
+              </p>
+            </div>
+            <div className="popup-footer">
+              <button
+                className="understood-btn"
+                onClick={() => {
+                  // Find highest plan (assume yearly > half_yearly > quarterly)
+                  const plans =
+                    isSubscriptionsData?.data?.available_plans || [];
+                  let highestPlan = "yearly";
+                  if (plans.length) {
+                    const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+                    highestPlan =
+                      plans
+                        .slice()
+                        .sort(
+                          (a, b) => (order[b.name] || 0) - (order[a.name] || 0)
+                        )[0]?.name || "yearly";
+                  }
+                  setSelectedPlan(highestPlan);
+                  setIsSubscriptionsPopup(true);
+                  setIsSubscriptionEndedPopUp(false);
+                }}
+              >
+                Subscribe Now
+              </button>
             </div>
           </div>
         </div>
-      )} */}
+      )}
 
-{isBoosterPopupOpen && (
+      {freeTrialBtc && (
+        <div className="modal-overlay">
+          <div className="b2c-modalPopup">
+            <div className="popup-header">
+              <h2></h2>
+              <button
+                className="close-btn"
+                style={{ top: "0px" }}
+                onClick={() => setFreeTrialBtc(false)}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <Image
+              src={FreetrialON}
+              alt="PlantPopup"
+              style={{ marginTop: "30px" }}
+            />
+            <div className="popup-content">
+              <h3
+                style={{
+                  color: "#5E5E5E",
+                  marginBottom: "12px",
+                  fontSize: "21px",
+                  width: "95%",
+                  margin: "0 auto",
+                }}
+              >
+                You’re on a free trial and can attempt only 1 chapter per
+                subject.
+              </h3>
+              <p style={{ margin: "10px 0px" }}>
+                Subscribe to unlock the full experience
+              </p>
+            </div>
+            <div className="popup-footer">
+              <button
+                className="understood-btn"
+                onClick={() => {
+                  // Find highest plan (assume yearly > half_yearly > quarterly)
+                  const plans =
+                    isSubscriptionsData?.data?.available_plans || [];
+                  let highestPlan = "yearly";
+                  if (plans.length) {
+                    const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+                    highestPlan =
+                      plans
+                        .slice()
+                        .sort(
+                          (a, b) => (order[b.name] || 0) - (order[a.name] || 0)
+                        )[0]?.name || "yearly";
+                  }
+                  setSelectedPlan(highestPlan);
+                  setIsSubscriptionsPopup(true);
+                  setFreeTrialBtc(false);
+                }}
+              >
+                Subscribe Now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {showErrorPopup && (
+        <ErrorPopup
+          message={errorMessage}
+          onClose={() => setShowErrorPopup(false)}
+          onReportIssue={handleReportIssue}
+          loading={isLoaderApi}
+        />
+      )}
+      {freeTrialBtc1 && (
+        <div className="modal-overlay">
+          <div className="b2c-modalPopup">
+            <div className="popup-header">
+              <h2></h2>
+              <button
+                className="close-btn"
+                style={{ top: "0px" }}
+                onClick={() => setFreeTrialBtc1(false)}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <Image
+              src={FreetrialOFF}
+              alt="PlantPopup"
+              style={{ marginTop: "30px" }}
+            />
+            <div className="popup-content">
+              <h3
+                style={{
+                  color: "#5E5E5E",
+                  marginBottom: "12px",
+                  fontSize: "21px",
+                  width: "95%",
+                  margin: "0 auto",
+                }}
+              >
+                Your free trial has expired!
+              </h3>
+              <p style={{ margin: "10px 0px" }}>
+                Subscribe to continue using AcadAlly.
+              </p>
+            </div>
+            <div className="popup-footer">
+              <button
+                className="understood-btn"
+                onClick={() => {
+                  // Find highest plan (assume yearly > half_yearly > quarterly)
+                  const plans =
+                    isSubscriptionsData?.data?.available_plans || [];
+                  let highestPlan = "yearly";
+                  if (plans.length) {
+                    const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+                    highestPlan =
+                      plans
+                        .slice()
+                        .sort(
+                          (a, b) => (order[b.name] || 0) - (order[a.name] || 0)
+                        )[0]?.name || "yearly";
+                  }
+                  setSelectedPlan(highestPlan);
+                  setIsSubscriptionsPopup(true);
+                  setFreeTrialBtc1(false);
+                }}
+              >
+                Subscribe Now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isBoosterPopupOpen && (
         <div className="popup-overlay">
           <div
             className="booster-popup-box bg-gradian"
             ref={boosterPopupRef}
             style={{
               backgroundImage: `url('../images/studentimg/booster-gini-bg.png')`,
-              minWidth:'500',
-              minHeight:'450px'
+              minWidth: "500",
+              minHeight: "450px",
             }}
           >
-                  <Image
-                    src={JinnyLampbgImg}
-                    alt="Accuracy"
-                    width={200}
-                    height={200}
-                  />
-                  <div style={{width:'80%' , margin:'0 auto'}}>
-                  <h5 style={{ marginBottom: "20px" }}>
-                    {/* {isBoosterVersion == 2 
-                      ? "Take a moment to revisit your progress on the topic:"
-                      : "Launching your personalized journey to boost mastery of the topic"
-                    } */}
-                    Launching your personalized journey to boost mastery of the topic
-                  </h5>
-                    <p>{isBoosterheading}</p>
-                    <div className="popup-footer">
-                      <button className="understood-btn" onClick={() => handleBoosterRedirect()}
-                      >
-                      Let’s Go
-                      </button>
-                    </div>
-                  </div>
-            {/* <div className="quiz-popup-btn" style={{ marginTop: "30px" }}>
-              <div className=" customProgressWrapper">
-                <div
-                  className="customProgressBar"
-                  style={{
-                    width: `${progress}%`,
-                  }}
+            <Image
+              src={JinnyLampbgImg}
+              alt="Accuracy"
+              width={200}
+              height={200}
+            />
+            <div style={{ width: "80%", margin: "0 auto" }}>
+              <h5 style={{ marginBottom: "20px" }}>
+                Launching your personalized journey to boost mastery of the
+                topic
+              </h5>
+              <p>{isBoosterheading}</p>
+              <div className="popup-footer">
+                <button
+                  className="understood-btn"
+                  onClick={() => handleBoosterRedirect()}
                 >
-                </div>
+                  Let’s Go
+                </button>
               </div>
-            </div> */}
+            </div>
           </div>
         </div>
       )}
-      {isLoader ? <Loader /> : ""}
+
+      {isSubscriptionsPopup && (
+        <SubscriptionPopup
+          open={isSubscriptionsPopup}
+          onClose={() => setIsSubscriptionsPopup(false)}
+          plansData={isSubscriptionsData.data}
+          selectedPlan={selectedPlan}
+          onSelectPlan={handlePlanSelect}
+          // onPayNow={handlePayNow}
+          onPayNow={() => handlePayNow(selectedPlan, userData)}
+        />
+      )}
+
+      {subscribeSuccessfulPopup && planData && (
+        <SubscriptionSuccessPopup
+          open={subscribeSuccessfulPopup}
+          onClose={() => setSubscribeSuccessfulPopup(false)}
+          plan={planData} // pass the plan object for the bought plan
+          type="buy"
+        />
+      )}
+      {isLoader || isApiLoader ? <Loader /> : ""}
     </div>
   );
 };
@@ -1309,18 +1794,7 @@ const ReadinessPopupBox = ({
       <p>{subHeading}</p>
     </div>
     <div className="popup-footer">
-      <div style={{display:'flex', gap:'10px' , width:'100%'}}>
-        {/* <button className="next-btn" style={{width:'70px'}}>
-          <Image src={Resourcebox} alt="Discovery Coins" width={30} height={30} />
-        </button> */}
-
-{/* {popType == "Quest" && (
-        <button className="next-btn" style={{width:'70px'}} onClick={() => {
-            handleQuestionRedirect(1);
-          }}>
-          <Image src={Resourcebox} alt="Discovery Coins" width={30} height={30} />
-        </button>
-)} */}
+      <div style={{ display: "flex", gap: "10px", width: "100%" }}>
         <button
           onClick={() => {
             handleQuestionRedirect(0);
@@ -1330,7 +1804,8 @@ const ReadinessPopupBox = ({
           {requiredgem == false ? (
             <>
               Start (Use {startGems}{" "}
-              <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> )
+              <Image src={Gems} alt="Discovery Coins" width={20} height={20} />{" "}
+              )
             </>
           ) : (
             "Resume"
@@ -1508,7 +1983,6 @@ const PlantPopupBox = ({ handleClosePopup }) => (
 );
 
 const TreePopupBox = ({ handleClosePopup }) => (
-
   <>
     <div className="popup-header">
       <h2>Tree</h2>

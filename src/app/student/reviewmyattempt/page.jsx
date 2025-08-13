@@ -11,7 +11,6 @@ import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Accuracy from "../../../../public/images/studentimg/Accuracy.svg";
 import Time from "../../../../public/images/studentimg/Time.svg";
 import Correct from "../../../../public/images/studentimg/Correct.svg";
-import VideoCamera from "../../../../public/images/studentimg/VideoCamera.svg";
 import HexagonCheck from "../../../../public/images/studentimg/HexagonCheck.svg";
 import { useRouter, useSearchParams } from "next/navigation";
 import axiosInstance from "../../auth";
@@ -21,6 +20,8 @@ import { MathJax, MathJaxContext } from "better-react-mathjax";
 import DOMPurify from "dompurify";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
+import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 const Quiz = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -48,8 +49,8 @@ const Quiz = () => {
   const [reviewChapterName, setReviewChapterName] = useState("");
   const [reviewTopicName, setReviewTopicName] = useState("");
   const [reviewSubjectName, setReviewSubjectName] = useState("");
- const [resourceValue, setResourceValue] = useState(0);
-  const [pageStatus, setPageStatus] = useState('');
+  const [resourceValue, setResourceValue] = useState(0);
+  const [pageStatus, setPageStatus] = useState("");
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
   const sectionIdparam = searchParams.get("section_id");
@@ -77,8 +78,7 @@ const Quiz = () => {
     Topicparam && setReviewTopicName(Topicparam);
     Subjectparam && setReviewSubjectName(Subjectparam);
     resourceValueparam && setResourceValue(resourceValueparam);
-    pagestatusparam ? setPageStatus(pagestatusparam) : '';
-    
+    pagestatusparam ? setPageStatus(pagestatusparam) : "";
   }, [
     chapterIdparam,
     courseIdparam,
@@ -92,7 +92,7 @@ const Quiz = () => {
     chapterNameParam,
     Topicparam,
     Subjectparam,
-    resourceValueparam
+    resourceValueparam,
   ]);
 
   const [videoUrl, setVideoUrl] = useState("");
@@ -105,14 +105,52 @@ const Quiz = () => {
   });
   const [textareaValue, setTextareaValue] = useState("");
 
+  const [showErrorPopup, setShowErrorPopup] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoaderApi, setIsLoaderApi] = useState(false);
+
   // Hook for setting quizKey
+  const showApiError = (apiUrl, error, requestData = null) => {
+    console.log(error);
+    let msg = `API Error: ${apiUrl}`;
+    if (error?.response?.data?.message) {
+      msg += `\nMessage: ${error.response.data.message}`;
+    } else if (error?.message) {
+      msg += `\nMessage: ${error.message}`;
+    }
+    if (requestData) {
+      msg += `\nRequest Data: ${JSON.stringify(requestData)}`;
+    }
+    setErrorMessage(msg);
+    setShowErrorPopup(true);
+  };
+
+  const handleReportIssue = async (errorMessage) => {
+    setIsLoaderApi(true);
+    try {
+      await reportIssueApi({
+        studentData: studentData,
+        reportedQuestionId,
+        popupType,
+        reviewChapterName,
+        reviewTopicName,
+        reviewSubjectName,
+        description: errorMessage,
+      });
+      setShowErrorPopup(false);
+      router.push("/student");
+    } catch (error) {
+      console.error("Error submitting the issue:", error);
+    } finally {
+      setIsLoaderApi(false);
+    }
+  };
 
   useEffect(() => {
     const userid = localStorage.getItem("user_id");
     const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
     setQuizKey(key);
   }, [schoolId, topicId, chapterId, popupType]);
-
 
   // Hook for clearing quiz responses
   useEffect(() => {
@@ -144,6 +182,16 @@ const Quiz = () => {
             setData(response.data);
           }
         } catch (err) {
+          showApiError("studentapis/review_my_attempt", err, {
+            params: {
+              school_id: schoolId,
+              section_id: sectionId,
+              course_id: courseId,
+              test_type: popupType,
+              chapter_id: chapterId,
+              topic_id: topicId,
+            },
+          });
           setError(err.message);
         } finally {
           setLoading(false);
@@ -160,47 +208,33 @@ const Quiz = () => {
         const response = await axiosInstance.get(
           "studentapis/get_student_info"
         );
-        if (response.data.status === "Success") {
+        if (response?.data?.status?.toLowerCase() == "success") {
           setStudentData(response.data.data);
         }
       } catch (err) {
+        showApiError("studentapis/get_student_ifo", err);
         console.error("Error fetching student info:", err);
       }
     };
     fetchStudentInfo();
   }, []);
 
-  // Hook for MathJax re-rendering
   useEffect(() => {
-    // When using better-react-mathjax, typesetting is handled by the MathJaxContext
-    // We only need to manually trigger typesetting in special cases
-    // const timer = setTimeout(() => {
-    //   if (
-    //     window.MathJax &&
-    //     typeof window.MathJax.typesetPromise === "function"
-    //   ) {
-    //     window.MathJax.typesetPromise().catch((err) =>
-    //       console.error("MathJax typesetting failed:", err)
-    //     );
-    //   }
-    // }, 100); // Small delay to ensure content is rendered
+    const timer = setTimeout(() => {
+      const container = document.getElementById("mathjax-options-wrapper");
+      if (
+        container &&
+        window.MathJax &&
+        typeof window.MathJax.typesetPromise === "function"
+      ) {
+        window.MathJax.typesetPromise([container]).catch((err) =>
+          console.error("MathJax typesetting failed:", err)
+        );
+      }
+    }, 200); // Small delay to ensure content is rendered
 
-    // return () => clearTimeout(timer);
-    // When using better-react-mathjax, typesetting is handled by the MathJaxContext
-        // We only need to manually trigger typesetting in special cases
-
-        const timer = setTimeout(() => {
-          const container = document.getElementById("mathjax-options-wrapper");
-          if ( container && window.MathJax && typeof window.MathJax.typesetPromise === "function") {
-            window.MathJax.typesetPromise([container]).catch((err) =>
-              console.error("MathJax typesetting failed:", err)
-            );
-          }
-        }, 200); // Small delay to ensure content is rendered
-    
-        return () => clearTimeout(timer);
-
-  }, [currentQuestionIndex,showReportPopup,showSubmitPopup]);
+    return () => clearTimeout(timer);
+  }, [currentQuestionIndex, showReportPopup, showSubmitPopup]);
 
   // Process data after hooks
   let questions = [];
@@ -212,7 +246,7 @@ const Quiz = () => {
   }
 
   // Early return after all hooks
-  if (!questions.length) return <Loader />;
+  // if (!questions.length) return <Loader />;
 
   const handleNextQuestion = () => {
     if (currentQuestionIndex < questions.length - 1) {
@@ -241,12 +275,10 @@ const Quiz = () => {
           `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&status=${status}`
         );
       } else if (homeId == 3) {
-
         router.push(
           `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${reviewTopicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
-        )
-        
-      }else {
+        );
+      } else {
         router.push(
           `/student?courseId=${courseId}&chapterId=${redirectValue}&status=${status}`
         );
@@ -260,13 +292,6 @@ const Quiz = () => {
     setReportedQuestionId(currentQuestion.question_id);
     setShowReportPopup(true);
   };
-
-  const handleShowVideoClick = () => {
-    const currentQuestion = questions[currentQuestionIndex];
-    setVideoUrl(currentQuestion.url);
-    setShowVideoPopup(true);
-  };
-
   const handlePreviousQuestion = () => {
     if (currentQuestionIndex > 0) {
       setCurrentQuestionIndex(currentQuestionIndex - 1);
@@ -295,12 +320,10 @@ const Quiz = () => {
         `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`
       );
     } else if (homeId == 3) {
-
-
       router.push(
         `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${reviewTopicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
-      )
-    }else {
+      );
+    } else {
       router.back();
     }
   };
@@ -317,9 +340,6 @@ const Quiz = () => {
   };
 
   const handleSubmit = async () => {
-
-
-
     if (!textareaValue.trim()) {
       toast.error("Please describe the issue", {
         position: "bottom-center",
@@ -332,8 +352,6 @@ const Quiz = () => {
       });
       return;
     }
-
-
 
     setIsLoader(true);
     const selectedIssues = Object.keys(checkboxValues).filter(
@@ -395,28 +413,30 @@ const Quiz = () => {
       setShowReportPopup(false);
       setIsLoader(false);
       toast.success("Ticket Created Successfully!", {
-                    position: "bottom-center",
-                    autoClose: 5000,
-                    hideProgressBar: false,
-                    closeOnClick: true,
-                    pauseOnHover: true,
-                    draggable: true,
-                    progress: undefined,
-                    theme: "colored",
-                  });
-
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+      });
     } catch (error) {
       setIsLoader(false);
+      showApiError("/onboarding/add_ticket/", err, {
+        formData,
+      });
       toast.error(error, {
-              position: "bottom-center",
-              autoClose: 5000,
-              hideProgressBar: false,
-              closeOnClick: true,
-              pauseOnHover: true,
-              draggable: true,
-              progress: undefined,
-              theme: "colored",
-            });
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+      });
       console.error("Error submitting the issue:", error);
     }
   };
@@ -446,209 +466,84 @@ const Quiz = () => {
 
   return (
     <div id="mathjax-options-wrapper">
-    <MathJaxContext config={mathJaxConfig}>
-      <div className="quiz-container">
-        <div className="progress-head">
-          <div className="progress-head-icon">
-            <Image src={QuizIcon} alt="Readiness" className="progress-show" />
-          </div>
-          <div className="quizhead-container">
-            <div className="progress-info">
-              <span>
-                {data.data.test.quiz_type === "PE"
-                  ? "Quest"
-                  : popupType === "CLT"
-                  ? "Milestone"
-                  : popupType === "CRQ"
-                  ? "Readiness"
-                  : ""}
-              </span>
-              <p>{data.data.name}</p>
+      <MathJaxContext config={mathJaxConfig}>
+        <div className="quiz-container">
+          <div className="progress-head">
+            <div className="progress-head-icon">
+              <Image src={QuizIcon} alt="Readiness" className="progress-show" />
             </div>
-            <div className="chapter-info">
-              <button
-                onClick={() => setShowSubmitPopup(true)}
-                className="quit-btn"
-              >
-                <RxCross1 /> Quit
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="question-section">
-          <div className="question-section-header">
-            <div className="question-no-section">
-              {questions.map((question, index) => (
+            <div className="quizhead-container">
+              <div className="progress-info">
+                <span>
+                  {data?.data?.test?.quiz_type === "PE"
+                    ? "Quest"
+                    : popupType === "CLT"
+                    ? "Milestone"
+                    : popupType === "CRQ"
+                    ? "Readiness"
+                    : ""}
+                </span>
+                <p>{data?.data?.name}</p>
+              </div>
+              <div className="chapter-info">
                 <button
-                  key={index}
-                  className={`${
-                    question.answer === "wrong"
-                      ? "red"
-                      : question.answer === "correct"
-                      ? "green"
-                      : question.answer === "skip"
-                      ? "gray"
-                      : ""
-                  } ${index === currentQuestionIndex ? "active" : ""}`}
-                  onClick={() => setCurrentQuestionIndex(index)}
+                  onClick={() => setShowSubmitPopup(true)}
+                  className="quit-btn"
                 >
-                  {index + 1}
+                  <RxCross1 /> Quit
                 </button>
-              ))}
-            </div>
-            <div className="question-section-report dfa">
-              <p className="dfa" style={{ gap: "5px", margin: "0px" }}>
-                <MdOutlineWatchLater style={{ color: "#FF8A00" }} /> Time Spent
-                on this Question: {" "}
-                <span style={{ color: "#949494" }}>
-                  {questions[currentQuestionIndex].time}
-                </span>
-              </p>
-              <span onClick={handleReportClick} style={{ cursor: "pointer" }}>
-                <FiFlag style={{ color: "#FD6845" }} /> Report
-              </span>
+              </div>
             </div>
           </div>
-          <div className="question-box">
-            <div className="question">
-              <div className="question-segment">
-                <span className="question-segment-img">
-                  <Image
-                    src={reviewmyicon}
-                    width={40}
-                    height={40}
-                    alt="Coin Icon"
-                  />
-                </span>
-                <span>{questions[currentQuestionIndex].name}</span>
+
+          <div className="question-section">
+            <div className="question-section-header">
+              <div className="question-no-section">
+                {questions.map((question, index) => (
+                  <button
+                    key={index}
+                    className={`${
+                      question.answer === "wrong"
+                        ? "red"
+                        : question.answer === "correct"
+                        ? "green"
+                        : question.answer === "skip"
+                        ? "gray"
+                        : ""
+                    } ${index === currentQuestionIndex ? "active" : ""}`}
+                    onClick={() => setCurrentQuestionIndex(index)}
+                  >
+                    {index + 1}
+                  </button>
+                ))}
               </div>
-              {questions[currentQuestionIndex].question.map((qItem, index) => (
-                <React.Fragment key={index}>
-                  {qItem.type === "text" ? (
-                    questions[currentQuestionIndex].is_latex ? (
-                      <div
-                        style={{
-                          maxWidth: "100%",
-                          overflow: "hidden",
-                          whiteSpace: "normal",
-                          wordBreak: "break-word",
-                          display: "block",
-                          lineHeight: "1.5",
-                          padding: "5px",
-                          textAlign: "left",
-                        }}
-                      >
-                        <div
-                          className="questionreview"
-                          key={index}
-                          style={{ marginBottom: "5px" }}
-                        >
-                          <MathJax
-                            dangerouslySetInnerHTML={{ __html: qItem.content }}
-                          ></MathJax>
-                        </div>
-                      </div>
-                    ) : (
-                      <p
-                        dangerouslySetInnerHTML={{
-                          __html: DOMPurify.sanitize(qItem.content),
-                        }}
-                      />
-                    )
-                  ) : qItem.type === "image" && qItem.content ? (
-                    <Image
-                      src={qItem.content}
-                      width={200}
-                      height={200}
-                      alt="Question Image"
-                    />
-                  ) : null}
-                </React.Fragment>
-              ))}
-            </div>
-            <div className="options">
-              {Object.values(questions[currentQuestionIndex].options).map(
-                (option, index) => {
-                  const isCorrectAnswer =
-                    index === questions[currentQuestionIndex].correct_answer;
-                  const isUserAnswer = questions[currentQuestionIndex].answer;
-                  const isUserOption = questions[currentQuestionIndex].option;
-                  let labelClass = "";
-                  let labelWrongClass = "";
-                  if (isCorrectAnswer) {
-                    labelClass = "green-card";
-                    if (isUserAnswer === "correct") {
-                      labelClass += " correctanswer";
-                    }
-                  }
-                  if (isUserAnswer === "wrong" && isUserOption === index) {
-                    labelWrongClass = "red-card";
-                  }
-                  return (
-                    <div
-                      key={index}
-                      className={`option-card ${labelWrongClass} ${labelClass}`}
-                      style={{
-                        pointerEvents: "none",
-                        cursor: "not-allowed",
-                      }}
-                    >
-                      <span className="option-label-box">
-                        {String.fromCharCode(65 + index)}
-                      </span>
-                      {option.map((optionchild, optIndex) => (
-                        <div key={optIndex} className="option-text">
-                          {optionchild.type === "text" ? (
-                            questions[currentQuestionIndex].is_latex ? (
-                              <div
-                                className="optiontextreview"
-                                key={optIndex}
-                                style={{ marginBottom: "5px" }}
-                              >
-                                <MathJax
-                                  dangerouslySetInnerHTML={{
-                                    __html: optionchild.content,
-                                  }}
-                                ></MathJax>
-                              </div>
-                            ) : (
-                              <span
-                                className="option-text"
-                                dangerouslySetInnerHTML={{
-                                  __html: DOMPurify.sanitize(
-                                    optionchild.content
-                                  ),
-                                }}
-                              />
-                            )
-                          ) : optionchild.type === "image" &&
-                            optionchild.content ? (
-                            <Image
-                              src={optionchild.content}
-                              width={200}
-                              height={200}
-                              alt="Option Image"
-                            />
-                          ) : null}
-                        </div>
-                      ))}
-                    </div>
-                  );
-                }
-              )}
-            </div>
-            <div className="question-video">
-              <div className="quiz-popup-btn" style={{ margin: "0px" }}>
-                <div className="question-segment">
-                  <span className="question-video-img">
-                    <Image src={HexagonCheck} alt="Coin Icon" />
+              <div className="question-section-report dfa">
+                <p className="dfa" style={{ gap: "5px", margin: "0px" }}>
+                  <MdOutlineWatchLater style={{ color: "#FF8A00" }} /> Time
+                  Spent on this Question:{" "}
+                  <span style={{ color: "#949494" }}>
+                    {questions[currentQuestionIndex]?.time}
                   </span>
-                  <span style={{ color: "#5E5E5E" }}>Solution</span>
-                </div>
+                </p>
+                <span onClick={handleReportClick} style={{ cursor: "pointer" }}>
+                  <FiFlag style={{ color: "#FD6845" }} /> Report
+                </span>
               </div>
-              <div style={{ marginTop: "10px" }}>
-                {questions[currentQuestionIndex].correct_solution.map(
+            </div>
+            <div className="question-box">
+              <div className="question">
+                <div className="question-segment">
+                  <span className="question-segment-img">
+                    <Image
+                      src={reviewmyicon}
+                      width={40}
+                      height={40}
+                      alt="Coin Icon"
+                    />
+                  </span>
+                  <span>{questions[currentQuestionIndex]?.name}</span>
+                </div>
+                {questions[currentQuestionIndex]?.question?.map(
                   (qItem, index) => (
                     <React.Fragment key={index}>
                       {qItem.type === "text" ? (
@@ -665,7 +560,11 @@ const Quiz = () => {
                               textAlign: "left",
                             }}
                           >
-                            <div key={index} style={{ marginBottom: "5px" }}>
+                            <div
+                              className="questionreview"
+                              key={index}
+                              style={{ marginBottom: "5px" }}
+                            >
                               <MathJax
                                 dangerouslySetInnerHTML={{
                                   __html: qItem.content,
@@ -685,244 +584,387 @@ const Quiz = () => {
                           src={qItem.content}
                           width={200}
                           height={200}
-                          alt="Solution Image"
+                          alt="Question Image"
                         />
                       ) : null}
                     </React.Fragment>
                   )
                 )}
               </div>
+              <div className="options">
+                {/* {Object.values(questions[currentQuestionIndex]?.options)?.map(
+                (option, index) => { */}
+                {Array.isArray(questions) &&
+                  questions[currentQuestionIndex] &&
+                  questions[currentQuestionIndex].options &&
+                  Object.values(questions[currentQuestionIndex].options).map(
+                    (option, index) => {
+                      const isCorrectAnswer =
+                        index ===
+                        questions[currentQuestionIndex].correct_answer;
+                      const isUserAnswer =
+                        questions[currentQuestionIndex].answer;
+                      const isUserOption =
+                        questions[currentQuestionIndex].option;
+                      let labelClass = "";
+                      let labelWrongClass = "";
+                      if (isCorrectAnswer) {
+                        labelClass = "green-card";
+                        if (isUserAnswer === "correct") {
+                          labelClass += " correctanswer";
+                        }
+                      }
+                      if (isUserAnswer === "wrong" && isUserOption === index) {
+                        labelWrongClass = "red-card";
+                      }
+                      return (
+                        <div
+                          key={index}
+                          className={`option-card ${labelWrongClass} ${labelClass}`}
+                          style={{
+                            pointerEvents: "none",
+                            cursor: "not-allowed",
+                          }}
+                        >
+                          <span className="option-label-box">
+                            {String.fromCharCode(65 + index)}
+                          </span>
+                          {option.map((optionchild, optIndex) => (
+                            <div key={optIndex} className="option-text">
+                              {optionchild.type === "text" ? (
+                                questions[currentQuestionIndex].is_latex ? (
+                                  <div
+                                    className="optiontextreview"
+                                    key={optIndex}
+                                    style={{ marginBottom: "5px" }}
+                                  >
+                                    <MathJax
+                                      dangerouslySetInnerHTML={{
+                                        __html: optionchild.content,
+                                      }}
+                                    ></MathJax>
+                                  </div>
+                                ) : (
+                                  <span
+                                    className="option-text"
+                                    dangerouslySetInnerHTML={{
+                                      __html: DOMPurify.sanitize(
+                                        optionchild.content
+                                      ),
+                                    }}
+                                  />
+                                )
+                              ) : optionchild.type === "image" &&
+                                optionchild.content ? (
+                                <Image
+                                  src={optionchild.content}
+                                  width={200}
+                                  height={200}
+                                  alt="Option Image"
+                                />
+                              ) : null}
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    }
+                  )}
+              </div>
+              <div className="question-video">
+                <div className="quiz-popup-btn" style={{ margin: "0px" }}>
+                  <div className="question-segment">
+                    <span className="question-video-img">
+                      <Image src={HexagonCheck} alt="Coin Icon" />
+                    </span>
+                    <span style={{ color: "#5E5E5E" }}>Solution</span>
+                  </div>
+                </div>
+                <div style={{ marginTop: "10px" }}>
+                  {questions[currentQuestionIndex]?.correct_solution?.map(
+                    (qItem, index) => (
+                      <React.Fragment key={index}>
+                        {qItem.type === "text" ? (
+                          questions[currentQuestionIndex].is_latex ? (
+                            <div
+                              style={{
+                                maxWidth: "100%",
+                                overflow: "hidden",
+                                whiteSpace: "normal",
+                                wordBreak: "break-word",
+                                display: "block",
+                                lineHeight: "1.5",
+                                padding: "5px",
+                                textAlign: "left",
+                              }}
+                            >
+                              <div key={index} style={{ marginBottom: "5px" }}>
+                                <MathJax
+                                  dangerouslySetInnerHTML={{
+                                    __html: qItem.content,
+                                  }}
+                                ></MathJax>
+                              </div>
+                            </div>
+                          ) : (
+                            <p
+                              dangerouslySetInnerHTML={{
+                                __html: DOMPurify.sanitize(qItem.content),
+                              }}
+                            />
+                          )
+                        ) : qItem.type === "image" && qItem.content ? (
+                          <Image
+                            src={qItem.content}
+                            width={200}
+                            height={200}
+                            alt="Solution Image"
+                          />
+                        ) : null}
+                      </React.Fragment>
+                    )
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
-          <div className="button-section">
-            <button
-              className="prev-btn"
-              onClick={handlePreviousQuestion}
-              disabled={currentQuestionIndex === 0}
-            >
-              Previous Question
-            </button>
-            <button className="next-btn" onClick={handleNextQuestion}>
-              {currentQuestionIndex === questions.length - 1
-                ? "Finish Review"
-                : "Next Question"}
-            </button>
-          </div>
-        </div>
-        
-        {showSubmitPopup && (
-          <div className="popup-overlay">
-            <div className="quiz-popup-box" style={{ width: "350px" }}>
-              <h3>Quit ?</h3>
-              <p>Are you sure you want to quit?</p>
-              <div className="quiz-popup-btn">
-                <button
-                  onClick={() => setShowSubmitPopup(false)}
-                  className="cancel-btn"
-                >
-                  Cancel
-                </button>
-                <button onClick={handleSubmitQuiz} className="yes-btn">
-                  Yes
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-        {showResultPopup && (
-          <div className="popup-overlay">
-            <div
-              className="quiz-popup-box"
-              style={{ width: "450px", minHeight: "91vh" }}
-            >
-              <div style={{ display: "flex", justifyContent: "right" }}>
-                <div className="cod-1" style={{ width: "20%" }}>
-                  <Image src={Coin} alt="Coin Icon" width={20} height={20} />
-                  <span>1000</span>
-                </div>
-              </div>
-              <h3 style={{ color: "#FF8A00" }}>Quest Completed!</h3>
-              <p style={{ fontSize: "15px", fontWeight: "700" }}>
-                Rational numbers between two rational numbers and pattern
-                involving rational numbers
-              </p>
-              <Image
-                src={QuizCoin}
-                alt="Quiz Coin"
-                style={{ position: "relative", top: "-40px" }}
-              />
-              <div className="popup-middle">
-                <p>You’ve earned</p>
-                <p style={{ color: "#FF8A00" }}>
-                  <span>
-                    <Image
-                      src={Coin}
-                      alt="Readiness"
-                      className="progress-show"
-                      width={25}
-                      height={25}
-                    />
-                    +100
-                  </span>{" "}
-                  discovery coins.
-                </p>
-              </div>
-              <div
-                className="quest-multibox"
-                style={{ position: "relative", top: "-40px" }}
-              >
-                <div className="quest-multibox1">
-                  <Image src={Accuracy} alt="Accuracy" />
-                  <span>50%</span>
-                  <p>Accuracy</p>
-                </div>
-                <div className="quest-multibox2">
-                  <Image src={Correct} alt="Correct" />
-                  <span>4/8</span>
-                  <p>Correct</p>
-                </div>
-                <div className="quest-multibox3">
-                  <Image src={Time} alt="Time" />
-                  <span>4 min 5 sec</span>
-                  <p>Time spent</p>
-                </div>
-              </div>
+            <div className="button-section">
               <button
-                className="continue-btn"
-                style={{ width: "100%", position: "relative", top: "-10px" }}
+                className="prev-btn"
+                onClick={handlePreviousQuestion}
+                disabled={currentQuestionIndex === 0}
               >
-                Continue
+                Previous Question
+              </button>
+              <button className="next-btn" onClick={handleNextQuestion}>
+                {currentQuestionIndex === questions.length - 1
+                  ? "Finish Review"
+                  : "Next Question"}
               </button>
             </div>
           </div>
-        )}
-        {showVideoPopup && (
-          <div className="popup-overlay">
-            <div
-              className="quiz-popup-box"
-              style={{ minWidth: "800px", minHeight: "500px" }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  margin: "20px 0",
-                }}
-              >
-                <h6 style={{ fontSize: "18px" }}>Solution Video</h6>
-                <button
-                  onClick={() => setShowVideoPopup(false)}
-                  className="close-btn"
-                  style={{ position: "relative" }}
-                >
-                  <RxCross1 size={16} />
-                </button>
-              </div>
-              <div className="video-container">
-                <iframe
-                  width="100%"
-                  height="400px"
-                  src={videoUrl}
-                  frameBorder="0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
-            </div>
-          </div>
-        )}
-        {showReportPopup && (
-          <div className="popup-overlay">
-            <div className="report-popup-box">
-              <h3 className="reportheading">
-                Report an issue in this question
-              </h3>
-              <p className="report-subheading">
-                What is the issue?
-              </p>
-              <div className="report-issue-options">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={checkboxValues.typo_in_question}
-                    onChange={() => handleCheckboxChange("typo_in_question")}
-                  />{" "}
-                  There is a typo in this question
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={checkboxValues.wrong_answer}
-                    onChange={() => handleCheckboxChange("wrong_answer")}
-                  />{" "}
-                  The answer is wrong
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={checkboxValues.image_not_visible}
-                    onChange={() => handleCheckboxChange("image_not_visible")}
-                  />{" "}
-                  I can not see the image
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={checkboxValues.mistake_in_solution}
-                    onChange={() => handleCheckboxChange("mistake_in_solution")}
-                  />{" "}
-                  There is a mistake in the solution
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={checkboxValues.technical_issue}
-                    onChange={() => handleCheckboxChange("technical_issue")}
-                  />{" "}
-                  There is some tech issue
-                </label>
-              </div>
-              <div style={{ marginTop: "10px", textAlign: "left" }}>
-                <p>Describe the issue:</p>
-                <textarea
-                  value={textareaValue}
-                  onChange={handleTextareaChange}
-                  placeholder="Type here"
-                  rows="4"
-                  className="report-textarea"
-                />
-              </div>
-              <div className="quiz-popup-btn">
-                <button
-                  onClick={() => setShowReportPopup(false)}
-                  className="cancel-btn"
-                >
-                  Cancel
-                </button>
-                <button onClick={handleSubmit} className="yes-btn">
-                  Submit Issue
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
 
-         <ToastContainer
-                          position="bottom-center"
-                          autoClose={5000}
-                          hideProgressBar={false}
-                          newestOnTop={false}
-                          closeOnClick
-                          rtl={false}
-                          pauseOnFocusLoss
-                          draggable
-                          pauseOnHover
-                          theme="colored"
+          {showSubmitPopup && (
+            <div className="popup-overlay">
+              <div className="quiz-popup-box" style={{ width: "350px" }}>
+                <h3>Quit ?</h3>
+                <p>Are you sure you want to quit?</p>
+                <div className="quiz-popup-btn">
+                  <button
+                    onClick={() => setShowSubmitPopup(false)}
+                    className="cancel-btn"
+                  >
+                    Cancel
+                  </button>
+                  <button onClick={handleSubmitQuiz} className="yes-btn">
+                    Yes
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+          {showResultPopup && (
+            <div className="popup-overlay">
+              <div
+                className="quiz-popup-box"
+                style={{ width: "450px", minHeight: "91vh" }}
+              >
+                <div style={{ display: "flex", justifyContent: "right" }}>
+                  <div className="cod-1" style={{ width: "20%" }}>
+                    <Image src={Coin} alt="Coin Icon" width={20} height={20} />
+                    <span>1000</span>
+                  </div>
+                </div>
+                <h3 style={{ color: "#FF8A00" }}>Quest Completed!</h3>
+                <p style={{ fontSize: "15px", fontWeight: "700" }}>
+                  Rational numbers between two rational numbers and pattern
+                  involving rational numbers
+                </p>
+                <Image
+                  src={QuizCoin}
+                  alt="Quiz Coin"
+                  style={{ position: "relative", top: "-40px" }}
                 />
-      </div>
-      {isLoader && <Loader />}
-    </MathJaxContext>
+                <div className="popup-middle">
+                  <p>You’ve earned</p>
+                  <p style={{ color: "#FF8A00" }}>
+                    <span>
+                      <Image
+                        src={Coin}
+                        alt="Readiness"
+                        className="progress-show"
+                        width={25}
+                        height={25}
+                      />
+                      +100
+                    </span>{" "}
+                    discovery coins.
+                  </p>
+                </div>
+                <div
+                  className="quest-multibox"
+                  style={{ position: "relative", top: "-40px" }}
+                >
+                  <div className="quest-multibox1">
+                    <Image src={Accuracy} alt="Accuracy" />
+                    <span>50%</span>
+                    <p>Accuracy</p>
+                  </div>
+                  <div className="quest-multibox2">
+                    <Image src={Correct} alt="Correct" />
+                    <span>4/8</span>
+                    <p>Correct</p>
+                  </div>
+                  <div className="quest-multibox3">
+                    <Image src={Time} alt="Time" />
+                    <span>4 min 5 sec</span>
+                    <p>Time spent</p>
+                  </div>
+                </div>
+                <button
+                  className="continue-btn"
+                  style={{ width: "100%", position: "relative", top: "-10px" }}
+                >
+                  Continue
+                </button>
+              </div>
+            </div>
+          )}
+          {showVideoPopup && (
+            <div className="popup-overlay">
+              <div
+                className="quiz-popup-box"
+                style={{ minWidth: "800px", minHeight: "500px" }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    margin: "20px 0",
+                  }}
+                >
+                  <h6 style={{ fontSize: "18px" }}>Solution Video</h6>
+                  <button
+                    onClick={() => setShowVideoPopup(false)}
+                    className="close-btn"
+                    style={{ position: "relative" }}
+                  >
+                    <RxCross1 size={16} />
+                  </button>
+                </div>
+                <div className="video-container">
+                  <iframe
+                    width="100%"
+                    height="400px"
+                    src={videoUrl}
+                    frameBorder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {showErrorPopup && (
+            <ErrorPopup
+              message={errorMessage}
+              onClose={() => setShowErrorPopup(false)}
+              onReportIssue={handleReportIssue}
+              loading={isLoaderApi}
+            />
+          )}
+
+          {showReportPopup && (
+            <div className="popup-overlay">
+              <div className="report-popup-box">
+                <h3 className="reportheading">
+                  Report an issue in this question
+                </h3>
+                <p className="report-subheading">What is the issue?</p>
+                <div className="report-issue-options">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={checkboxValues.typo_in_question}
+                      onChange={() => handleCheckboxChange("typo_in_question")}
+                    />{" "}
+                    There is a typo in this question
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={checkboxValues.wrong_answer}
+                      onChange={() => handleCheckboxChange("wrong_answer")}
+                    />{" "}
+                    The answer is wrong
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={checkboxValues.image_not_visible}
+                      onChange={() => handleCheckboxChange("image_not_visible")}
+                    />{" "}
+                    I can not see the image
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={checkboxValues.mistake_in_solution}
+                      onChange={() =>
+                        handleCheckboxChange("mistake_in_solution")
+                      }
+                    />{" "}
+                    There is a mistake in the solution
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={checkboxValues.technical_issue}
+                      onChange={() => handleCheckboxChange("technical_issue")}
+                    />{" "}
+                    There is some tech issue
+                  </label>
+                </div>
+                <div style={{ marginTop: "10px", textAlign: "left" }}>
+                  <p>Describe the issue:</p>
+                  <textarea
+                    value={textareaValue}
+                    onChange={handleTextareaChange}
+                    placeholder="Type here"
+                    rows="4"
+                    className="report-textarea"
+                  />
+                </div>
+                <div className="quiz-popup-btn">
+                  <button
+                    onClick={() => setShowReportPopup(false)}
+                    className="cancel-btn"
+                  >
+                    Cancel
+                  </button>
+                  <button onClick={handleSubmit} className="yes-btn">
+                    Submit Issue
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <ToastContainer
+            position="bottom-center"
+            autoClose={5000}
+            hideProgressBar={false}
+            newestOnTop={false}
+            closeOnClick
+            rtl={false}
+            pauseOnFocusLoss
+            draggable
+            pauseOnHover
+            theme="colored"
+          />
+        </div>
+        {isLoader || (loading && <Loader />)}
+      </MathJaxContext>
     </div>
   );
 };

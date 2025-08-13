@@ -1,7 +1,10 @@
 "use client";
 import "../../../../public/style/student.css";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import SubscriptionPopup from "../../components/studentcomponent/modal/SubscriptionPopup";
+import { useRouter } from "next/navigation";
+import Loader from "../../components/studentcomponent/Loader";
 import { RxCross2 } from "react-icons/rx";
 import TopSvg from "../../../../public/images/studentimg/top-svg.svg";
 import BtmSvg from "../../../../public/images/studentimg/btm-svg.svg";
@@ -15,16 +18,95 @@ import Sapling from "../../../../public/images/studentimg/Sapling.svg";
 import Plant from "../../../../public/images/studentimg/Plant.svg";
 import Master from "../../../../public/images/studentimg/Master.svg";
 import Tree from "../../../../public/images/studentimg/Tree.svg";
-import ReadinessPopup from "../../../../public/images/studentimg/ReadinessPopup.svg";
-import QuestPopup from "../../../../public/images/studentimg/QuestPopup.svg";
-import MilestonePopup from "../../../../public/images/studentimg/MilestonePopup.svg";
 import SaplingPopup from "../../../../public/images/studentimg/SaplingPopup.svg";
 import PlantPopup from "../../../../public/images/studentimg/PlantPopup.svg";
 import TreePopup from "../../../../public/images/studentimg/TreePopup.svg";
 import MasterPopup from "../../../../public/images/studentimg/MasterPopup.svg";
 import BoosterPopup from "../../../../public/images/studentimg/BoosterPopup.svg";
+import FreeTrialHomebanner from "../../../../public/images/studentimg/FreeTrialHomebanner.svg";
+import axiosInstance from "../../auth";
+import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/SubscriptionSuccessPopup";
+import { useSubscriptionPayment } from "../../components/studentcomponent/studentapi/useSubscriptionPayment";
+import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
+import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+const MainContent = ({ courseId,studentId }) => {
+  const [isLoader, setIsLoader] = useState(false);
+  const router = useRouter();
+  const [userData, setUserData] = useState([]);
+  const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
+  const [reCallUserData, setReCallUserData] = useState(0);
+  const [selectedPlan, setSelectedPlan] = useState("yearly");
+  const [isSubscriptionsData, setIsSubscriptionsData] = useState([]);
+  const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] =
+    useState(false);
+  const [planData, setPlanData] = useState(null);
+const [trialCountdown, setTrialCountdown] = useState("");
+const [showCountdown, setShowCountdown] = useState(false);
+    const [showErrorPopup, setShowErrorPopup] = useState(false);
+    const [errorMessage, setErrorMessage] = useState("");
+    const [isLoaderApi, setIsLoaderApi] = useState(false);
 
-const MainContent = () => {
+      const showApiError = (apiUrl, error, requestData = null) => {
+        
+        let msg = `API Error: ${apiUrl}`;
+        if (error?.response?.data?.message) {
+          msg += `\nMessage: ${error.response.data.message}`;
+        } else if (error?.message) {
+          msg += `\nMessage: ${error.message}`;
+        } else if (error) {
+          msg += `\nResponse: ${error}`;
+        }
+        if (requestData) {
+          msg += `\nRequest Data: ${JSON.stringify(requestData)}`;
+        }
+        setErrorMessage(msg);
+        setShowErrorPopup(true);
+      };
+    
+      const handleReportIssue = async (errorMessage) => {
+        setIsLoaderApi(true);
+        try {
+          await reportIssueApi({
+            studentData: studentId,
+            reportedQuestionId: "001",
+            popupType: "001",
+            reviewChapterName: "001",
+            reviewTopicName: "001",
+            reviewSubjectName: courseId,
+            description: errorMessage,
+          });
+    
+          setShowErrorPopup(false);
+          // router.push("/student");
+          window.location.reload();
+        } catch (error) {
+          console.error("Error submitting the issue:", error);
+        } finally {
+          setIsLoaderApi(false);
+        }
+      };
+    
+
+  const { handlePayNow, isApiLoader } = useSubscriptionPayment({
+    onSuccess: (plan) => {
+      setPlanData(plan);
+      setSubscribeSuccessfulPopup(true);
+      setIsSubscriptionsPopup(false);
+    },
+    onError: (msg, endpoint, param = null) => {
+      showApiError(endpoint, msg, param);
+      console.error(endpoint, msg);
+    },
+    onUserUpdate: (user) => {
+      setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+    },
+    getPlans: () => isSubscriptionsData?.data?.available_plans || [],
+  });
+
+  const handlePlanSelect = (plan) => {
+    setSelectedPlan(plan);
+  };
+
   const [showPopup, setShowPopup] = useState({
     readiness: false,
     quest: false,
@@ -35,6 +117,100 @@ const MainContent = () => {
     tree: false,
     master: false,
   });
+
+  useEffect(() => {
+    // Only add if not already present
+    if (!document.getElementById("razorpay-sdk")) {
+      const script = document.createElement("script");
+      script.id = "razorpay-sdk";
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  }, []);
+
+  useEffect(() => {
+      if (
+        userData &&
+        userData?.is_b2c === true &&
+        userData?.free === true &&
+        userData?.start_on !== null
+      ) {
+        const trialPeriodSeconds = 14 * 24 * 60 * 60; // 14 days in seconds
+        const startTimestamp = userData?.start_on * 1000; // convert to ms
+        const endTimestamp = startTimestamp + trialPeriodSeconds * 1000;
+  
+        const updateCountdown = () => {
+          const now = Date.now();
+          const timeLeft = endTimestamp - now;
+          const hoursLeft = timeLeft / (1000 * 60 * 60);
+  
+          if (hoursLeft > 24) {
+            // More than 24 hours left, show days
+            const daysLeft = Math.ceil(timeLeft / (1000 * 60 * 60 * 24));
+            setTrialCountdown(`${daysLeft} Days Left`);
+            setShowCountdown(false);
+          } else if (timeLeft > 0) {
+            // Less than 24 hours left, show hh:mm:ss
+            const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+            const minutes = Math.floor(
+              (timeLeft % (1000 * 60 * 60)) / (1000 * 60)
+            );
+            const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+            setTrialCountdown(
+              `${hours.toString().padStart(2, "0")}:${minutes
+                .toString()
+                .padStart(2, "0")}:${seconds.toString().padStart(2, "0")} Left`
+            );
+            setShowCountdown(true);
+          } else {
+            setTrialCountdown("Trial Expired");
+            setShowCountdown(false);
+          }
+        };
+  
+        updateCountdown();
+        let interval = setInterval(updateCountdown, 1000);
+        return () => clearInterval(interval);
+      }
+    }, [userData]);
+
+  useEffect(() => {
+    const getUserData = () => {
+      try {
+        const storedData = localStorage.getItem("userData");
+        if (storedData) {
+          const parsedData = JSON.parse(storedData);
+          setUserData(parsedData);
+        }
+      } catch (error) {
+        console.error("Error loading user data:", error);
+      }
+    };
+
+    getUserData();
+  }, [reCallUserData]);
+  
+
+  const handleChapterClick = async (chapter) => {
+    setIsLoader(true);
+    router.push(`/student/progress?courseid=${courseId}`);
+  };
+
+  useEffect(() => {
+    const fetchPlans = async () => {
+      try {
+        const response = await axiosInstance.get("/studentapis/get_plans");
+        
+        setIsSubscriptionsData(response.data);
+      } catch (error) {
+        showApiError(`/studentapis/get_plans`, error);
+        console.error("Error fetching plans:", error);
+      }
+    };
+
+    fetchPlans();
+  }, [reCallUserData]);
 
   const handleIconClick = (popupType) => {
     setShowPopup({ ...showPopup, [popupType]: true });
@@ -86,21 +262,100 @@ const MainContent = () => {
       ...(nextPopupType ? { [nextPopupType]: true } : {}), // Open next popup if available
     }));
   };
-
   return (
     <div className="mainContent">
-      <div className="sticky">
+      {userData &&
+        userData.is_b2c == true &&
+        userData.free == true &&
+        userData.subscription_id == null && (
+          <div className="fixed-trial-banner">
+            <div className="trial-banner-container">
+              <div className="trial-banner-left">
+                <Image
+                  src={FreeTrialHomebanner}
+                  alt="Free Trial"
+                  width={80}
+                  height={80}
+                />
+                <div className="trial-text">
+                  <h3>Free Trial Active</h3>
+                  <p>Limited Content Available</p>
+                </div>
+              </div>
+              <div className="trial-banner-right">
+                <p>{trialCountdown}</p>
+                <button
+                  className="cancel-btn"
+                  style={{ fontSize: "12px", width: "120px" }}
+                  onClick={() => {
+                    // Find highest plan (assume yearly > half_yearly > quarterly)
+                    const plans =
+                      isSubscriptionsData?.data?.available_plans || [];
+                    let highestPlan = "yearly";
+                    if (plans.length) {
+                      const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+                      highestPlan =
+                        plans
+                          .slice()
+                          .sort(
+                            (a, b) =>
+                              (order[b.name] || 0) - (order[a.name] || 0)
+                          )[0]?.name || "yearly";
+                    }
+                    setSelectedPlan(highestPlan);
+                    setIsSubscriptionsPopup(true);
+                  }}
+                >
+                  Subscribe Now
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+      <div
+        className="sticky"
+        style={{
+          top:
+            userData &&
+            userData.is_b2c == true &&
+            userData.free == true &&
+            userData.subscription_id == null
+              ? "120px"
+              : undefined,
+        }}
+      >
         <div className="progress-head">
           <div className="progress-head-icon">
-            <Image src={Quiz} alt="Readiness" className="progress-show" width={30}
-            height={30} />
+            <Image
+              src={Quiz}
+              alt="Readiness"
+              className="progress-show"
+              width={30}
+              height={30}
+            />
           </div>
           <div>
             <span>Know your Quizzes</span>
-            <p>
-              Click on each icon to understand what they represent and how they
-              help your learning journey.
-            </p>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              <p>
+                Click on each icon to understand what they represent and how
+                they help your learning journey.
+              </p>
+              {userData?.is_b2c == true && (
+                <button
+                  className="cancel-btn"
+                  style={{
+                    width: "145px",
+                    fontSize: "12px",
+                    padding: "8px 10px",
+                  }}
+                  onClick={() => handleChapterClick()}
+                >
+                  Start Chapter
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -132,12 +387,13 @@ const MainContent = () => {
         <div className="stage">
           <div className="stage-icon2">
             <span onClick={() => handleIconClick("quest")}>
-              <Image 
-              src={Quest} 
-              alt="Quest" 
-              className="progress-icon responsive-img2" 
-              width={70}        
-              height={70}/>
+              <Image
+                src={Quest}
+                alt="Quest"
+                className="progress-icon responsive-img2"
+                width={70}
+                height={70}
+              />
             </span>
             <p>Quest</p>
           </div>
@@ -150,7 +406,12 @@ const MainContent = () => {
             <Image
               src={MagicLamp}
               alt="Magic Lamp"
-              style={{ position: "relative", left: "-35%", top: "-15px" , cursor:'pointer' }}
+              style={{
+                position: "relative",
+                left: "-35%",
+                top: "-15px",
+                cursor: "pointer",
+              }}
               onClick={() => handleIconClick("magicLamp")}
               width={200}
               height={70}
@@ -182,22 +443,48 @@ const MainContent = () => {
           />
         </div>
       </div>
-      <div className="sticky">
+      <div className="sticky"
+        style={{
+          top:
+            userData &&
+            userData.is_b2c == true &&
+            userData.free == true &&
+            userData.subscription_id == null
+              ? "120px"
+              : undefined,
+        }}
+      >
         <div className="progress-head">
           <div className="progress-head-icon">
-            <Image 
-            src={TreeIcon} 
-            alt="Readiness" 
-            className="progress-show" 
-            width={30}
-            height={30}/>
+            <Image
+              src={TreeIcon}
+              alt="Readiness"
+              className="progress-show"
+              width={30}
+              height={30}
+            />
           </div>
           <div>
             <span>Know your Progress</span>
-            <p>
-              Click on each icon to understand these growth stages and what they
-              represent in your learning journey.
-            </p>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              <p>
+                Click on each icon to understand these growth stages and what
+                they represent in your learning journey.
+              </p>
+              {userData?.is_b2c == true && (
+                <button
+                  className="cancel-btn"
+                  style={{
+                    width: "145px",
+                    fontSize: "12px",
+                    padding: "8px 10px",
+                  }}
+                  onClick={() => handleChapterClick()}
+                >
+                  Start Chapter
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -205,12 +492,13 @@ const MainContent = () => {
         <div className="stage">
           <div className="stage-icon1">
             <span onClick={() => handleIconClick("sapling")}>
-              <Image 
-              src={Sapling} 
-              alt="Sapling" 
-              className="progress-icon responsive-img2"
-              width={70}
-              height={70} />
+              <Image
+                src={Sapling}
+                alt="Sapling"
+                className="progress-icon responsive-img2"
+                width={70}
+                height={70}
+              />
             </span>
             <p>Beginner</p>
           </div>
@@ -223,12 +511,13 @@ const MainContent = () => {
         <div className="stage" style={{ top: "-40px" }}>
           <div className="stage-icon2">
             <span onClick={() => handleIconClick("plant")}>
-              <Image 
-              src={Plant} 
-              alt="Plant" 
-              className="progress-icon responsive-img2" 
-              width={70}
-              height={70}/>
+              <Image
+                src={Plant}
+                alt="Plant"
+                className="progress-icon responsive-img2"
+                width={70}
+                height={70}
+              />
             </span>
             <p>Developing</p>
           </div>
@@ -241,12 +530,13 @@ const MainContent = () => {
         <div className="stage" style={{ top: "-100px" }}>
           <div className="stage-icon1">
             <span onClick={() => handleIconClick("tree")}>
-              <Image 
-              src={Tree} 
-              alt="Tree" 
-              className="progress-icon responsive-img2" 
-              width={70}
-              height={70}/>
+              <Image
+                src={Tree}
+                alt="Tree"
+                className="progress-icon responsive-img2"
+                width={70}
+                height={70}
+              />
             </span>
             <p>Proficient</p>
           </div>
@@ -259,17 +549,48 @@ const MainContent = () => {
         <div className="stage" style={{ top: "-120px", left: "20px" }}>
           <div className="stage-icon2">
             <span onClick={() => handleIconClick("master")}>
-              <Image 
-              src={Master} 
-              alt="Master" 
-              className="progress-icon responsive-img2" 
-              width={70}
-              height={70}/>
+              <Image
+                src={Master}
+                alt="Master"
+                className="progress-icon responsive-img2"
+                width={70}
+                height={70}
+              />
             </span>
             <p>Master</p>
           </div>
         </div>
       </div>
+
+
+ {showErrorPopup && (
+          <ErrorPopup
+            message={errorMessage}
+            onClose={() => setShowErrorPopup(false)}
+            onReportIssue={handleReportIssue}
+            loading={isLoaderApi}
+          />
+        )}
+        
+      {isSubscriptionsPopup && (
+        <SubscriptionPopup
+          open={isSubscriptionsPopup}
+          onClose={() => setIsSubscriptionsPopup(false)}
+          plansData={isSubscriptionsData.data}
+          selectedPlan={selectedPlan}
+          onSelectPlan={handlePlanSelect}
+          onPayNow={() => handlePayNow(selectedPlan, userData)}
+        />
+      )}
+
+      {subscribeSuccessfulPopup && planData && (
+        <SubscriptionSuccessPopup
+          open={subscribeSuccessfulPopup}
+          onClose={() => setSubscribeSuccessfulPopup(false)}
+          plan={planData} // pass the plan object for the bought plan
+          type="buy"
+        />
+      )}
 
       {/* Popups Section */}
       {showPopup.readiness && (
@@ -277,7 +598,11 @@ const MainContent = () => {
       )}
       {showPopup.quest && <QuestPopupBox handleClosePopup={handleClosePopup} />}
       {showPopup.milestone && (
-        <MilestonePopupBox handleClosePopup={handleClosePopup} />
+        <MilestonePopupBox
+          handleClosePopup={handleClosePopup}
+          userData={userData}
+          handleChapterClick={handleChapterClick}
+        />
       )}
       {showPopup.magicLamp && (
         <MagicLampPopupBox handleClosePopup={handleClosePopup} />
@@ -288,8 +613,13 @@ const MainContent = () => {
       {showPopup.plant && <PlantPopupBox handleClosePopup={handleClosePopup} />}
       {showPopup.tree && <TreePopupBox handleClosePopup={handleClosePopup} />}
       {showPopup.master && (
-        <MasterPopupBox handleClosePopup={handleClosePopup} />
+        <MasterPopupBox
+          handleClosePopup={handleClosePopup}
+          userData={userData}
+          handleChapterClick={handleChapterClick}
+        />
       )}
+      {isApiLoader || isLoader ? <Loader /> : ""}
     </div>
   );
 };
@@ -357,11 +687,7 @@ const QuestPopupBox = ({ handleClosePopup }) => (
         </button>
       </div>
       <div className="notassignedpopupimg">
-        <Image
-          src={Quest}
-          alt="QuestPopup"
-          className="progress-popup-icon"
-        />
+        <Image src={Quest} alt="QuestPopup" className="progress-popup-icon" />
       </div>
       <div className="popup-content">
         <p>A Quest assesses your understanding of a topic. </p>
@@ -387,7 +713,11 @@ const QuestPopupBox = ({ handleClosePopup }) => (
 {
   /* Milestone Popup */
 }
-const MilestonePopupBox = ({ handleClosePopup }) => (
+const MilestonePopupBox = ({
+  handleClosePopup,
+  userData,
+  handleChapterClick,
+}) => (
   <div className="popup-overlay">
     <div className="popup-box">
       <div className="popup-header">
@@ -417,10 +747,14 @@ const MilestonePopupBox = ({ handleClosePopup }) => (
       </div>
       <div className="popup-footer">
         <button
-          onClick={() => handleClosePopup("milestone")}
+          onClick={() => {
+            userData?.is_b2c == false
+              ? handleClosePopup("milestone")
+              : handleChapterClick();
+          }}
           className="understood-btn"
         >
-          I Understand
+          {userData?.is_b2c == false ? "I Understand " : "Start Chapter"}
         </button>
         <div className="three-dots">
           <div className="dot"></div>
@@ -644,7 +978,7 @@ const TreePopupBox = ({ handleClosePopup }) => (
 {
   /* Proficient Popup */
 }
-const MasterPopupBox = ({ handleClosePopup }) => (
+const MasterPopupBox = ({ handleClosePopup, userData, handleChapterClick }) => (
   <div className="popup-overlay">
     <div className="popup-box">
       <div className="popup-header">
@@ -676,10 +1010,14 @@ const MasterPopupBox = ({ handleClosePopup }) => (
       </div>
       <div className="popup-footer">
         <button
-          onClick={() => handleClosePopup("master")}
+          onClick={() => {
+            userData?.is_b2c == false
+              ? handleClosePopup("master")
+              : handleChapterClick();
+          }}
           className="understood-btn"
         >
-          I Understand
+          {userData?.is_b2c == false ? "I Understand " : "Start Chapter"}
         </button>
         <div className="three-dots">
           <div className="dot"></div>

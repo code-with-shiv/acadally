@@ -1,21 +1,37 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import dayjs from "dayjs";
 import { RxCross2 } from "react-icons/rx";
+import UpgradePlanPopup from "../../components/studentcomponent/modal/UpgradeSubscriptionPopup";
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import highlightImg from "../../../../public/images/studentimg/highlight.svg";
 import Studentlogout from "../../../../public/images/studentimg/Studentlogout.svg";
 import rightArrowImg from "../../../../public/images/studentimg/right.svg";
+import Bookmark from "../../../../public/images/studentimg/bookmark.svg";
+import UpgradeAcadally from "../../../../public/images/studentimg/upgradeAcadally.svg";
+
+import Feature1 from "../../../../public/images/studentimg/Feature1.svg";
+import Feature2 from "../../../../public/images/studentimg/Feature2.svg";
+import Feature3 from "../../../../public/images/studentimg/Feature3.svg";
+import Feature4 from "../../../../public/images/studentimg/Feature4.svg";
+
+
 import { useRouter } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
 import defaultProfileImage from "../../../../public/images/studentimg/userprofiledefault.svg";
 import DownloadIcon from "../../../../public/images/studentimg/downloadIcon.svg";
 import SavedIcon from "../../../../public/images/studentimg/SavedIcon.svg";
-// import { FiChevronRight } from "react-icons/fi";
+import B2cseeting from "../../../../public/images/studentimg/b2cseeting_icon.svg";
+import B2ccalander from "../../../../public/images/studentimg/b2cwhitecalander_icon.svg";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { BsBookmark, BsBookmarkFill } from "react-icons/bs";
-
-const ProfilePage = ({ subjectData }) => {
+import axiosInstance from "../../auth";
+import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/SubscriptionSuccessPopup";
+import { useUpgradeSubscription } from "../../components/studentcomponent/studentapi/useUpgradeSubscription";
+import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
+import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+const ProfilePage = ({ subjectData, studentId }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
   const [showSignOutPopup, setshowSignOutPopup] = useState(false);
@@ -23,11 +39,98 @@ const ProfilePage = ({ subjectData }) => {
   const [currentDownloadIndex, setCurrentDownloadIndex] = useState(0);
   const [cardAnimation, setCardAnimation] = useState(""); // "slide-left" or "slide-right"
   const [isBookmarked, setIsBookmarked] = useState(false);
-   
+  const [userData, setUserData] = useState(null);
+  const [isSubscriptionsData, setIsSubscriptionsData] = useState([]);
+  const [upgradePlanPopup, setUpgradePlanPopup] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState("yearly");
+  const [reCallUserData, setReCallUserData] = useState(0);
+  const [upgradeSuccessfulPopup, setUpgradeSuccessfulPopup] = useState(false);
+  const [planData, setPlanData] = useState(null);
+
+  const [showErrorPopup, setShowErrorPopup] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoaderApi, setIsLoaderApi] = useState(false);
+
+  const showApiError = (apiUrl, error, requestData = null) => {
+    
+    let msg = `API Error: ${apiUrl}`;
+    if (error?.response?.data?.message) {
+      msg += `\nMessage: ${error.response.data.message}`;
+    } else if (error?.message) {
+      msg += `\nMessage: ${error.message}`;
+    } else if (error) {
+      msg += `\nResponse: ${error}`;
+    }
+    if (requestData) {
+      msg += `\nRequest Data: ${JSON.stringify(requestData)}`;
+    }
+    setErrorMessage(msg);
+    setShowErrorPopup(true);
+  };
+
+  const handleReportIssue = async (errorMessage) => {
+    setIsLoaderApi(true);
+    try {
+      await reportIssueApi({
+        studentData: studentId,
+        reportedQuestionId: "001",
+        popupType: "001",
+        reviewChapterName: "001",
+        reviewTopicName: "001",
+        reviewSubjectName: "001",
+        description: errorMessage,
+      });
+
+      setShowErrorPopup(false);
+      router.push("/student");
+    } catch (error) {
+      console.error("Error submitting the issue:", error);
+    } finally {
+      setIsLoaderApi(false);
+    }
+  };
+
+  const { handlePayNowUpgrade, isApiLoaderUp } = useUpgradeSubscription({
+    onSuccess: (plan) => {
+      setPlanData(plan);
+      setUpgradeSuccessfulPopup(true);
+      setUpgradePlanPopup(false);
+    },
+    onError: (msg, endpoint, param = null) => {
+      showApiError(endpoint, msg, param);
+      console.error(endpoint, msg);
+    },
+    onUserUpdate: (user) => setReCallUserData((prev) => (prev === 1 ? 0 : 1)),
+    getPlans: () => isSubscriptionsData?.available_plans || [],
+    getCurrentSubscriptionId: () =>
+      isSubscriptionsData.current_plan?.subscription_id,
+    getUserData: () => userData,
+    onClosePopup: () => setUpgradePlanPopup(false),
+  });
+
+  useEffect(() => {
+    // Only add if not already present
+    if (!document.getElementById("razorpay-sdk")) {
+      const script = document.createElement("script");
+      script.id = "razorpay-sdk";
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  }, []);
+
+  const handlePlanSelect = (plan) => {
+    setSelectedPlan(plan);
+  };
 
   const handleBadgeClick = (badge) => {
     setIsloader(true);
     router.push(`/student/achievements?type_of_badge=${badge}`);
+  };
+
+  const handleManageAccount = async (chapter) => {
+    setIsloader(true);
+    router.push(`/student/subscriptiondetails`);
   };
 
   const handleGoBack = () => {
@@ -103,24 +206,6 @@ const ProfilePage = ({ subjectData }) => {
     // Add more cards as needed
   ];
 
-  // Download popup navigation handlers
-  // const handlePrevDownload = () => {
-  //   setCurrentDownloadIndex((prev) =>
-  //     prev === 0 ? downloadCards.length - 1 : prev - 1
-  //   );
-  // };
-  // const handleNextDownload = () => {
-  //   setCurrentDownloadIndex((prev) =>
-  //     prev === downloadCards.length - 1 ? 0 : prev + 1
-  //   );
-  // };
-
-
-
-
-  
-  
-  
   const handlePrevDownload = () => {
     setCardAnimation("slide-right");
     setTimeout(() => {
@@ -130,7 +215,7 @@ const ProfilePage = ({ subjectData }) => {
       setCardAnimation("active");
     }, 350);
   };
-  
+
   const handleNextDownload = () => {
     setCardAnimation("slide-left");
     setTimeout(() => {
@@ -140,15 +225,69 @@ const ProfilePage = ({ subjectData }) => {
       setCardAnimation("active");
     }, 350);
   };
-  
+
   // On popup open, always set to active
   useEffect(() => {
     if (showDownloadPopup) setCardAnimation("active");
   }, [showDownloadPopup]);
-  
-  
 
+  useEffect(() => {
+    const getUserData = () => {
+      try {
+        const storedData = localStorage.getItem("userData");
+        if (storedData) {
+          const parsedData = JSON.parse(storedData);
+          setUserData(parsedData);
+        }
+      } catch (error) {
+        console.error("Error loading user data:", error);
+      }
+    };
 
+    getUserData();
+  }, [reCallUserData]);
+
+  useEffect(() => {
+    const fetchPlans = async () => {
+      try {
+        const response = await axiosInstance.get("/studentapis/get_plans");
+        
+        setIsSubscriptionsData(response?.data?.data);
+      } catch (error) {
+        showApiError(`/studentapis/get_plans`, error);
+        console.error("Error fetching plans:", error);
+      }
+    };
+
+    fetchPlans();
+  }, [reCallUserData]);
+
+  const formatDate = (timestamp) => {
+    if (!timestamp) return "-";
+    return dayjs.unix(timestamp).format("DD MMM YYYY");
+  };
+
+  function calculateRemainingAmount(
+    currentStart,
+    currentEnd,
+    discounted_price
+  ) {
+    const now = Math.floor(Date.now() / 1000); // current time in seconds
+
+    if (now >= currentEnd) {
+      return 0;
+    }
+    if (now <= currentStart) {
+      return discounted_price;
+    }
+
+    const totalSeconds = currentEnd - currentStart;
+    const remainingSeconds = currentEnd - now;
+    const remainingAmount =
+      (remainingSeconds / totalSeconds) * discounted_price;
+    
+    return Math.round(remainingAmount);
+  }
 
   return (
     <div className="profile-container">
@@ -185,7 +324,7 @@ const ProfilePage = ({ subjectData }) => {
               >
                 <div className="profile-class-edit">
                   <p className="profile-class-circle">
-                    {subjectData.data.badge_data.class_name}
+                    {userData?.is_b2c == true ? subjectData.data.badge_data.class_name?.split("-")[0].trim() : subjectData.data.badge_data.class_name}
                   </p>
                   <span
                     onClick={handleEditProfile}
@@ -219,30 +358,142 @@ const ProfilePage = ({ subjectData }) => {
                 </p>
               </div>
 
-              {/* <div
-                className="profile-download-btn"
-                onClick={() => {
-                  setShowDownloadPopup(true);
-                  setCurrentDownloadIndex(0);
-                }}
-              >
+              {/* <div className="profile-download-btn">
                 <div className="cardimg">
                   <Image
-                    src={DownloadIcon}
-                    alt={`Icon`}
+                    src={Bookmark}
+                    alt={`Bookmark Icon`}
                     width={30}
                     height={30}
                     className="responsive-img1"
                   />
                 </div>
-
-                <div className="download-rgt" >
-                  <p>
-                    Downloads
-                  </p>
+                <div className="download-rgt">
+                  <p style={{ margin: 0 }}>Bookmarks</p>
                   <FiChevronRight />
                 </div>
               </div> */}
+
+
+              {userData?.is_b2c == true && (
+                <>
+                  {userData?.is_valid_plan == true &&
+                    userData?.free == false && (
+                      <>
+                        <div className="subscription-plan-card"
+                
+                        //  {userData?.plan_name !== "yearly" && (
+                        //  onClick={() => {userData?.plan_name !== "yearly" ? setUpgradePlanPopup(true) : null}}
+                        onClick={() => {userData?.plan_name !== "yearly" ? setUpgradePlanPopup(true) : null}}
+                        style={{
+                          cursor: userData?.plan_name !== "yearly" ? "pointer" : "default",
+                        }}
+
+                        >
+                          <div>
+                            <div className="plan-info">
+                              <h3>Current Plan</h3>
+                              <p className="renewal-label">
+                                {userData?.cancel_at_cycle_end == false &&
+          userData?.subscription_id &&
+          userData?.status == "active" ? (
+                                "Next renewal Date"
+                                ) : (
+                                "Expires on"
+                                )}
+                                
+                                </p>
+                            </div>
+                            <div className="renewal-info">
+                              {/* <p className="plan-price">
+                                ₹{userData?.per_month || "-"} / month
+                              </p> */}
+                              {(() => {
+  const planMap = {
+    yearly: { label: "yearly", multiplier: 12, months: 12 },
+    half_yearly: { label: "half yearly", multiplier: 6, months: 6 },
+    quarterly: { label: "quarterly", multiplier: 3, months: 3 },
+    monthly: { label: "monthly", multiplier: 1, months: 1 },
+  };
+  const plan = planMap[userData?.plan_name];
+  if (!plan || !userData?.per_month) return "—";
+  const total = userData.per_month * plan.multiplier;
+  return (
+    <p>
+      ₹{userData?.discounted_price} {plan.label}
+    </p>
+  );
+})()}
+                              <p className="renewal-date">
+                                {formatDate(
+                                  dayjs
+                                    .unix(userData?.current_end)
+                                    .add(0, "day")
+                                    .unix()
+                                )}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="plan-duration">
+                            <span className="calendar-icon">
+                              <Image
+                                src={B2ccalander}
+                                alt={`B2ccalander Icon`}
+                                width={20}
+                                height={20}
+                                // className="responsive-img1"
+                              />
+                            </span>
+                            <span>
+                              {formatDate(userData?.current_start)} -{" "}
+                              {formatDate(userData?.current_end)}
+                            </span>
+                            {/* userData?.cancel_at_cycle_end == false &&  */}
+                            {/* {userData?.plan_name !== "yearly" && ( */}
+                              <span
+                                className="arrow-icon"
+                                // onClick={() => setUpgradePlanPopup(true)}
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  width="24"
+                                  height="24"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                >
+                                  <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                              </span>
+                            {/* // )} */}
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  <div
+                    className="profile-download-btn"
+                    onClick={() => handleManageAccount()}
+                  >
+                    <div className="cardimg">
+                      <Image
+                        src={B2cseeting}
+                        alt={`B2cseeting Icon`}
+                        width={30}
+                        height={30}
+                        className="responsive-img1"
+                      />
+                    </div>
+
+                    <div className="download-rgt">
+                      <p>Manage Account</p>
+                      <FiChevronRight />
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
 
             {/* Badge Cards Section */}
@@ -335,28 +586,36 @@ const ProfilePage = ({ subjectData }) => {
         </div>
       )}
 
+      {upgradeSuccessfulPopup && planData && (
+        <SubscriptionSuccessPopup
+          open={upgradeSuccessfulPopup}
+          onClose={() => setUpgradeSuccessfulPopup(false)}
+          plan={planData}
+          type="upgrade"
+        />
+      )}
 
-
-
-
-
-
-
-
+      {showErrorPopup && (
+        <ErrorPopup
+          message={errorMessage}
+          onClose={() => setShowErrorPopup(false)}
+          onReportIssue={handleReportIssue}
+          loading={isLoaderApi}
+        />
+      )}
 
       {showDownloadPopup && (
         <div className="popup-overlay">
           {/* Left Arrow */}
-          <button
-            onClick={handlePrevDownload}
-            className="flashCardLeftBtn"
-          >
+          <button onClick={handlePrevDownload} className="flashCardLeftBtn">
             <FiChevronLeft />
           </button>
 
           {/* Popup Box */}
           <div
-            className={`flashcard-popup-box  flashcard-animate ${cardAnimation || "active"}`}
+            className={`flashcard-popup-box  flashcard-animate ${
+              cardAnimation || "active"
+            }`}
           >
             <div
               className="popup-header"
@@ -382,9 +641,6 @@ const ProfilePage = ({ subjectData }) => {
                 <RxCross2 />
               </button>
             </div>
-
-
-
 
             <div style={{ flex: 1, width: "100%" }}>
               <p style={{ textAlign: "center", marginBottom: 24 }}>
@@ -447,47 +703,85 @@ const ProfilePage = ({ subjectData }) => {
                   alignItems: "center",
                 }}
               >
-                {/* <Image
-                  src={SavedIcon}
-                  alt="Download"
-                  width={40}
-                  height={40}
-                  style={{ objectFit: "contain", borderRadius: 12 }}
-                /> */}
-
-                {/* <span
-                  className={`bookmark-icon ${isBookmarked ? "active" : ""}`}
-                  onClick={() => setIsBookmarked((prev) => !prev)}
-                >
-                  {isBookmarked ? (
-                    <BsBookmarkFill color="#FF8A00" />
-                  ) : (
-                    <BsBookmark color="#FF8A00" />
-                  )}
-                </span> */}
-
-
                 <span
                   className={`bookmark-circle ${isBookmarked ? "active" : ""}`}
                   onClick={() => setIsBookmarked((prev) => !prev)}
                 >
                   <BsBookmarkFill />
                 </span>
-
               </div>
             </div>
           </div>
 
-          <button
-            onClick={handleNextDownload}
-             className="flashCardRightBtn"
-          >
+          <button onClick={handleNextDownload} className="flashCardRightBtn">
             <FiChevronRight />
           </button>
         </div>
       )}
 
 
+{/* 
+        <div className="modal-overlay">
+          <div className="b2c-subscription-action">
+            <div className="popup-header">
+              <h2></h2>
+              <button
+                className="close-btn"
+                style={{ top: "0px" }}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <Image
+              src={UpgradeAcadally}
+              alt="PlantPopup"
+            />
+            <h3 className="upgrade-description">
+              Achieving mastery is about to become a lot <span style={{color: "#FF8A00"}}>easier</span> with access to all premium content and features.
+            </h3>
+            <div className="features-container">
+              <h3 className="features-title">With Pro, You Can:</h3>
+              <div className="feature-item">
+                <Image src={Feature1} alt="Video Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Get Unlimited Video Access</h4>
+                  <p className="feature-description">All concepts, anytime, anywhere</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature2} alt="Clock Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Rewatch Anytime</h4>
+                  <p className="feature-description">Learn at your pace, revisit when needed</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature3} alt="Brain Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Achieve Stronger Conceptual Clarity</h4>
+                  <p className="feature-description">Visual learning that stays with you</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature4} alt="Calendar Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">1-Year Validity</h4>
+                  <p className="feature-description">Continuous access throughout the school year</p>
+                </div>
+              </div>
+              <p className="terms-text">
+                By proceeding, you agree to our <span className="terms-link">Terms & Conditions</span>.
+              </p>
+            </div>
+
+            <div className="popup-footer">
+              <button className="understood-btn">
+                Buy Now
+              </button>
+            </div>
+          </div>
+        </div>
+ */}
 
 
 
@@ -498,7 +792,108 @@ const ProfilePage = ({ subjectData }) => {
 
 
 
-      {isLoader ? <Loader /> : ""}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      {upgradePlanPopup && (
+        <UpgradePlanPopup
+          open={upgradePlanPopup}
+          onClose={() => setUpgradePlanPopup(false)}
+          plansData={isSubscriptionsData}
+          selectedPlan={selectedPlan}
+          onSelectPlan={handlePlanSelect}
+          // onPayNow={handlePayNow}
+          onPayNow={() => handlePayNowUpgrade(selectedPlan)}
+          formatDate={formatDate}
+          calculateRemainingAmount={calculateRemainingAmount}
+        />
+      )}
+
+      {isLoader || isApiLoaderUp ? <Loader /> : ""}
     </div>
   );
 };

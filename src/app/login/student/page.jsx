@@ -14,11 +14,17 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Loader from "../../components/Loader";
-
+import LoginStudent from "../../../../public/images/loginStudent.svg";
+import LoginStudentActive from "../../../../public/images/LoginStudentActive.svg";
+import LoginTeacherActive from "../../../../public/images/LoginTeacherActive.svg";
+import LoginLeadersActive from "../../../../public/images/LoginLeadersActive.svg";
+import LoginTeacher from "../../../../public/images/LoginTeacher.svg";
+import LoginLeaders from "../../../../public/images/LoginLeaders.svg";
 // Import the necessary CSS files
+
 import "owl.carousel/dist/assets/owl.carousel.css";
 import "owl.carousel/dist/assets/owl.theme.default.css";
-
+import moengage from "@moengage/web-sdk";
 // Dynamic import of jQuery
 const loadJQueryAndOwlCarousel = async () => {
   try {
@@ -46,10 +52,6 @@ const loadJQueryAndOwlCarousel = async () => {
 
 function Student() {
   const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
-  console.log("process.env.NEXT_PUBLIC_LEAP_API_URL");
-  console.log(process.env.NEXT_PUBLIC_LEAP_API_URL);
-  console.log("leapApiUrl");
-  console.log(leapApiUrl);
   const [username, setUsername] = useState("");
   const [isDisabled, setIsDisabled] = useState(true);
   const [submit, setSubmit] = useState(false);
@@ -59,6 +61,18 @@ function Student() {
   const [errorMsg, setErrorMsg] = useState("");
   const [userrole, setUserRole] = useState("student");
   const router = useRouter();
+
+  const [activeTab, setActiveTab] = useState("student");
+  const handleTabChange = (tab) => {
+    
+    if (tab === "student") {
+      setActiveTab(tab);
+    }else if (tab === "teacher") {
+      setIsLoader(true);
+      setActiveTab(tab);
+      router.push("/login/teacher");
+    }
+  };
 
   const handleUsernameChange = (e) => {
     setUsername(e.target.value);
@@ -209,6 +223,14 @@ function Student() {
       apiCall();
     }
   }, [submit, username, router]);
+const handleRedirect = () => {
+
+   moengage.track_event('sign_up_clicked');
+
+  setIsLoader(true);
+  router.push("/login/createuser");
+
+}
 
   return (
     <>
@@ -292,6 +314,60 @@ function Student() {
             </div>
             <div className="col-5">
               <div className="right-side">
+
+
+
+
+
+            {/* <div className="user-type-tabs">
+                  <div
+                    className={`tab-item ${activeTab === "student" ? "active" : ""}`}
+                    onClick={() => handleTabChange("student")}
+                  >
+                    <div className="tab-icon">
+                      <Image
+                        src={activeTab === "student" ? LoginStudentActive : LoginStudent}
+                        alt="Login Student"
+                        width={30} height={30}
+                      />
+                    </div>
+                    <span>Student</span>
+                  </div>
+                  <div
+                    className={`tab-item ${activeTab === "teacher" ? "active" : ""}`}
+                    onClick={() => handleTabChange("teacher")}
+                  >
+                    <div className="tab-icon">
+                      <Image
+                        src={activeTab === "teacher" ? LoginTeacherActive : LoginTeacher}
+                        alt="Login Teacher"
+                        width={30} height={30}
+                      />
+                    </div>
+                    <span>Teacher</span>
+                  </div>
+                  <div
+                    className={`tab-item ${activeTab === "leaders" ? "active" : ""}`}
+                    onClick={() => handleTabChange("leaders")}
+                  >
+                    <div className="tab-icon">
+                      <Image
+                        src={activeTab === "leaders" ? LoginLeadersActive : LoginLeaders}
+                        alt="Login Leaders"
+                        width={30} height={30}
+                      />
+                    </div>
+                    <span>Leaders</span>
+                  </div>
+                </div> */}
+
+
+
+
+
+
+
+
                 <div className="login-box">
                   <div className="logo">
                     <Image
@@ -339,8 +415,11 @@ function Student() {
                       Sign In
                     </button>
                     <div className="help" style={{paddingTop:'10px'}}>
-                      <p>Need Help Logging In? Contact &nbsp; </p>
-                      <Link href="mailto:support@acadally.com"> support@acadally.com</Link>
+                      {/* /login/createuser */}
+                      <p>Don’t have an account ? <span onClick={()=>{handleRedirect()}} style={{ cursor: "pointer",
+      color: "#FF8A00",
+      textDecoration: "underline" }}> Sign up</span></p>
+                      {/* <Link href="login/createuser"> Sign up</Link> */}
                     </div>
                   </form>
                 </div>

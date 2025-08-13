@@ -12,10 +12,14 @@ import Image from "next/image";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Gems from "../../../../public/images/studentimg/Gems.svg";
 import RightArrow from "../../../../public/images/studentimg/RightArrow.svg";
-import { useSearchParams } from "next/navigation";
-
+import { useRouter, useSearchParams } from "next/navigation";
+import { RxCross2 } from "react-icons/rx";
+import Bookrocket from "../../../../public/images/studentimg/bookrocket.svg";
+import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
+import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 export default function StudentWeb() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
@@ -56,7 +60,68 @@ export default function StudentWeb() {
   const infoGemsPopupRef = useRef(null);
   const chapterIdparam = searchParams.get("chapterid");
   const courseIdparam = searchParams.get("courseid");
+  const [progressCall, setProgressCall] = useState(0);
+  const [freeTrialBtc2, setFreeTrialBtc2] = useState(false);
+  // Add these states in your component
+  const [userData, setUserData] = useState([]);
+  const [showErrorPopup, setShowErrorPopup] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoaderApi, setIsLoaderApi] = useState(false);
 
+  const showApiError = (apiUrl, error, requestData = null) => {
+    console.log(error);
+    let msg = `API Error: ${apiUrl}`;
+    if (error?.response?.data?.message) {
+      msg += `\nMessage: ${error.response.data.message}`;
+    } else if (error?.message) {
+      msg += `\nMessage: ${error.message}`;
+    }
+    if (requestData) {
+      msg += `\nRequest Data: ${JSON.stringify(requestData)}`;
+    }
+    setErrorMessage(msg);
+    setShowErrorPopup(true);
+  };
+
+  const handleReportIssue = async (errorMessage) => {
+    setIsLoaderApi(true);
+    try {
+      await reportIssueApi({
+        studentData: studentId,
+        reportedQuestionId: "001",
+        popupType: "001",
+        reviewChapterName: chapterId,
+        reviewTopicName: "001",
+        reviewSubjectName: courseId,
+        description: errorMessage,
+      });
+
+      setShowErrorPopup(false);
+      router.push("/student");
+    } catch (error) {
+      console.error("Error submitting the issue:", error);
+    } finally {
+      setIsLoaderApi(false);
+    }
+  };
+
+  useEffect(() => {
+    const fetchUserDetails = async () => {
+      try {
+        const response = await axiosInstance.get(
+          "/studentapis/fetch_user_detail"
+        );
+        if (response?.data?.status?.toLowerCase() == "success") {
+          localStorage.setItem("userData", JSON.stringify(response.data.data));
+          setUserData(response.data.data);
+        }
+      } catch (err) {
+        showApiError(`/studentapis/fetch_user_detail`, err);
+        console.error("Error fetching user details:", err);
+      }
+    };
+    fetchUserDetails();
+  }, []);
   useEffect(() => {
     chapterIdparam ? setChapterId(chapterIdparam) : 0;
     courseIdparam ? setNewCourseId(courseIdparam) : 0;
@@ -74,6 +139,7 @@ export default function StudentWeb() {
         const response = await axiosInstance.get(`studentapis/get_balance`);
         setBalanceData(response.data);
       } catch (error) {
+        showApiError(`/studentapis/get_balance`, error);
         setBalanceError(error);
       } finally {
         setBalanceLoading(false);
@@ -92,6 +158,7 @@ export default function StudentWeb() {
         );
         setSubjectData(response.data);
       } catch (error) {
+        showApiError(`/studentapis/get_subject_card`, error);
         console.log(error);
       } finally {
         setCardLoading(false);
@@ -126,6 +193,10 @@ export default function StudentWeb() {
         );
         setProgressData(response.data);
       } catch (error) {
+        showApiError(
+          `studentapis/get_progress_data?course_id=${courseId}`,
+          error
+        );
         console.log(error);
       } finally {
         setCardLoading(false);
@@ -136,7 +207,7 @@ export default function StudentWeb() {
     if (courseId > 0) {
       fetchProgress();
     }
-  }, [courseId]);
+  }, [courseId, progressCall]);
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -177,12 +248,13 @@ export default function StudentWeb() {
     const fetchBalance = async () => {
       try {
         const response = await axiosInstance.get(`studentapis/get_balance`);
-        if (response.data.status === "Success") {
+        if (response?.data?.status?.toLowerCase() == "success") {
           setBalanceDataFetch(response.data.data.cur_coins);
           return response.data.data.cur_coins;
         }
         return 0;
       } catch (error) {
+        showApiError(`studentapis/get_balance`, error);
         console.error("Error fetching balance:", error);
         return 0;
       }
@@ -254,10 +326,13 @@ export default function StudentWeb() {
       setIncreaseGems(gemCount);
       setIncrease(false);
       setReCallCoins((prevCoin) => (prevCoin === 1 ? 0 : 1));
-      // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       return response.data;
     } catch (error) {
       setIsPopupOpenBuy(false);
+      showApiError(
+        `/studentapis/convert_coin_to_gems?gem_count=${gemCount}`,
+        error
+      );
       console.error(
         "Error converting coins to gems:",
         error.response ? error.response.data : error.message
@@ -271,10 +346,21 @@ export default function StudentWeb() {
     }
   };
 
+  try {
+    const userData = localStorage.getItem("userData");
+    if (userData) {
+      const parsedData = JSON.parse(userData);
+     
+    } else {
+      console.log("No user data found in localStorage");
+    }
+  } catch (error) {
+    console.error("Error parsing user data from localStorage:", error);
+  }
   return (
     <div className="student_container">
       <Sidebar
-      keyvalue={balanceData?.data?.cur_coins}
+        keyvalue={balanceData?.data?.cur_coins}
         isCollapsed={isSidebarCollapsed}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -312,14 +398,21 @@ export default function StudentWeb() {
       >
         {activeTab == "progress" &&
         progressData &&
-        progressData.status == "Success" ? (
-          <Progress progressData={progressData} courseId={courseId} />
+        progressData?.status?.toLowerCase() == "success" ? (
+          <Progress
+            progressData={progressData}
+            courseId={courseId}
+            studentId={studentId}
+            setNewCourseId={setNewCourseId}
+            setProgressCall={setProgressCall}
+            setReCallCard={setReCallCard}
+          />
         ) : (
           ""
         )}
-        {subjectData.status == "Success" && (
+        {subjectData?.status?.toLowerCase() == "success" && (
           <RightSection
-          keyvalue={balanceData?.data?.cur_coins}
+            keyvalue={balanceData?.data?.cur_coins}
             activeTab={activeTab}
             balanceData={balanceData}
             subjectData={subjectData}
@@ -352,6 +445,47 @@ export default function StudentWeb() {
         )}
         {isLoader ? <Loader /> : ""}
       </div>
+
+      {freeTrialBtc2 && (
+        <div className="modal-overlay">
+          <div className="b2c-modalPopup">
+            <div className="popup-header">
+              <h2></h2>
+              <button
+                className="close-btn"
+                style={{ top: "0px" }}
+                onClick={() => setFreeTrialBtc2(false)}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <Image
+              src={Bookrocket}
+              alt="PlantPopup"
+              style={{ marginTop: "30px" }}
+            />
+            <div className="popup-content">
+              <h3
+                style={{
+                  color: "#5E5E5E",
+                  marginBottom: "12px",
+                  fontSize: "21px",
+                  width: "95%",
+                  margin: "0 auto",
+                }}
+              >
+                You’ve completed the chapter under your free trial.
+              </h3>
+              <p style={{ margin: "10px 0px" }}>
+                Subscribe to unlock the full experience
+              </p>
+            </div>
+            <div className="popup-footer">
+              <button className="understood-btn">Subscribe Now</button>
+            </div>
+          </div>
+        </div>
+      )}
       {isPopupOpenBuy && (
         <div className="popup-overlay">
           <div className="popup-box" ref={buyPopupRef}>
@@ -463,6 +597,15 @@ export default function StudentWeb() {
             </div>
           </div>
         </div>
+      )}
+
+      {showErrorPopup && (
+        <ErrorPopup
+          message={errorMessage}
+          onClose={() => setShowErrorPopup(false)}
+          onReportIssue={handleReportIssue}
+          loading={isLoaderApi}
+        />
       )}
 
       {infoCoin && (

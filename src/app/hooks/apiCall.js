@@ -8,7 +8,8 @@ export function useFetchSchoolData(
   endAppliedFilters,
   reqValue,
   currentPage = 1,
-  pageSize = 10
+  pageSize = 10,
+  searchTerm = ""
 ) {
   const [schoolDatas, setSchoolDatas] = useState({});
   const [loading, setLoading] = useState(true);
@@ -26,6 +27,11 @@ export function useFetchSchoolData(
     let school_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
     if (school_id) {
       apiUrl += `&schoolids=${school_id}`;
+    }
+    
+    // Add search term if available
+    if (searchTerm && searchTerm.trim()) {
+      apiUrl += `&school_name=${encodeURIComponent(searchTerm.trim())}`;
     }
     
     // Add date filters if available
@@ -52,7 +58,7 @@ export function useFetchSchoolData(
     } finally {
       setLoading(false);
     }
-  }, [appliedFilters, startAppliedFilters, endAppliedFilters, reqValue, currentPage, pageSize, API_SESSION_ID]);
+  }, [appliedFilters, startAppliedFilters, endAppliedFilters, reqValue, currentPage, pageSize, API_SESSION_ID, searchTerm]);
 
   useEffect(() => {
     fetchSchoolData();

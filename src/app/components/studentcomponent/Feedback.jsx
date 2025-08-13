@@ -12,7 +12,7 @@ import Down from "../../../../public/images/studentimg/down.svg";
 import FAQ from "../../../../public/images/studentimg/FeedbackFAQ.svg";
 import studentTicket from "../../../../public/images/studentimg/studentTicket.svg";
 import StudentFeadback from "../../../../public/images/studentimg/StudentFeadback.svg";
-import CRMTick from '../../../../public/images/teacher/CRMcheck.svg';
+import CRMTick from "../../../../public/images/teacher/CRMcheck.svg";
 import axiosInstance from "../../auth";
 import { useRouter } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
@@ -208,7 +208,7 @@ const Feedback = ({ studentId }) => {
         const response = await axiosInstance.get(
           "/studentapis/get_student_course"
         );
-        if (response.data.status == "Success") {
+        if (response?.data?.status?.toLowerCase() == "success") {
           const subjectOptionsData = response.data.data.map((item) => ({
             value: item.subject_name,
             label: item.subject_name,
@@ -299,10 +299,6 @@ const Feedback = ({ studentId }) => {
     if (uploadedFiles) {
       formData.append("content", uploadedFiles);
     }
-    // formData.forEach((value, key) => {
-    //     console.log(`${key}:`, value);
-    // });
-
     try {
       if (selectedIssueType?.value == "Tech") {
         if (!selectedSubject?.label) {
@@ -664,7 +660,16 @@ const Feedback = ({ studentId }) => {
                           activeStep >= 3 ? "active step-3" : "inactive"
                         }`}
                       >
-                         {ticket.ticketStatus === "Resolved" ? <Image src={CRMTick} alt={"Ticket Icon"} width={20} height={20} /> : 3} 
+                        {ticket.ticketStatus === "Resolved" ? (
+                          <Image
+                            src={CRMTick}
+                            alt={"Ticket Icon"}
+                            width={20}
+                            height={20}
+                          />
+                        ) : (
+                          3
+                        )}
                       </div>
                     </div>
                     <div className="labels">
@@ -713,7 +718,7 @@ const Feedback = ({ studentId }) => {
             <div key={index} className="faq-item">
               <div className="faq-header dfjs" onClick={() => toggleFAQ(index)}>
                 <div style={{ display: "flex", alignItems: "center" }}>
-                  <Image src={FAQ} alt="FAQ Icon" width={60}/>
+                  <Image src={FAQ} alt="FAQ Icon" width={60} />
                   <span className="faq-title">{faq.question}</span>
                 </div>
                 <Image

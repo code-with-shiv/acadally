@@ -42,7 +42,7 @@ export default function StudentWeb() {
   const searchParams = useSearchParams();
   const [studentId, setStudentid] = useState(0);
   const typeofbadge = searchParams.get("type_of_badge");
-
+  const [userData, setUserData] = useState([]);
   useEffect(() => {
     typeofbadge ? setTypeBadge(typeofbadge) : 0;
   }, [typeofbadge]);
@@ -51,6 +51,25 @@ export default function StudentWeb() {
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
+
+  useEffect(() => {
+    const fetchUserDetails = async () => {
+      try {
+        // If no cached data, make API call
+        const response = await axiosInstance.get(
+          "/studentapis/fetch_user_detail"
+        );
+        if (response?.data?.status?.toLowerCase() == "success") {
+          localStorage.setItem("userData", JSON.stringify(response.data.data));
+          setUserData(response.data.data);
+        }
+      } catch (err) {
+        console.error("Error fetching user details:", err);
+      }
+    };
+
+    fetchUserDetails();
+  }, []);
 
   useEffect(() => {
     // Function to fetch balance data
@@ -73,7 +92,7 @@ export default function StudentWeb() {
     const fetchBalance = async () => {
       try {
         const response = await axiosInstance.get(`studentapis/get_balance`);
-        if (response.data.status === "Success") {
+        if (response?.data?.status?.toLowerCase() == "success") {
           setBalanceDataFetch(response.data.data.cur_coins); // Update with API data
           return response.data.data.cur_coins; // Return the current coins
         }
@@ -177,9 +196,7 @@ export default function StudentWeb() {
         const response = await axiosInstance.get(
           `studentapis/badge_type?type_of_badge=${typeBadge}`
         );
-        // if(response.status == 200){
         setSubjectData(response.data);
-        // }
         setIsLoader(false);
       } catch (error) {
         setIsLoader(false);
@@ -204,7 +221,7 @@ export default function StudentWeb() {
   return (
     <div className="student_container">
       <Sidebar
-      keyvalue={balanceData?.data?.cur_coins}
+        keyvalue={balanceData?.data?.cur_coins}
         isCollapsed={isSidebarCollapsed}
         activeTab={activeTab}
         setActiveTab={setActiveTab}

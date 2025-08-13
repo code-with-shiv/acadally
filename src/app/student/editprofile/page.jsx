@@ -8,6 +8,8 @@ import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
 export default function StudentWeb() {
+
+
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
@@ -37,11 +39,27 @@ export default function StudentWeb() {
   const [subjectData, setSubjectData] = useState(null);
   const [subjectLoading, setSubjectLoading] = useState(true);
   const [subjectError, setSubjectError] = useState(null);
+  const [userData, setUserData] = useState(null);
 
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
+useEffect(() => {
+  const fetchUserDetails = async () => {
+    try {
+      const response = await axiosInstance.get('/studentapis/fetch_user_detail');
+      if (response?.data?.status?.toLowerCase() == "success") {
+        localStorage.setItem('userData', JSON.stringify(response.data.data));
+        setUserData(response.data.data);
+        
+      } 
+    } catch (err) {
+      console.error("Error fetching user details:", err);
+    }
+  };
 
+  fetchUserDetails();
+}, []);
   useEffect(() => {
     // Function to fetch balance data
     const fetchBalance = async () => {
@@ -63,7 +81,7 @@ export default function StudentWeb() {
     const fetchBalance = async () => {
       try {
         const response = await axiosInstance.get(`studentapis/get_balance`);
-        if (response.data.status === "Success") {
+        if (response?.data?.status?.toLowerCase() == "success") {
           setBalanceDataFetch(response.data.data.cur_coins); // Update with API data
           return response.data.data.cur_coins; // Return the current coins
         }
@@ -144,7 +162,6 @@ export default function StudentWeb() {
       setIncreaseGems(gemCount);
       setIncrease(false);
       setReCallCoins((prevCoin) => (prevCoin === 1 ? 0 : 1));
-      // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       return response.data;
     } catch (error) {
       setIsPopupOpenBuy(false);
@@ -179,7 +196,7 @@ export default function StudentWeb() {
     };
 
     fetchBadgeProfile();
-  }, []); // Empty dependency array ensures this runs once on mount
+  }, [recallUserApi]); // Empty dependency array ensures this runs once on mount
 
   const handleOverlayClick = (e) => {
     if (e.target.classList.contains("popup-overlay")) {

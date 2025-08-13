@@ -10,12 +10,16 @@ import axiosInstance from "../../auth";
 import { useRouter } from "next/navigation";
 import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
 
-const BoosterPaa = ({ pathId, homeId,startpaaValue,resourceValue,pageStatus }) => {
+const BoosterPaa = ({
+  pathId,
+  homeId,
+  startpaaValue,
+  resourceValue,
+  pageStatus,
+}) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
-  const [showVideoPopup, setShowVideoPopup] = useState(false);
-  const [showReportPopup, setShowReportPopup] = useState(false);
   const [isLoader, setIsloader] = useState(false);
   const [path, setPath] = useState(2);
   const [paaData, setPaaData] = useState([]);
@@ -28,7 +32,7 @@ const BoosterPaa = ({ pathId, homeId,startpaaValue,resourceValue,pageStatus }) =
     if (storedPaa) {
       try {
         const parsedPaa = JSON.parse(storedPaa);
-        if (parsedPaa?.status == "Success") {
+        if (parsedPaa?.status?.toLowerCase() == "success") {
           setPaaData(parsedPaa);
         }
       } catch (error) {
@@ -71,10 +75,12 @@ const BoosterPaa = ({ pathId, homeId,startpaaValue,resourceValue,pageStatus }) =
         chapter_name: paaData.data.chapter_name,
         topic_name: paaData.data.topic_name,
       });
-      if (response.data.status == "Success") {
+      if (response?.data?.status?.toLowerCase() == "success") {
         localStorage.removeItem("paa");
         localStorage.setItem("paa", JSON.stringify(response.data));
-        router.push(`/student/booster?&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`);
+        router.push(
+          `/student/booster?&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
+        );
         setIsloader(false);
       }
     } catch (error) {
@@ -142,7 +148,7 @@ const BoosterPaa = ({ pathId, homeId,startpaaValue,resourceValue,pageStatus }) =
             </div>
           </div>
           <div className="btn-container">
-          <button className="btn-lft" onClick={PaaReview}>
+            <button className="btn-lft" onClick={PaaReview}>
               Review my attempt
             </button>
             <button className="btn-rgt" onClick={startPaaTest}>
@@ -176,17 +182,14 @@ const BoosterPaa = ({ pathId, homeId,startpaaValue,resourceValue,pageStatus }) =
             </div>
 
             <div className="btn-container">
-            <button className="v2-btn-lft" onClick={startPaaTest}>
-              Go to Journey
-            </button>
-            <button className="v2-btn-rgt" onClick={PaaReview}>
-              Review my attempt
-            </button>
+              <button className="v2-btn-lft" onClick={startPaaTest}>
+                Go to Journey
+              </button>
+              <button className="v2-btn-rgt" onClick={PaaReview}>
+                Review my attempt
+              </button>
+            </div>
           </div>
-
-
-          </div>
-          
         </>
       )}
       {isLoader ? <LoaderPaa /> : ""}

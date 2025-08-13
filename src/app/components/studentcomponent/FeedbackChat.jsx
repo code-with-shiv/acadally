@@ -15,7 +15,6 @@ import Loader from "../../components/studentcomponent/Loader";
 const FeedbackChat = () => {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
-  const [file, setFile] = useState(null);
   const searchParams = useSearchParams();
   const ticketId = searchParams.get("ticketId");
   const [ticketDetails, setTicketDetails] = useState(null);
@@ -35,7 +34,7 @@ const FeedbackChat = () => {
     try {
       setLoading(true);
       const response = await axiosInstance.get(`/onboarding/get_ticket/${id}/`);
-      if (response.data?.status === "success") {
+      if (response?.data?.status?.toLowerCase() == "success") {
         const ticketData = response.data.data.docs[0]; // Extract ticket details
         const comments = response.data.data.docinfo.comments || []; // Extract comments
         const attachments = response.data.data.docinfo.attachments || []; // Extract comments
@@ -44,17 +43,6 @@ const FeedbackChat = () => {
         }));
         setAttachments(attachmentsData);
         setTicketDetails(ticketData);
-        // Convert comments to chat messages
-        // const formattedMessages = comments.map((comment) => ({
-        //   text: comment.content.replace(/<\/?[^>]+(>|$)/g, ""), // Strip HTML tags
-        //   time: comment.creation.split(" ")[1], // Extract time
-        //   sender: comment.owner === "Administrator" ? "me" : "other",
-        //   image: comment.owner === "Administrator" ? "" : AcadallyChatLogo,
-        // }));
-
-
-
-
 
         // Convert comments to chat messages
         const formattedMessages = comments.map((comment) => {
@@ -62,19 +50,14 @@ const FeedbackChat = () => {
           return {
             text: comment.content.replace(/<\/?[^>]+(>|$)/g, ""), // Strip HTML tags
             time: time.toLocaleTimeString([], {
-              hour: '2-digit',
-              minute: '2-digit',
+              hour: "2-digit",
+              minute: "2-digit",
               hour12: true, // 12-hour format (AM/PM)
             }),
             sender: comment.owner === "Administrator" ? "me" : "other",
             image: comment.owner === "Administrator" ? "" : AcadallyChatLogo,
           };
         });
-
-
-
-
-
         setMessages(formattedMessages);
       }
     } catch (error) {
@@ -87,48 +70,8 @@ const FeedbackChat = () => {
     chatRef.current?.scrollTo(0, chatRef.current.scrollHeight);
   }, [messages]);
 
-  const sendMessage = () => {
-    if (input.trim() !== "") {
-      setMessages([
-        ...messages,
-        {
-          text: input,
-          time: new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: true,
-          }),
-          sender: "me",
-        },
-      ]);
-      setInput("");
-    }
-  };
-
-  const handleFileChange = (event) => {
-    const uploadedFile = event.target.files[0];
-    if (uploadedFile) {
-      const isPDF = uploadedFile.type === "application/pdf";
-      setMessages([
-        ...messages,
-        {
-          text: isPDF ? "Attachment" : uploadedFile.name,
-          time: new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: true,
-          }),
-          sender: "me",
-          file: URL.createObjectURL(uploadedFile),
-          fileType: isPDF ? "pdf" : "image",
-        },
-      ]);
-    }
-  };
-
   const handleFeeddBack = () => {
-    // setIsLoader(true);
-    setIsLoader(true); ``
+    setIsLoader(true);
     router.push(`/student/raiseticket`);
   };
 
@@ -183,8 +126,7 @@ const FeedbackChat = () => {
               </div>
             </div>
           </div>
-          {/* || ticketDetails?.issue_type == "Others" */}
-          {(ticketDetails?.issue_type == "Content") && (
+          {ticketDetails?.issue_type == "Content" && (
             <div className="chapter-details">
               <div className="class-chapters">
                 <Image src={RaiseMath} alt="Issue" width={20} height={20} />
@@ -258,9 +200,7 @@ const FeedbackChat = () => {
           </div>
         </div>
 
-
         {messages.length > 0 && (
-
           <div className="chat-container">
             <div className="chat-header">
               <span>Response from Support</span>
@@ -268,47 +208,79 @@ const FeedbackChat = () => {
             <div ref={chatRef} className="chat-messages">
               {[...messages].reverse().map((msg, index) => (
                 // {messages.map((msg, index) => (
-                <div key={index} className={`message-wrapper ${msg.sender === "me" ? "sent" : "received"}`}>
+                <div
+                  key={index}
+                  className={`message-wrapper ${
+                    msg.sender === "me" ? "sent" : "received"
+                  }`}
+                >
                   {msg.sender === "other" && (
-                    <Image src={msg.image} alt="Profile" className="profile-pic" width={30} height={30} />
+                    <Image
+                      src={msg.image}
+                      alt="Profile"
+                      className="profile-pic"
+                      width={30}
+                      height={30}
+                    />
                   )}
                   <div className="message-box">
                     {msg.fileType === "pdf" ? (
                       <div className="attachment-message">
-                        📄 <a href={msg.file} target="_blank" rel="noopener noreferrer">Attachment</a>
+                        📄{" "}
+                        <a
+                          href={msg.file}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Attachment
+                        </a>
                       </div>
                     ) : msg.fileType === "image" ? (
-                      <Image src={msg.file} alt="Attachment" className="attached-file" />
+                      <Image
+                        src={msg.file}
+                        alt="Attachment"
+                        className="attached-file"
+                      />
                     ) : (
                       <p className="message-text">{msg.text}</p>
                     )}
-                    <span className="message-time">{msg.time}
-                    </span>
+                    <span className="message-time">{msg.time}</span>
                   </div>
                 </div>
               ))}
             </div>
 
-            {ticketDetails?.ticket_status == 'Resolved' && (
+            {ticketDetails?.ticket_status == "Resolved" && (
               <div class="ticket-container">
-                <div className="dfa" style={{ gap: '10px' }}>
-                  <Image src={ticketGreenButton} alt='Calander' width={40} height={40} />
+                <div className="dfa" style={{ gap: "10px" }}>
+                  <Image
+                    src={ticketGreenButton}
+                    alt="Calander"
+                    width={40}
+                    height={40}
+                  />
                   <div class="ticket-info">
                     <p class="status">Ticket Closed</p>
-                    <p class="resolved-date"><span style={{ fontWeight: '700' }}>Resolved Date:</span>{new Date(ticketDetails?.modified).toLocaleDateString(
-                      "en-GB"
-                    )}{" "}</p>
+                    <p class="resolved-date">
+                      <span style={{ fontWeight: "700" }}>Resolved Date:</span>
+                      {new Date(ticketDetails?.modified).toLocaleDateString(
+                        "en-GB"
+                      )}{" "}
+                    </p>
                   </div>
                 </div>
-                <button class="raise-ticket-btn" onClick={() => handleFeeddBack()}>Raise a new ticket</button>
+                <button
+                  class="raise-ticket-btn"
+                  onClick={() => handleFeeddBack()}
+                >
+                  Raise a new ticket
+                </button>
               </div>
             )}
           </div>
         )}
-        
       </div>
       {isLoader ? <Loader /> : ""}
-
     </div>
   );
 };

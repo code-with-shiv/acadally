@@ -107,6 +107,8 @@ export default function SchoolCreation({ schoolEditId }) {
   const fileInputRef = useRef(null);
   const [isLoader, setIsLoader] = useState(false);
   const [selectedCountry, setSelectedCountry] = useState(null);
+  const [cities, setCities] = useState([]);
+  const [city, setCity] = useState("");
 
   const handleChange = (selectedOption) => {
     setSelectedCountry(selectedOption);
@@ -251,6 +253,20 @@ export default function SchoolCreation({ schoolEditId }) {
     fetchSessionList();
   }, []);
 
+  useEffect(() => {
+    async function fetchCities() {
+      try {
+        const response = await axiosInstance.get("/onboarding/cities/");
+        if (response.data.status === "success") {
+          setCities(response.data.data.map(c => ({ label: c.city, value: c.id })));
+        }
+      } catch (err) {
+        // handle error
+      }
+    }
+    fetchCities();
+  }, []);
+
   const validateField = (name, value) => {
     let error = "";
     if (name === "schoolName") {
@@ -291,7 +307,7 @@ export default function SchoolCreation({ schoolEditId }) {
       !schoolType &&
       !board &&
       !address &&
-      !location &&
+      !city &&
       !country &&
       !postCode &&
       !startDate &&
@@ -315,7 +331,7 @@ export default function SchoolCreation({ schoolEditId }) {
     schoolType &&
     board &&
     address.trim() &&
-    location.trim() &&
+    city &&
     typeof country == "string" &&
     /^[A-Za-z\s]+$/.test(country.trim()) &&
     country.trim() &&
@@ -342,9 +358,16 @@ export default function SchoolCreation({ schoolEditId }) {
           setSchoolType(response.data.data.school_type);
           setBoard(response.data.data.board_id);
           setAddress(response.data.data.school_address);
-          setLocation(response.data.data.school_city);
+          setCity(response.data.data.school_city);
           setCountry(response.data.data.school_country);
           setPostCode(response.data.data.school_pincode);
+          // Match city value to dropdown option
+          // console.log(response.data.data.school_city);
+          // console.log(cities);
+          // console.log(cities.find((c) => c.value == response.data.data.school_city));
+          const cityValue = response.data.data.school_city || "";
+          const matchedCity = cities.find((c) => c.value == cityValue) || null;
+          setCity(matchedCity ? matchedCity.value : "");
 
           const formattedSession = {
             label: `${response.data.data.session_start.split("-")[0]} - ${response.data.data.session_end.split("-")[0]}`,
@@ -396,7 +419,7 @@ export default function SchoolCreation({ schoolEditId }) {
     if (schoolEditId > 0) {
       fetchSchoolData();
     }
-  }, [schoolEditId]);
+  }, [schoolEditId, cities]);
 
   useEffect(() => {
     checkAllFieldsEmpty();
@@ -407,7 +430,7 @@ export default function SchoolCreation({ schoolEditId }) {
     schoolType,
     board,
     address,
-    location,
+    city,
     country,
     postCode,
     startDate,
@@ -422,7 +445,7 @@ export default function SchoolCreation({ schoolEditId }) {
     formData.append("school_type", schoolType);
     formData.append("school_board", board);
     formData.append("school_address", address);
-    formData.append("school_city", location);
+    formData.append("school_city", city);
     formData.append("school_country", country);
     formData.append("school_pincode", postCode);
     // Add enabled features
@@ -588,13 +611,17 @@ export default function SchoolCreation({ schoolEditId }) {
     setSessionEndDate2(computedEndDate2);
   };
 
+  const handleCityChange = (selectedOption) => {
+    setCity(selectedOption ? selectedOption.value : "");
+  };
+
   const handleClearData = () => {
     setSchoolName("");
     setSchoolCode("");
     setSchoolType("");
     setBoard("");
     setAddress("");
-    setLocation("");
+    setCity("");
     setCountry("");
     setPostCode("");
     setAcademicSession(null);
@@ -766,12 +793,15 @@ export default function SchoolCreation({ schoolEditId }) {
                 />
               </div>
               <div className="inputGroup">
-                <label>Location</label>
-                <input
-                  type="text"
-                  placeholder="Enter Location"
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
+                <label>City</label>
+                <Select
+                  value={city ? cities.find((c) => c.value == city) : null}
+                  onChange={handleCityChange}
+                  options={cities}
+                  placeholder="Select City"
+                  styles={customStyles}
+                  components={{ DropdownIndicator }}
+                  menuPosition="fixed"
                 />
               </div>
             </div>

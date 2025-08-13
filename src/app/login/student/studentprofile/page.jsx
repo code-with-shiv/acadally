@@ -183,6 +183,7 @@ function StudentProfile() {
           }
         );
         if (response.status == 200) {
+           localStorage.removeItem("userData");
           localStorage.setItem("accessToken", response.data.access);
           localStorage.setItem("role", "student");
           localStorage.setItem("refreshToken", response.data.refresh);

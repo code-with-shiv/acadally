@@ -20,29 +20,13 @@ const Header = ({ toggleSidebar }) => {
   const currentPage = pathSegments[pathSegments.length - 1];
   const { teacherData } = useTeacher();
   const [isLoader, setIsLoader] = useState(false);
-
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  const handleDropdownToggle = (event) => {
-    event.stopPropagation();
-    setDropdownOpen((prevState) => !prevState);
-  };
-
+  // All useEffect hooks must be before any conditional returns
   useEffect(() => {
     setIsLoader(false);
   }, [pathname]);
-
-  const handleLogout = () => {
-    localStorage.clear();
-    setIsLoader(true); 
-    router.push("/login");
-  };
-
-  const handleFeedback = () => {
-    setIsLoader(true); 
-    router.push("/teacher/feedback");
-  };
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -58,6 +42,30 @@ const Header = ({ toggleSidebar }) => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [dropdownOpen]);
+
+  // Define pages where header should be visible
+  const allowedPages = ['dashboard', 'class_overview', 'reports', 'todo' , 'revision'];
+  
+  // Hide header if current page is not in allowed pages
+  if (!allowedPages.includes(currentPage)) {
+    return null;
+  }
+
+  const handleDropdownToggle = (event) => {
+    event.stopPropagation();
+    setDropdownOpen((prevState) => !prevState);
+  };
+
+  const handleLogout = () => {
+    localStorage.clear();
+    setIsLoader(true); 
+    router.push("/login");
+  };
+
+  const handleFeedback = () => {
+    setIsLoader(true); 
+    router.push("/teacher/feedback");
+  };
 
   return (
     <div className="header">
@@ -82,11 +90,16 @@ const Header = ({ toggleSidebar }) => {
           <h2 className="header-title">To-Do Task</h2>
           <p className="subheading">Stay on track with your tasks</p>
         </div>
+      ) : currentPage === "revision" ? (
+        <div className="header-title-section">
+          <h2 className="header-title">Revision</h2>
+          <p className="subheading">Manage and track your  revision tests</p>
+        </div>
       ) : (
         <div className="header-title-placeholder"></div>
       )}
 
-      {/* <div className="search-bar">
+      {/* <div className="search-bar"> 
         <div className="search-input-container">
           <Image src={SearchIcon} alt="Search Icon" className="search-icon" />
           <input
