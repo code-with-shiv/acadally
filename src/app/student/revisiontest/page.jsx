@@ -677,8 +677,8 @@ console.log("currentQuestioncurrentQuestioncurrentQuestion", currentQuestion);
       
       // Set other popup data (you might want to get these from API or set defaults)
       setTitle("Revision Test Completed!");
-      setPopupCoin(calculateCoins(200)); // Calculate coins based on performance
-      setTargetCoins(calculateCoins(400));
+      setPopupCoin(calculateCoins(review?.total_coins)); // Calculate coins based on performance
+      setTargetCoins(calculateCoins(review?.total_coins + 200));
       
       console.log("Final results received:", finalResults);
     }
@@ -727,12 +727,12 @@ const handleQuizCompletion = async () => {
       
       // Set popup data for results
       setTitle(feedback.title || "Quiz Completed!");
-      setPopupCoin(200);
+      // setPopupCoin(200);
       setPopupAccuracy(feedback.accuracy || 0);
       setPopupCorrect(feedback.correct_answers || 0);
       setPopupTotal(feedback.total_questions || totalQuestions);
       setPopupTime(feedback.time_spent || "0 min");
-      setTargetCoins(400);
+      // setTargetCoins(400);
       
       // Show result popup
       // setShowResultPopup(true);

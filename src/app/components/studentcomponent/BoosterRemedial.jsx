@@ -39,6 +39,7 @@ import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/Su
 import { useSubscriptionPayment } from "../../components/studentcomponent/studentapi/useSubscriptionPayment";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import SnapNotes from "../../components/studentcomponent/modal/SnapNotes";
 // Component for rendering the question and handling quiz logic
 const BoosterRemedial = ({
   homeId,
@@ -93,6 +94,9 @@ const BoosterRemedial = ({
     const [errorMessage, setErrorMessage] = useState("");
     const [isLoaderApi, setIsLoaderApi] = useState(false);
   
+    const [showFlashcard, setShowFlashcard] = useState(false);
+    const [rFeedbackData, setRfeedbackData] = useState([]);
+    const [showBoostInSnapNotes, setShowBoostInSnapNotes] = useState(false);
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
       setPlanData(plan);
@@ -275,6 +279,31 @@ const BoosterRemedial = ({
     };
   }, [activeTooltip]);
 
+
+  const fetchStudentBookmarks = async (lu_list, hasNeedsPracticeBorder = false) => {
+  setIsloader(true);
+  try {
+    console.log('Fetching student bookmarks...');
+     const lu_ids_string = Array.isArray(lu_list) ? lu_list.join(',') : lu_list;
+    const response = await axiosInstance.get('/studentapis/show_flash_card', {
+      params: {
+        lu_ids: lu_ids_string
+      }
+    });
+    console.log('Bookmarks response:', response.data);
+    
+    setShowBoostInSnapNotes(hasNeedsPracticeBorder);
+    setRfeedbackData(response?.data?.data?.learning_units || []);
+    setShowFlashcard(true);
+    
+  } catch (error) {
+    console.error('Error fetching bookmarks:', error);
+  } finally {
+    setIsloader(false);
+  }
+};
+
+
   const handleBoostClick = async () => {
     try {
       const response = await axiosInstance.get(
@@ -408,7 +437,7 @@ router.push(url);
   setIsloader(true);
   const baseUrl = `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}&pagestatus=booster`;
 
-  const url = lu_id ? `${baseUrl}&lu_id=${lu_id}` : baseUrl;
+  const url = lu_id ? `${baseUrl}&lu_id=${lu_id}&lu_list=${paaData?.data?.lu_list}` : baseUrl;
   router.push(url);
 };
   // const handletopicressourcesback = (lu_id = null) => {
@@ -740,7 +769,16 @@ router.push(url);
                         </div>
 
                         <div
-                          onClick={() => { group?.enable == true ? handletopicressourcesback(group.lu_id) : null }}
+                          // onClick={() => { group?.enable == true ? 
+                          //   // handletopicressourcesback(group.lu_id) 
+                          //   fetchStudentBookmarks([group.lu_id])
+                          //   : null }}
+                          onClick={() => { 
+                        if (group?.enable == true) {
+                          const hasNeedsPracticeBorder = group?.tag === "Need Practice" && group?.lu_id === borderCardLu;
+                          fetchStudentBookmarks([group.lu_id], hasNeedsPracticeBorder);
+                        }
+                      }}
                           style={{ cursor: group?.enable == true ? "pointer" : "not-allowed" }}>
                           {group?.enable == false ? (
                             <Image src={LockedPaa} width={30} height={30} />
@@ -890,7 +928,16 @@ router.push(url);
                                     )}
                                   </div>
                                   <div
-                          onClick={() => { item?.enable == true ? handletopicressourcesback(item.lu_id) : null }}
+                          // onClick={() => { item?.enable == true ? 
+                          //   // handletopicressourcesback(item.lu_id) 
+                          //   fetchStudentBookmarks([item.lu_id])
+                          //   : null }}
+                          onClick={() => { 
+    if (item?.enable == true) {
+      const hasNeedsPracticeBorder = item?.tag === "Need Practice" && item?.lu_id === borderCardLu;
+      fetchStudentBookmarks([item.lu_id], hasNeedsPracticeBorder);
+    }
+  }}
                           style={{ cursor: item?.enable == true ? "pointer" : "not-allowed" }}>
                                     {item?.enable == false ? (
                                       <Image
@@ -1039,7 +1086,16 @@ router.push(url);
                                   </div>
 
                                   <div
-                          onClick={() => { item?.enable == true ? handletopicressourcesback(item.lu_id) : null }}
+                          // onClick={() => { item?.enable == true ? 
+                          //   // handletopicressourcesback(item.lu_id) 
+                          //   fetchStudentBookmarks([item.lu_id])
+                          //   : null }}
+                          onClick={() => { 
+    if (item?.enable == true) {
+      const hasNeedsPracticeBorder = item?.tag === "Need Practice" && item?.lu_id === borderCardLu;
+      fetchStudentBookmarks([item.lu_id], hasNeedsPracticeBorder);
+    }
+  }}
                           style={{ cursor: item?.enable == true ? "pointer" : "not-allowed" }}>
                                     {item?.enable == false ? (
                                       <Image
@@ -1204,7 +1260,16 @@ router.push(url);
                                           </div>
 
                                           <div
-                          onClick={() => { itemchild?.enable == true ? handletopicressourcesback(itemchild.lu_id) : null }}
+                          // onClick={() => { itemchild?.enable == true ? 
+                          //   // handletopicressourcesback(itemchild.lu_id) 
+                          //   fetchStudentBookmarks([itemchild.lu_id])
+                          //   : null }}
+                          onClick={() => { 
+    if (itemchild?.enable == true) {
+      const hasNeedsPracticeBorder = itemchild?.tag === "Need Practice" && itemchild?.lu_id === borderCardLu;
+      fetchStudentBookmarks([itemchild.lu_id], hasNeedsPracticeBorder);
+    }
+  }}
                           style={{ cursor: itemchild?.enable == true ? "pointer" : "not-allowed" }}>
                                             {itemchild?.enable == false ? (
                                               <Image
@@ -1364,7 +1429,16 @@ router.push(url);
                                           </div>
 
                                           <div
-                          onClick={() => { itemchild?.enable == true ? handletopicressourcesback(itemchild.lu_id) : null }}
+                          // onClick={() => { itemchild?.enable == true ? 
+                          //   // handletopicressourcesback(itemchild.lu_id) 
+                          //   fetchStudentBookmarks([itemchild.lu_id])
+                          //   : null }}
+                          onClick={() => { 
+    if (itemchild?.enable == true) {
+      const hasNeedsPracticeBorder = itemchild?.tag === "Need Practice" && itemchild?.lu_id === borderCardLu;
+      fetchStudentBookmarks([itemchild.lu_id], hasNeedsPracticeBorder);
+    }
+  }}
                           style={{ cursor: itemchild?.enable == true ? "pointer" : "not-allowed" }}>
                                             {itemchild?.enable == false ? (
                                               <Image
@@ -1550,7 +1624,16 @@ router.push(url);
                                                   </div>
 
                                                   <div
-                          onClick={() => { sub?.enable == true ? handletopicressourcesback(sub.lu_id) : null }}
+                          // onClick={() => { sub?.enable == true ?
+                          //   //  handletopicressourcesback(sub.lu_id) 
+                          //   fetchStudentBookmarks([sub.lu_id])
+                          //    : null }}
+                          onClick={() => { 
+    if (sub?.enable == true) {
+      const hasNeedsPracticeBorder = sub?.tag === "Need Practice" && sub?.lu_id === borderCardLu;
+      fetchStudentBookmarks([sub.lu_id], hasNeedsPracticeBorder);
+    }
+  }}
                           style={{ cursor: sub?.enable == true ? "pointer" : "not-allowed" }}>
                                                     {sub?.enable == false ? (
                                                       <Image
@@ -1730,7 +1813,16 @@ router.push(url);
                                                   </div>
 
                                                   <div
-                          onClick={() => { sub?.enable == true ? handletopicressourcesback(sub.lu_id) : null }}
+                          // onClick={() => { sub?.enable == true ? 
+                          //   // handletopicressourcesback(sub.lu_id) 
+                          //   fetchStudentBookmarks([sub.lu_id])
+                          //   : null }}
+                          onClick={() => { 
+    if (sub?.enable == true) {
+      const hasNeedsPracticeBorder = sub?.tag === "Need Practice" && sub?.lu_id === borderCardLu;
+      fetchStudentBookmarks([sub.lu_id], hasNeedsPracticeBorder);
+    }
+  }}
                           style={{ cursor: sub?.enable == true ? "pointer" : "not-allowed" }}>
                                                     {sub?.enable == false ? (
                                                       <Image
@@ -1801,14 +1893,18 @@ router.push(url);
         ) : quizlength > 0 && paaData?.data?.booster_enable ? (
           <button
             className={paaData?.data?.version == 2 ? "v2-btn-rgt" : "btn-rgt"}
-            onClick={handleBoostClick}
+            // onClick={handleBoostClick}
+            onClick={()=>{fetchStudentBookmarks(paaData?.data?.lu_list,true)}}
           >
             {paaData?.data?.version == 2 ? "Boost to Mastery" : "Boost"}
           </button>
         ) : (
           !(quizlength < 1 && paaData?.data?.version === 2) && (
             // <button className="btn-rgt" onClick={handleBoostClickpopup}>
-            <button className="btn-rgt" onClick={handleBoostClickpopup}>
+            <button className="btn-rgt" 
+            // onClick={handleBoostClickpopup}
+            onClick={()=>{fetchStudentBookmarks(paaData?.data?.lu_list,true)}}
+            >
               Boost
             </button>
           )
@@ -2008,6 +2104,20 @@ router.push(url);
           onPayNow={() => handlePayNow(selectedPlan, userData)}
         />
       )}
+
+
+<SnapNotes
+  isOpen={showFlashcard}
+  onClose={() => {setShowFlashcard(false)}}
+  rFeedbackData={rFeedbackData}
+
+  paaData={paaData}
+  quizlength={quizlength}
+  handleBoostClickpopup={handleBoostClickpopup}
+  fetchStudentBookmarks={fetchStudentBookmarks}
+  handleBoostClick={handleBoostClick}
+  showBoostButton={showBoostInSnapNotes} 
+/>
 
       {subscribeSuccessfulPopup && planData && (
         <SubscriptionSuccessPopup

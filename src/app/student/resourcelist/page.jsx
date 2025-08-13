@@ -67,7 +67,9 @@ export default function ProgressChpt() {
   const resourceValueparam = searchParams.get("resourceValue");
   const pagestatusparam = searchParams.get("pagestatus");
   const lu_idparam = searchParams.get("lu_id");
+  const luIdListParam = searchParams.get("lu_list");
   const [luId, setsetluId] = useState(0);
+  const [luIdList, setsetluIdList] = useState('');
   const [pageStatus, setPageStatus] = useState("");
   
    const [sectionId, setSectionId] = useState(0);
@@ -97,7 +99,9 @@ export default function ProgressChpt() {
     resourceValueparam ? setResourceValue(resourceValueparam) : 0;
     pagestatusparam ? setPageStatus(pagestatusparam) : "";
     lu_idparam ? setsetluId(lu_idparam) : '';
+    luIdListParam ? setsetluIdList(luIdListParam) : '';
   }, [
+luIdListParam,
     chapterIdparam,
     courseIdparam,
     sectionIdparam,
@@ -505,6 +509,7 @@ export default function ProgressChpt() {
             studentId={studentId}
             setRecallResource={setRecallResource}
             luId={luId}
+            luIdList={luIdList}
           />
         ) : (
           <Loader />

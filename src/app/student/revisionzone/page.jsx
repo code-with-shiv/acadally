@@ -45,9 +45,6 @@ export default function StudentWeb() {
 
     const [subjectList, setSubjectList] = useState([]);
   const [chapterList, setChapterList] = useState([]);
-  const [filteredChapters, setFilteredChapters] = useState([]);
-  const [selectedSubject, setSelectedSubject] = useState("");
-  const [rFeedbackData, setRfeedbackData] = useState([]);
   const [rstudentRecall, setRstudentRecall] = useState(0);
   useEffect(() => {
     const fetchChapters = async () => {
@@ -289,26 +286,26 @@ console.log("Fetched Subjects:", subjects);
     }
   };
 
-  useEffect(() => {
-  const fetchRevisionFeedback = async () => {
-    // if (!revId) return; // Only call when revId is available
+//   useEffect(() => {
+//   const fetchRevisionFeedback = async () => {
+//     // if (!revId) return; // Only call when revId is available
     
-    try {
-      const response = await axiosInstance.get(`studentapis/show_flash_card?topic_ids=314,315,316&chapter_ids=1457247480&course_id=730`);
-      if (response?.data?.status?.toLowerCase() == "success") {
-        const feedbackData = response?.data?.data?.learning_units;
-        console.log("Revision feedback received:", feedbackData);
-        setRfeedbackData(feedbackData);
-      }
-    } catch (err) {
-      console.error("Error fetching revision feedback:", err);
-      // Optionally show error
-      // showApiError("/studentapis/rfeedback", err);
-    }
-  };
+//     try {
+//       const response = await axiosInstance.get(`studentapis/show_flash_card?topic_ids=314,315,316&chapter_ids=1457247480&course_id=730`);
+//       if (response?.data?.status?.toLowerCase() == "success") {
+//         const feedbackData = response?.data?.data?.learning_units;
+//         console.log("Revision feedback received:", feedbackData);
+//         setRfeedbackData(feedbackData);
+//       }
+//     } catch (err) {
+//       console.error("Error fetching revision feedback:", err);
+//       // Optionally show error
+//       // showApiError("/studentapis/rfeedback", err);
+//     }
+//   };
   
-  fetchRevisionFeedback();
-}, []); // Depend on revId and totalQuestions
+//   fetchRevisionFeedback();
+// }, []); // Depend on revId and totalQuestions
 
 
 

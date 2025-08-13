@@ -69,7 +69,8 @@ const ResourceList = ({
   setReCall,
   studentId,
   setRecallResource,
-  luId
+  luId,
+  luIdList
 }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
@@ -109,9 +110,7 @@ const ResourceList = ({
   const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
 
   const [showFlashcard, setShowFlashcard] = useState(false);
-  const closeFlashcard = () => {
-    setShowFlashcard(false);
-  };
+  
 //   const FlashcardApp = ({ isOpen, onClose }) => {
 //   const [currentCard, setCurrentCard] = useState(0);
 //   const [isAnimating, setIsAnimating] = useState(false);
@@ -870,15 +869,15 @@ useEffect(() => {
 //                 <h3 className="enhanced-flashcard-example-title">
 //                   Example
 //                 </h3>
-//                 <button className="enhanced-flashcard-example-video-btn">
-//                   <Image
-//                     src={StdVideo}
-//                     alt="flashcard icon"
-//                     width={20}
-//                     height={20}
-//                   />
-//                   Watch Video
-//                 </button>
+                // <button className="enhanced-flashcard-example-video-btn">
+                //   <Image
+                //     src={StdVideo}
+                //     alt="flashcard icon"
+                //     width={20}
+                //     height={20}
+                //   />
+                //   Watch Video
+                // </button>
 //               </div>
 //               <p className="enhanced-flashcard-example-text">
 
@@ -1300,13 +1299,28 @@ const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     setIsloader(true);
     const isBoosterlu_ids =
       resourceData?.data[0]?.lus?.map((lu) => lu.lu_id) || [];
+  // Convert luIdList from string to array if it exists
+  let luIdArray = [];
+  if (luIdList && typeof luIdList === 'string') {
+    luIdArray = luIdList.split(',').map(id => id.trim()).filter(id => id);
+  } else if (Array.isArray(luIdList)) {
+    luIdArray = luIdList;
+  }
+  
+  // Determine which lu_ids to use with validation
+  const selectedLuIds = (luId && luIdArray.length > 0) 
+    ? luIdArray 
+    : isBoosterlu_ids;
+
+  console.log('Selected LU IDs:', selectedLuIds);
+
     try {
       const response = await axiosInstance.post("/test_generator/start_paa", {
         section_id: sectionId,
         course_id: courseId,
         chapter_id: chapterId,
         topic_id: topicId,
-        lu_ids: isBoosterlu_ids,
+        lu_ids: selectedLuIds,
         subject_name: subjectName,
         chapter_name: chapterName,
         topic_name: topicName,
@@ -1881,7 +1895,7 @@ router.push(url);
 
       <SnapNotes
   isOpen={showFlashcard}
-  onClose={() => setShowFlashcard(false)}
+  onClose={() => {setShowFlashcard(false);setRecallResource((prev) => (prev == 1 ? 0 : 1));}}
   rFeedbackData={resourceData?.data[0]?.lus || []}
   // Add these new props:
   revId={topicId}
@@ -1901,6 +1915,7 @@ router.push(url);
   userData={userData}
   setFreeTrialBtcNew1={setFreeTrialBtcNew1}
   setIsSubscriptionEndedPopUp={setIsSubscriptionEndedPopUp}
+  
 />
 
         {/* First Popup */}
