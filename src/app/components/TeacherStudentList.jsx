@@ -68,6 +68,19 @@ const [messageOptions, setMessageOptions] = useState({
 
   const router = useRouter();
   const [classSection, setClassSection] = useState([]);
+  
+  // New state for storing all records
+  const [allRecords, setAllRecords] = useState({
+    teachers: [],
+    students: []
+  });
+  
+  // State to track if we've fetched all records for each view
+  const [fetchedRecords, setFetchedRecords] = useState({
+    teachers: false,
+    students: false
+  });
+
   useEffect(() => {
     setIsLoader(true);
     const apiCall = async () => {
@@ -169,20 +182,283 @@ const [messageOptions, setMessageOptions] = useState({
     setIsTeacherView(rolevalue == 2 ? true : false);
   }, [rolevalue]);
 
-  // Filter the data based on search query
+  // Filter the data based on search query - now searches across ALL records
   const filteredData = useMemo(() => {
-    const dataToFilter = isTeacherView ? allTeacherData : allStudentData;
+    // Use allRecords if available, otherwise fall back to the original allData
+    const dataToFilter = isTeacherView 
+      ? (allRecords.teachers.length > 0 ? allRecords.teachers : allTeacherData)
+      : (allRecords.students.length > 0 ? allRecords.students : allStudentData);
+    
+    if (!dataToFilter || dataToFilter.length === 0) return [];
+    
+    // Debug log
+    console.log('Filtering data:', {
+      isTeacherView,
+      allRecordsTeachers: allRecords.teachers.length,
+      allRecordsStudents: allRecords.students.length,
+      allTeacherData: allTeacherData.length,
+      allStudentData: allStudentData.length,
+      dataToFilter: dataToFilter.length,
+      searchQuery
+    });
+    
+    // If no search query, return all data
+    if (!searchQuery.trim()) return dataToFilter;
+    
+    const searchLower = searchQuery.toLowerCase().trim();
     return dataToFilter.filter((item) => {
-      const searchLower = searchQuery.toLowerCase();
       return (
-        item.firstname.toLowerCase().includes(searchLower) ||
-        item.lastname.toLowerCase().includes(searchLower) ||
-        item.username.toLowerCase().includes(searchLower) ||
-        item.email.toLowerCase().includes(searchLower) ||
-        item.userid.searchLower
+        item.firstname?.toLowerCase().includes(searchLower) ||
+        item.lastname?.toLowerCase().includes(searchLower) ||
+        item.username?.toLowerCase().includes(searchLower) ||
+        item.email?.toLowerCase().includes(searchLower) ||
+        item.userid?.toString().toLowerCase().includes(searchLower)
       );
     });
-  }, [searchQuery, allStudentData, allTeacherData, isTeacherView]);
+  }, [searchQuery, allRecords.teachers, allRecords.students, allTeacherData, allStudentData, isTeacherView]);
+
+  // Calculate pagination based on filtered data
+  const totalFilteredItems = filteredData.length;
+  const totalPages = Math.ceil(totalFilteredItems / pageSize);
+  
+  // Get current page data from filtered results
+  const currentPageData = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredData.slice(startIndex, endIndex);
+  }, [filteredData, currentPage, pageSize]);
+
+    // Fetch all records when component mounts or filters change
+  const fetchAllRecords = async () => {
+    const currentView = isTeacherView ? 'teachers' : 'students';
+    
+    // Don't fetch again if already fetched for this view
+    if (fetchedRecords[currentView]) return;
+    
+    // Check if we already have enough data from the original allData
+    const existingData = isTeacherView ? allTeacherData : allStudentData;
+    if (existingData && existingData.length > 0) {
+      // If we have existing data, use it and mark as fetched
+      setAllRecords(prev => ({
+        ...prev,
+        [currentView]: existingData
+      }));
+      setFetchedRecords(prev => ({
+        ...prev,
+        [currentView]: true
+      }));
+      return;
+    }
+    
+    setIsLoader(true);
+    try {
+      let status = onboardingStatusApplied.sent && onboardingStatusApplied.notSent
+        ? false
+        : onboardingStatusApplied.sent || onboardingStatusApplied.notSent;
+      let onboarding_state = onboardingStatusApplied.sent
+        ? true
+        : onboardingStatusApplied.notSent
+          ? false
+          : null;
+      let email_status = emailOnboardingStatusApplied.sent && emailOnboardingStatusApplied.notSent
+        ? false
+        : emailOnboardingStatusApplied.sent || emailOnboardingStatusApplied.notSent;
+      let email_onboarding_state = emailOnboardingStatusApplied.sent
+        ? true
+        : emailOnboardingStatusApplied.notSent
+        ? false
+        : null;
+      let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
+      
+      // Build API URL for fetching all records using the correct endpoint
+      let apiUrl = `/onboarding/teachers_students/list/?session_id=${API_SESSION_ID}&school_id=${schoolId}&page=1&page_size=1000`; // Large page size to get all records
+      
+      if (class_id) {
+        apiUrl += `&class_id=${class_id}`;
+      }
+      if (status) {
+        apiUrl += `&onboarding_state=${onboarding_state}`;
+      }
+      if (email_status) {
+        apiUrl += `&email_onboarding_state=${email_onboarding_state}`;
+      }
+
+      const response = await axiosInstance.get(apiUrl);
+      
+      if (response.status === 200 && response.data) {
+        // Extract data based on the current view
+        let allUserData = [];
+        if (isTeacherView && response.data.teachers) {
+          allUserData = response.data.teachers;
+        } else if (!isTeacherView && response.data.students) {
+          allUserData = response.data.students;
+        }
+        
+        // Transform the data to match your existing structure
+        const transformedData = allUserData.map((user) => {
+          if (isTeacherView) {
+            return {
+              username: user.user_id?.username || user.username,
+              userid: user.user_id?.user_id?.toString() || user.user_id?.toString(),
+              firstname: user.user_id?.first_name || user.first_name,
+              lastname: user.user_id?.last_name || user.last_name,
+              classsection: user.class_course_association?.length > 0
+                ? user.class_course_association.map((item) => item.class_name).join(",")
+                : user.class_name || "",
+              mobilenumber: user.user_id?.phone_number || user.phone_number,
+              email: user.user_id?.email || user.email,
+              smsstatus: user.sms_state ? "Sent" : "Not Sent",
+              emailstatus: user.email_state ? "Sent" : "Not Sent",
+              roles: user.user_id?.roles || user.roles,
+            };
+          } else {
+            return {
+              username: user.user_id?.username || user.username,
+              userid: user.user_id?.user_id || user.user_id,
+              firstname: user.user_id?.first_name || user.first_name,
+              lastname: user.user_id?.last_name || user.last_name,
+              classsection: user.class_name || "",
+              mobilenumber: user.user_id?.phone_number || user.phone_number,
+              email: user.user_id?.email || user.email,
+              admissionid: user.admission_number || "",
+              smsstatus: user.sms_state ? "Sent" : "Not Sent",
+              emailstatus: user.email_state ? "Sent" : "Not Sent",
+              roles: user.user_id?.roles || user.roles,
+            };
+            }
+          });
+
+        // Update the allRecords state
+        setAllRecords(prev => ({
+          ...prev,
+          [currentView]: transformedData
+        }));
+        
+        // Mark this view as fetched
+        setFetchedRecords(prev => ({
+          ...prev,
+          [currentView]: true
+        }));
+      }
+    } catch (error) {
+      console.error("Error fetching all records:", error);
+      // Fallback to existing data if API fails
+      setAllRecords(prev => ({
+        ...prev,
+        [currentView]: isTeacherView ? allTeacherData : allStudentData
+      }));
+    } finally {
+      setIsLoader(false);
+    }
+  };
+
+  // We no longer need to fetch all records since we use the existing allData prop
+  // This useEffect has been removed to prevent duplicate API calls
+
+  // Initialize allRecords with existing data when allData changes
+  useEffect(() => {
+    console.log('allData changed:', allData);
+    if (allData && allData.teachers && allData.students) {
+      console.log('Processing allData:', {
+        teachersCount: allData.teachers.length,
+        studentsCount: allData.students.length
+      });
+      
+      // Transform and store the existing data
+      const transformedTeachers = allData.teachers.map((teacher) => ({
+        username: teacher.user_id?.username || teacher.username,
+        userid: teacher.user_id?.user_id?.toString() || teacher.user_id?.toString(),
+        firstname: teacher.user_id?.first_name || teacher.first_name,
+        lastname: teacher.user_id?.last_name || teacher.last_name,
+        classsection: teacher.class_course_association?.length > 0
+          ? teacher.class_course_association.map((item) => item.class_name).join(",")
+          : teacher.class_name || "",
+        mobilenumber: teacher.user_id?.phone_number || teacher.phone_number,
+        email: teacher.user_id?.email || teacher.email,
+        smsstatus: teacher.sms_state ? "Sent" : "Not Sent",
+        emailstatus: teacher.email_state ? "Sent" : "Not Sent",
+        roles: teacher.user_id?.roles || teacher.roles,
+      }));
+
+      const transformedStudents = allData.students.map((student) => ({
+        username: student.user_id?.username || student.username,
+        userid: student.user_id?.user_id || student.user_id,
+        firstname: student.user_id?.first_name || student.first_name,
+        lastname: student.user_id?.last_name || student.last_name,
+        classsection: student.class_name || "",
+        mobilenumber: student.user_id?.phone_number || student.phone_number,
+        email: student.user_id?.email || student.email,
+        admissionid: student.admission_number || "",
+        smsstatus: student.sms_state ? "Sent" : "Not Sent",
+        emailstatus: student.email_state ? "Sent" : "Not Sent",
+        roles: student.user_id?.roles || student.roles,
+      }));
+
+      console.log('Setting allRecords:', {
+        teachers: transformedTeachers.length,
+        teachersSample: transformedTeachers.slice(0, 2), // Show first 2 items
+        students: transformedStudents.length,
+        studentsSample: transformedStudents.slice(0, 2) // Show first 2 items
+      });
+
+      setAllRecords({
+        teachers: transformedTeachers,
+        students: transformedStudents
+      });
+
+      // Mark both views as fetched since we have the data
+      setFetchedRecords({
+        teachers: true,
+        students: true
+      });
+    } else {
+      console.log('allData is missing required properties:', {
+        hasAllData: !!allData,
+        hasTeachers: !!(allData && allData.teachers),
+        hasStudents: !!(allData && allData.students),
+        allDataKeys: allData ? Object.keys(allData) : []
+      });
+    }
+  }, [allData]);
+
+  // Reset pagination when search query changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery]);
+
+  // Clear search and reset pagination when switching between teacher and student views
+  useEffect(() => {
+    setSearchQuery("");
+    setCurrentPage(1);
+  }, [isTeacherView]);
+
+  // Function to refresh all records when filters change
+  const refreshAllRecords = () => {
+    // Since we're using the existing allData prop, we just need to trigger a re-render
+    // The parent component will handle fetching new data with updated filters
+    setCallApi((prev) => (prev === 0 ? 1 : 0));
+  };
+
+  // Add loading state for search
+  const [isSearching, setIsSearching] = useState(false);
+
+  // Helper function to check if current view has fetched records
+  const hasCurrentViewRecords = () => {
+    return fetchedRecords[isTeacherView ? 'teachers' : 'students'];
+  };
+
+  // Debounced search function
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (searchQuery) {
+        setIsSearching(true);
+        // Simulate search delay for better UX
+        setTimeout(() => setIsSearching(false), 300);
+      }
+    }, 300);
+
+    return () => clearTimeout(timeoutId);
+  }, [searchQuery]);
 
   const columns = useMemo(() => {
     return isTeacherView
@@ -215,7 +491,7 @@ const [messageOptions, setMessageOptions] = useState({
   } = useTable(
     {
       columns,
-      data: filteredData, // Use filtered data here
+      data: currentPageData, // Use currentPageData instead of filteredData
     },
     useSortBy, // Sorting hook
     useRowSelect,
@@ -331,16 +607,22 @@ const handleMessageOptionChange = (type) => {
   });
 };
   const handleExport = async () => {
-
-    // setAppliedFilters([...selectedClasses]); // Persist the selection
-
-    // setOnboardingStatusApplied(onboardingStatus);
-
-    // appliedFilters;
-    // onboardingStatusApplied;
-
     let user_role = isTeacherView ? "teacher" : "student";
+    
+    // If we have filtered data (from search), export that instead of making a new API call
+    if (searchQuery && filteredData.length > 0) {
+      try {
+        // Export the filtered data directly
+        const csvData = parse(filteredData);
+        const blob = new Blob([csvData], { type: "text/csv;charset=utf-8;" });
+        saveAs(blob, `${user_role}_filtered_data.csv`);
+        return;
+      } catch (error) {
+        console.error("Error exporting filtered data:", error);
+      }
+    }
 
+    // Fallback to API export if no search query or if filtered data export fails
     let status =
       onboardingStatusApplied.sent && onboardingStatusApplied.notSent
         ? false
@@ -352,27 +634,22 @@ const handleMessageOptionChange = (type) => {
         ? false
         : null;
 
+    let email_status =
+      emailOnboardingStatusApplied.sent && emailOnboardingStatusApplied.notSent
+        ? false
+        : emailOnboardingStatusApplied.sent || emailOnboardingStatusApplied.notSent;
 
-        let email_status =
-        emailOnboardingStatusApplied.sent && emailOnboardingStatusApplied.notSent
-          ? false
-          : emailOnboardingStatusApplied.sent || emailOnboardingStatusApplied.notSent;
-
-      let email_onboarding_state = emailOnboardingStatusApplied.sent
-        ? true
-        : emailOnboardingStatusApplied.notSent
+    let email_onboarding_state = emailOnboardingStatusApplied.sent
+      ? true
+      : emailOnboardingStatusApplied.notSent
         ? false
         : null;
 
     let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
-    let apiUrl = `/onboarding/export/users/?session_id=${API_SESSION_ID}&dumy_users=false&school_id=${schoolId}&user_role=${user_role}`;
-
-    // if (sectionId > 0 && class_id) {
-    //   apiUrl += `&class_id=${class_id}`;
-    // } else if (sectionId > 0) {
-    //   apiUrl += `&class_id=${sectionId}`;
-    // } else
-
+    
+    // Use the correct API endpoint for export
+    let apiUrl = `/onboarding/teachers_students/list/?session_id=${API_SESSION_ID}&school_id=${schoolId}&page=1&page_size=1000`;
+    
     if (class_id) {
       apiUrl += `&class_id=${class_id}`;
     }
@@ -384,15 +661,22 @@ const handleMessageOptionChange = (type) => {
     if (email_status) {
       apiUrl += `&email_onboarding_state=${email_onboarding_state}`;
     }
+    
     try {
       // Make API call to get user data in JSON format
-      const response = await axiosInstance.get(
-        apiUrl
-      );
+      const response = await axiosInstance.get(apiUrl);
       // Check if response is successful
       if (response.status == 200) {
+        // Extract data based on the current view
+        let allUserData = [];
+        if (isTeacherView && response.data.teachers) {
+          allUserData = response.data.teachers;
+        } else if (!isTeacherView && response.data.students) {
+          allUserData = response.data.students;
+        }
+        
         // Convert JSON data to CSV
-        const csvData = parse(response.data.data); // Assuming the response data is an array of user data
+        const csvData = parse(allUserData); // Use the extracted data
         // Create a Blob object and trigger download
         const blob = new Blob([csvData], { type: "text/csv;charset=utf-8;" });
         saveAs(blob, `${user_role}_data.csv`); // Save as "user_data.csv"
@@ -845,8 +1129,9 @@ if(cache_id) {
             //     };
             //   })
             // );
-            setAllTeacherData(prevData => 
-              prevData.map(user => {
+            setAllRecords(prevData => ({
+              ...prevData,
+              teachers: prevData.teachers.map(user => {
                 const userId = Number(user.userid);
                 return {
                   ...user,
@@ -859,7 +1144,7 @@ if(cache_id) {
                               mail.not_sent?.includes(userId) ? "Not Sent" : user.emailstatus
                 };
               })
-            );
+            }));
           } else {
             // setAllStudentData(prevData => 
             //   prevData.map(user => {
@@ -873,8 +1158,9 @@ if(cache_id) {
             //     };
             //   })
             // );
-            setAllStudentData(prevData => 
-              prevData.map(user => {
+            setAllRecords(prevData => ({
+              ...prevData,
+              students: prevData.students.map(user => {
                 const userId = Number(user.userid);
                 return {
                   ...user,
@@ -887,7 +1173,7 @@ if(cache_id) {
                               mail.not_sent?.includes(userId) ? "Not Sent" : user.emailstatus
                 };
               })
-            );
+            }));
           }
 
           if (!is_api_polling) {
@@ -977,49 +1263,45 @@ if(cache_id) {
     // }, 4000); // 4000 milliseconds = 4 seconds
   };
 
-  const totalPages = useMemo(() => {
-    if (allData && allData.pagination && allData.pagination.total_pages) {
-      return isTeacherView 
-        ? allData.pagination.total_pages.teachers || 1 
-        : allData.pagination.total_pages.students || 1;
-    }
-    return 1;
-  }, [allData, isTeacherView]);
-
-  const totalItems = useMemo(() => {
-    return isTeacherView ? totalTeacher : totalStudent;
-  }, [isTeacherView, totalTeacher, totalStudent]);
+  // Update pagination logic to work with filtered data
+  const totalItems = totalFilteredItems;
 
   // Handle page change
   const handlePageChange = (newPage) => {
     if (newPage >= 1 && newPage <= totalPages) {
-      setIsLoader(true);
       setCurrentPage(newPage);
     }
   };
 
-  console.log("currentPage", allStudentData);
   // Handle page size change
   const handlePageSizeChange = (e) => {
     let newSize;
-    // Check if e is an event object or a direct number value
     if (e && e.target && e.target.value) {
       newSize = parseInt(e.target.value);
     } else if (typeof e === 'number') {
       newSize = e;
     } else {
-      newSize = 10; // Default fallback value
+      newSize = 10;
     }
     
-    setIsLoader(true);
     setPageSize(newSize);
     setCurrentPage(1); // Reset to first page when changing page size
   };
 
   // Render the pagination UI
   const renderPagination = () => {
-    if (!allData || !allData.pagination) return null;
-    if (totalPages <= 1 && totalItems <= pageSize) return null;
+    console.log('Pagination debug:', {
+      totalPages,
+      totalItems,
+      pageSize,
+      currentPageDataLength: currentPageData.length,
+      shouldShow: totalPages > 1 || totalItems > pageSize
+    });
+    
+    if (totalPages <= 1 && totalItems <= pageSize) {
+      console.log('Pagination hidden: totalPages <= 1 and totalItems <= pageSize');
+      return null;
+    }
     
     let pages = [];
     const maxPagesToShow = 5;
@@ -1095,14 +1377,15 @@ if(cache_id) {
         
         <div className="pagination-info">
           <span>
-            Showing {isTeacherView ? allTeacherData.length : allStudentData.length} of {totalItems} {isTeacherView ? 'teachers' : 'students'}
+            Showing {currentPageData.length} of {totalItems} {isTeacherView ? 'teachers' : 'students'}
+            {searchQuery && ` (filtered from ${isTeacherView ? allRecords.teachers.length : allRecords.students.length} total)`}
           </span>
           <select 
             value={pageSize}
             onChange={handlePageSizeChange}
             className="pagination-size-selector"
           >
-            {[5, 10, 20, 50,100,500,1000,2000,3000].map(size => (
+            {[5, 10, 20, 50, 100, 500, 1000, 2000, 3000].map(size => (
               <option key={`size-${size}`} value={size}>
                 {size}
               </option>
@@ -1156,6 +1439,7 @@ if(cache_id) {
           setemailOnboardingStatusApplied={setemailOnboardingStatusApplied}
           setSectionId={setSectionId}
           setCurrentPage={setCurrentPage}
+          refreshAllRecords={refreshAllRecords}
         />
       )}
 
@@ -1209,11 +1493,13 @@ if(cache_id) {
         </div>
         {/* Filter and search inputs */}
         <div className="table_head" style={{ paddingTop: "0" }}>
-          <p>
-            {isTeacherView
-              ? `Total Teachers (${totalTeacher})`
-              : `Total Students (${totalStudent})`}
-          </p>
+          <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
+            <p>
+              {isTeacherView
+                ? `Total Teachers (${totalTeacher})`
+                : `Total Students (${totalStudent})`}
+            </p>
+          </div>
 
           <div className="table_head_right" style={{ justifyContent: "right" }}>
             <div className="input-wrapper" style={{ top: "0", width: "28%" }}>
@@ -1221,10 +1507,42 @@ if(cache_id) {
               <input
                 type="text"
                 className="custom-input"
-                placeholder="Search"
-                value={searchQuery} // Bind the input to the searchQuery state
-                onChange={(e) => setSearchQuery(e.target.value)} // Update searchQuery on input change
+                placeholder="Search across all records..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                disabled={false} // Always enabled since we use existing data
               />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery("")}
+                  style={{
+                    position: "absolute",
+                    right: "10px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    fontSize: "16px",
+                    color: "#999"
+                  }}
+                  title="Clear search"
+                >
+                  ×
+                </button>
+              )}
+              {isSearching && !searchQuery && (
+                <div style={{ 
+                  position: "absolute", 
+                  right: "10px", 
+                  top: "50%", 
+                  transform: "translateY(-50%)",
+                  fontSize: "12px",
+                  color: "#666"
+                }}>
+                  Searching...
+                </div>
+              )}
             </div>
 
             <button
@@ -1285,12 +1603,48 @@ if(cache_id) {
           </div>
         </div>
 
+        {/* Search Results Summary */}
+        {searchQuery && hasCurrentViewRecords() && (
+          <div style={{ 
+            padding: "10px", 
+            backgroundColor: "#f5f5f5", 
+            borderRadius: "5px", 
+            marginBottom: "10px",
+            fontSize: "14px",
+            color: "#666"
+          }}>
+            Search results for "{searchQuery}": {totalFilteredItems} {isTeacherView ? 'teachers' : 'students'} found
+            {totalFilteredItems !== (isTeacherView ? allRecords.teachers.length : allRecords.students.length) && (
+              <span style={{ marginLeft: "10px", color: "#999" }}>
+                (from {isTeacherView ? allRecords.teachers.length : allRecords.students.length} total)
+              </span>
+            )}
+          </div>
+        )}
+        
+        {/* Loading State for Records */}
+        {!hasCurrentViewRecords() && (
+          <div style={{ 
+            padding: "15px", 
+            backgroundColor: "#fff3cd", 
+            borderRadius: "5px", 
+            marginBottom: "10px",
+            fontSize: "14px",
+            color: "#856404",
+            border: "1px solid #ffeaa7",
+            textAlign: "center"
+          }}>
+            🔄 Loading {isTeacherView ? 'teachers' : 'students'}... Please wait.
+          </div>
+        )}
+
         {/* Table Content */}
         <div
           className="table-wrapper"
           style={{ maxHeight: "calc(100vh - 200px)" }}
         >
-          <table {...getTableProps()} className="table">
+          {hasCurrentViewRecords() && (
+            <table {...getTableProps()} className="table">
             <thead>
               {headerGroups.map((headerGroup, headerGroupIndex) => (
                 <tr
@@ -1344,6 +1698,7 @@ if(cache_id) {
               })}
             </tbody>
           </table>
+          )}
         </div>
 
         {/* Add Pagination Controls here */}
@@ -1863,7 +2218,8 @@ const FilterBox = ({
   emailOnboardingStatusApplied,
   setemailOnboardingStatusApplied,
   setSectionId,
-  setCurrentPage
+  setCurrentPage,
+  refreshAllRecords
 }) => {
 
 
@@ -1924,6 +2280,7 @@ const FilterBox = ({
     setOnboardingStatusApplied(onboardingStatus);
     setemailOnboardingStatusApplied(emailOnboardingStatus); // Persist email onboarding status
     setCurrentPage(1); // Reset to first page when applying filters
+    refreshAllRecords(); // Refresh all records with new filters
     toggleFilter(); // Close the modal
   };
 
@@ -1939,6 +2296,7 @@ const FilterBox = ({
     setEmailOnboardingStatus({ sent: false, notSent: false }); // Reset email onboarding status
     setSectionId(0);
     setCurrentPage(1); // Reset to first page when resetting filters
+    refreshAllRecords(); // Refresh all records after resetting filters
   };
 
   return (

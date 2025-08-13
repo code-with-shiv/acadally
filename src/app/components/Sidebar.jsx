@@ -22,7 +22,7 @@ export default function Sidebar({ isCollapsed, sidebarActive }) {
       router.push("/onboarding");
     } else if (section == "questionlist") {
       router.push("/onboarding/questionlist");
-    }
+    } 
   };
 
   return (

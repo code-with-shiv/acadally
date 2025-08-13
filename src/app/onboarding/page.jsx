@@ -18,6 +18,7 @@ function Onboarding() {
   const [startAppliedFilters, setStartAppliedFilters] = useState(null);
   const [endAppliedFilters, setEndAppliedFilters] = useState(null);
   const [classSection, setClassSection] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
   
   // Pagination states
   const [currentPage, setCurrentPage] = useState(1);
@@ -32,7 +33,8 @@ function Onboarding() {
     endAppliedFilters,
     reqValue,
     currentPage,
-    pageSize
+    pageSize,
+    searchTerm
   );
 
   useEffect(() => {
@@ -181,6 +183,7 @@ function Onboarding() {
             totalPages={totalPages}
             handlePageChange={handlePageChange}
             handlePageSizeChange={handlePageSizeChange}
+            setSearchTerm={setSearchTerm}
           />
         </main>
       </div>
