@@ -1613,7 +1613,7 @@ if(cache_id) {
             fontSize: "14px",
             color: "#666"
           }}>
-            Search results for "{searchQuery}": {totalFilteredItems} {isTeacherView ? 'teachers' : 'students'} found
+            Search results for {searchQuery}: {totalFilteredItems} {isTeacherView ? 'teachers' : 'students'} found
             {totalFilteredItems !== (isTeacherView ? allRecords.teachers.length : allRecords.students.length) && (
               <span style={{ marginLeft: "10px", color: "#999" }}>
                 (from {isTeacherView ? allRecords.teachers.length : allRecords.students.length} total)
