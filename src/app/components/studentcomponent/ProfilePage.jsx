@@ -31,6 +31,7 @@ import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/Su
 import { useUpgradeSubscription } from "../../components/studentcomponent/studentapi/useUpgradeSubscription";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import FlashcardApp from "../../components/studentcomponent/FlashcardApp";
 const ProfilePage = ({ subjectData, studentId }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
@@ -46,7 +47,8 @@ const ProfilePage = ({ subjectData, studentId }) => {
   const [reCallUserData, setReCallUserData] = useState(0);
   const [upgradeSuccessfulPopup, setUpgradeSuccessfulPopup] = useState(false);
   const [planData, setPlanData] = useState(null);
-
+const [rFeedbackData, setRfeedbackData] = useState([]);
+  const [showFlashcard, setShowFlashcard] = useState(false);
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
@@ -262,6 +264,28 @@ const ProfilePage = ({ subjectData, studentId }) => {
     fetchPlans();
   }, [reCallUserData]);
 
+
+  const fetchStudentBookmarks = async () => {
+  setIsloader(true);
+  try {
+    console.log('Fetching student bookmarks...');
+    const response = await axiosInstance.get('/studentapis/student_bookmarks');
+    console.log('Bookmarks response:', response.data);
+    
+    setRfeedbackData(response?.data?.data?.lu_data || []);
+    setShowFlashcard(true);
+
+    // setBookmarksData(response.data?.data || []);
+    // setShowBookmarksModal(true);
+  } catch (error) {
+    console.error('Error fetching bookmarks:', error);
+    // showApiError('/studentapis/student_bookmarks', error);
+  } finally {
+    // setIsLoadingBookmarks(false);
+    setIsloader(false);
+  }
+};
+
   const formatDate = (timestamp) => {
     if (!timestamp) return "-";
     return dayjs.unix(timestamp).format("DD MMM YYYY");
@@ -358,7 +382,8 @@ const ProfilePage = ({ subjectData, studentId }) => {
                 </p>
               </div>
 
-              {/* <div className="profile-download-btn">
+              <div className="profile-download-btn"
+               onClick={fetchStudentBookmarks}>
                 <div className="cardimg">
                   <Image
                     src={Bookmark}
@@ -372,7 +397,7 @@ const ProfilePage = ({ subjectData, studentId }) => {
                   <p style={{ margin: 0 }}>Bookmarks</p>
                   <FiChevronRight />
                 </div>
-              </div> */}
+              </div>
 
 
               {userData?.is_b2c == true && (
@@ -892,6 +917,16 @@ const ProfilePage = ({ subjectData, studentId }) => {
           calculateRemainingAmount={calculateRemainingAmount}
         />
       )}
+
+<FlashcardApp
+
+        isOpen={showFlashcard}
+        onClose={() => {setShowFlashcard(false);}}
+        rFeedbackData={rFeedbackData}
+        setIsLoader={setIsloader}
+        hideStartTest={true}
+
+      />
 
       {isLoader || isApiLoaderUp ? <Loader /> : ""}
     </div>

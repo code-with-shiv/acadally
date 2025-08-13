@@ -7,6 +7,7 @@ import axiosInstance from "../../auth";
 import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
+import Loader from "../../components/studentcomponent/Loader";
 
 export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -39,10 +40,88 @@ export default function StudentWeb() {
   const [studentId, setStudentid] = useState(0);
   const [recallUserApi, setRecallUserApi] = useState(0);
   const [userData, setUserData] = useState([]);
+    const [myRevisionTests, setMyRevisionTests] = useState([]);
+    const [teacherAssignedTests, setTeacherAssignedTests] = useState([]);
+
+    const [subjectList, setSubjectList] = useState([]);
+  const [chapterList, setChapterList] = useState([]);
+  const [rstudentRecall, setRstudentRecall] = useState(0);
+  useEffect(() => {
+    const fetchChapters = async () => {
+      try {
+        const res = await axiosInstance.get("/studentapis/list_of_chapter");
+        const chapters = res.data?.data?.chapter_list || [];
+        setChapterList(chapters);
+        console.log("Fetched Chapters:", chapters);
+        // Get unique subject names
+        const subjects = [
+          ...new Set(chapters.map((ch) => ch.subject_name)),
+        ];
+        setSubjectList(subjects);
+console.log("Fetched Subjects:", subjects);
+        // Optionally, set default selected subject and its chapters
+        // if (subjects.length > 0) {
+        //   setSelectedSubject(subjects[0]);
+        //   setFilteredChapters(
+        //     chapters.filter((ch) => ch.subject_name === subjects[0])
+        //   );
+        // }
+      } catch (error) {
+        setChapterList([]);
+        setSubjectList([]);
+        // setFilteredChapters([]);
+      }
+    };
+
+    fetchChapters();
+  }, []);
+  // const [isLoader, setIsLoader] = useState(false);
+
   // Function to toggle the sidebar
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
+
+  useEffect(() => {
+    // Fetch revision tests for both B2C and non-B2C users
+    const fetchRevisionTests = async () => {
+      setIsLoader(true);
+      try {
+        const res = await axiosInstance.get(`/studentapis/r-tab?made_by=student`
+        );
+        setMyRevisionTests(res.data?.data || []);
+        console.log("Revision Tests:", res.data?.data);
+      } catch (error) {
+        setMyRevisionTests([]);
+      } finally {
+        setIsLoader(false);
+      }
+    };
+
+    fetchRevisionTests();
+  }, [rstudentRecall]);
+
+  useEffect(() => {
+    const fetchTeacherTeststeacher = async () => {
+      setIsLoader(true);
+      try {
+        const res = await axiosInstance.get("/studentapis/r-tab?made_by=teacher",
+          {
+            headers: {
+              Authorization: `Bearer ${userData?.token}`,
+            },
+          }
+        );
+        setTeacherAssignedTests(res.data?.data || []);
+      } catch (error) {
+        setTeacherAssignedTests([]);
+      } finally {
+        setIsLoader(false);
+      }
+    };
+    fetchTeacherTeststeacher();
+  }, []);
+
   useEffect(() => {
     const fetchUserDetails = async () => {
       try {
@@ -206,6 +285,30 @@ export default function StudentWeb() {
       setGemCount(1);
     }
   };
+
+//   useEffect(() => {
+//   const fetchRevisionFeedback = async () => {
+//     // if (!revId) return; // Only call when revId is available
+    
+//     try {
+//       const response = await axiosInstance.get(`studentapis/show_flash_card?topic_ids=314,315,316&chapter_ids=1457247480&course_id=730`);
+//       if (response?.data?.status?.toLowerCase() == "success") {
+//         const feedbackData = response?.data?.data?.learning_units;
+//         console.log("Revision feedback received:", feedbackData);
+//         setRfeedbackData(feedbackData);
+//       }
+//     } catch (err) {
+//       console.error("Error fetching revision feedback:", err);
+//       // Optionally show error
+//       // showApiError("/studentapis/rfeedback", err);
+//     }
+//   };
+  
+//   fetchRevisionFeedback();
+// }, []); // Depend on revId and totalQuestions
+
+
+
   return (
     <div className="student_container">
       <Sidebar
@@ -244,7 +347,7 @@ export default function StudentWeb() {
           isSidebarCollapsed ? "collapsed" : ""
         }`}
       >
-        <RevisionZone/>
+        <RevisionZone userData={userData} myRevisionTests={myRevisionTests} teacherAssignedTests={teacherAssignedTests} subjectList={subjectList} chapterList={chapterList} setRstudentRecall={setRstudentRecall}/>
       </div>
 
       {isPopupOpenBuy && (
@@ -359,6 +462,7 @@ export default function StudentWeb() {
           </div>
         </div>
       )}
+      {isLoader && <Loader/>}
     </div>
   );
 }

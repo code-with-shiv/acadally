@@ -17,13 +17,16 @@ export default function Booster() {
     const showstaticpopupparam = searchParams.get("showstaticpopup");
     const pagestatusparam = searchParams.get("pagestatus");
       const resourceValueparam = searchParams.get("resourceValue");
+      const lu_idparam = searchParams.get("lu_id");
+        const [luId, setsetluId] = useState(0);
   useEffect(() => {
     // Set state based on query parameters
     idparam ? setHomeId(idparam) : 0;
     resourceValueparam ? setResourceValue(resourceValueparam) : 0;
     pagestatusparam ? setPageStatus(pagestatusparam) : '';
     showstaticpopupparam ? setShowStaticpopup(showstaticpopupparam) : 0;
-  }, [idparam,resourceValueparam,pagestatusparam],showstaticpopupparam);
+    lu_idparam ? setsetluId(lu_idparam) : '';
+  }, [luId,idparam,resourceValueparam,pagestatusparam],showstaticpopupparam);
 useEffect(() => {
   const fetchUserDetails = async () => {
     try {
@@ -42,7 +45,7 @@ useEffect(() => {
 }, []);
   return (
     <div >
-      <BoosterRemedial homeId={homeId} resourceValue={resourceValue} pageStatus={pageStatus} showStaticpopup={showStaticpopup}/>
+      <BoosterRemedial homeId={homeId} resourceValue={resourceValue} pageStatus={pageStatus} showStaticpopup={showStaticpopup} luId={luId}/>
   </div>
   );
 }

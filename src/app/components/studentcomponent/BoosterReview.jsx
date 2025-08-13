@@ -48,6 +48,7 @@ const BoosterReview = ({
   const [topicName, setTopicName] = useState("");
   const [schoolId, setSchoolId] = useState(0);
   const [chapterName, setChapterName] = useState("");
+  const [luId, setLuId] = useState("");
   const [subjectName, setSubjectName] = useState("");
   const [paaVersion, setPaaVersion] = useState(homeId);
   const [luList, setLuList] = useState([]);
@@ -65,8 +66,16 @@ const BoosterReview = ({
   const version = searchParams.get("version");
   const boosterKey = searchParams.get("booster_key");
   const onlytopic = searchParams.get("only_topic");
+  const LuIdParam = searchParams.get("lu_id");
   const router = useRouter();
   const [params, setParams] = useState({});
+
+
+  useEffect(() => {
+    if (LuIdParam) {
+      setLuId(LuIdParam);
+    }
+  }, [LuIdParam]);
 
   useEffect(() => {
     if (!chapterId || !sectionId || !courseId || !topicId) return;
@@ -227,9 +236,19 @@ const BoosterReview = ({
   const handleQuitReview = async () => {
     setIsloader(true);
     if (homeId == 3 && startpaaValue == 0) {
-      router.push(
-        `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${chapterName}&subjectname=${subjectName}&schoolid=${schoolId}`
-      );
+//       if(luId) {
+//         router.push(
+//           `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${chapterName}&subjectname=${subjectName}&schoolid=${schoolId}&lu_id=${luId}`
+//         );
+//       }else{
+// router.push(
+//         `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${chapterName}&subjectname=${subjectName}&schoolid=${schoolId}`
+//       );
+//       }
+      
+const url = `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${chapterName}&subjectname=${subjectName}&schoolid=${schoolId}${luId ? `&lu_id=${luId}` : ""}`;
+router.push(url);
+
     } else {
       try {
         const response = await axiosInstance.post("/test_generator/start_paa", {
@@ -245,9 +264,13 @@ const BoosterReview = ({
         if (response?.data?.status?.toLowerCase() == "success") {
           localStorage.removeItem("paa");
           localStorage.setItem("paa", JSON.stringify(response.data));
-          router.push(
-            `/student/booster?&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-          );
+          
+          const url = `/student/booster?home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
+          router.push(url);
+
+          // router.push(
+          //   `/student/booster?&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
+          // );
           setIsloader(false);
         }
       } catch (error) {

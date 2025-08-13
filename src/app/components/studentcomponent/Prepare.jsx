@@ -20,8 +20,6 @@ const Prepare = () =>  {
   return (
     <div className="raiseAticket">
       <h2 className="progresstitle">Prepare</h2>
-      
-        
         <div className="prepare-cards-container">
             <div className="prepare-card" onClick={() => handleRevision()}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
@@ -171,7 +169,7 @@ const Prepare = () =>  {
 
 
 
-
+{isLoader && <Loader />}
     </div>
   );
 };
