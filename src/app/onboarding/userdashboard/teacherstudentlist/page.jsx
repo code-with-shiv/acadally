@@ -116,7 +116,8 @@ export default function StudentEditPage() {
         : null;
 
       let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
-      let apiUrl = `onboarding/teachers_students/list/?session_id=${API_SESSION_ID}&school_id=${schoolId}&page=${currentPage}&page_size=${pageSize}`;
+      // Use a large page size to get all records for search functionality
+      let apiUrl = `onboarding/teachers_students/list/?session_id=${API_SESSION_ID}&school_id=${schoolId}&page=1&page_size=1000`;
       if (sectionId > 0 && class_id) {
         apiUrl += `&class_id=${class_id}`;
       } else if (sectionId > 0) {
@@ -154,7 +155,7 @@ export default function StudentEditPage() {
     if (schoolId > 0) {
       fetchTeachersStudents();
     }
-  }, [schoolId, callApi, sectionId, appliedFilters, currentPage, pageSize]);
+  }, [schoolId, callApi, sectionId, appliedFilters]);
 
   return (
     <div className="container">

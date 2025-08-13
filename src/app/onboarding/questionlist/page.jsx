@@ -413,6 +413,11 @@ export default function QuestionPage() {
                 style={additionalStyles.input}
                 value={searchId}
                 onChange={(e) => setSearchId(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    handleSearch();
+                  }
+                }}
                 placeholder={`Enter ${
                   searchType === "qids" ? "Question ID(s)" : "LUID(s)"
                 }`}
