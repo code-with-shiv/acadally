@@ -14,6 +14,7 @@ import axiosInstance from "../../auth";
 import Loader from "../../components/studentcomponent/Loader";
 import DOMPurify from "dompurify";
 import { FiFlag } from "react-icons/fi";
+import { RxCross2 } from "react-icons/rx";
 import { MathJax, MathJaxContext } from "better-react-mathjax";
 import ProgressConcept from "../../../../public/images/studentimg/ProgressConcept.svg";
 import ProgressTree from "../../../../public/images/studentimg/ProgressNewTree.svg";
@@ -28,6 +29,8 @@ import ProficientIcon from "../../../../public/images/studentimg/ProficientIcon.
 import BeginnerIcon from "../../../../public/images/studentimg/BeginnerIcon.svg";
 import DevelopingIcon from "../../../../public/images/studentimg/DevelopingIcon.svg";
 import MasterIcon from "../../../../public/images/studentimg/MasterIcon.svg";
+import HexagonCheck from "../../../../public/images/studentimg/HexagonCheck.svg";
+import StdVideo from "../../../../public/images/studentimg/stdVideo.svg";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import WithoutQuestion from "../../../../public/images/studentimg/WithoutQuestion.svg";
@@ -136,6 +139,16 @@ const [showReview, setShowReview] = useState(false);
 const [questionNumber, setQuestionNumber] = useState(1);
 const [totalQuestions, setTotalQuestions] = useState(1);
 const [submittedIds, setSubmittedIds] = useState([]); 
+  const [selectedMedia, setSelectedMedia] = useState(null);
+  const handleVideoClick = () => {
+    setSelectedMedia({
+      topicName:  "Learning Unit",
+      metadata: "Educational Video",
+      url: "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/661cd5fe7599e81ff1cbd2ee/main.mp4"
+    });
+  };
+
+
 const [reviewMode, setReviewMode] = useState(false);
   const handleCheckboxChange = (key) => {
     setCheckboxValues((prev) => ({
@@ -969,6 +982,84 @@ let hasReviewHighlight = false;
             </div>
 )}
 
+
+
+
+              <div className="question-video">
+                <div className="quiz-popup-btn" style={{ margin: "0px" }}>
+                  <div className="question-segment">
+                    <span className="question-video-img">
+                      <Image src={HexagonCheck} alt="Coin Icon" />
+                    </span>
+                    <span style={{ color: "#5E5E5E" }}>Solution</span>
+                  </div>
+
+                  <div>
+                    <button className="enhanced-flashcard-example-video-btn"
+                     onClick={handleVideoClick}
+                    >
+                      <Image
+                        src={StdVideo}
+                        alt="flashcard icon"
+                        width={20}
+                        height={20}
+                      />
+                      Watch Video
+                    </button>
+                  </div>
+                </div>
+                <div style={{ marginTop: "10px" }}>
+                  {questions[currentQuestionIndex]?.correct_solution?.map(
+                    (qItem, index) => (
+                      <React.Fragment key={index}>
+                        {qItem.type === "text" ? (
+                          questions[currentQuestionIndex].is_latex ? (
+                            <div
+                              style={{
+                                maxWidth: "100%",
+                                overflow: "hidden",
+                                whiteSpace: "normal",
+                                wordBreak: "break-word",
+                                display: "block",
+                                lineHeight: "1.5",
+                                padding: "5px",
+                                textAlign: "left",
+                              }}
+                            >
+                              <div key={index} style={{ marginBottom: "5px" }}>
+                                <MathJax
+                                  dangerouslySetInnerHTML={{
+                                    __html: qItem.content,
+                                  }}
+                                ></MathJax>
+                              </div>
+                            </div>
+                          ) : (
+                            <p
+                              dangerouslySetInnerHTML={{
+                                __html: DOMPurify.sanitize(qItem.content),
+                              }}
+                            />
+                          )
+                        ) : qItem.type === "image" && qItem.content ? (
+                          <Image
+                            src={qItem.content}
+                            width={200}
+                            height={200}
+                            alt="Solution Image"
+                          />
+                        ) : null}
+                      </React.Fragment>
+                    )
+                  )}
+                </div>
+              </div>
+
+
+
+
+
+
 <div style={{
   padding: "20px",
  backgroundColor: currentQuestion?.status === "answered" 
@@ -1343,6 +1434,49 @@ let hasReviewHighlight = false;
             pauseOnHover
             theme="colored"
           />
+
+          {/* Video Modal */}
+          {selectedMedia && (
+            <div className="modal-overlay">
+              <div
+                className="video-modal-content"
+              >
+                <div className="dfjs ">
+                  <h3 className=" ">Video</h3>
+                  <button
+                    className="close-btn"
+                    style={{position:'relative'}}
+                    onClick={() => setSelectedMedia(null)}
+                  >
+                    {" "}
+                    <RxCross2 />{" "}
+                  </button>
+                </div>
+                <p className="modalDetail">
+                  {selectedMedia.topicName} -{" "}
+                  <span>{selectedMedia.metadata}</span>
+                </p>
+                <div className="video-container" style={{ marginTop: "30px" }}>
+                  {selectedMedia?.url ? (
+                    <video
+                      width="100%"
+                      height="400px"
+                      controls
+                      controlsList="nodownload noremoteplayback"
+                      onContextMenu={(e) => e.preventDefault()}
+                      autoPlay={true}
+                      playsInline
+                    >
+                      <source src={selectedMedia.url} type="video/mp4" />
+                    </video>
+                  ) : (
+                    <p>No video available</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           {isLoader ? <Loader /> : ""}
         </div>
       </MathJaxContext>

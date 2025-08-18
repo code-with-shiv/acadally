@@ -8,6 +8,7 @@ import Loader from './Loader';
 import { MathJax, MathJaxContext } from 'better-react-mathjax';
 import CLTIcon from '../../../../public/images/teacher/CLTIcon.svg';
 import RightBlueArrow from "../../../../public/images/teacher/rightBlueArrow.svg";
+import Left from '../../../../public/images/teacher/left.svg';
 
 const RevisionQuestion = () => {
     const router = useRouter();
@@ -15,7 +16,7 @@ const RevisionQuestion = () => {
     const [revisionTestData, setRevisionTestData] = useState(null);
     const [selectedFilterChapter, setSelectedFilterChapter] = useState(null);
     const [selectedDifficultyFilter, setSelectedDifficultyFilter] = useState(null);
-    const [showAnswers, setShowAnswers] = useState(true);
+    const [showAnswers, setShowAnswers] = useState(false);
 
     // Get revision_test_id from URL params
     const getRevisionTestId = () => {
@@ -37,6 +38,12 @@ const RevisionQuestion = () => {
                 addMenu: [],
             }
         }
+    };
+
+    // Get chapter name by chapter_id
+    const getChapterName = (chapterId) => {
+        const chapter = revisionTestData?.meta?.chapter_summary?.find(ch => ch.chapter_id === chapterId);
+        return chapter ? chapter.name : '';
     };
 
     // Filter questions based on selected chapter and difficulty
@@ -106,7 +113,9 @@ const RevisionQuestion = () => {
             <div className="class-overview-container">
                 <div className="class-overview-header">
                     <div className="classheading">
-                        
+                        <button onClick={handleGoBack} style={{ cursor: 'pointer' }}>
+                            <Image src={Left} alt="Back Icon" width={20} height={20} />
+                        </button>
                         <h2>View Questions</h2>
                     </div>
                 </div>
@@ -123,7 +132,7 @@ const RevisionQuestion = () => {
                             <div className="questions-overview">
                                 <div>
                                     <h5>Questions Overview</h5>
-                                    <p>{revisionTestData.meta?.total_question_count || 0} Questions</p>
+                                    <p>{revisionTestData.meta?.total_question_count } Questions</p>
                                     <div className="question-filters">
                                         <button 
                                             className={`filter-btn-green ${selectedDifficultyFilter === 'basic' ? 'active' : ''}`} 
@@ -158,10 +167,12 @@ const RevisionQuestion = () => {
                             </div>
 
                             <div className="dfjs" style={{marginBottom:'20px'}}>
-                                <h3 className="subSection-title">Question List ({getFilteredQuestions().length})</h3>
-
+                                <h3 className="subSection-title">Question List </h3>
+                                <div className="subSection-title">
+                                    Displaying {getFilteredQuestions().length}/{revisionTestData.meta?.total_question_count }  Questions
+                                </div>
                                 <div className="dfa g10">
-                                    <h4
+                                    <h4 
                                         className="section-title"
                                         style={{ margin: "0px", fontSize: "16px", color: "#6166AE" }}
                                     >
@@ -186,7 +197,7 @@ const RevisionQuestion = () => {
                                             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                                                 <Image src={CLTIcon} className="icon-container" alt="Assignment Icon" width={20} height={20} />
                                                 <div className="revision-details" style={{gap:'0px'}}>
-                                                    <h3>{revisionTestData.test_name || `Revision Test`} - {index + 1} 
+                                                    <h3> {getChapterName(item.chapter_id)}
                                                         <button className={`filter-btn-${item.level === 'basic' ? 'green' : 'blue'}`} style={{padding:'5px 10px' , marginLeft:'10px'}}>
                                                             {item.level === 'basic' ? 'Basic' : 'Advanced'}
                                                         </button>
