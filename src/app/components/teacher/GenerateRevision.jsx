@@ -4,11 +4,12 @@ import Left from "../../../../public/images/teacher/left.svg";
 import Loader from "../../components/teacher/Loader";
 import Ai_button from "../../../../public/images/teacher/Ai_Blue_Button.svg";
 import Ai_circle from "../../../../public/images/teacher/Ai_circle_button.svg";
+import RightBlueArrow from "../../../../public/images/teacher/rightBlueArrow.svg";
 import { MathJax, MathJaxContext } from "better-react-mathjax";
-import { fetchGradeSubjects, fetchSubjectChapters } from "../../api/teacherAPI";
+import { fetchGradeSubjects, fetchSubjectChapters, generateRevisionTest, fetchRevisionStudents, assignRevisionTest } from "../../api/teacherAPI";
 import Select from "react-select";
 import { FiChevronDown } from "react-icons/fi";
-
+import SuccesPopup from '../../../../public/images/teacher/SuccesPopup.svg';
 import CLTIcon from '../../../../public/images/teacher/CLTIcon.svg';
 import Summary1 from '../../../../public/images/teacher/Summary1.svg';
 import Summary2 from '../../../../public/images/teacher/Summary2.svg';
@@ -34,6 +35,16 @@ const GenerateRevision = () => {
   });
 
   const [selectedChapters, setSelectedChapters] = useState([]);
+  const [isGeneratingTest, setIsGeneratingTest] = useState(false);
+  const [generatedTestData, setGeneratedTestData] = useState(null);
+  const [progressPercent, setProgressPercent] = useState(0);
+  const [isLoadingChapters, setIsLoadingChapters] = useState(false);
+  const [selectedFilterChapter, setSelectedFilterChapter] = useState(null); // For filtering questions by chapter
+  const [selectedDifficultyFilter, setSelectedDifficultyFilter] = useState(null); // For filtering by difficulty
+  const [studentsData, setStudentsData] = useState(null); // For storing students data
+  const [selectedClassFilter, setSelectedClassFilter] = useState(null); // For filtering questions by class
+  const [showAnswers, setShowAnswers] = useState(true); // For controlling answer visibility - initially true
+  const [showSuccessPopup, setShowSuccessPopup] = useState(false); // For controlling success popup visibility
 
   // Fetch grades from API
   const fetchGrades = async () => {
@@ -41,11 +52,9 @@ const GenerateRevision = () => {
       setIsLoader(true);
       const response = await fetchGradeSubjects();
       console.log('API Response:', response);
-      
       if (response.success && response.data) {
         setGrades(response.data);
       } else if (response.data) {
-        // If response structure is different
         setGrades(response.data);
       }
     } catch (error) {
@@ -63,23 +72,33 @@ const GenerateRevision = () => {
   // Fetch chapters from API
   const fetchChapters = async (courseId) => {
     try {
-      setIsLoader(true);
+      setIsLoadingChapters(true);
       const response = await fetchSubjectChapters(courseId);
       console.log('Chapters API Response:', response);
-      
-      if (response.success && response.data && response.data.chapters && response.data.chapters.length > 0) {
-        // The API returns nested structure, so we need to extract the chapters array
-        const chaptersData = response.data.chapters[0].chapters || [];
-        setChapters(chaptersData);
-      } else if (response.data && response.data.chapters) {
-        const chaptersData = response.data.chapters[0]?.chapters || [];
-        setChapters(chaptersData);
+      let chaptersData = [];
+      if (response.success && response.data) {
+        if (Array.isArray(response.data.chapters)) {
+          chaptersData = response.data.chapters;
+        } else if (response.data.chapters && response.data.chapters.length > 0 && response.data.chapters[0].chapters) {
+          chaptersData = response.data.chapters[0].chapters;
+        } else if (Array.isArray(response.data)) {
+          chaptersData = response.data;
+        }
+      } else if (response.data) {
+        if (Array.isArray(response.data.chapters)) {
+          chaptersData = response.data.chapters;
+        } else if (Array.isArray(response.data)) {
+          chaptersData = response.data;
+        }
       }
+      
+      console.log('Processed chapters data:', chaptersData);
+      setChapters(chaptersData);
     } catch (error) {
       console.error('Error fetching chapters:', error);
       setChapters([]);
     } finally {
-      setIsLoader(false);
+      setIsLoadingChapters(false);
     }
   };
 
@@ -99,10 +118,15 @@ const GenerateRevision = () => {
 
   // Get subjects for selected grade
   const getSubjectsForSelectedGrade = useMemo(() => {
+    console.log('Getting subjects for grade:', modalData.selectedGrade);
+    console.log('Available grades:', grades);
     if (!modalData.selectedGrade || !grades.length) return [];
     
     const selectedGradeData = grades.find(grade => grade.grade_name === modalData.selectedGrade);
-    return selectedGradeData ? selectedGradeData.subjects : [];
+    console.log('Selected grade data:', selectedGradeData);
+    const subjects = selectedGradeData ? selectedGradeData.subjects : [];
+    console.log('Subjects for selected grade:', subjects);
+    return subjects;
   }, [modalData.selectedGrade, grades]);
 
   // Generate subject options for the dropdown
@@ -122,9 +146,12 @@ const GenerateRevision = () => {
 
   // Auto-select first subject when subject options are available
   useEffect(() => {
+    console.log('subjectOptions changed:', subjectOptions);
+    console.log('selectedSubject:', selectedSubject);
     if (subjectOptions.length > 1 && !selectedSubject) {
       // Get the first non-disabled option (skip the placeholder)
       const firstSubject = subjectOptions.find(option => !option.isDisabled);
+      console.log('Auto-selecting first subject:', firstSubject);
       if (firstSubject) {
         handleSubjectChange(firstSubject);
       }
@@ -222,64 +249,151 @@ const GenerateRevision = () => {
     });
   };
 
+  // Function to generate revision test
+  const handleGenerateTest = async () => {
+    try {
+      setIsGeneratingTest(true);
+      setProgressPercent(0);
+      
+      // Start progress bar animation
+      const progressInterval = setInterval(() => {
+        setProgressPercent(prev => {
+          if (prev >= 90) {
+            clearInterval(progressInterval);
+            return 90; // Keep at 90% until API completes
+          }
+          return prev + Math.random() * 10;
+        });
+      }, 200);
+
+      // Call the API
+      const response = await generateRevisionTest(modalData.selectedCourseId, selectedChapters);
+      
+      // Complete the progress bar
+      clearInterval(progressInterval);
+      setProgressPercent(100);
+      
+      if (response && response.data) {
+        setGeneratedTestData(response.data);
+        
+        // Fetch students data for the same course and chapters
+        await fetchStudentsData();
+        
+        // Wait a moment to show 100% completion, then move to next step
+        setTimeout(() => {
+          setCurrentStep(4);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 1000);
+      }
+    } catch (error) {
+      console.error('Error generating test:', error);
+      setProgressPercent(0);
+    } finally {
+      setIsGeneratingTest(false);
+    }
+  };
+
+  // Function to fetch students data
+  const fetchStudentsData = async () => {
+    try {
+      const studentsResponse = await fetchRevisionStudents(modalData.selectedCourseId, selectedChapters);
+      console.log('Students data:', studentsResponse);
+      if (studentsResponse && studentsResponse.data) {
+        setStudentsData(studentsResponse.data);
+      }
+    } catch (error) {
+      console.error('Error fetching students data:', error);
+    }
+  };
+
+  // Filter questions based on selected chapter and difficulty
+  const getFilteredQuestions = () => {
+    if (!generatedTestData?.questions) return [];
+    
+    let filteredQuestions = generatedTestData.questions;
+    
+    // Filter by chapter if selected
+    if (selectedFilterChapter !== null) {
+      filteredQuestions = filteredQuestions.filter(question => 
+        question.chapter_id === selectedFilterChapter
+      );
+    }
+    
+    // Filter by difficulty if selected
+    if (selectedDifficultyFilter) {
+      filteredQuestions = filteredQuestions.filter(question => 
+        question.level === selectedDifficultyFilter
+      );
+    }
+    
+    return filteredQuestions;
+  };
+
+  // Handle chapter filter click
+  const handleChapterFilterClick = (chapterId) => {
+    setSelectedFilterChapter(selectedFilterChapter === chapterId ? null : chapterId);
+  };
+
+  // Handle difficulty filter click
+  const handleDifficultyFilterClick = (difficulty) => {
+    setSelectedDifficultyFilter(selectedDifficultyFilter === difficulty ? null : difficulty);
+  };
+
+  // Calculate total students from all classes
+  const getTotalStudentsCount = () => {
+    if (!studentsData || !studentsData.classes) return 0;
+    return studentsData.classes.reduce((total, classData) => {
+      return total + (classData.students ? classData.students.length : 0);
+    }, 0);
+  };
+
+  // Handle class filter click
+  const handleClassFilterClick = (sectionId) => {
+    // Only allow filtering if there are multiple classes
+    if (studentsData && studentsData.classes && studentsData.classes.length > 1) {
+      setSelectedClassFilter(selectedClassFilter === sectionId ? null : sectionId);
+    }
+  };
+
+  // Check if multiple classes exist
+  const hasMultipleClasses = () => {
+    return studentsData && studentsData.classes && studentsData.classes.length > 1;
+  };
+
+  // Get filtered questions based on selected class (if any)
+  const getClassFilteredQuestions = (questions) => {
+    if (!selectedClassFilter || !studentsData || !studentsData.classes) {
+      return questions;
+    }
+
+    // Find the selected class
+    const selectedClass = studentsData.classes.find(cls => cls.section_id === selectedClassFilter);
+    if (!selectedClass || !selectedClass.students) {
+      return questions;
+    }
+    // Extract student IDs from the selected class
+    const studentIds = selectedClass.students.map(student => student.student_id);
+    return questions.filter(question => {
+      return true;
+    });
+  };
+
   // MathJax configuration
   const mathJaxConfig = {
     tex: {
-      inlineMath: [
-        ["$", "$"],
-        ["\\(", "\\)"],
-      ],
-      displayMath: [
-        ["$$", "$$"],
-        ["\\[", "\\]"],
-      ],
-      processEscapes: true,
-    },
-    svg: {
-      fontCache: "global",
+      inlineMath: [["$", "$"], ["\\(", "\\)"]],
     },
     startup: {
       typeset: true,
     },
+    options: {
+      enableMenu: false,
+      renderActions: {
+        addMenu: [],
+      }
+    }
   };
 
-  // Sample question data
-  const questionData = [
-    {
-      question_id: 1,
-      question: [
-        {
-          type: "text",
-          content: "If 4 is a factor of x and 104 is a multiple of x, which of the following cannot be the value of x?"
-        }
-      ],
-      options: [
-        [{ type: "text", content: "8" }],
-        [{ type: "text", content: "26" }],
-        [{ type: "text", content: "52" }],
-        [{ type: "text", content: "13" }]
-      ],
-      correct_answer: 3,
-      is_latex: false
-    },
-    {
-      question_id: 2,
-      question: [
-        {
-          type: "text",
-          content: "Solve for x: $2x + 3 = 7$"
-        }
-      ],
-      options: [
-        [{ type: "text", content: "$x = 1$" }],
-        [{ type: "text", content: "$x = 2$" }],
-        [{ type: "text", content: "$x = 3$" }],
-        [{ type: "text", content: "$x = 4$" }]
-      ],
-      correct_answer: 1,
-      is_latex: true
-    }
-  ];
 
   const steps = [
     {
@@ -330,34 +444,74 @@ const GenerateRevision = () => {
     },
   ];
 
-  const classes = [
-    { id: 1, name: "Class 9A", students: 32 },
-    { id: 2, name: "Class 9A", students: 32 },
-    { id: 3, name: "Class 9A", students: 32 },
-    { id: 4, name: "Class 9A", students: 32 },
-    { id: 5, name: "Class 9A", students: 32 },
-    { id: 6, name: "Class 9A", students: 32 },
-  ];
-
   const handleNextStep = () => {
     if (currentStep < 6) {
       setCurrentStep(currentStep + 1);
+      // Scroll to top when moving to next step
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
   const handlePrevStep = () => {
     if (currentStep > 1) {
       setCurrentStep(currentStep - 1);
+      // Scroll to top when moving to previous step
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
-  //   const handleGoBack = () => {
-  //     // Navigate back to revision page
-  //     router.push('/teacher/revision');
-  //   };
   const handleGoBack = () => {
-    // setIsLoader(true);
     router.back();
+  };
+
+  // Function to handle test assignment
+  const handleAssignTest = async () => {
+    try {
+      setIsLoader(true);
+      
+      // Extract test_id and test_name from generatedTestData
+      const revisionTestId = generatedTestData?.test_id;
+      const testName = generatedTestData?.test_name;
+      
+      // Extract section_ids from studentsData
+      const sectionIds = studentsData?.classes?.map(classData => classData.section_id) || [];
+      
+      if (!revisionTestId) {
+        console.error('No test ID found');
+        return;
+      }
+      
+      if (sectionIds.length === 0) {
+        console.error('No section IDs found');
+        return;
+      }
+      
+      // Call the assign test API
+      const response = await assignRevisionTest(
+        revisionTestId,
+        "byclasses", // assignment_mode based on the API screenshot
+        sectionIds,
+        testName
+      );
+      
+      console.log('Test assigned successfully:', response);
+      
+      if (response && response.status === 'success') {
+        // Show success popup
+        setShowSuccessPopup(true);
+        
+        // Hide popup and redirect after 3 seconds
+        setTimeout(() => {
+          setShowSuccessPopup(false);
+          router.push('/teacher/revision');
+        }, 3000);
+      }
+      
+    } catch (error) {
+      console.error('Error assigning test:', error);
+    } finally {
+      setIsLoader(false);
+    }
   };
 
   const renderStepContent = () => {
@@ -381,6 +535,7 @@ const GenerateRevision = () => {
                       setTimeout(() => {
                         console.log('Navigating to step 2');
                         setCurrentStep(2);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
                       }, 300);
                     }}
                   >
@@ -396,7 +551,6 @@ const GenerateRevision = () => {
                       </div>
                     </div>
                     <div className="grade-card-content">
-                      {/* <div className="grade-icon">📚</div> */}
                       <span>{gradeData.grade_name}</span>
                       <p>{gradeData.sections_no} Sections</p>
                     </div>
@@ -416,7 +570,6 @@ const GenerateRevision = () => {
             <div className="dfjs" style={{marginBottom: '30px'}}>
               <h2>Select Chapters</h2>
               <div className="subject-dropdown">
-                {/* <label>Subject</label> */}
                 <Select
                   instanceId="subject-select"
                   value={selectedSubject}
@@ -430,10 +583,6 @@ const GenerateRevision = () => {
                 />
               </div>
             </div>
-            
-
-
-
             <p
               style={{
                 margin: "20px 0px",
@@ -446,7 +595,9 @@ const GenerateRevision = () => {
             </p>
 
             <div className="chapters-grid">
-              {chapters && chapters.length > 0 ? (
+              {isLoadingChapters ? (
+                <Loader />
+              ) : chapters && chapters.length > 0 ? (
                 chapters.map((chapter) => (
                   <div
                     key={chapter.chapter_id}
@@ -465,8 +616,8 @@ const GenerateRevision = () => {
                   </div>
                 ))
               ) : (
-                <div>
-                  {modalData.selectedSubject ? 'Loading chapters...' : 'Please select a subject to view chapters'}
+                <div style={{ textAlign: 'center', color: '#949494', padding: '20px' }}>
+                  {modalData.selectedSubject ? 'No chapters found for this subject' : 'Please select a subject to view chapters'}
                 </div>
               )}
             </div>
@@ -474,6 +625,9 @@ const GenerateRevision = () => {
         );
 
       case 3:
+        const selectedChapterNames = chapters
+          .filter(chapter => selectedChapters.includes(chapter.chapter_id))
+          .map(chapter => chapter.chapter_name);
         return (
           <div className="generate-revision-content">
             <div className="test-generation-header">
@@ -483,9 +637,9 @@ const GenerateRevision = () => {
               </div>
               <p>Selected Chapters:</p>
               <div className="selected-chapters">
-                <span className="chapter-tag">Number System</span>
-                <span className="chapter-tag">Polynomials</span>
-                <span className="chapter-tag">Linear Equations</span>
+                {selectedChapterNames.map((chapterName, index) => (
+                  <span key={index} className="chapter-tag">{chapterName}</span>
+                ))}
               </div>
             </div>
             <div className="generation-status">
@@ -498,44 +652,69 @@ const GenerateRevision = () => {
                 Taxonomy*
               </p>
               <div className="gen-progress-bar">
-                <div className="gen-progress-fill"></div>
+                <div 
+                  className="gen-progress-fill"
+                  style={{ width: `${progressPercent}%` }}
+                ></div>
               </div>
             </div>
           </div>
         );
 
       case 4:
+        if (!generatedTestData) {
+          return (
+            <div className="generate-revision-content">
+              <Loader />
+            </div>
+          );
+        }
+
+        const { meta, questions } = generatedTestData;
+        const filteredQuestions = getFilteredQuestions();
+        
         return (
           <div className="generate-revision-content">
-            <h2>Review Questions</h2>
+            <h2 style={{marginBottom:'20px'}}>Review Questions</h2>
             <div className="questions-overview">
               <div>
                 <h5>Questions Overview</h5>
-                <p>18 Questions</p>
+                <p>{meta.total_question_count} Questions</p>
                 <div className="question-filters">
-                  <button className="filter-btn-green">6 Basic</button>
-                  <button className="filter-btn-blue">12 Advanced</button>
+                  <button 
+                    className={`filter-btn-green ${selectedDifficultyFilter === 'basic' ? 'active' : ''}`} 
+                    style={{padding:'5px 10px'}}
+                    onClick={() => handleDifficultyFilterClick('basic')}
+                  >
+                    {meta.basic_questions_count} Basic
+                  </button>
+                  <button 
+                    className={`filter-btn-blue ${selectedDifficultyFilter === 'advance' ? 'active' : ''}`} 
+                    style={{padding:'5px 10px'}}
+                    onClick={() => handleDifficultyFilterClick('advance')}
+                  >
+                    {meta.advance_questions_count} Advanced
+                  </button>
                 </div>
               </div>
 
               <div>
-                <div className="overview-item">
-                  <span>The Living Organisms Characteristics and Habitats</span>
-                  <span className="question-count">6 Questions →</span>
-                </div>
-                <div className="overview-item">
-                  <span>Chemical Effects of Electric Current</span>
-                  <span className="question-count">6 Questions →</span>
-                </div>
-                <div className="overview-item">
-                  <span>Conservation of Plants and Animals</span>
-                  <span className="question-count">6 Questions →</span>
-                </div>
+                {meta.chapter_summary.map((chapter, index) => (
+                  <div 
+                    key={index} 
+                    className={`overview-item ${selectedFilterChapter === chapter.chapter_id ? 'active' : ''}`}
+                    onClick={() => handleChapterFilterClick(chapter.chapter_id)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <span>{chapter.name}</span>
+                    <span className="question-count">{chapter.chapter_question_count} Questions <Image src={RightBlueArrow} alt="Right Arrow" width={20} height={20} /></span>
+                  </div>
+                ))}
               </div>
             </div>
 
             <div className="dfjs">
-              <h3 className="section-title">Question List (10)</h3>
+              <h3 className="section-title">Question List ({filteredQuestions.length})</h3>
 
               <div className="dfa g10">
                 <h4
@@ -546,52 +725,49 @@ const GenerateRevision = () => {
                   Show Answers{" "}
                 </h4>
                 <label className="switch">
-                  <input type="checkbox" className="select-topic-checkbox" />
+                  <input 
+                    type="checkbox" 
+                    className="select-topic-checkbox" 
+                    checked={showAnswers}
+                    onChange={(e) => setShowAnswers(e.target.checked)}
+                  />
                   <span className="slider"></span>
                 </label>
               </div>
             </div>
 
             <div className="questions-list">
-              {questionData?.map((item, index) => (
+              {filteredQuestions?.map((item, index) => (
                 <div key={item.question_id || index} className="question-card">
                   <div className="question-header">
                     <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                       <Image src={CLTIcon} className="icon-container" alt="Assignment Icon" width={20} height={20} />
-                      <div className="revision-details">
-                        <h3>6001 - Revision Test   -  {index + 1} <button className="filter-btn-green" style={{padding:'5px 10px'}}>Basic</button></h3>
-                        <p>Chapters: 03 (Integers , Fractions, Decimals)</p>
+                      <div className="revision-details" style={{gap:'0px'}}>
+                        <h3>{generatedTestData.test_name || `Revision Test`} - {index + 1} 
+                          <button className={`filter-btn-${item.level === 'basic' ? 'green' : 'blue'}`} style={{padding:'5px 10px' , marginLeft:'10px'}}>
+                            {item.level === 'basic' ? 'Basic' : 'Advanced'}
+                          </button>
+                        </h3>
+                        <p>{item.lu_name}</p>
                       </div>
                     </div>
                   
-                    <button className="replace-btn">Replace</button>
+                    {/* <button className="replace-btn">Replace</button> */}
                   </div>
                   <div className="question" style={{ margin: "15px 0px" }}>
-                    {item.question.map((qItem, qIdx) =>
-                      qItem.type === "text" ? (
-                        item.is_latex ? (
-                          <MathJax
-                            key={qIdx}
-                            dynamic
-                            style={{
-                              fontSize: "18px",
-                              fontFamily: "'Times New Roman', Times, serif",
-                              color: "#222",
-                            }}
-                          >
-                            {qItem.content.replace(/<[^>]+>/g, "")}
-                          </MathJax>
-                        ) : (
-                          <span
-                            key={qIdx}
-                            style={{
-                              fontSize: "18px",
-                              fontFamily: "'Times New Roman', Times, serif",
-                              color: "#222",
-                            }}
-                            dangerouslySetInnerHTML={{ __html: qItem.content }}
-                          />
-                        )
+                    {item.question_text.map((qItem, qIdx) =>
+                      qItem.type === "text" && qItem.content ? (
+                        <MathJax
+                          key={qIdx}
+                          dynamic
+                          style={{
+                            fontSize: "18px",
+                            fontFamily: "'Times New Roman', Times, serif",
+                            color: "#222",
+                          }}
+                        >
+                          <span dangerouslySetInnerHTML={{ __html: qItem.content }} />
+                        </MathJax>
                       ) : qItem.type === "image" && qItem.content ? (
                         <img
                           key={qIdx}
@@ -607,7 +783,7 @@ const GenerateRevision = () => {
                       <div
                         key={optIdx}
                         className={`option-item ${
-                          item.correct_answer === optIdx ? "correct" : ""
+                          showAnswers && item.correctoption === String.fromCharCode(65 + optIdx) ? "correct" : ""
                         }`}
                       >
                         <div
@@ -620,38 +796,21 @@ const GenerateRevision = () => {
                           <span className="option-marker">
                             {String.fromCharCode(65 + optIdx)}
                           </span>
-                          <span className="option-text">
+                          <span className="option-text questionOption">
                             {optionArr.map((optChild, childIdx) =>
-                              optChild.type === "text" ? (
-                                item.is_latex ? (
-                                  <MathJax
-                                    key={childIdx}
-                                    dynamic
-                                    style={{
-                                      fontSize: "16px",
-                                      fontFamily:
-                                        "'Times New Roman', Times, serif",
-                                      color: "#333",
-                                    }}
-                                  >
-                                    {optChild.content.replace(/<[^>]+>/g, "")}
-                                  </MathJax>
-                                ) : (
-                                  <span
-                                    key={childIdx}
-                                    style={{
-                                      fontSize: "16px",
-                                      fontFamily:
-                                        "'Times New Roman', Times, serif",
-                                      color: "#333",
-                                    }}
-                                    dangerouslySetInnerHTML={{
-                                      __html: optChild.content,
-                                    }}
-                                  />
-                                )
-                              ) : optChild.type === "image" &&
-                                optChild.content ? (
+                              optChild.type === "text" && optChild.content ? (
+                                <MathJax
+                                  key={childIdx}
+                                  dynamic
+                                  style={{
+                                    fontSize: "16px",
+                                    fontFamily: "'Times New Roman', Times, serif",
+                                    color: "#333",
+                                  }}
+                                >
+                                  <span dangerouslySetInnerHTML={{ __html: optChild.content }} />
+                                </MathJax>
+                              ) : optChild.type === "image" && optChild.content ? (
                                 <img
                                   key={childIdx}
                                   src={optChild.content}
@@ -714,20 +873,23 @@ const GenerateRevision = () => {
       //     );
 
       case 5:
+        const selectedChapterNamesForSummary = chapters
+          .filter(chapter => selectedChapters.includes(chapter.chapter_id))
+          .map(chapter => chapter.chapter_name);
+
         return (
           <div className="generate-revision-content">
-            <h2>Summary</h2>
-
+            <h2 style={{ marginBottom: '20px' }}>Summary</h2>
 
             <div className="revision-items">
               <div className="revision-item">
                 <div className="revision-item-header">
                   <div className="revision-details">
-                    <h3>Math Revision Test 1</h3>
-                    <p>Number System , Polynomials, Linear Equations</p>
+                    <h3>{generatedTestData?.test_name || 'Math Revision Test 1'}</h3>
+                    <p>{selectedChapterNamesForSummary.join(' - ')}</p>
                   </div>
                   <div className="revision-item-right">
-                    <div className="grade-badge">Grade 7</div>
+                    <div className="grade-badge">{modalData.selectedGrade}</div>
                   </div>
                 </div>
 
@@ -745,15 +907,15 @@ const GenerateRevision = () => {
                       <Image src={Summary2} className="icon-container" alt="Assignment Icon" width={25} height={25} />
                       <div className="class-info" style={{ flexDirection:'column' , alignItems:'flex-start' , margin:'0px'}}> 
                         <h5 style={{fontSize:'20px'}}>Total Students</h5>
-                        <p>12 Students</p>
+                        <p>{getTotalStudentsCount()} Students</p>
                       </div>
                     </div>
 
                     <div className="revision-class-card" style={{gap: '15px' , flexDirection: 'row'}}>
-                      <Image src={Summary3} className="icon-container" alt="Assignment Icon" width={25} height={25} />
+                      <Image src={Summary3} alt="Assignment Icon" width={40} height={40} />
                       <div className="class-info" style={{ flexDirection:'column' , alignItems:'flex-start' , margin:'0px'}}> 
                         <h5 style={{fontSize:'20px'}}>Questions</h5>
-                        <p>18 (6 Basic, 12 Advanced) </p>
+                        <p>{generatedTestData?.meta?.total_question_count || 18} ({generatedTestData?.meta?.basic_questions_count || 6} Basic, {generatedTestData?.meta?.advance_questions_count || 12} Advanced) </p>
                       </div>
                     </div>
                   </div>
@@ -761,73 +923,93 @@ const GenerateRevision = () => {
               </div>
 
               <div className="revision-item">
-                <h3 className="assigned-questions-title">Assigned to</h3>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '15px' }}>
+                  <h3 className="assigned-questions-title">Assigned to</h3>
+                  {selectedClassFilter && hasMultipleClasses() && (
+                    <button 
+                      onClick={() => setSelectedClassFilter(null)}
+                      style={{
+                        background: 'none',
+                        border: '1px solid #6166AE',
+                        borderRadius: '4px',
+                        color: '#6166AE',
+                        padding: '4px 8px',
+                        fontSize: '12px',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      Clear Filter
+                    </button>
+                  )}
+                </div>
                 <div className="assigned-to-section">
                   <div className="class-cards-container">
-                    <div className="revision-class-card">
-                      <div className="class-info" style={{ flexDirection:'column' , alignItems:'flex-start' , margin:'0px'}}> 
-                        <h5 style={{fontSize:'18px'}}>Class 7A </h5>
-                        <p>Students : 32/50</p>
-                      </div>
-                    </div>
-
-                    <div className="revision-class-card">
-                      <div className="class-info" style={{ flexDirection:'column' , alignItems:'flex-start' , margin:'0px'}}> 
-                        <h5 style={{fontSize:'18px'}}>Class 7B</h5>
-                        <p>Students : 32/50</p>
-                      </div>
-                    </div>
-
-                    <div className="revision-class-card">
-                      {/* <Image src={Summary3} className="icon-container" alt="Assignment Icon" width={25} height={25} /> */}
-                      <div className="class-info" style={{ flexDirection:'column' , alignItems:'flex-start' , margin:'0px'}}> 
-                        <h5 style={{fontSize:'18px'}}>Class 7A </h5>
-                        <p>Students : 32/50</p>
-                      </div>
-                    </div>
+                    {studentsData && studentsData.classes && studentsData.classes.length > 0 ? (
+                      studentsData.classes.map((classData, index) => (
+                        <div 
+                          key={index} 
+                          className={`revision-class-card ${
+                            selectedClassFilter === classData.section_id ? 'active' : ''
+                          }`}
+                          onClick={() => handleClassFilterClick(classData.section_id)}
+                          style={{ 
+                            cursor: hasMultipleClasses() ? 'pointer' : 'default',
+                            opacity: hasMultipleClasses() ? 1 : 0.8
+                          }}
+                        >
+                          <div className="class-info" style={{ flexDirection:'column' , alignItems:'flex-start' , margin:'0px'}}> 
+                            <h5 style={{fontSize:'18px'}}>{classData.class_name}</h5>
+                            <p>Students : {classData.students ? classData.students.length : 0}</p>
+                          </div>
+                        </div>
+                      ))
+                    ) : (<></>)}
                   </div>
                 </div>
               </div>
             </div>
 
-
             <div className="assigned-questions">
-              <h4 className="assigned-questions-title">Assigned Questions (10)</h4>
+              <h4 className="assigned-questions-title">
+                Assigned Questions ({generatedTestData?.questions?.length || 10})
+                {selectedClassFilter && studentsData && studentsData.classes && (
+                  <span style={{ fontSize: '14px', fontWeight: '400', color: '#666', marginLeft: '10px' }}>
+                    - Filtered by {studentsData.classes.find(cls => cls.section_id === selectedClassFilter)?.class_name}
+                  </span>
+                )}
+              </h4>
               <div className="questions-summary">
-                <div className="question-summary-item">
-                  <div className="question-summary-header">
-                    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                      <span className="question-type-badge">Number System</span>
-                      <span className="subtopic-text">Subtopic: Rational Numbers</span>
+                {generatedTestData?.questions?.map((question, index) => {
+                  const chapterData = generatedTestData?.meta?.chapter_summary?.find(
+                    ch => ch.chapter_id === question.chapter_id
+                  );
+                  
+                  return (
+                    <div key={index} className="question-summary-item">
+                      <div className="question-summary-header">
+                        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                          <span className="question-type-badge">{chapterData?.name || 'Chapter'}</span>
+                          <span className="subtopic-text">{question.lu_name}</span>
+                        </div>
+                        <button 
+                          className={`filter-btn-${question.level === 'basic' ? 'green' : 'blue'} ${selectedDifficultyFilter === question.level ? 'active' : ''}`}
+                          style={{padding:'5px 10px'}}
+                          onClick={() => handleDifficultyFilterClick(question.level)}
+                        >
+                          {question.level === 'basic' ? 'Basic' : 'Advanced'}
+                        </button>
+                      </div>
+                      <div className="question-summary-content">
+                        <span className="question-text">
+                          {index + 1} - {question.question_text?.[0]?.content?.replace(/<[^>]*>/g, '').substring(0, 100) || 'Question content'}...
+                        </span>
+                      </div>
                     </div>
-                    <span className="difficulty-badge advanced">Advance</span>
-                  </div>
-                  <div className="question-summary-content">
-                    <span className="question-text">
-                      1 - If 4 is a factor of x and 104 is a multiple of x, which of the following cannot be the value of x?
-                    </span>
-                  </div>
-                </div>
-                <div className="question-summary-item">
-                  <div className="question-summary-header">
-                    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                      <span className="question-type-badge">Number System</span>
-                      <span className="subtopic-text">Subtopic: Rational Numbers</span>
-                    </div>
-                    <span className="difficulty-badge basic">Basic</span>
-                  </div>
-                  <div className="question-summary-content">
-                    <span className="question-text">
-                      2 - If 4 is a factor of x and 104 is a multiple of x, which of the following cannot be the value of x?
-                    </span>
-                  </div>
-                </div>
+                  );
+                }) || (<div>No questions available</div>)}
               </div>
             </div>
           </div>
-
-
-
         );
 
       default:
@@ -890,47 +1072,64 @@ const GenerateRevision = () => {
 
 
       <div className="generate-revision-footer">
-        {currentStep > 1 && currentStep < 6 && (
+        {currentStep > 1 && currentStep < 6 && currentStep !== 3 && (
           <button className="modal-no-button" style={{width:'170px'}} onClick={handlePrevStep}>
             Back
           </button>
         )}
-        {currentStep > 1 && currentStep < 5 && (
+        {currentStep === 2 && (
           <button
             className="modal-yes-button" 
             style={{
               width:'170px',
-              opacity: currentStep === 2 && selectedChapters.length < 2 ? 0.5 : 1,
-              cursor: currentStep === 2 && selectedChapters.length < 2 ? 'not-allowed' : 'pointer'
+              opacity: selectedChapters.length < 2 ? 0.5 : 1,
+              cursor: selectedChapters.length < 2 ? 'not-allowed' : 'pointer'
             }}
-            disabled={currentStep === 2 && selectedChapters.length < 2}
-            onClick={
-              currentStep === 3
-                ? () => setTimeout(handleNextStep, 2000)
-                : handleNextStep
-            }
+            disabled={selectedChapters.length < 2}
+            onClick={() => {
+              setCurrentStep(3);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              // Automatically start test generation when entering step 3
+              setTimeout(() => {
+                handleGenerateTest();
+              }, 500);
+            }}
           >
-            {currentStep === 2
-              ? `Create Test`
-              : "Next"}
+            Create Test
           </button>
         )}
-        {/* {currentStep === 5 && (
-            <button className="next-button" onClick={handleNextStep}>
-              Next 5/5
-            </button>
-          )} */}
+        {currentStep === 4 && (
+          <button
+            className="modal-yes-button" 
+            style={{width:'170px'}}
+            onClick={handleNextStep}
+          >
+            Next
+          </button>
+        )}
         {currentStep === 5 && (
           <button
             className="modal-yes-button" style={{width:'170px'}}
             onClick={() => {
-              handleGoBack();
+              handleAssignTest();
             }}
           >
             Assign Test
           </button>
         )}
       </div>
+
+      {showSuccessPopup && (
+        <div className="success-popup-overlay">
+          <div className="success-popup">
+            <div className="success-popup-content">
+              <Image src={SuccesPopup} alt="Success Icon" className="success-icon" width={80} height={80} />
+              <h3 style={{color:'#5E5E5E'}}>Successful</h3>
+              <p style={{color:'#949494'}}>Your Revision test has been assigned successfully! </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {isLoader ? <Loader /> : ""}
     </div>
