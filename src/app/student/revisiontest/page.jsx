@@ -763,7 +763,8 @@ const handleQuizCompletion = async () => {
   }
 };
 
-console.log("11currentQuestion", currentQuestion);
+console.log("11currentQuestion", currentQuestion?.correct_solution
+);
   return (
     <div id="mathjax-options-wrapper">
       <MathJaxContext config={mathJaxConfig}>
@@ -984,7 +985,7 @@ let hasReviewHighlight = false;
 
 
 
-
+{currentQuestion?.status === "answered" && (
               <div className="question-video">
                 <div className="quiz-popup-btn" style={{ margin: "0px" }}>
                   <div className="question-segment">
@@ -1009,53 +1010,64 @@ let hasReviewHighlight = false;
                   </div>
                 </div>
                 <div style={{ marginTop: "10px" }}>
-                  {questions[currentQuestionIndex]?.correct_solution?.map(
-                    (qItem, index) => (
-                      <React.Fragment key={index}>
-                        {qItem.type === "text" ? (
-                          questions[currentQuestionIndex].is_latex ? (
-                            <div
-                              style={{
-                                maxWidth: "100%",
-                                overflow: "hidden",
-                                whiteSpace: "normal",
-                                wordBreak: "break-word",
-                                display: "block",
-                                lineHeight: "1.5",
-                                padding: "5px",
-                                textAlign: "left",
-                              }}
-                            >
-                              <div key={index} style={{ marginBottom: "5px" }}>
+                  {currentQuestion?.correct_solution?.length > 0 ? (
+                    currentQuestion.correct_solution.map((qItem, index) => {
+                      // Skip items with null or empty content
+                      // if (!qItem?.content) return null;
+                      console.log("qItem", qItem);
+                      return (
+                        <React.Fragment key={index}>
+                          {qItem.type === "text" ? (
+                            currentQuestion?.is_latex ? (
+                              <div
+                                style={{
+                                  maxWidth: "100%",
+                                  overflow: "hidden",
+                                  whiteSpace: "normal",
+                                  wordBreak: "break-word",
+                                  display: "block",
+                                  lineHeight: "1.5",
+                                  padding: "5px",
+                                  textAlign: "left",
+                                  marginBottom: "5px"
+                                }}
+                              >
                                 <MathJax
                                   dangerouslySetInnerHTML={{
                                     __html: qItem.content,
                                   }}
                                 ></MathJax>
                               </div>
+                            ) : (
+                              <p
+                                style={{ marginBottom: "5px" }}
+                                dangerouslySetInnerHTML={{
+                                  __html: DOMPurify.sanitize(qItem.content),
+                                }}
+                              />
+                            )
+                          ) : qItem.type === "image" && qItem.content ? (
+                            <div style={{ marginBottom: "10px" }}>
+                              <Image
+                                src={qItem.content}
+                                width={200}
+                                height={200}
+                                alt="Solution Image"
+                              />
                             </div>
-                          ) : (
-                            <p
-                              dangerouslySetInnerHTML={{
-                                __html: DOMPurify.sanitize(qItem.content),
-                              }}
-                            />
-                          )
-                        ) : qItem.type === "image" && qItem.content ? (
-                          <Image
-                            src={qItem.content}
-                            width={200}
-                            height={200}
-                            alt="Solution Image"
-                          />
-                        ) : null}
-                      </React.Fragment>
-                    )
+                          ) : null}
+                        </React.Fragment>
+                      );
+                    })
+                  ) : (
+                    <p style={{ color: "#666", fontStyle: "italic" }}>
+                      No solution available for this question.
+                    </p>
                   )}
                 </div>
               </div>
 
-
+)}
 
 
 

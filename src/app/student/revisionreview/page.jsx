@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import "../../../../public/style/student.css";
-import { RxCross1 } from "react-icons/rx";
+import { RxCross1, RxCross2 } from "react-icons/rx";
 import { FiFlag } from "react-icons/fi";
 import { MdOutlineWatchLater } from "react-icons/md";
 import QuizIcon from "../../../../public/images/studentimg/Quiz.svg";
@@ -22,6 +22,7 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import StdVideo from "../../../../public/images/studentimg/stdVideo.svg";
 const Quiz = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -102,7 +103,14 @@ const Quiz = () => {
     Subjectparam,
     resourceValueparam,
   ]);
-
+const [selectedMedia, setSelectedMedia] = useState(null);
+  const handleVideoClick = () => {
+    setSelectedMedia({
+      topicName:  "Learning Unit",
+      metadata: "Educational Video",
+      url: "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/661cd5fe7599e81ff1cbd2ee/main.mp4"
+    });
+  };
   const [videoUrl, setVideoUrl] = useState("");
   const [checkboxValues, setCheckboxValues] = useState({
     typo_in_question: false,
@@ -679,6 +687,19 @@ const Quiz = () => {
                     </span>
                     <span style={{ color: "#5E5E5E" }}>Solution</span>
                   </div>
+                  <div>
+                                      <button className="enhanced-flashcard-example-video-btn"
+                                       onClick={handleVideoClick}
+                                      >
+                                        <Image
+                                          src={StdVideo}
+                                          alt="flashcard icon"
+                                          width={20}
+                                          height={20}
+                                        />
+                                        Watch Video
+                                      </button>
+                                    </div>
                 </div>
                 <div style={{ marginTop: "10px" }}>
                   {questions[currentQuestionIndex]?.correct_solution?.map(
@@ -964,6 +985,48 @@ const Quiz = () => {
             theme="colored"
           />
         </div>
+
+         {selectedMedia && (
+                    <div className="modal-overlay">
+                      <div
+                        className="video-modal-content"
+                      >
+                        <div className="dfjs ">
+                          <h3 className=" ">Video</h3>
+                          <button
+                            className="close-btn"
+                            style={{position:'relative'}}
+                            onClick={() => setSelectedMedia(null)}
+                          >
+                            {" "}
+                            <RxCross2 />{" "}
+                          </button>
+                        </div>
+                        <p className="modalDetail">
+                          {selectedMedia.topicName} -{" "}
+                          <span>{selectedMedia.metadata}</span>
+                        </p>
+                        <div className="video-container" style={{ marginTop: "30px" }}>
+                          {selectedMedia?.url ? (
+                            <video
+                              width="100%"
+                              height="400px"
+                              controls
+                              controlsList="nodownload noremoteplayback"
+                              onContextMenu={(e) => e.preventDefault()}
+                              autoPlay={true}
+                              playsInline
+                            >
+                              <source src={selectedMedia.url} type="video/mp4" />
+                            </video>
+                          ) : (
+                            <p>No video available</p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
         {isLoader || (loading && <Loader />)}
       </MathJaxContext>
     </div>

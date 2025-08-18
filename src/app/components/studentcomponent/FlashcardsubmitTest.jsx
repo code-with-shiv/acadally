@@ -100,6 +100,30 @@ const FlashcardsubmitTest = ({
     return () => window.removeEventListener("keydown", handleKeyPress);
   }, [isOpen, currentCard, isAnimating]);
 
+  // MathJax typesetting useEffect for LaTeX content
+  useEffect(() => {
+    // We only need to manually trigger typesetting in special cases
+    const timer = setTimeout(() => {
+      const container = document.getElementById("mathjax-options-wrapper");
+      if (
+        container &&
+        window.MathJax &&
+        typeof window.MathJax.typesetPromise === "function"
+      ) {
+        window.MathJax.typesetPromise([container]).catch((err) =>
+          console.error("MathJax typesetting failed:", err)
+        );
+      }
+    }, 200); // Small delay to ensure content is rendered
+
+    return () => clearTimeout(timer);
+  }, [
+    currentCard,
+    isOpen,
+    feedbackData,
+    currentChapter,
+  ]);
+
   const handleNext = () => {
     if (currentCard < totalCards - 1 && !isAnimating) {
       setIsAnimating(true);
