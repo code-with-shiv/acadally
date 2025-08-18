@@ -39,12 +39,12 @@ const GenerateRevision = () => {
   const [generatedTestData, setGeneratedTestData] = useState(null);
   const [progressPercent, setProgressPercent] = useState(0);
   const [isLoadingChapters, setIsLoadingChapters] = useState(false);
-  const [selectedFilterChapter, setSelectedFilterChapter] = useState(null); // For filtering questions by chapter
-  const [selectedDifficultyFilter, setSelectedDifficultyFilter] = useState(null); // For filtering by difficulty
-  const [studentsData, setStudentsData] = useState(null); // For storing students data
-  const [selectedClassFilter, setSelectedClassFilter] = useState(null); // For filtering questions by class
-  const [showAnswers, setShowAnswers] = useState(true); // For controlling answer visibility - initially true
-  const [showSuccessPopup, setShowSuccessPopup] = useState(false); // For controlling success popup visibility
+  const [selectedFilterChapter, setSelectedFilterChapter] = useState(null);
+  const [selectedDifficultyFilter, setSelectedDifficultyFilter] = useState(null);
+  const [studentsData, setStudentsData] = useState(null);
+  const [selectedClassFilter, setSelectedClassFilter] = useState(null);
+  const [showAnswers, setShowAnswers] = useState(false);
+  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
 
   // Fetch grades from API
   const fetchGrades = async () => {
@@ -306,6 +306,12 @@ const GenerateRevision = () => {
     }
   };
 
+  // Get chapter name by chapter_id
+  const getChapterName = (chapterId) => {
+    const chapter = generatedTestData?.meta?.chapter_summary?.find(ch => ch.chapter_id === chapterId);
+    return chapter ? chapter.name : '';
+  };
+
   // Filter questions based on selected chapter and difficulty
   const getFilteredQuestions = () => {
     if (!generatedTestData?.questions) return [];
@@ -454,7 +460,15 @@ const GenerateRevision = () => {
 
   const handlePrevStep = () => {
     if (currentStep > 1) {
-      setCurrentStep(currentStep - 1);
+      // Skip step 3 when going back from step 4 - go directly to step 2
+      if (currentStep === 4) {
+        setCurrentStep(2);
+      } else if (currentStep === 2) {
+        setModalData({ ...modalData, selectedGrade: null });
+        setCurrentStep(1);
+      } else {
+        setCurrentStep(currentStep - 1);
+      }
       // Scroll to top when moving to previous step
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -591,7 +605,7 @@ const GenerateRevision = () => {
                 fontWeight: "700",
               }}
             >
-              Choose 2 to 3 Chapters to include
+              Select upto 3 chapters to include
             </p>
 
             <div className="chapters-grid">
@@ -743,7 +757,7 @@ const GenerateRevision = () => {
                     <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                       <Image src={CLTIcon} className="icon-container" alt="Assignment Icon" width={20} height={20} />
                       <div className="revision-details" style={{gap:'0px'}}>
-                        <h3>{generatedTestData.test_name || `Revision Test`} - {index + 1} 
+                        <h3>{getChapterName(item.chapter_id)}
                           <button className={`filter-btn-${item.level === 'basic' ? 'green' : 'blue'}`} style={{padding:'5px 10px' , marginLeft:'10px'}}>
                             {item.level === 'basic' ? 'Basic' : 'Advanced'}
                           </button>
@@ -1019,7 +1033,11 @@ const GenerateRevision = () => {
 
   return (
     <MathJaxContext config={mathJaxConfig}>
-      <div className="generate-revision-page">
+      <div className="generate-revision-page" style={{ 
+        minHeight: '100vh', 
+        display: 'flex', 
+        flexDirection: 'column' 
+      }}>
       <div className="class-overview-header">
         <div className="classheading">
           <button
@@ -1068,10 +1086,22 @@ const GenerateRevision = () => {
         })}
       </div>
 
-      <div className="generate-revision-body">{renderStepContent()}</div>
+      <div className="generate-revision-body" style={{ 
+        flex: '1', 
+        display: 'flex', 
+        flexDirection: 'column' 
+      }}>{renderStepContent()}</div>
 
 
-      <div className="generate-revision-footer">
+      <div className="generate-revision-footer" style={{ 
+        position: 'sticky', 
+        bottom: '0', 
+        backgroundColor: 'white', 
+        borderTop: '1px solid #e5e5e5', 
+        padding: '15px 20px', 
+        zIndex: '10',
+        marginTop: 'auto'
+      }}>
         {currentStep > 1 && currentStep < 6 && currentStep !== 3 && (
           <button className="modal-no-button" style={{width:'170px'}} onClick={handlePrevStep}>
             Back
@@ -1082,10 +1112,10 @@ const GenerateRevision = () => {
             className="modal-yes-button" 
             style={{
               width:'170px',
-              opacity: selectedChapters.length < 2 ? 0.5 : 1,
-              cursor: selectedChapters.length < 2 ? 'not-allowed' : 'pointer'
+              opacity: selectedChapters.length < 1 ? 0.5 : 1,
+              cursor: selectedChapters.length < 1 ? 'not-allowed' : 'pointer'
             }}
-            disabled={selectedChapters.length < 2}
+            disabled={selectedChapters.length < 1}
             onClick={() => {
               setCurrentStep(3);
               window.scrollTo({ top: 0, behavior: 'smooth' });

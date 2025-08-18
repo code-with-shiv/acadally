@@ -5226,32 +5226,21 @@ mjx-mtd {
 }
 
 .filter-btn-green.active {
-  background-color: #7FB52B;
+  border: 1px solid #9DCA45;
+  color: #9DCA45;
+  background-color: #FFFFFF;
   box-shadow: 0 2px 8px rgba(159, 202, 69, 0.3);
   transform: translateY(-1px);
 }
 
 .filter-btn-blue.active {
-  background-color: #2296FF;
+  border: 1px solid #3EA8FF;
+  color: #3EA8FF;
+  background-color: #FFFFFF;
   box-shadow: 0 2px 8px rgba(62, 168, 255, 0.3);
   transform: translateY(-1px);
 }
 
-.filter-btn:hover {
-  border-color: #7c83fd;
-  color: #7c83fd;
-}
-
-.filter-btn.active {
-  background-color: #8bc34a;
-  color: white;
-  border-color: #8bc34a;
-}
-
-.filter-btn:nth-child(2).active {
-  background-color: #3b82f6;
-  border-color: #3b82f6;
-}
 
 /* Question Cards */
 .question-card {
@@ -6152,7 +6141,7 @@ mjx-mtd {
   margin-top: 8px;
 }
 
-.students-table {
+.revision-student-table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
@@ -6161,7 +6150,7 @@ mjx-mtd {
   overflow: hidden;
 }
 
-.students-table td {
+.revision-student-table td {
   padding: 12px;
   text-align: center;
   font-weight: 500;
@@ -6171,64 +6160,64 @@ mjx-mtd {
   width: 16.66%; /* 6 columns = 100/6 */
 }
 
-.students-table td:last-child {
+.revision-student-table td:last-child {
   border-right: none;
 }
 
-.students-table tr:last-child td {
+.revision-student-table tr:last-child td {
   border-bottom: none;
 }
 
 /* Students performing well table */
-.students-table.performing-well {
+.revision-student-table.performing-well {
   border: 1px solid #8AB424;
 }
 
-.students-table.performing-well td {
+.revision-student-table.performing-well td {
   color: #535353;
   border-right: 1px solid #8AB424;
   border-bottom: 1px solid #8AB424;
 }
 
-.students-table.performing-well td:last-child {
+.revision-student-table.performing-well td:last-child {
   border-right: none;
 }
 
-.students-table.performing-well tr:last-child td {
+.revision-student-table.performing-well tr:last-child td {
   border-bottom: none;
 }
 
-.students-table.performing-well tr:nth-child(odd) td {
+.revision-student-table.performing-well tr:nth-child(odd) td {
   background-color: #fff;
 }
 
-.students-table.performing-well tr:nth-child(even) td {
+.revision-student-table.performing-well tr:nth-child(even) td {
   background-color: #E9F5C6;
 }
 
 /* Students needing improvement table */
-.students-table.needing-improvement {
+.revision-student-table.needing-improvement {
   border: 1px solid #E95436;
 }
 
-.students-table.needing-improvement td {
+.revision-student-table.needing-improvement td {
   color: #535353;
   border-right: 1px solid #E95436;
   border-bottom: 1px solid #E95436;
 }
 
-.students-table.needing-improvement td:last-child {
+.revision-student-table.needing-improvement td:last-child {
   border-right: none;
 }
 
-.students-table.needing-improvement tr:last-child td {
+.revision-student-table.needing-improvement tr:last-child td {
   border-bottom: none;
 }
 
-.students-table.needing-improvement tr:nth-child(odd) td {
+.revision-student-table.needing-improvement tr:nth-child(odd) td {
   background-color: #fff;
 }
 
-.students-table.needing-improvement tr:nth-child(even) td {
+.revision-student-table.needing-improvement tr:nth-child(even) td {
   background-color: #FAD8D3;
 }

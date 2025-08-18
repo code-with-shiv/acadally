@@ -10,9 +10,12 @@ import ReportVector from '../../../../public/images/teacher/ReportVector.svg';
 import DownloadPopup from '../../../../public/images/teacher/downloadPopupIcon.svg';
 import ConceptPerformance from '../../../../public/images/teacher/conceptPerformance.svg';
 import ConceptNeeding from '../../../../public/images/teacher/conceptNeeding.svg';
+import StudentNotAttempt from '../../../../public/images/teacher/StudentNotAttempt.svg';
 import { fetchRevisionTestSections, fetchRevisionTestSectionReports } from '../../api/teacherAPI';
 import Select from "react-select";
 import { FiChevronDown } from "react-icons/fi";
+import { RxCross2 } from "react-icons/rx";
+import { Modal } from 'react-bootstrap';
 import Loader from './Loader';
 
 
@@ -24,6 +27,7 @@ const RevisionReport = () => {
     const [isLoadingSections, setIsLoadingSections] = useState(false);
     const [reportData, setReportData] = useState(null);
     const [isLoadingReport, setIsLoadingReport] = useState(false);
+    const [showPopup, setShowPopup] = useState(false);
 
     // Get revision_test_id from URL params
     const getRevisionTestId = () => {
@@ -254,7 +258,10 @@ const RevisionReport = () => {
                     </div>
                     <div className='dfjs' style={{width: '100%'}}>
                         <p className='nudge-info'> 
-                            <span>
+                            <span 
+                                onClick={() => setShowPopup(true)}
+                                style={{ cursor: 'pointer', textDecoration: 'underline' }}
+                            >
                                 {reportData?.nudge_info?.student_names?.length || 0} students 
                             </span> {" "}
                              haven&apos;t attempted the assessment
@@ -346,7 +353,7 @@ const RevisionReport = () => {
                                     </div>
 
                                     <div className="students-grid-container">
-                                        <table className="students-table performing-well">
+                                        <table className="revision-student-table performing-well">
                                             <tbody>
                                                 {Array.from({ length: Math.ceil(chapter.flagged_students.length / 6) }, (_, rowIndex) => (
                                                     <tr key={rowIndex}>
@@ -375,7 +382,7 @@ const RevisionReport = () => {
                                     </div>
 
                                     <div className="students-grid-container">
-                                        <table className="students-table needing-improvement">
+                                        <table className="revision-student-table needing-improvement">
                                             <tbody>
                                                 {Array.from({ length: Math.ceil(chapter.badged_students.length / 6) }, (_, rowIndex) => (
                                                     <tr key={rowIndex}>
@@ -400,6 +407,35 @@ const RevisionReport = () => {
                     </div>
                 )}
             </div>
+
+            <Modal show={showPopup} onHide={() => setShowPopup(false)} centered backdrop={true}>
+                <div className="custom-modal tch-modal-content">
+
+                    <div className="dfjs ">
+                        <h3 className=" ">Students Not Attempted</h3>
+                        <button
+                            className="close-button"
+                            onClick={() => setShowPopup(false)}
+                        >
+                            {" "}
+                            <RxCross2 />{" "}
+                        </button>
+                    </div>
+
+                    <div className="progress-list" style={{ marginTop: '20px' }}>
+                        {reportData?.nudge_info?.student_names?.map((item, index) => (
+                            <div key={index} className="progress-item">
+                                <div className="progress-info" style={{ width: '80%' }}>
+                                    <div style={{ height: '30px', width: '50px', marginLeft: '-5px' }}>
+                                        <Image src={StudentNotAttempt} alt="book" width={40} height={40} />
+                                    </div>
+                                    <span className="ReportPopupTitle" style={{ textAlign: 'left' }}>{item}</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </Modal>
         </div>
     );
 };
