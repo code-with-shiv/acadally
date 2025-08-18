@@ -5111,7 +5111,6 @@ mjx-mtd {
   animation: shimmerr 2s ease-in-out infinite;
 }
 
-
 @keyframes shimmerr {
   0% {
     transform: translateX(-100%);
