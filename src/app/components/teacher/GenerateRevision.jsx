@@ -648,7 +648,7 @@ const GenerateRevision = () => {
                 <span>Generating your Test!</span>
               </div>
               <p>
-                Analyzing curriculum and creating questions based on Bloom's
+                Analyzing curriculum and creating questions based on Bloom&apos;s
                 Taxonomy*
               </p>
               <div className="gen-progress-bar">
