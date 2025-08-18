@@ -202,10 +202,17 @@
   content: url('../../public/images/teacher/TodoHover.svg');
 }
 
+.tch-navink.tch-active .hover-image6 {
+  content: url('../../public/images/teacher/RevisionHover.svg');
+}
+
+
 .hover-image1,
 .hover-image2,
 .hover-image3,
-.hover-image4 {
+.hover-image4,
+.hover-image5,
+.hover-image6 {
   width: 25px;
   height: auto;
   transition: all 0.3s ease;
@@ -415,11 +422,9 @@
 .main-content-wrapper {
   flex-grow: 1;
   margin-left: 250px;
-  /* margin-top: 80px; */
   overflow-y: auto;
   scrollbar-width: none;
   display: inline-block;
-  /* height: calc(100vh - 80px); */
   transition: margin-left 0.3s ease;
 }
 
@@ -441,6 +446,11 @@
   font-weight: 600;
   color: #3B3B3B;
   margin-bottom: 15px;
+}
+.subSection-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #3B3B3B;
 }
 
 .classes-container {
@@ -4589,10 +4599,15 @@ mjx-mtd {
   margin-bottom: 20px;
 }
 
+.grade-filter {
+  width: 150px;
+}
+
 .revision-item-left {
   display: flex;
   gap: 12px;
   align-items: flex-start;
+  width: 65%;
 }
 
 .revision-icon {
@@ -4616,6 +4631,7 @@ mjx-mtd {
   font-size: 18px;
   font-weight: 700;
   color: #6166AE;
+  margin: 0px;
 }
 
 .revision-details p {
@@ -4686,6 +4702,13 @@ mjx-mtd {
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
+.revision-class-card.active {
+  background-color: rgba(97, 102, 174, 0.1);
+  border-left: 3px solid #6166AE;
+  box-shadow: 0 4px 8px rgba(97, 102, 174, 0.2);
+  transform: translateY(-1px);
+}
+
 .class-info {
   display: flex;
   align-items: center;
@@ -4723,7 +4746,6 @@ mjx-mtd {
 .accuracy-label {
   font-size: 20px;
   font-weight: 800;
-  color: #24AD60;
   margin-bottom: 2px;
 }
 
@@ -4816,7 +4838,7 @@ mjx-mtd {
 .gen-connector {
   position: absolute;
   top: 20px;
-  left: calc(50% + 25px);
+  left: calc(50% + 15px);
   width: 100%;
   height: 4px;
   z-index: 1;
@@ -4843,7 +4865,7 @@ mjx-mtd {
   font-size: 24px;
   font-weight: 600;
   color: #535353;
-  margin-bottom: 20px;
+  margin: 0px;
 }
 
 
@@ -4943,22 +4965,7 @@ mjx-mtd {
 
 /* Step 2: Chapter Selection */
 .subject-dropdown {
-  margin-bottom: 30px;
-}
-
-.subject-dropdown label {
-  display: block;
-  font-weight: 500;
-  color: #374151;
-  margin-bottom: 8px;
-}
-
-.subject-dropdown select {
-  width: 200px;
-  padding: 8px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 14px;
+  width: 250px;
 }
 
 .chapters-grid {
@@ -5087,9 +5094,9 @@ mjx-mtd {
 .gen-progress-fill {
   height: 100%;
   background: linear-gradient(90deg, #8bc34a, #a3d158);
-  width: 100%;
+  width: 0%;
   border-radius: 6px;
-  animation: progressAnimation 3s ease-in-out infinite;
+  transition: width 0.3s ease;
   position: relative;
 }
 
@@ -5102,20 +5109,6 @@ mjx-mtd {
   bottom: 0;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
   animation: shimmerr 2s ease-in-out infinite;
-}
-
-@keyframes progressAnimation {
-  0% {
-    width: 0%;
-  }
-
-  50% {
-    width: 70%;
-  }
-
-  100% {
-    width: 100%;
-  }
 }
 
 @keyframes shimmerr {
@@ -5180,6 +5173,14 @@ mjx-mtd {
   border-radius: 6px;
 }
 
+.overview-item.active {
+  background-color: rgba(97, 102, 174, 0.1);
+  margin: 0 -15px;
+  padding: 12px 15px;
+  border-radius: 6px;
+  border-left: 3px solid #6166AE;
+}
+
 .overview-item:last-child {
   border-bottom: none;
 }
@@ -5187,11 +5188,11 @@ mjx-mtd {
 .overview-item span:first-child {
   color: #374151;
   font-weight: 500;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .question-count {
-  color: #7c83fd;
+  color: #6166AE;
   font-weight: 600;
   font-size: 14px;
   display: flex;
@@ -5222,6 +5223,18 @@ mjx-mtd {
 
 .filter-btn-blue {
   background-color: #3EA8FF;
+}
+
+.filter-btn-green.active {
+  background-color: #7FB52B;
+  box-shadow: 0 2px 8px rgba(159, 202, 69, 0.3);
+  transform: translateY(-1px);
+}
+
+.filter-btn-blue.active {
+  background-color: #2296FF;
+  box-shadow: 0 2px 8px rgba(62, 168, 255, 0.3);
+  transform: translateY(-1px);
 }
 
 .filter-btn:hover {
@@ -5538,7 +5551,7 @@ mjx-mtd {
   font-weight: 500;
   margin: 0px;
 }
-
+/* 
 .difficulty-badge {
   padding: 6px 16px;
   border-radius: 20px;
@@ -5559,10 +5572,10 @@ mjx-mtd {
 .difficulty-badge.advanced {
   background-color: #3EA8FF;
   color: white;
-}
+} */
 
 .generate-revision-footer {
-  padding: 20px 30px;
+  padding-top: 30px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -5570,6 +5583,12 @@ mjx-mtd {
 }
 
 
+
+
+
+/* ---------------------------------------------------------------- */
+/* ====================== Revision REPORT ========================= */
+/* ---------------------------------------------------------------- */
 
 
 
@@ -6073,4 +6092,143 @@ mjx-mtd {
     margin-bottom: 5px;
   }
 
+}
+
+
+.nudge-info{
+  color: #E95436;
+  width: 65%;
+  font-size: 13px;
+}
+
+.nudge-info span{
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.conceptList{
+  padding: 15px 0px;
+  border-top: 1px solid #E5E7EB;
+}
+.concepts-container {
+  display: flex;
+  gap: 32px;
+  margin-top: 8px;
+}
+
+.concepts-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.concepts-list span {
+  color: #535353;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.5;
+  position: relative;
+  padding-left: 16px;
+}
+
+.concepts-list span:before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 2px;
+  width: 2px;
+  height: 20px;
+  background-color: #8AB424;
+  border-radius: 2px;
+}
+
+.concepts-list.improvement span:before {
+  background-color: #E95436;
+}
+
+/* Students grid styling */
+.students-grid-container {
+  margin-top: 8px;
+}
+
+.students-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid #E0E0E0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.students-table td {
+  padding: 12px;
+  text-align: center;
+  font-weight: 500;
+  font-size: 14px;
+  border-right: 1px solid #E0E0E0;
+  border-bottom: 1px solid #E0E0E0;
+  width: 16.66%; /* 6 columns = 100/6 */
+}
+
+.students-table td:last-child {
+  border-right: none;
+}
+
+.students-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Students performing well table */
+.students-table.performing-well {
+  border: 1px solid #8AB424;
+}
+
+.students-table.performing-well td {
+  color: #535353;
+  border-right: 1px solid #8AB424;
+  border-bottom: 1px solid #8AB424;
+}
+
+.students-table.performing-well td:last-child {
+  border-right: none;
+}
+
+.students-table.performing-well tr:last-child td {
+  border-bottom: none;
+}
+
+.students-table.performing-well tr:nth-child(odd) td {
+  background-color: #fff;
+}
+
+.students-table.performing-well tr:nth-child(even) td {
+  background-color: #E9F5C6;
+}
+
+/* Students needing improvement table */
+.students-table.needing-improvement {
+  border: 1px solid #E95436;
+}
+
+.students-table.needing-improvement td {
+  color: #535353;
+  border-right: 1px solid #E95436;
+  border-bottom: 1px solid #E95436;
+}
+
+.students-table.needing-improvement td:last-child {
+  border-right: none;
+}
+
+.students-table.needing-improvement tr:last-child td {
+  border-bottom: none;
+}
+
+.students-table.needing-improvement tr:nth-child(odd) td {
+  background-color: #fff;
+}
+
+.students-table.needing-improvement tr:nth-child(even) td {
+  background-color: #FAD8D3;
 }
