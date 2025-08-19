@@ -162,6 +162,7 @@ const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } = useVasSub
     // Handle success (e.g., show a success popup, refresh user data, etc.)
     // setPlanData(plan);
     // setSubscribeSuccessfulPopup(true);
+    setShowFlashcard(false)
     setResourceSuccessPopUp(true);
     setShowPlanPopup(false);
     //  setRecallResource((prev) => (prev === 1 ? 0 : 1));
@@ -178,6 +179,7 @@ const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } = useVasSub
 
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
+      setShowFlashcard(false)
       setPlanData(plan);
       setSubscribeSuccessfulPopup(true);
       setIsSubscriptionsPopup(false);
