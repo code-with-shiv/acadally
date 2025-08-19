@@ -752,7 +752,7 @@ useEffect(() => {
                       Watch Video
                     </button> */}
 
-                    {flashcards[currentCard]?.video_url !== null && (
+                    {flashcards[currentCard]?.videoUrl !== null && (
                     <button 
   className="enhanced-flashcard-example-video-btn"
             onClick={() => {
@@ -760,13 +760,6 @@ useEffect(() => {
                 userData?.is_b2c == true &&
                 userData?.is_valid_plan == false
               ) {
-                // Check if video_urls is empty
-                // const videoUrls =
-                //   resourceData?.data[0]?.video_urls;
-                // if (
-                //   Array.isArray(videoUrls) &&
-                //   videoUrls.length === 0
-                // ) {
                   if (userData?.subscription_id == null) {
                     setFreeTrialBtcNew1(true); // Show free trial expired popup
                   } else {
@@ -777,7 +770,7 @@ useEffect(() => {
               }
               // Default logic
                   userData?.is_valid_plan
-                    ? handleVideoClick(flashcards[currentCard]?.video_url)
+                    ? handleVideoClick(flashcards[currentCard]?.videoUrl)
                     : setShowUpgradePopup(true);
                 }}
               >

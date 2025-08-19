@@ -689,7 +689,8 @@ const toggleBookmark = async () => {
                     </h3>
       {!hideStartTest && flashcards[currentCard]?.videoUrl && (
   <button className="enhanced-flashcard-example-video-btn"
-    onClick={handleVideoClick(flashcards[currentCard]?.videoUrl)}
+    // onClick={handleVideoClick(flashcards[currentCard]?.videoUrl)}
+    onClick={() => handleVideoClick(flashcards[currentCard]?.videoUrl)}
   >
     <Image
       src={StdVideo}
