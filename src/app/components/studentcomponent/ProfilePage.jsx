@@ -265,6 +265,30 @@ const [rFeedbackData, setRfeedbackData] = useState([]);
   }, [reCallUserData]);
 
 
+
+  useEffect(() => {
+  const fetchStudentBookmarks = async () => {
+    setIsloader(true);
+    try {
+      console.log('Fetching student bookmarks...');
+      const response = await axiosInstance.get('/studentapis/student_bookmarks');
+      console.log('Bookmarks response:', response.data);
+      
+      setRfeedbackData(response?.data?.data?.lu_data || []);
+      
+
+    } catch (error) {
+      console.error('Error fetching bookmarks:', error);
+      // showApiError('/studentapis/student_bookmarks', error);
+    } finally {
+      setIsloader(false);
+    }
+  };
+
+  // Fetch bookmarks on component mount
+  fetchStudentBookmarks();
+}, []);
+
   const fetchStudentBookmarks = async () => {
   setIsloader(true);
   try {
@@ -382,8 +406,9 @@ const [rFeedbackData, setRfeedbackData] = useState([]);
                 </p>
               </div>
 
+                  {rFeedbackData.length > 0 && (
               <div className="profile-download-btn"
-               onClick={fetchStudentBookmarks}>
+               onClick={fetchStudentBookmarks} style={{     marginBottom: "10px" }}>
                 <div className="cardimg">
                   <Image
                     src={Bookmark}
@@ -398,7 +423,7 @@ const [rFeedbackData, setRfeedbackData] = useState([]);
                   <FiChevronRight />
                 </div>
               </div>
-
+            )} 
 
               {userData?.is_b2c == true && (
                 <>

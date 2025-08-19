@@ -45,6 +45,10 @@ const FlashcardApp = ({
   review_name = null,
   subject_name = null,
   hideStartTest = false,
+  userData,
+  setFreeTrialBtcNew1,
+  setIsSubscriptionEndedPopUp,
+  setShowUpgradePopup,
 }) => {
   const router = useRouter();
   const flashcardContentRef = useRef(null);
@@ -53,12 +57,45 @@ const FlashcardApp = ({
   const [animationDirection, setAnimationDirection] = useState("");
   const [bookmarkedCards, setBookmarkedCards] = useState(new Set());
   const [selectedMedia, setSelectedMedia] = useState(null);
+  // const handleVideoClick = () => {
+  //   setSelectedMedia({
+  //     topicName: flashcards[currentCard]?.title || "Learning Unit",
+  //     metadata: "Educational Video",
+  //     url: "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/661cd5fe7599e81ff1cbd2ee/main.mp4"
+  //   });
+  // };
+
   const handleVideoClick = () => {
-    setSelectedMedia({
-      topicName: flashcards[currentCard]?.title || "Learning Unit",
-      metadata: "Educational Video",
-      url: "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/661cd5fe7599e81ff1cbd2ee/main.mp4"
-    });
+    // Add subscription logic similar to SnapNotes
+    if (
+      userData?.is_b2c == true &&
+      userData?.is_valid_plan == false
+    ) {
+      // Check if video_urls is empty
+      // const videoUrls =
+      //   resourceData?.data[0]?.video_urls;
+      // if (
+      //   Array.isArray(videoUrls) &&
+      //   videoUrls.length === 0
+      // ) {
+        if (userData?.subscription_id == null) {
+          setFreeTrialBtcNew1(true); // Show free trial expired popup
+        } else {
+          setIsSubscriptionEndedPopUp(true); // Show subscription ended popup
+        }
+        return;
+      // }
+    }
+    // Default logic
+    if (userData?.is_valid_plan) {
+      setSelectedMedia({
+        topicName: flashcards[currentCard]?.title || "Learning Unit",
+        metadata: "Educational Video",
+        url: "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/661cd5fe7599e81ff1cbd2ee/main.mp4"
+      });
+    } else {
+      setShowUpgradePopup(true);
+    }
   };
 
 
@@ -130,6 +167,7 @@ const FlashcardApp = ({
       },
       example: lu.example || "",
       isLatex: lu.is_latex,
+      videoUrl: lu.video_url || "", // Assuming 'video' is a field in the API response
     };
   });
   const totalCards = flashcards.length;
@@ -609,11 +647,19 @@ const toggleBookmark = async () => {
                                     >
                                       <Image
                                         src={fItem.content}
-                                        width={200}
-                                        height={200}
-                                        style={{ marginTop: "20px" }}
-                                        alt="Formula Image"
-                                      />
+                                        width={0}
+                                        height={0}
+                                        sizes="100vw"
+                                        style={{ 
+                                          width: "auto", // Auto width based on natural dimensions
+                                          height: "auto", // Auto height based on natural dimensions
+                                          maxWidth: "300px", // Maximum width constraint
+                                          maxHeight: "300px", // Maximum height constraint
+                                          marginTop: "20px"
+                                        }}
+                                        unoptimized
+                                        alt="Example Image"
+                                    />
                                     </div>
                                     <hr
                                       style={{
@@ -641,18 +687,18 @@ const toggleBookmark = async () => {
                     <h3 className="enhanced-flashcard-example-title">
                       Example
                     </h3>
-      {!hideStartTest && (
-                     <button className="enhanced-flashcard-example-video-btn"
-                     onClick={handleVideoClick}
-                     >
-                                      <Image
-                                        src={StdVideo}
-                                        alt="flashcard icon"
-                                        width={20}
-                                        height={20}
-                                      />
-                                      Watch Video
-                                    </button>
+      {!hideStartTest && flashcards[currentCard]?.videoUrl && (
+  <button className="enhanced-flashcard-example-video-btn"
+    onClick={handleVideoClick}
+  >
+    <Image
+      src={StdVideo}
+      alt="flashcard icon"
+      width={20}
+      height={20}
+    />
+    Watch Video
+  </button>
 )}
 
                   </div>
@@ -680,13 +726,32 @@ const toggleBookmark = async () => {
                               )
                             ) : item.type === "image" && item.content ? (
                               <>
-                                <Image
+                                {/* <Image
                                   src={item.content}
-                                  width={200}
-                                  height={200}
-                                  style={{ marginTop: "20px" }}
+                                  width={0}
+                                  height={0}
+                                  style={{ 
+                                    width: "auto", // Auto width
+                                    height: "auto", // Auto height
+                                    maxWidth: "100%",
+                                    marginTop: "20px" }}
                                   alt="Example Image"
-                                />
+                                /> */}
+                                <Image
+                                        src={item.content}
+                                        width={0}
+                                        height={0}
+                                        sizes="100vw"
+                                        style={{ 
+                                          width: "auto", // Auto width based on natural dimensions
+                                          height: "auto", // Auto height based on natural dimensions
+                                          maxWidth: "300px", // Maximum width constraint
+                                          maxHeight: "300px", // Maximum height constraint
+                                          marginTop: "20px"
+                                        }}
+                                        unoptimized
+                                        alt="Example Image"
+                                    />
                               </>
                             ) : null}
                           </React.Fragment>

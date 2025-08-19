@@ -32,6 +32,24 @@ import FlashcardApp from "../../components/studentcomponent/FlashcardApp";
 import NoRevision from "../../../../public/images/studentimg/NoRevision.svg";
 import axiosInstance from "../../auth";
 
+import UnlockVideo from "../../../../public/images/studentimg/UnlockVideo.svg";
+import UpgradeAcadally from "../../../../public/images/studentimg/upgradeAcadally.svg";
+import Feature1 from "../../../../public/images/studentimg/Feature1.svg";
+import Feature2 from "../../../../public/images/studentimg/Feature2.svg";
+import Feature3 from "../../../../public/images/studentimg/Feature3.svg";
+import Feature4 from "../../../../public/images/studentimg/Feature4.svg";
+
+import BlueCloud from "../../../../public/images/studentimg/blueCloud.svg";
+import Link from "next/link";
+import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
+import { useVasSubscriptionPay } from "../../components/studentcomponent/studentapi/useVasSubscriptionPay";
+import SuccesPopup from "../../../../public/images/studentimg/purchaseComplete.svg";
+
+import FreetrialOFF from "../../../../public/images/studentimg/freetrialOFF.svg";
+import SubscriptionEnded from "../../../../public/images/studentimg/subscriptionEnded.svg";
+import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/SubscriptionSuccessPopup";
+import { useSubscriptionPayment } from "../../components/studentcomponent/studentapi/useSubscriptionPayment";
+import SubscriptionPopup from "./modal/SubscriptionPopup";
 const RevisionZone = ({
   userData,
   myRevisionTests,
@@ -56,6 +74,137 @@ const RevisionZone = ({
   const [reviewSubjectName, setReviewSubjectName] = useState("");
   const [reviewchapterName, setReviewchapterName] = useState("");
 
+  const [showUpgardePopup, setShowUpgradePopup] = useState(false);
+  const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
+  const [amountGrade, setAmountGrade] = useState(null);
+  const [showPlanPopup, setShowPlanPopup] = useState(false);
+  const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
+  const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
+    useState(false);
+  const [freeTrialBtcNew1, setFreeTrialBtcNew1] = useState(false);
+  const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] =
+    useState(false);
+  const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
+  const [isSubscriptionsData, setIsSubscriptionsData] = useState([]);
+  const [reCallUserData, setReCallUserData] = useState(0);
+  const [planData, setPlanData] = useState(null);
+  const [selectedPlan, setSelectedPlan] = useState("yearly");
+
+  const [timer, setTimer] = useState({
+    hours: "00",
+    minutes: "00",
+    seconds: "00",
+  });
+
+  useEffect(() => {
+    if (!showPlanPopup) return;
+    const updateTimer = () => {
+      const now = new Date();
+      const tomorrow = new Date();
+      tomorrow.setHours(24, 0, 0, 0); // next midnight
+      const diff = tomorrow - now;
+
+      const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(
+        2,
+        "0"
+      );
+      const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(
+        2,
+        "0"
+      );
+      const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+
+      setTimer({ hours, minutes, seconds });
+    };
+
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
+  }, [showPlanPopup]);
+
+  const handleGetAmountByGrade = async () => {
+    try {
+      setIsLoader(true);
+      const response = await axiosInstance.post(
+        "/studentapis/get_amount_by_grade"
+      );
+      // Handle the response as needed
+      console.log("Amount by grade:", response.data);
+      setAmountGrade(response.data);
+      // You can set state here if you want to show the amount in the UI
+    } catch (error) {
+      // showApiError(`/studentapis/get_amount_by_grade`, error);
+    } finally {
+      setIsLoader(false);
+    }
+  };
+
+  
+  const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } =
+    useVasSubscriptionPay({
+      onSuccess: () => {
+        // Handle success (e.g., show a success popup, refresh user data, etc.)
+        // setPlanData(plan);
+        // setSubscribeSuccessfulPopup(true);
+        setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
+        setResourceSuccessPopUp(true);
+        setShowPlanPopup(false);
+        //  setRecallResource((prev) => (prev === 1 ? 0 : 1));
+        setTimeout(() => {
+          // setRecallResource((prev) => (prev === 1 ? 0 : 1));
+          setResourceSuccessPopUp(false);
+        }, 1000);
+      },
+      onError: (msg, endpoint, param) => {
+        // showApiError(endpoint, msg, param);
+      },
+    });
+
+  const { handlePayNow, isApiLoader } = useSubscriptionPayment({
+    onSuccess: (plan) => {
+      setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
+      setIsSubscriptionsPopup(false);
+      setPlanData(plan);
+
+      setSubscribeSuccessfulPopup(true);
+      
+    },
+    onError: (msg, endpoint, param = null) => {
+      // showApiError(endpoint, msg, param);
+      console.error(endpoint, msg);
+    },
+    onUserUpdate: (user) => {
+      setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+    },
+    getPlans: () => isSubscriptionsData?.data?.available_plans || [],
+  });
+
+  useEffect(() => {
+    const fetchPlans = async () => {
+      try {
+        const response = await axiosInstance.get("/studentapis/get_plans");
+        // Handle your response here
+
+        setIsSubscriptionsData(response.data);
+      } catch (error) {
+        // showApiError(`/studentapis/get_plans`, error);
+        console.error("Error fetching plans:", error);
+      }
+    };
+
+    fetchPlans();
+  }, [reCallUserData]);
+
+  useEffect(() => {
+    // Only add if not already present
+    if (!document.getElementById("razorpay-sdk")) {
+      const script = document.createElement("script");
+      script.id = "razorpay-sdk";
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  }, []);
   const subjects = subjectList.map((name, idx) => ({
     id: name,
     name,
@@ -82,7 +231,26 @@ const RevisionZone = ({
     router.back();
   };
 
+  const handlePlanSelect = (plan) => {
+    setSelectedPlan(plan);
+  };
   const handleCreateRevisionTest = () => {
+    if (userData?.is_b2c === true && userData?.is_valid_plan === false) {
+      // B2C user without valid plan - show subscription popup
+      const plans = isSubscriptionsData?.data?.available_plans || [];
+      let highestPlan = "yearly";
+      if (plans.length) {
+        const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+        highestPlan =
+          plans
+            .slice()
+            .sort((a, b) => (order[b.name] || 0) - (order[a.name] || 0))[0]
+            ?.name || "yearly";
+      }
+      setSelectedPlan(highestPlan);
+      setIsSubscriptionsPopup(true);
+      return; // Exit early, don't proceed with test creation
+    }
     setShowCreatePopup(true);
     setCurrentStep(1);
     setSelectedSubject("");
@@ -114,6 +282,17 @@ const RevisionZone = ({
     return chapter ? chapter.course_id : null;
   };
 
+  const formatDate = (dateString) => {
+    if (!dateString) return "N/A";
+
+    const date = new Date(dateString);
+    const options = {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    };
+    return date.toLocaleDateString("en-GB", options);
+  };
 
   const handleContinue = async () => {
     setIsLoader(true);
@@ -170,13 +349,13 @@ const RevisionZone = ({
   const getRevisionIcon = (is_open, session_status) => {
     // Handle API-based test conditions
     if (is_open !== null && session_status !== null) {
-      if (is_open === true && session_status === "active") {
+      if (is_open === true && session_status == "active") {
         return RevisionResume; // Resume Test - paused/in-progress
       }
-      if (is_open === true && session_status === "completed") {
+      if (is_open === true && session_status == "completed") {
         return RevisionReview; // Review Attempt - completed test
       }
-      if (is_open === false && session_status === "active") {
+      if (is_open === false && session_status == "active") {
         return RevisionStart; // Start Test - new test
       }
     }
@@ -208,7 +387,7 @@ const RevisionZone = ({
     const subjectName = chapterData?.subject_name || "";
 
     if (is_open !== null && session_status !== null) {
-      if (is_open === true && session_status === "active") {
+      if (is_open === true && session_status == "active") {
         return (
           <button
             className="revision-btn"
@@ -225,7 +404,7 @@ const RevisionZone = ({
           </button>
         );
       }
-      if (is_open === true && session_status === "completed") {
+      if (is_open === true && session_status == "completed") {
         return (
           <button
             className="revision-btn"
@@ -242,11 +421,11 @@ const RevisionZone = ({
           </button>
         );
       }
-      if (is_open === false && session_status === "active") {
+      if (is_open === false && session_status == "active") {
         return (
           <button
             className="revision-btn"
-            onClick={() =>{
+            onClick={() => {
               fetchRevisionFeedback(
                 courseId,
                 sectionId,
@@ -254,9 +433,8 @@ const RevisionZone = ({
                 review_name,
                 subjectName,
                 chapterIdsString
-              )
-            }
-            }
+              );
+            }}
           >
             Start Test <FaChevronRight />
           </button>
@@ -311,7 +489,6 @@ const RevisionZone = ({
     subjectName,
     chapterIdsString
   ) => {
- 
     setIsLoader(true);
     try {
       const response = await axiosInstance.get(
@@ -321,6 +498,20 @@ const RevisionZone = ({
       if (response?.data?.status?.toLowerCase() == "success") {
         const feedbackData = response?.data?.data?.learning_units;
         console.log("Revision feedback received:", feedbackData);
+
+        if (!feedbackData || feedbackData.length < 1) {
+          setIsLoader(true);
+        // Start quiz directly - navigate to revision test
+        const chapterData = chapterList.find((ch) => ch.chapter_id === sectionId);
+        const actualSectionId = chapterData?.section_id;
+        
+        router.push(
+          `/student/revisiontest?revid=${rev_id}&section_id=${actualSectionId}&review_name=${review_name}&subject_name=${encodeURIComponent(
+            subjectName
+          )}`
+        );
+        return; // Exit early, don't show flashcard
+      }
         // Store the current revision data
         setCurrentRevId(rev_id);
         setCurrentSectionId(sectionId);
@@ -408,11 +599,18 @@ const RevisionZone = ({
                           <h3 className="revision-test-title">
                             {test.test_name}
                           </h3>
-                          <p className="revision-test-subtitle">
+                          {/* <p className="revision-test-subtitle">
                             {test.is_open == false ||
                             test.session_status == "active"
                               ? "Assigned on: 12 Aug 20225"
                               : "Submitted on: 12 Aug 20225"}
+                          </p> */}
+
+                          <p className="revision-test-subtitle">
+                            {test.is_open == false ||
+                            test.session_status == "active"
+                              ? `Assigned on: ${formatDate(test.assigned_at)}`
+                              : `Submitted on: ${formatDate(test.assigned_at)}`}
                           </p>
                         </div>
                         {/* Conditional rendering based on status */}
@@ -477,25 +675,20 @@ const RevisionZone = ({
             ) : (
               <div className="revision-empty-state">
                 <div className="progress-chapter-static">
-              <div className="popup-center">
-                <Image
-                  src={NoRevision}
-                  alt="Chapter loading"
-                  className="progress-popup-icon"
-                  width={350}
-                  height={350}
-                />
-              </div>
-              <div className="progress-chapter-static-content">
-                <h3>
-                  Hey Explorer!
-                </h3>
-                <p>
-                You have not created any revision tests yet.
-                </p>
-              </div>
-            </div>
-
+                  <div className="popup-center">
+                    <Image
+                      src={NoRevision}
+                      alt="Chapter loading"
+                      className="progress-popup-icon"
+                      width={350}
+                      height={350}
+                    />
+                  </div>
+                  <div className="progress-chapter-static-content">
+                    <h3>Hey Explorer!</h3>
+                    <p>You have not created any revision tests yet.</p>
+                  </div>
+                </div>
               </div>
             )
           ) : activeTab === "teacher" ? (
@@ -516,31 +709,43 @@ const RevisionZone = ({
                       <h3 className="revision-test-title">
                         {test.test_name || test.title}
                       </h3>
-                      <p className="revision-test-subtitle">
+                      {/* <p className="revision-test-subtitle">
                         Assigned on: 12 Aug 2025
+
+                      </p> */}
+
+                      <p className="revision-test-subtitle">
+                        {test.is_open == false ||
+                        test.session_status == "active"
+                          ? `Assigned on: ${formatDate(test.assigned_at)}`
+                          : `Submitted on: ${formatDate(test.assigned_at)}`}
                       </p>
                     </div>
                     {/* Show accuracy for teacher assigned tests */}
-                    <div className="revision-accuracy-percentage">
-                      <span className="revision-accuracy-percentage-txt">
-                        {test.total_questions > 0
-                          ? Math.round(
-                              (test.total_correct / test.total_questions) * 100
-                            )
-                          : test.accuracy || 0}
-                        %
-                      </span>
-                      <p
-                        style={{
-                          fontSize: "12px",
-                          color: "#7CB342",
-                          fontWeight: "600",
-                          margin: "0",
-                        }}
-                      >
-                        Accuracy
-                      </p>
-                    </div>
+                    {test.is_open === true &&
+                      test.session_status == "completed" && (
+                        <div className="revision-accuracy-percentage">
+                          <span className="revision-accuracy-percentage-txt">
+                            {test.total_questions > 0
+                              ? Math.round(
+                                  (test.total_correct / test.total_questions) *
+                                    100
+                                )
+                              : test.accuracy || 0}
+                            %
+                          </span>
+                          <p
+                            style={{
+                              fontSize: "12px",
+                              color: "#7CB342",
+                              fontWeight: "600",
+                              margin: "0",
+                            }}
+                          >
+                            Accuracy
+                          </p>
+                        </div>
+                      )}
                   </div>
                   <div className="revision-topics-list">
                     {(test.chapter_names || test.topics || []).map(
@@ -577,26 +782,25 @@ const RevisionZone = ({
             ) : (
               <div className="revision-empty-state">
                 <div className="progress-chapter-static">
-              <div className="popup-center">
-                <Image
-                  src={NoRevision}
-                  alt="Chapter loading"
-                  className="progress-popup-icon"
-                  width={350}
-                  height={350}
-                />
-              </div>
-              <div className="progress-chapter-static-content">
-                <h3>
-                  Hey Explorer!
-                </h3>
-                <p>
-                 Currently there are no revision tests assigned by your teacher.
-                 Hop over to  <span className="highlight">My Revision</span> to create your own test and start revising!
-                </p>
-              </div>
-            </div>
-
+                  <div className="popup-center">
+                    <Image
+                      src={NoRevision}
+                      alt="Chapter loading"
+                      className="progress-popup-icon"
+                      width={350}
+                      height={350}
+                    />
+                  </div>
+                  <div className="progress-chapter-static-content">
+                    <h3>Hey Explorer!</h3>
+                    <p>
+                      Currently there are no revision tests assigned by your
+                      teacher. Hop over to{" "}
+                      <span className="highlight">My Revision</span> to create
+                      your own test and start revising!
+                    </p>
+                  </div>
+                </div>
               </div>
             )
           ) : // Show My Revision Tests for B2B users
@@ -612,42 +816,42 @@ const RevisionZone = ({
                   <div className="revision-test-info">
                     <h3 className="revision-test-title">{test.test_name}</h3>
                     <p className="revision-test-subtitle">
-                      {test.is_open === false ||
-                      test.session_status === "active"
-                        ? "Created on: 12 Aug 2025"
-                        : "Submitted on: 12 Aug 2025"}
+                      {test.is_open == false || test.session_status == "active"
+                        ? `Created on: ${formatDate(test.assigned_at)}`
+                        : `Submitted on: ${formatDate(test.assigned_at)}`}
                     </p>
                   </div>
                   {/* Conditional rendering based on status */}
-                  {(test.is_open === true ||
-                    test.session_status === "completed") && (
-                    <div className="revision-accuracy-percentage">
-                      <span className="revision-accuracy-percentage-txt">
-                        {test.total_questions > 0
-                          ? Math.round(
-                              (test.total_correct / test.total_questions) * 100
-                            )
-                          : 0}
-                        %
-                      </span>
-                      <p
-                        style={{
-                          fontSize: "12px",
-                          color: "#7CB342",
-                          fontWeight: "600",
-                          margin: "0",
-                        }}
-                      >
-                        Accuracy
-                      </p>
-                    </div>
-                  )}
+
                   {test.is_open === true &&
-                    test.session_status === "active" && (
-                      <button className="revision-play-icon">
-                        <FaPause />
-                      </button>
+                    test.session_status == "completed" && (
+                      <div className="revision-accuracy-percentage">
+                        <span className="revision-accuracy-percentage-txt">
+                          {test.total_questions > 0
+                            ? Math.round(
+                                (test.total_correct / test.total_questions) *
+                                  100
+                              )
+                            : 0}
+                          %
+                        </span>
+                        <p
+                          style={{
+                            fontSize: "12px",
+                            color: "#7CB342",
+                            fontWeight: "600",
+                            margin: "0",
+                          }}
+                        >
+                          Accuracy
+                        </p>
+                      </div>
                     )}
+                  {test.is_open === true && test.session_status == "active" && (
+                    <button className="revision-play-icon">
+                      <FaPause />
+                    </button>
+                  )}
                 </div>
                 <div className="revision-topics-list">
                   {test.chapter_names.map((topic, index) => (
@@ -675,8 +879,21 @@ const RevisionZone = ({
             ))
           ) : (
             <div className="revision-empty-state">
-              <h3>No Revision Tests Available</h3>
-              <p>Create your first revision test to get started.</p>
+              <div className="progress-chapter-static">
+                <div className="popup-center">
+                  <Image
+                    src={NoRevision}
+                    alt="Chapter loading"
+                    className="progress-popup-icon"
+                    width={350}
+                    height={350}
+                  />
+                </div>
+                <div className="progress-chapter-static-content">
+                  <h3>Hey Explorer!</h3>
+                  <p>You have not created any revision tests yet.</p>
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -700,7 +917,9 @@ const RevisionZone = ({
               </button>
             </div>
             <p className="chapter-instruction">
-              Choose upto 3 chapters to begin your revision.
+              {userData?.is_b2c === true
+                ? "Choose 1 chapter to begin your revision."
+                : "Choose upto 3 chapters to begin your revision."}
             </p>
 
             {/* Progress indicator */}
@@ -742,61 +961,66 @@ const RevisionZone = ({
                 </div>
               )}
               {currentStep === 2 && (
-  <div>
-    {getChaptersBySubject(selectedSubject).map((chapter) => {
-      const isSelected = selectedChapters.find((ch) => ch.id === chapter.id);
-      const isDisabled = !isSelected && selectedChapters.length >= 3;
-      
-      return (
-        <div
-          key={chapter.id}
-          className={`revision-chapter-item ${
-            isSelected ? "selected" : ""
-          } ${isDisabled ? "disabled" : ""}`}
-          onClick={() => {
-            if (!isDisabled) {
-              handleChapterSelect(chapter);
-            }
-          }}
-          style={{
-            cursor: isDisabled ? "not-allowed" : "pointer",
-            opacity: isDisabled ? 0.5 : 1,
-            pointerEvents: isDisabled ? "none" : "auto"
-          }}
-        >
-          <div className="revision-chapter-content">
-            <div className="cardimg">
-              <Image
-                src={getSubjectIcon(selectedSubject)}
-                alt="chapter-icon"
-                className="avatar"
-                width={30}
-                height={30}
-                style={{ opacity: isDisabled ? 0.5 : 1 }}
-              />
-            </div>
-            <span 
-              className="chapter-name"
-              style={{ opacity: isDisabled ? 0.5 : 1 }}
-            >
-              {chapter.name}
-            </span>
-          </div>
-          <div className="revision-chapter-checkbox">
-            {isSelected ? (
-              <div className="revision-checkbox-selected">✓</div>
-            ) : (
-              <div 
-                className="revision-checkbox-unselected"
-                style={{ opacity: isDisabled ? 0.3 : 1 }}
-              ></div>
-            )}
-          </div>
-        </div>
-      );
-    })}
-  </div>
-)}
+                <div>
+                  {getChaptersBySubject(selectedSubject).map((chapter) => {
+                    const isSelected = selectedChapters.find(
+                      (ch) => ch.id === chapter.id
+                    );
+                    // const isDisabled = !isSelected && selectedChapters.length >= 3;
+                    const maxChapters = userData?.is_b2c === true ? 1 : 3;
+                    const isDisabled =
+                      !isSelected && selectedChapters.length >= maxChapters;
+
+                    return (
+                      <div
+                        key={chapter.id}
+                        className={`revision-chapter-item ${
+                          isSelected ? "selected" : ""
+                        } ${isDisabled ? "disabled" : ""}`}
+                        onClick={() => {
+                          if (!isDisabled) {
+                            handleChapterSelect(chapter);
+                          }
+                        }}
+                        style={{
+                          cursor: isDisabled ? "not-allowed" : "pointer",
+                          opacity: isDisabled ? 0.5 : 1,
+                          pointerEvents: isDisabled ? "none" : "auto",
+                        }}
+                      >
+                        <div className="revision-chapter-content">
+                          <div className="cardimg">
+                            <Image
+                              src={getSubjectIcon(selectedSubject)}
+                              alt="chapter-icon"
+                              className="avatar"
+                              width={30}
+                              height={30}
+                              style={{ opacity: isDisabled ? 0.5 : 1 }}
+                            />
+                          </div>
+                          <span
+                            className="chapter-name"
+                            style={{ opacity: isDisabled ? 0.5 : 1 }}
+                          >
+                            {chapter.name}
+                          </span>
+                        </div>
+                        <div className="revision-chapter-checkbox">
+                          {isSelected ? (
+                            <div className="revision-checkbox-selected">✓</div>
+                          ) : (
+                            <div
+                              className="revision-checkbox-unselected"
+                              style={{ opacity: isDisabled ? 0.3 : 1 }}
+                            ></div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             <div className="popup-footer" style={{ marginTop: "40px" }}>
@@ -818,15 +1042,473 @@ const RevisionZone = ({
       )}
       <FlashcardApp
         isOpen={showFlashcard}
-        onClose={() => {setShowFlashcard(false);setRstudentRecall((prev) => (prev == 0 ? 1 : 0))}}
+        onClose={() => {
+          setShowFlashcard(false);
+          setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
+        }}
         rFeedbackData={rFeedbackData}
         revId={currentRevId}
         sectionId={currentSectionId}
         setIsLoader={setIsLoader}
         review_name={reviewchapterName}
         subject_name={reviewSubjectName}
+        userData={userData}
+        setFreeTrialBtcNew1={setFreeTrialBtcNew1}
+        setIsSubscriptionEndedPopUp={setIsSubscriptionEndedPopUp}
+        setShowUpgradePopup={setShowUpgradePopup}
       />
-      {isLoader && <Loader />}
+
+      {isSubscriptionsPopup && (
+        <SubscriptionPopup
+          open={isSubscriptionsPopup}
+          onClose={() => setIsSubscriptionsPopup(false)}
+          plansData={isSubscriptionsData.data}
+          selectedPlan={selectedPlan}
+          onSelectPlan={handlePlanSelect}
+          // onPayNow={handlePayNow}
+          onPayNow={() => handlePayNow(selectedPlan, userData)}
+        />
+      )}
+
+      {freeTrialBtcNew1 && (
+        <div className="modal-overlay">
+          <div className="b2c-modalPopup">
+            <div className="popup-header">
+              <h2></h2>
+              <button
+                className="close-btn"
+                style={{ top: "0px" }}
+                onClick={() => setFreeTrialBtcNew1(false)}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <Image
+              src={FreetrialOFF}
+              alt="PlantPopup"
+              style={{ marginTop: "30px" }}
+            />
+            <div className="popup-content">
+              <h3
+                style={{
+                  color: "#5E5E5E",
+                  marginBottom: "12px",
+                  fontSize: "21px",
+                  width: "95%",
+                  margin: "0 auto",
+                }}
+              >
+                Your free trial has expired!
+              </h3>
+              <p style={{ margin: "10px 0px" }}>
+                Subscribe to continue using AcadAlly.
+              </p>
+            </div>
+            <div className="popup-footer">
+              <button
+                className="understood-btn"
+                onClick={() => {
+                  // Find highest plan (assume yearly > half_yearly > quarterly)
+                  const plans =
+                    isSubscriptionsData?.data?.available_plans || [];
+                  let highestPlan = "yearly";
+                  if (plans.length) {
+                    const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+                    highestPlan =
+                      plans
+                        .slice()
+                        .sort(
+                          (a, b) => (order[b.name] || 0) - (order[a.name] || 0)
+                        )[0]?.name || "yearly";
+                  }
+                  setSelectedPlan(highestPlan);
+                  setIsSubscriptionsPopup(true);
+                  setFreeTrialBtcNew1(false);
+                }}
+              >
+                Subscribe Now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {subscribeSuccessfulPopup && planData && (
+        <SubscriptionSuccessPopup
+          open={subscribeSuccessfulPopup}
+          onClose={() => setSubscribeSuccessfulPopup(false)}
+          plan={planData} // pass the plan object for the bought plan
+          type="buy"
+        />
+      )}
+
+      {isSubscriptionEndedPopUp && (
+        <div className="modal-overlay">
+          <div className="b2c-modalPopup">
+            <div className="popup-header">
+              <h2></h2>
+              <button
+                className="close-btn"
+                style={{ top: "0px" }}
+                onClick={() => {
+                  setIsSubscriptionEndedPopUp(false);
+                }}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <Image
+              src={SubscriptionEnded}
+              alt="PlantPopup"
+              style={{ marginTop: "30px" }}
+            />
+            <div className="popup-content">
+              <h3
+                style={{
+                  color: "#5E5E5E",
+                  marginBottom: "12px",
+                  fontSize: "21px",
+                  width: "95%",
+                  margin: "0 auto",
+                }}
+              >
+                Your subscription has ended!
+              </h3>
+              <p style={{ margin: "10px 0px" }}>
+                Subscribe to continue using AcadAlly.
+              </p>
+            </div>
+            <div className="popup-footer">
+              <button
+                className="understood-btn"
+                onClick={() => {
+                  // Find highest plan (assume yearly > half_yearly > quarterly)
+                  const plans =
+                    isSubscriptionsData?.data?.available_plans || [];
+                  let highestPlan = "yearly";
+                  if (plans.length) {
+                    const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+                    highestPlan =
+                      plans
+                        .slice()
+                        .sort(
+                          (a, b) => (order[b.name] || 0) - (order[a.name] || 0)
+                        )[0]?.name || "yearly";
+                  }
+                  setSelectedPlan(highestPlan);
+                  setIsSubscriptionsPopup(true);
+                  setIsSubscriptionEndedPopUp(false);
+                }}
+              >
+                Subscribe Now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {showUpgardePopup && (
+        <div className="modal-overlay">
+          <div className="resources-unlockVideo">
+            <div className="popup-header">
+              <h2></h2>
+              <button
+                className="close-btn"
+                style={{ top: "0px" }}
+                onClick={() => setShowUpgradePopup(false)}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+
+            <div className="notassignedpopupimg" style={{ marginTop: "70px" }}>
+              <Image
+                src={UnlockVideo}
+                alt="PlantPopup"
+                className="progress-popup-icon"
+              />
+            </div>
+
+            <div className="popup-content">
+              <h3
+                style={{
+                  color: "#5E5E5E",
+                  marginBottom: "12px",
+                  fontSize: "24px",
+                }}
+              >
+                Unlock Video!
+              </h3>
+              <p>Watch all videos with AcadAlly Pro.</p>
+            </div>
+
+            <div className="popup-footer">
+              <button
+                className="understood-btn"
+                onClick={() => {
+                  handleGetAmountByGrade();
+                  setShowUpgradePopup(false);
+                  setAcadAllyProPopup(true);
+                }}
+              >
+                Upgrade
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {acadAllyProPopup && (
+        <div className="modal-overlay">
+          <div className="b2c-subscription-action">
+            <div className="popup-header">
+              <h2></h2>
+              <button
+                className="close-btn"
+                style={{ top: "0px" }}
+                onClick={() => {
+                  setAcadAllyProPopup(false);
+                }}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <Image src={UpgradeAcadally} alt="PlantPopup" />
+            <h3 className="upgrade-description">
+              Achieving mastery is about to become a lot{" "}
+              <span style={{ color: "#FF8A00" }}>easier</span> with access to
+              all premium content and features.
+            </h3>
+            <div className="features-container">
+              <h3 className="features-title">With Pro, You Can:</h3>
+              <div className="feature-item">
+                <Image
+                  src={Feature1}
+                  alt="Video Icon"
+                  width={40}
+                  height={40}
+                  className="feature-icon"
+                />
+                <div className="feature-content">
+                  <h4 className="feature-title">Get Unlimited Video Access</h4>
+                  <p className="feature-description">
+                    All concepts, anytime, anywhere
+                  </p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image
+                  src={Feature2}
+                  alt="Clock Icon"
+                  width={40}
+                  height={40}
+                  className="feature-icon"
+                />
+                <div className="feature-content">
+                  <h4 className="feature-title">Rewatch Anytime</h4>
+                  <p className="feature-description">
+                    Learn at your pace, revisit when needed
+                  </p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image
+                  src={Feature3}
+                  alt="Brain Icon"
+                  width={40}
+                  height={40}
+                  className="feature-icon"
+                />
+                <div className="feature-content">
+                  <h4 className="feature-title">
+                    Achieve Stronger Conceptual Clarity
+                  </h4>
+                  <p className="feature-description">
+                    Visual learning that stays with you
+                  </p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image
+                  src={Feature4}
+                  alt="Calendar Icon"
+                  width={40}
+                  height={40}
+                  className="feature-icon"
+                />
+                <div className="feature-content">
+                  <h4 className="feature-title">1-Year Validity</h4>
+                  <p className="feature-description">
+                    Continuous access throughout the school year
+                  </p>
+                </div>
+              </div>
+              <p className="terms-text">
+                By proceeding, you agree to our{" "}
+                <span className="terms-link">
+                  <Link
+                    style={{ color: "#ff8a00" }}
+                    href={"/login/term?id=1"}
+                    className="policy-link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Terms and Conditions
+                  </Link>
+                </span>
+                .
+              </p>
+            </div>
+
+            <div className="popup-footer">
+              <button
+                className="understood-btn"
+                onClick={() => {
+                  setAcadAllyProPopup(false);
+                  setShowPlanPopup(true);
+                }}
+              >
+                Buy Now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showPlanPopup && (
+        <div className="popup-overlay">
+          <div className="b2c-subscription-action">
+            <div
+              className="popup-header"
+              style={{ justifyContent: "flex-start" }}
+            >
+              <h2>Confirm Your Subscription</h2>
+              <button
+                className="close-btn"
+                onClick={() => setShowPlanPopup(false)}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <div className="subscription-content">
+              <div className="subscription-card b2byear-card">
+                <div className="card-right">
+                  <div className="pricing-box" style={{ textAlign: "center" }}>
+                    <div className="original-price-container">
+                      <span className="original-price">
+                        ₹{amountGrade?.data?.total_amount ?? 2000}
+                      </span>
+                      <Image
+                        src={Originalpriceline}
+                        alt="strikethrough"
+                        width={60}
+                        height={8}
+                        className="price-strikethrough-img"
+                      />
+                    </div>
+                    <div
+                      className="price-current-container"
+                      style={{ justifyContent: "center" }}
+                    >
+                      <div className="current-price">
+                        ₹{amountGrade?.data?.final_amount ?? 999}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="subscription-card-left">
+                  <div className="discount-cloud-container">
+                    <div className="cloud-background-with-image">
+                      <Image
+                        src={BlueCloud}
+                        alt="Cloud Background"
+                        width={60}
+                        height={30}
+                        className="cloud-background-img"
+                      />
+                      <div className="discount-content">
+                        <div className="discount-percentage">
+                          {amountGrade?.data?.discount_percent ?? 50}%
+                        </div>
+                        <div className="discount-text">Discount</div>
+                      </div>
+                    </div>
+                    <div className="countdown-timer">
+                      <div className="timer-box">
+                        <div className="timer-number">{timer.hours}</div>
+                      </div>
+                      <div className="timer-separator">:</div>
+                      <div className="timer-box">
+                        <div className="timer-number">{timer.minutes}</div>
+                      </div>
+                      <div className="timer-separator">:</div>
+                      <div className="timer-box">
+                        <div className="timer-number">{timer.seconds}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="order-summary-container">
+                <h4 className="order-summary-header">Order Summary</h4>
+                <div className="order-summary-content">
+                  <div className="order-summary-item">
+                    <span className="order-item-label">Acadally Pro</span>
+                    <span className="order-item-price">
+                      Rs. {amountGrade?.data?.total_amount ?? 2000}
+                    </span>
+                  </div>
+                  <div className="order-summary-item">
+                    <span className="order-item-label">
+                      Limited Time Discount
+                    </span>
+                    <span className="order-item-price order-item-discount">
+                      -Rs. {amountGrade?.data?.discount_amount ?? 1001}
+                    </span>
+                  </div>
+                  <div className="order-summary-item">
+                    <span className="order-total-label">Total</span>
+                    <span className="order-total-price">
+                      Rs. {amountGrade?.data?.final_amount ?? 999}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="popup-footer">
+              <button
+                className="understood-btn"
+                onClick={handleVasPayNow}
+                disabled={isVasApiLoader}
+              >
+                Pay Now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {resourceSuccessPopUp && (
+        <div className="success-popup-overlay">
+          <div className="success-popup" style={{ width: "450px" }}>
+            <div className="success-popup-content">
+              <Image
+                src={SuccesPopup}
+                alt="Success Icon"
+                width={300}
+                height={120}
+              />
+              <h3>Thank you for your Purchase!</h3>
+              <p>
+                The Payment receipt has been sent to your Email Id and Mobile
+                Number.{" "}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isLoader || (isApiLoader && <Loader />)}
     </div>
   );
 };

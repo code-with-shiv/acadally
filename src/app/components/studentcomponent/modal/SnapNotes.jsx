@@ -62,6 +62,8 @@ const SnapNotes = ({
   fetchStudentBookmarks = null,
   handleBoostClick = null,
   showBoostButton = false,
+  setShowVideoPlayer,
+  setShowUpgradePopup,
 }) => {
   const router = useRouter();
   const flashcardContentRef = useRef(null);
@@ -69,7 +71,7 @@ const SnapNotes = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [animationDirection, setAnimationDirection] = useState("");
   const [bookmarkedCards, setBookmarkedCards] = useState(new Set());
-
+const [selectedMedia, setSelectedMedia] = useState(null);
   const handleStartTest = () => {
     if (setIsLoader) {
       setIsLoader(true);
@@ -194,6 +196,7 @@ const SnapNotes = ({
       },
       example: lu.example || "",
       isLatex: lu.is_latex,
+      videoUrl: lu.video_url || "", // Assuming 'video' is a field in the API response
     };
   });
   const totalCards = flashcards.length;
@@ -238,7 +241,13 @@ const SnapNotes = ({
       return false;
     }
   };
-
+  const handleVideoClick = () => {
+    setSelectedMedia({
+      topicName: flashcards[currentCard]?.title || "Learning Unit",
+      metadata: "Educational Video",
+      url: "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/661cd5fe7599e81ff1cbd2ee/main.mp4"
+    });
+  };
   const addBookmark = async (luId) => {
     try {
       console.log("Making POST request to add bookmark for:", luId);
@@ -733,7 +742,7 @@ useEffect(() => {
                       Example
                     </h3>
 
-                    <button className="enhanced-flashcard-example-video-btn">
+                    {/* <button className="enhanced-flashcard-example-video-btn">
                       <Image
                         src={StdVideo}
                         alt="flashcard icon"
@@ -741,7 +750,47 @@ useEffect(() => {
                         height={20}
                       />
                       Watch Video
-                    </button>
+                    </button> */}
+
+                    {flashcards[currentCard]?.video_url !== null && (
+                    <button 
+  className="enhanced-flashcard-example-video-btn"
+            onClick={() => {
+              if (
+                userData?.is_b2c == true &&
+                userData?.is_valid_plan == false
+              ) {
+                // Check if video_urls is empty
+                // const videoUrls =
+                //   resourceData?.data[0]?.video_urls;
+                // if (
+                //   Array.isArray(videoUrls) &&
+                //   videoUrls.length === 0
+                // ) {
+                  if (userData?.subscription_id == null) {
+                    setFreeTrialBtcNew1(true); // Show free trial expired popup
+                  } else {
+                    setIsSubscriptionEndedPopUp(true); // Show subscription ended popup
+                  }
+                  return;
+                // }
+              }
+              // Default logic
+                  userData?.is_valid_plan
+                    ? handleVideoClick()
+                    : setShowUpgradePopup(true);
+                }}
+              >
+                <Image
+                  src={StdVideo}
+                  alt="flashcard icon"
+                  width={20}
+                  height={20}
+                />
+                Watch Video
+              </button>
+
+              )}
                   </div>
                   <p className="enhanced-flashcard-example-text">
                     {flashcards[currentCard]?.content?.examples &&
@@ -767,13 +816,30 @@ useEffect(() => {
                               )
                             ) : item.type === "image" && item.content ? (
                               <>
-                                <Image
+                                {/* <Image
                                   src={item.content}
                                   width={200}
                                   height={200}
                                   style={{ marginTop: "20px" }}
                                   alt="Example Image"
-                                />
+                                /> */}
+
+<Image
+                                        src={item.content}
+                                        width={0}
+                                        height={0}
+                                        sizes="100vw"
+                                        style={{ 
+                                          width: "auto", // Auto width based on natural dimensions
+                                          height: "auto", // Auto height based on natural dimensions
+                                          maxWidth: "300px", // Maximum width constraint
+                                          maxHeight: "300px", // Maximum height constraint
+                                          marginTop: "20px"
+                                        }}
+                                        unoptimized
+                                        alt="Example Image"
+                                    />
+                                
                               </>
                             ) : null}
                           </React.Fragment>
@@ -877,6 +943,48 @@ useEffect(() => {
             {/* Press ← or → to navigate, 'B' to bookmark, 'Esc' to close */}
           </div>
         </div>
+
+        {selectedMedia && (
+                  <div className="modal-overlay">
+                    <div
+                      className="video-modal-content"
+                    >
+                      <div className="dfjs ">
+                        <h3 className=" ">Video</h3>
+                        <button
+                          className="close-btn"
+                          style={{position:'relative'}}
+                          onClick={() => setSelectedMedia(null)}
+                        >
+                          {" "}
+                          <RxCross2 />{" "}
+                        </button>
+                      </div>
+                      <p className="modalDetail">
+                        {selectedMedia.topicName} -{" "}
+                        <span>{selectedMedia.metadata}</span>
+                      </p>
+                      <div className="video-container" style={{ marginTop: "30px" }}>
+                        {selectedMedia?.url ? (
+                          <video
+                            width="100%"
+                            height="400px"
+                            controls
+                            controlsList="nodownload noremoteplayback"
+                            onContextMenu={(e) => e.preventDefault()}
+                            autoPlay={true}
+                            playsInline
+                          >
+                            <source src={selectedMedia.url} type="video/mp4" />
+                          </video>
+                        ) : (
+                          <p>No video available</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
       </MathJaxContext>
     </div>
   );

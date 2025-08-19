@@ -69,8 +69,7 @@ const ResourceList = ({
   setReCall,
   studentId,
   setRecallResource,
-  luId,
-  luIdList
+  luId
 }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
@@ -110,7 +109,9 @@ const ResourceList = ({
   const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
 
   const [showFlashcard, setShowFlashcard] = useState(false);
-  
+  const closeFlashcard = () => {
+    setShowFlashcard(false);
+  };
 //   const FlashcardApp = ({ isOpen, onClose }) => {
 //   const [currentCard, setCurrentCard] = useState(0);
 //   const [isAnimating, setIsAnimating] = useState(false);
@@ -869,15 +870,15 @@ useEffect(() => {
 //                 <h3 className="enhanced-flashcard-example-title">
 //                   Example
 //                 </h3>
-                // <button className="enhanced-flashcard-example-video-btn">
-                //   <Image
-                //     src={StdVideo}
-                //     alt="flashcard icon"
-                //     width={20}
-                //     height={20}
-                //   />
-                //   Watch Video
-                // </button>
+//                 <button className="enhanced-flashcard-example-video-btn">
+//                   <Image
+//                     src={StdVideo}
+//                     alt="flashcard icon"
+//                     width={20}
+//                     height={20}
+//                   />
+//                   Watch Video
+//                 </button>
 //               </div>
 //               <p className="enhanced-flashcard-example-text">
 
@@ -973,7 +974,7 @@ const { handlePayNow, isApiLoader } = useSubscriptionPayment({
   const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } = useVasSubscriptionPay({
   onSuccess: () => {
     // Handle success (e.g., show a success popup, refresh user data, etc.)
-    // setPlanData(plan);
+    setPlanData(plan);
     // setSubscribeSuccessfulPopup(true);
     setResourceSuccessPopUp(true);
     setShowPlanPopup(false);
@@ -1298,29 +1299,14 @@ const { handlePayNow, isApiLoader } = useSubscriptionPayment({
   const handleBoosterRedirect = async () => {
     setIsloader(true);
     const isBoosterlu_ids =
-      resourceData?.data[0]?.lus?.map((lu) => lu.lu_id) || [];
-  // Convert luIdList from string to array if it exists
-  let luIdArray = [];
-  if (luIdList && typeof luIdList === 'string') {
-    luIdArray = luIdList.split(',').map(id => id.trim()).filter(id => id);
-  } else if (Array.isArray(luIdList)) {
-    luIdArray = luIdList;
-  }
-  
-  // Determine which lu_ids to use with validation
-  const selectedLuIds = (luId && luIdArray.length > 0) 
-    ? luIdArray 
-    : isBoosterlu_ids;
-
-  console.log('Selected LU IDs:', selectedLuIds);
-
+      resourceData?.data[0]?.topic_lus?.map((lu) => lu.lu_id) || [];
     try {
       const response = await axiosInstance.post("/test_generator/start_paa", {
         section_id: sectionId,
         course_id: courseId,
         chapter_id: chapterId,
         topic_id: topicId,
-        lu_ids: selectedLuIds,
+        lu_ids: isBoosterlu_ids,
         subject_name: subjectName,
         chapter_name: chapterName,
         topic_name: topicName,
@@ -1375,7 +1361,7 @@ router.push(url);
       );
     } else if (testType == "CLT") {
       const lu_ids_on_that_topic =
-        resourceData?.data[0]?.lus?.map((lu) => lu.lu_id)?.join(",") || "";
+        resourceData?.data[0]?.topic_lus?.map((lu) => lu.lu_id)?.join(",") || "";
       router.push(
         `/student/reviewquestion?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&home=3&resourceValue=${resourceValue}&topicId=${topicId}&lu_ids=${lu_ids_on_that_topic}&topicname=${topicName}&chapterName=${chapterName}&pagestatus=${pageStatus}&subject=${subjectName}`
       );
@@ -1529,7 +1515,7 @@ router.push(url);
   }, [showDownloadPopup]);
 
   return resourceData?.data[0]?.video_count == 0 &&
-    resourceData?.data[0]?.review_card?.length == 0 && resourceData?.data[0]?.lus?.length == 0 ? (
+    resourceData?.data[0]?.review_card?.length == 0 && resourceData?.data[0]?.topic_lus?.length == 0 ? (
     <div className="profile-container">
       <div className="profile-back-arrow">
         <span onClick={handleGoBack} style={{ cursor: "pointer" }}>
@@ -1895,7 +1881,7 @@ router.push(url);
 
       <SnapNotes
   isOpen={showFlashcard}
-  onClose={() => {setShowFlashcard(false);setRecallResource((prev) => (prev == 1 ? 0 : 1));}}
+  onClose={() => setShowFlashcard(false)}
   rFeedbackData={resourceData?.data[0]?.lus || []}
   // Add these new props:
   revId={topicId}
@@ -1915,7 +1901,9 @@ router.push(url);
   userData={userData}
   setFreeTrialBtcNew1={setFreeTrialBtcNew1}
   setIsSubscriptionEndedPopUp={setIsSubscriptionEndedPopUp}
-  
+
+  setShowVideoPlayer={setShowVideoPlayer}
+  setShowUpgradePopup={setShowUpgradePopup}
 />
 
         {/* First Popup */}
