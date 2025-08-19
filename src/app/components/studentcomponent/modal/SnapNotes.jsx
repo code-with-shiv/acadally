@@ -241,11 +241,11 @@ const [selectedMedia, setSelectedMedia] = useState(null);
       return false;
     }
   };
-  const handleVideoClick = () => {
+  const handleVideoClick = (video_url) => {
     setSelectedMedia({
       topicName: flashcards[currentCard]?.title || "Learning Unit",
       metadata: "Educational Video",
-      url: "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/661cd5fe7599e81ff1cbd2ee/main.mp4"
+      url: video_url
     });
   };
   const addBookmark = async (luId) => {
@@ -777,7 +777,7 @@ useEffect(() => {
               }
               // Default logic
                   userData?.is_valid_plan
-                    ? handleVideoClick()
+                    ? handleVideoClick(flashcards[currentCard]?.video_url)
                     : setShowUpgradePopup(true);
                 }}
               >

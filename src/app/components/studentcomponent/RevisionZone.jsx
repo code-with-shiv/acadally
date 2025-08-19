@@ -146,6 +146,7 @@ const RevisionZone = ({
         // Handle success (e.g., show a success popup, refresh user data, etc.)
         // setPlanData(plan);
         // setSubscribeSuccessfulPopup(true);
+        setShowFlashcard(false);
         setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
         setResourceSuccessPopUp(true);
         setShowPlanPopup(false);
@@ -162,6 +163,7 @@ const RevisionZone = ({
 
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
+      setShowFlashcard(false)
       setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
       setIsSubscriptionsPopup(false);
       setPlanData(plan);

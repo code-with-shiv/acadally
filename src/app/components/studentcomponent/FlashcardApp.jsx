@@ -65,7 +65,7 @@ const FlashcardApp = ({
   //   });
   // };
 
-  const handleVideoClick = () => {
+  const handleVideoClick = (video_url) => {
     // Add subscription logic similar to SnapNotes
     if (
       userData?.is_b2c == true &&
@@ -91,7 +91,7 @@ const FlashcardApp = ({
       setSelectedMedia({
         topicName: flashcards[currentCard]?.title || "Learning Unit",
         metadata: "Educational Video",
-        url: "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/661cd5fe7599e81ff1cbd2ee/main.mp4"
+        url: video_url
       });
     } else {
       setShowUpgradePopup(true);
@@ -689,7 +689,7 @@ const toggleBookmark = async () => {
                     </h3>
       {!hideStartTest && flashcards[currentCard]?.videoUrl && (
   <button className="enhanced-flashcard-example-video-btn"
-    onClick={handleVideoClick}
+    onClick={handleVideoClick(flashcards[currentCard]?.videoUrl)}
   >
     <Image
       src={StdVideo}
