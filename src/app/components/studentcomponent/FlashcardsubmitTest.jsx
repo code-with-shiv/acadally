@@ -446,7 +446,7 @@ const FlashcardsubmitTest = ({
                   {currentChapter?.ace && currentChapter.ace.length > 0 && (
                     <div
                       className="enhanced-flashcard-submit-test"
-                      style={{ marginBottom: "24px" }}
+                      style={{ marginBottom: "24px", marginTop: "33px" }}
                     >
                       <div className="enhanced-flashcard-example-header">
                         <h3
@@ -494,7 +494,17 @@ const FlashcardsubmitTest = ({
                         {/* ) } */}
 
                         <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                          <button className="progressBooster">
+                          <button className="progressBooster"
+                          
+                          onClick={() => {
+      if (setIsLoader) {
+        setIsLoader(true);
+      }
+
+      router.push(`/student/progresschapter?chapterid=${currentChapter?.chapter_id}&courseid=${rFeedbackData?.course_id}`);
+      
+    }}
+                          >
                             Boost {' '}
                             <Image
                               src={ProgressLamp}

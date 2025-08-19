@@ -74,7 +74,7 @@ console.log("Fetched Subjects:", subjects);
     };
 
     fetchChapters();
-  }, []);
+  }, [rstudentRecall]);
   // const [isLoader, setIsLoader] = useState(false);
 
   // Function to toggle the sidebar
@@ -141,7 +141,7 @@ console.log("Fetched Subjects:", subjects);
     };
 
     fetchUserDetails();
-  }, []);
+  }, [rstudentRecall]);
   useEffect(() => {
     // Function to fetch balance data
     const fetchBalance = async () => {

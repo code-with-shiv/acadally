@@ -40,13 +40,26 @@ import { useSubscriptionPayment } from "../../components/studentcomponent/studen
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import SnapNotes from "../../components/studentcomponent/modal/SnapNotes";
+import UnlockVideo from "../../../../public/images/studentimg/UnlockVideo.svg";
+import UpgradeAcadally from "../../../../public/images/studentimg/upgradeAcadally.svg";
+import Feature1 from "../../../../public/images/studentimg/Feature1.svg";
+import Feature2 from "../../../../public/images/studentimg/Feature2.svg";
+import Feature3 from "../../../../public/images/studentimg/Feature3.svg";
+import Feature4 from "../../../../public/images/studentimg/Feature4.svg";
+
+import BlueCloud from "../../../../public/images/studentimg/blueCloud.svg";
+import Link from "next/link";
+import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
+import { useVasSubscriptionPay } from "../../components/studentcomponent/studentapi/useVasSubscriptionPay";
+import SuccesPopup from '../../../../public/images/studentimg/purchaseComplete.svg';
 // Component for rendering the question and handling quiz logic
 const BoosterRemedial = ({
   homeId,
   resourceValue,
   pageStatus,
   showStaticpopup,
-  luId
+  luId,
+  setreCallUserDataApi
 }) => {
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
@@ -97,6 +110,72 @@ const BoosterRemedial = ({
     const [showFlashcard, setShowFlashcard] = useState(false);
     const [rFeedbackData, setRfeedbackData] = useState([]);
     const [showBoostInSnapNotes, setShowBoostInSnapNotes] = useState(false);
+    const [showUpgardePopup, setShowUpgradePopup] = useState(false);
+    const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
+const [amountGrade, setAmountGrade] = useState(null);
+ const [showPlanPopup, setShowPlanPopup] = useState(false);
+ const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
+ 
+   const [timer, setTimer] = useState({
+     hours: "00",
+     minutes: "00",
+     seconds: "00",
+   });
+ 
+   useEffect(() => {
+     if (!showPlanPopup) return;
+     const updateTimer = () => {
+       const now = new Date();
+       const tomorrow = new Date();
+       tomorrow.setHours(24, 0, 0, 0); // next midnight
+       const diff = tomorrow - now;
+ 
+       const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, "0");
+       const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, "0");
+       const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+ 
+       setTimer({ hours, minutes, seconds });
+     };
+ 
+     updateTimer();
+     const interval = setInterval(updateTimer, 1000);
+     return () => clearInterval(interval);
+   }, [showPlanPopup]);
+
+    const handleGetAmountByGrade = async () => {
+  try {
+    setIsloader(true);
+    const response = await axiosInstance.post("/studentapis/get_amount_by_grade");
+    // Handle the response as needed
+    console.log("Amount by grade:", response.data);
+    setAmountGrade(response.data);
+    // You can set state here if you want to show the amount in the UI
+  } catch (error) {
+    // showApiError(`/studentapis/get_amount_by_grade`, error);
+  } finally {
+    setIsloader(false);
+  }
+};
+
+const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } = useVasSubscriptionPay({
+  onSuccess: () => {
+    // Handle success (e.g., show a success popup, refresh user data, etc.)
+    // setPlanData(plan);
+    // setSubscribeSuccessfulPopup(true);
+    setResourceSuccessPopUp(true);
+    setShowPlanPopup(false);
+    //  setRecallResource((prev) => (prev === 1 ? 0 : 1));
+    setTimeout(() => {
+  // setRecallResource((prev) => (prev === 1 ? 0 : 1));
+  setResourceSuccessPopUp(false);
+}, 1000);
+  },
+  onError: (msg, endpoint, param) => {
+    showApiError(endpoint, msg, param);
+  }
+});
+
+
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
       setPlanData(plan);
@@ -291,7 +370,22 @@ const BoosterRemedial = ({
       }
     });
     console.log('Bookmarks response:', response.data);
+    const feedbackData = response?.data?.data?.learning_units;
     
+
+    if (!feedbackData || feedbackData.length < 1) {
+      console.log('No feedback data, starting quiz directly');
+      // Same logic as above for no lu_list
+      if (quizlength > 0 && paaData?.data?.booster_enable) {
+        handleBoostClick();
+      } else if (!(quizlength < 1 && paaData?.data?.version == 2)) {
+        handleBoostClickpopup();
+      } else {
+        handleBoostClick();
+      }
+      return; // Exit early, don't show flashcard
+    }
+
     setShowBoostInSnapNotes(hasNeedsPracticeBorder);
     setRfeedbackData(response?.data?.data?.learning_units || []);
     setShowFlashcard(true);
@@ -2116,7 +2210,11 @@ router.push(url);
   handleBoostClickpopup={handleBoostClickpopup}
   fetchStudentBookmarks={fetchStudentBookmarks}
   handleBoostClick={handleBoostClick}
-  showBoostButton={showBoostInSnapNotes} 
+  showBoostButton={showBoostInSnapNotes}
+  userData={userData}
+  setFreeTrialBtcNew1={setFreeTrialBtcNew1}
+  setIsSubscriptionEndedPopUp={setIsSubscriptionEndedPopUp}
+  setShowUpgradePopup={setShowUpgradePopup}
 />
 
       {subscribeSuccessfulPopup && planData && (
@@ -2190,6 +2288,235 @@ router.push(url);
         </div>
       )}
 
+{showUpgardePopup && (
+          <div className="modal-overlay">
+            <div className="resources-unlockVideo">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                  onClick={() => setShowUpgradePopup(false)}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+
+              <div
+                className="notassignedpopupimg"
+                style={{ marginTop: "70px" }}
+              >
+                <Image
+                  src={UnlockVideo}
+                  alt="PlantPopup"
+                  className="progress-popup-icon"
+                />
+              </div>
+
+              <div className="popup-content">
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "24px",
+                  }}
+                >
+                  Unlock Video!
+                </h3>
+                <p>Watch all videos with AcadAlly Pro.</p>
+              </div>
+
+              <div className="popup-footer">
+                <button className="understood-btn" onClick={()=>{handleGetAmountByGrade();setShowUpgradePopup(false);setAcadAllyProPopup(true);}}>Upgrade</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+{acadAllyProPopup && (
+        <div className="modal-overlay">
+          <div className="b2c-subscription-action">
+            <div className="popup-header">
+              <h2></h2>
+              <button
+                className="close-btn"
+                style={{ top: "0px" }}
+                onClick={() => {setAcadAllyProPopup(false)}}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <Image
+              src={UpgradeAcadally}
+              alt="PlantPopup"
+            />
+            <h3 className="upgrade-description">
+              Achieving mastery is about to become a lot <span style={{color: "#FF8A00"}}>easier</span> with access to all premium content and features.
+            </h3>
+            <div className="features-container">
+              <h3 className="features-title">With Pro, You Can:</h3>
+              <div className="feature-item">
+                <Image src={Feature1} alt="Video Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Get Unlimited Video Access</h4>
+                  <p className="feature-description">All concepts, anytime, anywhere</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature2} alt="Clock Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Rewatch Anytime</h4>
+                  <p className="feature-description">Learn at your pace, revisit when needed</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature3} alt="Brain Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Achieve Stronger Conceptual Clarity</h4>
+                  <p className="feature-description">Visual learning that stays with you</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature4} alt="Calendar Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">1-Year Validity</h4>
+                  <p className="feature-description">Continuous access throughout the school year</p>
+                </div>
+              </div>
+              <p className="terms-text">
+                By proceeding, you agree to our <span className="terms-link">
+                  <Link style={{ color: "#ff8a00" }}
+                                  href={"/login/term?id=1"}
+                                  className="policy-link"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  Terms and Conditions
+                                </Link>
+                  </span>.
+              </p>
+            </div>
+
+            <div className="popup-footer">
+              <button className="understood-btn" onClick={() => {setAcadAllyProPopup(false);setShowPlanPopup(true);}}>
+                Buy Now
+              </button>
+            </div>
+          </div>
+        </div>
+)}
+
+
+{showPlanPopup && (
+  <div className="popup-overlay">
+    <div className="b2c-subscription-action">
+      <div className="popup-header" style={{ justifyContent: "flex-start" }}>
+        <h2>Confirm Your Subscription</h2>
+        <button className="close-btn" onClick={() => setShowPlanPopup(false)}>
+          <RxCross2 />
+        </button>
+      </div>
+      <div className="subscription-content">
+        <div className="subscription-card b2byear-card">
+          <div className="card-right">
+            <div className="pricing-box" style={{ textAlign: "center" }}>
+              <div className="original-price-container">
+                <span className="original-price">
+                  ₹{amountGrade?.data?.total_amount ?? 2000}
+                </span>
+                <Image
+                  src={Originalpriceline}
+                  alt="strikethrough"
+                  width={60}
+                  height={8}
+                  className="price-strikethrough-img"
+                />
+              </div>
+              <div className="price-current-container" style={{ justifyContent: "center" }}>
+                <div className="current-price">
+                  ₹{amountGrade?.data?.final_amount ?? 999}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="subscription-card-left">
+            <div className="discount-cloud-container">
+              <div className="cloud-background-with-image">
+                <Image
+                  src={BlueCloud}
+                  alt="Cloud Background"
+                  width={60}
+                  height={30}
+                  className="cloud-background-img"
+                />
+                <div className="discount-content">
+                  <div className="discount-percentage">
+                    {amountGrade?.data?.discount_percent ?? 50}%
+                  </div>
+                  <div className="discount-text">Discount</div>
+                </div>
+              </div>
+              <div className="countdown-timer">
+                  <div className="timer-box">
+                    <div className="timer-number">{timer.hours}</div>
+                  </div>
+                  <div className="timer-separator">:</div>
+                  <div className="timer-box">
+                    <div className="timer-number">{timer.minutes}</div>
+                  </div>
+                  <div className="timer-separator">:</div>
+                  <div className="timer-box">
+                    <div className="timer-number">{timer.seconds}</div>
+                  </div>
+                </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="order-summary-container">
+          <h4 className="order-summary-header">Order Summary</h4>
+          <div className="order-summary-content">
+            <div className="order-summary-item">
+              <span className="order-item-label">Acadally Pro</span>
+              <span className="order-item-price">
+                Rs. {amountGrade?.data?.total_amount ?? 2000}
+              </span>
+            </div>
+            <div className="order-summary-item">
+              <span className="order-item-label">Limited Time Discount</span>
+              <span className="order-item-price order-item-discount">
+                -Rs. {amountGrade?.data?.discount_amount ?? 1001}
+              </span>
+            </div>
+            <div className="order-summary-item">
+              <span className="order-total-label">Total</span>
+              <span className="order-total-price">
+                Rs. {amountGrade?.data?.final_amount ?? 999}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="popup-footer">
+        <button className="understood-btn" onClick={handleVasPayNow}
+    disabled={isVasApiLoader}>Pay Now</button>
+      </div>
+    </div>
+  </div>
+)}
+
+
+{resourceSuccessPopUp && (
+        <div className="success-popup-overlay">
+          <div className="success-popup" style={{ width: "450px" }}>
+            <div className="success-popup-content">
+              <Image src={SuccesPopup} alt="Success Icon" width={300} height={120} />
+                <h3>Thank you for your Purchase!</h3>
+                <p>The Payment receipt has been sent to your Email Id and Mobile Number. </p>
+            </div>
+          </div>
+        </div>
+)}
 
 {showErrorPopup && (
         <ErrorPopup
@@ -2267,7 +2594,7 @@ router.push(url);
         </div>
       )}
 
-      {isLoader || isApiLoader ? <LoaderPaa /> : ""}
+      {isLoader || isApiLoader || isVasApiLoader ? <LoaderPaa /> : ""}
     </div>
   );
 };
