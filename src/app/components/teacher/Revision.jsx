@@ -9,7 +9,7 @@ import ReportShot from '../../../../public/images/teacher/ReportShot.svg';
 import { fetchRevisionTests, fetchGradeSubjects } from '../../api/teacherAPI';
 import Loader from './Loader';
 import Select from "react-select";
-import { FiChevronDown } from "react-icons/fi";
+import { FiChevronDown, FiSearch } from "react-icons/fi";
 
 const Revision = () => {
   const router = useRouter();
@@ -19,14 +19,15 @@ const Revision = () => {
   const [grades, setGrades] = useState([]);
   const [isLoadingGrades, setIsLoadingGrades] = useState(false);
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
-  const [selectedOption, setSelectedOption] = useState('date-assigned-high-to-low');
+  const [selectedOption, setSelectedOption] = useState('date-assigned-new-to-old');
+  const [searchQuery, setSearchQuery] = useState('');
   const tooltipRef = useRef(null);
   const buttonRef = useRef(null);
 
   // Sorting options
   const sortingOptions = [
-    { id: 'date-assigned-high-to-low', label: 'Date assigned - High to Low' },
-    { id: 'date-assigned-low-to-high', label: 'Date assigned - Low to High' },
+    { id: 'date-assigned-new-to-old', label: 'Date assigned - New to Old' },
+    { id: 'date-assigned-old-to-new', label: 'Date assigned - Old to New' },
   ];
 
   const handleTooltipToggle = () => {
@@ -43,10 +44,10 @@ const Revision = () => {
     const sortedData = [...revisionData];
     
     switch (sortOption) {
-      case 'date-assigned-high-to-low':
+      case 'date-assigned-new-to-old':
         sortedData.sort((a, b) => b.datetime - a.datetime);
         break;
-      case 'date-assigned-low-to-high':
+      case 'date-assigned-old-to-new':
         sortedData.sort((a, b) => a.datetime - b.datetime);
         break;
       default:
@@ -211,10 +212,10 @@ const Revision = () => {
         
         // Apply current sorting
         switch (selectedOption) {
-          case 'date-assigned-high-to-low':
+          case 'date-assigned-new-to-old':
             filteredData.sort((a, b) => b.datetime - a.datetime);
             break;
-          case 'date-assigned-low-to-high':
+          case 'date-assigned-old-to-new':
             filteredData.sort((a, b) => a.datetime - b.datetime);
             break;
           default:
@@ -242,8 +243,12 @@ const Revision = () => {
     }
   }, [selectedGrade]);
 
-  const handleRevisionReportForTest = (revisionTestId) => {
-    router.push(`/teacher/revision-report?revision_test_id=${revisionTestId}`);
+  const handleRevisionReportForTest = (revisionTestId, sectionId) => {
+    router.push(`/teacher/revision-report?revision_test_id=${revisionTestId}${sectionId ? `&section_id=${sectionId}` : ''}`);
+  };
+
+  const handleRevisionReportForClass = (revisionTestId, sectionId) => {
+    handleRevisionReportForTest(revisionTestId, sectionId);
   };
 
   const handleGenerateRevision = () => {
@@ -253,6 +258,17 @@ const Revision = () => {
   const handleViewQuestions = (revisionTestId) => {
     router.push(`/teacher/revisionquestion?revision_test_id=${revisionTestId}`);
   };
+
+  // Filter revisionData based on search query
+  const filteredRevisionData = revisionData.filter(revision => {
+    const search = searchQuery.trim().toLowerCase();
+    if (!search) return true;
+    return (
+      revision.test_code?.toLowerCase().includes(search) ||
+      revision.test_name?.toLowerCase().includes(search) ||
+      revision.subject?.toLowerCase().includes(search)
+    );
+  });
 
   return (
     <div className="revision-container">
@@ -276,6 +292,30 @@ const Revision = () => {
         <div className="revision-history-header">
           <h2>Revision History</h2>
           <div className="revision-filters">
+
+
+
+        {/* Search Bar */}
+          <div style={{ position: 'relative', width: '50%' }}>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              placeholder="Search here..."
+              style={{
+                width: '100%',
+                padding: '10px 10px 10px 35px',
+                borderRadius: '8px',
+                border: '1px solid #6166AE',
+                fontSize: '16px',
+                outline: 'none',
+                boxShadow: '0px 2px 5px rgba(0,0,0,0.06)'
+              }}
+            />
+            <FiSearch style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#6166AE', fontSize: '22px' }} />
+          </div>
+            
+
             <div style={{ fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center' }} onClick={handleTooltipToggle}>
               <div className="tch_repo_tooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
                 <Image src={ReportShot} alt="Sort" width={15} height={15} />
@@ -324,19 +364,21 @@ const Revision = () => {
           </div>
         </div>
 
+        
+
         {/* Revision Items */}
         <div className="revision-items">
           {isLoading ? (
             <Loader />
-          ) : revisionData.length > 0 ? (
-            revisionData.map((revision, index) => (
+          ) : filteredRevisionData.length > 0 ? (
+            filteredRevisionData.map((revision, index) => (
               <div key={index} className="revision-item">
                 <div className="revision-item-header">
                   <div className="revision-item-left">
                     <Image src={revision.icon} alt="Subject Icon" width={50} height={50} />
                     <div className="revision-details">
                       <h3>{revision.test_code} - {revision.test_name} - {revision.subject}</h3>
-                      <p>Chapters: {revision.chapters.length.toString().padStart(2, '0')} ({revision.chapters.join(', ')}) | <span 
+                      <p>Chapters: {revision.chapters.length.toString().padStart(2, '0')} ({revision.chapters.join(' | ')}) | <span 
                         style={{ textDecoration: 'underline', cursor: 'pointer' }}
                         onClick={() => handleViewQuestions(revision.test_id)}
                       >
@@ -357,7 +399,12 @@ const Revision = () => {
                   <h4>Assigned to</h4>
                   <div className="class-cards-container">
                     {revision.assignment_info.map((classItem, classIndex) => (
-                      <div key={classIndex} className="revision-class-card">
+                      <div
+                        key={classIndex}
+                        className="revision-class-card"
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => handleRevisionReportForClass(revision.test_id, classItem.section_id)}
+                      >
                         <div className="class-info">
                           <h5>{classItem.class_name}</h5>
                           <p>Students: {classItem.students_count}</p>
@@ -393,7 +440,7 @@ const Revision = () => {
                     {/* {revision.is_all_classes_assigned && (
                       <button className="modal-no-button" style={{width:'170px'}}>Assign to More</button>
                     )} */}
-                    <button className="modal-yes-button" style={{width:'170px'}} onClick={() => handleRevisionReportForTest(revision.test_id)}>Reports</button>
+                    <button className="modal-yes-button" style={{width:'170px'}} onClick={() => handleRevisionReportForTest(revision.test_id, revision.assignment_info[0]?.section_id)}>Reports</button>
                   </div>
                 </div>
               </div>

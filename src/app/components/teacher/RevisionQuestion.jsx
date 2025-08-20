@@ -195,14 +195,14 @@ const RevisionQuestion = () => {
                                     <div key={item.question_id || index} className="question-card">
                                         <div className="question-header">
                                             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                                                <Image src={CLTIcon} className="icon-container" alt="Assignment Icon" width={20} height={20} />
+                                                <Image src={item.icon} alt="Assignment Icon" width={50} height={50} />
                                                 <div className="revision-details" style={{gap:'0px'}}>
                                                     <h3> {getChapterName(item.chapter_id)}
                                                         <button className={`filter-btn-${item.level === 'basic' ? 'green' : 'blue'}`} style={{padding:'5px 10px' , marginLeft:'10px'}}>
                                                             {item.level === 'basic' ? 'Basic' : 'Advanced'}
                                                         </button>
                                                     </h3>
-                                                    <p>{item.lu_name}</p>
+                                                    <p>Subtopic : {item.lu_name}</p>
                                                 </div>
                                             </div>
                                         </div>

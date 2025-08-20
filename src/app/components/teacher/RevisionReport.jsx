@@ -11,13 +11,13 @@ import DownloadPopup from '../../../../public/images/teacher/downloadPopupIcon.s
 import ConceptPerformance from '../../../../public/images/teacher/conceptPerformance.svg';
 import ConceptNeeding from '../../../../public/images/teacher/conceptNeeding.svg';
 import StudentNotAttempt from '../../../../public/images/teacher/StudentNotAttempt.svg';
-import { fetchRevisionTestSections, fetchRevisionTestSectionReports } from '../../api/teacherAPI';
+import { fetchRevisionTestSections, fetchRevisionTestSectionReports, sendRevisionNudge } from '../../api/teacherAPI';
 import Select from "react-select";
 import { FiChevronDown } from "react-icons/fi";
 import { RxCross2 } from "react-icons/rx";
 import { Modal } from 'react-bootstrap';
 import Loader from './Loader';
-
+import 'bootstrap/dist/css/bootstrap.min.css';
 
 const RevisionReport = () => {
     const router = useRouter();
@@ -28,6 +28,9 @@ const RevisionReport = () => {
     const [reportData, setReportData] = useState(null);
     const [isLoadingReport, setIsLoadingReport] = useState(false);
     const [showPopup, setShowPopup] = useState(false);
+    const [showReminderPopup, setShowReminderPopup] = useState(false);
+    const [isSendingReminder, setIsSendingReminder] = useState(false);
+    const [reminderSuccess, setReminderSuccess] = useState(false);
 
     // Get revision_test_id from URL params
     const getRevisionTestId = () => {
@@ -38,6 +41,8 @@ const RevisionReport = () => {
     // Function to fetch sections from API
     const fetchSections = async () => {
         const revisionTestId = getRevisionTestId();
+        const urlParams = new URLSearchParams(window.location.search);
+        const sectionIdFromUrl = urlParams.get('section_id');
         if (!revisionTestId) {
             console.error('No revision test ID found');
             return;
@@ -46,19 +51,23 @@ const RevisionReport = () => {
         try {
             setIsLoadingSections(true);
             const response = await fetchRevisionTestSections(revisionTestId);
-            console.log('Sections data:', response);
-            
             if (response && response.data && response.data.length > 0) {
-                setSections(response.data);
-                // Auto-select the first section
-                const firstSection = {
-                    value: response.data[0].section_name,
-                    label: response.data[0].section_name,
-                    section_id: response.data[0].section_id
-                };
-                setSelectedSection(firstSection);
-                // Fetch report data for the first section
-                fetchReportData(revisionTestId, response.data[0].section_id);
+            setSections(response.data);
+            let selectedSectionObj;
+            if (sectionIdFromUrl) {
+                selectedSectionObj = response.data.find(sec => String(sec.section_id) === String(sectionIdFromUrl));
+            }
+            if (!selectedSectionObj) {
+                selectedSectionObj = response.data[0];
+            }
+            const sectionSelectFormat = {
+                value: selectedSectionObj.section_name,
+                label: selectedSectionObj.section_name,
+                section_id: selectedSectionObj.section_id
+            };
+            setSelectedSection(sectionSelectFormat);
+            // Only fetch report for the selected section from URL (not always the first)
+            fetchReportData(revisionTestId, selectedSectionObj.section_id);
             }
         } catch (error) {
             console.error('Error fetching sections:', error);
@@ -151,17 +160,24 @@ const RevisionReport = () => {
         }),
     };
 
+
+    useEffect(() => {
+  const revisionTestId = getRevisionTestId();
+  if (revisionTestId && selectedSection && selectedSection.section_id) {
+    fetchReportData(revisionTestId, selectedSection.section_id);
+  }
+}, [selectedSection]);
+
     // Handle section dropdown change
     const handleSectionChange = (selectedOption) => {
-        console.log('Section selected:', selectedOption);
         setSelectedSection(selectedOption);
-        
-        // Fetch report data for the new section
         const revisionTestId = getRevisionTestId();
         if (revisionTestId && selectedOption.section_id) {
             fetchReportData(revisionTestId, selectedOption.section_id);
         }
     };
+
+    
 
     // Fetch sections on component mount
     useEffect(() => {
@@ -169,8 +185,42 @@ const RevisionReport = () => {
     }, []);
 
     const handleGoBack = () => {
-        // setIsLoader(true);
         router.back();
+    };
+
+    const formatNudgeDate = (timestamp) => {
+        if (!timestamp) return 'N/A';
+        const date = new Date(timestamp * 1000);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        return `${day}/${month}/${year}`;
+    };
+
+    const handleSendReminder = async () => {
+        setIsSendingReminder(true);
+        try {
+            const revisionTestId = getRevisionTestId();
+            const sectionId = selectedSection?.section_id;
+            if (revisionTestId && sectionId) {
+                const response = await sendRevisionNudge(Number(revisionTestId), Number(sectionId));
+                if (response?.status === 'success' || response?.status_code === 200) {
+                    setReminderSuccess(true);
+                    setTimeout(() => {
+                        setShowReminderPopup(false);
+                        setReminderSuccess(false);
+                    }, 1500);
+                } else {
+                    setShowReminderPopup(false);
+                }
+            } else {
+                setShowReminderPopup(false);
+            }
+        } catch (err) {
+            setShowReminderPopup(false);
+        } finally {
+            setIsSendingReminder(false);
+        }
     };
 
     return (
@@ -266,7 +316,7 @@ const RevisionReport = () => {
                             </span> {" "}
                              haven&apos;t attempted the assessment
                         </p>
-                        <button className="modal-yes-button">Send  Reminder</button> 
+                        <button className="modal-yes-button" onClick={() => setShowReminderPopup(true)}>Send  Reminder</button> 
                     </div>
                 </div>
             </div>
@@ -293,7 +343,7 @@ const RevisionReport = () => {
                             </div>
 
                             {/* Concepts performing well */}
-                            {chapter.flagged_lus && chapter.flagged_lus.length > 0 && (
+                            {chapter.badged_lus && chapter.badged_lus.length > 0 && (
                                 <div className='conceptList'>
                                     <div className="revision-item-left" style={{alignItems: 'center',}}>
                                         <Image src={ConceptPerformance} alt="Concept Performance" width={40} height={40} />
@@ -304,12 +354,12 @@ const RevisionReport = () => {
 
                                     <div className="concepts-container">
                                         <div className="concepts-list">
-                                            {chapter.flagged_lus.filter((_, i) => i % 2 === 0).map((c, i) => (
+                                            {chapter.badged_lus.filter((_, i) => i % 2 === 0).map((c, i) => (
                                                 <span key={i}>{c}</span>
                                             ))}
                                         </div>
                                         <div className="concepts-list">
-                                            {chapter.flagged_lus.filter((_, i) => i % 2 === 1).map((c, i) => (
+                                            {chapter.badged_lus.filter((_, i) => i % 2 === 1).map((c, i) => (
                                                 <span key={i}>{c}</span>
                                             ))}
                                         </div>
@@ -318,7 +368,7 @@ const RevisionReport = () => {
                             )}
 
                             {/* Concepts needing improvement */}
-                            {chapter.badged_lus && chapter.badged_lus.length > 0 && (
+                            {chapter.flagged_lus && chapter.flagged_lus.length > 0 && (
                                 <div className='conceptList'>
                                     <div className="revision-item-left" style={{alignItems: 'center',}}>
                                         <Image src={ConceptNeeding} alt="Concept Needing Improvement" width={40} height={40} />
@@ -329,12 +379,12 @@ const RevisionReport = () => {
 
                                     <div className="concepts-container">
                                         <div className="concepts-list improvement">
-                                            {chapter.badged_lus.filter((_, i) => i % 2 === 0).map((c, i) => (
+                                            {chapter.flagged_lus.filter((_, i) => i % 2 === 0).map((c, i) => (
                                                 <span key={i}>{c}</span>
                                             ))}
                                         </div>
                                         <div className="concepts-list improvement">
-                                            {chapter.badged_lus.filter((_, i) => i % 2 === 1).map((c, i) => (
+                                            {chapter.flagged_lus.filter((_, i) => i % 2 === 1).map((c, i) => (
                                                 <span key={i}>{c}</span>
                                             ))}
                                         </div>
@@ -343,7 +393,7 @@ const RevisionReport = () => {
                             )}
 
                             {/* Students performing well */}
-                            {chapter.flagged_students && chapter.flagged_students.length > 0 && (
+                            {chapter.badged_students && chapter.badged_students.length > 0 && (
                                 <div className='conceptList'>
                                     <div className="revision-item-left" style={{alignItems: 'center',}}>
                                         <Image src={ConceptPerformance} alt="Concept Performance" width={40} height={40} />
@@ -355,12 +405,12 @@ const RevisionReport = () => {
                                     <div className="students-grid-container">
                                         <table className="revision-student-table performing-well">
                                             <tbody>
-                                                {Array.from({ length: Math.ceil(chapter.flagged_students.length / 6) }, (_, rowIndex) => (
+                                                {Array.from({ length: Math.ceil(chapter.badged_students.length / 6) }, (_, rowIndex) => (
                                                     <tr key={rowIndex}>
-                                                        {chapter.flagged_students.slice(rowIndex * 6, (rowIndex + 1) * 6).map((student, colIndex) => (
+                                                        {chapter.badged_students.slice(rowIndex * 6, (rowIndex + 1) * 6).map((student, colIndex) => (
                                                             <td key={colIndex}>{student}</td>
                                                         ))}
-                                                        {Array.from({ length: 6 - chapter.flagged_students.slice(rowIndex * 6, (rowIndex + 1) * 6).length }, (_, emptyIndex) => (
+                                                        {Array.from({ length: 6 - chapter.badged_students.slice(rowIndex * 6, (rowIndex + 1) * 6).length }, (_, emptyIndex) => (
                                                             <td key={`empty-${emptyIndex}`}></td>
                                                         ))}
                                                     </tr>
@@ -372,7 +422,7 @@ const RevisionReport = () => {
                             )}
 
                             {/* Students needing improvement */}
-                            {chapter.badged_students && chapter.badged_students.length > 0 && (
+                            {chapter.flagged_students && chapter.flagged_students.length > 0 && (
                                 <div className='conceptList'>
                                     <div className="revision-item-left" style={{alignItems: 'center',}}>
                                         <Image src={ConceptNeeding} alt="Concept Needing Improvement" width={40} height={40} />
@@ -384,12 +434,12 @@ const RevisionReport = () => {
                                     <div className="students-grid-container">
                                         <table className="revision-student-table needing-improvement">
                                             <tbody>
-                                                {Array.from({ length: Math.ceil(chapter.badged_students.length / 6) }, (_, rowIndex) => (
+                                                {Array.from({ length: Math.ceil(chapter.flagged_students.length / 6) }, (_, rowIndex) => (
                                                     <tr key={rowIndex}>
-                                                        {chapter.badged_students.slice(rowIndex * 6, (rowIndex + 1) * 6).map((student, colIndex) => (
+                                                        {chapter.flagged_students.slice(rowIndex * 6, (rowIndex + 1) * 6).map((student, colIndex) => (
                                                             <td key={colIndex}>{student}</td>
                                                         ))}
-                                                        {Array.from({ length: 6 - chapter.badged_students.slice(rowIndex * 6, (rowIndex + 1) * 6).length }, (_, emptyIndex) => (
+                                                        {Array.from({ length: 6 - chapter.flagged_students.slice(rowIndex * 6, (rowIndex + 1) * 6).length }, (_, emptyIndex) => (
                                                             <td key={`empty-${emptyIndex}`}></td>
                                                         ))}
                                                     </tr>
@@ -436,6 +486,46 @@ const RevisionReport = () => {
                     </div>
                 </div>
             </Modal>
+
+
+        
+          {showReminderPopup && (
+            <div className="triangle-popup-overlay">
+                <div className="success-popup" style={{ width: 400, height: 250 }}>
+                <div className="success-popup-content" style={{ padding: '32px 24px 24px 24px', textAlign: 'center' }}>
+                    <h3 style={{ color: '#222', fontWeight: 600, fontSize: '22px', margin: '0px' }}>Send Reminder?</h3>
+                    <p style={{ color: '#5E5E5E', fontSize: '16px', margin: '0px' }}>
+                        You can only send a reminder once every 48 hours. The last reminder was sent on: {formatNudgeDate(reportData?.nudge_info?.last_nudge)}
+                    </p>
+                    
+                    <div style={{ display: 'flex', justifyContent: 'center', gap: '15px' }}>
+                    <button
+                        className="modal-no-button"
+                        style={{ minWidth: 160 }}
+                        onClick={() => setShowReminderPopup(false)}
+                        disabled={isSendingReminder}
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        className="modal-yes-button"
+                        style={{ minWidth: 160 }}
+                        onClick={handleSendReminder}
+                        disabled={isSendingReminder}
+                    >
+                        {isSendingReminder ? 'Sending...' : 'Send Reminder'}
+                    </button>
+                    </div>
+                    {reminderSuccess && (
+                    <div style={{ color: '#24AD60', marginTop: '16px', fontWeight: 600 }}>
+                        Reminder sent successfully!
+                    </div>
+                    )}
+                </div>
+                </div>
+            </div>
+        )}
+    
         </div>
     );
 };

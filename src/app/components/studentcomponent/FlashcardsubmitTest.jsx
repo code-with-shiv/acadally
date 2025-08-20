@@ -309,7 +309,7 @@ const FlashcardsubmitTest = ({
                             fontSize: "14px",
                             fontWeight: "700",
                             color: "#666666",
-                            margin: "15px 0",
+                            margin: "10px 0",
                             textAlign: "center",
                             fontWeight: "700",
                           }}
@@ -408,7 +408,7 @@ const FlashcardsubmitTest = ({
               <div className="enhanced-flashcard-content" style={{ height: "calc(100% - 190px)" }}>
                 <div
                   className="enhanced-flashcard-progress-section"
-                  style={{ marginBottom: "25px" }}
+                  style={{ marginBottom: "35px" }}
                 >
                   <div className="enhanced-flashcard-progress-info">
                     <div className="enhanced-flashcard-counter">
@@ -428,7 +428,7 @@ const FlashcardsubmitTest = ({
                             fontSize: "14px",
                             fontWeight: "700",
                             color: "#666666",
-                            margin: "15px 0",
+                            margin: "10px 0",
                             textAlign: "center",
                             fontWeight: "700",
                           }}
