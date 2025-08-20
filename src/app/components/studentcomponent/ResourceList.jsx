@@ -1300,8 +1300,24 @@ const { handlePayNow, isApiLoader } = useSubscriptionPayment({
 
   const handleBoosterRedirect = async () => {
     setIsloader(true);
-    const isBoosterlu_ids =
-      resourceData?.data[0]?.topic_lus?.map((lu) => lu.lu_id) || [];
+    // const isBoosterlu_ids =
+    //   resourceData?.data[0]?.topic_lus?.map((lu) => lu.lu_id) || [];
+    // Handle both formats: array of strings or array of objects with lu_id
+  const isBoosterlu_ids = (() => {
+    const topicLus = resourceData?.data[0]?.topic_lus;
+    if (!Array.isArray(topicLus)) return [];
+    
+    // Check if first element is a string or object
+    if (typeof topicLus[0] === 'string') {
+      // Array of strings: ['LU005313']
+      return topicLus;
+    } else if (topicLus[0]?.lu_id) {
+      // Array of objects: [{lu_id: 'LU005313'}]
+      return topicLus.map((lu) => lu.lu_id);
+    }
+    
+    return [];
+  })();
     try {
       const response = await axiosInstance.post("/test_generator/start_paa", {
         section_id: sectionId,
@@ -1362,8 +1378,27 @@ router.push(url);
         `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${testType}&chapter_id=${chapterId}&topic_id=${topicId}&home=3&resourceValue=${resourceValue}&chapterName=${chapterName}&topic=${topicName}&pagestatus=${pageStatus}&subject=${subjectName}`
       );
     } else if (testType == "CLT") {
-      const lu_ids_on_that_topic =
-        resourceData?.data[0]?.topic_lus?.map((lu) => lu.lu_id)?.join(",") || "";
+      console.log("resourceData", resourceData?.data[0]?.topic_lus);
+  //     const lu_ids_on_that_topic = 
+  // Array.isArray(resourceData?.data[0]?.topic_lus) 
+  //   ? resourceData?.data[0]?.topic_lus.join(",") 
+  //   : "";
+  // Handle both formats: array of strings or array of objects with lu_id
+  const lu_ids_on_that_topic = (() => {
+    const topicLus = resourceData?.data[0]?.topic_lus;
+    if (!Array.isArray(topicLus)) return "";
+    
+    // Check if first element is a string or object
+    if (typeof topicLus[0] === 'string') {
+      // Array of strings: ['LU005313']
+      return topicLus.join(",");
+    } else if (topicLus[0]?.lu_id) {
+      // Array of objects: [{lu_id: 'LU005313'}]
+      return topicLus.map((lu) => lu.lu_id).join(",");
+    }
+    
+    return "";
+  })();
       router.push(
         `/student/reviewquestion?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&home=3&resourceValue=${resourceValue}&topicId=${topicId}&lu_ids=${lu_ids_on_that_topic}&topicname=${topicName}&chapterName=${chapterName}&pagestatus=${pageStatus}&subject=${subjectName}`
       );
@@ -2452,7 +2487,7 @@ router.push(url);
                 <button
                   className="close-btn"
                   style={{ top: "0px" }}
-                  onClick={() => setFreeTrialBtcNew1(false)}
+                  onClick={() => {setFreeTrialBtcNew1(false);setIsloader(false);}}
                 >
                   <RxCross2 />
                 </button>
@@ -2499,7 +2534,9 @@ router.push(url);
                     setSelectedPlan(highestPlan);
                     setIsSubscriptionsPopup(true);
                     setFreeTrialBtcNew1(false);
+                    setIsloader(false);
                   }}
+                  
                 >
                   Subscribe Now
                 </button>

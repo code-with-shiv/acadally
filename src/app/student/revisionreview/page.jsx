@@ -531,7 +531,7 @@ const [selectedMedia, setSelectedMedia] = useState(null);
                   <MdOutlineWatchLater style={{ color: "#FF8A00" }} /> Time
                   Spent on this Question:{" "}
                   <span style={{ color: "#949494" }}>
-                    {questions[currentQuestionIndex]?.time_taken}
+                    {questions[currentQuestionIndex]?.time}
                   </span>
                 </p>
                 <span onClick={handleReportClick} style={{ cursor: "pointer" }}>
@@ -687,7 +687,7 @@ const [selectedMedia, setSelectedMedia] = useState(null);
                     </span>
                     <span style={{ color: "#5E5E5E" }}>Solution</span>
                   </div>
-                  <div>
+                  {/* <div>
                                       <button className="enhanced-flashcard-example-video-btn"
                                        onClick={handleVideoClick}
                                       >
@@ -699,7 +699,7 @@ const [selectedMedia, setSelectedMedia] = useState(null);
                                         />
                                         Watch Video
                                       </button>
-                                    </div>
+                                    </div> */}
                 </div>
                 <div style={{ marginTop: "10px" }}>
                   {questions[currentQuestionIndex]?.correct_solution?.map(

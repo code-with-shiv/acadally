@@ -57,6 +57,7 @@ const RevisionZone = ({
   subjectList,
   chapterList,
   setRstudentRecall,
+  setUserData
 }) => {
   const router = useRouter();
   const [isLoader, setIsLoader] = useState(false);
@@ -122,6 +123,29 @@ const RevisionZone = ({
     return () => clearInterval(interval);
   }, [showPlanPopup]);
 
+
+  useEffect(() => {
+    const getUserData = () => {
+      setIsLoader(true);
+      try {
+        const storedData = localStorage.getItem("userData");
+        if (storedData) {
+          const parsedData = JSON.parse(storedData);
+          setUserData(parsedData);
+        } else {
+          setUserData([]); // fallback to empty object
+        }
+      } catch (error) {
+        setUserData([]);
+        console.error("Error loading user data:", error);
+      } finally {
+        setIsLoader(false);
+      }
+    };
+
+    getUserData();
+  }, [reCallUserData]);
+
   const handleGetAmountByGrade = async () => {
     try {
       setIsLoader(true);
@@ -147,6 +171,7 @@ const RevisionZone = ({
         // setPlanData(plan);
         // setSubscribeSuccessfulPopup(true);
         setShowFlashcard(false);
+        setReCallUserData((prev) => (prev === 1 ? 0 : 1));
         setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
         setResourceSuccessPopUp(true);
         setShowPlanPopup(false);
@@ -164,6 +189,7 @@ const RevisionZone = ({
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
       setShowFlashcard(false)
+      setReCallUserData((prev) => (prev === 1 ? 0 : 1));
       setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
       setIsSubscriptionsPopup(false);
       setPlanData(plan);
@@ -230,7 +256,7 @@ const RevisionZone = ({
 
   const handleGoBack = () => {
     setIsLoader(true);
-    router.back();
+    router.push('/student/prepare');
   };
 
   const handlePlanSelect = (plan) => {
@@ -250,7 +276,15 @@ const RevisionZone = ({
             ?.name || "yearly";
       }
       setSelectedPlan(highestPlan);
-      setIsSubscriptionsPopup(true);
+
+      // B2C user without valid plan - show appropriate popup based on subscription status
+    if (userData?.subscription_id == null) {
+      setFreeTrialBtcNew1(true);
+    } else {
+      setIsSubscriptionEndedPopUp(true);
+    }
+      
+      // setIsSubscriptionsPopup(true);
       return; // Exit early, don't proceed with test creation
     }
     setShowCreatePopup(true);
@@ -502,10 +536,10 @@ const RevisionZone = ({
         console.log("Revision feedback received:", feedbackData);
 
         if (!feedbackData || feedbackData.length < 1) {
-          setIsLoader(true);
+          // setIsLoader(true);
         // Start quiz directly - navigate to revision test
         const chapterData = chapterList.find((ch) => ch.chapter_id === sectionId);
-        const actualSectionId = chapterData?.section_id;
+        const actualSectionId = sectionId;
         
         router.push(
           `/student/revisiontest?revid=${rev_id}&section_id=${actualSectionId}&review_name=${review_name}&subject_name=${encodeURIComponent(
@@ -522,13 +556,13 @@ const RevisionZone = ({
         setReviewSubjectName(subjectName);
         setReviewchapterName(review_name);
       }
+      setIsLoader(false);
     } catch (err) {
+      setIsLoader(false);
       console.error("Error fetching revision feedback:", err);
       // Optionally show error
       // showApiError("/studentapis/rfeedback", err);
-    } finally {
-      setIsLoader(false);
-    }
+    } 
   };
 
   // fetchRevisionFeedback();
@@ -616,8 +650,8 @@ const RevisionZone = ({
                           </p>
                         </div>
                         {/* Conditional rendering based on status */}
-                        {test.is_open == true ||
-                          (test.session_status == "completed" && (
+                        {(test.is_open == true ||
+                          test.session_status == "completed") && (
                             <div className="revision-accuracy-percentage">
                               <span className="revision-accuracy-percentage-txt">
                                 {test.total_questions > 0
@@ -640,7 +674,7 @@ const RevisionZone = ({
                                 Accuracy
                               </p>
                             </div>
-                          ))}
+                          )}
                         {test.is_open == true &&
                           test.session_status == "active" && (
                             <button className="revision-play-icon">
@@ -969,7 +1003,7 @@ const RevisionZone = ({
                       (ch) => ch.id === chapter.id
                     );
                     // const isDisabled = !isSelected && selectedChapters.length >= 3;
-                    const maxChapters = userData?.is_b2c === true ? 1 : 3;
+                    const maxChapters = (userData?.is_b2c && userData?.free) ? 1 : 3;
                     const isDisabled =
                       !isSelected && selectedChapters.length >= maxChapters;
 
@@ -1510,7 +1544,7 @@ const RevisionZone = ({
         </div>
       )}
 
-      {isLoader || (isApiLoader && <Loader />)}
+      {(isLoader || isApiLoader) && <Loader />}
     </div>
   );
 };
