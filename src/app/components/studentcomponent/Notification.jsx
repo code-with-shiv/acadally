@@ -12,6 +12,8 @@ import studentchemistry from "../../../../public/images/studentimg/studentchemis
 import studentchemistrygrey from "../../../../public/images/studentimg/studentchemistrygrey.svg";
 import studentphysics from "../../../../public/images/studentimg/studentphysics.svg";
 import studentphysicsgrey from "../../../../public/images/studentimg/studentphysicsgrey.svg";
+import revisiongrey from "../../../../public/images/studentimg/revisiongrey.svg";
+import revisionorange from "../../../../public/images/studentimg/revisionorange.svg";
 import { useRouter } from "next/navigation";
 import axiosInstance from "../../auth";
 const Notification = ({ notifications, setIsloader }) => {
@@ -29,21 +31,44 @@ const Notification = ({ notifications, setIsloader }) => {
           topic_id,
           version,
           tag_type,
+          rev_id,
         } = notification;
 
-        const url = `/studentapis/disable_notification?section_id=${section_id}&chapter_id=${chapter_id}&course_id=${course_id}&topic_id=${topic_id}&version=${version}&tag_type=${tag_type}`;
+        let url = `/studentapis/disable_notification?section_id=${section_id}&chapter_id=${chapter_id}&course_id=${course_id}&topic_id=${topic_id}&version=${version}&tag_type=${tag_type}`;
+      
+      // Add rev_id to URL when it's not null
+      if (rev_id != null) {
+        url += `&rev_id=${rev_id}`;
+      }
+
+        // const url = `/studentapis/disable_notification?section_id=${section_id}&chapter_id=${chapter_id}&course_id=${course_id}&topic_id=${topic_id}&version=${version}&tag_type=${tag_type}&rev_id=${rev_id}`;
         const response = await axiosInstance.get(url);
-        router.push(
+        if(tag_type == 5){
+           router.push(
+          `/student/revisionzone`);
+        }else{
+           router.push(
           `/student/progresschapter?chapterid=${chapter_id}&courseid=${course_id}`
         );
+        }
+       
       } catch (error) {
         setIsloader(false);
         console.error("Error disabling notification:", error);
       }
     } else {
-      router.push(
-        `/student/progresschapter?chapterid=${chapter_id}&courseid=${course_id}`
-      );
+
+      if(tag_type == 5){
+           router.push(
+          `/student/revisionzone`);
+        }else{
+           router.push(
+          `/student/progresschapter?chapterid=${chapter_id}&courseid=${course_id}`
+        );
+        }
+      // router.push(
+      //   `/student/progresschapter?chapterid=${chapter_id}&courseid=${course_id}`
+      // );
       setIsloader(false);
     }
   };
@@ -74,6 +99,9 @@ const Notification = ({ notifications, setIsloader }) => {
                           : notification.tag_icon?.toLowerCase() ==
                             "physics_icon"
                           ? studentphysics
+                          :notification.tag_icon?.toLowerCase() ==
+                            "rev_icon"
+                          ? revisionorange
                           : notification.tag_icon?.toLowerCase() ==
                             "biology_icon"
                           ? studentbio
@@ -131,6 +159,9 @@ const Notification = ({ notifications, setIsloader }) => {
                           : notification.tag_icon?.toLowerCase() ==
                             "science_icon"
                           ? studentsciencegrey
+                          :notification.tag_icon?.toLowerCase() ==
+                            "rev_icon"
+                          ? revisiongrey
                           : notification.tag_icon?.toLowerCase() ==
                             "booster_icon"
                           ? studentlampgrey

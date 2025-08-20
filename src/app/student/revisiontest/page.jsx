@@ -170,23 +170,27 @@ console.log('sectionId',sectionId);
 
 
   
-
 useEffect(() => {
-    let interval;
-    if (coinValue < targetCoins) {
-      interval = setInterval(() => {
-        setCoinValue((prevValue) => {
-          if (prevValue < targetCoins) {
-            return prevValue + 1;
-          } else {
-            clearInterval(interval);
-            return prevValue;
-          }
-        });
-      }, 50);
-    }
-    return () => clearInterval(interval);
-  }, [coinValue, targetCoins]);
+  if(showResultPopup == true){
+  let interval;
+  
+  if (coinValue < targetCoins && targetCoins > 0) {
+    console.log("Target coinValuecoinValue:", coinValue);
+    console.log("Target coins:", targetCoins);
+    interval = setInterval(() => {
+      setCoinValue((prevValue) => {
+        if (prevValue < targetCoins) {
+          return prevValue + 1;
+        } else {
+          clearInterval(interval);
+          return prevValue;
+        }
+      });
+    }, 50);
+  }
+  return () => clearInterval(interval);
+  }
+}, [targetCoins,showResultPopup,coinValue]); // Remove coinValue from dependencies
 
   const showApiError = (apiUrl, error, requestData = null) => {
     console.log(error);
@@ -424,6 +428,9 @@ useEffect(() => {
     try {
       const response = await axiosInstance.get(`/studentapis/get-current-question?rev_id=${revId}`);
     if (response?.data?.status.toLowerCase() == "success") {
+      if( response.data.data.already_submit == true) {
+        router.push(`/student/revisionzone`);
+      }
   const qNum = response.data.data.question_number;
   const total = response.data.data.total_questions;
   const arr = Array(total).fill(null);
@@ -687,12 +694,14 @@ console.log("currentQuestioncurrentQuestioncurrentQuestion", currentQuestion);
       setPopupCorrect(finalResults.total_correct || 0);
       setPopupTotal(finalResults.total_questions || totalQuestions);
       setPopupTime(formatTime(finalResults.total_time || 0)); // Format time in minutes/seconds
-      
-      // Set other popup data (you might want to get these from API or set defaults)
+
+      // Set other popup data (you might want to get these from API or set defaults);
       setTitle("Revision Test Completed!");
-      setPopupCoin(calculateCoins(review?.total_coins)); // Calculate coins based on performance
-      setTargetCoins(calculateCoins(review?.total_coins + 200));
-      
+      console.log("review?.total_coins:", review?.total_coins);
+      setCoinValue(review?.total_coins); // Calculate coins based on performance
+      setTargetCoins(review?.total_coins + 200);
+      console.log("Target coins set to:", review?.total_coins + 200);
+
       console.log("Final results received:", finalResults);
     }
   } catch (error) {
@@ -995,7 +1004,7 @@ let hasReviewHighlight = false;
                     <span style={{ color: "#5E5E5E" }}>Solution</span>
                   </div>
 
-                  <div>
+                  {/* <div>
                     <button className="enhanced-flashcard-example-video-btn"
                      onClick={handleVideoClick}
                     >
@@ -1007,7 +1016,7 @@ let hasReviewHighlight = false;
                       />
                       Watch Video
                     </button>
-                  </div>
+                  </div> */}
                 </div>
                 <div style={{ marginTop: "10px" }}>
                   {currentQuestion?.correct_solution?.length > 0 ? (
@@ -1223,8 +1232,12 @@ let hasReviewHighlight = false;
           )}
 
 <FlashcardsubmitTest
-  isOpen={showFlashcard} 
-  onClose={() => setShowFlashcard(false)} 
+  isOpen={showFlashcard}
+ onClose={() => {
+  setIsLoader(true);
+    router.push(`/student/revisionzone`);
+    setShowFlashcard(false);
+}}
   rFeedbackData={rFeedbackData} 
   revId={revId}
   sectionId="30"
@@ -1272,7 +1285,7 @@ let hasReviewHighlight = false;
                         width={25}
                         height={25}
                       />
-                      +{popupCoin}
+                      +200
                     </span>{" "}
                     discovery coins.
                   </p>

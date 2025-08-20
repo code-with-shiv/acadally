@@ -406,24 +406,7 @@ const [rFeedbackData, setRfeedbackData] = useState([]);
                 </p>
               </div>
 
-                  {rFeedbackData.length > 0 && (
-              <div className="profile-download-btn"
-               onClick={fetchStudentBookmarks} style={{     marginBottom: "10px" }}>
-                <div className="cardimg">
-                  <Image
-                    src={Bookmark}
-                    alt={`Bookmark Icon`}
-                    width={30}
-                    height={30}
-                    className="responsive-img1"
-                  />
-                </div>
-                <div className="download-rgt">
-                  <p style={{ margin: 0 }}>Bookmarks</p>
-                  <FiChevronRight />
-                </div>
-              </div>
-            )} 
+                 
 
               {userData?.is_b2c == true && (
                 <>
@@ -523,6 +506,9 @@ const [rFeedbackData, setRfeedbackData] = useState([]);
                         </div>
                       </>
                     )}
+
+
+                    
                   <div
                     className="profile-download-btn"
                     onClick={() => handleManageAccount()}
@@ -544,6 +530,25 @@ const [rFeedbackData, setRfeedbackData] = useState([]);
                   </div>
                 </>
               )}
+
+               {rFeedbackData.length > 0 && (
+              <div className="profile-download-btn"
+               onClick={fetchStudentBookmarks} style={{     marginTop: "10px" }}>
+                <div className="cardimg">
+                  <Image
+                    src={Bookmark}
+                    alt={`Bookmark Icon`}
+                    width={30}
+                    height={30}
+                    className="responsive-img1"
+                  />
+                </div>
+                <div className="download-rgt">
+                  <p style={{ margin: 0 }}>Bookmarks</p>
+                  <FiChevronRight />
+                </div>
+              </div>
+            )} 
             </div>
 
             {/* Badge Cards Section */}
