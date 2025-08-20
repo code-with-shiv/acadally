@@ -7354,6 +7354,9 @@ width: 170px;
 }
 
 .revision-test-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     background-color: white;
     border-radius: 15px;
     padding: 20px;
@@ -7437,6 +7440,8 @@ width: 170px;
 }
 
 .revision-topics-list {
+    display: flex;
+    flex-direction: column;
     margin-bottom: 15px;
 }
 

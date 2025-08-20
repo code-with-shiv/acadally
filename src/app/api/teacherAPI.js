@@ -711,3 +711,17 @@ export const fetchRevisionTestSectionReports = async (revision_test_id, section_
   }
 };
 
+
+
+export const sendRevisionNudge = async (revision_test_id, section_id) => {
+  try {
+    const response = await axiosInstance.post('/teacherapis/revision/test/section/nudge/', {
+      revision_test_id,
+      section_id
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error sending nudge:', error);
+    throw error;
+  }
+};

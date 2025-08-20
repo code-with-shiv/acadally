@@ -92,7 +92,7 @@
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 1000;
+  z-index: 10;
 }
 
 .closed {
@@ -1277,7 +1277,6 @@ input[type="checkbox"]:checked {
   font-weight: 700;
   color: #383838;
 }
-
 
 /* Modal Heading */
 .quize-tch-modal-content h2,
@@ -4783,7 +4782,7 @@ mjx-mtd {
   gap: 10px;
   position: relative;
   flex: 1;
-  max-width: 180px;
+  /* max-width: 180px; */
 }
 
 .gen-step-number {
@@ -4838,7 +4837,7 @@ mjx-mtd {
 .gen-connector {
   position: absolute;
   top: 20px;
-  left: calc(50% + 15px);
+  left: calc(50% + 1px);
   width: 100%;
   height: 4px;
   z-index: 1;
@@ -5161,23 +5160,20 @@ mjx-mtd {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid #e9ecef;
+  padding: 8px;
+  margin: 10px 0;
+  font-weight: 700;
   transition: background-color 0.2s ease;
+  border-left: 3px solid #FF8A00;
+   /* border-radius: 6px; */
 }
 
 .overview-item:hover {
   background-color: rgba(124, 131, 253, 0.05);
-  margin: 0 -15px;
-  padding: 12px 15px;
-  border-radius: 6px;
 }
 
 .overview-item.active {
   background-color: rgba(97, 102, 174, 0.1);
-  margin: 0 -15px;
-  padding: 12px 15px;
-  border-radius: 6px;
   border-left: 3px solid #6166AE;
 }
 
@@ -5187,7 +5183,7 @@ mjx-mtd {
 
 .overview-item span:first-child {
   color: #374151;
-  font-weight: 500;
+  font-weight: 700;
   font-size: 14px;
 }
 

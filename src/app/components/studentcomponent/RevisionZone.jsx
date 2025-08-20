@@ -19,6 +19,7 @@ import studentchemistry from "../../../../public/images/studentimg/studentchemis
 import studentchemistrygrey from "../../../../public/images/studentimg/studentchemistrygrey.svg";
 import studentphysics from "../../../../public/images/studentimg/studentphysics.svg";
 import studentphysicsgrey from "../../../../public/images/studentimg/studentphysicsgrey.svg";
+import NewRevisionAdd from "../../../../public/images/studentimg/newRevisionAdd.svg";
 import { useRouter, useSearchParams } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
@@ -610,7 +611,8 @@ const RevisionZone = ({
               className="revision-create-btn"
               onClick={handleCreateRevisionTest}
             >
-              <FaPlus /> Create New Revision Test
+               <Image src={NewRevisionAdd} alt="New Revision Icon"  width={20} height={20} />
+               Create New Revision Test
             </button>
           )}
         </div>
@@ -622,6 +624,8 @@ const RevisionZone = ({
                   console.log("Test data:", test), // Debugging line
                   (
                     <div key={test.rev_id} className="revision-test-card">
+                      
+                      <div>
                       <div className="revision-test-header">
                         <Image
                           src={getRevisionIcon(
@@ -694,6 +698,8 @@ const RevisionZone = ({
                           </div>
                         ))}
                       </div>
+                      </div>
+
                       <div className="revision-action-buttons">
                         {getActionButtons(
                           test.is_open,
@@ -716,8 +722,8 @@ const RevisionZone = ({
                       src={NoRevision}
                       alt="Chapter loading"
                       className="progress-popup-icon"
-                      width={350}
-                      height={350}
+                      width={300}
+                      height={300}
                     />
                   </div>
                   <div className="progress-chapter-static-content">
@@ -735,6 +741,7 @@ const RevisionZone = ({
                   key={test.rev_id || test.id}
                   className="revision-test-card"
                 >
+                  <div>
                   <div className="revision-test-header">
                     <Image
                       src={getRevisionIcon(test.is_open, test.session_status)}
@@ -797,6 +804,8 @@ const RevisionZone = ({
                       )
                     )}
                   </div>
+                  </div>
+
                   <div className="revision-action-buttons">
                     {test.rev_id ? (
                       getActionButtons(
@@ -823,8 +832,8 @@ const RevisionZone = ({
                       src={NoRevision}
                       alt="Chapter loading"
                       className="progress-popup-icon"
-                      width={350}
-                      height={350}
+                      width={300}
+                      height={300}
                     />
                   </div>
                   <div className="progress-chapter-static-content">
@@ -843,6 +852,8 @@ const RevisionZone = ({
           myRevisionTests.length > 0 ? (
             myRevisionTests.map((test) => (
               <div key={test.rev_id} className="revision-test-card">
+                
+                <div>
                 <div className="revision-test-header">
                   <Image
                     src={getRevisionIcon(test.is_open, test.session_status)}
@@ -901,6 +912,7 @@ const RevisionZone = ({
                     </div>
                   ))}
                 </div>
+                </div>
                 <div className="revision-action-buttons">
                   {getActionButtons(
                     test.is_open,
@@ -921,8 +933,8 @@ const RevisionZone = ({
                     src={NoRevision}
                     alt="Chapter loading"
                     className="progress-popup-icon"
-                    width={350}
-                    height={350}
+                    width={300}
+                    height={300}
                   />
                 </div>
                 <div className="progress-chapter-static-content">

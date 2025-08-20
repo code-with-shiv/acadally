@@ -45,6 +45,7 @@ const GenerateRevision = () => {
   const [selectedClassFilter, setSelectedClassFilter] = useState(null);
   const [showAnswers, setShowAnswers] = useState(false);
   const [showSuccessPopup, setShowSuccessPopup] = useState(false);
+  const [showConfirmAssignPopup, setShowConfirmAssignPopup] = useState(false);
 
   // Fetch grades from API
   const fetchGrades = async () => {
@@ -605,7 +606,7 @@ const GenerateRevision = () => {
                 fontWeight: "700",
               }}
             >
-              Select upto 3 chapters to include
+              Select upto 3 chapters to include. Only chapters you've assigned will be available.
             </p>
 
             <div className="chapters-grid">
@@ -728,8 +729,8 @@ const GenerateRevision = () => {
             </div>
 
             <div className="dfjs">
-              <h3 className="section-title">Question List ({filteredQuestions.length})</h3>
-
+              <h3 className="section-title">Question List</h3>
+              <h3 className="section-title">Displaying {filteredQuestions.length}/{meta.total_question_count} questions</h3>
               <div className="dfa g10">
                 <h4
                   className="section-title"
@@ -755,14 +756,14 @@ const GenerateRevision = () => {
                 <div key={item.question_id || index} className="question-card">
                   <div className="question-header">
                     <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                      <Image src={CLTIcon} className="icon-container" alt="Assignment Icon" width={20} height={20} />
+                      <Image src={item.icon} alt="Assignment Icon" width={50} height={50} />
                       <div className="revision-details" style={{gap:'0px'}}>
                         <h3>{getChapterName(item.chapter_id)}
                           <button className={`filter-btn-${item.level === 'basic' ? 'green' : 'blue'}`} style={{padding:'5px 10px' , marginLeft:'10px'}}>
                             {item.level === 'basic' ? 'Basic' : 'Advanced'}
                           </button>
                         </h3>
-                        <p>{item.lu_name}</p>
+                        <p>Subtopic : {item.lu_name}</p>
                       </div>
                     </div>
                   
@@ -913,7 +914,7 @@ const GenerateRevision = () => {
                       <Image src={Summary1} className="icon-container" alt="Assignment Icon" width={25} height={25} />
                       <div className="class-info" style={{ flexDirection:'column' , alignItems:'flex-start' , margin:'0px'}}> 
                         <h5 style={{fontSize:'20px'}}>Assignment Type</h5>
-                        <p>Individual Students </p>
+                        <p>Individual Classes </p>
                       </div>
                     </div>
 
@@ -1002,8 +1003,8 @@ const GenerateRevision = () => {
                     <div key={index} className="question-summary-item">
                       <div className="question-summary-header">
                         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                          <span className="question-type-badge">{chapterData?.name || 'Chapter'}</span>
-                          <span className="subtopic-text">{question.lu_name}</span>
+                          <span className="question-type-badge">{chapterData?.name}</span>
+                          <span className="subtopic-text"> Subtopic : {question.lu_name}</span>
                         </div>
                         <button 
                           className={`filter-btn-${question.level === 'basic' ? 'green' : 'blue'} ${selectedDifficultyFilter === question.level ? 'active' : ''}`}
@@ -1140,12 +1141,41 @@ const GenerateRevision = () => {
         {currentStep === 5 && (
           <button
             className="modal-yes-button" style={{width:'170px'}}
-            onClick={() => {
-              handleAssignTest();
-            }}
+            onClick={() => setShowConfirmAssignPopup(true)}
           >
             Assign Test
           </button>
+        )}
+
+        {/* Confirmation Popup */}
+        {showConfirmAssignPopup && (
+          <div className="triangle-popup-overlay">
+            <div className="success-popup" style={{ width: 400, height: 250 }}>
+              <div className="success-popup-content" style={{ padding: '32px 24px 24px 24px', textAlign: 'center' }}>
+                <h3 style={{ color: '#222', fontWeight: 600, fontSize: '22px', marginBottom: '12px' }}>Assign Revision</h3>
+                <p style={{ color: '#5E5E5E', fontSize: '16px', marginBottom: '28px' }}>Are you sure you want to assign this test?</p>
+                <div style={{ display: 'flex', justifyContent: 'center', gap: '15px' }}>
+                  <button
+                    className="modal-no-button"
+                    style={{ minWidth: 160 }}
+                    onClick={() => setShowConfirmAssignPopup(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    className="modal-yes-button"
+                    style={{ minWidth: 160 }}
+                    onClick={() => {
+                      setShowConfirmAssignPopup(false);
+                      handleAssignTest();
+                    }}
+                  >
+                    Assign Revision
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         )}
       </div>
 

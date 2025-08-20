@@ -511,6 +511,7 @@ const [rFeedbackData, setRfeedbackData] = useState([]);
                     
                   <div
                     className="profile-download-btn"
+                    style={{marginBottom: "20px"}}
                     onClick={() => handleManageAccount()}
                   >
                     <div className="cardimg">
