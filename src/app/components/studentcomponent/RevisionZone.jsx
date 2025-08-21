@@ -789,6 +789,12 @@ const RevisionZone = ({
                           </p>
                         </div>
                       )}
+
+                      {test.is_open === true && test.session_status == "active" && (
+                    <button className="revision-play-icon">
+                      <FaPause />
+                    </button>
+                  )}
                   </div>
                   <div className="revision-topics-list">
                     {(test.chapter_names || test.topics || []).map(

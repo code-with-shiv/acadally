@@ -72,6 +72,7 @@ const BoosterRemedial = ({
   const [progressLevel, setProgressLevel] = useState(0);
   const [infoCoin, setInfoCoin] = useState(false);
   const [borderCardLu, setBorderCardShowLu] = useState("");
+  const[flashCardLuid, setFlashCardLuid] = useState("");
   const [advancedChallenges, setAdvancedChallenges] = useState(false);
   const [boosterVideocardpopup, setboosterVideocardpopup] = useState(false);
   const [activeTooltip, setActiveTooltip] = useState(null);
@@ -122,6 +123,55 @@ const [amountGrade, setAmountGrade] = useState(null);
      seconds: "00",
    });
  
+
+   
+useEffect(() => {
+  if (paaData?.data?.feedback) {
+    // Look for the first enabled "Need Practice" item
+    const findFirstNeedsPractice = (items) => {
+      for (const item of items) {
+        console.log("Checking item:", item.lu_id, "tag:", item.tag, "enable:", item.enable);
+        
+        // Check current item
+        if (item?.tag === "Need Practice" && item?.enable === true) {
+          console.log("Found Need Practice item:", item.lu_id);
+          return item.lu_id;
+        }
+        
+        // Check nested children recursively
+        if (Array.isArray(item?.child) && item.child.length > 0) {
+          const foundInChild = findFirstNeedsPractice(item.child);
+          if (foundInChild) {
+            console.log("Found in child:", foundInChild);
+            return foundInChild;
+          }
+        }
+      }
+      return null;
+    };
+    
+    const needsPracticeLuId = findFirstNeedsPractice(paaData.data.feedback);
+    console.log("Final result - Need Practice LU ID:", needsPracticeLuId);
+    
+    if (needsPracticeLuId) {
+      // setSelectedBorderLuId(needsPracticeLuId);
+      // setBorderCardShowLu(needsPracticeLuId);
+      setFlashCardLuid(needsPracticeLuId);
+    } else {
+      setFlashCardLuid(""); // Reset if no "Need Practice" item found
+      // setSelectedBorderLuId("");
+      // setBorderCardShowLu("");
+    }
+  } else {
+    console.log("No paaData feedback available");
+  }
+}, [paaData?.data?.feedback]);
+
+
+const checkFlashCardExists = (luId) => {
+  return paaData?.data?.flash_card?.includes(luId) || false;
+};
+
    useEffect(() => {
      if (!showPlanPopup) return;
      const updateTimer = () => {
@@ -378,6 +428,8 @@ const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } = useVasSub
     if (!feedbackData || feedbackData.length < 1) {
       console.log('No feedback data, starting quiz directly');
       // Same logic as above for no lu_list
+      
+      if(hasNeedsPracticeBorder == true){
       if (quizlength > 0 && paaData?.data?.booster_enable) {
         handleBoostClick();
       } else if (!(quizlength < 1 && paaData?.data?.version == 2)) {
@@ -386,7 +438,11 @@ const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } = useVasSub
         handleBoostClick();
       }
       return; // Exit early, don't show flashcard
+    }else{
+      setIsloader(false);
+      return;
     }
+  }
 
     setShowBoostInSnapNotes(hasNeedsPracticeBorder);
     setRfeedbackData(response?.data?.data?.learning_units || []);
@@ -548,6 +604,8 @@ router.push(url);
   //     `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}&pagestatus=booster`
   //   );
   // };
+
+  
 
   const handleReview = () => {
     setIsloader(true);
@@ -878,7 +936,9 @@ router.push(url);
                           style={{ cursor: group?.enable == true ? "pointer" : "not-allowed" }}>
                           {group?.enable == false ? (
                             <Image src={LockedPaa} width={30} height={30} />
-                          ) : (<Image src={Resourcebox} width={30} height={30}/>)}
+                          ) : (checkFlashCardExists(group?.lu_id) && (
+      <Image src={Resourcebox} width={30} height={30}/>
+    ))}
                         </div>
                       </div>
                       <p className="topcard-txt">
@@ -1041,7 +1101,9 @@ router.push(url);
                                         width={30}
                                         height={30}
                                       />
-                                    ):(<Image src={Resourcebox} width={30} height={30}/>)}
+                                    ):(checkFlashCardExists(item?.lu_id) && (
+      <Image src={Resourcebox} width={30} height={30}/>
+    ))}
                                   </div>
                                 </div>
 
@@ -1199,7 +1261,9 @@ router.push(url);
                                         width={30}
                                         height={30}
                                       />
-                                    ):(<Image src={Resourcebox} width={30} height={30}/>)}
+                                    ):(checkFlashCardExists(item?.lu_id) && (
+      <Image src={Resourcebox} width={30} height={30}/>
+    ))}
                                   </div>
                                 </div>
                                 <p className="topcard-txt">{item.lu_name}</p>
@@ -1373,7 +1437,9 @@ router.push(url);
                                                 width={30}
                                                 height={30}
                                               />
-                                            ):(<Image src={Resourcebox} width={30} height={30}/>)}
+                                            ):(checkFlashCardExists(itemchild?.lu_id) && (
+      <Image src={Resourcebox} width={30} height={30}/>
+    ))}
                                           </div>
                                         </div>
                                         <p className="topcard-txt">
@@ -1542,7 +1608,9 @@ router.push(url);
                                                 width={30}
                                                 height={30}
                                               />
-                                            ):(<Image src={Resourcebox} width={30} height={30}/>)}
+                                            ):(checkFlashCardExists(itemchild?.lu_id) && (
+      <Image src={Resourcebox} width={30} height={30}/>
+    ))}
                                           </div>
                                         </div>
                                         <p className="topcard-txt">
@@ -1737,7 +1805,9 @@ router.push(url);
                                                         width={30}
                                                         height={30}
                                                       />
-                                                    ):(<Image src={Resourcebox} width={30} height={30}/>)}
+                                                    ):(checkFlashCardExists(sub?.lu_id) && (
+      <Image src={Resourcebox} width={30} height={30}/>
+    ))}
                                                   </div>
                                                 </div>
                                                 <p className="topcard-txt">
@@ -1926,7 +1996,9 @@ router.push(url);
                                                         width={30}
                                                         height={30}
                                                       />
-                                                    ):(<Image src={Resourcebox} width={30} height={30}/>)}
+                                                    ):(checkFlashCardExists(sub?.lu_id) && (
+      <Image src={Resourcebox} width={30} height={30}/>
+    ))}
                                                   </div>
                                                 </div>
                                                 <p className="topcard-txt">
@@ -1990,7 +2062,7 @@ router.push(url);
           <button
             className={paaData?.data?.version == 2 ? "v2-btn-rgt" : "btn-rgt"}
             // onClick={handleBoostClick}
-            onClick={()=>{fetchStudentBookmarks(paaData?.data?.lu_list,true)}}
+            onClick={()=>{fetchStudentBookmarks(flashCardLuid,true)}}
           >
             {paaData?.data?.version == 2 ? "Boost to Mastery" : "Boost"}
           </button>
@@ -1999,7 +2071,9 @@ router.push(url);
             // <button className="btn-rgt" onClick={handleBoostClickpopup}>
             <button className="btn-rgt" 
             // onClick={handleBoostClickpopup}
-            onClick={()=>{fetchStudentBookmarks(paaData?.data?.lu_list,true)}}
+            onClick={()=>{fetchStudentBookmarks(flashCardLuid,true)}}
+            // onClick={()=>{fetchStudentBookmarks(paaData?.data?.lu_list,true)}}
+            // flashCardLuid
             >
               Boost
             </button>
