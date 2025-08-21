@@ -766,6 +766,8 @@ const FlashcardApp = ({
 
               {/* Navigation */}
               <div className="enhanced-flashcard-navigation">
+
+                {!(currentCard === 0 || isAnimating) && (
                 <button
                   onClick={handlePrevious}
                   disabled={currentCard === 0 || isAnimating}
@@ -773,6 +775,7 @@ const FlashcardApp = ({
                 >
                   <FiArrowLeft />
                 </button>
+                )}
 
                 {!hideStartTest && (
                   <button
@@ -784,6 +787,7 @@ const FlashcardApp = ({
                   </button>
                 )}
 
+{!(currentCard === totalCards - 1 || isAnimating) && (
                 <button
                   onClick={handleNext}
                   disabled={currentCard === totalCards - 1 || isAnimating}
@@ -791,6 +795,7 @@ const FlashcardApp = ({
                 >
                   <FiArrowRight />
                 </button>
+)}
               </div>
             </div>
           </div>
