@@ -149,7 +149,7 @@ const [selectedMedia, setSelectedMedia] = useState(null);
     let formatted = DOMPurify.sanitize(content);
 
     // Convert \n to <br> for line breaks
-    formatted = formatted.replace(/\\n/g, "<br>");
+    // formatted = formatted.replace(/\\n/g, "<br>");
     formatted = formatted.replace(/\n/g, "<br>");
 
     // Convert **text** to <strong>text</strong> for bold

@@ -67,10 +67,7 @@ const FlashcardApp = ({
 
   const handleVideoClick = (video_url) => {
     // Add subscription logic similar to SnapNotes
-    if (
-      userData?.is_b2c == true &&
-      userData?.is_valid_plan == false
-    ) {
+    if (userData?.is_b2c == true && userData?.is_valid_plan == false) {
       // Check if video_urls is empty
       // const videoUrls =
       //   resourceData?.data[0]?.video_urls;
@@ -78,12 +75,12 @@ const FlashcardApp = ({
       //   Array.isArray(videoUrls) &&
       //   videoUrls.length === 0
       // ) {
-        if (userData?.subscription_id == null) {
-          setFreeTrialBtcNew1(true); // Show free trial expired popup
-        } else {
-          setIsSubscriptionEndedPopUp(true); // Show subscription ended popup
-        }
-        return;
+      if (userData?.subscription_id == null) {
+        setFreeTrialBtcNew1(true); // Show free trial expired popup
+      } else {
+        setIsSubscriptionEndedPopUp(true); // Show subscription ended popup
+      }
+      return;
       // }
     }
     // Default logic
@@ -91,14 +88,12 @@ const FlashcardApp = ({
       setSelectedMedia({
         topicName: flashcards[currentCard]?.title || "Learning Unit",
         metadata: "Educational Video",
-        url: video_url
+        url: video_url,
       });
     } else {
       setShowUpgradePopup(true);
     }
   };
-
-
 
   const handleStartTest = () => {
     if (setIsLoader) {
@@ -120,7 +115,7 @@ const FlashcardApp = ({
     let formatted = DOMPurify.sanitize(content);
 
     // Convert \n to <br> for line breaks
-    formatted = formatted.replace(/\\n/g, "<br>");
+    // formatted = formatted.replace(/\\n/g, "<br>");
     formatted = formatted.replace(/\n/g, "<br>");
 
     // Convert **text** to <strong>text</strong> for bold
@@ -158,7 +153,7 @@ const FlashcardApp = ({
     return {
       id: idx + 1,
       title: lu.name, // Use 'name' instead of 'lu_name'
-      bookmark: lu.book_card,// Use 'bookmark' field from API
+      bookmark: lu.book_card, // Use 'bookmark' field from API
       content: {
         definition, // array of {type, content, isLatex}
         formula: "", // map if you have formula
@@ -171,7 +166,7 @@ const FlashcardApp = ({
     };
   });
   const totalCards = flashcards.length;
-   // Initialize bookmarked cards based on API data
+  // Initialize bookmarked cards based on API data
   useEffect(() => {
     if (isOpen && flashcards.length > 0) {
       const initialBookmarks = new Set();
@@ -187,44 +182,52 @@ const FlashcardApp = ({
     }
   }, [isOpen]);
 
-
   const removeBookmark = async (luId) => {
-  try {
-    console.log('Making DELETE request to remove bookmark for:', luId);
-    const response = await axiosInstance.delete('/studentapis/remove_bookmark', {
-      data: {
-        lu_id: luId
+    try {
+      console.log("Making DELETE request to remove bookmark for:", luId);
+      const response = await axiosInstance.delete(
+        "/studentapis/remove_bookmark",
+        {
+          data: {
+            lu_id: luId,
+          },
+        }
+      );
+      console.log("Remove bookmark response:", response.data);
+      return true;
+    } catch (error) {
+      console.error(
+        "Error removing bookmark:",
+        error.response?.data || error.message
+      );
+      if (error.response) {
+        console.error("Response status:", error.response.status);
+        console.error("Response headers:", error.response.headers);
       }
-    });
-    console.log('Remove bookmark response:', response.data);
-    return true;
-  } catch (error) {
-    console.error('Error removing bookmark:', error.response?.data || error.message);
-    if (error.response) {
-      console.error('Response status:', error.response.status);
-      console.error('Response headers:', error.response.headers);
+      return false;
     }
-    return false;
-  }
-};
+  };
 
-const addBookmark = async (luId) => {
-  try {
-    console.log('Making POST request to add bookmark for:', luId);
-    const response = await axiosInstance.post('/studentapis/add_bookmark', {
-      lu_id: luId
-    });
-    console.log('Add bookmark response:', response.data);
-    return true;
-  } catch (error) {
-    console.error('Error adding bookmark:', error.response?.data || error.message);
-    if (error.response) {
-      console.error('Response status:', error.response.status);
-      console.error('Response headers:', error.response.headers);
+  const addBookmark = async (luId) => {
+    try {
+      console.log("Making POST request to add bookmark for:", luId);
+      const response = await axiosInstance.post("/studentapis/add_bookmark", {
+        lu_id: luId,
+      });
+      console.log("Add bookmark response:", response.data);
+      return true;
+    } catch (error) {
+      console.error(
+        "Error adding bookmark:",
+        error.response?.data || error.message
+      );
+      if (error.response) {
+        console.error("Response status:", error.response.status);
+        console.error("Response headers:", error.response.headers);
+      }
+      return false;
     }
-    return false;
-  }
-};
+  };
 
   useEffect(() => {
     const handleKeyPress = (e) => {
@@ -265,12 +268,7 @@ const addBookmark = async (luId) => {
     }, 200); // Small delay to ensure content is rendered
 
     return () => clearTimeout(timer);
-  }, [
-    currentCard,
-    isOpen,
-    flashcards,
-    selectedMedia,
-  ]);
+  }, [currentCard, isOpen, flashcards, selectedMedia]);
 
   const handleNext = () => {
     if (currentCard < totalCards - 1 && !isAnimating) {
@@ -342,60 +340,60 @@ const addBookmark = async (luId) => {
       }, 500);
     }
   };
-  
-const toggleBookmark = async () => {
-  const currentLu = lus[currentCard];
-  console.log('Current LU data:', currentLu);
-  console.log('Current card index:', currentCard);
-  
-  if (!currentLu || !currentLu.lu_id) {
-    console.error('No LU ID available for bookmark operation');
-    console.error('Available fields:', Object.keys(currentLu || {}));
-    return;
-  }
 
-  const isCurrentlyBookmarked = bookmarkedCards.has(currentCard);
-  console.log('Is currently bookmarked:', isCurrentlyBookmarked);
-  
-  // Store the original state before optimistic update
-  const originalBookmarkedState = new Set(bookmarkedCards);
-  
-  // Optimistically update UI
-  const newBookmarked = new Set(bookmarkedCards);
-  if (isCurrentlyBookmarked) {
-    newBookmarked.delete(currentCard);
-    console.log('Removing bookmark - UI updated optimistically');
-  } else {
-    newBookmarked.add(currentCard);
-    console.log('Adding bookmark - UI updated optimistically');
-  }
-  
-  // Update the state immediately
-  setBookmarkedCards(newBookmarked);
-  console.log('Updated bookmarked cards:', newBookmarked);
+  const toggleBookmark = async () => {
+    const currentLu = lus[currentCard];
+    console.log("Current LU data:", currentLu);
+    console.log("Current card index:", currentCard);
 
-  // Make API call
-  let apiSuccess;
-  if (isCurrentlyBookmarked) {
-    console.log('Removing bookmark for LU ID:', currentLu.lu_id);
-    apiSuccess = await removeBookmark(currentLu.lu_id);
-  } else {
-    console.log('Adding bookmark for LU ID:', currentLu.lu_id);
-    apiSuccess = await addBookmark(currentLu.lu_id);
-  }
+    if (!currentLu || !currentLu.lu_id) {
+      console.error("No LU ID available for bookmark operation");
+      console.error("Available fields:", Object.keys(currentLu || {}));
+      return;
+    }
 
-  console.log('API success:', apiSuccess);
+    const isCurrentlyBookmarked = bookmarkedCards.has(currentCard);
+    console.log("Is currently bookmarked:", isCurrentlyBookmarked);
 
-  // If API call failed, revert the UI change
-  if (!apiSuccess) {
-    console.error('API call failed, reverting bookmark state');
-    setBookmarkedCards(originalBookmarkedState);
-  } else {
-    console.log('Bookmark operation successful');
-    // REMOVE THIS LINE - it's causing issues:
-    // setBookmarkedCards(prev => new Set(prev));
-  }
-};
+    // Store the original state before optimistic update
+    const originalBookmarkedState = new Set(bookmarkedCards);
+
+    // Optimistically update UI
+    const newBookmarked = new Set(bookmarkedCards);
+    if (isCurrentlyBookmarked) {
+      newBookmarked.delete(currentCard);
+      console.log("Removing bookmark - UI updated optimistically");
+    } else {
+      newBookmarked.add(currentCard);
+      console.log("Adding bookmark - UI updated optimistically");
+    }
+
+    // Update the state immediately
+    setBookmarkedCards(newBookmarked);
+    console.log("Updated bookmarked cards:", newBookmarked);
+
+    // Make API call
+    let apiSuccess;
+    if (isCurrentlyBookmarked) {
+      console.log("Removing bookmark for LU ID:", currentLu.lu_id);
+      apiSuccess = await removeBookmark(currentLu.lu_id);
+    } else {
+      console.log("Adding bookmark for LU ID:", currentLu.lu_id);
+      apiSuccess = await addBookmark(currentLu.lu_id);
+    }
+
+    console.log("API success:", apiSuccess);
+
+    // If API call failed, revert the UI change
+    if (!apiSuccess) {
+      console.error("API call failed, reverting bookmark state");
+      setBookmarkedCards(originalBookmarkedState);
+    } else {
+      console.log("Bookmark operation successful");
+      // REMOVE THIS LINE - it's causing issues:
+      // setBookmarkedCards(prev => new Set(prev));
+    }
+  };
   const progressPercentage = ((currentCard + 1) / totalCards) * 100;
 
   if (!isOpen) return null;
@@ -555,7 +553,7 @@ const toggleBookmark = async () => {
                       ></div>
                     </div>
                   </div>
-                   <button
+                  <button
                     onClick={toggleBookmark}
                     className="enhanced-flashcard-bookmark-btn"
                   >
@@ -650,16 +648,16 @@ const toggleBookmark = async () => {
                                         width={0}
                                         height={0}
                                         sizes="100vw"
-                                        style={{ 
+                                        style={{
                                           width: "auto", // Auto width based on natural dimensions
                                           height: "auto", // Auto height based on natural dimensions
                                           maxWidth: "300px", // Maximum width constraint
                                           maxHeight: "300px", // Maximum height constraint
-                                          marginTop: "20px"
+                                          marginTop: "20px",
                                         }}
                                         unoptimized
                                         alt="Example Image"
-                                    />
+                                      />
                                     </div>
                                     <hr
                                       style={{
@@ -687,21 +685,23 @@ const toggleBookmark = async () => {
                     <h3 className="enhanced-flashcard-example-title">
                       Example
                     </h3>
-      {!hideStartTest && flashcards[currentCard]?.videoUrl && (
-  <button className="enhanced-flashcard-example-video-btn"
-    // onClick={handleVideoClick(flashcards[currentCard]?.videoUrl)}
-    onClick={() => handleVideoClick(flashcards[currentCard]?.videoUrl)}
-  >
-    <Image
-      src={StdVideo}
-      alt="flashcard icon"
-      width={20}
-      height={20}
-    />
-    Watch Video
-  </button>
-)}
-
+                    {!hideStartTest && flashcards[currentCard]?.videoUrl && (
+                      <button
+                        className="enhanced-flashcard-example-video-btn"
+                        // onClick={handleVideoClick(flashcards[currentCard]?.videoUrl)}
+                        onClick={() =>
+                          handleVideoClick(flashcards[currentCard]?.videoUrl)
+                        }
+                      >
+                        <Image
+                          src={StdVideo}
+                          alt="flashcard icon"
+                          width={20}
+                          height={20}
+                        />
+                        Watch Video
+                      </button>
+                    )}
                   </div>
                   <p className="enhanced-flashcard-example-text">
                     {flashcards[currentCard]?.content?.examples &&
@@ -709,8 +709,7 @@ const toggleBookmark = async () => {
                       flashcards[currentCard]?.content?.examples?.map(
                         (item, idx) => (
                           <React.Fragment key={idx}>
-                            {item.type === "text" ? (
-                              item.isLatex ? (
+                            {item.type == "text" ? (item.isLatex ? (
                                 <MathJax
                                   dangerouslySetInnerHTML={{
                                     __html: formatTextContent(item.content),
@@ -739,20 +738,20 @@ const toggleBookmark = async () => {
                                   alt="Example Image"
                                 /> */}
                                 <Image
-                                        src={item.content}
-                                        width={0}
-                                        height={0}
-                                        sizes="100vw"
-                                        style={{ 
-                                          width: "auto", // Auto width based on natural dimensions
-                                          height: "auto", // Auto height based on natural dimensions
-                                          maxWidth: "300px", // Maximum width constraint
-                                          maxHeight: "300px", // Maximum height constraint
-                                          marginTop: "20px"
-                                        }}
-                                        unoptimized
-                                        alt="Example Image"
-                                    />
+                                  src={item.content}
+                                  width={0}
+                                  height={0}
+                                  sizes="100vw"
+                                  style={{
+                                    width: "auto", // Auto width based on natural dimensions
+                                    height: "auto", // Auto height based on natural dimensions
+                                    maxWidth: "300px", // Maximum width constraint
+                                    maxHeight: "300px", // Maximum height constraint
+                                    marginTop: "20px",
+                                  }}
+                                  unoptimized
+                                  alt="Example Image"
+                                />
                               </>
                             ) : null}
                           </React.Fragment>
@@ -775,15 +774,15 @@ const toggleBookmark = async () => {
                   <FiArrowLeft />
                 </button>
 
-                    {!hideStartTest && (
-                <button
-                  className="understood-btn"
-                  style={{ width: "70%" }}
-                  onClick={handleStartTest}
-                >
-                  Start Test
-                </button>
-                    )}
+                {!hideStartTest && (
+                  <button
+                    className="understood-btn"
+                    style={{ width: "70%" }}
+                    onClick={handleStartTest}
+                  >
+                    Start Test
+                  </button>
+                )}
 
                 <button
                   onClick={handleNext}
@@ -800,19 +799,15 @@ const toggleBookmark = async () => {
           </div>
         </div>
 
-
-
         {/* Video Modal */}
         {selectedMedia && (
           <div className="modal-overlay">
-            <div
-              className="video-modal-content"
-            >
+            <div className="video-modal-content">
               <div className="dfjs ">
                 <h3 className=" ">Video</h3>
                 <button
                   className="close-btn"
-                  style={{position:'relative'}}
+                  style={{ position: "relative" }}
                   onClick={() => setSelectedMedia(null)}
                 >
                   {" "}
@@ -849,24 +844,6 @@ const toggleBookmark = async () => {
 };
 
 export default FlashcardApp;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // import React, { useState, useEffect, useRef } from "react";
 // import { MathJaxContext, MathJax } from "better-react-mathjax";
@@ -907,14 +884,14 @@ export default FlashcardApp;
 // };
 
 // // FAST TypewriterText Component - Same as SnapNotes
-// const TypewriterText = ({ 
-//   text, 
+// const TypewriterText = ({
+//   text,
 //   speed = 5, // Fast default speed
-//   delay = 0, 
+//   delay = 0,
 //   className = "",
 //   style = {},
 //   onComplete = null,
-//   isLatex = false 
+//   isLatex = false
 // }) => {
 //   const [displayText, setDisplayText] = useState("");
 //   const [isComplete, setIsComplete] = useState(false);
@@ -925,9 +902,9 @@ export default FlashcardApp;
 //       console.log("🔥 Explicit LaTeX flag TRUE");
 //       return true;
 //     }
-    
+
 //     if (!content) return false;
-    
+
 //     // LaTeX pattern detection
 //     const latexPatterns = [
 //       /\\\(/,          // \(
@@ -947,7 +924,7 @@ export default FlashcardApp;
 //       /\^[{]?[^}]*[}]?/,   // superscript
 //       /_[{]?[^}]*[}]?/,    // subscript
 //     ];
-    
+
 //     const hasLatex = latexPatterns.some(pattern => pattern.test(content));
 //     if (hasLatex) {
 //       console.log("🔥 LaTeX patterns detected:", content.substring(0, 50));
@@ -957,22 +934,22 @@ export default FlashcardApp;
 
 //   useEffect(() => {
 //     if (!text) return;
-    
+
 //     const isLatexContent = detectLatex(text);
 //     console.log(`🔄 TypewriterText Animation:`);
 //     console.log(`   - isLatex prop: ${isLatex}`);
 //     console.log(`   - pattern detected: ${isLatexContent}`);
 //     console.log(`   - text: "${text.substring(0, 50)}..."`);
-    
+
 //     setDisplayText("");
 //     setIsComplete(false);
-    
+
 //     const timer = setTimeout(() => {
 //       // ALL content gets typewriter animation (including LaTeX)
 //       console.log("⌨️ STARTING FAST TYPEWRITER ANIMATION");
 //       let currentIndex = 0;
 //       const cleanText = text.replace(/<[^>]*>/g, ''); // Remove HTML tags for animation
-      
+
 //       const interval = setInterval(() => {
 //         if (currentIndex <= cleanText.length) {
 //           // For animation, show the clean text character by character
@@ -994,7 +971,7 @@ export default FlashcardApp;
 
 //   // CRITICAL: Determine final rendering mode based on content
 //   const isLatexContent = detectLatex(text);
-  
+
 //   if (isLatexContent) {
 //     console.log("📐 FINAL: MathJax render with typewriter animation");
 //     return displayText ? (
@@ -1025,7 +1002,7 @@ export default FlashcardApp;
 //     color: #8AB424;
 //     font-weight: bold;
 //   }
-  
+
 //   @keyframes blink {
 //     0%, 60% { opacity: 1; }
 //     61%, 100% { opacity: 0; }
@@ -1093,7 +1070,7 @@ export default FlashcardApp;
 //         const itemLatex = Boolean(item.is_latex);
 //         const luLatex = Boolean(lu.is_latex);
 //         const finalLatex = itemLatex || luLatex;
-        
+
 //         return {
 //           type: item.type,
 //           content: item.content,
@@ -1109,7 +1086,7 @@ export default FlashcardApp;
 //         const itemLatex = Boolean(item.is_latex);
 //         const luLatex = Boolean(lu.is_latex);
 //         const finalLatex = itemLatex || luLatex;
-        
+
 //         return {
 //           type: item.type,
 //           content: item.content,
@@ -1133,7 +1110,7 @@ export default FlashcardApp;
 //     };
 //   });
 //   const totalCards = flashcards.length;
-  
+
 //    // Initialize bookmarked cards based on API data
 //   useEffect(() => {
 //     if (isOpen && flashcards.length > 0) {
@@ -1277,12 +1254,12 @@ export default FlashcardApp;
 //       }, 500);
 //     }
 //   };
-  
+
 //   const toggleBookmark = async () => {
 //     const currentLu = lus[currentCard];
 //     console.log('Current LU data:', currentLu);
 //     console.log('Current card index:', currentCard);
-    
+
 //     if (!currentLu || !currentLu.lu_id) {
 //       console.error('No LU ID available for bookmark operation');
 //       console.error('Available fields:', Object.keys(currentLu || {}));
@@ -1291,10 +1268,10 @@ export default FlashcardApp;
 
 //     const isCurrentlyBookmarked = bookmarkedCards.has(currentCard);
 //     console.log('Is currently bookmarked:', isCurrentlyBookmarked);
-    
+
 //     // Store the original state before optimistic update
 //     const originalBookmarkedState = new Set(bookmarkedCards);
-    
+
 //     // Optimistically update UI
 //     const newBookmarked = new Set(bookmarkedCards);
 //     if (isCurrentlyBookmarked) {
@@ -1304,7 +1281,7 @@ export default FlashcardApp;
 //       newBookmarked.add(currentCard);
 //       console.log('Adding bookmark - UI updated optimistically');
 //     }
-    
+
 //     // Update the state immediately
 //     setBookmarkedCards(newBookmarked);
 //     console.log('Updated bookmarked cards:', newBookmarked);
@@ -1395,7 +1372,7 @@ export default FlashcardApp;
 //                 </div>
 //               </div>
 //             )}
-            
+
 //             {/* Previous Card (Background) */}
 //             {currentCard > 0 && (
 //               <div
@@ -1449,7 +1426,7 @@ export default FlashcardApp;
 //                 </div>
 //               </div>
 //             )}
-            
+
 //             {/* Main Current Card */}
 //             <div
 //               className={`enhanced-flashcard-main ${
@@ -1575,7 +1552,7 @@ export default FlashcardApp;
 //                                         width={0} // Set to 0 for auto sizing
 //           height={0} // Set to 0 for auto sizing
 //           sizes="100vw" // Tell Next.js about responsive behavior
-//           style={{ 
+//           style={{
 //             width: "100%", // Auto width
 //             height: "auto", // Auto height
 //             // maxWidth: "400px", // Maximum width constraint
@@ -1583,7 +1560,7 @@ export default FlashcardApp;
 //             // borderRadius: "8px",
 //             // boxShadow: "0 2px 8px rgba(0,0,0,0.1)"
 //           }}
-          
+
 //           unoptimized
 //                                         alt="Formula Image"
 //                                       />
@@ -1654,7 +1631,7 @@ export default FlashcardApp;
 //                                  width={0} // Set to 0 for auto sizing
 //           height={0} // Set to 0 for auto sizing
 //           sizes="100vw" // Tell Next.js about responsive behavior
-//           style={{ 
+//           style={{
 //             width: "100%", // Auto width
 //             height: "auto", // Auto height
 //             marginTop: "20px",
@@ -1663,7 +1640,7 @@ export default FlashcardApp;
 //             // borderRadius: "8px",
 //             // boxShadow: "0 2px 8px rgba(0,0,0,0.1)"
 //           }}
-          
+
 //           unoptimized
 //                                 alt="Example Image"
 //                               />
