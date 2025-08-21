@@ -58,7 +58,7 @@ const RevisionZone = ({
   subjectList,
   chapterList,
   setRstudentRecall,
-  setUserData
+  setUserData,
 }) => {
   const router = useRouter();
   const [isLoader, setIsLoader] = useState(false);
@@ -124,7 +124,6 @@ const RevisionZone = ({
     return () => clearInterval(interval);
   }, [showPlanPopup]);
 
-
   useEffect(() => {
     const getUserData = () => {
       setIsLoader(true);
@@ -164,7 +163,6 @@ const RevisionZone = ({
     }
   };
 
-  
   const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } =
     useVasSubscriptionPay({
       onSuccess: () => {
@@ -189,14 +187,13 @@ const RevisionZone = ({
 
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
-      setShowFlashcard(false)
+      setShowFlashcard(false);
       setReCallUserData((prev) => (prev === 1 ? 0 : 1));
       setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
       setIsSubscriptionsPopup(false);
       setPlanData(plan);
 
       setSubscribeSuccessfulPopup(true);
-      
     },
     onError: (msg, endpoint, param = null) => {
       // showApiError(endpoint, msg, param);
@@ -257,7 +254,7 @@ const RevisionZone = ({
 
   const handleGoBack = () => {
     setIsLoader(true);
-    router.push('/student/prepare');
+    router.push("/student/prepare");
   };
 
   const handlePlanSelect = (plan) => {
@@ -279,12 +276,12 @@ const RevisionZone = ({
       setSelectedPlan(highestPlan);
 
       // B2C user without valid plan - show appropriate popup based on subscription status
-    if (userData?.subscription_id == null) {
-      setFreeTrialBtcNew1(true);
-    } else {
-      setIsSubscriptionEndedPopUp(true);
-    }
-      
+      if (userData?.subscription_id == null) {
+        setFreeTrialBtcNew1(true);
+      } else {
+        setIsSubscriptionEndedPopUp(true);
+      }
+
       // setIsSubscriptionsPopup(true);
       return; // Exit early, don't proceed with test creation
     }
@@ -538,17 +535,19 @@ const RevisionZone = ({
 
         if (!feedbackData || feedbackData.length < 1) {
           // setIsLoader(true);
-        // Start quiz directly - navigate to revision test
-        const chapterData = chapterList.find((ch) => ch.chapter_id === sectionId);
-        const actualSectionId = sectionId;
-        
-        router.push(
-          `/student/revisiontest?revid=${rev_id}&section_id=${actualSectionId}&review_name=${review_name}&subject_name=${encodeURIComponent(
-            subjectName
-          )}`
-        );
-        return; // Exit early, don't show flashcard
-      }
+          // Start quiz directly - navigate to revision test
+          const chapterData = chapterList.find(
+            (ch) => ch.chapter_id === sectionId
+          );
+          const actualSectionId = sectionId;
+
+          router.push(
+            `/student/revisiontest?revid=${rev_id}&section_id=${actualSectionId}&review_name=${review_name}&subject_name=${encodeURIComponent(
+              subjectName
+            )}`
+          );
+          return; // Exit early, don't show flashcard
+        }
         // Store the current revision data
         setCurrentRevId(rev_id);
         setCurrentSectionId(sectionId);
@@ -563,7 +562,7 @@ const RevisionZone = ({
       console.error("Error fetching revision feedback:", err);
       // Optionally show error
       // showApiError("/studentapis/rfeedback", err);
-    } 
+    }
   };
 
   // fetchRevisionFeedback();
@@ -611,8 +610,13 @@ const RevisionZone = ({
               className="revision-create-btn"
               onClick={handleCreateRevisionTest}
             >
-               <Image src={NewRevisionAdd} alt="New Revision Icon"  width={20} height={20} />
-               Create New Revision Test
+              <Image
+                src={NewRevisionAdd}
+                alt="New Revision Icon"
+                width={20}
+                height={20}
+              />
+              Create New Revision Test
             </button>
           )}
         </div>
@@ -624,38 +628,39 @@ const RevisionZone = ({
                   console.log("Test data:", test), // Debugging line
                   (
                     <div key={test.rev_id} className="revision-test-card">
-                      
                       <div>
-                      <div className="revision-test-header">
-                        <Image
-                          src={getRevisionIcon(
-                            test.is_open,
-                            test.session_status
-                          )}
-                          alt="Revision Icon"
-                          className="revision-header-icon"
-                        />
-                        <div className="revision-test-info">
-                          <h3 className="revision-test-title">
-                            {test.test_name}
-                          </h3>
-                          {/* <p className="revision-test-subtitle">
+                        <div className="revision-test-header">
+                          <Image
+                            src={getRevisionIcon(
+                              test.is_open,
+                              test.session_status
+                            )}
+                            alt="Revision Icon"
+                            className="revision-header-icon"
+                          />
+                          <div className="revision-test-info">
+                            <h3 className="revision-test-title">
+                              {test.test_name}
+                            </h3>
+                            {/* <p className="revision-test-subtitle">
                             {test.is_open == false ||
                             test.session_status == "active"
                               ? "Assigned on: 12 Aug 20225"
                               : "Submitted on: 12 Aug 20225"}
                           </p> */}
 
-                          <p className="revision-test-subtitle">
-                            {test.is_open == false ||
-                            test.session_status == "active"
-                              ? `Assigned on: ${formatDate(test.assigned_at)}`
-                              : `Submitted on: ${formatDate(test.assigned_at)}`}
-                          </p>
-                        </div>
-                        {/* Conditional rendering based on status */}
-                        {(test.is_open == true ||
-                          test.session_status == "completed") && (
+                            <p className="revision-test-subtitle">
+                              {test.is_open == false ||
+                              test.session_status == "active"
+                                ? `Assigned on: ${formatDate(test.assigned_at)}`
+                                : `Submitted on: ${formatDate(
+                                    test.assigned_at
+                                  )}`}
+                            </p>
+                          </div>
+                          {/* Conditional rendering based on status */}
+                          {(test.is_open == true &&
+                            test.session_status == "completed") && (
                             <div className="revision-accuracy-percentage">
                               <span className="revision-accuracy-percentage-txt">
                                 {test.total_questions > 0
@@ -679,25 +684,25 @@ const RevisionZone = ({
                               </p>
                             </div>
                           )}
-                        {test.is_open == true &&
-                          test.session_status == "active" && (
-                            <button className="revision-play-icon">
-                              <FaPause />
-                            </button>
-                          )}
-                      </div>
-                      <div className="revision-topics-list">
-                        {test.chapter_names.map((topic, index) => (
-                          <div key={index} className="revision-topic-item">
-                            <Image
-                              src={RaiseBook}
-                              alt="Raise Book Icon"
-                              className="revision-topic-icon"
-                            />
-                            <span>{topic}</span>
-                          </div>
-                        ))}
-                      </div>
+                          {test.is_open == true &&
+                            test.session_status == "active" && (
+                              <button className="revision-play-icon">
+                                <FaPause />
+                              </button>
+                            )}
+                        </div>
+                        <div className="revision-topics-list">
+                          {test.chapter_names.map((topic, index) => (
+                            <div key={index} className="revision-topic-item">
+                              <Image
+                                src={RaiseBook}
+                                alt="Raise Book Icon"
+                                className="revision-topic-icon"
+                              />
+                              <span>{topic}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
 
                       <div className="revision-action-buttons">
@@ -742,74 +747,76 @@ const RevisionZone = ({
                   className="revision-test-card"
                 >
                   <div>
-                  <div className="revision-test-header">
-                    <Image
-                      src={getRevisionIcon(test.is_open, test.session_status)}
-                      alt="Revision Icon"
-                      className="revision-header-icon"
-                    />
-                    <div className="revision-test-info">
-                      <h3 className="revision-test-title">
-                        {test.test_name || test.title}
-                      </h3>
-                      {/* <p className="revision-test-subtitle">
+                    <div className="revision-test-header">
+                      <Image
+                        src={getRevisionIcon(test.is_open, test.session_status)}
+                        alt="Revision Icon"
+                        className="revision-header-icon"
+                      />
+                      <div className="revision-test-info">
+                        <h3 className="revision-test-title">
+                          {test.test_name || test.title}
+                        </h3>
+                        {/* <p className="revision-test-subtitle">
                         Assigned on: 12 Aug 2025
 
                       </p> */}
 
-                      <p className="revision-test-subtitle">
-                        {test.is_open == false ||
-                        test.session_status == "active"
-                          ? `Assigned on: ${formatDate(test.assigned_at)}`
-                          : `Submitted on: ${formatDate(test.assigned_at)}`}
-                      </p>
-                    </div>
-                    {/* Show accuracy for teacher assigned tests */}
-                    {test.is_open === true &&
-                      test.session_status == "completed" && (
-                        <div className="revision-accuracy-percentage">
-                          <span className="revision-accuracy-percentage-txt">
-                            {test.total_questions > 0
-                              ? Math.round(
-                                  (test.total_correct / test.total_questions) *
-                                    100
-                                )
-                              : test.accuracy || 0}
-                            %
-                          </span>
-                          <p
-                            style={{
-                              fontSize: "12px",
-                              color: "#7CB342",
-                              fontWeight: "600",
-                              margin: "0",
-                            }}
-                          >
-                            Accuracy
-                          </p>
-                        </div>
-                      )}
+                        <p className="revision-test-subtitle">
+                          {test.is_open == false ||
+                          test.session_status == "active"
+                            ? `Assigned on: ${formatDate(test.assigned_at)}`
+                            : `Submitted on: ${formatDate(test.assigned_at)}`}
+                        </p>
+                      </div>
+                      {/* Show accuracy for teacher assigned tests */}
+                      {test.is_open === true &&
+                        test.session_status == "completed" && (
+                          <div className="revision-accuracy-percentage">
+                            <span className="revision-accuracy-percentage-txt">
+                              {test.total_questions > 0
+                                ? Math.round(
+                                    (test.total_correct /
+                                      test.total_questions) *
+                                      100
+                                  )
+                                : test.accuracy || 0}
+                              %
+                            </span>
+                            <p
+                              style={{
+                                fontSize: "12px",
+                                color: "#7CB342",
+                                fontWeight: "600",
+                                margin: "0",
+                              }}
+                            >
+                              Accuracy
+                            </p>
+                          </div>
+                        )}
 
-                      {test.is_open === true && test.session_status == "active" && (
-                    <button className="revision-play-icon">
-                      <FaPause />
-                    </button>
-                  )}
-                  </div>
-                  <div className="revision-topics-list">
-                    {(test.chapter_names || test.topics || []).map(
-                      (topic, index) => (
-                        <div key={index} className="revision-topic-item">
-                          <Image
-                            src={RaiseBook}
-                            alt="Raise Book Icon"
-                            className="revision-topic-icon"
-                          />
-                          <span>{topic}</span>
-                        </div>
-                      )
-                    )}
-                  </div>
+                      {test.is_open === true &&
+                        test.session_status == "active" && (
+                          <button className="revision-play-icon">
+                            <FaPause />
+                          </button>
+                        )}
+                    </div>
+                    <div className="revision-topics-list">
+                      {(test.chapter_names || test.topics || []).map(
+                        (topic, index) => (
+                          <div key={index} className="revision-topic-item">
+                            <Image
+                              src={RaiseBook}
+                              alt="Raise Book Icon"
+                              className="revision-topic-icon"
+                            />
+                            <span>{topic}</span>
+                          </div>
+                        )
+                      )}
+                    </div>
                   </div>
 
                   <div className="revision-action-buttons">
@@ -858,66 +865,67 @@ const RevisionZone = ({
           myRevisionTests.length > 0 ? (
             myRevisionTests.map((test) => (
               <div key={test.rev_id} className="revision-test-card">
-                
                 <div>
-                <div className="revision-test-header">
-                  <Image
-                    src={getRevisionIcon(test.is_open, test.session_status)}
-                    alt="Revision Icon"
-                    className="revision-header-icon"
-                  />
-                  <div className="revision-test-info">
-                    <h3 className="revision-test-title">{test.test_name}</h3>
-                    <p className="revision-test-subtitle">
-                      {test.is_open == false || test.session_status == "active"
-                        ? `Created on: ${formatDate(test.assigned_at)}`
-                        : `Submitted on: ${formatDate(test.assigned_at)}`}
-                    </p>
-                  </div>
-                  {/* Conditional rendering based on status */}
-
-                  {test.is_open === true &&
-                    test.session_status == "completed" && (
-                      <div className="revision-accuracy-percentage">
-                        <span className="revision-accuracy-percentage-txt">
-                          {test.total_questions > 0
-                            ? Math.round(
-                                (test.total_correct / test.total_questions) *
-                                  100
-                              )
-                            : 0}
-                          %
-                        </span>
-                        <p
-                          style={{
-                            fontSize: "12px",
-                            color: "#7CB342",
-                            fontWeight: "600",
-                            margin: "0",
-                          }}
-                        >
-                          Accuracy
-                        </p>
-                      </div>
-                    )}
-                  {test.is_open === true && test.session_status == "active" && (
-                    <button className="revision-play-icon">
-                      <FaPause />
-                    </button>
-                  )}
-                </div>
-                <div className="revision-topics-list">
-                  {test.chapter_names.map((topic, index) => (
-                    <div key={index} className="revision-topic-item">
-                      <Image
-                        src={RaiseBook}
-                        alt="Raise Book Icon"
-                        className="revision-topic-icon"
-                      />
-                      <span>{topic}</span>
+                  <div className="revision-test-header">
+                    <Image
+                      src={getRevisionIcon(test.is_open, test.session_status)}
+                      alt="Revision Icon"
+                      className="revision-header-icon"
+                    />
+                    <div className="revision-test-info">
+                      <h3 className="revision-test-title">{test.test_name}</h3>
+                      <p className="revision-test-subtitle">
+                        {test.is_open == false ||
+                        test.session_status == "active"
+                          ? `Created on: ${formatDate(test.assigned_at)}`
+                          : `Submitted on: ${formatDate(test.assigned_at)}`}
+                      </p>
                     </div>
-                  ))}
-                </div>
+                    {/* Conditional rendering based on status */}
+
+                    {test.is_open === true &&
+                      test.session_status == "completed" && (
+                        <div className="revision-accuracy-percentage">
+                          <span className="revision-accuracy-percentage-txt">
+                            {test.total_questions > 0
+                              ? Math.round(
+                                  (test.total_correct / test.total_questions) *
+                                    100
+                                )
+                              : 0}
+                            %
+                          </span>
+                          <p
+                            style={{
+                              fontSize: "12px",
+                              color: "#7CB342",
+                              fontWeight: "600",
+                              margin: "0",
+                            }}
+                          >
+                            Accuracy
+                          </p>
+                        </div>
+                      )}
+                    {test.is_open === true &&
+                      test.session_status == "active" && (
+                        <button className="revision-play-icon">
+                          <FaPause />
+                        </button>
+                      )}
+                  </div>
+                  <div className="revision-topics-list">
+                    {test.chapter_names.map((topic, index) => (
+                      <div key={index} className="revision-topic-item">
+                        <Image
+                          src={RaiseBook}
+                          alt="Raise Book Icon"
+                          className="revision-topic-icon"
+                        />
+                        <span>{topic}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
                 <div className="revision-action-buttons">
                   {getActionButtons(
@@ -1021,7 +1029,8 @@ const RevisionZone = ({
                       (ch) => ch.id === chapter.id
                     );
                     // const isDisabled = !isSelected && selectedChapters.length >= 3;
-                    const maxChapters = (userData?.is_b2c && userData?.free) ? 1 : 3;
+                    const maxChapters =
+                      userData?.is_b2c && userData?.free ? 1 : 3;
                     const isDisabled =
                       !isSelected && selectedChapters.length >= maxChapters;
 
