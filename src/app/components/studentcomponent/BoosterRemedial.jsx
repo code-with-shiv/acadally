@@ -2072,8 +2072,17 @@ router.push(url);
             className={paaData?.data?.version == 2 ? "v2-btn-rgt" : "btn-rgt"}
             // onClick={handleBoostClick}
             // onClick={()=>{fetchStudentBookmarks(flashCardLuid,true)}}
-            onClick={() => {
-  flashCardLuid ? fetchStudentBookmarks([flashCardLuid], true) : handleBoostClick();
+    //         onClick={() => {
+    //   flashCardLuid ? fetchStudentBookmarks([flashCardLuid], true) : handleBoostClick();
+    // }}
+    onClick={() => {
+  paaData?.data?.version == 1 ? (
+    // Version 1: Use flashCardLuid if available, otherwise boost
+    flashCardLuid ? fetchStudentBookmarks([flashCardLuid], true) : handleBoostClick()
+  ) : (
+    // Version 2: Use full lu_list if available, otherwise boost
+    paaData?.data?.lu_list?.length > 0 ? fetchStudentBookmarks(paaData?.data?.lu_list, true) : handleBoostClick()
+  )
 }}
           >
             {paaData?.data?.version == 2 ? "Boost to Mastery" : "Boost"}
