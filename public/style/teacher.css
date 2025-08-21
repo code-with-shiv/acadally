@@ -4535,7 +4535,7 @@ mjx-mtd {
 
 .revision-filters {
   display: flex;
-  gap: 16px;
+  gap: 10px;
   align-items: center;
 }
 
@@ -5222,19 +5222,21 @@ mjx-mtd {
 }
 
 .filter-btn-green.active {
-  border: 1px solid #9DCA45;
-  color: #9DCA45;
-  background-color: #FFFFFF;
+  color: #FFFFFF;
+  background-color: #598602;
   box-shadow: 0 2px 8px rgba(159, 202, 69, 0.3);
   transform: translateY(-1px);
 }
 
 .filter-btn-blue.active {
-  border: 1px solid #3EA8FF;
-  color: #3EA8FF;
-  background-color: #FFFFFF;
+  color: #ffffff;
+  background-color: #0070cc;
   box-shadow: 0 2px 8px rgba(62, 168, 255, 0.3);
   transform: translateY(-1px);
+}
+.question-content span{
+  font-size: 16px;
+  font-weight: 600;
 }
 
 

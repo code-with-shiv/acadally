@@ -142,9 +142,9 @@ const RevisionQuestion = () => {
                                             {revisionTestData.meta?.basic_questions_count || 0} Basic
                                         </button>
                                         <button 
-                                            className={`filter-btn-blue ${selectedDifficultyFilter === 'advance' ? 'active' : ''}`} 
+                                            className={`filter-btn-blue ${selectedDifficultyFilter === 'advanced' ? 'active' : ''}`} 
                                             style={{padding:'5px 10px'}}
-                                            onClick={() => handleDifficultyFilterClick('advance')}
+                                            onClick={() => handleDifficultyFilterClick('advanced')}
                                         >
                                             {revisionTestData.meta?.advance_questions_count || 0} Advanced
                                         </button>
@@ -167,7 +167,7 @@ const RevisionQuestion = () => {
                             </div>
 
                             <div className="dfjs" style={{marginBottom:'20px'}}>
-                                <h3 className="subSection-title">Question List </h3>
+                                {/* <h3 className="subSection-title">Question List </h3> */}
                                 <div className="subSection-title">
                                     Displaying {getFilteredQuestions().length}/{revisionTestData.meta?.total_question_count }  Questions
                                 </div>
@@ -206,7 +206,21 @@ const RevisionQuestion = () => {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="question" style={{ margin: "15px 0px" }}>
+
+                                         <div className="question-summary-content">
+                                            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                                            <div
+                                                className="question-number"
+                                                style={{
+                                                fontWeight: 700,
+                                                color: '#222',
+                                                minWidth: 28,
+                                                textAlign: 'right'
+                                                }}
+                                            >
+                                                {index + 1}.
+                                            </div>
+                                        <div className="question">
                                             {item.question_text?.map((qItem, qIdx) =>
                                                 qItem.type === "text" && qItem.content ? (
                                                     <MathJax
@@ -230,6 +244,10 @@ const RevisionQuestion = () => {
                                                 ) : null
                                             )}
                                         </div>
+                                        </div>
+                                        </div>
+
+
                                         <div className="options-grid">
                                             {item.options?.map((optionArr, optIdx) => (
                                                 <div

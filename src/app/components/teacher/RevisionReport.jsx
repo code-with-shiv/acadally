@@ -209,6 +209,8 @@ const RevisionReport = () => {
                     setTimeout(() => {
                         setShowReminderPopup(false);
                         setReminderSuccess(false);
+                        // Refresh the report data after successful reminder
+                        fetchReportData(revisionTestId, sectionId);
                     }, 1500);
                 } else {
                     setShowReminderPopup(false);
@@ -253,8 +255,7 @@ const RevisionReport = () => {
 
             <div className="reportpercent-main-container">
                 <div className="reportpercent-two-container">
-                    <div className="reportpercentbg2"
-                        style={{cursor:'pointer'}} >
+                    <div className="reportpercentbg2">
                         <div className='metric-title-container'>
                             <span className='metric-title'>Completion</span>
                             <div className="tch_repo_tooltip-container">
@@ -281,8 +282,7 @@ const RevisionReport = () => {
                         </div>
                     </div>
 
-                    <div className="reportpercentbg3" 
-                        style={{ cursor: 'pointer' }}>
+                    <div className="reportpercentbg3">
                         <div className='metric-title-container'>
                             <span className='metric-title'>Accuracy</span>
                             <div className="tch_repo_tooltip-container">
@@ -301,8 +301,7 @@ const RevisionReport = () => {
                     </div>            
                 </div>
 
-                <div className="reportpercentbg1" 
-                    style={{cursor:'pointer'}} >
+                <div className="reportpercentbg1">
                     <div className='metric-title-container'>
                         <span className='metric-title'>Action Required</span>
                     </div>
@@ -316,7 +315,17 @@ const RevisionReport = () => {
                             </span> {" "}
                              haven&apos;t attempted the assessment
                         </p>
-                        <button className="modal-yes-button" onClick={() => setShowReminderPopup(true)}>Send  Reminder</button> 
+                        <button 
+                            className="modal-yes-button" 
+                            onClick={() => setShowReminderPopup(true)}
+                            disabled={!reportData?.nudge_info?.can_nudge}
+                            style={{ 
+                                opacity: reportData?.nudge_info?.can_nudge ? 1 : 0.5,
+                                cursor: reportData?.nudge_info?.can_nudge ? 'pointer' : 'not-allowed'
+                            }}
+                        >
+                            Send  Reminder
+                        </button> 
                     </div>
                 </div>
             </div>
@@ -495,7 +504,10 @@ const RevisionReport = () => {
                 <div className="success-popup-content" style={{ padding: '32px 24px 24px 24px', textAlign: 'center' }}>
                     <h3 style={{ color: '#222', fontWeight: 600, fontSize: '22px', margin: '0px' }}>Send Reminder?</h3>
                     <p style={{ color: '#5E5E5E', fontSize: '16px', margin: '0px' }}>
-                        You can only send a reminder once every 48 hours. The last reminder was sent on: {formatNudgeDate(reportData?.nudge_info?.last_nudge)}
+                        You can only send a reminder once every 48 hours.
+                        {reportData?.nudge_info?.last_nudge && (
+                            <> The last reminder was sent on: {formatNudgeDate(reportData?.nudge_info?.last_nudge)}</>
+                        )}
                     </p>
                     
                     <div style={{ display: 'flex', justifyContent: 'center', gap: '15px' }}>
@@ -517,7 +529,7 @@ const RevisionReport = () => {
                     </button>
                     </div>
                     {reminderSuccess && (
-                    <div style={{ color: '#24AD60', marginTop: '16px', fontWeight: 600 }}>
+                    <div style={{ color: '#24AD60', marginTop: '10px', fontWeight: 600 }}>
                         Reminder sent successfully!
                     </div>
                     )}
