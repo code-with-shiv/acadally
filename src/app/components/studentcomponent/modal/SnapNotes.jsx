@@ -114,8 +114,8 @@ const [selectedMedia, setSelectedMedia] = useState(null);
       <button
         className={
           paaData?.data?.version == 2
-            ? "v2-btn-rgt understood-btn"
-            : "btn-rgt understood-btn"
+            ? "Booster-start-btn-mastery"
+            : "Booster-start-btn"
         }
         onClick={() => {
           // fetchStudentBookmarks(paaData?.data?.lu_list);
@@ -129,7 +129,7 @@ const [selectedMedia, setSelectedMedia] = useState(null);
     ) : (
       !(quizlength < 1 && paaData?.data?.version === 2) && (
         <button
-          className="understood-btn"
+          className="Booster-start-btn"
           onClick={() => {
             handleBoostClickpopup();
             // Optionally close the current modal

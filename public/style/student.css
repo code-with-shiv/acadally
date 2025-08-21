@@ -817,6 +817,7 @@ button.navLink {
 }
 
 .Booster-start-btn,
+.Booster-start-btn-mastery,
 .understood-btn {
     background-color: #ff8a00;
     color: #fff;
@@ -835,6 +836,10 @@ button.navLink {
 .Booster-start-btn {
     background-color: #3EA8FF;
     border-bottom: 4px solid #C6E4FD;
+}
+.Booster-start-btn-mastery{
+    background-color: #24ad60;
+    border-bottom: 4px solid #07803C;
 }
 
 .gem-btn {
