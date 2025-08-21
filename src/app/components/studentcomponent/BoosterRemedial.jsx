@@ -562,6 +562,7 @@ const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } = useVasSub
       }
     }
   }, []);
+
   const handleJourney = () => {
     setIsloader(true);
     if (homeId == 1) {
@@ -634,10 +635,18 @@ router.push(url);
 
   useEffect(() => {
     // Clear timer if timeLeft is 0 or less
+    // if (timeLeft <= 0) {
+    //   setInfoCoin(false); // Close timer popup
+    //   return;
+    // }
+
+    if (timeLeft <= 0 || !infoCoin) {
     if (timeLeft <= 0) {
-      setInfoCoin(false); // Close timer popup
-      return;
+      setInfoCoin(false);
     }
+    return;
+  }
+
     const timerId = setInterval(() => {
       setTimeLeft((prev) => {
         const newTime = prev - 1;
@@ -703,7 +712,7 @@ router.push(url);
     }, 1000);
 
     return () => clearInterval(timerId);
-  }, [timeLeft, paaData?.data]); // Added paaData as dependency
+  }, [timeLeft, paaData?.data,infoCoin]); // Added paaData as dependency
   return (
     <div
       className={
@@ -2062,16 +2071,22 @@ router.push(url);
           <button
             className={paaData?.data?.version == 2 ? "v2-btn-rgt" : "btn-rgt"}
             // onClick={handleBoostClick}
-            onClick={()=>{fetchStudentBookmarks(flashCardLuid,true)}}
+            // onClick={()=>{fetchStudentBookmarks(flashCardLuid,true)}}
+            onClick={() => {
+  flashCardLuid ? fetchStudentBookmarks([flashCardLuid], true) : handleBoostClick();
+}}
           >
             {paaData?.data?.version == 2 ? "Boost to Mastery" : "Boost"}
           </button>
         ) : (
           !(quizlength < 1 && paaData?.data?.version === 2) && (
             // <button className="btn-rgt" onClick={handleBoostClickpopup}>
-            <button className="btn-rgt" 
+            <button className="btn-rgt"
             // onClick={handleBoostClickpopup}
-            onClick={()=>{fetchStudentBookmarks(flashCardLuid,true)}}
+            // onClick={()=>{fetchStudentBookmarks(flashCardLuid,true)}}
+            onClick={() => {
+  flashCardLuid ? fetchStudentBookmarks([flashCardLuid], true) : handleBoostClickpopup();
+}}
             // onClick={()=>{fetchStudentBookmarks(paaData?.data?.lu_list,true)}}
             // flashCardLuid
             >

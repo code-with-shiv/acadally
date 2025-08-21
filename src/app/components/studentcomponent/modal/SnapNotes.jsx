@@ -709,9 +709,17 @@ useEffect(() => {
                                     >
                                       <Image
                                         src={fItem.content}
-                                        width={200}
-                                        height={200}
-                                        style={{ marginTop: "20px" }}
+                                        width={0}
+                                        height={0}
+                                        sizes="100vw"
+                                        style={{
+                                          width: "auto", // Auto width based on natural dimensions
+                                          height: "auto", // Auto height based on natural dimensions
+                                          maxWidth: "300px", // Maximum width constraint
+                                          maxHeight: "300px", // Maximum height constraint
+                                          marginTop: "20px",
+                                        }}
+                                        unoptimized
                                         alt="Formula Image"
                                       />
                                     </div>
