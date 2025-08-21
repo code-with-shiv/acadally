@@ -827,7 +827,7 @@ button.navLink {
     padding: 10px;
     border-radius: 10px;
     cursor: pointer;
-    width: 70%;
+    width: 100%;
     font-size: 18px;
     font-weight: 700;
     text-decoration: none;
@@ -8042,7 +8042,7 @@ mjx-msqrt * {
 
 .enhanced-flashcard-content-submit {
     padding: 20px;
-    height: calc(100% - 170px);
+    height: calc(100% - 180px);
     overflow-y: auto;
 }
 
