@@ -1693,6 +1693,8 @@ router.push(url);
             {/* {resourceData?.data[0]?.is_valid_plan == true && ( */}
             {/* {resourceData?.data[0]?.video_count > 0 &&
               resourceData?.data[0]?.is_valid_plan && ( */}
+
+              {resourceData?.data[0]?.video_count > 0 && (
                 <div className="resourcesContainerTopic">
                   <div style={{ display: "flex", alignItems: "center" }}>
                     <Image
@@ -1751,6 +1753,7 @@ router.push(url);
                     </div>
                   </div>
                 </div>
+              )}
               {/* )} */}
 
 

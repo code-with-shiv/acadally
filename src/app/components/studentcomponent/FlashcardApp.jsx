@@ -49,6 +49,7 @@ const FlashcardApp = ({
   setFreeTrialBtcNew1,
   setIsSubscriptionEndedPopUp,
   setShowUpgradePopup,
+  testText = "Start Test",
 }) => {
   const router = useRouter();
   const flashcardContentRef = useRef(null);
@@ -537,7 +538,16 @@ const FlashcardApp = ({
                 </button>
               </div>
 
-              <div className="enhanced-flashcard-content">
+              <div 
+              // className="enhanced-flashcard-content"
+              className={`${
+    // Check if both previous and next buttons are not available AND no start test button
+    // (currentCard === 0 && currentCard === totalCards - 1) || 
+    (currentCard === 0 && currentCard === totalCards - 1 && hideStartTest)
+      ? "enhanced-flashcard-content-nobutton" 
+      : "enhanced-flashcard-content"
+  }`}
+              >
                 <div className="enhanced-flashcard-progress-section">
                   <div className="enhanced-flashcard-progress-info">
                     <div className="enhanced-flashcard-counter">
@@ -767,7 +777,7 @@ const FlashcardApp = ({
               {/* Navigation */}
               <div className="enhanced-flashcard-navigation">
 
-                {!(currentCard === 0 || isAnimating) && (
+                {!(currentCard === 0 || isAnimating) ? (
                 <button
                   onClick={handlePrevious}
                   disabled={currentCard === 0 || isAnimating}
@@ -775,19 +785,19 @@ const FlashcardApp = ({
                 >
                   <FiArrowLeft />
                 </button>
-                )}
+                ):<div></div>}
 
-                {!hideStartTest && (
+                {(!hideStartTest && testText !== "review") && (
                   <button
                     className="understood-btn"
                     style={{ width: "70%" }}
                     onClick={handleStartTest}
                   >
-                    Start Test
+                    {testText}
                   </button>
                 )}
 
-{!(currentCard === totalCards - 1 || isAnimating) && (
+{!(currentCard === totalCards - 1 || isAnimating) ? (
                 <button
                   onClick={handleNext}
                   disabled={currentCard === totalCards - 1 || isAnimating}
@@ -795,7 +805,7 @@ const FlashcardApp = ({
                 >
                   <FiArrowRight />
                 </button>
-)}
+):<div></div>}
               </div>
             </div>
           </div>
