@@ -827,7 +827,7 @@ button.navLink {
     padding: 10px;
     border-radius: 10px;
     cursor: pointer;
-    width: 100%;
+    width: 70%;
     font-size: 18px;
     font-weight: 700;
     text-decoration: none;
@@ -7420,8 +7420,18 @@ width: 170px;
     align-items: center;
     flex-direction: column;
     gap: 5px;
+    padding-right: 10px;
     padding-left: 10px;
-    border-left: 2px solid #D1D1D1;
+    border-right: 2px solid #D1D1D1;
+}
+
+.revision-accuracy-percentage-openflashcard {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 5px;
+    padding-left: 10px;
+    /* border-right: 2px solid #D1D1D1; */
 }
 
 .revision-accuracy-percentage-txt {
@@ -8022,6 +8032,21 @@ mjx-msqrt {
 mjx-msqrt * {
     font-family: MJXZERO, MJXTEX !important;
 }
+
+
+.enhanced-flashcard-content-nobutton {
+    padding: 20px;
+    height: calc(100% - 80px);
+    overflow-y: auto;
+}
+
+.enhanced-flashcard-content-submit {
+    padding: 20px;
+    height: calc(100% - 170px);
+    overflow-y: auto;
+}
+
+
 /* ================================================= */
 /* ----------------- Responsive Page --------------- */
 /* ================================================= */

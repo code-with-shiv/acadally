@@ -19,6 +19,7 @@ import studentchemistry from "../../../../public/images/studentimg/studentchemis
 import studentchemistrygrey from "../../../../public/images/studentimg/studentchemistrygrey.svg";
 import studentphysics from "../../../../public/images/studentimg/studentphysics.svg";
 import studentphysicsgrey from "../../../../public/images/studentimg/studentphysicsgrey.svg";
+import reviewflashcard from "../../../../public/images/studentimg/reviewflashcard.svg";
 import NewRevisionAdd from "../../../../public/images/studentimg/newRevisionAdd.svg";
 import { useRouter, useSearchParams } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
@@ -71,6 +72,7 @@ const RevisionZone = ({
   const [selectedChapters, setSelectedChapters] = useState([]);
   const [rFeedbackData, setRfeedbackData] = useState([]);
   const [showFlashcard, setShowFlashcard] = useState(false);
+  const [testText, setTestText] = useState("Start Test");
   const [currentRevId, setCurrentRevId] = useState(null); // Add this
   const [currentSectionId, setCurrentSectionId] = useState(null);
   const [reviewSubjectName, setReviewSubjectName] = useState("");
@@ -420,17 +422,28 @@ const RevisionZone = ({
     // Get subject name from chapter list
     const subjectName = chapterData?.subject_name || "";
 
-    if (is_open !== null && session_status !== null) {
+    if(is_open !== null && session_status !== null) {
       if (is_open === true && session_status == "active") {
         return (
           <button
             className="revision-btn"
-            onClick={() => {
-              setIsLoader(true);
-              router.push(
-                `/student/revisiontest?revid=${rev_id}&section_id=${sectionId}&review_name=${review_name}&subject_name=${encodeURIComponent(
-                  subjectName
-                )}`
+            // onClick={() => {
+            //   setIsLoader(true);
+            //   router.push(
+            //     `/student/revisiontest?revid=${rev_id}&section_id=${sectionId}&review_name=${review_name}&subject_name=${encodeURIComponent(
+            //       subjectName
+            //     )}`
+            //   );
+            // }}
+             onClick={() => {
+              fetchRevisionFeedback(
+                courseId,
+                sectionId,
+                rev_id,
+                review_name,
+                subjectName,
+                chapterIdsString,
+                "Resume Test"
               );
             }}
           >
@@ -466,7 +479,8 @@ const RevisionZone = ({
                 rev_id,
                 review_name,
                 subjectName,
-                chapterIdsString
+                chapterIdsString,
+                 "Start Test"
               );
             }}
           >
@@ -521,7 +535,8 @@ const RevisionZone = ({
     rev_id,
     review_name,
     subjectName,
-    chapterIdsString
+    chapterIdsString,
+    testtext= "Start Test"
   ) => {
     setIsLoader(true);
     try {
@@ -552,6 +567,7 @@ const RevisionZone = ({
         setCurrentRevId(rev_id);
         setCurrentSectionId(sectionId);
         setRfeedbackData(feedbackData);
+        setTestText(testtext);
         setShowFlashcard(true);
         setReviewSubjectName(subjectName);
         setReviewchapterName(review_name);
@@ -661,6 +677,7 @@ const RevisionZone = ({
                           {/* Conditional rendering based on status */}
                           {(test.is_open == true &&
                             test.session_status == "completed") && (
+                              <>
                             <div className="revision-accuracy-percentage">
                               <span className="revision-accuracy-percentage-txt">
                                 {test.total_questions > 0
@@ -683,6 +700,32 @@ const RevisionZone = ({
                                 Accuracy
                               </p>
                             </div>
+
+                            <div className="revision-accuracy-percentage-openflashcard"  
+                            style={{ cursor: "pointer" }}
+                            onClick={() => {
+      // Open flashcard for completed test
+      const chapterData = chapterList.find((ch) => ch.chapter_id === test.chapter_ids[0]);
+      const courseId = chapterData?.course_id;
+      const sectionId = chapterData?.section_id;
+      const chapterIdsString = test.chapter_ids.join(",");
+      const subjectName = chapterData?.subject_name || "";
+      
+      fetchRevisionFeedback(
+        courseId,
+        sectionId,
+        test.rev_id,
+        test.test_name,
+        subjectName,
+        chapterIdsString,
+        "review"
+      );
+    }}>
+                              <Image
+                                src={reviewflashcard} width={40} height={40} />
+                          
+                            </div>
+                            </>
                           )}
                           {test.is_open == true &&
                             test.session_status == "active" && (
@@ -1119,6 +1162,7 @@ const RevisionZone = ({
         setFreeTrialBtcNew1={setFreeTrialBtcNew1}
         setIsSubscriptionEndedPopUp={setIsSubscriptionEndedPopUp}
         setShowUpgradePopup={setShowUpgradePopup}
+        testText={testText}
       />
 
       {isSubscriptionsPopup && (

@@ -527,7 +527,7 @@ const handleNextQuestion = async () => {
   };
 
 console.log("currentQuestioncurrentQuestioncurrentQuestion", currentQuestion);
-  const handleCheckBox = (index, clickRes = "") => {
+  const handleCheckBox = () => {
     const endTime = Date.now(); // Record the time when leaving the current question
     const timeTaken = Math.max(
       Math.floor((endTime - questionStartTime) / 1000),
@@ -946,7 +946,7 @@ let hasReviewHighlight = false;
             ? undefined
             : () => {
                 const value = selectedOptionIndex === index ? -1 : index;
-                handleCheckBox(value);
+                // handleCheckBox(value);
                 setSelectedOptionIndex(value);
               }
         }

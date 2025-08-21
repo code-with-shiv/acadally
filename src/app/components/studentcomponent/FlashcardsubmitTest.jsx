@@ -173,7 +173,7 @@ const FlashcardsubmitTest = ({
 
         // Also scroll the main flashcard container to top
         const mainCard = document.querySelector(
-          ".enhanced-flashcard-main .enhanced-flashcard-content"
+          ".enhanced-flashcard-main .enhanced-flashcard-content-submit"
         );
         if (mainCard) {
           mainCard.scrollTop = 0;
@@ -189,6 +189,13 @@ const FlashcardsubmitTest = ({
       }, 500);
     }
   };
+
+  const hasNavigationButtons = () => {
+  const hasPrevious = currentCard > 0 && !isAnimating;
+  const hasNext = currentCard < totalCards - 1 && !isAnimating;
+  
+  return hasPrevious || hasNext;
+};
 
   const toggleBookmark = () => {
     const newBookmarked = new Set(bookmarkedCards);
@@ -285,7 +292,12 @@ const FlashcardsubmitTest = ({
                   </button>
                 </div>
                 <div
-                  className="enhanced-flashcard-content"
+                  // className="enhanced-flashcard-content"
+                  className={`${
+  hasNavigationButtons() 
+    ? "enhanced-flashcard-content-submit" 
+    : "enhanced-flashcard-content-submit"
+}`} 
                   ref={flashcardContentRef}
                 >
                   <div className="enhanced-flashcard-progress-section">
@@ -348,7 +360,14 @@ const FlashcardsubmitTest = ({
                     <RxCross2 />
                   </button>
                 </div>
-                <div className="enhanced-flashcard-content">
+                <div 
+                // className="enhanced-flashcard-content"
+                className={`${
+  hasNavigationButtons() 
+    ? "enhanced-flashcard-content-submit" 
+    : "enhanced-flashcard-content-submit"
+}`} 
+                >
                   <div className="enhanced-flashcard-progress-section">
                     <div className="enhanced-flashcard-progress-info">
                       <div className="enhanced-flashcard-counter">
@@ -405,7 +424,14 @@ const FlashcardsubmitTest = ({
                 </button>
               </div>
 
-              <div className="enhanced-flashcard-content" style={{ height: "calc(100% - 190px)" }}>
+              <div 
+              // className="enhanced-flashcard-content"
+              className={`${
+  hasNavigationButtons() 
+    ? "enhanced-flashcard-content-submit" 
+    : "enhanced-flashcard-content-submit"
+}`} 
+              >
                 <div
                   className="enhanced-flashcard-progress-section"
                   style={{ marginBottom: "35px" }}
@@ -522,7 +548,7 @@ const FlashcardsubmitTest = ({
 
               {/* Navigation */}
               <div className="enhanced-flashcard-navigation">
-                {!(currentCard === 0 || isAnimating) && (
+                {!(currentCard === 0 || isAnimating) ? (
                 <button
                   onClick={handlePrevious}
                   disabled={currentCard === 0 || isAnimating}
@@ -537,7 +563,7 @@ const FlashcardsubmitTest = ({
                 >
                   <FiArrowLeft />
                 </button>
-                )}
+                ): <div></div>}
 
                 <div
                     style={{
@@ -576,7 +602,7 @@ const FlashcardsubmitTest = ({
                     Go to revision
                   </button>
                 </div>
-            {!(currentCard === totalCards - 1 || isAnimating) && (
+            {!(currentCard === totalCards - 1 || isAnimating) ? (
                 <button
                   onClick={handleNext}
                   disabled={currentCard === totalCards - 1 || isAnimating}
@@ -592,7 +618,7 @@ const FlashcardsubmitTest = ({
                 >
                   <FiArrowRight />
                 </button>
-            )}
+            ):<div></div>}
               </div>
             </div>
           </div>

@@ -71,7 +71,7 @@ const SnapNotes = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [animationDirection, setAnimationDirection] = useState("");
   const [bookmarkedCards, setBookmarkedCards] = useState(new Set());
-const [selectedMedia, setSelectedMedia] = useState(null);
+  const [selectedMedia, setSelectedMedia] = useState(null);
   const handleStartTest = () => {
     if (setIsLoader) {
       setIsLoader(true);
@@ -196,7 +196,7 @@ const [selectedMedia, setSelectedMedia] = useState(null);
       },
       example: lu.example || "",
       isLatex: lu.is_latex,
-      videoUrl: lu.video_url || "", // Assuming 'video' is a field in the API response
+      videoUrl: lu.video_url, // Assuming 'video' is a field in the API response
     };
   });
   const totalCards = flashcards.length;
@@ -245,7 +245,7 @@ const [selectedMedia, setSelectedMedia] = useState(null);
     setSelectedMedia({
       topicName: flashcards[currentCard]?.title || "Learning Unit",
       metadata: "Educational Video",
-      url: video_url
+      url: video_url,
     });
   };
   const addBookmark = async (luId) => {
@@ -291,30 +291,24 @@ const [selectedMedia, setSelectedMedia] = useState(null);
     return () => window.removeEventListener("keydown", handleKeyPress);
   }, [isOpen, currentCard, isAnimating]);
 
-  
-// Add this MathJax typesetting useEffect for LaTeX content
-useEffect(() => {
-  // We only need to manually trigger typesetting in special cases
-  const timer = setTimeout(() => {
-    const container = document.getElementById("mathjax-options-wrapper");
-    if (
-      container &&
-      window.MathJax &&
-      typeof window.MathJax.typesetPromise === "function"
-    ) {
-      window.MathJax.typesetPromise([container]).catch((err) =>
-        console.error("MathJax typesetting failed:", err)
-      );
-    }
-  }, 200); // Small delay to ensure content is rendered
+  // Add this MathJax typesetting useEffect for LaTeX content
+  useEffect(() => {
+    // We only need to manually trigger typesetting in special cases
+    const timer = setTimeout(() => {
+      const container = document.getElementById("mathjax-options-wrapper");
+      if (
+        container &&
+        window.MathJax &&
+        typeof window.MathJax.typesetPromise === "function"
+      ) {
+        window.MathJax.typesetPromise([container]).catch((err) =>
+          console.error("MathJax typesetting failed:", err)
+        );
+      }
+    }, 200); // Small delay to ensure content is rendered
 
-  return () => clearTimeout(timer);
-}, [
-  currentCard,
-  isOpen,
-  rFeedbackData,
-  flashcards,
-]);
+    return () => clearTimeout(timer);
+  }, [currentCard, isOpen, rFeedbackData, flashcards]);
 
   useEffect(() => {
     console.log("Bookmarked cards state changed:", bookmarkedCards);
@@ -473,7 +467,13 @@ useEffect(() => {
           ) : null
         )
       : null;
-
+const hasNavigationButtons = () => {
+  const hasPrevious = currentCard > 0 && !isAnimating;
+  const hasNext = currentCard < totalCards - 1 && !isAnimating;
+  const hasStartTest = (resourceData?.data[0]?.having_PE || resourceData?.data[0]?.having_PAA) || showBoostButton;
+  
+  return hasPrevious || hasNext || hasStartTest;
+};
   return (
     <div id="mathjax-options-wrapper">
       <MathJaxContext config={mathJaxConfig}>
@@ -500,7 +500,12 @@ useEffect(() => {
                   </button>
                 </div>
                 <div
-                  className="enhanced-flashcard-content"
+                  // className="enhanced-flashcard-content"
+                  className={`${
+  hasNavigationButtons() 
+    ? "enhanced-flashcard-content" 
+    : "enhanced-flashcard-content-nobutton"
+}`}
                   ref={flashcardContentRef}
                 >
                   <div className="enhanced-flashcard-progress-section">
@@ -552,7 +557,14 @@ useEffect(() => {
                     <RxCross2 />
                   </button>
                 </div>
-                <div className="enhanced-flashcard-content">
+                <div 
+                // className="enhanced-flashcard-content"
+                 className={`${
+  hasNavigationButtons() 
+    ? "enhanced-flashcard-content" 
+    : "enhanced-flashcard-content-nobutton"
+}`}
+                >
                   <div className="enhanced-flashcard-progress-section">
                     <div className="enhanced-flashcard-progress-info">
                       <div className="enhanced-flashcard-counter">
@@ -601,7 +613,14 @@ useEffect(() => {
                 </button>
               </div>
 
-              <div className="enhanced-flashcard-content">
+              <div 
+              // className="enhanced-flashcard-content"
+               className={`${
+  hasNavigationButtons() 
+    ? "enhanced-flashcard-content" 
+    : "enhanced-flashcard-content-nobutton"
+}`}
+              >
                 <div className="enhanced-flashcard-progress-section">
                   <div className="enhanced-flashcard-progress-info">
                     <div className="enhanced-flashcard-counter">
@@ -760,38 +779,39 @@ useEffect(() => {
                       Watch Video
                     </button> */}
 
-                    {flashcards[currentCard]?.videoUrl !== null && (
-                    <button 
-  className="enhanced-flashcard-example-video-btn"
-            onClick={() => {
-              if (
-                userData?.is_b2c == true &&
-                userData?.is_valid_plan == false
-              ) {
-                  if (userData?.subscription_id == null) {
-                    setFreeTrialBtcNew1(true); // Show free trial expired popup
-                  } else {
-                    setIsSubscriptionEndedPopUp(true); // Show subscription ended popup
-                  }
-                  return;
-                // }
-              }
-              // Default logic
-                  userData?.is_valid_plan
-                    ? handleVideoClick(flashcards[currentCard]?.videoUrl)
-                    : setShowUpgradePopup(true);
-                }}
-              >
-                <Image
-                  src={StdVideo}
-                  alt="flashcard icon"
-                  width={20}
-                  height={20}
-                />
-                Watch Video
-              </button>
-
-              )}
+                    {flashcards[currentCard]?.videoUrl && (
+                      <button
+                        className="enhanced-flashcard-example-video-btn"
+                        onClick={() => {
+                          if (
+                            userData?.is_b2c == true &&
+                            userData?.is_valid_plan == false
+                          ) {
+                            if (userData?.subscription_id == null) {
+                              setFreeTrialBtcNew1(true); // Show free trial expired popup
+                            } else {
+                              setIsSubscriptionEndedPopUp(true); // Show subscription ended popup
+                            }
+                            return;
+                            // }
+                          }
+                          // Default logic
+                          userData?.is_valid_plan
+                            ? handleVideoClick(
+                                flashcards[currentCard]?.videoUrl
+                              )
+                            : setShowUpgradePopup(true);
+                        }}
+                      >
+                        <Image
+                          src={StdVideo}
+                          alt="flashcard icon"
+                          width={20}
+                          height={20}
+                        />
+                        Watch Video
+                      </button>
+                    )}
                   </div>
                   <p className="enhanced-flashcard-example-text">
                     {flashcards[currentCard]?.content?.examples &&
@@ -825,22 +845,21 @@ useEffect(() => {
                                   alt="Example Image"
                                 /> */}
 
-<Image
-                                        src={item.content}
-                                        width={0}
-                                        height={0}
-                                        sizes="100vw"
-                                        style={{ 
-                                          width: "auto", // Auto width based on natural dimensions
-                                          height: "auto", // Auto height based on natural dimensions
-                                          maxWidth: "300px", // Maximum width constraint
-                                          maxHeight: "300px", // Maximum height constraint
-                                          marginTop: "20px"
-                                        }}
-                                        unoptimized
-                                        alt="Example Image"
-                                    />
-                                
+                                <Image
+                                  src={item.content}
+                                  width={0}
+                                  height={0}
+                                  sizes="100vw"
+                                  style={{
+                                    width: "auto", // Auto width based on natural dimensions
+                                    height: "auto", // Auto height based on natural dimensions
+                                    maxWidth: "300px", // Maximum width constraint
+                                    maxHeight: "300px", // Maximum height constraint
+                                    marginTop: "20px",
+                                  }}
+                                  unoptimized
+                                  alt="Example Image"
+                                />
                               </>
                             ) : null}
                           </React.Fragment>
@@ -853,23 +872,24 @@ useEffect(() => {
                 </div>
               </div>
 
-        
               <div className="enhanced-flashcard-navigation">
-                {!(currentCard === 0 || isAnimating) && (
-                <button
-                  onClick={handlePrevious}
-                  disabled={currentCard === 0 || isAnimating}
-                  className="enhanced-flashcard-nav-btn"
-                  style={{
-                    opacity: currentCard === 0 || isAnimating ? 0.5 : 1,
-                    cursor:
-                      currentCard === 0 || isAnimating
-                        ? "not-allowed"
-                        : "pointer",
-                  }}
-                >
-                  <FiArrowLeft />
-                </button>
+                {!(currentCard === 0 || isAnimating) ? (
+                  <button
+                    onClick={handlePrevious}
+                    disabled={currentCard === 0 || isAnimating}
+                    className="enhanced-flashcard-nav-btn"
+                    style={{
+                      opacity: currentCard === 0 || isAnimating ? 0.5 : 1,
+                      cursor:
+                        currentCard === 0 || isAnimating
+                          ? "not-allowed"
+                          : "pointer",
+                    }}
+                  >
+                    <FiArrowLeft />
+                  </button>
+                ) : (
+                  <div></div>
                 )}
 
                 {/* Conditional Button based on having_PE or having_PAA */}
@@ -925,22 +945,24 @@ useEffect(() => {
                   showBoostButton && renderBoostButton()
                 )}
 
-  {!(currentCard === totalCards - 1 || isAnimating) && (
-                <button
-                  onClick={handleNext}
-                  disabled={currentCard === totalCards - 1 || isAnimating}
-                  className="enhanced-flashcard-nav-btn"
-                  style={{
-                    opacity:
-                      currentCard === totalCards - 1 || isAnimating ? 0.5 : 1,
-                    cursor:
-                      currentCard === totalCards - 1 || isAnimating
-                        ? "not-allowed"
-                        : "pointer",
-                  }}
-                >
-                  <FiArrowRight />
-                </button>
+                {!(currentCard === totalCards - 1 || isAnimating) ? (
+                  <button
+                    onClick={handleNext}
+                    disabled={currentCard === totalCards - 1 || isAnimating}
+                    className="enhanced-flashcard-nav-btn"
+                    style={{
+                      opacity:
+                        currentCard === totalCards - 1 || isAnimating ? 0.5 : 1,
+                      cursor:
+                        currentCard === totalCards - 1 || isAnimating
+                          ? "not-allowed"
+                          : "pointer",
+                    }}
+                  >
+                    <FiArrowRight />
+                  </button>
+                ) : (
+                  <div></div>
                 )}
               </div>
             </div>
@@ -951,46 +973,43 @@ useEffect(() => {
         </div>
 
         {selectedMedia && (
-                  <div className="modal-overlay">
-                    <div
-                      className="video-modal-content"
-                    >
-                      <div className="dfjs ">
-                        <h3 className=" ">Video</h3>
-                        <button
-                          className="close-btn"
-                          style={{position:'relative'}}
-                          onClick={() => setSelectedMedia(null)}
-                        >
-                          {" "}
-                          <RxCross2 />{" "}
-                        </button>
-                      </div>
-                      <p className="modalDetail">
-                        {selectedMedia.topicName} -{" "}
-                        <span>{selectedMedia.metadata}</span>
-                      </p>
-                      <div className="video-container" style={{ marginTop: "30px" }}>
-                        {selectedMedia?.url ? (
-                          <video
-                            width="100%"
-                            height="400px"
-                            controls
-                            controlsList="nodownload noremoteplayback"
-                            onContextMenu={(e) => e.preventDefault()}
-                            autoPlay={true}
-                            playsInline
-                          >
-                            <source src={selectedMedia.url} type="video/mp4" />
-                          </video>
-                        ) : (
-                          <p>No video available</p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+          <div className="modal-overlay">
+            <div className="video-modal-content">
+              <div className="dfjs ">
+                <h3 className=" ">Video</h3>
+                <button
+                  className="close-btn"
+                  style={{ position: "relative" }}
+                  onClick={() => setSelectedMedia(null)}
+                >
+                  {" "}
+                  <RxCross2 />{" "}
+                </button>
+              </div>
+              <p className="modalDetail">
+                {selectedMedia.topicName} -{" "}
+                <span>{selectedMedia.metadata}</span>
+              </p>
+              <div className="video-container" style={{ marginTop: "30px" }}>
+                {selectedMedia?.url ? (
+                  <video
+                    width="100%"
+                    height="400px"
+                    controls
+                    controlsList="nodownload noremoteplayback"
+                    onContextMenu={(e) => e.preventDefault()}
+                    autoPlay={true}
+                    playsInline
+                  >
+                    <source src={selectedMedia.url} type="video/mp4" />
+                  </video>
+                ) : (
+                  <p>No video available</p>
                 )}
-
+              </div>
+            </div>
+          </div>
+        )}
       </MathJaxContext>
     </div>
   );
@@ -1038,24 +1057,24 @@ export default SnapNotes;
 // };
 
 // // TypewriterText Component - LaTeX shows instantly, regular text types
-// const TypewriterText = ({ 
-//   text, 
-//   speed = 50, 
-//   delay = 0, 
+// const TypewriterText = ({
+//   text,
+//   speed = 50,
+//   delay = 0,
 //   className = "",
 //   style = {},
 //   onComplete = null,
-//   isLatex = false 
+//   isLatex = false
 // }) => {
 //   const [displayText, setDisplayText] = useState("");
 //   const [isComplete, setIsComplete] = useState(false);
 
 //   useEffect(() => {
 //     if (!text) return;
-    
+
 //     setDisplayText("");
 //     setIsComplete(false);
-    
+
 //     const timer = setTimeout(() => {
 //       if (isLatex) {
 //         // For LaTeX - show INSTANTLY without any character animation
@@ -1068,7 +1087,7 @@ export default SnapNotes;
 //         console.log("⌨️ Regular text typewriter:", text);
 //         let currentIndex = 0;
 //         const cleanText = text.replace(/<[^>]*>/g, '');
-        
+
 //         const interval = setInterval(() => {
 //           if (currentIndex <= cleanText.length) {
 //             setDisplayText(cleanText.slice(0, currentIndex));
@@ -1116,7 +1135,7 @@ export default SnapNotes;
 //     color: #8AB424;
 //     font-weight: bold;
 //   }
-  
+
 //   @keyframes blink {
 //     0%, 50% { opacity: 1; }
 //     51%, 100% { opacity: 0; }
@@ -1195,8 +1214,8 @@ export default SnapNotes;
 //   const renderBoostButton = () => {
 //     if (!paaData || !handleBoostClickpopup) {
 //       return (
-//         <button 
-//           className="understood-btn" 
+//         <button
+//           className="understood-btn"
 //           style={{ width: "70%" }}
 //           onClick={() => console.log('Default boost button clicked')}
 //         >
@@ -1219,8 +1238,8 @@ export default SnapNotes;
 //       </button>
 //     ) : (
 //       !(quizlength < 1 && paaData?.data?.version === 2) && (
-//         <button 
-//           className="understood-btn" 
+//         <button
+//           className="understood-btn"
 //           style={{ width: "70%" }}
 //           onClick={() => {
 //             console.log('Handle boost click popup called');
@@ -1299,7 +1318,7 @@ export default SnapNotes;
 //     };
 //   });
 //   const totalCards = flashcards.length;
-  
+
 //   // Initialize bookmarked cards based on API data
 //   useEffect(() => {
 //     if (isOpen && flashcards.length > 0) {
@@ -1421,7 +1440,7 @@ export default SnapNotes;
 //         setCardChangeKey(prev => prev + 1); // Reset typewriter animations
 //         setIsAnimating(false);
 //         setAnimationDirection("");
-        
+
 //         // Scroll to top of the flashcard content
 //         if (flashcardContentRef.current) {
 //           flashcardContentRef.current.scrollTop = 0;
@@ -1682,13 +1701,13 @@ export default SnapNotes;
 //                             (fItem, index) => {
 //                               console.log("🔍 Processing definition item:", fItem);
 //                               console.log("🔍 IsLatex:", fItem.isLatex);
-                              
+
 //                               if (fItem.type === "text") {
 //                                 // Split by <BP> if present, otherwise treat as one concept
 //                                 const parts = fItem.content.includes("<BP>")
 //                                   ? fItem.content.split("<BP>").filter(Boolean)
 //                                   : [fItem.content];
-                                  
+
 //                                 return parts.map((part, subIdx) => (
 //                                   <React.Fragment key={`${index}-${subIdx}`}>
 //                                     <div
@@ -1917,7 +1936,6 @@ export default SnapNotes;
 
 // export default SnapNotes;
 
-
 // import React, { useState, useEffect, useRef } from "react";
 // import { MathJaxContext, MathJax } from "better-react-mathjax";
 // import DOMPurify from "dompurify";
@@ -1958,14 +1976,14 @@ export default SnapNotes;
 // };
 
 // // FIXED TypewriterText Component - ALL content gets typewriter effect
-// const TypewriterText = ({ 
-//   text, 
-//   speed = 50, 
-//   delay = 0, 
+// const TypewriterText = ({
+//   text,
+//   speed = 50,
+//   delay = 0,
 //   className = "",
 //   style = {},
 //   onComplete = null,
-//   isLatex = false 
+//   isLatex = false
 // }) => {
 //   const [displayText, setDisplayText] = useState("");
 //   const [isComplete, setIsComplete] = useState(false);
@@ -1976,9 +1994,9 @@ export default SnapNotes;
 //       console.log("🔥 Explicit LaTeX flag TRUE");
 //       return true;
 //     }
-    
+
 //     if (!content) return false;
-    
+
 //     // LaTeX pattern detection
 //     const latexPatterns = [
 //       /\\\(/,          // \(
@@ -1998,7 +2016,7 @@ export default SnapNotes;
 //       /\^[{]?[^}]*[}]?/,   // superscript
 //       /_[{]?[^}]*[}]?/,    // subscript
 //     ];
-    
+
 //     const hasLatex = latexPatterns.some(pattern => pattern.test(content));
 //     if (hasLatex) {
 //       console.log("🔥 LaTeX patterns detected:", content.substring(0, 50));
@@ -2008,22 +2026,22 @@ export default SnapNotes;
 
 //   useEffect(() => {
 //     if (!text) return;
-    
+
 //     const isLatexContent = detectLatex(text);
 //     console.log(`🔄 TypewriterText Animation:`);
 //     console.log(`   - isLatex prop: ${isLatex}`);
 //     console.log(`   - pattern detected: ${isLatexContent}`);
 //     console.log(`   - text: "${text.substring(0, 50)}..."`);
-    
+
 //     setDisplayText("");
 //     setIsComplete(false);
-    
+
 //     const timer = setTimeout(() => {
 //       // CRITICAL CHANGE: ALL content gets typewriter animation (including LaTeX)
 //       console.log("⌨️ STARTING TYPEWRITER ANIMATION FOR ALL CONTENT");
 //       let currentIndex = 0;
 //       const cleanText = text.replace(/<[^>]*>/g, ''); // Remove HTML tags for animation
-      
+
 //       const interval = setInterval(() => {
 //         if (currentIndex <= cleanText.length) {
 //           // For animation, show the clean text character by character
@@ -2045,7 +2063,7 @@ export default SnapNotes;
 
 //   // CRITICAL: Determine final rendering mode based on content
 //   const isLatexContent = detectLatex(text);
-  
+
 //   if (isLatexContent) {
 //     console.log("📐 FINAL: MathJax render with typewriter animation");
 //     return displayText ? (
@@ -2076,7 +2094,7 @@ export default SnapNotes;
 //     color: #8AB424;
 //     font-weight: bold;
 //   }
-  
+
 //   @keyframes blink {
 //     0%, 50% { opacity: 1; }
 //     51%, 100% { opacity: 0; }
@@ -2211,13 +2229,13 @@ export default SnapNotes;
 //         const itemLatex = Boolean(item.is_latex);
 //         const luLatex = Boolean(lu.is_latex);
 //         const finalLatex = itemLatex || luLatex;
-        
+
 //         console.log(`📝 MAPPING Definition ${idx}:`);
 //         console.log(`   - item.is_latex: ${item.is_latex} -> ${itemLatex}`);
 //         console.log(`   - lu.is_latex: ${lu.is_latex} -> ${luLatex}`);
 //         console.log(`   - FINAL isLatex: ${finalLatex}`);
 //         console.log(`   - content: "${item.content?.substring(0, 50) || 'N/A'}"`);
-        
+
 //         return {
 //           type: item.type,
 //           content: item.content,
@@ -2233,7 +2251,7 @@ export default SnapNotes;
 //         const itemLatex = Boolean(item.is_latex);
 //         const luLatex = Boolean(lu.is_latex);
 //         const finalLatex = itemLatex || luLatex;
-        
+
 //         console.log(`📝 MAPPING Example ${idx}: isLatex=${finalLatex}`);
 //         return {
 //           type: item.type,
@@ -2257,9 +2275,9 @@ export default SnapNotes;
 //       isLatex: Boolean(lu.is_latex),
 //     };
 //   });
-  
+
 //   const totalCards = flashcards.length;
-  
+
 //   // Initialize bookmarked cards based on API data
 //   useEffect(() => {
 //     if (isOpen && flashcards.length > 0) {
@@ -2379,7 +2397,7 @@ export default SnapNotes;
 //         setCardChangeKey(prev => prev + 1);
 //         setIsAnimating(false);
 //         setAnimationDirection("");
-        
+
 //         if (flashcardContentRef.current) {
 //           flashcardContentRef.current.scrollTop = 0;
 //         }
@@ -2445,7 +2463,7 @@ export default SnapNotes;
 //         <div className="enhanced-flashcard-overlay">
 //           <div className="enhanced-flashcard-container">
 //             {/* Background cards code... */}
-            
+
 //             {/* Main Current Card */}
 //             <div className={`enhanced-flashcard-main ${isAnimating ? "animating" : ""}`}>
 //               <div className="enhanced-flashcard-header">
@@ -2494,7 +2512,7 @@ export default SnapNotes;
 //                             console.log(`   - type: ${fItem.type}`);
 //                             console.log(`   - isLatex: ${fItem.isLatex}`);
 //                             console.log(`   - content: "${fItem.content?.substring(0, 50) || 'N/A'}"`);
-                            
+
 //                             if (fItem.type === "text") {
 //                               const parts = fItem.content.includes("<BP>")
 //                                 ? fItem.content.split("<BP>").filter(Boolean)
@@ -2702,8 +2720,6 @@ export default SnapNotes;
 
 // export default SnapNotes;
 
-
-
 // import React, { useState, useEffect, useRef } from "react";
 // import { MathJaxContext, MathJax } from "better-react-mathjax";
 // import DOMPurify from "dompurify";
@@ -2744,14 +2760,14 @@ export default SnapNotes;
 // };
 
 // // FIXED TypewriterText Component - ALL content gets typewriter effect
-// const TypewriterText = ({ 
-//   text, 
-//   speed = 5, 
-//   delay = 0, 
+// const TypewriterText = ({
+//   text,
+//   speed = 5,
+//   delay = 0,
 //   className = "",
 //   style = {},
 //   onComplete = null,
-//   isLatex = false 
+//   isLatex = false
 // }) => {
 //   const [displayText, setDisplayText] = useState("");
 //   const [isComplete, setIsComplete] = useState(false);
@@ -2762,9 +2778,9 @@ export default SnapNotes;
 //       console.log("🔥 Explicit LaTeX flag TRUE");
 //       return true;
 //     }
-    
+
 //     if (!content) return false;
-    
+
 //     // LaTeX pattern detection
 //     const latexPatterns = [
 //       /\\\(/,          // \(
@@ -2784,7 +2800,7 @@ export default SnapNotes;
 //       /\^[{]?[^}]*[}]?/,   // superscript
 //       /_[{]?[^}]*[}]?/,    // subscript
 //     ];
-    
+
 //     const hasLatex = latexPatterns.some(pattern => pattern.test(content));
 //     if (hasLatex) {
 //       console.log("🔥 LaTeX patterns detected:", content.substring(0, 50));
@@ -2794,22 +2810,22 @@ export default SnapNotes;
 
 //   useEffect(() => {
 //     if (!text) return;
-    
+
 //     const isLatexContent = detectLatex(text);
 //     console.log(`🔄 TypewriterText Animation:`);
 //     console.log(`   - isLatex prop: ${isLatex}`);
 //     console.log(`   - pattern detected: ${isLatexContent}`);
 //     console.log(`   - text: "${text.substring(0, 50)}..."`);
-    
+
 //     setDisplayText("");
 //     setIsComplete(false);
-    
+
 //     const timer = setTimeout(() => {
 //       // CRITICAL CHANGE: ALL content gets typewriter animation (including LaTeX)
 //       console.log("⌨️ STARTING TYPEWRITER ANIMATION FOR ALL CONTENT");
 //       let currentIndex = 0;
 //       const cleanText = text.replace(/<[^>]*>/g, ''); // Remove HTML tags for animation
-      
+
 //       const interval = setInterval(() => {
 //         if (currentIndex <= cleanText.length) {
 //           // For animation, show the clean text character by character
@@ -2831,7 +2847,7 @@ export default SnapNotes;
 
 //   // CRITICAL: Determine final rendering mode based on content
 //   const isLatexContent = detectLatex(text);
-  
+
 //   if (isLatexContent) {
 //     console.log("📐 FINAL: MathJax render with typewriter animation");
 //     return displayText ? (
@@ -2862,7 +2878,7 @@ export default SnapNotes;
 //     color: #8AB424;
 //     font-weight: bold;
 //   }
-  
+
 //   @keyframes blink {
 //     0%, 50% { opacity: 1; }
 //     51%, 100% { opacity: 0; }
@@ -2997,13 +3013,13 @@ export default SnapNotes;
 //         const itemLatex = Boolean(item.is_latex);
 //         const luLatex = Boolean(lu.is_latex);
 //         const finalLatex = itemLatex || luLatex;
-        
+
 //         console.log(`📝 MAPPING Definition ${idx}:`);
 //         console.log(`   - item.is_latex: ${item.is_latex} -> ${itemLatex}`);
 //         console.log(`   - lu.is_latex: ${lu.is_latex} -> ${luLatex}`);
 //         console.log(`   - FINAL isLatex: ${finalLatex}`);
 //         console.log(`   - content: "${item.content?.substring(0, 50) || 'N/A'}"`);
-        
+
 //         return {
 //           type: item.type,
 //           content: item.content,
@@ -3019,7 +3035,7 @@ export default SnapNotes;
 //         const itemLatex = Boolean(item.is_latex);
 //         const luLatex = Boolean(lu.is_latex);
 //         const finalLatex = itemLatex || luLatex;
-        
+
 //         console.log(`📝 MAPPING Example ${idx}: isLatex=${finalLatex}`);
 //         return {
 //           type: item.type,
@@ -3043,9 +3059,9 @@ export default SnapNotes;
 //       isLatex: Boolean(lu.is_latex),
 //     };
 //   });
-  
+
 //   const totalCards = flashcards.length;
-  
+
 //   // Initialize bookmarked cards based on API data
 //   useEffect(() => {
 //     if (isOpen && flashcards.length > 0) {
@@ -3190,7 +3206,7 @@ export default SnapNotes;
 //         setCardChangeKey(prev => prev + 1);
 //         setIsAnimating(false);
 //         setAnimationDirection("");
-        
+
 //         if (flashcardContentRef.current) {
 //           flashcardContentRef.current.scrollTop = 0;
 //         }
@@ -3255,7 +3271,7 @@ export default SnapNotes;
 //       <MathJaxContext config={mathJaxConfig}>
 //         <div className="enhanced-flashcard-overlay">
 //           <div className="enhanced-flashcard-container">
-            
+
 //             {/* NEXT CARD (Background) - COMPLETE IMPLEMENTATION */}
 //             {currentCard < totalCards - 1 && (
 //               <div
@@ -3296,7 +3312,7 @@ export default SnapNotes;
 //                       )}
 //                     </button>
 //                   </div>
-                  
+
 //                   {/* Next card content preview */}
 //                   <div className="enhanced-flashcard-points">
 //                     {Array.isArray(flashcards[currentCard + 1]?.content?.definition) &&
@@ -3375,7 +3391,7 @@ export default SnapNotes;
 //                       )}
 //                     </button>
 //                   </div>
-                  
+
 //                   {/* Previous card content preview */}
 //                   <div className="enhanced-flashcard-points">
 //                     {Array.isArray(flashcards[currentCard - 1]?.content?.definition) &&
@@ -3413,7 +3429,7 @@ export default SnapNotes;
 //                 </div>
 //               </div>
 //             )}
-            
+
 //             {/* MAIN CURRENT CARD - COMPLETE IMPLEMENTATION */}
 //             <div className={`enhanced-flashcard-main ${isAnimating ? "animating" : ""}`}>
 //               <div className="enhanced-flashcard-header">
@@ -3462,7 +3478,7 @@ export default SnapNotes;
 //                             console.log(`   - type: ${fItem.type}`);
 //                             console.log(`   - isLatex: ${fItem.isLatex}`);
 //                             console.log(`   - content: "${fItem.content?.substring(0, 50) || 'N/A'}"`);
-                            
+
 //                             if (fItem.type === "text") {
 //                               const parts = fItem.content.includes("<BP>")
 //                                 ? fItem.content.split("<BP>").filter(Boolean)
@@ -3516,7 +3532,7 @@ export default SnapNotes;
 //                                        width={0} // Set to 0 for auto sizing
 //           height={0} // Set to 0 for auto sizing
 //           sizes="100vw" // Tell Next.js about responsive behavior
-//           style={{ 
+//           style={{
 //             width: "100%", // Auto width
 //             height: "auto", // Auto height
 //             marginTop: "20px",
@@ -3525,7 +3541,7 @@ export default SnapNotes;
 //             // borderRadius: "8px",
 //             // boxShadow: "0 2px 8px rgba(0,0,0,0.1)"
 //           }}
-          
+
 //           unoptimized
 //                                       alt="Formula Image"
 //                                     />
@@ -3581,7 +3597,7 @@ export default SnapNotes;
 //                                width={0} // Set to 0 for auto sizing
 //           height={0} // Set to 0 for auto sizing
 //           sizes="100vw" // Tell Next.js about responsive behavior
-//           style={{ 
+//           style={{
 //             width: "100%", // Auto width
 //             height: "auto", // Auto height
 //             marginTop: "20px",
@@ -3590,7 +3606,7 @@ export default SnapNotes;
 //             // borderRadius: "8px",
 //             // boxShadow: "0 2px 8px rgba(0,0,0,0.1)"
 //           }}
-          
+
 //           unoptimized
 //                               alt="Example Image"
 //                             />
@@ -3684,7 +3700,7 @@ export default SnapNotes;
 //               </div>
 //             </div>
 //           </div>
-          
+
 //           {/* Instructions section */}
 //           <div className="enhanced-flashcard-instructions">
 //             {/* Press ← or → to navigate, 'B' to bookmark, 'Esc' to close */}
