@@ -130,28 +130,26 @@ const GenerateRevision = () => {
     return subjects;
   }, [modalData.selectedGrade, grades]);
 
-  // Generate subject options for the dropdown
+  // Generate subject options for the dropdown (do NOT include a placeholder option here)
+  // The Select component will show a placeholder via its `placeholder` prop.
   const subjectOptions = useMemo(() => {
-    const options = [
-      { value: '', label: 'Select Subject', subjectId: null, courseId: null, isDisabled: true }
-    ];
-
-    // Add actual subject options if subjects are available
-    return [...options, ...(getSubjectsForSelectedGrade?.map((subject) => ({
-      value: subject.subject_name,
-      label: subject.subject_name,
-      subjectId: subject.subject_id,
-      courseId: subject.course_id,
-    })) || [])];
+    return (
+      getSubjectsForSelectedGrade?.map((subject) => ({
+        value: subject.subject_name,
+        label: subject.subject_name,
+        subjectId: subject.subject_id,
+        courseId: subject.course_id,
+      })) || []
+    );
   }, [getSubjectsForSelectedGrade]);
 
   // Auto-select first subject when subject options are available
   useEffect(() => {
     console.log('subjectOptions changed:', subjectOptions);
     console.log('selectedSubject:', selectedSubject);
-    if (subjectOptions.length > 1 && !selectedSubject) {
-      // Get the first non-disabled option (skip the placeholder)
-      const firstSubject = subjectOptions.find(option => !option.isDisabled);
+    // Auto-select the first available subject option (if any) — placeholder is handled by Select.placeholder
+    if (subjectOptions.length > 0 && !selectedSubject) {
+      const firstSubject = subjectOptions[0];
       console.log('Auto-selecting first subject:', firstSubject);
       if (firstSubject) {
         handleSubjectChange(firstSubject);
@@ -606,7 +604,7 @@ const GenerateRevision = () => {
                 fontWeight: "700",
               }}
             >
-              Select upto 3 chapters to include. Only chapters you&apos;ve assigned will be available.
+              Select upto 3 chapters to include. Only chapters you&lsquo;ve assigned will be available.
             </p>
 
             <div className="chapters-grid">
@@ -664,7 +662,7 @@ const GenerateRevision = () => {
               </div>
               <p>
                 Analyzing curriculum and creating questions based on Bloom&apos;s
-                Taxonomy*
+                Taxonomy
               </p>
               <div className="gen-progress-bar">
                 <div 
@@ -704,9 +702,9 @@ const GenerateRevision = () => {
                     {meta.basic_questions_count} Basic
                   </button>
                   <button 
-                    className={`filter-btn-blue ${selectedDifficultyFilter === 'advance' ? 'active' : ''}`} 
+                    className={`filter-btn-blue ${selectedDifficultyFilter === 'advanced' ? 'active' : ''}`} 
                     style={{padding:'5px 10px'}}
-                    onClick={() => handleDifficultyFilterClick('advance')}
+                    onClick={() => handleDifficultyFilterClick('advanced')}
                   >
                     {meta.advance_questions_count} Advanced
                   </button>
@@ -729,7 +727,7 @@ const GenerateRevision = () => {
             </div>
 
             <div className="dfjs">
-              <h3 className="section-title">Question List</h3>
+              {/* <h3 className="section-title">Question List</h3> */}
               <h3 className="section-title">Displaying {filteredQuestions.length}/{meta.total_question_count} questions</h3>
               <div className="dfa g10">
                 <h4
@@ -770,28 +768,43 @@ const GenerateRevision = () => {
                     {/* <button className="replace-btn">Replace</button> */}
                   </div>
                   <div className="question" style={{ margin: "15px 0px" }}>
-                    {item.question_text.map((qItem, qIdx) =>
-                      qItem.type === "text" && qItem.content ? (
-                        <MathJax
-                          key={qIdx}
-                          dynamic
-                          style={{
-                            fontSize: "18px",
-                            fontFamily: "'Times New Roman', Times, serif",
-                            color: "#222",
-                          }}
-                        >
-                          <span dangerouslySetInnerHTML={{ __html: qItem.content }} />
-                        </MathJax>
-                      ) : qItem.type === "image" && qItem.content ? (
-                        <img
-                          key={qIdx}
-                          src={qItem.content}
-                          alt="Question"
-                          style={{ maxWidth: 200, marginTop: 10 }}
-                        />
-                      ) : null
-                    )}
+                    <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                      <div
+                        className="question-number"
+                        style={{
+                          fontWeight: 700,
+                          color: '#222',
+                          minWidth: 28,
+                          textAlign: 'right'
+                        }}
+                      >
+                        {index + 1}.
+                      </div>
+                      <div className="question-content" style={{ flex: 1 }}>
+                        {item.question_text.map((qItem, qIdx) =>
+                          qItem.type === "text" && qItem.content ? (
+                            <MathJax
+                              key={qIdx}
+                              dynamic
+                              style={{
+                                fontSize: "18px",
+                                fontFamily: "'Times New Roman', Times, serif",
+                                color: "#222",
+                              }}
+                            >
+                              <span dangerouslySetInnerHTML={{ __html: qItem.content }} />
+                            </MathJax>
+                          ) : qItem.type === "image" && qItem.content ? (
+                            <img
+                              key={qIdx}
+                              src={qItem.content}
+                              alt="Question"
+                              style={{ maxWidth: 200, marginTop: 10 }}
+                            />
+                          ) : null
+                        )}
+                      </div>
+                    </div>
                   </div>
                   <div className="options-grid">
                     {item.options.map((optionArr, optIdx) => (
@@ -914,7 +927,7 @@ const GenerateRevision = () => {
                       <Image src={Summary1} className="icon-container" alt="Assignment Icon" width={25} height={25} />
                       <div className="class-info" style={{ flexDirection:'column' , alignItems:'flex-start' , margin:'0px'}}> 
                         <h5 style={{fontSize:'20px'}}>Assignment Type</h5>
-                        <p>Individual Classes </p>
+                        <p>Classes</p>
                       </div>
                     </div>
 
@@ -940,22 +953,7 @@ const GenerateRevision = () => {
               <div className="revision-item">
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '15px' }}>
                   <h3 className="assigned-questions-title">Assigned to</h3>
-                  {selectedClassFilter && hasMultipleClasses() && (
-                    <button 
-                      onClick={() => setSelectedClassFilter(null)}
-                      style={{
-                        background: 'none',
-                        border: '1px solid #6166AE',
-                        borderRadius: '4px',
-                        color: '#6166AE',
-                        padding: '4px 8px',
-                        fontSize: '12px',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      Clear Filter
-                    </button>
-                  )}
+ 
                 </div>
                 <div className="assigned-to-section">
                   <div className="class-cards-container">
@@ -963,14 +961,7 @@ const GenerateRevision = () => {
                       studentsData.classes.map((classData, index) => (
                         <div 
                           key={index} 
-                          className={`revision-class-card ${
-                            selectedClassFilter === classData.section_id ? 'active' : ''
-                          }`}
-                          onClick={() => handleClassFilterClick(classData.section_id)}
-                          style={{ 
-                            cursor: hasMultipleClasses() ? 'pointer' : 'default',
-                            opacity: hasMultipleClasses() ? 1 : 0.8
-                          }}
+                          className={`revision-class-card `}
                         >
                           <div className="class-info" style={{ flexDirection:'column' , alignItems:'flex-start' , margin:'0px'}}> 
                             <h5 style={{fontSize:'18px'}}>{classData.class_name}</h5>
@@ -1007,17 +998,50 @@ const GenerateRevision = () => {
                           <span className="subtopic-text"> Subtopic : {question.lu_name}</span>
                         </div>
                         <button 
-                          className={`filter-btn-${question.level === 'basic' ? 'green' : 'blue'} ${selectedDifficultyFilter === question.level ? 'active' : ''}`}
+                          className={`filter-btn-${question.level === 'basic' ? 'green' : 'blue'}`}
                           style={{padding:'5px 10px'}}
-                          onClick={() => handleDifficultyFilterClick(question.level)}
                         >
                           {question.level === 'basic' ? 'Basic' : 'Advanced'}
                         </button>
                       </div>
                       <div className="question-summary-content">
-                        <span className="question-text">
-                          {index + 1} - {question.question_text?.[0]?.content?.replace(/<[^>]*>/g, '').substring(0, 100) || 'Question content'}...
-                        </span>
+                        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                          <div
+                            className="question-number"
+                            style={{
+                              fontWeight: 700,
+                              color: '#222',
+                              minWidth: 28,
+                              textAlign: 'right'
+                            }}
+                          >
+                            {index + 1}.
+                          </div>
+                          <div className="question" style={{ flex: 1, width: '100%', overflow: 'hidden' }}>
+                            {question.question_text?.map((qItem, qIdx) =>
+                              qItem.type === "text" && qItem.content ? (
+                                <MathJax
+                                  key={qIdx}
+                                  dynamic
+                                  style={{
+                                    fontSize: "16px",
+                                    fontFamily: "'Times New Roman', Times, serif",
+                                    color: "#222",
+                                  }}
+                                >
+                                  <span dangerouslySetInnerHTML={{ __html: qItem.content }} />
+                                </MathJax>
+                              ) : qItem.type === "image" && qItem.content ? (
+                                <img
+                                  key={qIdx}
+                                  src={qItem.content}
+                                  alt="Question"
+                                  style={{ maxWidth: '100%', height: 'auto', marginTop: 10, display: 'block' }}
+                                />
+                              ) : null
+                            )}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   );
