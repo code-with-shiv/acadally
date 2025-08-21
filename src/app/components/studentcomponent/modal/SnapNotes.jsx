@@ -853,7 +853,9 @@ useEffect(() => {
                 </div>
               </div>
 
+        
               <div className="enhanced-flashcard-navigation">
+                {!(currentCard === 0 || isAnimating) && (
                 <button
                   onClick={handlePrevious}
                   disabled={currentCard === 0 || isAnimating}
@@ -868,6 +870,7 @@ useEffect(() => {
                 >
                   <FiArrowLeft />
                 </button>
+                )}
 
                 {/* Conditional Button based on having_PE or having_PAA */}
                 {resourceData?.data[0]?.having_PE ||
@@ -922,6 +925,7 @@ useEffect(() => {
                   showBoostButton && renderBoostButton()
                 )}
 
+  {!(currentCard === totalCards - 1 || isAnimating) && (
                 <button
                   onClick={handleNext}
                   disabled={currentCard === totalCards - 1 || isAnimating}
@@ -937,6 +941,7 @@ useEffect(() => {
                 >
                   <FiArrowRight />
                 </button>
+                )}
               </div>
             </div>
           </div>

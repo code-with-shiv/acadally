@@ -522,6 +522,7 @@ const FlashcardsubmitTest = ({
 
               {/* Navigation */}
               <div className="enhanced-flashcard-navigation">
+                {!(currentCard === 0 || isAnimating) && (
                 <button
                   onClick={handlePrevious}
                   disabled={currentCard === 0 || isAnimating}
@@ -536,6 +537,7 @@ const FlashcardsubmitTest = ({
                 >
                   <FiArrowLeft />
                 </button>
+                )}
 
                 <div
                     style={{
@@ -574,7 +576,7 @@ const FlashcardsubmitTest = ({
                     Go to revision
                   </button>
                 </div>
-            
+            {!(currentCard === totalCards - 1 || isAnimating) && (
                 <button
                   onClick={handleNext}
                   disabled={currentCard === totalCards - 1 || isAnimating}
@@ -590,6 +592,7 @@ const FlashcardsubmitTest = ({
                 >
                   <FiArrowRight />
                 </button>
+            )}
               </div>
             </div>
           </div>
