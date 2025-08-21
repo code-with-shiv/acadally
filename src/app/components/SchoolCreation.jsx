@@ -191,6 +191,7 @@ export default function SchoolCreation({ schoolEditId }) {
   const schoolTypes = [
     { label: "Paid", value: "Paid" },
     { label: "Pilot", value: "Pilot" },
+    { label: "Test", value: "test" }
   ];
 
   // const boards = [

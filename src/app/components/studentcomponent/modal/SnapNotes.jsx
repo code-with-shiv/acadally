@@ -107,7 +107,7 @@ const SnapNotes = ({
 
   const renderBoostButton = () => {
     if (!paaData || !handleBoostClickpopup || !fetchStudentBookmarks) {
-      return <button className="understood-btn">Boost</button>;
+      return <button className="understood-btn" style={{ width:"70%" }}>Boost</button>;
     }
 
     return quizlength > 0 && paaData?.data?.booster_enable ? (
