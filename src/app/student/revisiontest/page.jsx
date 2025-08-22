@@ -1169,7 +1169,7 @@ let hasReviewHighlight = false;
     >
         {currentQuestion?.status == "answered"
         ? (currentQuestionIndex == questions.length - 1 ? "Finish" : "Next Question")
-        : (currentQuestionIndex == questions.length - 1 ? "Next Question" : "Submit")
+        : (currentQuestionIndex == questions.length - 1 ? "Submit" : "Submit")
       }
     </button>
   ) : (

@@ -164,7 +164,7 @@ const FlashcardApp = ({
       },
       example: lu.example || "",
       isLatex: lu.is_latex,
-      videoUrl: lu.video_url || "", // Assuming 'video' is a field in the API response
+      videoUrl: lu.count, // Assuming 'video' is a field in the API response
     };
   });
   const totalCards = flashcards.length;
@@ -697,7 +697,7 @@ const FlashcardApp = ({
                     <h3 className="enhanced-flashcard-example-title">
                       Example
                     </h3>
-                    {!hideStartTest && flashcards[currentCard]?.videoUrl && (
+                    {!hideStartTest && flashcards[currentCard]?.videoUrl > 0 && (
                       <button
                         className="enhanced-flashcard-example-video-btn"
                         // onClick={handleVideoClick(flashcards[currentCard]?.videoUrl)}
