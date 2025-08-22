@@ -107,7 +107,7 @@ const SnapNotes = ({
 
   const renderBoostButton = () => {
     if (!paaData || !handleBoostClickpopup || !fetchStudentBookmarks) {
-      return <button className="understood-btn" style={{ width:"70%" }}>Boost</button>;
+      return <button className="understood-btn" style={{ width:"35%" }}>Boost</button>;
     }
 
     return quizlength > 0 && paaData?.data?.booster_enable ? (
@@ -902,7 +902,7 @@ const hasNavigationButtons = () => {
                         return (
                           <button
                             className="understood-btn"
-                            style={{ width: "70%" }}
+                            style={{ width: "35%" }}
                             onClick={handleStartTest}
                           >
                             {resourceData?.data[0]?.is_topic_open ? (
@@ -933,7 +933,7 @@ const hasNavigationButtons = () => {
                         return (
                           <button
                             className="btn-rgt"
-                            style={{ width: "70%" }}
+                            style={{ width: "35%" }}
                             onClick={handleStartTest}
                           >
                             Start Booster

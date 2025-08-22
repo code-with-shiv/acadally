@@ -383,6 +383,15 @@ const GenerateRevision = () => {
     });
   };
 
+  // Reset difficulty/chapter filters whenever you leave the review step (4)
+  useEffect(() => {
+    if (currentStep !== 4) {
+      setSelectedDifficultyFilter(null);
+      setSelectedFilterChapter(null);
+    }
+  }, [currentStep]);
+
+
   // MathJax configuration
   const mathJaxConfig = {
     tex: {
@@ -913,7 +922,7 @@ const GenerateRevision = () => {
               <div className="revision-item">
                 <div className="revision-item-header">
                   <div className="revision-details">
-                    <h3>{generatedTestData?.test_name || 'Math Revision Test 1'}</h3>
+                    <h3>{generatedTestData?.test_name}</h3>
                     <p>{selectedChapterNamesForSummary.join(' - ')}</p>
                   </div>
                   <div className="revision-item-right">
@@ -1017,7 +1026,7 @@ const GenerateRevision = () => {
                           >
                             {index + 1}.
                           </div>
-                          <div className="question" style={{ flex: 1, width: '100%', overflow: 'hidden' }}>
+                          <div className="question" style={{ flex: 1, width: '100%', overflow: 'hidden' , margin:'0px' }}>
                             {question.question_text?.map((qItem, qIdx) =>
                               qItem.type === "text" && qItem.content ? (
                                 <MathJax

@@ -576,7 +576,7 @@ const FlashcardsubmitTest = ({
                 >
                   <button
                     className="understood-btn"
-                    style={{ width: "100%" }}
+                    style={{ width: "50%" }}
                     onClick={() => {
                       setIsLoader(true);
                       router.push(
