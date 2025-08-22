@@ -50,6 +50,9 @@ import FlashcardLI from "../../../../public/images/studentimg/flashcardLI.svg";
 import StdVideo from "../../../../public/images/studentimg/stdVideo.svg";
 import { MathJax, MathJaxContext } from "better-react-mathjax";
 import SnapNotes from "../../components/studentcomponent/modal/SnapNotes";
+import lockVideoIcon from "../../../../public/images/studentimg/lockVideoIcon.svg";
+import { readUrl } from '../../components/studentcomponent/studentapi/videoslist';
+
 const ResourceList = ({
   resourceData,
   topicName,
@@ -109,6 +112,33 @@ const ResourceList = ({
   const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
 
   const [showFlashcard, setShowFlashcard] = useState(false);
+  const [activeTooltip, setActiveTooltip] = useState(null);
+  const [videoUrlData, setVideoUrlData] = useState(null);
+
+const tooltipRef = useRef(null);
+const iconRefs = useRef({});
+const handleTooltipClick = (id, e) => {
+  e.stopPropagation();
+  setActiveTooltip((prev) => (prev === id ? null : id));
+};
+// Close tooltip when clicking outside
+useEffect(() => {
+  const handleClickOutside = (event) => {
+    if (tooltipRef.current && !tooltipRef.current.contains(event.target)) {
+      setActiveTooltip(null);
+    }
+  };
+  document.addEventListener('mousedown', handleClickOutside);
+  return () => {
+    document.removeEventListener('mousedown', handleClickOutside);
+  };
+}, []);
+
+
+
+
+
+
   const closeFlashcard = () => {
     setShowFlashcard(false);
   };
@@ -950,6 +980,42 @@ useEffect(() => {
 //     </div>
 //   );
 // };
+
+
+// const handleReadUrlCall = async () => {
+//   try {
+//     setIsloader(true);
+//     const response = await readUrl();
+    
+//     if (response) {
+//       console.log('URL read successfully:', response);
+//       // Handle the response data as needed
+//       // You can add any success logic here
+//     }
+//   } catch (error) {
+//     console.error('Error reading URL:', error);
+//     showApiError('/studentapis/read_url', error);
+//   } finally {
+//     setIsloader(false);
+//   }
+// };
+
+const handleReadUrlCall = async () => {
+  try {
+    setIsloader(true);
+    const response = await readUrl();
+    
+    if (response && response.status.toLowerCase() == 'success') {
+      console.log('URL read successfully:', response);
+      setVideoUrlData(response.data); // Store the data
+    }
+  } catch (error) {
+    console.error('Error reading URL:', error);
+  } finally {
+    setIsloader(false);
+  }
+};
+
 const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
       setShowFlashcard(false)
@@ -1986,7 +2052,7 @@ router.push(url);
               </div>
 
               <div className="popup-footer">
-                <button className="understood-btn" onClick={()=>{handleGetAmountByGrade();setShowUpgradePopup(false);setAcadAllyProPopup(true);}}>Upgrade</button>
+                <button className="understood-btn" onClick={()=>{handleReadUrlCall();handleGetAmountByGrade();setShowUpgradePopup(false);setAcadAllyProPopup(true);}}>Upgrade</button>
               </div>
             </div>
           </div>
@@ -2019,7 +2085,101 @@ router.push(url);
                 <Image src={Feature1} alt="Video Icon" width={40} height={40} className="feature-icon" />
                 <div className="feature-content">
                   <h4 className="feature-title">Get Unlimited Video Access</h4>
-                  <p className="feature-description">All concepts, anytime, anywhere</p>
+                  <p className="feature-description">
+
+
+                    <div className="resourceDescriptionText" style={{display:'inline'}}>
+  <span
+    ref={(el) => (iconRefs.current['videos-tooltip-1'] = el)}
+    onClick={(e) => handleTooltipClick('videos-tooltip-1', e)}
+    style={{
+      cursor: "pointer",
+      textDecoration: "underline",
+      color: "#949494",
+      fontWeight: 700,
+      marginRight: "5px",
+    }}
+  >
+    {videoUrlData?.lu_name?.length} bite-sized Videos
+  </span>
+  {/* Tooltip for videos - first */}
+  {activeTooltip === 'videos-tooltip-1' && (
+    <div className="locktooltip-container-click">
+      <div
+        className="locktooltip-click1"
+        ref={tooltipRef}
+        style={{ top: "15px", left: "0px", position: "absolute", zIndex: 1000 }}
+      >
+        {/* ...tooltip content... */}
+         <div className="locktooltip-content-video" >
+
+          {videoUrlData?.lu_name?.map((luName, index) => (
+            <div className="locktooltip-row" key={index}>
+              <div className="locktooltip-icon">
+                <Image src={lockVideoIcon} alt="Video Icon" width={15} height={15} />
+              </div>
+              <span className="locktooltip-text">
+               {luName && luName.length > 60
+    ? `${luName.substring(0, 60)}...` 
+    : luName}
+              </span>
+            </div>
+          ))}
+    
+                            </div>
+      </div>
+    </div>
+  )}
+</div>
+and
+{/* later in the same popup where you duplicated it */}
+<div className="resourceDescriptionText" style={{display:'inline'}}>
+  <span
+    ref={(el) => (iconRefs.current['videos-tooltip-2'] = el)}
+    onClick={(e) => handleTooltipClick('videos-tooltip-2', e)}
+    style={{
+      cursor: "pointer",
+      textDecoration: "underline",
+      color: "#949494",
+      fontWeight: 700,
+      marginLeft: "5px",
+    }}
+  >
+    {videoUrlData?.topic_list?.length} long-form Videos
+  </span>
+  {/* Tooltip for videos - second */}
+  {activeTooltip === 'videos-tooltip-2' && (
+    <div className="locktooltip-container-click">
+      <div
+        className="locktooltip-click2"
+        ref={tooltipRef}
+        style={{ top: "15px", right: "50px", position: "absolute", zIndex: 1000 }}
+      >
+        <div className="locktooltip-content-video" >
+
+
+          {videoUrlData?.topic_list?.map((topicName, index) => (
+            <div className="locktooltip-row" key={index}>
+              <div className="locktooltip-icon">
+                <Image src={lockVideoIcon} alt="Video Icon" width={15} height={15} />
+              </div>
+              <span className="locktooltip-text">
+              {topicName && topicName.length > 60
+    ? `${topicName.substring(0, 60)}...` 
+    : topicName}
+              </span>
+            </div>
+          )) }
+                          
+                            </div>
+      </div>
+    </div>
+  )}
+</div>
+
+                   
+
+ </p>
                 </div>
               </div>
               <div className="feature-item">

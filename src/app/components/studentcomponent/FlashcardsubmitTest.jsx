@@ -46,6 +46,7 @@ const FlashcardsubmitTest = ({
   setIsLoader,
   reviewSubjectName,
   reviewChapterName,
+  revTabValue= "teacher",
 }) => {
   const router = useRouter();
   const flashcardContentRef = useRef(null);
@@ -579,7 +580,7 @@ const FlashcardsubmitTest = ({
                     onClick={() => {
                       setIsLoader(true);
                       router.push(
-                        `/student/revisionreview?revid=${revId}&section_id=${sectionId}&review_name=${reviewChapterName}&subject_name=${reviewSubjectName}`
+                        `/student/revisionreview?tabvalue=${revTabValue}&revid=${revId}&section_id=${sectionId}&review_name=${reviewChapterName}&subject_name=${reviewSubjectName}`
                       );
                     }}
                   >
@@ -596,7 +597,7 @@ const FlashcardsubmitTest = ({
                     }}
                     onClick={() => {
                       setIsLoader(true);
-                      router.push(`/student/revisionzone`);
+                      router.push(`/student/revisionzone?tabvalue=${revTabValue}`);
                     }}
                   >
                     Go to revision

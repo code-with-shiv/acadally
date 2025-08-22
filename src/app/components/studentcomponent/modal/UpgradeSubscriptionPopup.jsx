@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { RxCross2 } from "react-icons/rx";
@@ -19,6 +19,39 @@ const UpgradePlanPopup = ({
   calculateRemainingAmount
 }) => {
   if (!open) return null;
+
+
+//   const [couponCode, setCouponCode] = useState("");
+// const [couponStatus, setCouponStatus] = useState(null); // 'success' | 'error' | null
+// const [couponMessage, setCouponMessage] = useState("");
+// const [couponDiscount, setCouponDiscount] = useState(0);
+// const [isApplying, setIsApplying] = useState(false);
+// const applyCoupon = async () => {
+//   if (!couponCode.trim()) {
+//     setCouponStatus("error");
+//     setCouponMessage("Please enter a coupon code");
+//     return;
+//   }
+//   setIsApplying(true);
+//   await new Promise((r) => setTimeout(r, 400)); // simulate
+//   const code = couponCode.trim().toUpperCase();
+//   if (code === "YASH50") {
+//     setCouponStatus("success");
+//     setCouponMessage(`"${code}" Coupon Applied!`);
+//     setCouponDiscount(450);
+//   } else {
+//     setCouponStatus("error");
+//     setCouponMessage("Invalid Coupon Code");
+//     setCouponDiscount(0);
+//   }
+//   setIsApplying(false);
+// };
+// const removeCoupon = () => {
+//   setCouponCode("");
+//   setCouponStatus(null);
+//   setCouponMessage("");
+//   setCouponDiscount(0);
+// };
 
   return (
     <div className="popup-overlay">
@@ -168,6 +201,69 @@ Contact us
               </p>
             </div>
           )}
+
+
+
+
+{/* ---------------- apply coupon----------------------- */}
+{/* <div className="coupon-section">
+  <label className="coupon-label">Coupon Code</label>
+  <div className={`coupon-input-row ${couponStatus === "success" ? "success" : couponStatus === "error" ? "error" : ""}`}>
+    <input
+      type="text"
+      className="coupon-input"
+      placeholder="Enter Code"
+      value={couponCode}
+      onChange={(e) => setCouponCode(e.target.value)}
+      onKeyDown={(e) => { if (e.key === "Enter") applyCoupon(); }}
+      aria-label="coupon code"
+    />
+    {couponStatus === "success" ? (
+      <button className="coupon-remove-btn" onClick={removeCoupon} aria-label="remove coupon">
+        <RxCross2 />
+      </button>
+    ) : (
+      <button className="coupon-apply-btn" onClick={applyCoupon} disabled={isApplying}>
+        {isApplying ? "Applying..." : "Apply"}
+      </button>
+    )}
+  </div>
+  {couponStatus && (
+    <div className={`coupon-message ${couponStatus === "success" ? "success" : "error"}`}>
+      {couponMessage}
+      {couponStatus === "success" && couponDiscount > 0 && (
+        <div className="coupon-saved">You saved Rs {couponDiscount}</div>
+      )}
+    </div>
+  )}
+</div>
+              <div className="order-summary-container">
+                <h4 className="order-summary-header">Order Summary</h4>
+                <div className="order-summary-content">
+                <div className="order-summary-item">
+                    <span className="order-item-label">Acadally Pro</span>
+                    <span className="order-item-price">Rs. 2,000</span>
+                </div>
+                <div className="order-summary-item">
+                    <span className="order-item-label">Limited Time Discount</span>
+                    <span className="order-item-price order-item-discount">-Rs. 1,001</span>
+                </div>
+                <div className="order-summary-item">
+                    <span className="order-item-label">Coupon Discount</span>
+                    <span className="order-item-price order-item-discount">-Rs. 400</span>
+                </div>
+                <div className="order-summary-item">
+                    <span className="order-total-label">Total</span>
+                    <span className="order-total-price">Rs. 999</span>
+                </div>
+                </div>
+              </div>
+ */}
+
+
+
+
+
 
           <div className="total-section">
             <div className="total-line">

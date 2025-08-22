@@ -75,6 +75,7 @@ const Quiz = () => {
   const [popupTitle, setTitle] = useState("");
   const [quizTitle, setQuizTitle] = useState("");
   const [startGems, setStartGems] = useState(0);
+  const [revTabValue, setRevTabValue] = useState("");
   const [isPopupOpenFeedback, setIsPopupOpenFeedback] = useState(false);
   const [isPopupOpenFeedbackClt, setIsPopupOpenFeedbackClt] = useState(false);
   const [questionLengthCheck, setQuestionLengthCheck] = useState(false);
@@ -95,6 +96,7 @@ const Quiz = () => {
   const revidstatusparam = searchParams.get("revid");
   const chapterNameParam = searchParams.get("review_name");
   const Subjectparam = searchParams.get("subject_name");
+  const revtabvalueparam = searchParams.get("tabvalue");
     const [revId,setRevId] = useState("");
   const [reviewChapterName, setReviewChapterName] = useState("");
   const [reviewTopicName, setReviewTopicName] = useState("");
@@ -404,7 +406,9 @@ useEffect(() => {
     resourceValueparam ? setResourceValue(resourceValueparam) : 0;
     pagestatusparam ? setPageStatus(pagestatusparam) : "";
     revidstatusparam ? setRevId(revidstatusparam): "";
+     revtabvalueparam && setRevTabValue(revtabvalueparam);
   }, [
+    revtabvalueparam,
     chapterIdparam,
     courseIdparam,
     sectionIdparam,
@@ -429,7 +433,7 @@ useEffect(() => {
       const response = await axiosInstance.get(`/studentapis/get-current-question?rev_id=${revId}`);
     if (response?.data?.status.toLowerCase() == "success") {
       if( response.data.data.already_submit == true) {
-        router.push(`/student/revisionzone`);
+        router.push(`/student/revisionzone?tabvalue=${revTabValue}`);
       }
   const qNum = response.data.data.question_number;
   const total = response.data.data.total_questions;
@@ -539,7 +543,6 @@ console.log("currentQuestioncurrentQuestioncurrentQuestion", currentQuestion);
 
   const handleGoHome = () => {
     setIsLoader(true);
-  
       router.push(`/student`);
   };
 
@@ -1212,7 +1215,7 @@ let hasReviewHighlight = false;
                     Cancel
                   </button>
                   <button
-                    onClick={() => {setIsLoader(true);router.push("/student/revisionzone");}}
+                    onClick={() => {setIsLoader(true);router.push(`/student/revisionzone?tabvalue=${revTabValue}`);}}
                     className="yes-btn"
                   >
                     Yes
@@ -1235,7 +1238,7 @@ let hasReviewHighlight = false;
   isOpen={showFlashcard}
  onClose={() => {
   setIsLoader(true);
-    router.push(`/student/revisionzone`);
+    router.push(`/student/revisionzone?tabvalue=${revTabValue}`);
     setShowFlashcard(false);
 }}
   rFeedbackData={rFeedbackData} 
@@ -1244,6 +1247,7 @@ let hasReviewHighlight = false;
   setIsLoader={setIsLoader}
   reviewSubjectName={reviewSubjectName}
   reviewChapterName={reviewChapterName}
+  revTabValue={revTabValue}
   
 />
           {showResultPopup && (
