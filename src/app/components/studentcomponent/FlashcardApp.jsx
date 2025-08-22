@@ -50,6 +50,7 @@ const FlashcardApp = ({
   setIsSubscriptionEndedPopUp,
   setShowUpgradePopup,
   testText = "Start Test",
+  activeTab = "teacher", // Default to "teacher" tab
 }) => {
   const router = useRouter();
   const flashcardContentRef = useRef(null);
@@ -101,7 +102,7 @@ const FlashcardApp = ({
       setIsLoader(true); // Show loader from parent component
     }
     router.push(
-      `/student/revisiontest?revid=${revId}&section_id=${sectionId}&review_name=${review_name}&subject_name=${subject_name}`
+      `/student/revisiontest?tabvalue=${activeTab}&revid=${revId}&section_id=${sectionId}&review_name=${review_name}&subject_name=${subject_name}`
     );
   };
 
@@ -664,6 +665,7 @@ const FlashcardApp = ({
                                           maxWidth: "300px", // Maximum width constraint
                                           maxHeight: "300px", // Maximum height constraint
                                           marginTop: "20px",
+                                          marginLeft:"25px",
                                         }}
                                         unoptimized
                                         alt="Example Image"

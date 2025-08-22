@@ -8,8 +8,10 @@ import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
 import Loader from "../../components/studentcomponent/Loader";
+import { useSearchParams } from "next/navigation";
 
 export default function StudentWeb() {
+  const searchParams = useSearchParams();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
@@ -46,6 +48,15 @@ export default function StudentWeb() {
     const [subjectList, setSubjectList] = useState([]);
   const [chapterList, setChapterList] = useState([]);
   const [rstudentRecall, setRstudentRecall] = useState(0);
+  const [revTabValue, setRevTabValue] = useState("");
+  const revtabvalueparam = searchParams.get("tabvalue");
+
+
+  useEffect(() => {
+      revtabvalueparam && setRevTabValue(revtabvalueparam);
+    }, [
+      revtabvalueparam
+    ]);
   useEffect(() => {
     const fetchChapters = async () => {
       try {
@@ -347,7 +358,7 @@ console.log("Fetched Subjects:", subjects);
           isSidebarCollapsed ? "collapsed" : ""
         }`}
       >
-        <RevisionZone userData={userData} myRevisionTests={myRevisionTests} teacherAssignedTests={teacherAssignedTests} subjectList={subjectList} chapterList={chapterList} setRstudentRecall={setRstudentRecall} setUserData={setUserData}/>
+        <RevisionZone userData={userData} myRevisionTests={myRevisionTests} teacherAssignedTests={teacherAssignedTests} subjectList={subjectList} chapterList={chapterList} setRstudentRecall={setRstudentRecall} setUserData={setUserData} revTabValue={revTabValue}/>
       </div>
 
       {isPopupOpenBuy && (

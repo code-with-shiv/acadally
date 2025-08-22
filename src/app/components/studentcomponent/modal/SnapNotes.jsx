@@ -737,6 +737,7 @@ const hasNavigationButtons = () => {
                                           maxWidth: "300px", // Maximum width constraint
                                           maxHeight: "300px", // Maximum height constraint
                                           marginTop: "20px",
+                                          marginLeft:"25px",
                                         }}
                                         unoptimized
                                         alt="Formula Image"

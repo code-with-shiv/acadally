@@ -54,6 +54,7 @@ const Quiz = () => {
   const [pageStatus, setPageStatus] = useState("");
   const [revId, setRevId] = useState("");
   const [reviewName, setreviewName] = useState(false);
+  const [revTabValue, setRevTabValue] = useState("");
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
   const sectionIdparam = searchParams.get("section_id");
@@ -69,6 +70,7 @@ const Quiz = () => {
   const reviewnameparam = searchParams.get("review_name");
   const Subjectparam = searchParams.get("subject_name");
   const revidparam = searchParams.get("revid");
+  const revtabvalueparam = searchParams.get("tabvalue");
   // Hook for setting state from search params
   useEffect(() => {
     schoolIdparam && setSchoolId(schoolIdparam);
@@ -86,7 +88,9 @@ const Quiz = () => {
     pagestatusparam ? setPageStatus(pagestatusparam) : "";
     reviewnameparam && setreviewName(reviewnameparam);
     revidparam && setRevId(revidparam);
+    revtabvalueparam && setRevTabValue(revtabvalueparam);
   }, [
+    revtabvalueparam,
     revidparam,
     reviewName,
     chapterIdparam,
@@ -286,7 +290,7 @@ const [selectedMedia, setSelectedMedia] = useState(null);
     //   } 
     //   else {
         router.push(
-          `/student/revisionzone`
+          `/student/revisionzone?tabvalue=${revTabValue}`
         );
     //   }
     }
@@ -338,9 +342,7 @@ const [selectedMedia, setSelectedMedia] = useState(null);
     //     `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${reviewTopicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
     //   );
     // } else {
-       router.push(
-          `/student/revisionzone`
-        );
+       router.push(`/student/revisionzone?tabvalue=${revTabValue}`);
     // }
   };
 
