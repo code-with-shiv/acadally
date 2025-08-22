@@ -196,7 +196,7 @@ const SnapNotes = ({
       },
       example: lu.example || "",
       isLatex: lu.is_latex,
-      videoUrl: lu.video_url, // Assuming 'video' is a field in the API response
+      videoUrl: lu.count, // Assuming 'video' is a field in the API response
     };
   });
   const totalCards = flashcards.length;
@@ -780,7 +780,7 @@ const hasNavigationButtons = () => {
                       Watch Video
                     </button> */}
 
-                    {flashcards[currentCard]?.videoUrl && (
+                    {flashcards[currentCard]?.videoUrl > 0 && (
                       <button
                         className="enhanced-flashcard-example-video-btn"
                         onClick={() => {
