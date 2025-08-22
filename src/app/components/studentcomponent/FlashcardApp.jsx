@@ -792,7 +792,7 @@ const FlashcardApp = ({
                 {(!hideStartTest && testText !== "review") && (
                   <button
                     className="understood-btn"
-                    style={{ width: "70%" }}
+                    style={{ width: "35%" }}
                     onClick={handleStartTest}
                   >
                     {testText}
@@ -1695,7 +1695,7 @@ export default FlashcardApp;
 //                 {!hideStartTest && (
 //                   <button
 //                     className="understood-btn"
-//                     style={{ width: "70%" }}
+//                     style={{ width: "35%" }}
 //                     onClick={handleStartTest}
 //                   >
 //                     Start Test
