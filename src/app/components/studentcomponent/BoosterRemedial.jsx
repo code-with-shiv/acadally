@@ -255,30 +255,32 @@ const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } = useVasSub
     // Handle success (e.g., show a success popup, refresh user data, etc.)
     // setPlanData(plan);
     // setSubscribeSuccessfulPopup(true);
+    setReCallUserData((prev) => (prev === 1 ? 0 : 1));
     setShowFlashcard(false)
     setResourceSuccessPopUp(true);
     setShowPlanPopup(false);
     //  setRecallResource((prev) => (prev === 1 ? 0 : 1));
     setTimeout(() => {
-  // setRecallResource((prev) => (prev === 1 ? 0 : 1));
+  setRecallResource((prev) => (prev === 1 ? 0 : 1));
   setResourceSuccessPopUp(false);
 }, 1000);
   },
   onError: (msg, endpoint, param) => {
-    showApiError(endpoint, msg, param);
+    // showApiError(endpoint, msg, param);
   }
 });
 
 
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
+      setReCallUserData((prev) => (prev === 1 ? 0 : 1));
       setShowFlashcard(false)
       setPlanData(plan);
       setSubscribeSuccessfulPopup(true);
       setIsSubscriptionsPopup(false);
     },
     onError: (msg, endpoint, param = null) => {
-      showApiError(endpoint, msg, param);
+      // showApiError(endpoint, msg, param);
       console.error(endpoint, msg);
     },
     onUserUpdate: (user) => {
