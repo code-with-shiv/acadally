@@ -1018,13 +1018,14 @@ const handleReadUrlCall = async () => {
 
 const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
+      setReCallUserData((prev) => (prev === 1 ? 0 : 1));
       setShowFlashcard(false)
       setPlanData(plan);
       setSubscribeSuccessfulPopup(true);
       setIsSubscriptionsPopup(false);
     },
     onError: (msg, endpoint, param = null) => {
-      showApiError(endpoint, msg, param);
+      // showApiError(endpoint, msg, param);
       console.error(endpoint, msg);
     },
     onUserUpdate: (user) => {
@@ -1041,7 +1042,7 @@ const { handlePayNow, isApiLoader } = useSubscriptionPayment({
   const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } = useVasSubscriptionPay({
   onSuccess: () => {
     // Handle success (e.g., show a success popup, refresh user data, etc.)
-  
+  setReCallUserData((prev) => (prev === 1 ? 0 : 1));
     // setSubscribeSuccessfulPopup(true);
     setShowFlashcard(false)
     setResourceSuccessPopUp(true);
@@ -1053,7 +1054,7 @@ const { handlePayNow, isApiLoader } = useSubscriptionPayment({
 }, 1000);
   },
   onError: (msg, endpoint, param) => {
-    showApiError(endpoint, msg, param);
+    // showApiError(endpoint, msg, param);
   }
 });
 
