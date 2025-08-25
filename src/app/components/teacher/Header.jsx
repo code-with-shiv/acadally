@@ -22,7 +22,7 @@ const Header = ({ toggleSidebar }) => {
   const [isLoader, setIsLoader] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
-
+console.log("Current Page:", currentPage);
   // All useEffect hooks must be before any conditional returns
   useEffect(() => {
     setIsLoader(false);
@@ -44,7 +44,7 @@ const Header = ({ toggleSidebar }) => {
   }, [dropdownOpen]);
 
   // Define pages where header should be visible
-  const allowedPages = ['dashboard', 'class_overview', 'reports', 'todo' , 'revision'];
+  const allowedPages = ['dashboard', 'class_overview', 'reports', 'todo' , 'revision','question_bank'];
   
   // Hide header if current page is not in allowed pages
   if (!allowedPages.includes(currentPage)) {
@@ -94,6 +94,12 @@ const Header = ({ toggleSidebar }) => {
         <div className="header-title-section">
           <h2 className="header-title">Revision</h2>
           <p className="subheading">Manage and track your  revision tests</p>
+        </div>
+      //  for demo only
+      ) : currentPage == "question_bank" ? (
+        <div className="header-title-section">
+          <h2 className="header-title">Sample Questions</h2>
+          <p className="subheading">Access curated questions by subject, grade, and difficulty level</p>
         </div>
       ) : (
         <div className="header-title-placeholder"></div>
