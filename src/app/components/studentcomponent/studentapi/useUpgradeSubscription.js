@@ -223,16 +223,20 @@ export function useUpgradeSubscription({
     }
   };
 
-  const handlePayNowUpgrade = async (selectedPlan) => {
+  const handlePayNowUpgrade = async (selectedPlan,appliedCoupon = '') => {
     if (!selectedPlan) return;
     setIsApiLoaderUp(true);
     try {
       const currentSubscriptionId = getCurrentSubscriptionId();
       const userData = getUserData();
+
+     
+
       const requestData = {
         current_subscription_id: currentSubscriptionId,
         prorate: true,
         new_plan_name: selectedPlan,
+        ...(appliedCoupon && { coupon_code: appliedCoupon }),
       };
       const response = await axiosInstance.post(
         "/studentapis/upgrade_subscription_plan",

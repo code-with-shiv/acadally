@@ -579,7 +579,8 @@ const [showCountdown, setShowCountdown] = useState(false);
           plansData={isSubscriptionsData.data}
           selectedPlan={selectedPlan}
           onSelectPlan={handlePlanSelect}
-          onPayNow={() => handlePayNow(selectedPlan, userData)}
+          // onPayNow={() => handlePayNow(selectedPlan, userData)}
+          onPayNow={(appliedCoupon) => handlePayNow(selectedPlan, userData, appliedCoupon)}
         />
       )}
 
