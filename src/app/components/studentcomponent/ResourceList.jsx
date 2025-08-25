@@ -2340,6 +2340,13 @@ and
       </div>
       <div className="subscription-content">
         <div className="subscription-card b2byear-card">
+           <div>
+            <p className="cardyear" style={{ 
+  fontWeight: 800, 
+  marginBottom: '10px', 
+  fontSize: '16px' 
+}}>1 Year Plan</p>
+          
           <div className="card-right">
             <div className="pricing-box" style={{ textAlign: "center" }}>
               <div className="original-price-container">
@@ -2361,6 +2368,28 @@ and
               </div>
             </div>
           </div>
+          </div>
+          {/* <div className="card-right">
+            <div className="pricing-box" style={{ textAlign: "center" }}>
+              <div className="original-price-container">
+                <span className="original-price">
+                  ₹{amountGrade?.data?.total_amount ?? 2000}
+                </span>
+                <Image
+                  src={Originalpriceline}
+                  alt="strikethrough"
+                  width={60}
+                  height={8}
+                  className="price-strikethrough-img"
+                />
+              </div>
+              <div className="price-current-container" style={{ justifyContent: "center" }}>
+                <div className="current-price">
+                  ₹{amountGrade?.data?.final_amount ?? 999}
+                </div>
+              </div>
+            </div>
+          </div> */}
           <div className="subscription-card-left">
             <div className="discount-cloud-container">
               <div className="cloud-background-with-image">
