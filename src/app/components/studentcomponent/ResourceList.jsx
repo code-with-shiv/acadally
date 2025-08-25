@@ -74,6 +74,7 @@ const ResourceList = ({
   setRecallResource,
   luId
 }) => {
+  const API_BASE_URL = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
   const [showAttemptPopup, setShowAttemptPopup] = useState(false);
@@ -1959,9 +1960,13 @@ router.push(url);
                     </button>
                   );
                 } else if (
-                  resourceData?.data[0]?.having_PAA &&
-                  resourceData?.data[0]?.topic_button_disable == false
-                ) {
+    // Demo environment: only check having_PAA
+    API_BASE_URL && API_BASE_URL.includes("demo") 
+      ? resourceData?.data[0]?.having_PAA
+      : // Production environment: check both having_PAA and topic_button_disable
+        resourceData?.data[0]?.having_PAA &&
+        resourceData?.data[0]?.topic_button_disable == false
+  ){
                   return (
                     <button
                       className="btn-rgt"

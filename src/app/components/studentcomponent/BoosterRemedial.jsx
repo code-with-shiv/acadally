@@ -64,6 +64,7 @@ const BoosterRemedial = ({
   luId,
   setreCallUserDataApi
 }) => {
+  const API_BASE_URL = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -82,6 +83,7 @@ const BoosterRemedial = ({
   const [timeLeft, setTimeLeft] = useState(0); // Default to 24 hours in seconds
   const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
     useState(false);
+    const [showNoQuestionPopup, setShowNoQuestionPopup] = useState(false);
   const [userData, setUserData] = useState(null);
   const [freeTrialBtcNew1, setFreeTrialBtcNew1] = useState(false);
   const [reCallUserData, setReCallUserData] = useState(0);
@@ -552,7 +554,12 @@ const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } = useVasSub
           user?.is_b2c === false ||
           (user?.is_valid_plan === true && user?.is_b2c === true)
         ) {
+           if (API_BASE_URL && API_BASE_URL.includes("demo")) {
+          setShowNoQuestionPopup(true);
+        }else{
           setInfoCoin(true);
+        }
+         
         } else {
           if (user?.subscription_id == null) {
             setFreeTrialBtcNew1(true);
@@ -2267,6 +2274,25 @@ router.push(url);
           </div>
         </div>
       )}
+
+      {showNoQuestionPopup && (
+  <div className="popup-overlay">
+    <div className="quiz-popup-box" style={{ width: "350px", minHeight: "180px", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
+      <h3 style={{ marginBottom: "20px", color: "#FF8A00" }}>No Question Found</h3>
+      <p style={{ color: "#5E5E5E", fontSize: "16px", textAlign: "center" }}>
+        Sorry, there are no questions available for this topic at the moment.
+      </p>
+      <div className="quiz-popup-btn" style={{ marginTop: "30px" }}>
+        <button
+          className="btn-rgt"
+          onClick={() => setShowNoQuestionPopup(false)}
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+)}
 
       {isSubscriptionEndedPopUp && (
         <div className="modal-overlay">
