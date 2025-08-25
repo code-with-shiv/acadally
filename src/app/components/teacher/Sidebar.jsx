@@ -18,8 +18,10 @@ import { useTeacher } from '../../context/TeacherContext';
 import Skeleton from '../../components/Skeleton';
 import { useRouter, usePathname } from "next/navigation";
 import Loader from "../../components/teacher/Loader";
+import QuestionBank from '../../../../public/images/teacher/QuestionBank.svg';
 
 const Sidebar = ({ isOpen, toggleSidebar }) => {
+    const API_BASE_URL = process.env.NEXT_PUBLIC_LEAP_API_URL;
     const router = useRouter();
     const pathname = usePathname();
     const [isLoader, setIsLoader] = useState(false);
@@ -55,7 +57,8 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
         'reports': '/teacher/reports',
         'lesson_plans': '/teacher/lesson_plans',
         'todo': '/teacher/todo',
-        'revision': '/teacher/revision'
+        'revision': '/teacher/revision',
+         'question': '/teacher/question_bank'
     };
 
     const handleLinkClick = (link) => {
@@ -157,8 +160,19 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                     <Image src={Revision} alt="revision" className="hover-image6" width={24} height={24} />
                     <span>Revision</span>
                 </button>
-            </div>
 
+                    {API_BASE_URL && API_BASE_URL.includes("demo") && (
+                <button
+                    onClick={() => handleLinkClick('question')}
+                    className={`tch-navink ${pathname.startsWith('/teacher/question_bank') ? 'tch-active' : ''}`}
+                    disabled={isNavigating.current}
+                >
+                    <Image src={QuestionBank} alt="QuestionBank" className="hover-image7" width={24} height={24} />
+                    <span>Sample Questions</span>
+                </button>
+                )}
+            </div>
+                
             {/* Toggle Button */}
             <button className="toggle-sidebar" onClick={toggleSidebar}>
                 <Image src={Ellipse} alt="Expand Sidebar" className="toggle-icon" width={40} height={40} />

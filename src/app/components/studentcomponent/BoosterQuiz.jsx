@@ -29,7 +29,9 @@ import TreePopup from "../../../../public/images/studentimg/TreePopup.svg";
 import MasterPopup from "../../../../public/images/studentimg/MasterPopup.svg";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus,luId }) => {
+  const API_BASE_URL = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const router = useRouter();
   const [readingWomenpopup, setReadingWomenpopup] = useState(false);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -61,7 +63,7 @@ const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus,luId }) 
     show: false,
     message: "",
   });
-
+ const [showCorrect, setShowCorrect] = useState(false);
   const [showErrorPopup, setShowErrorPopup] = useState(false);
       const [errorMessage, setErrorMessage] = useState("");
       const [isLoaderApi, setIsLoaderApi] = useState(false);
@@ -133,6 +135,7 @@ const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus,luId }) 
     options: Object.values(item.options), // Convert options object to array
     is_latex: item.is_latex,
     lu_name: item.name,
+    ...(API_BASE_URL && API_BASE_URL.includes("demo") && { correct_answer: item.correct_answer })
   }));
   
   const handleOptionSelect = (index) => {
@@ -538,6 +541,8 @@ router.push(url);
               </span>
               <h2>Booster</h2>
             </div>
+
+             <div style={{ display: "flex", alignItems: "center" , gap: "5px"}}> 
             <span
               className={
                 paaData?.data?.version == 2
@@ -557,6 +562,22 @@ router.push(url);
               />
               Report
             </span>
+
+{API_BASE_URL && API_BASE_URL.includes("demo") && (
+                <>
+             <span style={{ cursor: "pointer", marginLeft: "5px" , color: paaData?.data?.version == 2 ? "#24ad60" : "#3EA8FF" }} onClick={() => setShowCorrect((prev) => !prev)}>
+            {showCorrect ? <FaEye /> : <FaEyeSlash />}
+          </span>
+
+          {showCorrect && (
+          <div className="correct-answer-box" style={{ color: "#2FAB79", fontWeight: "bold" , fontSize: "14px" , textAlign: "center" , padding: "5px", border: "1px solid #00A763", borderRadius: "5px"}}>
+            {questions[currentQuestionIndex]?.correct_answer !== undefined
+              ? String.fromCharCode(65 + questions[currentQuestionIndex]?.correct_answer)
+              : "N/A"}
+          </div>
+        )}
+        </>)}
+</div>
           </div>
           <div className="progressCard">
             <div style={{ width: "100%", padding: "10px 10px 5px" }}>
