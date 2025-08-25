@@ -943,7 +943,7 @@ const [rFeedbackData, setRfeedbackData] = useState([]);
           selectedPlan={selectedPlan}
           onSelectPlan={handlePlanSelect}
           // onPayNow={handlePayNow}
-          onPayNow={() => handlePayNowUpgrade(selectedPlan)}
+          onPayNow={(appliedCoupon) => handlePayNowUpgrade(selectedPlan,appliedCoupon)}
           formatDate={formatDate}
           calculateRemainingAmount={calculateRemainingAmount}
         />

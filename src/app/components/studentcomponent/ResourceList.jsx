@@ -2669,7 +2669,8 @@ and
             selectedPlan={selectedPlan}
             onSelectPlan={handlePlanSelect}
             // onPayNow={handlePayNow}
-            onPayNow={() => handlePayNow(selectedPlan, userData)}
+            // onPayNow={() => handlePayNow(selectedPlan, userData)}
+            onPayNow={(appliedCoupon) => handlePayNow(selectedPlan, userData, appliedCoupon)}
           />
         )}
         {freeTrialBtcNew1 && (

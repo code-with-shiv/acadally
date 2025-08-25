@@ -7,6 +7,7 @@ import BestValue from "../../../../../public/images/studentimg/bestValue_banner.
 import Originalpriceline from "../../../../../public/images/studentimg/originalpriceline.svg";
 import b2cpopupHelp from "../../../../../public/images/studentimg/b2cpopupHelp.svg";
 import b2cWhiteCalander from "../../../../../public/images/studentimg/b2cwhitecalander_icon.svg";
+import axiosInstance from "../../../auth";
 
 const UpgradePlanPopup = ({
   open,
@@ -18,41 +19,70 @@ const UpgradePlanPopup = ({
   formatDate,
   calculateRemainingAmount
 }) => {
-  if (!open) return null;
+  
 
 
-//   const [couponCode, setCouponCode] = useState("");
-// const [couponStatus, setCouponStatus] = useState(null); // 'success' | 'error' | null
-// const [couponMessage, setCouponMessage] = useState("");
-// const [couponDiscount, setCouponDiscount] = useState(0);
-// const [isApplying, setIsApplying] = useState(false);
-// const applyCoupon = async () => {
-//   if (!couponCode.trim()) {
-//     setCouponStatus("error");
-//     setCouponMessage("Please enter a coupon code");
-//     return;
-//   }
-//   setIsApplying(true);
-//   await new Promise((r) => setTimeout(r, 400)); // simulate
-//   const code = couponCode.trim().toUpperCase();
-//   if (code === "YASH50") {
-//     setCouponStatus("success");
-//     setCouponMessage(`"${code}" Coupon Applied!`);
-//     setCouponDiscount(450);
-//   } else {
-//     setCouponStatus("error");
-//     setCouponMessage("Invalid Coupon Code");
-//     setCouponDiscount(0);
-//   }
-//   setIsApplying(false);
-// };
-// const removeCoupon = () => {
-//   setCouponCode("");
-//   setCouponStatus(null);
-//   setCouponMessage("");
-//   setCouponDiscount(0);
-// };
+  const [couponCode, setCouponCode] = useState("");
+const [couponStatus, setCouponStatus] = useState(null); // 'success' | 'error' | null
+const [couponMessage, setCouponMessage] = useState("");
+const [couponDiscount, setCouponDiscount] = useState(0);
+const [isApplying, setIsApplying] = useState(false);
+const [appliedCoupon, setAppliedCoupon] = useState("");
+const applyCoupon = async () => {
+  if (!couponCode.trim()) {
+    setCouponStatus("error");
+    setCouponMessage("Please enter a coupon code");
+    return;
+  }
 
+  setIsApplying(true);
+  
+  try {
+    // Get the selected plan's discounted price
+    const selected = plansData.available_plans?.find(p => p.name === selectedPlan) || plansData.available_plans?.[0];
+    const amount = selected?.config?.discounted_price || 0;
+
+    // API call to check coupon
+    const response = await axiosInstance.post('/studentapis/check_coupon', {
+      coupon_code: couponCode.trim(),
+      amount: amount
+    });
+
+     
+    if (response?.data?.status?.toLowerCase() == 'success' &&  response?.data?.data?.valid == true ) {
+      console.log(response?.data?.data?.value);
+      setCouponStatus("success");
+      setAppliedCoupon(couponCode.trim());
+      setCouponCode(`"${couponCode.trim()}" Coupon Applied!`);
+      setCouponMessage(`"${couponCode.trim()}" Coupon Applied!`);
+
+      setCouponDiscount(response.data.data.value || 0);
+    } else {
+      setCouponStatus("error");
+      setAppliedCoupon("");
+      setCouponMessage(response.data.message || "Invalid Coupon Code");
+      setCouponDiscount(0);
+    }
+  } catch (error) {
+    console.error('Coupon validation error:', error);
+    setCouponStatus("error");
+    setAppliedCoupon("");
+    setCouponMessage(error.response?.data?.message || "Invalid Coupon Code");
+    setCouponDiscount(0);
+  } finally {
+    setIsApplying(false);
+  }
+};
+
+const removeCoupon = () => {
+  setAppliedCoupon("");
+  setCouponCode("");
+  setCouponStatus(null);
+  setCouponMessage("");
+  setCouponDiscount(0);
+};
+
+if (!open) return null;
   return (
     <div className="popup-overlay">
       <div className="quiz-popup-box">
@@ -194,19 +224,13 @@ Contact us
                 </div>
               </div>
             ))}
-          {plansData?.amount > 0 && (
-            <div className="early-bird-offer">
-              <p style={{ fontWeight: "700", color: "#8AB424" }}>
-                As part of your upgrade, a prorated refund of ₹{plansData?.amount} will be processed based on the unused time remaining on your current subscription.
-              </p>
-            </div>
-          )}
+         
 
 
 
 
 {/* ---------------- apply coupon----------------------- */}
-{/* <div className="coupon-section">
+<div className="coupon-section">
   <label className="coupon-label">Coupon Code</label>
   <div className={`coupon-input-row ${couponStatus === "success" ? "success" : couponStatus === "error" ? "error" : ""}`}>
     <input
@@ -230,42 +254,64 @@ Contact us
   </div>
   {couponStatus && (
     <div className={`coupon-message ${couponStatus === "success" ? "success" : "error"}`}>
-      {couponMessage}
+      {couponStatus == "success" ? "" : couponMessage}
       {couponStatus === "success" && couponDiscount > 0 && (
         <div className="coupon-saved">You saved Rs {couponDiscount}</div>
       )}
     </div>
   )}
 </div>
-              <div className="order-summary-container">
-                <h4 className="order-summary-header">Order Summary</h4>
-                <div className="order-summary-content">
+
+
+{(() => {
+    const selected = plansData.available_plans?.find(p => p.name === selectedPlan) || plansData.available_plans?.[0];
+    const originalPrice = selected?.config?.original_price || 0;
+    const discountedPrice = selected?.config?.discounted_price || 0;
+    const limitedTimeDiscount = originalPrice - discountedPrice;
+    const finalTotal = Math.max(0, discountedPrice - couponDiscount);
+
+    return (
+        <div className="order-summary-container">
+            <h4 className="order-summary-header">Order Summary</h4>
+            <div className="order-summary-content">
                 <div className="order-summary-item">
                     <span className="order-item-label">Acadally Pro</span>
-                    <span className="order-item-price">Rs. 2,000</span>
+                    <span className="order-total-price">Rs. {originalPrice}</span>
                 </div>
                 <div className="order-summary-item">
                     <span className="order-item-label">Limited Time Discount</span>
-                    <span className="order-item-price order-item-discount">-Rs. 1,001</span>
+                    <span className="order-item-price order-item-discount">-Rs. {limitedTimeDiscount}</span>
                 </div>
-                <div className="order-summary-item">
-                    <span className="order-item-label">Coupon Discount</span>
-                    <span className="order-item-price order-item-discount">-Rs. 400</span>
-                </div>
+                {couponDiscount > 0 && (
+                    <div className="order-summary-item">
+                        <span className="order-item-label">Coupon Discount</span>
+                        <span className="order-item-price order-item-discount">-Rs. {couponDiscount}</span>
+                    </div>
+                )}
                 <div className="order-summary-item">
                     <span className="order-total-label">Total</span>
-                    <span className="order-total-price">Rs. 999</span>
+                    <span className="order-total-price">Rs. {finalTotal}</span>
                 </div>
-                </div>
-              </div>
- */}
+            </div>
+        </div>
+    );
+})()}
 
 
 
 
+        </div>
 
 
-          <div className="total-section">
+ {/* {plansData?.amount > 0 && (
+            <div className="early-bird-offer">
+              <p style={{ fontWeight: "700", color: "#8AB424" }}>
+                As part of your upgrade, a prorated refund of ₹{plansData?.amount} will be processed based on the unused time remaining on your current subscription.
+              </p>
+            </div>
+          )} */}
+
+          {/* <div className="total-section">
             <div className="total-line">
               <span>Total (incl. taxes)</span>
               <span className="total-amount">
@@ -299,11 +345,12 @@ Contact us
                 })()}
               </span>
             </div>
-          </div>
-        </div>
+          </div> */}
 
         <div className="popup-footer">
-          <button className="understood-btn" onClick={onPayNow}>Pay Now</button>
+          <button className="understood-btn"
+           onClick={() => onPayNow(appliedCoupon)}
+          >Pay Now</button>
         </div>
       </div>
     </div>

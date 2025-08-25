@@ -1263,7 +1263,8 @@ const SubscriptionDetails = ({ studentId }) => {
           plansData={isSubscriptionsData}
           selectedPlan={selectedPlan}
           onSelectPlan={handlePlanSelect}
-          onPayNow={() => handlePayNow(selectedPlan, userData)}
+          // onPayNow={() => handlePayNow(selectedPlan, userData)}
+          onPayNow={(appliedCoupon) => handlePayNow(selectedPlan, userData, appliedCoupon)}
         />
       )}
 
@@ -1292,7 +1293,8 @@ const SubscriptionDetails = ({ studentId }) => {
           selectedPlan={selectedPlan}
           onSelectPlan={handlePlanSelect}
           // onPayNow={handlePayNowUpgrade}
-          onPayNow={() => handlePayNowUpgrade(selectedPlan)}
+          // onPayNow={() => handlePayNowUpgrade(selectedPlan)}
+          onPayNow={(appliedCoupon) => handlePayNowUpgrade(selectedPlan,appliedCoupon)}
           formatDate={formatDate}
           calculateRemainingAmount={calculateRemainingAmount}
         />
