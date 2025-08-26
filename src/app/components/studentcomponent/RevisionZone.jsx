@@ -1024,8 +1024,11 @@ const RevisionZone = ({
                     <h3>Hey Explorer!</h3>
                     <p>
                       Currently there are no revision tests assigned by your
-                      teacher. Hop over to{" "}
-                      <span className="highlight">My Revision</span> to create
+                      teacher.
+                      </p>
+                      <p>
+                      Hop over to{" "}
+                      <span className="highlight" style={{fontWeight:"700"}}>My Revision</span> to create
                       your own test and start revising!
                     </p>
                   </div>
