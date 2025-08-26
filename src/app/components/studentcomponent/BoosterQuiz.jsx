@@ -155,6 +155,7 @@ const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus,luId }) 
   };
 
   const handleSubmitQuiz = async () => {
+    setShowCorrect(false);
     const finalData = {
       section_id: paaData?.data?.section_id,
       course_id: paaData?.data?.course_id,
