@@ -52,7 +52,7 @@ import { MathJax, MathJaxContext } from "better-react-mathjax";
 import SnapNotes from "../../components/studentcomponent/modal/SnapNotes";
 import lockVideoIcon from "../../../../public/images/studentimg/lockVideoIcon.svg";
 import { readUrl } from '../../components/studentcomponent/studentapi/videoslist';
-
+import moengage from "@moengage/web-sdk";
 const ResourceList = ({
   resourceData,
   topicName,
@@ -1019,6 +1019,11 @@ const handleReadUrlCall = async () => {
 
 const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
+      moengage.track_event("subscription_successful", {
+        user_id: userData?.student_id || "",
+        platform: "Web",
+      });
+
       setReCallUserData((prev) => (prev === 1 ? 0 : 1));
       setShowFlashcard(false)
       setPlanData(plan);

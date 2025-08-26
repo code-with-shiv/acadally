@@ -54,6 +54,7 @@ import { useVasSubscriptionPay } from "../../components/studentcomponent/student
 import SuccesPopup from '../../../../public/images/studentimg/purchaseComplete.svg';
 import lockVideoIcon from "../../../../public/images/studentimg/lockVideoIcon.svg";
 import { readUrl } from '../../components/studentcomponent/studentapi/videoslist';
+import moengage from "@moengage/web-sdk";
 
 // Component for rendering the question and handling quiz logic
 const BoosterRemedial = ({
@@ -275,6 +276,12 @@ const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } = useVasSub
 
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
+      
+      moengage.track_event("subscription_successful", {
+        user_id: userData?.student_id || "",
+        platform: "Web",
+      });
+
       setReCallUserData((prev) => (prev === 1 ? 0 : 1));
       setShowFlashcard(false)
       setPlanData(plan);
