@@ -15,7 +15,7 @@ export default function StudentWeb() {
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
   const [isloader, setIsloader] = useState(false);
-  const [activeTab, setActiveTab] = useState("");
+  const [activeTab, setActiveTab] = useState("prepare");
   const [coin, setCoin] = useState(false);
   const [gems, setGems] = useState(false);
   const [increaseGems, setIncreaseGems] = useState(false);
