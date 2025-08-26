@@ -869,6 +869,10 @@ const Quiz = () => {
     }
   };
 
+  useEffect(() => {
+  setShowCorrect(false);
+}, [currentQuestionIndex]);
+
   const handleReportClick = () => {
     const currentQuestion = questions[currentQuestionIndex];
     setReportedQuestionId(currentQuestion.questionId);
