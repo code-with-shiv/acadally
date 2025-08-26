@@ -54,6 +54,7 @@ import { useSubscriptionPayment } from "../../components/studentcomponent/studen
 import SubscriptionPopup from "./modal/SubscriptionPopup";
 import lockVideoIcon from "../../../../public/images/studentimg/lockVideoIcon.svg";
 import { readUrl } from "../../components/studentcomponent/studentapi/videoslist";
+import moengage from "@moengage/web-sdk";
 
 const RevisionZone = ({
   userData,
@@ -238,6 +239,12 @@ const RevisionZone = ({
 
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
+
+      moengage.track_event("subscription_successful", {
+        user_id: userData?.student_id || "",
+        platform: "Web",
+      });
+
       setShowFlashcard(false);
       setReCallUserData((prev) => (prev === 1 ? 0 : 1));
       setRstudentRecall((prev) => (prev == 0 ? 1 : 0));

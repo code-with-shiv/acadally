@@ -37,6 +37,8 @@ import { useUpgradeSubscription } from "../../components/studentcomponent/studen
 import { useSubscriptionPayment } from "../../components/studentcomponent/studentapi/useSubscriptionPayment";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import moengage from "@moengage/web-sdk";
+
 const faqList = [
   {
     question: "Can I upgrade my plan if I already have an active subscription?",
@@ -124,6 +126,11 @@ const SubscriptionDetails = ({ studentId }) => {
 
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
+      moengage.track_event("subscription_successful", {
+        user_id: userData?.student_id || "",
+        platform: "Web",
+      });
+
       setPlanData(plan);
       setSubscribeSuccessfulPopup(true);
       setIsSubscriptionsPopup(false);
