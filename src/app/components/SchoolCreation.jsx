@@ -189,9 +189,9 @@ export default function SchoolCreation({ schoolEditId }) {
   // ];
 
   const schoolTypes = [
-    { label: "Paid", value: "Paid" },
-    { label: "Pilot", value: "Pilot" },
-    { label: "Test", value: "test" }
+    { label: "Paid", value: "paid" },
+    { label: "Pilot", value: "pilot" },
+    { label: "Test", value: "test" },
   ];
 
   // const boards = [
