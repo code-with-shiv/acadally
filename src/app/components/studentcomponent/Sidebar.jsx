@@ -111,12 +111,10 @@ const Sidebar = ({
 
   useEffect(() => {
     if (coinStatus) {
-      console.log("decreaseValuedecreaseValuedecreaseValue", decreaseValue);
       setIncrease(increaseValue);
       setDecrease(decreaseValue);
     }
     if (gemStatus) {
-      console.log("decreaseGemsValue", decreaseGemsValue);
       setIncreaseGems(increaseGemsValue);
       setDecreaseGems(decreaseGemsValue);
     }
@@ -138,27 +136,21 @@ const Sidebar = ({
       // Start with initial values from balanceData
       let newCoins = Number(balanceData.data.cur_coins);
       let newGems = Number(balanceData.data.cur_gems);
-      console.log("balanceDatanewCoinsnewCoins", newCoins);
       // Calculate new values based on conditions with exact values
       if (review_coin > 0) {
-        console.log("A");
         // For review coins, subtract exact review amount
         newCoins = Math.max(
           0,
           Number(balanceData.data.cur_coins) - review_coin
         );
       } else if (firstTimeLogin) {
-        console.log("B");
         // For first time login, subtract exactly 50
         let valuecheck = Number(balanceData.data.cur_coins) - 50;
         newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 50);
         newGems = Math.max(0, Number(balanceData.data.cur_gems) - 50);
       } else if (todayLogin) {
         // For today's login, subtract exactly 10
-        console.log("C");
         newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 10);
-      } else {
-        console.log("D", newCoins);
       }
 
       // Set the calculated values
@@ -195,8 +187,6 @@ const Sidebar = ({
 
   useEffect(() => {
     let timer;
-    console.log("decreasecoinssssssssssssssssssss", decrease);
-    console.log("initialCoin", initialCoin);
     if (decrease && curCoins > initialCoin - decrease) {
       timer = setInterval(() => {
         setCurCoins((prevCoins) => Math.max(prevCoins - 1, 0));
@@ -206,7 +196,6 @@ const Sidebar = ({
     } else {
       clearInterval(timer);
       if (decrease) {
-        console.log("initialCoin decrease", initialCoin - decrease);
         setinitialCoin(initialCoin - decrease);
         setTimeout(() => {
           setShouldFetchBalance((prevCoin) => (prevCoin == 1 ? 0 : 1));
@@ -240,7 +229,6 @@ const Sidebar = ({
   // Auto-decrement curGems only if decreaseGems is true and curGems is greater than 0
   useEffect(() => {
     let timer;
-    console.log("decreaseGemssss", decreaseGems);
     if (decreaseGems && curGems > 0) {
       timer = setInterval(() => {
         setCurGems((prevGems) => Math.max(prevGems - 1, 0)); // Decrement by 1 but not below 0

@@ -55,7 +55,9 @@ import SubscriptionPopup from "./modal/SubscriptionPopup";
 import lockVideoIcon from "../../../../public/images/studentimg/lockVideoIcon.svg";
 import { readUrl } from "../../components/studentcomponent/studentapi/videoslist";
 import moengage from "@moengage/web-sdk";
-
+import UnlockVideoPopup from '../../components/studentcomponent/modal/UnlockVideoPopup';
+import AcadallyProPopup from '../../components/studentcomponent/modal/AcadallyProPopup';
+import ShowPlanPopupVas from '../../components/studentcomponent/modal/ShowPlanPopupVas';
 const RevisionZone = ({
   userData,
   myRevisionTests,
@@ -85,7 +87,6 @@ const RevisionZone = ({
 
   const [showUpgardePopup, setShowUpgradePopup] = useState(false);
   const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
-  const [amountGrade, setAmountGrade] = useState(null);
   const [showPlanPopup, setShowPlanPopup] = useState(false);
   const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
   const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
@@ -99,49 +100,68 @@ const RevisionZone = ({
   const [planData, setPlanData] = useState(null);
   const [selectedPlan, setSelectedPlan] = useState("yearly");
 
-  const [timer, setTimer] = useState({
-    hours: "00",
-    minutes: "00",
-    seconds: "00",
-  });
 
-  const [activeTooltip, setActiveTooltip] = useState(null);
-  const [videoUrlData, setVideoUrlData] = useState(null);
-
-  const tooltipRef = useRef(null);
-  const iconRefs = useRef({});
-  const handleTooltipClick = (id, e) => {
-    e.stopPropagation();
-    setActiveTooltip((prev) => (prev === id ? null : id));
-  };
-  // Close tooltip when clicking outside
+    const resourcesuccessPopupRef = useRef(null);
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (tooltipRef.current && !tooltipRef.current.contains(event.target)) {
-        setActiveTooltip(null);
+      function handleClickOutside(event) {
+        if (
+          resourcesuccessPopupRef.current &&
+          !resourcesuccessPopupRef.current.contains(event.target)
+        ) {
+          setResourceSuccessPopUp(false);
+        }
       }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
-
-  const handleReadUrlCall = async () => {
-    try {
-      setIsLoader(true);
-      const response = await readUrl();
-
-      if (response && response.status.toLowerCase() == "success") {
-        console.log("URL read successfully:", response);
-        setVideoUrlData(response.data); // Store the data
+      if (resourceSuccessPopUp) {
+        document.addEventListener("mousedown", handleClickOutside);
       }
-    } catch (error) {
-      console.error("Error reading URL:", error);
-    } finally {
-      setIsLoader(false);
-    }
-  };
+      return () => {
+        document.removeEventListener("mousedown", handleClickOutside);
+      };
+    }, [resourceSuccessPopUp]);
+
+  // const [timer, setTimer] = useState({
+  //   hours: "00",
+  //   minutes: "00",
+  //   seconds: "00",
+  // });
+
+  // const [activeTooltip, setActiveTooltip] = useState(null);
+  // const [videoUrlData, setVideoUrlData] = useState(null);
+
+  // const tooltipRef = useRef(null);
+  // const iconRefs = useRef({});
+  // const handleTooltipClick = (id, e) => {
+  //   e.stopPropagation();
+  //   setActiveTooltip((prev) => (prev === id ? null : id));
+  // };
+  // // Close tooltip when clicking outside
+  // useEffect(() => {
+  //   const handleClickOutside = (event) => {
+  //     if (tooltipRef.current && !tooltipRef.current.contains(event.target)) {
+  //       setActiveTooltip(null);
+  //     }
+  //   };
+  //   document.addEventListener("mousedown", handleClickOutside);
+  //   return () => {
+  //     document.removeEventListener("mousedown", handleClickOutside);
+  //   };
+  // }, []);
+
+  // const handleReadUrlCall = async () => {
+  //   try {
+  //     setIsLoader(true);
+  //     const response = await readUrl();
+
+  //     if (response && response.status.toLowerCase() == "success") {
+  //       console.log("URL read successfully:", response);
+  //       setVideoUrlData(response.data); // Store the data
+  //     }
+  //   } catch (error) {
+  //     console.error("Error reading URL:", error);
+  //   } finally {
+  //     setIsLoader(false);
+  //   }
+  // };
 
   useEffect(() => {
     // Set active tab based on revTabValue prop
@@ -150,31 +170,31 @@ const RevisionZone = ({
     }
   }, [revTabValue]);
 
-  useEffect(() => {
-    if (!showPlanPopup) return;
-    const updateTimer = () => {
-      const now = new Date();
-      const tomorrow = new Date();
-      tomorrow.setHours(24, 0, 0, 0); // next midnight
-      const diff = tomorrow - now;
+  // useEffect(() => {
+  //   if (!showPlanPopup) return;
+  //   const updateTimer = () => {
+  //     const now = new Date();
+  //     const tomorrow = new Date();
+  //     tomorrow.setHours(24, 0, 0, 0); // next midnight
+  //     const diff = tomorrow - now;
 
-      const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(
-        2,
-        "0"
-      );
-      const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(
-        2,
-        "0"
-      );
-      const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+  //     const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(
+  //       2,
+  //       "0"
+  //     );
+  //     const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(
+  //       2,
+  //       "0"
+  //     );
+  //     const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
 
-      setTimer({ hours, minutes, seconds });
-    };
+  //     setTimer({ hours, minutes, seconds });
+  //   };
 
-    updateTimer();
-    const interval = setInterval(updateTimer, 1000);
-    return () => clearInterval(interval);
-  }, [showPlanPopup]);
+  //   updateTimer();
+  //   const interval = setInterval(updateTimer, 1000);
+  //   return () => clearInterval(interval);
+  // }, [showPlanPopup]);
 
   useEffect(() => {
     const getUserData = () => {
@@ -198,22 +218,22 @@ const RevisionZone = ({
     getUserData();
   }, [reCallUserData]);
 
-  const handleGetAmountByGrade = async () => {
-    try {
-      setIsLoader(true);
-      const response = await axiosInstance.post(
-        "/studentapis/get_amount_by_grade"
-      );
-      // Handle the response as needed
-      console.log("Amount by grade:", response.data);
-      setAmountGrade(response.data);
-      // You can set state here if you want to show the amount in the UI
-    } catch (error) {
-      // showApiError(`/studentapis/get_amount_by_grade`, error);
-    } finally {
-      setIsLoader(false);
-    }
-  };
+  // const handleGetAmountByGrade = async () => {
+  //   try {
+  //     setIsLoader(true);
+  //     const response = await axiosInstance.post(
+  //       "/studentapis/get_amount_by_grade"
+  //     );
+  //     // Handle the response as needed
+  //     console.log("Amount by grade:", response.data);
+  //     setAmountGrade(response.data);
+  //     // You can set state here if you want to show the amount in the UI
+  //   } catch (error) {
+  //     // showApiError(`/studentapis/get_amount_by_grade`, error);
+  //   } finally {
+  //     setIsLoader(false);
+  //   }
+  // };
 
   const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } =
     useVasSubscriptionPay({
@@ -226,9 +246,7 @@ const RevisionZone = ({
         setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
         setResourceSuccessPopUp(true);
         setShowPlanPopup(false);
-        //  setRecallResource((prev) => (prev === 1 ? 0 : 1));
         setTimeout(() => {
-          // setRecallResource((prev) => (prev === 1 ? 0 : 1));
           setResourceSuccessPopUp(false);
         }, 1000);
       },
@@ -413,7 +431,6 @@ const RevisionZone = ({
         // Optionally, refresh revision tests or show a success message here
         handleClosePopup();
         setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
-        console.log("Revision test initialized successfully:", res.data);
         fetchRevisionFeedback(
           courseId,
           sectionId,
@@ -474,7 +491,6 @@ const RevisionZone = ({
       ? chapter_ids.join(",")
       : chapter_ids;
 
-    console.log("Chapter IDs for API call:", chapterIdsString);
     // Get subject name from chapter list
     const subjectName = chapterData?.subject_name || "";
 
@@ -602,8 +618,6 @@ const RevisionZone = ({
 
       if (response?.data?.status?.toLowerCase() == "success") {
         const feedbackData = response?.data?.data?.learning_units;
-        console.log("Revision feedback received:", feedbackData);
-
         if (!feedbackData || feedbackData.length < 1) {
           // setIsLoader(true);
           // Start quiz directly - navigate to revision test
@@ -706,7 +720,6 @@ const RevisionZone = ({
             myRevisionTests.length > 0 ? (
               myRevisionTests.map(
                 (test) => (
-                  console.log("Test data:", test), // Debugging line
                   (
                     <div key={test.rev_id} className="revision-test-card">
                       <div>
@@ -1451,6 +1464,27 @@ const RevisionZone = ({
         />
       )}
 
+
+
+<UnlockVideoPopup
+  open={showUpgardePopup}
+  onClose={() => setShowUpgradePopup(false)}
+  setAcadAllyProPopup={setAcadAllyProPopup}
+/>
+
+<AcadallyProPopup
+  open={acadAllyProPopup}
+  onClose={() => setAcadAllyProPopup(false)}
+  setShowPlanPopup={setShowPlanPopup}
+/>
+
+<ShowPlanPopupVas
+  open={showPlanPopup}
+  onClose={() => setShowPlanPopup(false)}
+  handleVasPayNow={handleVasPayNow}
+  isVasApiLoader={isVasApiLoader}
+/>
+
       {isSubscriptionEndedPopUp && (
         <div className="modal-overlay">
           <div className="b2c-modalPopup">
@@ -1515,7 +1549,7 @@ const RevisionZone = ({
           </div>
         </div>
       )}
-      {showUpgardePopup && (
+      {/* {showUpgardePopup && (
         <div className="modal-overlay">
           <div className="resources-unlockVideo">
             <div className="popup-header">
@@ -1565,7 +1599,7 @@ const RevisionZone = ({
             </div>
           </div>
         </div>
-      )}
+      )} */}
 
       {/* {acadAllyProPopup && (
         <div className="modal-overlay">
@@ -1684,7 +1718,7 @@ const RevisionZone = ({
         </div>
       )} */}
 
-      {acadAllyProPopup && (
+      {/* {acadAllyProPopup && (
         <div className="modal-overlay">
           <div className="b2c-subscription-action">
             <div className="popup-header">
@@ -1739,7 +1773,7 @@ const RevisionZone = ({
                       >
                         {videoUrlData?.lu_name?.length} bite-sized Videos
                       </span>
-                      {/* Tooltip for videos - first */}
+                      
                       {activeTooltip === "videos-tooltip-1" && (
                         <div className="locktooltip-container-click">
                           <div
@@ -1752,7 +1786,7 @@ const RevisionZone = ({
                               zIndex: 1000,
                             }}
                           >
-                            {/* ...tooltip content... */}
+                           
                             <div className="locktooltip-content-video">
                               {videoUrlData?.lu_name?.map((luName, index) => (
                                 <div className="locktooltip-row" key={index}>
@@ -1777,7 +1811,7 @@ const RevisionZone = ({
                       )}
                     </div>
                     and
-                    {/* later in the same popup where you duplicated it */}
+                    
                     <div
                       className="resourceDescriptionText"
                       style={{ display: "inline" }}
@@ -1799,7 +1833,7 @@ const RevisionZone = ({
                       >
                         {videoUrlData?.topic_list?.length} long-form Videos
                       </span>
-                      {/* Tooltip for videos - second */}
+                     
                       {activeTooltip === "videos-tooltip-2" && (
                         <div className="locktooltip-container-click">
                           <div
@@ -1917,9 +1951,9 @@ const RevisionZone = ({
             </div>
           </div>
         </div>
-      )}
+      )} */}
 
-      {showPlanPopup && (
+      {/* {showPlanPopup && (
         <div className="popup-overlay">
           <div className="b2c-subscription-action">
             <div
@@ -1936,31 +1970,7 @@ const RevisionZone = ({
             </div>
             <div className="subscription-content">
               <div className="subscription-card b2byear-card">
-                {/* <div className="card-right">
-                  <div className="pricing-box" style={{ textAlign: "center" }}>
-                    <div className="original-price-container">
-                      <span className="original-price">
-                        ₹{amountGrade?.data?.total_amount ?? 2000}
-                      </span>
-                      <Image
-                        src={Originalpriceline}
-                        alt="strikethrough"
-                        width={60}
-                        height={8}
-                        className="price-strikethrough-img"
-                      />
-                    </div>
-                    <div
-                      className="price-current-container"
-                      style={{ justifyContent: "center" }}
-                    >
-                      <div className="current-price">
-                        ₹{amountGrade?.data?.final_amount ?? 999}
-                      </div>
-                    </div>
-                  </div>
-                </div> */}
-
+              
                 <div>
                   <p
                     className="cardyear"
@@ -2072,11 +2082,11 @@ const RevisionZone = ({
             </div>
           </div>
         </div>
-      )}
+      )} */}
 
       {resourceSuccessPopUp && (
         <div className="success-popup-overlay">
-          <div className="success-popup" style={{ width: "450px" }}>
+          <div className="success-popup" ref={resourcesuccessPopupRef} style={{ width: "450px" }}>
             <div className="success-popup-content">
               <Image
                 src={SuccesPopup}
@@ -2094,7 +2104,7 @@ const RevisionZone = ({
         </div>
       )}
 
-      {(isLoader || isApiLoader) && <Loader />}
+      {isLoader || isApiLoader || isVasApiLoader ? <Loader /> : ""}
     </div>
   );
 };

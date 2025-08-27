@@ -55,6 +55,9 @@ import SuccesPopup from '../../../../public/images/studentimg/purchaseComplete.s
 import lockVideoIcon from "../../../../public/images/studentimg/lockVideoIcon.svg";
 import { readUrl } from '../../components/studentcomponent/studentapi/videoslist';
 import moengage from "@moengage/web-sdk";
+import UnlockVideoPopup from '../../components/studentcomponent/modal/UnlockVideoPopup';
+import AcadallyProPopup from '../../components/studentcomponent/modal/AcadallyProPopup';
+import ShowPlanPopupVas from '../../components/studentcomponent/modal/ShowPlanPopupVas';
 
 // Component for rendering the question and handling quiz logic
 const BoosterRemedial = ({
@@ -119,68 +122,35 @@ const BoosterRemedial = ({
     const [showBoostInSnapNotes, setShowBoostInSnapNotes] = useState(false);
     const [showUpgardePopup, setShowUpgradePopup] = useState(false);
     const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
-const [amountGrade, setAmountGrade] = useState(null);
+
  const [showPlanPopup, setShowPlanPopup] = useState(false);
  const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
  
-   const [timer, setTimer] = useState({
-     hours: "00",
-     minutes: "00",
-     seconds: "00",
-   });
- 
+  const resourcesuccessPopupRef = useRef(null);
+useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        resourcesuccessPopupRef.current &&
+        !resourcesuccessPopupRef.current.contains(event.target)
+      ) {
+        setResourceSuccessPopUp(false);
+      }
+    }
+    if (resourceSuccessPopUp) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [resourceSuccessPopUp]);
 
-   
-   
-     const [activeTooltipsub, setActiveTooltipsub] = useState(null);
-       const [videoUrlData, setVideoUrlData] = useState(null);
-     
-     const tooltipRefsub = useRef(null);
-     const iconRefssub = useRef({});
-     const handleTooltipClicksub = (id, e) => {
-       e.stopPropagation();
-       setActiveTooltipsub((prev) => (prev === id ? null : id));
-     };
-     // Close tooltip when clicking outside
-     useEffect(() => {
-       const handleClickOutside = (event) => {
-         if (tooltipRef.current && !tooltipRef.current.contains(event.target)) {
-           setActiveTooltipsub(null);
-         }
-       };
-       document.addEventListener('mousedown', handleClickOutside);
-       return () => {
-         document.removeEventListener('mousedown', handleClickOutside);
-       };
-     }, []);
-     
-     const handleReadUrlCall = async () => {
-       try {
-         setIsloader(true);
-         const response = await readUrl();
-         
-         if (response && response.status.toLowerCase() == 'success') {
-           console.log('URL read successfully:', response);
-           setVideoUrlData(response.data); // Store the data
-         }
-       } catch (error) {
-         console.error('Error reading URL:', error);
-       } finally {
-         setIsloader(false);
-       }
-     };
-   
-     
 useEffect(() => {
   if (paaData?.data?.feedback) {
     // Look for the first enabled "Need Practice" item
     const findFirstNeedsPractice = (items) => {
-      for (const item of items) {
-        console.log("Checking item:", item.lu_id, "tag:", item.tag, "enable:", item.enable);
-        
+      for (const item of items) {        
         // Check current item
         if (item?.tag === "Need Practice" && item?.enable === true) {
-          console.log("Found Need Practice item:", item.lu_id);
           return item.lu_id;
         }
         
@@ -188,7 +158,6 @@ useEffect(() => {
         if (Array.isArray(item?.child) && item.child.length > 0) {
           const foundInChild = findFirstNeedsPractice(item.child);
           if (foundInChild) {
-            console.log("Found in child:", foundInChild);
             return foundInChild;
           }
         }
@@ -197,8 +166,6 @@ useEffect(() => {
     };
     
     const needsPracticeLuId = findFirstNeedsPractice(paaData.data.feedback);
-    console.log("Final result - Need Practice LU ID:", needsPracticeLuId);
-    
     if (needsPracticeLuId) {
       // setSelectedBorderLuId(needsPracticeLuId);
       // setBorderCardShowLu(needsPracticeLuId);
@@ -218,40 +185,40 @@ const checkFlashCardExists = (luId) => {
   return paaData?.data?.flash_card?.includes(luId) || false;
 };
 
-   useEffect(() => {
-     if (!showPlanPopup) return;
-     const updateTimer = () => {
-       const now = new Date();
-       const tomorrow = new Date();
-       tomorrow.setHours(24, 0, 0, 0); // next midnight
-       const diff = tomorrow - now;
+  //  useEffect(() => {
+  //    if (!showPlanPopup) return;
+  //    const updateTimer = () => {
+  //      const now = new Date();
+  //      const tomorrow = new Date();
+  //      tomorrow.setHours(24, 0, 0, 0); // next midnight
+  //      const diff = tomorrow - now;
  
-       const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, "0");
-       const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, "0");
-       const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+  //      const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, "0");
+  //      const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, "0");
+  //      const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
  
-       setTimer({ hours, minutes, seconds });
-     };
+  //      setTimer({ hours, minutes, seconds });
+  //    };
  
-     updateTimer();
-     const interval = setInterval(updateTimer, 1000);
-     return () => clearInterval(interval);
-   }, [showPlanPopup]);
+  //    updateTimer();
+  //    const interval = setInterval(updateTimer, 1000);
+  //    return () => clearInterval(interval);
+  //  }, [showPlanPopup]);
 
-    const handleGetAmountByGrade = async () => {
-  try {
-    setIsloader(true);
-    const response = await axiosInstance.post("/studentapis/get_amount_by_grade");
-    // Handle the response as needed
-    console.log("Amount by grade:", response.data);
-    setAmountGrade(response.data);
-    // You can set state here if you want to show the amount in the UI
-  } catch (error) {
-    // showApiError(`/studentapis/get_amount_by_grade`, error);
-  } finally {
-    setIsloader(false);
-  }
-};
+//     const handleGetAmountByGrade = async () => {
+//   try {
+//     setIsloader(true);
+//     const response = await axiosInstance.post("/studentapis/get_amount_by_grade");
+//     // Handle the response as needed
+//     console.log("Amount by grade:", response.data);
+//     setAmountGrade(response.data);
+//     // You can set state here if you want to show the amount in the UI
+//   } catch (error) {
+//     // showApiError(`/studentapis/get_amount_by_grade`, error);
+//   } finally {
+//     setIsloader(false);
+//   }
+// };
 
 const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } = useVasSubscriptionPay({
   onSuccess: () => {
@@ -262,9 +229,7 @@ const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } = useVasSub
     setShowFlashcard(false)
     setResourceSuccessPopUp(true);
     setShowPlanPopup(false);
-    //  setRecallResource((prev) => (prev === 1 ? 0 : 1));
     setTimeout(() => {
-  setRecallResource((prev) => (prev === 1 ? 0 : 1));
   setResourceSuccessPopUp(false);
 }, 1000);
   },
@@ -468,20 +433,15 @@ const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } = useVasSub
   const fetchStudentBookmarks = async (lu_list, hasNeedsPracticeBorder = false) => {
   setIsloader(true);
   try {
-    console.log('Fetching student bookmarks...');
      const lu_ids_string = Array.isArray(lu_list) ? lu_list.join(',') : lu_list;
     const response = await axiosInstance.get('/studentapis/show_flash_card', {
       params: {
         lu_ids: lu_ids_string
       }
     });
-    console.log('Bookmarks response:', response.data);
-    const feedbackData = response?.data?.data?.learning_units;
-    
+    const feedbackData = response?.data?.data?.learning_units;   
 
-    if (!feedbackData || feedbackData.length < 1) {
-      console.log('No feedback data, starting quiz directly');
-      // Same logic as above for no lu_list
+    if (!feedbackData || feedbackData.length < 1) {      // Same logic as above for no lu_list
       
       if(hasNeedsPracticeBorder == true){
       if (quizlength > 0 && paaData?.data?.booster_enable) {
@@ -2467,7 +2427,7 @@ router.push(url);
         </div>
       )}
 
-{showUpgardePopup && (
+{/* {showUpgardePopup && (
           <div className="modal-overlay">
             <div className="resources-unlockVideo">
               <div className="popup-header">
@@ -2510,7 +2470,7 @@ router.push(url);
               </div>
             </div>
           </div>
-        )}
+        )} */}
 
 {/* {acadAllyProPopup && (
         <div className="modal-overlay">
@@ -2585,7 +2545,7 @@ router.push(url);
         </div>
 )} */}
 
-{acadAllyProPopup && (
+{/* {acadAllyProPopup && (
         <div className="modal-overlay">
           <div className="b2c-subscription-action">
             <div className="popup-header">
@@ -2628,7 +2588,7 @@ router.push(url);
   >
     {videoUrlData?.lu_name?.length} bite-sized Videos
   </span>
-  {/* Tooltip for videos - first */}
+  
   {activeTooltipsub === 'videos-tooltip-1' && (
     <div className="locktooltip-container-click">
       <div
@@ -2636,7 +2596,7 @@ router.push(url);
         ref={tooltipRefsub}
         style={{ top: "15px", left: "0px", position: "absolute", zIndex: 1000 }}
       >
-        {/* ...tooltip content... */}
+       
          <div className="locktooltip-content-video" >
 
           {videoUrlData?.lu_name?.map((luName, index) => (
@@ -2658,7 +2618,6 @@ router.push(url);
   )}
 </div>
 and
-{/* later in the same popup where you duplicated it */}
 <div className="resourceDescriptionText" style={{display:'inline'}}>
   <span
     ref={(el) => (iconRefssub.current['videos-tooltip-2'] = el)}
@@ -2673,7 +2632,7 @@ and
   >
     {videoUrlData?.topic_list?.length} long-form Videos
   </span>
-  {/* Tooltip for videos - second */}
+
   {activeTooltipsub === 'videos-tooltip-2' && (
     <div className="locktooltip-container-click">
       <div
@@ -2750,9 +2709,9 @@ and
             </div>
           </div>
         </div>
-)}
+)} */}
 
-{showPlanPopup && (
+{/* {showPlanPopup && (
   <div className="popup-overlay">
     <div className="b2c-subscription-action">
       <div className="popup-header" style={{ justifyContent: "flex-start" }}>
@@ -2764,29 +2723,6 @@ and
       <div className="subscription-content">
         <div className="subscription-card b2byear-card">
           <div>
-          
-          {/* <div className="card-right">
-            <div className="pricing-box" style={{ textAlign: "center" }}>
-              <div className="original-price-container">
-                <span className="original-price">
-                  ₹{amountGrade?.data?.total_amount ?? 2000}
-                </span>
-                <Image
-                  src={Originalpriceline}
-                  alt="strikethrough"
-                  width={60}
-                  height={8}
-                  className="price-strikethrough-img"
-                />
-              </div>
-              <div className="price-current-container" style={{ justifyContent: "center" }}>
-                <div className="current-price">
-                  ₹{amountGrade?.data?.final_amount ?? 999}
-                </div>
-              </div>
-            </div>
-          </div> */}
-
            <div>
             <p className="cardyear" style={{ 
   fontWeight: 800, 
@@ -2882,12 +2818,13 @@ and
       </div>
     </div>
   </div>
-)}
+)} */}
 
 
 {resourceSuccessPopUp && (
         <div className="success-popup-overlay">
-          <div className="success-popup" style={{ width: "450px" }}>
+          <div className="success-popup" ref={resourcesuccessPopupRef}
+           style={{ width: "450px" }}>
             <div className="success-popup-content">
               <Image src={SuccesPopup} alt="Success Icon" width={300} height={120} />
                 <h3>Thank you for your Purchase!</h3>
@@ -2905,6 +2842,26 @@ and
           loading={isLoaderApi}
         />
       )}
+
+
+<UnlockVideoPopup
+  open={showUpgardePopup}
+  onClose={() => setShowUpgradePopup(false)}
+  setAcadAllyProPopup={setAcadAllyProPopup}
+/>
+
+<AcadallyProPopup
+  open={acadAllyProPopup}
+  onClose={() => setAcadAllyProPopup(false)}
+  setShowPlanPopup={setShowPlanPopup}
+/>
+
+<ShowPlanPopupVas
+  open={showPlanPopup}
+  onClose={() => setShowPlanPopup(false)}
+  handleVasPayNow={handleVasPayNow}
+  isVasApiLoader={isVasApiLoader}
+/>
 
       {advancedChallenges && (
         <div className="popup-overlay">

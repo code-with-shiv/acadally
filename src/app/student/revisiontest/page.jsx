@@ -158,7 +158,6 @@ const [reviewMode, setReviewMode] = useState(false);
       [key]: !prev[key],
     }));
   };
-console.log('sectionId',sectionId);
   useEffect(() => {
     const handleContextMenu = (e) => {
       e.preventDefault();
@@ -177,8 +176,6 @@ useEffect(() => {
   let interval;
   
   if (coinValue < targetCoins && targetCoins > 0) {
-    console.log("Target coinValuecoinValue:", coinValue);
-    console.log("Target coins:", targetCoins);
     interval = setInterval(() => {
       setCoinValue((prevValue) => {
         if (prevValue < targetCoins) {
@@ -195,7 +192,6 @@ useEffect(() => {
 }, [targetCoins,showResultPopup,coinValue]); // Remove coinValue from dependencies
 
   const showApiError = (apiUrl, error, requestData = null) => {
-    console.log(error);
     let msg = `API Error: ${apiUrl}`;
     if (error?.response?.data?.message) {
       msg += `\nMessage: ${error.response.data.message}`;
@@ -240,8 +236,6 @@ useEffect(() => {
       const response = await axiosInstance.get(
         `studentapis/rfeedback?rev_id=c8d7ae57-33bc-40a9-9773-09cb97f401e1`
       );
-      
-     console.log("Revision feedback response:", response.data);
     } catch (err) {
       console.error("Error fetching revision feedback:", err);
     //   showApiError("/studentapis/rfeedback", err, {
@@ -529,8 +523,6 @@ const handleNextQuestion = async () => {
     handleQuizCompletion();
     setShowFlashcard(true);
   };
-
-console.log("currentQuestioncurrentQuestioncurrentQuestion", currentQuestion);
   const handleCheckBox = () => {
     const endTime = Date.now(); // Record the time when leaving the current question
     const timeTaken = Math.max(
@@ -643,6 +635,7 @@ console.log("currentQuestioncurrentQuestioncurrentQuestion", currentQuestion);
 
 
   const handleSubmitAnswer = async () => {
+      setIsLoader(true); 
   const questionId = questions[currentQuestionIndex]?.question_id;
   const timeTaken = Math.max(Math.floor((Date.now() - questionStartTime) / 1000), 1);
   try {
@@ -700,15 +693,13 @@ console.log("currentQuestioncurrentQuestioncurrentQuestion", currentQuestion);
 
       // Set other popup data (you might want to get these from API or set defaults);
       setTitle("Revision Test Completed!");
-      console.log("review?.total_coins:", review?.total_coins);
       setCoinValue(review?.total_coins); // Calculate coins based on performance
       setTargetCoins(review?.total_coins + 200);
-      console.log("Target coins set to:", review?.total_coins + 200);
-
-      console.log("Final results received:", finalResults);
     }
   } catch (error) {
     toast.error("Failed to submit answer");
+  }finally {
+    setIsLoader(false); // Hide loader
   }
 };
 
@@ -740,16 +731,11 @@ const calculateCoins = (percentage) => {
 const handleQuizCompletion = async () => {
   setIsLoader(true);
   try {
-    console.log("Calling rfeedback API for rev_id:", revId);
-    
     const response = await axiosInstance.get(`studentapis/rfeedback?rev_id=${revId}`);
     
     if (response?.data?.status?.toLowerCase() === "success") {
       const feedback = response.data.data;
       setRFeedbackData(feedback);
-      
-      console.log("Quiz feedback received:", feedback);
-      
       // Set popup data for results
       setTitle(feedback.title || "Quiz Completed!");
       // setPopupCoin(200);
@@ -775,8 +761,6 @@ const handleQuizCompletion = async () => {
   }
 };
 
-console.log("11currentQuestion", currentQuestion?.correct_solution
-);
   return (
     <div id="mathjax-options-wrapper">
       <MathJaxContext config={mathJaxConfig}>
@@ -811,9 +795,7 @@ console.log("11currentQuestion", currentQuestion?.correct_solution
     const isCurrent = index === currentQuestionIndex;
     const isSubmitted = submittedQuestionId !== undefined; // Check if question is submitted
     const isAccessible = isSubmitted || index <= questionNumber - 1; // Allow access to submitted questions OR current accessible questions
-    
-    console.log("Question", index + 1, "- Submitted:", isSubmitted, "- Accessible:", isAccessible);
-    
+
     return (
       <button
         key={index}
@@ -1024,9 +1006,6 @@ let hasReviewHighlight = false;
                 <div style={{ marginTop: "10px" }}>
                   {currentQuestion?.correct_solution?.length > 0 ? (
                     currentQuestion.correct_solution.map((qItem, index) => {
-                      // Skip items with null or empty content
-                      // if (!qItem?.content) return null;
-                      console.log("qItem", qItem);
                       return (
                         <React.Fragment key={index}>
                           {qItem.type === "text" ? (
