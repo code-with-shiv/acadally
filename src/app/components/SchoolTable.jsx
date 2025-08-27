@@ -31,6 +31,8 @@ export default function SchoolTable({
   setStartAppliedFilters,
   endAppliedFilters,
   setEndAppliedFilters,
+  schoolTypeFilter,
+  setSchoolTypeFilter,
   currentPage,
   pageSize,
   totalItems,
@@ -55,6 +57,10 @@ export default function SchoolTable({
       {
         Header: "School Name",
         accessor: "name",
+      },
+      {
+        Header: "School Type",
+        accessor: "school_type",
       },
       {
         Header: "Classroom",
@@ -370,6 +376,8 @@ export default function SchoolTable({
           setStartAppliedFilters={setStartAppliedFilters}
           endAppliedFilters={endAppliedFilters}
           setEndAppliedFilters={setEndAppliedFilters}
+          schoolTypeFilter={schoolTypeFilter}
+          setSchoolTypeFilter={setSchoolTypeFilter}
         />
       )}
 
@@ -495,12 +503,15 @@ const FilterBox = ({
   setStartAppliedFilters,
   endAppliedFilters,
   setEndAppliedFilters,
+  schoolTypeFilter,
+  setSchoolTypeFilter
 }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedClasses, setSelectedClasses] = useState(appliedFilters || []);
   const [showMoreClasses, setShowMoreClasses] = useState(false);
   const [isStartDateOpen, setIsStartDateOpen] = useState(false);
   const [isEndDateOpen, setIsEndDateOpen] = useState(false);
+  const [selectedSchoolTypes, setSelectedSchoolTypes] = useState(schoolTypeFilter ? schoolTypeFilter.split(',') : []);
 
   const handleStartDateIconClick = () => {
     setIsStartDateOpen(!isStartDateOpen);
@@ -556,6 +567,7 @@ const FilterBox = ({
     setAppliedFilters(filters.classes);
     setStartAppliedFilters(filters.startDate);
     setEndAppliedFilters(filters.endDate);
+    setSchoolTypeFilter(selectedSchoolTypes.join(','));
     toggleFilter();
   };
 
@@ -563,11 +575,43 @@ const FilterBox = ({
     setSearchTerm("");
     setStartDate(null);
     setEndDate(null);
+    setSelectedSchoolTypes([]);
     setReqValue((prev) => (prev == 0 ? 1 : 0));
     setAppliedFilters([]);
     setSelectedClasses([]);
     setStartAppliedFilters(null);
     setEndAppliedFilters(null);
+    setSchoolTypeFilter("");
+  };
+
+  const handleSchoolTypeChange = (type) => {
+    setSelectedSchoolTypes(prev => {
+      if (prev.includes(type)) {
+        return prev.filter(t => t !== type);
+      } else {
+        return [...prev, type];
+      }
+    });
+  };
+
+  const handleSelectAllSchoolTypes = () => {
+    const allTypes = ["Paid", "Private", "Test", "Pilot", "Not Specified"];
+    if (selectedSchoolTypes.length === allTypes.length) {
+      // If all are selected, unselect all
+      setSelectedSchoolTypes([]);
+    } else {
+      // Select all
+      setSelectedSchoolTypes(allTypes);
+    }
+  };
+
+  const isAllSchoolTypesSelected = () => {
+    const allTypes = ["Paid", "Private", "Test", "Pilot", "Not Specified"];
+    return selectedSchoolTypes.length === allTypes.length;
+  };
+
+  const isSomeSchoolTypesSelected = () => {
+    return selectedSchoolTypes.length > 0 && selectedSchoolTypes.length < 5;
   };
 
   return (
@@ -615,6 +659,73 @@ const FilterBox = ({
               </button>
             </div>
           )}
+        </div>
+
+        <div className="filter-body-2">
+          <label>
+            School Type 
+            {selectedSchoolTypes.length > 0 && (
+              <span style={{ marginLeft: "8px", fontSize: "12px", color: "#666", fontWeight: "normal" }}>
+                ({selectedSchoolTypes.length} selected)
+              </span>
+            )}
+          </label>
+          <div className="filter-options" style={{ marginTop: "15px" }}>
+            <label style={{ display: "flex", alignItems: "center", marginBottom: "12px", fontWeight: "bold" }}>
+              <input
+                type="checkbox"
+                checked={isAllSchoolTypesSelected()}
+                ref={(input) => {
+                  if (input) input.indeterminate = isSomeSchoolTypesSelected();
+                }}
+                onChange={handleSelectAllSchoolTypes}
+                style={{ marginRight: "8px" }}
+              />
+              <span>Select All</span>
+            </label>
+            <div style={{ borderTop: "1px solid #ddd", marginBottom: "8px" }}></div>
+            {["Paid", "Private", "Test", "Pilot"].map((type) => (
+              <label key={type} style={{ display: "flex", alignItems: "center", marginBottom: "8px" }}>
+                <input
+                  type="checkbox"
+                  value={type}
+                  checked={selectedSchoolTypes.includes(type)}
+                  onChange={() => handleSchoolTypeChange(type)}
+                  style={{ marginRight: "8px" }}
+                />
+                <span>{type}</span>
+              </label>
+            ))}
+            <label style={{ display: "flex", alignItems: "center", marginBottom: "8px" }}>
+              <input
+                type="checkbox"
+                value="Not Specified"
+                checked={selectedSchoolTypes.includes("Not Specified")}
+                onChange={() => handleSchoolTypeChange("Not Specified")}
+                style={{ marginRight: "8px" }}
+              />
+              <span>Not Specified</span>
+            </label>
+            {selectedSchoolTypes.length > 0 && (
+              <div style={{ marginTop: "12px", textAlign: "center" }}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedSchoolTypes([])}
+                  style={{
+                    background: "none",
+                    border: "1px solid #ddd",
+                    borderRadius: "4px",
+                    padding: "4px 8px",
+                    fontSize: "12px",
+                    cursor: "pointer",
+                    color: "#666"
+                  }}
+                >
+                  Clear Selection
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="filter-body-2">
