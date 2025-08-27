@@ -9,7 +9,8 @@ export function useFetchSchoolData(
   reqValue,
   currentPage = 1,
   pageSize = 10,
-  searchTerm = ""
+  searchTerm = "",
+  schoolTypeFilter = ""
 ) {
   const [schoolDatas, setSchoolDatas] = useState({});
   const [loading, setLoading] = useState(true);
@@ -45,6 +46,12 @@ export function useFetchSchoolData(
       apiUrl += `&end_date=${formattedDate2}`;
     }
     
+    // Add school type filter if available
+    if (schoolTypeFilter && schoolTypeFilter.trim()) {
+      // Send the school type filter as-is, backend should handle case-insensitive matching
+      apiUrl += `&school_type=${encodeURIComponent(schoolTypeFilter.trim())}`;
+    }
+    
     // Add pagination parameters
     apiUrl += `&page=${currentPage}&page_size=${pageSize}`;
 
@@ -58,7 +65,7 @@ export function useFetchSchoolData(
     } finally {
       setLoading(false);
     }
-  }, [appliedFilters, startAppliedFilters, endAppliedFilters, reqValue, currentPage, pageSize, API_SESSION_ID, searchTerm]);
+  }, [appliedFilters, startAppliedFilters, endAppliedFilters, reqValue, currentPage, pageSize, API_SESSION_ID, searchTerm, schoolTypeFilter]);
 
   useEffect(() => {
     fetchSchoolData();
