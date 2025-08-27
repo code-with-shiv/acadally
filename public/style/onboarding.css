@@ -2697,6 +2697,7 @@ button.submit-btn {
     background: rgba(255, 255, 255, 0.15);
     transform: translateX(5px);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    width: auto;
 }
 
 .sidebar nav button:active {
@@ -2708,6 +2709,7 @@ button.submit-btn {
     background: rgba(255, 255, 255, 0.2);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
     border-left: 4px solid #FFD700;
+    width: auto;
 }
 
 .sidebar nav button.active:hover {

@@ -9,6 +9,8 @@ import { MdOutlineFileDownload } from "react-icons/md";
 import { PiShuffleBold } from "react-icons/pi";
 import { FiTrendingUp } from "react-icons/fi";
 import { FiEdit3 } from "react-icons/fi";
+import { BsThreeDotsVertical } from "react-icons/bs";
+import { FiCopy } from "react-icons/fi";
 import Image from "next/image";
 import redDelete from "../../../public/images/redDelet.svg";
 import { TbCaretUpDownFilled } from "react-icons/tb";
@@ -2414,11 +2416,124 @@ const ActionMenu = ({
   const [typeDelete, setTypeDelete] = useState("");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [errorconfirm, setErrorConfirm] = useState(0);
+  const [showActionMenu, setShowActionMenu] = useState(false);
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [generatedPassword, setGeneratedPassword] = useState("");
+  const [isGeneratingPassword, setIsGeneratingPassword] = useState(false);
+  
   const sectionName = row.original.classsection;
   // Use section for the delete confirmation
   const userid = row.original.userid;
   const role = row.original.roles;
   const username = row.original.username;
+  
+  // Generate password function
+  const handleGeneratePassword = async () => {
+    setIsGeneratingPassword(true);
+    setShowActionMenu(false);
+    
+          try {
+        const response = await axiosInstance.post(
+          'onboarding/generate_master_credential/',
+          {
+            user_id: parseInt(userid)
+          },
+          {
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
+        
+        // Debug: Log the response to see the structure
+        console.log('Password generation response:', response.data);
+      
+              if (response.status === 200) {
+          // Handle different possible response structures
+          const password = response.data?.data || 
+                          response.data?.password || 
+                          response.data?.temp_password ||
+                          "Password generated successfully";
+          
+          // Debug: Log what password we extracted
+          console.log('Extracted password:', password);
+          console.log('Password type:', typeof password);
+          
+          // Check if we actually got a password and it's not the fallback text
+          if (password && password !== "Password generated successfully") {
+            setGeneratedPassword(password);
+            setShowPasswordModal(true);
+          } else {
+            // If no password found, show error
+            toast.error("No password received from server", {
+              position: "bottom-center",
+              autoClose: 5000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "colored",
+            });
+          }
+        } else {
+        toast.error("Failed to generate password", {
+          position: "bottom-center",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "colored",
+        });
+      }
+    } catch (error) {
+      console.error("Error generating password:", error);
+      toast.error(error.response?.data?.message || "Failed to generate password", {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+      });
+    } finally {
+      setIsGeneratingPassword(false);
+    }
+  };
+
+  // Copy password to clipboard
+  const handleCopyPassword = async () => {
+    try {
+      await navigator.clipboard.writeText(generatedPassword);
+      toast.success("Password copied to clipboard!", {
+        position: "bottom-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+      });
+    } catch (error) {
+      console.error("Failed to copy password:", error);
+      toast.error("Failed to copy password", {
+        position: "bottom-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+      });
+    }
+  };
+
   // setCallApi(6);
   const handleDelete = async () => {
     setIsLoader(true);
@@ -2487,6 +2602,7 @@ const ActionMenu = ({
   const handleModalClose = () => {
     setShowDeleteModal(false);
     setShowModal(false);
+    setShowPasswordModal(false);
   };
 
   const handleUserAction = async (action) => {
@@ -2500,27 +2616,283 @@ const ActionMenu = ({
   // setIsLoader
 
   const router = useRouter();
-  const handleUserEdit = () => {
+  const handleUserEdit = (event) => {
     setIsLoader(true);
-    router.push(
-      `/onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&user=${userid}&role=${role}`
-    );
+    setShowActionMenu(false);
+    
+    const url = `/onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&user=${userid}&role=${role}`;
+    
+    // Check if Ctrl key is pressed (for new tab) or if it's a middle click
+    if (event.ctrlKey || event.metaKey || event.button === 1) {
+      // Open in new tab/window
+      window.open(url, '_blank');
+      setIsLoader(false); // Don't show loader for new tab
+    } else {
+      // Navigate in same window
+      router.push(url);
+    }
   };
 
+  const handleDeleteClick = () => {
+    setShowActionMenu(false);
+    setShowDeleteModal(true);
+  };
+
+  // Close action menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (showActionMenu && !event.target.closest('.action-menu-container')) {
+        setShowActionMenu(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showActionMenu]);
+
   return (
-    <div className="dfjc" style={{ gap: "6px" }}>
-      <button className="simple-button" onClick={handleUserEdit}>
-        <FiEdit3 style={{ cursor: "pointer", color: "#3B3E98" }} />
+    <div className="action-menu-container" style={{ position: "relative" }}>
+      <button 
+        className="simple-button" 
+        onClick={() => setShowActionMenu(!showActionMenu)}
+        style={{ 
+          background: "none", 
+          border: "1px solid transparent", 
+          cursor: "pointer",
+          padding: "8px",
+          borderRadius: "4px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          transition: "all 0.2s ease",
+          minWidth: "32px",
+          minHeight: "32px"
+        }}
+        onMouseEnter={(e) => {
+          e.target.style.backgroundColor = "#f8f9fa";
+          e.target.style.borderColor = "#e9ecef";
+        }}
+        onMouseLeave={(e) => {
+          e.target.style.backgroundColor = "transparent";
+          e.target.style.borderColor = "transparent";
+        }}
+      >
+        <BsThreeDotsVertical style={{ fontSize: "18px", color: "#666" }} />
       </button>
 
-      <Image
-        src={redDelete}
-        alt="Delete"
-        width={20}
-        height={24}
-        style={{ cursor: "pointer" }}
-        onClick={() => setShowDeleteModal(true)}
-      />
+      {/* Action Menu Dropdown */}
+      {showActionMenu && (
+        <div 
+          className="action-menu-dropdown"
+          style={{
+            position: "absolute",
+            top: "100%",
+            right: "0",
+            backgroundColor: "white",
+            border: "1px solid #e9ecef",
+            borderRadius: "8px",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+            zIndex: 1000,
+            minWidth: "150px",
+            padding: "8px 0",
+            marginTop: "5px",
+            animation: "fadeIn 0.2s ease-in-out",
+            backdropFilter: "blur(10px)",
+            overflow: "hidden"
+          }}
+        >
+          <button
+            onClick={handleUserEdit}
+            onAuxClick={handleUserEdit} // Handle middle mouse button click
+            style={{
+              width: "100%",
+              padding: "8px 16px",
+              border: "none",
+              background: "none",
+              textAlign: "left",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              fontSize: "14px",
+              transition: "all 0.2s ease",
+              color: "#333",
+              borderBottom: "1px solid #f8f9fa"
+            }}
+            onMouseEnter={(e) => e.target.style.backgroundColor = "#f8f9fa"}
+            onMouseLeave={(e) => e.target.style.backgroundColor = "transparent"}
+          >
+            <FiEdit3 style={{ fontSize: "16px", color: "#3B3E98" }} />
+            Edit
+          </button>
+          
+          <button
+            onClick={handleDeleteClick}
+            style={{
+              width: "100%",
+              padding: "8px 16px",
+              border: "none",
+              background: "none",
+              textAlign: "left",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              fontSize: "14px",
+              transition: "all 0.2s ease",
+              color: "#333",
+              borderBottom: "1px solid #f8f9fa"
+            }}
+            onMouseEnter={(e) => e.target.style.backgroundColor = "#f8f9fa"}
+            onMouseLeave={(e) => e.target.style.backgroundColor = "transparent"}
+          >
+            <Image
+              src={redDelete}
+              alt="Delete"
+              width={16}
+              height={16}
+              style={{ cursor: "pointer" }}
+            />
+            Delete
+          </button>
+          
+          <button
+            onClick={handleGeneratePassword}
+            disabled={isGeneratingPassword}
+            style={{
+              width: "100%",
+              padding: "8px 16px",
+              border: "none",
+              background: "none",
+              textAlign: "left",
+              cursor: isGeneratingPassword ? "not-allowed" : "pointer",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              fontSize: "14px",
+              opacity: isGeneratingPassword ? 0.6 : 1,
+              transition: "all 0.2s ease",
+              color: "#333"
+            }}
+            onMouseEnter={(e) => !isGeneratingPassword && (e.target.style.backgroundColor = "#f8f9fa")}
+            onMouseLeave={(e) => !isGeneratingPassword && (e.target.style.backgroundColor = "transparent")}
+          >
+            <FiCopy style={{ fontSize: "16px", color: "#FF8A00" }} />
+            {isGeneratingPassword ? "Generating..." : "Generate Password"}
+          </button>
+        </div>
+      )}
+
+      {/* Password Modal */}
+      {showPasswordModal && (
+        <div className="modal-overlay" onClick={handleModalClose}>
+                      <div
+              className="delete-modal"
+              style={{ 
+                width: "400px",
+                textAlign: "center",
+                border: "1px solid #e9ecef",
+                boxShadow: "0 8px 32px rgba(0,0,0,0.1)"
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+            <h2 style={{ marginBottom: "20px" }}>
+              Your temporary password is
+            </h2>
+            
+            <div style={{ 
+              display: "flex", 
+              alignItems: "center", 
+              justifyContent: "center",
+              gap: "10px",
+              marginBottom: "15px"
+            }}>
+              <div style={{
+                padding: "12px 16px",
+                backgroundColor: "#f8f9fa",
+                border: "2px solid #007bff",
+                borderRadius: "6px",
+                fontFamily: "monospace",
+                fontSize: "18px",
+                fontWeight: "bold",
+                letterSpacing: "2px",
+                minWidth: "120px",
+                textAlign: "center",
+                boxShadow: "inset 0 1px 3px rgba(0,0,0,0.1)",
+                color: "#007bff",
+                position: "relative"
+              }}>
+                {generatedPassword}
+              </div>
+              <button
+                onClick={handleCopyPassword}
+                style={{
+                  padding: "8px",
+                  border: "1px solid #007bff",
+                  backgroundColor: "#007bff",
+                  color: "white",
+                  borderRadius: "4px",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  transition: "all 0.2s ease",
+                  boxShadow: "0 2px 4px rgba(0,123,255,0.2)"
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.backgroundColor = "#0056b3";
+                  e.target.style.borderColor = "#0056b3";
+                  e.target.style.boxShadow = "0 4px 8px rgba(0,123,255,0.3)";
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.backgroundColor = "#007bff";
+                  e.target.style.borderColor = "#007bff";
+                  e.target.style.boxShadow = "0 2px 4px rgba(0,123,255,0.2)";
+                }}
+                title="Copy to clipboard"
+              >
+                <FiCopy style={{ fontSize: "16px" }} />
+              </button>
+            </div>
+            
+            <p style={{ 
+              color: "#6c757d", 
+              fontSize: "14px",
+              marginBottom: "20px"
+            }}>
+              Valid for 1 hour
+            </p>
+            
+            <div className="modal-actions">
+              <button 
+                onClick={handleModalClose} 
+                className="confirm-btn"
+                style={{
+                  backgroundColor: "#6c757d",
+                  border: "1px solid #6c757d",
+                  transition: "all 0.2s ease",
+                  boxShadow: "0 2px 4px rgba(108,117,125,0.2)"
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.backgroundColor = "#5a6268";
+                  e.target.style.borderColor = "#5a6268";
+                  e.target.style.boxShadow = "0 4px 8px rgba(108,117,125,0.3)";
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.backgroundColor = "#6c757d";
+                  e.target.style.borderColor = "#6c757d";
+                  e.target.style.boxShadow = "0 2px 4px rgba(108,117,125,0.2)";
+                }}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showDeleteModal && (
         <div className="modal-overlay" onClick={handleModalClose}>
           <div
