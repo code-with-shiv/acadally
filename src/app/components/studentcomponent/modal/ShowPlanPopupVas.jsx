@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { RxCross2 } from 'react-icons/rx';
-import Originalpriceline from "../../../../../public/images/studentimg/Originalpriceline.svg";
-import BlueCloud from "../../../../../public/images/studentimg/BlueCloud.svg";
+import Originalpriceline from "../../../../../public/images/studentimg/originalpriceline.svg";
+import BlueCloud from "../../../../../public/images/studentimg/blueCloud.svg";
 import { getAmountByGrade } from '../../../components/studentcomponent/studentapi/studentapis';
 
 const ShowPlanPopupVas = ({
