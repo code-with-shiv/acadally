@@ -164,7 +164,7 @@ const UpcomingChapter = () => {
                                         <div className="resources-info">
 
 
-                                            {((schoolVersion === 2 && chapter.assignment > 0)) && (
+                                            {((schoolVersion === 1) || (schoolVersion === 2 && chapter.assignment > 0)) && (
                                                 <>
                                                     <span> Assignment - {chapter.assignment}</span>
                                                     {chapter.multimedia > 0 && <span className="vertical-line"></span>}

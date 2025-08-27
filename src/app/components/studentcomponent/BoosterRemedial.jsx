@@ -39,13 +39,36 @@ import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/Su
 import { useSubscriptionPayment } from "../../components/studentcomponent/studentapi/useSubscriptionPayment";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import SnapNotes from "../../components/studentcomponent/modal/SnapNotes";
+import UnlockVideo from "../../../../public/images/studentimg/UnlockVideo.svg";
+import UpgradeAcadally from "../../../../public/images/studentimg/upgradeAcadally.svg";
+import Feature1 from "../../../../public/images/studentimg/Feature1.svg";
+import Feature2 from "../../../../public/images/studentimg/Feature2.svg";
+import Feature3 from "../../../../public/images/studentimg/Feature3.svg";
+import Feature4 from "../../../../public/images/studentimg/Feature4.svg";
+
+import BlueCloud from "../../../../public/images/studentimg/blueCloud.svg";
+import Link from "next/link";
+import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
+import { useVasSubscriptionPay } from "../../components/studentcomponent/studentapi/useVasSubscriptionPay";
+import SuccesPopup from '../../../../public/images/studentimg/purchaseComplete.svg';
+import lockVideoIcon from "../../../../public/images/studentimg/lockVideoIcon.svg";
+import { readUrl } from '../../components/studentcomponent/studentapi/videoslist';
+import moengage from "@moengage/web-sdk";
+import UnlockVideoPopup from '../../components/studentcomponent/modal/UnlockVideoPopup';
+import AcadallyProPopup from '../../components/studentcomponent/modal/AcadallyProPopup';
+import ShowPlanPopupVas from '../../components/studentcomponent/modal/ShowPlanPopupVas';
+
 // Component for rendering the question and handling quiz logic
 const BoosterRemedial = ({
   homeId,
   resourceValue,
   pageStatus,
   showStaticpopup,
+  luId,
+  setreCallUserDataApi
 }) => {
+  const API_BASE_URL = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -57,12 +80,14 @@ const BoosterRemedial = ({
   const [progressLevel, setProgressLevel] = useState(0);
   const [infoCoin, setInfoCoin] = useState(false);
   const [borderCardLu, setBorderCardShowLu] = useState("");
+  const[flashCardLuid, setFlashCardLuid] = useState("");
   const [advancedChallenges, setAdvancedChallenges] = useState(false);
   const [boosterVideocardpopup, setboosterVideocardpopup] = useState(false);
   const [activeTooltip, setActiveTooltip] = useState(null);
   const [timeLeft, setTimeLeft] = useState(0); // Default to 24 hours in seconds
   const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
     useState(false);
+    const [showNoQuestionPopup, setShowNoQuestionPopup] = useState(false);
   const [userData, setUserData] = useState(null);
   const [freeTrialBtcNew1, setFreeTrialBtcNew1] = useState(false);
   const [reCallUserData, setReCallUserData] = useState(0);
@@ -92,14 +117,144 @@ const BoosterRemedial = ({
     const [errorMessage, setErrorMessage] = useState("");
     const [isLoaderApi, setIsLoaderApi] = useState(false);
   
+    const [showFlashcard, setShowFlashcard] = useState(false);
+    const [rFeedbackData, setRfeedbackData] = useState([]);
+    const [showBoostInSnapNotes, setShowBoostInSnapNotes] = useState(false);
+    const [showUpgardePopup, setShowUpgradePopup] = useState(false);
+    const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
+
+ const [showPlanPopup, setShowPlanPopup] = useState(false);
+ const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
+ 
+  const resourcesuccessPopupRef = useRef(null);
+useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        resourcesuccessPopupRef.current &&
+        !resourcesuccessPopupRef.current.contains(event.target)
+      ) {
+        setResourceSuccessPopUp(false);
+      }
+    }
+    if (resourceSuccessPopUp) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [resourceSuccessPopUp]);
+
+useEffect(() => {
+  if (paaData?.data?.feedback) {
+    // Look for the first enabled "Need Practice" item
+    const findFirstNeedsPractice = (items) => {
+      for (const item of items) {        
+        // Check current item
+        if (item?.tag === "Need Practice" && item?.enable === true) {
+          return item.lu_id;
+        }
+        
+        // Check nested children recursively
+        if (Array.isArray(item?.child) && item.child.length > 0) {
+          const foundInChild = findFirstNeedsPractice(item.child);
+          if (foundInChild) {
+            return foundInChild;
+          }
+        }
+      }
+      return null;
+    };
+    
+    const needsPracticeLuId = findFirstNeedsPractice(paaData.data.feedback);
+    if (needsPracticeLuId) {
+      // setSelectedBorderLuId(needsPracticeLuId);
+      // setBorderCardShowLu(needsPracticeLuId);
+      setFlashCardLuid(needsPracticeLuId);
+    } else {
+      setFlashCardLuid(""); // Reset if no "Need Practice" item found
+      // setSelectedBorderLuId("");
+      // setBorderCardShowLu("");
+    }
+  } else {
+    console.log("No paaData feedback available");
+  }
+}, [paaData?.data?.feedback]);
+
+
+const checkFlashCardExists = (luId) => {
+  return paaData?.data?.flash_card?.includes(luId) || false;
+};
+
+  //  useEffect(() => {
+  //    if (!showPlanPopup) return;
+  //    const updateTimer = () => {
+  //      const now = new Date();
+  //      const tomorrow = new Date();
+  //      tomorrow.setHours(24, 0, 0, 0); // next midnight
+  //      const diff = tomorrow - now;
+ 
+  //      const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, "0");
+  //      const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, "0");
+  //      const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+ 
+  //      setTimer({ hours, minutes, seconds });
+  //    };
+ 
+  //    updateTimer();
+  //    const interval = setInterval(updateTimer, 1000);
+  //    return () => clearInterval(interval);
+  //  }, [showPlanPopup]);
+
+//     const handleGetAmountByGrade = async () => {
+//   try {
+//     setIsloader(true);
+//     const response = await axiosInstance.post("/studentapis/get_amount_by_grade");
+//     // Handle the response as needed
+//     console.log("Amount by grade:", response.data);
+//     setAmountGrade(response.data);
+//     // You can set state here if you want to show the amount in the UI
+//   } catch (error) {
+//     // showApiError(`/studentapis/get_amount_by_grade`, error);
+//   } finally {
+//     setIsloader(false);
+//   }
+// };
+
+const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } = useVasSubscriptionPay({
+  onSuccess: () => {
+    // Handle success (e.g., show a success popup, refresh user data, etc.)
+    // setPlanData(plan);
+    // setSubscribeSuccessfulPopup(true);
+    setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+    setShowFlashcard(false)
+    setResourceSuccessPopUp(true);
+    setShowPlanPopup(false);
+    setTimeout(() => {
+  setResourceSuccessPopUp(false);
+}, 1000);
+  },
+  onError: (msg, endpoint, param) => {
+    // showApiError(endpoint, msg, param);
+  }
+});
+
+
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
+      
+      moengage.track_event("subscription_successful", {
+        user_id: userData?.student_id || "",
+        platform: "Web",
+      });
+
+      setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+      setShowFlashcard(false)
       setPlanData(plan);
       setSubscribeSuccessfulPopup(true);
       setIsSubscriptionsPopup(false);
     },
     onError: (msg, endpoint, param = null) => {
-      showApiError(endpoint, msg, param);
+      // showApiError(endpoint, msg, param);
       console.error(endpoint, msg);
     },
     onUserUpdate: (user) => {
@@ -274,6 +429,47 @@ const BoosterRemedial = ({
     };
   }, [activeTooltip]);
 
+
+  const fetchStudentBookmarks = async (lu_list, hasNeedsPracticeBorder = false) => {
+  setIsloader(true);
+  try {
+     const lu_ids_string = Array.isArray(lu_list) ? lu_list.join(',') : lu_list;
+    const response = await axiosInstance.get('/studentapis/show_flash_card', {
+      params: {
+        lu_ids: lu_ids_string
+      }
+    });
+    const feedbackData = response?.data?.data?.learning_units;   
+
+    if (!feedbackData || feedbackData.length < 1) {      // Same logic as above for no lu_list
+      
+      if(hasNeedsPracticeBorder == true){
+      if (quizlength > 0 && paaData?.data?.booster_enable) {
+        handleBoostClick();
+      } else if (!(quizlength < 1 && paaData?.data?.version == 2)) {
+        handleBoostClickpopup();
+      } else {
+        handleBoostClick();
+      }
+      return; // Exit early, don't show flashcard
+    }else{
+      setIsloader(false);
+      return;
+    }
+  }
+
+    setShowBoostInSnapNotes(hasNeedsPracticeBorder);
+    setRfeedbackData(response?.data?.data?.learning_units || []);
+    setShowFlashcard(true);
+    
+  } catch (error) {
+    console.error('Error fetching bookmarks:', error);
+  } finally {
+    setIsloader(false);
+  }
+};
+
+
   const handleBoostClick = async () => {
     try {
       const response = await axiosInstance.get(
@@ -290,9 +486,11 @@ const BoosterRemedial = ({
           (user?.is_valid_plan === true && user?.is_b2c === true)
         ) {
           setIsloader(true);
-          router.push(
-            `/student/boosterquiz?home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-          );
+          // router.push(
+          //   `/student/boosterquiz?home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
+          // );
+          const url = `/student/boosterquiz?home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
+            router.push(url);
         } else {
           if (user?.subscription_id == null) {
             setFreeTrialBtcNew1(true);
@@ -323,7 +521,12 @@ const BoosterRemedial = ({
           user?.is_b2c === false ||
           (user?.is_valid_plan === true && user?.is_b2c === true)
         ) {
+           if (API_BASE_URL && API_BASE_URL.includes("demo")) {
+          setShowNoQuestionPopup(true);
+        }else{
           setInfoCoin(true);
+        }
+         
         } else {
           if (user?.subscription_id == null) {
             setFreeTrialBtcNew1(true);
@@ -378,6 +581,7 @@ const BoosterRemedial = ({
       }
     }
   }, []);
+
   const handleJourney = () => {
     setIsloader(true);
     if (homeId == 1) {
@@ -389,26 +593,47 @@ const BoosterRemedial = ({
         `/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}`
       );
     } else if (homeId == 3) {
-      router.push(
-        `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}`
-      );
+      
+      // router.push(
+      //   `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}`
+      // );
+      const url = `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}${luId ? `&lu_id=${luId}` : ""}`;
+router.push(url);
+
     } else {
       router.push(`/student/`);
     }
   };
 
-  const handletopicressourcesback = () => {
-    setIsloader(true);
-    router.push(
-      `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}&pagestatus=booster`
-    );
-  };
+  const handletopicressourcesback = (lu_id = null) => {
+  setIsloader(true);
+  const baseUrl = `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}&pagestatus=booster`;
+
+  const url = lu_id ? `${baseUrl}&lu_id=${lu_id}&lu_list=${paaData?.data?.lu_list}` : baseUrl;
+  router.push(url);
+};
+  // const handletopicressourcesback = (lu_id = null) => {
+
+  //   setIsloader(true);
+  //   if (lu_id) {
+  //     router.push(
+  //     `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}&pagestatus=booster&lu_id=${lu_id}`
+  //   );
+  //   }
+  //   router.push(
+  //     `/student/resourcelist?courseid=${paaData?.data?.course_id}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name}&home=${homeId}&resourceValue=${resourceValue}&chaptername=${paaData?.data?.chapter_name}&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id}&pagestatus=booster`
+  //   );
+  // };
+
+  
 
   const handleReview = () => {
     setIsloader(true);
-    router.push(
-      `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-    );
+    // router.push(
+    //   `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
+    // );
+    const url = `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
+router.push(url);
   };
 
   const quizlength = paaData?.data?.booster_module?.length || 0;
@@ -429,10 +654,18 @@ const BoosterRemedial = ({
 
   useEffect(() => {
     // Clear timer if timeLeft is 0 or less
+    // if (timeLeft <= 0) {
+    //   setInfoCoin(false); // Close timer popup
+    //   return;
+    // }
+
+    if (timeLeft <= 0 || !infoCoin) {
     if (timeLeft <= 0) {
-      setInfoCoin(false); // Close timer popup
-      return;
+      setInfoCoin(false);
     }
+    return;
+  }
+
     const timerId = setInterval(() => {
       setTimeLeft((prev) => {
         const newTime = prev - 1;
@@ -498,7 +731,7 @@ const BoosterRemedial = ({
     }, 1000);
 
     return () => clearInterval(timerId);
-  }, [timeLeft, paaData?.data]); // Added paaData as dependency
+  }, [timeLeft, paaData?.data,infoCoin]); // Added paaData as dependency
   return (
     <div
       className={
@@ -542,13 +775,14 @@ const BoosterRemedial = ({
               </span>
 
               {/* {paaData?.data?.review && ( */}
-              {/* <span
+               <span
                 onClick={() => handletopicressourcesback()}
                 style={{ cursor: "pointer" }}
               >
                 <Image src={Resourcebox} alt="plant" width={25} height={25} />
-              </span> */}
-              {/* )} */}
+              </span> 
+               {/* )} */}
+
             </div>
           </div>
         </div>
@@ -716,10 +950,23 @@ const BoosterRemedial = ({
                           )}
                         </div>
 
-                        <div>
-                          {group?.enable == false && (
+                        <div
+                          // onClick={() => { group?.enable == true ? 
+                          //   // handletopicressourcesback(group.lu_id) 
+                          //   fetchStudentBookmarks([group.lu_id])
+                          //   : null }}
+                          onClick={() => { 
+                        if (group?.enable == true) {
+                          const hasNeedsPracticeBorder = group?.tag === "Need Practice" && group?.lu_id === borderCardLu;
+                          fetchStudentBookmarks([group.lu_id], hasNeedsPracticeBorder);
+                        }
+                      }}
+                          style={{ cursor: group?.enable == true ? "pointer" : "not-allowed" }}>
+                          {group?.enable == false ? (
                             <Image src={LockedPaa} width={30} height={30} />
-                          )}
+                          ) : (checkFlashCardExists(group?.lu_id) && (
+      <Image src={Resourcebox} width={30} height={30}/>
+    ))}
                         </div>
                       </div>
                       <p className="topcard-txt">
@@ -864,14 +1111,27 @@ const BoosterRemedial = ({
                                       </button>
                                     )}
                                   </div>
-                                  <div>
-                                    {item?.enable == false && (
+                                  <div
+                          // onClick={() => { item?.enable == true ? 
+                          //   // handletopicressourcesback(item.lu_id) 
+                          //   fetchStudentBookmarks([item.lu_id])
+                          //   : null }}
+                          onClick={() => { 
+    if (item?.enable == true) {
+      const hasNeedsPracticeBorder = item?.tag === "Need Practice" && item?.lu_id === borderCardLu;
+      fetchStudentBookmarks([item.lu_id], hasNeedsPracticeBorder);
+    }
+  }}
+                          style={{ cursor: item?.enable == true ? "pointer" : "not-allowed" }}>
+                                    {item?.enable == false ? (
                                       <Image
                                         src={LockedPaa}
                                         width={30}
                                         height={30}
                                       />
-                                    )}
+                                    ):(checkFlashCardExists(item?.lu_id) && (
+      <Image src={Resourcebox} width={30} height={30}/>
+    ))}
                                   </div>
                                 </div>
 
@@ -1011,14 +1271,27 @@ const BoosterRemedial = ({
                                     )}
                                   </div>
 
-                                  <div>
-                                    {item?.enable == false && (
+                                  <div
+                          // onClick={() => { item?.enable == true ? 
+                          //   // handletopicressourcesback(item.lu_id) 
+                          //   fetchStudentBookmarks([item.lu_id])
+                          //   : null }}
+                          onClick={() => { 
+    if (item?.enable == true) {
+      const hasNeedsPracticeBorder = item?.tag === "Need Practice" && item?.lu_id === borderCardLu;
+      fetchStudentBookmarks([item.lu_id], hasNeedsPracticeBorder);
+    }
+  }}
+                          style={{ cursor: item?.enable == true ? "pointer" : "not-allowed" }}>
+                                    {item?.enable == false ? (
                                       <Image
                                         src={LockedPaa}
                                         width={30}
                                         height={30}
                                       />
-                                    )}
+                                    ):(checkFlashCardExists(item?.lu_id) && (
+      <Image src={Resourcebox} width={30} height={30}/>
+    ))}
                                   </div>
                                 </div>
                                 <p className="topcard-txt">{item.lu_name}</p>
@@ -1174,16 +1447,27 @@ const BoosterRemedial = ({
                                             )}
                                           </div>
 
-                                          <div>
-                                            {/* Resourcebox
-LockedPaa */}
-                                            {itemchild?.enable == false && (
+                                          <div
+                          // onClick={() => { itemchild?.enable == true ? 
+                          //   // handletopicressourcesback(itemchild.lu_id) 
+                          //   fetchStudentBookmarks([itemchild.lu_id])
+                          //   : null }}
+                          onClick={() => { 
+    if (itemchild?.enable == true) {
+      const hasNeedsPracticeBorder = itemchild?.tag === "Need Practice" && itemchild?.lu_id === borderCardLu;
+      fetchStudentBookmarks([itemchild.lu_id], hasNeedsPracticeBorder);
+    }
+  }}
+                          style={{ cursor: itemchild?.enable == true ? "pointer" : "not-allowed" }}>
+                                            {itemchild?.enable == false ? (
                                               <Image
                                                 src={LockedPaa}
                                                 width={30}
                                                 height={30}
                                               />
-                                            )}
+                                            ):(checkFlashCardExists(itemchild?.lu_id) && (
+      <Image src={Resourcebox} width={30} height={30}/>
+    ))}
                                           </div>
                                         </div>
                                         <p className="topcard-txt">
@@ -1334,14 +1618,27 @@ LockedPaa */}
                                             )}
                                           </div>
 
-                                          <div>
-                                            {itemchild?.enable == false && (
+                                          <div
+                          // onClick={() => { itemchild?.enable == true ? 
+                          //   // handletopicressourcesback(itemchild.lu_id) 
+                          //   fetchStudentBookmarks([itemchild.lu_id])
+                          //   : null }}
+                          onClick={() => { 
+    if (itemchild?.enable == true) {
+      const hasNeedsPracticeBorder = itemchild?.tag === "Need Practice" && itemchild?.lu_id === borderCardLu;
+      fetchStudentBookmarks([itemchild.lu_id], hasNeedsPracticeBorder);
+    }
+  }}
+                          style={{ cursor: itemchild?.enable == true ? "pointer" : "not-allowed" }}>
+                                            {itemchild?.enable == false ? (
                                               <Image
                                                 src={LockedPaa}
                                                 width={30}
                                                 height={30}
                                               />
-                                            )}
+                                            ):(checkFlashCardExists(itemchild?.lu_id) && (
+      <Image src={Resourcebox} width={30} height={30}/>
+    ))}
                                           </div>
                                         </div>
                                         <p className="topcard-txt">
@@ -1518,14 +1815,27 @@ LockedPaa */}
                                                     )}
                                                   </div>
 
-                                                  <div>
-                                                    {sub?.enable == false && (
+                                                  <div
+                          // onClick={() => { sub?.enable == true ?
+                          //   //  handletopicressourcesback(sub.lu_id) 
+                          //   fetchStudentBookmarks([sub.lu_id])
+                          //    : null }}
+                          onClick={() => { 
+    if (sub?.enable == true) {
+      const hasNeedsPracticeBorder = sub?.tag === "Need Practice" && sub?.lu_id === borderCardLu;
+      fetchStudentBookmarks([sub.lu_id], hasNeedsPracticeBorder);
+    }
+  }}
+                          style={{ cursor: sub?.enable == true ? "pointer" : "not-allowed" }}>
+                                                    {sub?.enable == false ? (
                                                       <Image
                                                         src={LockedPaa}
                                                         width={30}
                                                         height={30}
                                                       />
-                                                    )}
+                                                    ):(checkFlashCardExists(sub?.lu_id) && (
+      <Image src={Resourcebox} width={30} height={30}/>
+    ))}
                                                   </div>
                                                 </div>
                                                 <p className="topcard-txt">
@@ -1696,14 +2006,27 @@ LockedPaa */}
                                                     )}
                                                   </div>
 
-                                                  <div>
-                                                    {sub?.enable == false && (
+                                                  <div
+                          // onClick={() => { sub?.enable == true ? 
+                          //   // handletopicressourcesback(sub.lu_id) 
+                          //   fetchStudentBookmarks([sub.lu_id])
+                          //   : null }}
+                          onClick={() => { 
+    if (sub?.enable == true) {
+      const hasNeedsPracticeBorder = sub?.tag === "Need Practice" && sub?.lu_id === borderCardLu;
+      fetchStudentBookmarks([sub.lu_id], hasNeedsPracticeBorder);
+    }
+  }}
+                          style={{ cursor: sub?.enable == true ? "pointer" : "not-allowed" }}>
+                                                    {sub?.enable == false ? (
                                                       <Image
                                                         src={LockedPaa}
                                                         width={30}
                                                         height={30}
                                                       />
-                                                    )}
+                                                    ):(checkFlashCardExists(sub?.lu_id) && (
+      <Image src={Resourcebox} width={30} height={30}/>
+    ))}
                                                   </div>
                                                 </div>
                                                 <p className="topcard-txt">
@@ -1766,14 +2089,35 @@ LockedPaa */}
         ) : quizlength > 0 && paaData?.data?.booster_enable ? (
           <button
             className={paaData?.data?.version == 2 ? "v2-btn-rgt" : "btn-rgt"}
-            onClick={handleBoostClick}
+            // onClick={handleBoostClick}
+            // onClick={()=>{fetchStudentBookmarks(flashCardLuid,true)}}
+    //         onClick={() => {
+    //   flashCardLuid ? fetchStudentBookmarks([flashCardLuid], true) : handleBoostClick();
+    // }}
+    onClick={() => {
+  paaData?.data?.version == 1 ? (
+    // Version 1: Use flashCardLuid if available, otherwise boost
+    flashCardLuid ? fetchStudentBookmarks([flashCardLuid], true) : handleBoostClick()
+  ) : (
+    // Version 2: Use full lu_list if available, otherwise boost
+    paaData?.data?.lu_list?.length > 0 ? fetchStudentBookmarks(paaData?.data?.lu_list, true) : handleBoostClick()
+  )
+}}
           >
             {paaData?.data?.version == 2 ? "Boost to Mastery" : "Boost"}
           </button>
         ) : (
           !(quizlength < 1 && paaData?.data?.version === 2) && (
             // <button className="btn-rgt" onClick={handleBoostClickpopup}>
-            <button className="btn-rgt" onClick={handleBoostClickpopup}>
+            <button className="btn-rgt"
+            // onClick={handleBoostClickpopup}
+            // onClick={()=>{fetchStudentBookmarks(flashCardLuid,true)}}
+            onClick={() => {
+  flashCardLuid ? fetchStudentBookmarks([flashCardLuid], true) : handleBoostClickpopup();
+}}
+            // onClick={()=>{fetchStudentBookmarks(paaData?.data?.lu_list,true)}}
+            // flashCardLuid
+            >
               Boost
             </button>
           )
@@ -1898,6 +2242,25 @@ LockedPaa */}
         </div>
       )}
 
+      {showNoQuestionPopup && (
+  <div className="popup-overlay">
+    <div className="quiz-popup-box" style={{ width: "350px", minHeight: "180px", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
+      <h3 style={{ marginBottom: "20px", color: "#FF8A00" }}>No Question Found</h3>
+      <p style={{ color: "#5E5E5E", fontSize: "16px", textAlign: "center" }}>
+        Sorry, there are no questions available for this topic at the moment.
+      </p>
+      <div className="quiz-popup-btn" style={{ marginTop: "30px" }}>
+        <button
+          className="btn-rgt"
+          onClick={() => setShowNoQuestionPopup(false)}
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
       {isSubscriptionEndedPopUp && (
         <div className="modal-overlay">
           <div className="b2c-modalPopup">
@@ -1970,9 +2333,28 @@ LockedPaa */}
           plansData={isSubscriptionsData.data}
           selectedPlan={selectedPlan}
           onSelectPlan={handlePlanSelect}
-          onPayNow={() => handlePayNow(selectedPlan, userData)}
+          // onPayNow={() => handlePayNow(selectedPlan, userData)}
+          onPayNow={(appliedCoupon) => handlePayNow(selectedPlan, userData, appliedCoupon)}
         />
       )}
+
+
+<SnapNotes
+  isOpen={showFlashcard}
+  onClose={() => {setShowFlashcard(false)}}
+  rFeedbackData={rFeedbackData}
+
+  paaData={paaData}
+  quizlength={quizlength}
+  handleBoostClickpopup={handleBoostClickpopup}
+  fetchStudentBookmarks={fetchStudentBookmarks}
+  handleBoostClick={handleBoostClick}
+  showBoostButton={showBoostInSnapNotes}
+  userData={userData}
+  setFreeTrialBtcNew1={setFreeTrialBtcNew1}
+  setIsSubscriptionEndedPopUp={setIsSubscriptionEndedPopUp}
+  setShowUpgradePopup={setShowUpgradePopup}
+/>
 
       {subscribeSuccessfulPopup && planData && (
         <SubscriptionSuccessPopup
@@ -2045,6 +2427,412 @@ LockedPaa */}
         </div>
       )}
 
+{/* {showUpgardePopup && (
+          <div className="modal-overlay">
+            <div className="resources-unlockVideo">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                  onClick={() => setShowUpgradePopup(false)}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+
+              <div
+                className="notassignedpopupimg"
+                style={{ marginTop: "70px" }}
+              >
+                <Image
+                  src={UnlockVideo}
+                  alt="PlantPopup"
+                  className="progress-popup-icon"
+                />
+              </div>
+
+              <div className="popup-content">
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "24px",
+                  }}
+                >
+                  Unlock Video!
+                </h3>
+                <p>Watch all videos with AcadAlly Pro.</p>
+              </div>
+
+              <div className="popup-footer">
+                <button className="understood-btn" onClick={()=>{handleReadUrlCall();handleGetAmountByGrade();setShowUpgradePopup(false);setAcadAllyProPopup(true);}}>Upgrade</button>
+              </div>
+            </div>
+          </div>
+        )} */}
+
+{/* {acadAllyProPopup && (
+        <div className="modal-overlay">
+          <div className="b2c-subscription-action">
+            <div className="popup-header">
+              <h2></h2>
+              <button
+                className="close-btn"
+                style={{ top: "0px" }}
+                onClick={() => {setAcadAllyProPopup(false)}}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <Image
+              src={UpgradeAcadally}
+              alt="PlantPopup"
+            />
+            <h3 className="upgrade-description">
+              Achieving mastery is about to become a lot <span style={{color: "#FF8A00"}}>easier</span> with access to all premium content and features.
+            </h3>
+            <div className="features-container">
+              <h3 className="features-title">With Pro, You Can:</h3>
+              <div className="feature-item">
+                <Image src={Feature1} alt="Video Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Get Unlimited Video Access</h4>
+                  <p className="feature-description">All concepts, anytime, anywhere</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature2} alt="Clock Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Rewatch Anytime</h4>
+                  <p className="feature-description">Learn at your pace, revisit when needed</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature3} alt="Brain Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Achieve Stronger Conceptual Clarity</h4>
+                  <p className="feature-description">Visual learning that stays with you</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature4} alt="Calendar Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">1-Year Validity</h4>
+                  <p className="feature-description">Continuous access throughout the school year</p>
+                </div>
+              </div>
+              <p className="terms-text">
+                By proceeding, you agree to our <span className="terms-link">
+                  <Link style={{ color: "#ff8a00" }}
+                                  href={"/login/term?id=1"}
+                                  className="policy-link"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  Terms and Conditions
+                                </Link>
+                  </span>.
+              </p>
+            </div>
+
+            <div className="popup-footer">
+              <button className="understood-btn" onClick={() => {setAcadAllyProPopup(false);setShowPlanPopup(true);}}>
+                Buy Now
+              </button>
+            </div>
+          </div>
+        </div>
+)} */}
+
+{/* {acadAllyProPopup && (
+        <div className="modal-overlay">
+          <div className="b2c-subscription-action">
+            <div className="popup-header">
+              <h2></h2>
+              <button
+                className="close-btn"
+                style={{ top: "0px" }}
+                onClick={() => {setAcadAllyProPopup(false)}}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <Image
+              src={UpgradeAcadally}
+              alt="PlantPopup"
+            />
+            <h3 className="upgrade-description">
+              Achieving mastery is about to become a lot <span style={{color: "#FF8A00"}}>easier</span> with access to all premium content and features.
+            </h3>
+            <div className="features-container">
+              <h3 className="features-title">With Pro, You Can:</h3>
+              <div className="feature-item">
+                <Image src={Feature1} alt="Video Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Get Unlimited Video Access</h4>
+                  <p className="feature-description">
+
+
+                    <div className="resourceDescriptionText" style={{display:'inline'}}>
+  <span
+    ref={(el) => (iconRefssub.current['videos-tooltip-1'] = el)}
+    onClick={(e) => handleTooltipClicksub('videos-tooltip-1', e)}
+    style={{
+      cursor: "pointer",
+      textDecoration: "underline",
+      color: "#949494",
+      fontWeight: 700,
+      marginRight: "5px",
+    }}
+  >
+    {videoUrlData?.lu_name?.length} bite-sized Videos
+  </span>
+  
+  {activeTooltipsub === 'videos-tooltip-1' && (
+    <div className="locktooltip-container-click">
+      <div
+        className="locktooltip-click1"
+        ref={tooltipRefsub}
+        style={{ top: "15px", left: "0px", position: "absolute", zIndex: 1000 }}
+      >
+       
+         <div className="locktooltip-content-video" >
+
+          {videoUrlData?.lu_name?.map((luName, index) => (
+            <div className="locktooltip-row" key={index}>
+              <div className="locktooltip-icon">
+                <Image src={lockVideoIcon} alt="Video Icon" width={15} height={15} />
+              </div>
+              <span className="locktooltip-text">
+               {luName && luName.length > 60
+    ? `${luName.substring(0, 60)}...` 
+    : luName}
+              </span>
+            </div>
+          ))}
+    
+                            </div>
+      </div>
+    </div>
+  )}
+</div>
+and
+<div className="resourceDescriptionText" style={{display:'inline'}}>
+  <span
+    ref={(el) => (iconRefssub.current['videos-tooltip-2'] = el)}
+    onClick={(e) => handleTooltipClicksub('videos-tooltip-2', e)}
+    style={{
+      cursor: "pointer",
+      textDecoration: "underline",
+      color: "#949494",
+      fontWeight: 700,
+      marginLeft: "5px",
+    }}
+  >
+    {videoUrlData?.topic_list?.length} long-form Videos
+  </span>
+
+  {activeTooltipsub === 'videos-tooltip-2' && (
+    <div className="locktooltip-container-click">
+      <div
+        className="locktooltip-click2"
+        ref={tooltipRefsub}
+        style={{ top: "15px", right: "50px", position: "absolute", zIndex: 1000 }}
+      >
+        <div className="locktooltip-content-video" >
+
+
+          {videoUrlData?.topic_list?.map((topicName, index) => (
+            <div className="locktooltip-row" key={index}>
+              <div className="locktooltip-icon">
+                <Image src={lockVideoIcon} alt="Video Icon" width={15} height={15} />
+              </div>
+              <span className="locktooltip-text">
+              {topicName && topicName.length > 60
+    ? `${topicName.substring(0, 60)}...` 
+    : topicName}
+              </span>
+            </div>
+          )) }
+                          
+                            </div>
+      </div>
+    </div>
+  )}
+</div>
+
+                   
+
+ </p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature2} alt="Clock Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Rewatch Anytime</h4>
+                  <p className="feature-description">Learn at your pace, revisit when needed</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature3} alt="Brain Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Achieve Stronger Conceptual Clarity</h4>
+                  <p className="feature-description">Visual learning that stays with you</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature4} alt="Calendar Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">1-Year Validity</h4>
+                  <p className="feature-description">Continuous access throughout the school year</p>
+                </div>
+              </div>
+              <p className="terms-text">
+                By proceeding, you agree to our <span className="terms-link">
+                  <Link style={{ color: "#ff8a00" }}
+                                  href={"/login/term?id=1"}
+                                  className="policy-link"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  Terms and Conditions
+                                </Link>
+                  </span>.
+              </p>
+            </div>
+
+            <div className="popup-footer">
+              <button className="understood-btn" onClick={() => {setAcadAllyProPopup(false);setShowPlanPopup(true);}}>
+                Buy Now
+              </button>
+            </div>
+          </div>
+        </div>
+)} */}
+
+{/* {showPlanPopup && (
+  <div className="popup-overlay">
+    <div className="b2c-subscription-action">
+      <div className="popup-header" style={{ justifyContent: "flex-start" }}>
+        <h2>Confirm Your Subscription</h2>
+        <button className="close-btn" onClick={() => setShowPlanPopup(false)}>
+          <RxCross2 />
+        </button>
+      </div>
+      <div className="subscription-content">
+        <div className="subscription-card b2byear-card">
+          <div>
+           <div>
+            <p className="cardyear" style={{ 
+  fontWeight: 800, 
+  marginBottom: '10px', 
+  fontSize: '16px' 
+}}>1 Year Plan</p>
+          
+          <div className="card-right">
+            <div className="pricing-box" style={{ textAlign: "center" }}>
+              <div className="original-price-container">
+                <span className="original-price">
+                  ₹{amountGrade?.data?.total_amount ?? 2000}
+                </span>
+                <Image
+                  src={Originalpriceline}
+                  alt="strikethrough"
+                  width={60}
+                  height={8}
+                  className="price-strikethrough-img"
+                />
+              </div>
+              <div className="price-current-container" style={{ justifyContent: "center" }}>
+                <div className="current-price">
+                  ₹{amountGrade?.data?.final_amount ?? 999}
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+          
+          </div>
+          <div className="subscription-card-left">
+            <div className="discount-cloud-container">
+              <div className="cloud-background-with-image">
+                <Image
+                  src={BlueCloud}
+                  alt="Cloud Background"
+                  width={60}
+                  height={30}
+                  className="cloud-background-img"
+                />
+                <div className="discount-content">
+                  <div className="discount-percentage">
+                    {amountGrade?.data?.discount_percent ?? 50}%
+                  </div>
+                  <div className="discount-text">Discount</div>
+                </div>
+              </div>
+              <div className="countdown-timer">
+                  <div className="timer-box">
+                    <div className="timer-number">{timer.hours}</div>
+                  </div>
+                  <div className="timer-separator">:</div>
+                  <div className="timer-box">
+                    <div className="timer-number">{timer.minutes}</div>
+                  </div>
+                  <div className="timer-separator">:</div>
+                  <div className="timer-box">
+                    <div className="timer-number">{timer.seconds}</div>
+                  </div>
+                </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="order-summary-container">
+          <h4 className="order-summary-header">Order Summary</h4>
+          <div className="order-summary-content">
+            <div className="order-summary-item">
+              <span className="order-item-label">Acadally Pro</span>
+              <span className="order-item-price">
+                Rs. {amountGrade?.data?.total_amount ?? 2000}
+              </span>
+            </div>
+            <div className="order-summary-item">
+              <span className="order-item-label">Limited Time Discount</span>
+              <span className="order-item-price order-item-discount">
+                -Rs. {amountGrade?.data?.discount_amount ?? 1001}
+              </span>
+            </div>
+            <div className="order-summary-item">
+              <span className="order-total-label">Total</span>
+              <span className="order-total-price">
+                Rs. {amountGrade?.data?.final_amount ?? 999}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="popup-footer">
+        <button className="understood-btn" onClick={handleVasPayNow}
+    disabled={isVasApiLoader}>Pay Now</button>
+      </div>
+    </div>
+  </div>
+)} */}
+
+
+{resourceSuccessPopUp && (
+        <div className="success-popup-overlay">
+          <div className="success-popup" ref={resourcesuccessPopupRef}
+           style={{ width: "450px" }}>
+            <div className="success-popup-content">
+              <Image src={SuccesPopup} alt="Success Icon" width={300} height={120} />
+                <h3>Thank you for your Purchase!</h3>
+                <p>The Payment receipt has been sent to your Email Id and Mobile Number. </p>
+            </div>
+          </div>
+        </div>
+)}
 
 {showErrorPopup && (
         <ErrorPopup
@@ -2054,6 +2842,26 @@ LockedPaa */}
           loading={isLoaderApi}
         />
       )}
+
+
+<UnlockVideoPopup
+  open={showUpgardePopup}
+  onClose={() => setShowUpgradePopup(false)}
+  setAcadAllyProPopup={setAcadAllyProPopup}
+/>
+
+<AcadallyProPopup
+  open={acadAllyProPopup}
+  onClose={() => setAcadAllyProPopup(false)}
+  setShowPlanPopup={setShowPlanPopup}
+/>
+
+<ShowPlanPopupVas
+  open={showPlanPopup}
+  onClose={() => setShowPlanPopup(false)}
+  handleVasPayNow={handleVasPayNow}
+  isVasApiLoader={isVasApiLoader}
+/>
 
       {advancedChallenges && (
         <div className="popup-overlay">
@@ -2122,7 +2930,7 @@ LockedPaa */}
         </div>
       )}
 
-      {isLoader || isApiLoader ? <LoaderPaa /> : ""}
+      {isLoader || isApiLoader || isVasApiLoader ? <LoaderPaa /> : ""}
     </div>
   );
 };

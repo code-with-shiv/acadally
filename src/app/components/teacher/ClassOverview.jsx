@@ -538,7 +538,7 @@ const ClassOverview = () => {
                 </div>
                 <div className="class-cont" style={{ textAlign: 'left' }}>
                   <p className="class-students" style={{ fontSize: '13px' }}>{stat.title}</p>
-                  <h4 className="class-name" style={{ fontSize: '24px' }}>{stat.value}</h4>
+                  <h4 className="class-name" style={{ fontSize: '26px', color:'#383838' }}>{stat.value}</h4>
                 </div>
               </div>
 

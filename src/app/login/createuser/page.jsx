@@ -628,42 +628,78 @@ moengage.track_event("name_entered", {
     }
   };
 
-  useEffect(() => {
-    // Only fetch when on step 5
-    // if (currentStep === 5) {
-    const fetchSchoolList = async () => {
-      try {
-        const response = await axios.get(
-          `${leapApiUrl}onboarding/schools/basic/?session_id=${API_SESSION_ID}`
-        );
-        // Adjust this if your API response structure is different
-        const schools = response?.data?.data || [];
-        const formattedSchools = schools.map((school) => ({
-          value: school.school_id,
-          label: school.school_name,
-        }));
+  // useEffect(() => {
+  //   // Only fetch when on step 5
+  //   // if (currentStep === 5) {
+  //   const fetchSchoolList = async () => {
+  //     try {
+  //       const response = await axios.get(
+  //         `${leapApiUrl}onboarding/schools/basic/?session_id=${API_SESSION_ID}`
+  //       );
+  //       // Adjust this if your API response structure is different
+  //       const schools = response?.data?.data || [];
+  //       const formattedSchools = schools.map((school) => ({
+  //         value: school.school_id,
+  //         label: school.school_name,
+  //       }));
        
-        setSchoolOptions(formattedSchools);
-        setSchoolFetchError(""); // Clear previous error
-        // If API returns error status, show the message
-        if (response.data?.status?.toLowerCase() === "error") {
-          setSchoolFetchError(
-            response.data?.message || "Failed to fetch school list."
-          );
-        }
-      } catch (error) {
-        setSchoolOptions([]);
-        const apiMessage = error.response?.data?.message;
-        setSchoolFetchError(
-          apiMessage || "Failed to fetch school list. Please try again."
-        );
-        console.error("Failed to fetch school list:", error);
-      }
-    };
-    fetchSchoolList();
-    // }
-    // eslint-disable-next-line
-  }, []);
+  //       setSchoolOptions(formattedSchools);
+  //       setSchoolFetchError(""); // Clear previous error
+  //       // If API returns error status, show the message
+  //       if (response.data?.status?.toLowerCase() === "error") {
+  //         setSchoolFetchError(
+  //           response.data?.message || "Failed to fetch school list."
+  //         );
+  //       }
+  //     } catch (error) {
+  //       setSchoolOptions([]);
+  //       const apiMessage = error.response?.data?.message;
+  //       setSchoolFetchError(
+  //         apiMessage || "Failed to fetch school list. Please try again."
+  //       );
+  //       console.error("Failed to fetch school list:", error);
+  //     }
+  //   };
+  //   fetchSchoolList();
+  //   // }
+  //   // eslint-disable-next-line
+  // }, []);
+
+  const fetchSchoolList = async (cityId = null) => {
+  try {
+    // Construct URL with city_id parameter if provided
+    let url = `${leapApiUrl}onboarding/schools/basic/?session_id=${API_SESSION_ID}`;
+    if (cityId) {
+      url += `&city_id=${cityId}`;
+    }
+    
+    const response = await axios.get(url);
+    
+    // Adjust this if your API response structure is different
+    const schools = response?.data?.data || [];
+    const formattedSchools = schools.map((school) => ({
+      value: school.school_id,
+      label: school.school_name,
+    }));
+   
+    setSchoolOptions(formattedSchools);
+    setSchoolFetchError(""); // Clear previous error
+    setCityError("");
+    // If API returns error status, show the message
+    if (response.data?.status?.toLowerCase() === "error") {
+      setCityError(
+        response.data?.message || "Failed to fetch school list."
+      );
+    }
+  } catch (error) {
+    setSchoolOptions([]);
+    const apiMessage = error.response?.data?.message;
+    setCityError(
+      apiMessage || "Failed to fetch school list. Please try again."
+    );
+    console.error("Failed to fetch school list:", error);
+  }
+};
 
   const handleChange = (e, index) => {
     const value = e.target.value;
@@ -1056,6 +1092,15 @@ useEffect(() => {
                                 onChange={(selected) => {
                                   setCity(selected ? selected.value : "");
                                   setCityError("");
+
+                                  setSelectedSchool(null);
+          setSchoolName("");
+          setSchoolOptions([]);
+          
+                            // Fetch schools for the selected city
+                            if (selected && selected.value) {
+                              fetchSchoolList(selected.value);
+                            }
                                 }}
                                 options={cityOptions}
                                 placeholder="Select City"
@@ -1250,9 +1295,13 @@ useEffect(() => {
                               <button
                                 className="continue-btn"
                                 onClick={() => handleStepSubmit(null)}
+                                // disabled={
+                                //   currentStep === 5 && !!schoolFetchError
+                                // }
                                 disabled={
-                                  currentStep === 5 && !!schoolFetchError
-                                }
+                                (currentStep === 4 && (!city || cityError)) || // Disable if no city OR city error
+                                (currentStep === 5 && !!schoolFetchError)
+                              }
                               >
                                 {currentStep === 6 ? "Send OTP" : "Continue"}
                               </button>

@@ -29,7 +29,9 @@ import TreePopup from "../../../../public/images/studentimg/TreePopup.svg";
 import MasterPopup from "../../../../public/images/studentimg/MasterPopup.svg";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
-const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus }) => {
+import { FaEye, FaEyeSlash } from "react-icons/fa";
+const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus,luId }) => {
+  const API_BASE_URL = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const router = useRouter();
   const [readingWomenpopup, setReadingWomenpopup] = useState(false);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -61,7 +63,7 @@ const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus }) => {
     show: false,
     message: "",
   });
-
+ const [showCorrect, setShowCorrect] = useState(false);
   const [showErrorPopup, setShowErrorPopup] = useState(false);
       const [errorMessage, setErrorMessage] = useState("");
       const [isLoaderApi, setIsLoaderApi] = useState(false);
@@ -133,6 +135,7 @@ const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus }) => {
     options: Object.values(item.options), // Convert options object to array
     is_latex: item.is_latex,
     lu_name: item.name,
+    ...(API_BASE_URL && API_BASE_URL.includes("demo") && { correct_answer: item.correct_answer })
   }));
   
   const handleOptionSelect = (index) => {
@@ -152,6 +155,7 @@ const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus }) => {
   };
 
   const handleSubmitQuiz = async () => {
+    setShowCorrect(false);
     const finalData = {
       section_id: paaData?.data?.section_id,
       course_id: paaData?.data?.course_id,
@@ -220,24 +224,30 @@ const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus }) => {
           response.data.data.topic_before == 1 &&
           response.data.data.topic_after == 2
         ) {
-          router.push(
-            `/student/advancepaa?id=1&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-          );
+          // router.push(
+          //   `/student/advancepaa?id=1&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
+          // );
+          const url = `/student/advancepaa?id=1&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
+router.push(url);
         } else if (
           response.data.data.topic_before == 0 &&
           response.data.data.topic_after == 2
         ) {
-          router.push(
-            `/student/advancepaa?id=2&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-          );
+          const url = `/student/advancepaa?id=2&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
+          router.push(url);
+          // router.push(
+          //   `/student/advancepaa?id=2&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
+          // );
         } else if (
           (response.data.data.topic_before == 2 &&
             response.data.data.topic_after == 3) ||
           response.data.data.topic_after == 3
         ) {
-          router.push(
-            `/student/advancepaa?id=3&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-          );
+          const url = `/student/advancepaa?id=3&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
+          router.push(url);
+          // router.push(
+          //   `/student/advancepaa?id=3&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
+          // );
         } else if (response?.data?.data?.boost_flag == true) {
           setShowSubmitPopup(false);
           if (response.data.data.submit == true) {
@@ -247,9 +257,11 @@ const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus }) => {
           }
           setIsBeginnerpopup(true);
         } else if (response.data.data.submit == true) {
-          router.push(
-            `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&only_topic=1&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-          );
+          const url = `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&only_topic=1&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
+          router.push(url);
+          // router.push(
+          //   `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&only_topic=1&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
+          // );
         } else if (response.data.data.submit == false) {
           setShowSubmitPopup(false);
           setCurrentQuestionIndex(0);
@@ -302,9 +314,11 @@ const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus }) => {
     setIsBeginnerpopup(false);
     setReadingWomenpopup(false);
     if (showNextQuestion == true) {
-      router.push(
-        `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&only_topic=1&version=${paaData?.data?.version}&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-      );
+      const url = `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&only_topic=1&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
+      router.push(url);
+      // router.push(
+      //   `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&only_topic=1&version=${paaData?.data?.version}&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
+      // );
     } else {
       setCurrentQuestionIndex(0);
       setSelectedOptionIndex(null);
@@ -335,9 +349,11 @@ const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus }) => {
 
   const handleQuitReview = () => {
     setIsloader(true);
-    router.push(
-      `/student/booster?&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-    );
+    const url = `/student/booster?home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
+    router.push(url);
+    // router.push(
+    //   `/student/booster?&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
+    // );
   };
   const mathJaxConfig = {
     tex: {
@@ -526,6 +542,8 @@ const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus }) => {
               </span>
               <h2>Booster</h2>
             </div>
+
+             <div style={{ display: "flex", alignItems: "center" , gap: "5px"}}> 
             <span
               className={
                 paaData?.data?.version == 2
@@ -545,6 +563,22 @@ const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus }) => {
               />
               Report
             </span>
+
+{API_BASE_URL && API_BASE_URL.includes("demo") && (
+                <>
+             <span style={{ cursor: "pointer", marginLeft: "5px" , color: paaData?.data?.version == 2 ? "#24ad60" : "#3EA8FF" }} onClick={() => setShowCorrect((prev) => !prev)}>
+            {showCorrect ? <FaEye /> : <FaEyeSlash />}
+          </span>
+
+          {showCorrect && (
+          <div className="correct-answer-box" style={{ color: "#2FAB79", fontWeight: "bold" , fontSize: "14px" , textAlign: "center" , padding: "5px", border: "1px solid #00A763", borderRadius: "5px"}}>
+            {questions[currentQuestionIndex]?.correct_answer !== undefined
+              ? String.fromCharCode(65 + questions[currentQuestionIndex]?.correct_answer)
+              : "N/A"}
+          </div>
+        )}
+        </>)}
+</div>
           </div>
           <div className="progressCard">
             <div style={{ width: "100%", padding: "10px 10px 5px" }}>

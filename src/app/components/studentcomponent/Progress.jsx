@@ -26,6 +26,7 @@ import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
+import moengage from "@moengage/web-sdk";
 
 const Progress = ({
   progressData,
@@ -172,6 +173,11 @@ useEffect(() => {
 
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
+      moengage.track_event("subscription_successful", {
+        user_id: userData?.student_id || "",
+        platform: "Web",
+      });
+
       setPlanData(plan);
       setSubscribeSuccessfulPopup(true);
       setIsSubscriptionsPopup(false);
@@ -1088,7 +1094,8 @@ setChapterIdStatus(chapterId);
             selectedPlan={selectedPlan}
             onSelectPlan={handlePlanSelect}
             // onPayNow={handlePayNow}
-            onPayNow={() => handlePayNow(selectedPlan, userData)}
+            // onPayNow={() => handlePayNow(selectedPlan, userData)}
+            onPayNow={(appliedCoupon) => handlePayNow(selectedPlan, userData, appliedCoupon)}
           />
         )}
 

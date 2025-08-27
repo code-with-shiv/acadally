@@ -31,6 +31,8 @@ import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/Su
 import { useSubscriptionPayment } from "../../components/studentcomponent/studentapi/useSubscriptionPayment";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import moengage from "@moengage/web-sdk";
+
 const HomeAssignedChapter = ({
   chapterData,
   balanceData,
@@ -171,7 +173,12 @@ const HomeAssignedChapter = ({
 
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
+      moengage.track_event("subscription_successful", {
+              user_id: userData?.student_id || "",
+              platform: "Web",
+            });
       setPlanData(plan);
+      
       setSubscribeSuccessfulPopup(true);
       setIsSubscriptionsPopup(false);
     },
@@ -1447,7 +1454,7 @@ const HomeAssignedChapter = ({
                     height={30}
                   />
                 </div>
-                <div className="accuracy-text">
+                <div className="std-accuracy-text">
                   <span className="title" style={{ color: "#666666" }}>
                     Accuracy
                   </span>
@@ -1734,7 +1741,8 @@ const HomeAssignedChapter = ({
           selectedPlan={selectedPlan}
           onSelectPlan={handlePlanSelect}
           // onPayNow={handlePayNow}
-          onPayNow={() => handlePayNow(selectedPlan, userData)}
+          // onPayNow={() => handlePayNow(selectedPlan, userData)}
+          onPayNow={(appliedCoupon) => handlePayNow(selectedPlan, userData, appliedCoupon)}
         />
       )}
 

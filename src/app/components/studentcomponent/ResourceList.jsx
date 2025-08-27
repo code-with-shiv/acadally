@@ -32,6 +32,30 @@ import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/Su
 import { useSubscriptionPayment } from "../../components/studentcomponent/studentapi/useSubscriptionPayment";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import UpgradeAcadally from "../../../../public/images/studentimg/upgradeAcadally.svg";
+import Feature1 from "../../../../public/images/studentimg/Feature1.svg";
+import Feature2 from "../../../../public/images/studentimg/Feature2.svg";
+import Feature3 from "../../../../public/images/studentimg/Feature3.svg";
+import Feature4 from "../../../../public/images/studentimg/Feature4.svg";
+import Link from "next/link";
+import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
+
+import BlueCloud from "../../../../public/images/studentimg/blueCloud.svg";
+import { useVasSubscriptionPay } from "../../components/studentcomponent/studentapi/useVasSubscriptionPay";
+import Resources from "./Resources";
+import { FaChevronRight, FaChevronLeft } from "react-icons/fa6";
+import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
+import { FaBookmark, FaRegBookmark } from "react-icons/fa";
+import FlashcardLI from "../../../../public/images/studentimg/flashcardLI.svg";
+import StdVideo from "../../../../public/images/studentimg/stdVideo.svg";
+import { MathJax, MathJaxContext } from "better-react-mathjax";
+import SnapNotes from "../../components/studentcomponent/modal/SnapNotes";
+import lockVideoIcon from "../../../../public/images/studentimg/lockVideoIcon.svg";
+import { readUrl } from '../../components/studentcomponent/studentapi/videoslist';
+import moengage from "@moengage/web-sdk";
+import UnlockVideoPopup from '../../components/studentcomponent/modal/UnlockVideoPopup';
+import AcadallyProPopup from '../../components/studentcomponent/modal/AcadallyProPopup';
+import ShowPlanPopupVas from '../../components/studentcomponent/modal/ShowPlanPopupVas';
 const ResourceList = ({
   resourceData,
   topicName,
@@ -50,7 +74,10 @@ const ResourceList = ({
   pageStatus,
   setReCall,
   studentId,
+  setRecallResource,
+  luId
 }) => {
+  const API_BASE_URL = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
   const [showAttemptPopup, setShowAttemptPopup] = useState(false);
@@ -83,15 +110,950 @@ const ResourceList = ({
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
+  const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
+  const [showPlanPopup, setShowPlanPopup] = useState(false);
+  // const [amountGrade, setAmountGrade] = useState(null);
+  const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
 
-  const { handlePayNow, isApiLoader } = useSubscriptionPayment({
+  const [showFlashcard, setShowFlashcard] = useState(false);
+
+
+    const resourcesuccessPopupRef = useRef(null);
+  useEffect(() => {
+      function handleClickOutside(event) {
+        if (
+          resourcesuccessPopupRef.current &&
+          !resourcesuccessPopupRef.current.contains(event.target)
+        ) {
+          setResourceSuccessPopUp(false);
+        }
+      }
+      if (resourceSuccessPopUp) {
+        document.addEventListener("mousedown", handleClickOutside);
+      }
+      return () => {
+        document.removeEventListener("mousedown", handleClickOutside);
+      };
+    }, [resourceSuccessPopUp]);
+//   const [activeTooltip, setActiveTooltip] = useState(null);
+//   const [videoUrlData, setVideoUrlData] = useState(null);
+
+// const tooltipRef = useRef(null);
+// const iconRefs = useRef({});
+// const handleTooltipClick = (id, e) => {
+//   e.stopPropagation();
+//   setActiveTooltip((prev) => (prev === id ? null : id));
+// };
+// // Close tooltip when clicking outside
+// useEffect(() => {
+//   const handleClickOutside = (event) => {
+//     if (tooltipRef.current && !tooltipRef.current.contains(event.target)) {
+//       setActiveTooltip(null);
+//     }
+//   };
+//   document.addEventListener('mousedown', handleClickOutside);
+//   return () => {
+//     document.removeEventListener('mousedown', handleClickOutside);
+//   };
+// }, []);
+
+
+
+
+
+
+  const closeFlashcard = () => {
+    setShowFlashcard(false);
+  };
+//   const FlashcardApp = ({ isOpen, onClose }) => {
+//   const [currentCard, setCurrentCard] = useState(0);
+//   const [isAnimating, setIsAnimating] = useState(false);
+//   const [animationDirection, setAnimationDirection] = useState('');
+//   const [bookmarkedCards, setBookmarkedCards] = useState(new Set());
+
+//   // Sample flashcard data
+//   // const flashcards = [
+//   //   {
+//   //     id: 1,
+//   //     title: "Commutative Property of Addition of Integers (LU name)",
+//   //     content: {
+//   //       definition: "A constant polynomial is a polynomial containing only a constant term.",
+//   //       formula: "Constant polynomials have the form p(x) = c, where c is a constant.",
+//   //       examples: "Examples of constant polynomials are 2, -5, 7, etc. The degree of a non-zero constant polynomial is zero, as c can be written as cx^0.",
+//   //       note: "The constant polynomial 0 is called the zero polynomial, while 5 is a constant polynomial, x is not a constant polynomial."
+//   //     },
+//   //     example: "Corem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum, ac aliquet odio mattis."
+//   //   },
+//   //   {
+//   //     id: 2,
+//   //     title: "Linear Polynomials",
+//   //     content: {
+//   //       definition: "A linear polynomial is a polynomial of degree 1.",
+//   //       formula: "Linear polynomials have the form p(x) = ax + b, where a ≠ 0.",
+//   //       examples: "Examples: 2x + 3, -x + 5, 7x - 2",
+//   //       note: "The graph of a linear polynomial is always a straight line."
+//   //     },
+//   //     example: "Find the value of 3x + 2 when x = 4. Solution: 3(4) + 2 = 12 + 2 = 14"
+//   //   },
+//   //   {
+//   //     id: 3,
+//   //     title: "Quadratic Polynomials",
+//   //     content: {
+//   //       definition: "A quadratic polynomial is a polynomial of degree 2.",
+//   //       formula: "Quadratic polynomials have the form p(x) = ax² + bx + c, where a ≠ 0.",
+//   //       examples: "Examples: x² + 2x + 1, -2x² + 5x - 3, 3x²",
+//   //       note: "The graph of a quadratic polynomial is a parabola."
+//   //     },
+//   //     example: "Factor x² + 5x + 6. Solution: (x + 2)(x + 3)"
+//   //   },
+//   //   {
+//   //     id: 4,
+//   //     title: "Polynomial Addition",
+//   //     content: {
+//   //       definition: "Polynomial addition involves combining like terms.",
+//   //       formula: "Add coefficients of terms with the same degree.",
+//   //       examples: "(2x² + 3x + 1) + (x² - 2x + 4) = 3x² + x + 5",
+//   //       note: "Only like terms can be combined in polynomial addition."
+//   //     },
+//   //     example: "Add: (3x³ + 2x - 1) + (x³ - x² + 5) = 4x³ - x² + 2x + 4"
+//   //   },
+//   //   {
+//   //     id: 5,
+//   //     title: "Polynomial Multiplication",
+//   //     content: {
+//   //       definition: "Polynomial multiplication uses the distributive property.",
+//   //       formula: "Multiply each term in the first polynomial by each term in the second.",
+//   //       examples: "(x + 2)(x + 3) = x² + 3x + 2x + 6 = x² + 5x + 6",
+//   //       note: "The degree of the product equals the sum of the degrees."
+//   //     },
+//   //     example: "Multiply: (2x + 1)(x - 3) = 2x² - 6x + x - 3 = 2x² - 5x - 3"
+//   //   },
+//   //   {
+//   //     id: 6,
+//   //     title: "Polynomial Division",
+//   //     content: {
+//   //       definition: "Polynomial division can be done using long division or synthetic division.",
+//   //       formula: "Dividend = Divisor × Quotient + Remainder",
+//   //       examples: "x² + 3x + 2 ÷ (x + 1) = x + 2",
+//   //       note: "The remainder degree is always less than the divisor degree."
+//   //     },
+//   //     example: "Divide x³ - 8 by x - 2 using synthetic division."
+//   //   }
+//   // ];
+
+//   const lus = resourceData?.data[0]?.lus || [];
+
+// const flashcards = lus.map((lu, idx) => {
+//   // Map core_concept (definition)
+//   let definition = [];
+//   if (
+//     Array.isArray(lu.core_concept) &&
+//     lu.core_concept[0] &&
+//     Array.isArray(lu.core_concept[0])
+//   ) {
+//     definition = lu.core_concept[0].map(item => ({
+//       type: item.type,
+//       content: item.content,
+//       isLatex: lu.is_latex
+//     }));
+//   }
+
+//   // Map solved_problem (examples)
+//   let examples = [];
+//   if (
+//     Array.isArray(lu.solved_problem) &&
+//     lu.solved_problem[0] &&
+//     Array.isArray(lu.solved_problem[0])
+//   ) {
+//     examples = lu.solved_problem[0].map(item => ({
+//       type: item.type,
+//       content: item.content,
+//       isLatex: lu.is_latex
+//     }));
+//   }
+
+//   return {
+//     id: idx + 1,
+//     title: lu.lu_name,
+//     content: {
+//       definition, // array of {type, content, isLatex}
+//       formula: "", // map if you have formula
+//       examples,    // array of {type, content, isLatex}
+//       note: "",    // map if you have note
+//     },
+//     example: lu.example || "",
+//     isLatex: lu.is_latex,
+//   };
+// });
+
+//   const totalCards = flashcards.length;
+
+//   useEffect(() => {
+//     if (isOpen) {
+//       setCurrentCard(0);
+//       setIsAnimating(false);
+//       setAnimationDirection('');
+//     }
+//   }, [isOpen]);
+
+//   useEffect(() => {
+//     const handleKeyPress = (e) => {
+//       if (!isOpen) return;
+      
+//       if (e.key === 'ArrowLeft') {
+//         e.preventDefault();
+//         handlePrevious();
+//       } else if (e.key === 'ArrowRight') {
+//         e.preventDefault();
+//         handleNext();
+//       } else if (e.key === 'b' || e.key === 'B') {
+//         e.preventDefault();
+//         toggleBookmark();
+//       } else if (e.key === 'Escape') {
+//         e.preventDefault();
+//         onClose();
+//       }
+//     };
+
+//     window.addEventListener('keydown', handleKeyPress);
+//     return () => window.removeEventListener('keydown', handleKeyPress);
+//   }, [isOpen, currentCard, isAnimating]);
+
+//   const handleNext = () => {
+//     if (currentCard < totalCards - 1 && !isAnimating) {
+//       setIsAnimating(true);
+//       setAnimationDirection('next');
+//       setTimeout(() => {
+//         setCurrentCard(currentCard + 1);
+//         setIsAnimating(false);
+//         setAnimationDirection('');
+//       }, 500);
+//     }
+//   };
+
+//   const handlePrevious = () => {
+//     if (currentCard > 0 && !isAnimating) {
+//       setIsAnimating(true);
+//       setAnimationDirection('prev');
+//       setTimeout(() => {
+//         setCurrentCard(currentCard - 1);
+//         setIsAnimating(false);
+//         setAnimationDirection('');
+//       }, 500);
+//     }
+//   };
+
+//   const toggleBookmark = () => {
+//     const newBookmarked = new Set(bookmarkedCards);
+//     if (newBookmarked.has(currentCard)) {
+//       newBookmarked.delete(currentCard);
+//     } else {
+//       newBookmarked.add(currentCard);
+//     }
+//     setBookmarkedCards(newBookmarked);
+//   };
+
+//   const progressPercentage = ((currentCard + 1) / totalCards) * 100;
+
+//   if (!isOpen) return null;
+
+//   return (
+//     <div className="enhanced-flashcard-overlay">
+//       <div className="enhanced-flashcard-container">
+//         {/* Next Card (Background) */}
+//         {currentCard < totalCards - 1 && (
+//           <div className={`enhanced-flashcard-background next-card ${isAnimating && animationDirection === 'next' ? 'animating' : ''}`}>
+//             {/* Card Header */}
+//             <div className="enhanced-flashcard-header">
+//               <h2 className="enhanced-flashcard-title">
+//                 {flashcards[currentCard + 1].title}
+//               </h2>
+//               <button className="close-btn" style={{position:'relative'}}>
+//                 <RxCross2 />
+//               </button>
+//             </div>
+
+//             {/* Card Content */}
+//             <div className="enhanced-flashcard-content">
+//               <div className="enhanced-flashcard-progress-section">
+//                 <div className="enhanced-flashcard-progress-info">
+//                   <div className="enhanced-flashcard-counter">
+//                     <span style={{color: "#8AB424"}}>{currentCard + 2}</span> of {totalCards}
+//                   </div>
+//                   <div className="enhanced-flashcard-progress-bar">
+//                     <div 
+//                       className="enhanced-flashcard-progress-fill"
+//                       style={{ width: `${((currentCard + 2) / totalCards) * 100}%` }}
+//                     ></div>
+//                   </div>
+//                 </div>
+//                 <button className="enhanced-flashcard-bookmark-btn">
+//                   <FaRegBookmark className="not-bookmarked" />
+//                 </button>
+//               </div>
+//             </div>
+//           </div>
+//         )}
+
+//         {/* Previous Card (Background) */}
+//         {currentCard > 0 && (
+//           <div className={`enhanced-flashcard-background prev-card ${isAnimating && animationDirection === 'prev' ? 'animating' : ''}`}>
+//             {/* Card Header */}
+//             <div className="enhanced-flashcard-header">
+//               <h2 className="enhanced-flashcard-title">
+//                 {flashcards[currentCard - 1].title}
+//               </h2>
+//               <button className="close-btn" style={{position:'relative'}}>
+//                 <RxCross2 />
+//               </button>
+//             </div>
+
+//             {/* Card Content */}
+//             <div className="enhanced-flashcard-content">
+//               <div className="enhanced-flashcard-progress-section">
+//                 <div className="enhanced-flashcard-progress-info">
+//                   <div className="enhanced-flashcard-counter">
+//                     <span style={{color: "#8AB424"}}>{currentCard}</span> of {totalCards}
+//                   </div>
+//                   <div className="enhanced-flashcard-progress-bar">
+//                     <div 
+//                       className="enhanced-flashcard-progress-fill"
+//                       style={{ width: `${(currentCard / totalCards) * 100}%` }}
+//                     ></div>
+//                   </div>
+//                 </div>
+//                 <button className="enhanced-flashcard-bookmark-btn">
+//                   <FaRegBookmark className="not-bookmarked" />
+//                 </button>
+//               </div>
+//             </div>
+//           </div>
+//         )}
+
+//         {/* Main Current Card */}
+//         <div className={`enhanced-flashcard-main ${isAnimating ? 'animating' : ''}`}>
+//           {/* Card Header */}
+//           <div className="enhanced-flashcard-header">
+//             <h2 className="enhanced-flashcard-title">
+//               {flashcards[currentCard].title}
+//             </h2>
+//             <button onClick={onClose} className="close-btn" style={{position:'relative'}}>
+//               <RxCross2 />
+//             </button>
+//           </div>
+
+//           {/* Card Content */}
+//           <div className="enhanced-flashcard-content">
+//             <div className="enhanced-flashcard-progress-section">
+//               <div className="enhanced-flashcard-progress-info">
+//                 <div className="enhanced-flashcard-counter">
+//                   <span style={{color: "#8AB424"}}>{currentCard + 1}</span> of {totalCards}
+//                 </div>
+//                 <div className="enhanced-flashcard-progress-bar">
+//                   <div 
+//                     className="enhanced-flashcard-progress-fill"
+//                     style={{ width: `${progressPercentage}%` }}
+//                   ></div>
+//                 </div>
+//               </div>
+//               <button onClick={toggleBookmark} className="enhanced-flashcard-bookmark-btn">
+//                 {bookmarkedCards.has(currentCard) ? 
+//                   <FaBookmark className="bookmarked" /> :
+//                   <FaRegBookmark className="not-bookmarked" />
+//                 }
+//               </button>
+//             </div>
+
+//             <div className="enhanced-flashcard-points">
+//               {[
+//                 flashcards[currentCard].content.definition,
+//                 flashcards[currentCard].content.formula,
+//                 flashcards[currentCard].content.examples,
+//                 flashcards[currentCard].content.note
+//               ].map((content, index) => (
+//                 <>
+//                 <div key={index} className="enhanced-flashcard-point">
+//                   <div className="enhanced-flashcard-point-icon">
+//                     <Image 
+//                       src={FlashcardLI}
+//                       alt="flashcard icon" 
+//                       width={15}
+//                       height={15}
+//                   />
+//                   </div>
+//                   <p className="enhanced-flashcard-point-text">
+//                     {content}
+//                   </p>
+//                 </div>
+//                  <Image 
+//                       src={FlashcardLI}
+//                       alt="flashcard icon" 
+//                       width={150}
+//                       height={150}
+//                   />
+//                 </>
+//               ))}
+//             </div>
+
+//             {/* Example Box */}
+//             <div className="enhanced-flashcard-example">
+//               <div className="enhanced-flashcard-example-header">
+//                 <h3 className="enhanced-flashcard-example-title">
+//                   Example
+//                 </h3>
+//                 <button className="enhanced-flashcard-example-video-btn">
+//                   <Image 
+//                       src={StdVideo}
+//                       alt="flashcard icon" 
+//                       width={20}
+//                       height={20}
+//                   />
+//                   Watch Video
+//                 </button>
+//               </div>
+              
+//               <p className="enhanced-flashcard-example-text">
+//                 {flashcards[currentCard].example}
+//               </p>
+//             </div>
+//           </div>
+
+//           {/* Navigation */}
+//           <div className="enhanced-flashcard-navigation">
+//             <button 
+//               onClick={handlePrevious}
+//               disabled={currentCard === 0 || isAnimating}
+//               className="enhanced-flashcard-nav-btn"
+//             >
+//               <FiArrowLeft />
+//             </button>
+
+//             <button className="btn-rgt" style={{width:'70%'}}>
+//               Start Quest
+//             </button>
+
+//             <button 
+//               onClick={handleNext}
+//               disabled={currentCard === totalCards - 1 || isAnimating}
+//               className="enhanced-flashcard-nav-btn"
+//             >
+//               <FiArrowRight />
+//             </button>
+//           </div>
+//         </div>
+//       </div>
+
+//       {/* Bottom Instructions */}
+//       <div className="enhanced-flashcard-instructions">
+//         {/* Press ← or → to navigate, 'B' to bookmark, 'Esc' to close */}
+//       </div>
+//     </div>
+//   );
+// };
+  
+const mathJaxConfig = {
+    tex: {
+      inlineMath: [
+        ["$", "$"],
+        ["\\(", "\\)"],
+      ],
+      displayMath: [
+        ["$$", "$$"],
+        ["\\[", "\\]"],
+      ],
+      processEscapes: true,
+    },
+    svg: {
+      fontCache: "global",
+    },
+    startup: {
+      typeset: true,
+    },
+  };
+useEffect(() => {
+    // We only need to manually trigger typesetting in special cases
+    const timer = setTimeout(() => {
+      const container = document.getElementById("mathjax-options-wrapper");
+      if (
+        container &&
+        window.MathJax &&
+        typeof window.MathJax.typesetPromise === "function"
+      ) {
+        window.MathJax.typesetPromise([container]).catch((err) =>
+          console.error("MathJax typesetting failed:", err)
+        );
+      }
+    }, 200); // Small delay to ensure content is rendered
+
+    return () => clearTimeout(timer);
+  }, [resourceData]);
+
+// const FlashcardApp = ({ isOpen, onClose }) => {
+//   const flashcardContentRef = useRef(null);
+//   const [currentCard, setCurrentCard] = useState(0);
+//   const [isAnimating, setIsAnimating] = useState(false);
+//   const [animationDirection, setAnimationDirection] = useState('');
+//   const [bookmarkedCards, setBookmarkedCards] = useState(new Set());
+
+//   const lus = resourceData?.data[0]?.lus || [];
+
+//   const flashcards = lus.map((lu, idx) => {
+//     // Map core_concept (definition)
+//     let definition = [];
+//     if (
+//       Array.isArray(lu.core_concept) &&
+//       lu.core_concept[0] &&
+//       Array.isArray(lu.core_concept[0])
+//     ) {
+//       definition = lu.core_concept[0].map(item => ({
+//         type: item.type,
+//         content: item.content,
+//         isLatex: lu.is_latex
+//       }));
+//     }
+
+//     // Map solved_problem (examples)
+//  let examples = [];
+// if (Array.isArray(lu.solved_problem)) {
+//   if (Array.isArray(lu.solved_problem[0])) {
+//     // 2D array
+//     examples = lu.solved_problem.flat().map(item => ({
+//       type: item.type,
+//       content: item.content,
+//       isLatex: lu.is_latex
+//     }));
+//   } else {
+//     // 1D array
+//     examples = lu.solved_problem.map(item => ({
+//       type: item.type,
+//       content: item.content,
+//       isLatex: lu.is_latex
+//     }));
+//   }
+// }
+
+//     return {
+//       id: idx + 1,
+//       title: lu.lu_name,
+//       content: {
+//         definition, // array of {type, content, isLatex}
+//         formula: "", // map if you have formula
+//         examples,    // array of {type, content, isLatex}
+//         note: "",    // map if you have note
+//       },
+//       example: lu.example || "",
+//       isLatex: lu.is_latex,
+//     };
+//   });
+
+//   const totalCards = flashcards.length;
+
+//   useEffect(() => {
+//     if (isOpen) {
+//       setCurrentCard(0);
+//       setIsAnimating(false);
+//       setAnimationDirection('');
+//     }
+//   }, [isOpen]);
+
+//   useEffect(() => {
+//     const handleKeyPress = (e) => {
+//       if (!isOpen) return;
+//       if (e.key === 'ArrowLeft') {
+//         e.preventDefault();
+//         handlePrevious();
+//       } else if (e.key === 'ArrowRight') {
+//         e.preventDefault();
+//         handleNext();
+//       } else if (e.key === 'b' || e.key === 'B') {
+//         e.preventDefault();
+//         toggleBookmark();
+//       } else if (e.key === 'Escape') {
+//         e.preventDefault();
+//         onClose();
+//       }
+//     };
+
+//     window.addEventListener('keydown', handleKeyPress);
+//     return () => window.removeEventListener('keydown', handleKeyPress);
+//   }, [isOpen, currentCard, isAnimating]);
+
+//   const handleNext = () => {
+//     if (currentCard < totalCards - 1 && !isAnimating) {
+//       setIsAnimating(true);
+//       setAnimationDirection('next');
+//       setTimeout(() => {
+//         setCurrentCard(currentCard + 1);
+//         setIsAnimating(false);
+//         setAnimationDirection('');
+//         if (flashcardContentRef.current) {
+//   flashcardContentRef.current.scrollTop = 0;
+// }
+//         // if (flashcardTopRef.current) {
+//         //   flashcardTopRef.current.scrollIntoView({ behavior: "auto" });
+//         // } else {
+//         //   window.scrollTo(0, 0);
+//         // }
+//         // window.scrollTo({ top: 0, behavior: "auto" });
+//       }, 500);
+//     }
+//   };
+
+//   const handlePrevious = () => {
+//     if (currentCard > 0 && !isAnimating) {
+//       setIsAnimating(true);
+//       setAnimationDirection('prev');
+//       setTimeout(() => {
+//         setCurrentCard(currentCard - 1);
+//         setIsAnimating(false);
+//         setAnimationDirection('');
+//         if (flashcardContentRef.current) {
+//   flashcardContentRef.current.scrollTop = 0;
+// }
+//         // if (flashcardTopRef.current) {
+//         //   flashcardTopRef.current.scrollIntoView({ behavior: "auto" });
+//         // } else {
+//         //   window.scrollTo(0, 0);
+//         // }
+//         // window.scrollTo({ top: 0, behavior: "auto" });
+//       }, 500);
+//     }
+//   };
+
+//   const toggleBookmark = () => {
+//     const newBookmarked = new Set(bookmarkedCards);
+//     if (newBookmarked.has(currentCard)) {
+//       newBookmarked.delete(currentCard);
+//     } else {
+//       newBookmarked.add(currentCard);
+//     }
+//     setBookmarkedCards(newBookmarked);
+//   };
+
+//   const progressPercentage = ((currentCard + 1) / totalCards) * 100;
+
+//   if (!isOpen) return null;
+
+//   // Helper to render array of {type, content}
+//   const renderContentArray = (arr) =>
+//     Array.isArray(arr) && arr.length > 0
+//       ? arr.map((item, idx) =>
+//           item.type === "text" ? (
+//             <span key={idx}>{item.content}</span>
+//           ) : item.type === "image" ? (
+//             // If image is a relative path, adjust as needed
+//             <img key={idx} src={item.content} alt="" style={{ maxWidth: 200, maxHeight: 200, display: "block", margin: "8px 0" }} />
+//           ) : null
+//         )
+//       : null;
+
+//   return (
+//     <div id="mathjax-options-wrapper">
+//       <MathJaxContext config={mathJaxConfig}>
+//     <div className="enhanced-flashcard-overlay">
+//       <div className="enhanced-flashcard-container">
+//         {/* Next Card (Background) */}
+//         {currentCard < totalCards - 1 && (
+//           <div className={`enhanced-flashcard-background next-card ${isAnimating && animationDirection === 'next' ? 'animating' : ''}`}>
+//             <div className="enhanced-flashcard-header">
+//               <h2 className="enhanced-flashcard-title">
+//                 {flashcards[currentCard + 1].title}
+//               </h2>
+//               <button className="close-btn" style={{ position: 'relative' }}>
+//                 <RxCross2 />
+//               </button>
+//             </div>
+//             <div className="enhanced-flashcard-content" ref={flashcardContentRef}>
+//               <div className="enhanced-flashcard-progress-section">
+//                 <div className="enhanced-flashcard-progress-info">
+//                   <div className="enhanced-flashcard-counter">
+//                     <span style={{ color: "#8AB424" }}>{currentCard + 2}</span> of {totalCards}
+//                   </div>
+//                   <div className="enhanced-flashcard-progress-bar">
+//                     <div
+//                       className="enhanced-flashcard-progress-fill"
+//                       style={{ width: `${((currentCard + 2) / totalCards) * 100}%` }}
+//                     ></div>
+//                   </div>
+//                 </div>
+//                 <button className="enhanced-flashcard-bookmark-btn">
+//                   <FaRegBookmark className="not-bookmarked" />
+//                 </button>
+//               </div>
+//             </div>
+//           </div>
+//         )}
+
+//         {/* Previous Card (Background) */}
+//         {currentCard > 0 && (
+//           <div className={`enhanced-flashcard-background prev-card ${isAnimating && animationDirection === 'prev' ? 'animating' : ''}`}>
+//             <div className="enhanced-flashcard-header">
+//               <h2 className="enhanced-flashcard-title">
+//                 {flashcards[currentCard - 1].title}
+//               </h2>
+//               <button className="close-btn" style={{ position: 'relative' }}>
+//                 <RxCross2 />
+//               </button>
+//             </div>
+//             <div className="enhanced-flashcard-content">
+//               <div className="enhanced-flashcard-progress-section">
+//                 <div className="enhanced-flashcard-progress-info">
+//                   <div className="enhanced-flashcard-counter">
+//                     <span style={{ color: "#8AB424" }}>{currentCard}</span> of {totalCards}
+//                   </div>
+//                   <div className="enhanced-flashcard-progress-bar">
+//                     <div
+//                       className="enhanced-flashcard-progress-fill"
+//                       style={{ width: `${(currentCard / totalCards) * 100}%` }}
+//                     ></div>
+//                   </div>
+//                 </div>
+//                 <button className="enhanced-flashcard-bookmark-btn">
+//                   <FaRegBookmark className="not-bookmarked" />
+//                 </button>
+//               </div>
+//             </div>
+//           </div>
+//         )}
+
+//         {/* Main Current Card */}
+//         <div className={`enhanced-flashcard-main ${isAnimating ? 'animating' : ''}`}>
+//           <div className="enhanced-flashcard-header">
+//             <h2 className="enhanced-flashcard-title">
+//               {flashcards[currentCard].title}
+//             </h2>
+//             <button onClick={onClose} className="close-btn" style={{ position: 'relative' }}>
+//               <RxCross2 />
+//             </button>
+//           </div>
+
+//           <div className="enhanced-flashcard-content">
+//             <div className="enhanced-flashcard-progress-section">
+//               <div className="enhanced-flashcard-progress-info">
+//                 <div className="enhanced-flashcard-counter">
+//                   <span style={{ color: "#8AB424" }}>{currentCard + 1}</span> of {totalCards}
+//                 </div>
+//                 <div className="enhanced-flashcard-progress-bar">
+//                   <div
+//                     className="enhanced-flashcard-progress-fill"
+//                     style={{ width: `${progressPercentage}%` }}
+//                   ></div>
+//                 </div>
+//               </div>
+//               <button onClick={toggleBookmark} className="enhanced-flashcard-bookmark-btn">
+//                 {bookmarkedCards.has(currentCard) ?
+//                   <FaBookmark className="bookmarked" /> :
+//                   <FaRegBookmark className="not-bookmarked" />
+//                 }
+//               </button>
+//             </div>
+
+//             <div className="enhanced-flashcard-points">
+// {Array.isArray(flashcards[currentCard].content.definition) && flashcards[currentCard].content.definition.length > 0 && (
+//   <div className="enhanced-flashcard-point">
+//     <div className="enhanced-flashcard-point-text">
+//       {flashcards[currentCard].content.definition.map((fItem, index) => {
+//         if (fItem.type === "text") {
+//           // Split by <BP> if present, otherwise treat as one concept
+//           const parts = fItem.content.includes("<BP>")
+//             ? fItem.content.split("<BP>").filter(Boolean)
+//             : [fItem.content];
+//           return parts.map((part, subIdx) => (
+//             <React.Fragment key={`${index}-${subIdx}`}>
+//               <div
+//                 style={{
+//                   display: "flex",
+//                   alignItems: "center",
+//                   gap: 12,
+//                   marginBottom: 16,
+//                   justifyContent: "center",
+//                 }}
+//               >
+//                 <Image src={FlashcardLI} alt="flashcard icon" width={15} height={15} />
+//                 {fItem.isLatex ? (
+//                   <MathJax dangerouslySetInnerHTML={{ __html: part.trim() }} />
+//                 ) : (
+//                   <p
+//                     style={{ margin: 0, textAlign: "center" }}
+//                     dangerouslySetInnerHTML={{
+//                       __html: DOMPurify.sanitize(part.trim()),
+//                     }}
+//                   ></p>
+//                 )}
+//               </div>
+//               <hr style={{ width: "100%", margin: "12px auto", border: "0", borderTop: "1px solid #e0e0e0" }} />
+//             </React.Fragment>
+//           ));
+//         } else if (fItem.type === "image" && fItem.content) {
+//           return (
+//             <React.Fragment key={index}>
+//               <div
+//                 style={{
+//                   display: "flex",
+//                   alignItems: "center",
+//                   gap: 12,
+//                   marginBottom: 16,
+//                   justifyContent: "center",
+//                 }}
+//               >
+//                 <Image
+//                   src={fItem.content}
+//                   width={200}
+//                   height={200}
+//                   style={{ marginTop: "20px" }}
+//                   alt="Formula Image"
+//                 />
+//               </div>
+//               <hr style={{ width: "60%", margin: "12px auto", border: "0", borderTop: "1px solid #e0e0e0" }} />
+//             </React.Fragment>
+//           );
+//         } else {
+//           return null;
+//         }
+//       })}
+//     </div>
+//   </div>
+// )}
+
+//             </div>
+
+//             {/* Example Box */}
+//             <div className="enhanced-flashcard-example">
+//               <div className="enhanced-flashcard-example-header">
+//                 <h3 className="enhanced-flashcard-example-title">
+//                   Example
+//                 </h3>
+//                 <button className="enhanced-flashcard-example-video-btn">
+//                   <Image
+//                     src={StdVideo}
+//                     alt="flashcard icon"
+//                     width={20}
+//                     height={20}
+//                   />
+//                   Watch Video
+//                 </button>
+//               </div>
+//               <p className="enhanced-flashcard-example-text">
+
+//     {flashcards[currentCard].content.examples && flashcards[currentCard].content.examples.length > 0 ? (
+//   flashcards[currentCard].content.examples.map((item, idx) => (
+//     <React.Fragment key={idx}>
+//       {item.type === "text" ? (
+//         item.isLatex ? (
+//           <MathJax
+//             dangerouslySetInnerHTML={{
+//               __html: item.content,
+//             }}
+//           />
+//         ) : (
+//           <p
+//             dangerouslySetInnerHTML={{
+//               __html: DOMPurify.sanitize(item.content),
+//             }}
+//           />
+//         )
+//       ) : item.type === "image" && item.content ? (
+//         <></>
+//         // <Image
+//         //   src={item.content}
+//         //   width={200}
+//         //   height={200}
+//         //   style={{ marginTop: "20px" }}
+//         //   alt="Example Image"
+//         // />
+//       ) : null}
+//     </React.Fragment>
+//   ))
+// ) : (
+//   <span>No examples available.</span>
+// )}
+//               </p>
+//             </div>
+//           </div>
+
+//           {/* Navigation */}
+//           <div className="enhanced-flashcard-navigation">
+//             <button
+//               onClick={handlePrevious}
+//               disabled={currentCard === 0 || isAnimating}
+//               className="enhanced-flashcard-nav-btn"
+//             >
+//               <FiArrowLeft />
+//             </button>
+
+//             <button className="btn-rgt" style={{ width: '70%' }}>
+//               Start Quest
+//             </button>
+
+//             <button
+//               onClick={handleNext}
+//               disabled={currentCard === totalCards - 1 || isAnimating}
+//               className="enhanced-flashcard-nav-btn"
+//             >
+//               <FiArrowRight />
+//             </button>
+//           </div>
+//         </div>
+//       </div>
+//       <div className="enhanced-flashcard-instructions">
+//         {/* Press ← or → to navigate, 'B' to bookmark, 'Esc' to close */}
+//       </div>
+//     </div>
+//     </MathJaxContext>
+//     </div>
+//   );
+// };
+
+
+// const handleReadUrlCall = async () => {
+//   try {
+//     setIsloader(true);
+//     const response = await readUrl();
+    
+//     if (response) {
+//       console.log('URL read successfully:', response);
+//       // Handle the response data as needed
+//       // You can add any success logic here
+//     }
+//   } catch (error) {
+//     console.error('Error reading URL:', error);
+//     showApiError('/studentapis/read_url', error);
+//   } finally {
+//     setIsloader(false);
+//   }
+// };
+
+// const handleReadUrlCall = async () => {
+//   try {
+//     setIsloader(true);
+//     const response = await readUrl();
+    
+//     if (response && response.status.toLowerCase() == 'success') {
+//       console.log('URL read successfully:', response);
+//       setVideoUrlData(response.data); // Store the data
+//     }
+//   } catch (error) {
+//     console.error('Error reading URL:', error);
+//   } finally {
+//     setIsloader(false);
+//   }
+// };
+
+const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
+      moengage.track_event("subscription_successful", {
+        user_id: userData?.student_id || "",
+        platform: "Web",
+      });
+
+      setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+      setShowFlashcard(false)
       setPlanData(plan);
       setSubscribeSuccessfulPopup(true);
       setIsSubscriptionsPopup(false);
     },
     onError: (msg, endpoint, param = null) => {
-      showApiError(endpoint, msg, param);
+      // showApiError(endpoint, msg, param);
       console.error(endpoint, msg);
     },
     onUserUpdate: (user) => {
@@ -103,6 +1065,41 @@ const ResourceList = ({
   const handlePlanSelect = (plan) => {
     setSelectedPlan(plan);
   };
+
+
+  const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } = useVasSubscriptionPay({
+  onSuccess: () => {
+    // Handle success (e.g., show a success popup, refresh user data, etc.)
+  setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+    // setSubscribeSuccessfulPopup(true);
+    setShowFlashcard(false)
+    setResourceSuccessPopUp(true);
+    setShowPlanPopup(false);
+    //  setRecallResource((prev) => (prev === 1 ? 0 : 1));
+    setTimeout(() => {
+  setRecallResource((prev) => (prev === 1 ? 0 : 1));
+  setResourceSuccessPopUp(false);
+}, 1000);
+  },
+  onError: (msg, endpoint, param) => {
+    // showApiError(endpoint, msg, param);
+  }
+});
+
+//   const handleGetAmountByGrade = async () => {
+//   try {
+//     setIsloader(true);
+//     const response = await axiosInstance.post("/studentapis/get_amount_by_grade");
+//     // Handle the response as needed
+//     console.log("Amount by grade:", response.data);
+//     setAmountGrade(response.data);
+//     // You can set state here if you want to show the amount in the UI
+//   } catch (error) {
+//     // showApiError(`/studentapis/get_amount_by_grade`, error);
+//   } finally {
+//     setIsloader(false);
+//   }
+// };
   useEffect(() => {
     // Only add if not already present
     if (!document.getElementById("razorpay-sdk")) {
@@ -398,8 +1395,24 @@ const ResourceList = ({
 
   const handleBoosterRedirect = async () => {
     setIsloader(true);
-    const isBoosterlu_ids =
-      resourceData?.data[0]?.lus?.map((lu) => lu.lu_id) || [];
+    // const isBoosterlu_ids =
+    //   resourceData?.data[0]?.topic_lus?.map((lu) => lu.lu_id) || [];
+    // Handle both formats: array of strings or array of objects with lu_id
+  const isBoosterlu_ids = (() => {
+    const topicLus = resourceData?.data[0]?.topic_lus;
+    if (!Array.isArray(topicLus)) return [];
+    
+    // Check if first element is a string or object
+    if (typeof topicLus[0] === 'string') {
+      // Array of strings: ['LU005313']
+      return topicLus;
+    } else if (topicLus[0]?.lu_id) {
+      // Array of objects: [{lu_id: 'LU005313'}]
+      return topicLus.map((lu) => lu.lu_id);
+    }
+    
+    return [];
+  })();
     try {
       const response = await axiosInstance.post("/test_generator/start_paa", {
         section_id: sectionId,
@@ -414,9 +1427,17 @@ const ResourceList = ({
 
       if (response?.data?.status?.toLowerCase() == "success") {
         localStorage.setItem("paa", JSON.stringify(response.data));
-        router.push(
-          `/student/booster?home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&showstaticpopup=1`
-        );
+        const url = `/student/booster?home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&showstaticpopup=1${luId ? `&lu_id=${luId}` : ""}`;
+router.push(url);
+      //   if(luId) {
+      //     router.push(
+      //       `/student/booster?home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&showstaticpopup=1&lu_id=${luId}`
+      //     );
+      //   }else{
+      //   router.push(
+      //     `/student/booster?home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&showstaticpopup=1`
+      //   );
+      // }
       }
     } catch (error) {
       setIsloader(false);
@@ -452,15 +1473,42 @@ const ResourceList = ({
         `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${testType}&chapter_id=${chapterId}&topic_id=${topicId}&home=3&resourceValue=${resourceValue}&chapterName=${chapterName}&topic=${topicName}&pagestatus=${pageStatus}&subject=${subjectName}`
       );
     } else if (testType == "CLT") {
-      const lu_ids_on_that_topic =
-        resourceData?.data[0]?.lus?.map((lu) => lu.lu_id)?.join(",") || "";
+  //     const lu_ids_on_that_topic = 
+  // Array.isArray(resourceData?.data[0]?.topic_lus) 
+  //   ? resourceData?.data[0]?.topic_lus.join(",") 
+  //   : "";
+  // Handle both formats: array of strings or array of objects with lu_id
+  const lu_ids_on_that_topic = (() => {
+    const topicLus = resourceData?.data[0]?.topic_lus;
+    if (!Array.isArray(topicLus)) return "";
+    
+    // Check if first element is a string or object
+    if (typeof topicLus[0] === 'string') {
+      // Array of strings: ['LU005313']
+      return topicLus.join(",");
+    } else if (topicLus[0]?.lu_id) {
+      // Array of objects: [{lu_id: 'LU005313'}]
+      return topicLus.map((lu) => lu.lu_id).join(",");
+    }
+    
+    return "";
+  })();
       router.push(
         `/student/reviewquestion?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&home=3&resourceValue=${resourceValue}&topicId=${topicId}&lu_ids=${lu_ids_on_that_topic}&topicname=${topicName}&chapterName=${chapterName}&pagestatus=${pageStatus}&subject=${subjectName}`
       );
     } else if (testType == "PAA") {
-      router.push(
-        `/student/boosterreview?&chapterid=${chapterId}&sectionid=${sectionId}&courseid=${courseId}&topicid=${topicId}&home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`
-      );
+
+      const url = `/student/boosterreview?&chapterid=${chapterId}&sectionid=${sectionId}&courseid=${courseId}&topicid=${topicId}&home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}${luId ? `&lu_id=${luId}` : ""}`;
+      router.push(url);
+    //   if (luId) {
+    //     router.push(
+    //       `/student/boosterreview?&chapterid=${chapterId}&sectionid=${sectionId}&courseid=${courseId}&topicid=${topicId}&home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}&lu_id=${luId}`
+    //     );
+    //   }else{
+    //   router.push(
+    //     `/student/boosterreview?&chapterid=${chapterId}&sectionid=${sectionId}&courseid=${courseId}&topicid=${topicId}&home=3&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chapterName=${chapterName}&topic=${topicName}&subject=${subjectName}`
+    //   );
+    // }
     }
     // Add your review navigation/action logic here
   };
@@ -545,6 +1593,33 @@ const ResourceList = ({
     // Add more cards as needed
   ];
 
+
+  // const [timer, setTimer] = useState({
+  //   hours: "00",
+  //   minutes: "00",
+  //   seconds: "00",
+  // });
+
+  // useEffect(() => {
+  //   if (!showPlanPopup) return;
+  //   const updateTimer = () => {
+  //     const now = new Date();
+  //     const tomorrow = new Date();
+  //     tomorrow.setHours(24, 0, 0, 0); // next midnight
+  //     const diff = tomorrow - now;
+
+  //     const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, "0");
+  //     const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, "0");
+  //     const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+
+  //     setTimer({ hours, minutes, seconds });
+  //   };
+
+  //   updateTimer();
+  //   const interval = setInterval(updateTimer, 1000);
+  //   return () => clearInterval(interval);
+  // }, [showPlanPopup]);
+
   const handlePrevDownload = () => {
     setCardAnimation("slide-right");
     setTimeout(() => {
@@ -571,7 +1646,7 @@ const ResourceList = ({
   }, [showDownloadPopup]);
 
   return resourceData?.data[0]?.video_count == 0 &&
-    resourceData?.data[0]?.review_card?.length == 0 ? (
+    resourceData?.data[0]?.review_card?.length == 0 && resourceData?.data[0]?.topic_lus?.length == 0 ? (
     <div className="profile-container">
       <div className="profile-back-arrow">
         <span onClick={handleGoBack} style={{ cursor: "pointer" }}>
@@ -710,8 +1785,10 @@ const ResourceList = ({
             </div>
 
             {/* {resourceData?.data[0]?.is_valid_plan == true && ( */}
-            {resourceData?.data[0]?.video_count > 0 &&
-              resourceData?.data[0]?.is_valid_plan && (
+            {/* {resourceData?.data[0]?.video_count > 0 &&
+              resourceData?.data[0]?.is_valid_plan && ( */}
+
+              {resourceData?.data[0]?.video_count > 0 && (
                 <div className="resourcesContainerTopic">
                   <div style={{ display: "flex", alignItems: "center" }}>
                     <Image
@@ -771,6 +1848,50 @@ const ResourceList = ({
                   </div>
                 </div>
               )}
+              {/* )} */}
+
+
+
+ {resourceData?.data[0]?.lus?.length > 0 && (
+              <div className="resourcesContainerTopic">
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  <Image
+                    src={ResourceFlashcard}
+                    alt="icon"
+                    width={120}
+                    height={100}
+                    style={{ marginRight: 5 }}
+                  />
+                  <div style={{ width: "100%", padding: "20px" }}>
+                    <div className="resourceTitle">SnapNotes</div>
+
+                    <div className="resourceDescription">
+                      <div className="resourceDescriptionText">
+                        <p>
+                          {resourceData?.data[0]?.lus?.length} SnapNotes
+                        </p>
+                      </div>
+                      {resourceData?.data[0]?.lus?.length > 0 && (
+                        <button
+                          className="viewResourceButton"
+                          onClick={() => setShowFlashcard(true)}
+                        >
+                          <span>
+                            View Snap Notes
+                            <FiChevronRight
+                              style={{ color: "#FF8A00", fontSize: 18 }}
+                            />
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+
+
 
             {resourceData?.data[0]?.review_card?.length > 0 && (
               <div className="resourcesContainerTopic">
@@ -865,9 +1986,13 @@ const ResourceList = ({
                     </button>
                   );
                 } else if (
-                  resourceData?.data[0]?.having_PAA &&
-                  resourceData?.data[0]?.topic_button_disable == false
-                ) {
+    // Demo environment: only check having_PAA
+    API_BASE_URL && API_BASE_URL.includes("demo") 
+      ? resourceData?.data[0]?.having_PAA
+      : // Production environment: check both having_PAA and topic_button_disable
+        resourceData?.data[0]?.having_PAA &&
+        resourceData?.data[0]?.topic_button_disable == false
+  ){
                   return (
                     <button
                       className="btn-rgt"
@@ -884,8 +2009,61 @@ const ResourceList = ({
           )}
         </div>
 
+
+{/* <SnapNotes
+        isOpen={showFlashcard}
+        onClose={() => setShowFlashcard(false)}
+        rFeedbackData={resourceData?.data[0]?.lus || []}
+        setIsloader={setIsloader}
+      /> */}
+
+      <SnapNotes
+  isOpen={showFlashcard}
+  onClose={() => setShowFlashcard(false)}
+  rFeedbackData={resourceData?.data[0]?.lus || []}
+  // Add these new props:
+  revId={topicId}
+  sectionId={sectionId}
+  setIsLoader={setIsloader}
+  review_name={topicName}
+  subject_name={subjectName}
+  // Props for quest/booster functionality:
+  resourceData={resourceData}
+  handleQuestQuiz={handleQuestQuiz}
+  handleBoosterRedirect={handleBoosterRedirect}
+  balanceData={balanceData}
+  chapterId={chapterId}
+  courseId={courseId}
+  schoolId={schoolId}
+  chapterName={chapterName}
+  userData={userData}
+  setFreeTrialBtcNew1={setFreeTrialBtcNew1}
+  setIsSubscriptionEndedPopUp={setIsSubscriptionEndedPopUp}
+
+  setShowVideoPlayer={setShowVideoPlayer}
+  setShowUpgradePopup={setShowUpgradePopup}
+/>
+
+<UnlockVideoPopup
+  open={showUpgardePopup}
+  onClose={() => setShowUpgradePopup(false)}
+  setAcadAllyProPopup={setAcadAllyProPopup}
+/>
+
+<AcadallyProPopup
+  open={acadAllyProPopup}
+  onClose={() => setAcadAllyProPopup(false)}
+  setShowPlanPopup={setShowPlanPopup}
+/>
+
+<ShowPlanPopupVas
+  open={showPlanPopup}
+  onClose={() => setShowPlanPopup(false)}
+  handleVasPayNow={handleVasPayNow}
+  isVasApiLoader={isVasApiLoader}
+/>
         {/* First Popup */}
-        {showUpgardePopup && (
+        {/* {showUpgardePopup && (
           <div className="modal-overlay">
             <div className="resources-unlockVideo">
               <div className="popup-header">
@@ -924,21 +2102,388 @@ const ResourceList = ({
               </div>
 
               <div className="popup-footer">
-                <button className="understood-btn">Upgrade</button>
+                <button className="understood-btn" onClick={()=>{handleReadUrlCall();handleGetAmountByGrade();setShowUpgradePopup(false);setAcadAllyProPopup(true);}}>Upgrade</button>
               </div>
             </div>
           </div>
-        )}
+        )} */}
 
-        {/* <div className="success-popup-overlay">
-          <div className="success-popup" style={{ width: "450px" }}>
+
+{/* {acadAllyProPopup && (
+        <div className="modal-overlay">
+          <div className="b2c-subscription-action">
+            <div className="popup-header">
+              <h2></h2>
+              <button
+                className="close-btn"
+                style={{ top: "0px" }}
+                onClick={() => {setAcadAllyProPopup(false)}}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <Image
+              src={UpgradeAcadally}
+              alt="PlantPopup"
+            />
+            <h3 className="upgrade-description">
+              Achieving mastery is about to become a lot <span style={{color: "#FF8A00"}}>easier</span> with access to all premium content and features.
+            </h3>
+            <div className="features-container">
+              <h3 className="features-title">With Pro, You Can:</h3>
+              <div className="feature-item">
+                <Image src={Feature1} alt="Video Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Get Unlimited Video Access</h4>
+                  <p className="feature-description">
+
+
+                    <div className="resourceDescriptionText" style={{display:'inline'}}>
+  <span
+    ref={(el) => (iconRefs.current['videos-tooltip-1'] = el)}
+    onClick={(e) => handleTooltipClick('videos-tooltip-1', e)}
+    style={{
+      cursor: "pointer",
+      textDecoration: "underline",
+      color: "#949494",
+      fontWeight: 700,
+      marginRight: "5px",
+    }}
+  >
+    {videoUrlData?.lu_name?.length} bite-sized Videos
+  </span>
+  
+  {activeTooltip === 'videos-tooltip-1' && (
+    <div className="locktooltip-container-click">
+      <div
+        className="locktooltip-click1"
+        ref={tooltipRef}
+        style={{ top: "15px", left: "0px", position: "absolute", zIndex: 1000 }}
+      >
+        
+         <div className="locktooltip-content-video" >
+
+          {videoUrlData?.lu_name?.map((luName, index) => (
+            <div className="locktooltip-row" key={index}>
+              <div className="locktooltip-icon">
+                <Image src={lockVideoIcon} alt="Video Icon" width={15} height={15} />
+              </div>
+              <span className="locktooltip-text">
+               {luName && luName.length > 60
+    ? `${luName.substring(0, 60)}...` 
+    : luName}
+              </span>
+            </div>
+          ))}
+    
+                            </div>
+      </div>
+    </div>
+  )}
+</div>
+and
+
+<div className="resourceDescriptionText" style={{display:'inline'}}>
+  <span
+    ref={(el) => (iconRefs.current['videos-tooltip-2'] = el)}
+    onClick={(e) => handleTooltipClick('videos-tooltip-2', e)}
+    style={{
+      cursor: "pointer",
+      textDecoration: "underline",
+      color: "#949494",
+      fontWeight: 700,
+      marginLeft: "5px",
+    }}
+  >
+    {videoUrlData?.topic_list?.length} long-form Videos
+  </span>
+  
+  {activeTooltip === 'videos-tooltip-2' && (
+    <div className="locktooltip-container-click">
+      <div
+        className="locktooltip-click2"
+        ref={tooltipRef}
+        style={{ top: "15px", right: "50px", position: "absolute", zIndex: 1000 }}
+      >
+        <div className="locktooltip-content-video" >
+
+
+          {videoUrlData?.topic_list?.map((topicName, index) => (
+            <div className="locktooltip-row" key={index}>
+              <div className="locktooltip-icon">
+                <Image src={lockVideoIcon} alt="Video Icon" width={15} height={15} />
+              </div>
+              <span className="locktooltip-text">
+              {topicName && topicName.length > 60
+    ? `${topicName.substring(0, 60)}...` 
+    : topicName}
+              </span>
+            </div>
+          )) }
+                          
+                            </div>
+      </div>
+    </div>
+  )}
+</div>
+
+                   
+
+ </p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature2} alt="Clock Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Rewatch Anytime</h4>
+                  <p className="feature-description">Learn at your pace, revisit when needed</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature3} alt="Brain Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">Achieve Stronger Conceptual Clarity</h4>
+                  <p className="feature-description">Visual learning that stays with you</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <Image src={Feature4} alt="Calendar Icon" width={40} height={40} className="feature-icon" />
+                <div className="feature-content">
+                  <h4 className="feature-title">1-Year Validity</h4>
+                  <p className="feature-description">Continuous access throughout the school year</p>
+                </div>
+              </div>
+              <p className="terms-text">
+                By proceeding, you agree to our <span className="terms-link">
+                  <Link style={{ color: "#ff8a00" }}
+                                  href={"/login/term?id=1"}
+                                  className="policy-link"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  Terms and Conditions
+                                </Link>
+                  </span>.
+              </p>
+            </div>
+
+            <div className="popup-footer">
+              <button className="understood-btn" onClick={() => {setAcadAllyProPopup(false);setShowPlanPopup(true);}}>
+                Buy Now
+              </button>
+            </div>
+          </div>
+        </div>
+)} */}
+
+{resourceSuccessPopUp && (
+        <div className="success-popup-overlay">
+          <div className="success-popup" ref={resourcesuccessPopupRef}
+           style={{ width: "450px" }}>
             <div className="success-popup-content">
               <Image src={SuccesPopup} alt="Success Icon" width={300} height={120} />
                 <h3>Thank you for your Purchase!</h3>
                 <p>The Payment receipt has been sent to your Email Id and Mobile Number. </p>
             </div>
           </div>
-        </div> */}
+        </div>
+)}
+{/* {showPlanPopup && (
+<div className="popup-overlay">
+      <div className="b2c-subscription-action">
+        <div className="popup-header" style={{ justifyContent: "flex-start" }}>
+          <h2>Confirm Your Subscription</h2>
+          <button className="close-btn" onClick={()=>{setShowPlanPopup(false)}} >
+            <RxCross2 />
+          </button>
+        </div>
+        <div className="subscription-content">
+            <div className="subscription-card b2byear-card">
+                <div className="card-right">
+                    <div className="pricing-box" style={{textAlign: "center"}}>
+                        <div className="original-price-container">
+                            <span className="original-price">₹2,000</span>
+                            <Image
+                            src={Originalpriceline}
+                            alt="strikethrough"
+                            width={60}
+                            height={8}
+                            className="price-strikethrough-img"
+                            />
+                        </div>
+                        <div className="price-current-container" style={{justifyContent: "center"}}>
+                            <div className="current-price">₹999</div>
+                        </div>
+                    </div>
+                </div>
+                <div className="subscription-card-left">
+                    <div className="discount-cloud-container">
+                         <div className="cloud-background-with-image">
+                            <Image 
+                                src={BlueCloud}
+                                alt="Cloud Background" 
+                                width={60}
+                                height={30}
+                                className="cloud-background-img"
+                            />
+                            <div className="discount-content">
+                                <div className="discount-percentage">50%</div>
+                                <div className="discount-text">Discount</div>
+                            </div>
+                        </div>
+                        <div className="countdown-timer">
+                        <div className="timer-box">
+                            <div className="timer-number">00</div>
+                        </div>
+                        <div className="timer-separator">:</div>
+                        <div className="timer-box">
+                            <div className="timer-number">23</div>
+                        </div>
+                        <div className="timer-separator">:</div>
+                        <div className="timer-box">
+                            <div className="timer-number">59</div>
+                        </div>
+                        <div className="timer-separator">:</div>
+                        <div className="timer-box">
+                            <div className="timer-number">59</div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="order-summary-container">
+                <h4 className="order-summary-header">Order Summary</h4>
+                <div className="order-summary-content">
+                <div className="order-summary-item">
+                    <span className="order-item-label">Acadally Pro</span>
+                    <span className="order-item-price">Rs. 2,000</span>
+                </div>
+                <div className="order-summary-item">
+                    <span className="order-item-label">Limited Time Discount</span>
+                    <span className="order-item-price order-item-discount">-Rs. 1,001</span>
+                </div>
+                <div className="order-summary-item">
+                    <span className="order-total-label">Total</span>
+                    <span className="order-total-price">Rs. 999</span>
+                </div>
+                </div>
+            </div>
+
+        </div>
+        <div className="popup-footer">
+          <button className="understood-btn" >Pay Now</button>
+        </div>
+      </div>
+    </div>
+
+)} */}
+
+{/* {showPlanPopup && (
+  <div className="popup-overlay">
+    <div className="b2c-subscription-action">
+      <div className="popup-header" style={{ justifyContent: "flex-start" }}>
+        <h2>Confirm Your Subscription</h2>
+        <button className="close-btn" onClick={() => setShowPlanPopup(false)}>
+          <RxCross2 />
+        </button>
+      </div>
+      <div className="subscription-content">
+        <div className="subscription-card b2byear-card">
+           <div>
+            <p className="cardyear" style={{ 
+  fontWeight: 800, 
+  marginBottom: '10px', 
+  fontSize: '16px' 
+}}>1 Year Plan</p>
+          
+          <div className="card-right">
+            <div className="pricing-box" style={{ textAlign: "center" }}>
+              <div className="original-price-container">
+                <span className="original-price">
+                  ₹{amountGrade?.data?.total_amount ?? 2000}
+                </span>
+                <Image
+                  src={Originalpriceline}
+                  alt="strikethrough"
+                  width={60}
+                  height={8}
+                  className="price-strikethrough-img"
+                />
+              </div>
+              <div className="price-current-container" style={{ justifyContent: "center" }}>
+                <div className="current-price">
+                  ₹{amountGrade?.data?.final_amount ?? 999}
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+          <div className="subscription-card-left">
+            <div className="discount-cloud-container">
+              <div className="cloud-background-with-image">
+                <Image
+                  src={BlueCloud}
+                  alt="Cloud Background"
+                  width={60}
+                  height={30}
+                  className="cloud-background-img"
+                />
+                <div className="discount-content">
+                  <div className="discount-percentage">
+                    {amountGrade?.data?.discount_percent ?? 50}%
+                  </div>
+                  <div className="discount-text">Discount</div>
+                </div>
+              </div>
+              <div className="countdown-timer">
+                  <div className="timer-box">
+                    <div className="timer-number">{timer.hours}</div>
+                  </div>
+                  <div className="timer-separator">:</div>
+                  <div className="timer-box">
+                    <div className="timer-number">{timer.minutes}</div>
+                  </div>
+                  <div className="timer-separator">:</div>
+                  <div className="timer-box">
+                    <div className="timer-number">{timer.seconds}</div>
+                  </div>
+                </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="order-summary-container">
+          <h4 className="order-summary-header">Order Summary</h4>
+          <div className="order-summary-content">
+            <div className="order-summary-item">
+              <span className="order-item-label">Acadally Pro</span>
+              <span className="order-item-price">
+                Rs. {amountGrade?.data?.total_amount ?? 2000}
+              </span>
+            </div>
+            <div className="order-summary-item">
+              <span className="order-item-label">Limited Time Discount</span>
+              <span className="order-item-price order-item-discount">
+                -Rs. {amountGrade?.data?.discount_amount ?? 1001}
+              </span>
+            </div>
+            <div className="order-summary-item">
+              <span className="order-total-label">Total</span>
+              <span className="order-total-price">
+                Rs. {amountGrade?.data?.final_amount ?? 999}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="popup-footer">
+        <button className="understood-btn" onClick={handleVasPayNow}
+    disabled={isVasApiLoader}>Pay Now</button>
+      </div>
+    </div>
+  </div>
+)} */}
 
         {showAttemptPopup && (
           <div className="popup-overlay">
@@ -1154,7 +2699,8 @@ const ResourceList = ({
             selectedPlan={selectedPlan}
             onSelectPlan={handlePlanSelect}
             // onPayNow={handlePayNow}
-            onPayNow={() => handlePayNow(selectedPlan, userData)}
+            // onPayNow={() => handlePayNow(selectedPlan, userData)}
+            onPayNow={(appliedCoupon) => handlePayNow(selectedPlan, userData, appliedCoupon)}
           />
         )}
         {freeTrialBtcNew1 && (
@@ -1165,7 +2711,7 @@ const ResourceList = ({
                 <button
                   className="close-btn"
                   style={{ top: "0px" }}
-                  onClick={() => setFreeTrialBtcNew1(false)}
+                  onClick={() => {setFreeTrialBtcNew1(false);setIsloader(false);}}
                 >
                   <RxCross2 />
                 </button>
@@ -1212,7 +2758,9 @@ const ResourceList = ({
                     setSelectedPlan(highestPlan);
                     setIsSubscriptionsPopup(true);
                     setFreeTrialBtcNew1(false);
+                    setIsloader(false);
                   }}
+                  
                 >
                   Subscribe Now
                 </button>
@@ -1427,8 +2975,7 @@ const ResourceList = ({
             </button>
           </div>
         )}
-
-        {isLoader || isApiLoader ? <Loader /> : ""}
+        {isLoader || isApiLoader || isVasApiLoader ? <Loader /> : ""}
       </div>
     </>
   );

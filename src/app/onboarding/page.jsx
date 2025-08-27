@@ -19,6 +19,7 @@ function Onboarding() {
   const [endAppliedFilters, setEndAppliedFilters] = useState(null);
   const [classSection, setClassSection] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [schoolTypeFilter, setSchoolTypeFilter] = useState("");
   
   // Pagination states
   const [currentPage, setCurrentPage] = useState(1);
@@ -34,7 +35,8 @@ function Onboarding() {
     reqValue,
     currentPage,
     pageSize,
-    searchTerm
+    searchTerm,
+    schoolTypeFilter
   );
 
   useEffect(() => {
@@ -70,6 +72,7 @@ function Onboarding() {
         name: item.school_name,
         school_shortcode: item.school_shortcode,
         school_board: item.school_board,
+        school_type: item.school_type || "Not Specified",
         classroom: item.sections
           .map((section) => section.section_name)
           .join(", "),
@@ -176,6 +179,8 @@ function Onboarding() {
             setStartAppliedFilters={setStartAppliedFilters}
             endAppliedFilters={endAppliedFilters}
             setEndAppliedFilters={setEndAppliedFilters}
+            schoolTypeFilter={schoolTypeFilter}
+            setSchoolTypeFilter={setSchoolTypeFilter}
             // Pagination props
             currentPage={currentPage}
             pageSize={pageSize}

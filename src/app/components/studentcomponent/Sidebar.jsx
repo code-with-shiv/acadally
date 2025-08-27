@@ -111,12 +111,10 @@ const Sidebar = ({
 
   useEffect(() => {
     if (coinStatus) {
-      
       setIncrease(increaseValue);
       setDecrease(decreaseValue);
     }
     if (gemStatus) {
-      
       setIncreaseGems(increaseGemsValue);
       setDecreaseGems(decreaseGemsValue);
     }
@@ -138,27 +136,21 @@ const Sidebar = ({
       // Start with initial values from balanceData
       let newCoins = Number(balanceData.data.cur_coins);
       let newGems = Number(balanceData.data.cur_gems);
-      
       // Calculate new values based on conditions with exact values
       if (review_coin > 0) {
-       
         // For review coins, subtract exact review amount
         newCoins = Math.max(
           0,
           Number(balanceData.data.cur_coins) - review_coin
         );
       } else if (firstTimeLogin) {
-        
         // For first time login, subtract exactly 50
         let valuecheck = Number(balanceData.data.cur_coins) - 50;
         newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 50);
         newGems = Math.max(0, Number(balanceData.data.cur_gems) - 50);
       } else if (todayLogin) {
         // For today's login, subtract exactly 10
-       
         newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 10);
-      } else {
-        
       }
 
       // Set the calculated values
@@ -195,7 +187,6 @@ const Sidebar = ({
 
   useEffect(() => {
     let timer;
-    
     if (decrease && curCoins > initialCoin - decrease) {
       timer = setInterval(() => {
         setCurCoins((prevCoins) => Math.max(prevCoins - 1, 0));
@@ -205,7 +196,6 @@ const Sidebar = ({
     } else {
       clearInterval(timer);
       if (decrease) {
-       
         setinitialCoin(initialCoin - decrease);
         setTimeout(() => {
           setShouldFetchBalance((prevCoin) => (prevCoin == 1 ? 0 : 1));
@@ -239,7 +229,6 @@ const Sidebar = ({
   // Auto-decrement curGems only if decreaseGems is true and curGems is greater than 0
   useEffect(() => {
     let timer;
-    
     if (decreaseGems && curGems > 0) {
       timer = setInterval(() => {
         setCurGems((prevGems) => Math.max(prevGems - 1, 0)); // Decrement by 1 but not below 0
@@ -253,7 +242,7 @@ const Sidebar = ({
 
   const handleRedirect = (path) => {
     // setChapterStatus((prevKey) => (prevKey == 1 ? 0 : 1));
-
+    
     setKey((prevKey) => prevKey + 1);
     router.push(`/${path}`);
   };
@@ -371,7 +360,7 @@ const Sidebar = ({
           <Image src={BarChart} alt="Bar Chart" className="hover-image2" />
           <span> Progress</span>{" "}
         </button>
-        {/* <button
+        <button
           className={`navLink ${activeTab == "prepare" ? "active" : ""}`}
           onClick={() => {
             const url =
@@ -383,7 +372,7 @@ const Sidebar = ({
         >
           <Image src={Prepare} alt="Prepare" className="hover-image4" />
           <span> Prepare</span>{" "}
-        </button> */}
+        </button>
       </nav>
 
       <div className="bottom-icons">

@@ -602,3 +602,126 @@ export const getTeacherGradesBySubject = async (subject) => {
     throw error;
   }
 };
+
+export const fetchGradeSubjects = async () => {
+  try {
+    const response = await axiosInstance.get('/teacherapis/revision/grade/subjects/');
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching grade subjects:', error);
+    throw error;
+  }
+};
+
+export const fetchSubjectChapters = async (courseId) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/revision/grade/subject/chapters/?course_id=${courseId}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching subject chapters:', error);
+    throw error;
+  }
+};
+
+// Generate revision test API
+export const generateRevisionTest = async (course_id, chapter_ids) => {
+  try {
+    const payload = {
+      course_id: course_id,
+      chapter_ids: chapter_ids
+    };
+    const response = await axiosInstance.post('/teacherapis/revision/test/', payload);
+    return response.data;
+  } catch (error) {
+    console.error('Error generating revision test:', error);
+    throw error;
+  }
+};
+
+// Fetch students for revision test
+export const fetchRevisionStudents = async (course_id, chapter_ids) => {
+  try {
+    const chapterIdsParam = Array.isArray(chapter_ids) ? chapter_ids.join(',') : chapter_ids;
+    const response = await axiosInstance.get(`/teacherapis/revision/grade/students/?course_id=${course_id}&chapter_ids=${chapterIdsParam}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching revision students:', error);
+    throw error;
+  }
+};
+
+// Assign revision test to students
+export const assignRevisionTest = async (revision_test_id, assignment_mode, section_ids, test_name) => {
+  try {
+    const payload = {
+      revision_test_id: revision_test_id,
+      assignment_mode: assignment_mode,
+      section_ids: section_ids,
+      test_name: test_name
+    };
+    const response = await axiosInstance.patch('/teacherapis/revision/test/assignees/', payload);
+    return response.data;
+  } catch (error) {
+    console.error('Error assigning revision test:', error);
+    throw error;
+  }
+};
+
+// Fetch revision tests
+export const fetchRevisionTests = async (type = 'assigned') => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/revision/tests/?type=${type}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching revision tests:', error);
+    throw error;
+  }
+};
+
+// Fetch revision test details by ID
+export const fetchRevisionTestDetails = async (revision_test_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/revision/test?revision_test_id=${revision_test_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching revision test details:', error);
+    throw error;
+  }
+};
+
+// Fetch revision test sections by ID
+export const fetchRevisionTestSections = async (revision_test_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/revision/test/sections?revision_test_id=${revision_test_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching revision test sections:', error);
+    throw error;
+  }
+};
+
+// Fetch revision test section reports
+export const fetchRevisionTestSectionReports = async (revision_test_id, section_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/revision/test/section/reports?revision_test_id=${revision_test_id}&section_id=${section_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching revision test section reports:', error);
+    throw error;
+  }
+};
+
+
+
+export const sendRevisionNudge = async (revision_test_id, section_id) => {
+  try {
+    const response = await axiosInstance.post('/teacherapis/revision/test/section/nudge/', {
+      revision_test_id,
+      section_id
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error sending nudge:', error);
+    throw error;
+  }
+};

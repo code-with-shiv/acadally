@@ -34,8 +34,10 @@ import WithoutQuestion from "../../../../public/images/studentimg/WithoutQuestio
 import Typewriter from "typewriter-effect";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 const Quiz = () => {
   const searchParams = useSearchParams();
+  const API_BASE_URL = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [showSubmitPopup, setShowSubmitPopup] = useState(false);
@@ -119,7 +121,7 @@ const Quiz = () => {
     technical_issue: false,
   });
   const [textareaValue, setTextareaValue] = useState("");
-
+ const [showCorrect, setShowCorrect] = useState(false);
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
@@ -402,7 +404,6 @@ const Quiz = () => {
           { params: apiParams }
         );
         if (response?.data?.status?.toLowerCase() == "success") {
-          console.log("Success", response?.data?.data);
           if (response?.data?.data == null) {
             setQuestionLengthCheck(true);
           }
@@ -448,6 +449,7 @@ const Quiz = () => {
               options,
               answer,
               is_latex,
+              correct_answer = null
             } = questionsvalue;
             const optionsArray = Object.values(options).map((opt) => opt);
             return {
@@ -458,6 +460,7 @@ const Quiz = () => {
               is_latex: is_latex,
               options: optionsArray,
               answer: answer, // Modify logic as needed
+              ...(API_BASE_URL && API_BASE_URL.includes("demo") && { correct_answer: correct_answer })
             };
           });
         };
@@ -865,6 +868,10 @@ const Quiz = () => {
     }
   };
 
+  useEffect(() => {
+  setShowCorrect(false);
+}, [currentQuestionIndex]);
+
   const handleReportClick = () => {
     const currentQuestion = questions[currentQuestionIndex];
     setReportedQuestionId(currentQuestion.questionId);
@@ -1029,6 +1036,23 @@ const Quiz = () => {
                 <span onClick={handleReportClick} style={{ cursor: "pointer" }}>
                   <FiFlag style={{ color: "#FD6845" }} /> Report
                 </span>
+
+              {API_BASE_URL && API_BASE_URL.includes("demo") && (
+                <>
+                <span style={{ cursor: "pointer", marginLeft: "5px" }} onClick={() => setShowCorrect((prev) => !prev)}>
+                 {showCorrect ? <FaEye /> : <FaEyeSlash />}
+              </span>              
+          {showCorrect && (
+            <div className="correct-answer-box" style={{ color: "#2FAB79", fontWeight: "bold" , fontSize: "14px" , textAlign: "center" , padding: "5px", border: "1px solid #00A763", borderRadius: "5px"}}>
+              {questions[currentQuestionIndex]?.correct_answer !== undefined
+                ? String.fromCharCode(65 + questions[currentQuestionIndex]?.correct_answer)
+                : "N/A"}
+            </div>
+          )}
+          </>
+        )}
+          
+
               </div>
             </div>
 

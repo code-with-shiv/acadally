@@ -31,6 +31,7 @@ import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/Su
 import { useUpgradeSubscription } from "../../components/studentcomponent/studentapi/useUpgradeSubscription";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import FlashcardApp from "../../components/studentcomponent/FlashcardApp";
 const ProfilePage = ({ subjectData, studentId }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
@@ -46,7 +47,8 @@ const ProfilePage = ({ subjectData, studentId }) => {
   const [reCallUserData, setReCallUserData] = useState(0);
   const [upgradeSuccessfulPopup, setUpgradeSuccessfulPopup] = useState(false);
   const [planData, setPlanData] = useState(null);
-
+const [rFeedbackData, setRfeedbackData] = useState([]);
+  const [showFlashcard, setShowFlashcard] = useState(false);
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
@@ -262,6 +264,52 @@ const ProfilePage = ({ subjectData, studentId }) => {
     fetchPlans();
   }, [reCallUserData]);
 
+
+
+  useEffect(() => {
+  const fetchStudentBookmarks = async () => {
+    setIsloader(true);
+    try {
+      console.log('Fetching student bookmarks...');
+      const response = await axiosInstance.get('/studentapis/student_bookmarks');
+      console.log('Bookmarks response:', response.data);
+      
+      setRfeedbackData(response?.data?.data?.lu_data || []);
+      
+
+    } catch (error) {
+      console.error('Error fetching bookmarks:', error);
+      // showApiError('/studentapis/student_bookmarks', error);
+    } finally {
+      setIsloader(false);
+    }
+  };
+
+  // Fetch bookmarks on component mount
+  fetchStudentBookmarks();
+}, []);
+
+  const fetchStudentBookmarks = async () => {
+  setIsloader(true);
+  try {
+    console.log('Fetching student bookmarks...');
+    const response = await axiosInstance.get('/studentapis/student_bookmarks');
+    console.log('Bookmarks response:', response.data);
+    
+    setRfeedbackData(response?.data?.data?.lu_data || []);
+    setShowFlashcard(true);
+
+    // setBookmarksData(response.data?.data || []);
+    // setShowBookmarksModal(true);
+  } catch (error) {
+    console.error('Error fetching bookmarks:', error);
+    // showApiError('/studentapis/student_bookmarks', error);
+  } finally {
+    // setIsLoadingBookmarks(false);
+    setIsloader(false);
+  }
+};
+
   const formatDate = (timestamp) => {
     if (!timestamp) return "-";
     return dayjs.unix(timestamp).format("DD MMM YYYY");
@@ -358,22 +406,7 @@ const ProfilePage = ({ subjectData, studentId }) => {
                 </p>
               </div>
 
-              {/* <div className="profile-download-btn">
-                <div className="cardimg">
-                  <Image
-                    src={Bookmark}
-                    alt={`Bookmark Icon`}
-                    width={30}
-                    height={30}
-                    className="responsive-img1"
-                  />
-                </div>
-                <div className="download-rgt">
-                  <p style={{ margin: 0 }}>Bookmarks</p>
-                  <FiChevronRight />
-                </div>
-              </div> */}
-
+                 
 
               {userData?.is_b2c == true && (
                 <>
@@ -473,8 +506,12 @@ const ProfilePage = ({ subjectData, studentId }) => {
                         </div>
                       </>
                     )}
+
+
+                    
                   <div
                     className="profile-download-btn"
+                    style={{marginBottom: "20px"}}
                     onClick={() => handleManageAccount()}
                   >
                     <div className="cardimg">
@@ -494,6 +531,25 @@ const ProfilePage = ({ subjectData, studentId }) => {
                   </div>
                 </>
               )}
+
+               {rFeedbackData.length > 0 && (
+              <div className="profile-download-btn"
+               onClick={fetchStudentBookmarks} style={{     marginTop: "10px" }}>
+                <div className="cardimg">
+                  <Image
+                    src={Bookmark}
+                    alt={`Bookmark Icon`}
+                    width={30}
+                    height={30}
+                    className="responsive-img1"
+                  />
+                </div>
+                <div className="download-rgt">
+                  <p style={{ margin: 0 }}>Bookmarks</p>
+                  <FiChevronRight />
+                </div>
+              </div>
+            )} 
             </div>
 
             {/* Badge Cards Section */}
@@ -887,11 +943,21 @@ const ProfilePage = ({ subjectData, studentId }) => {
           selectedPlan={selectedPlan}
           onSelectPlan={handlePlanSelect}
           // onPayNow={handlePayNow}
-          onPayNow={() => handlePayNowUpgrade(selectedPlan)}
+          onPayNow={(appliedCoupon) => handlePayNowUpgrade(selectedPlan,appliedCoupon)}
           formatDate={formatDate}
           calculateRemainingAmount={calculateRemainingAmount}
         />
       )}
+
+<FlashcardApp
+
+        isOpen={showFlashcard}
+        onClose={() => {setShowFlashcard(false);}}
+        rFeedbackData={rFeedbackData}
+        setIsLoader={setIsloader}
+        hideStartTest={true}
+
+      />
 
       {isLoader || isApiLoaderUp ? <Loader /> : ""}
     </div>
