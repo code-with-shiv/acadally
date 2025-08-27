@@ -62,8 +62,6 @@ const FlashcardsubmitTest = ({
     router.push(`/student/revisiontest?revid=${revId}&section_id=${sectionId}`);
   };
 
-  console.log("Feedback data:", rFeedbackData);
-
   // Extract feedback data from the API response
   const feedbackData = rFeedbackData?.feedback || [];
   const totalCards = feedbackData.length;

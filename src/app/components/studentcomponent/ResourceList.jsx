@@ -53,6 +53,9 @@ import SnapNotes from "../../components/studentcomponent/modal/SnapNotes";
 import lockVideoIcon from "../../../../public/images/studentimg/lockVideoIcon.svg";
 import { readUrl } from '../../components/studentcomponent/studentapi/videoslist';
 import moengage from "@moengage/web-sdk";
+import UnlockVideoPopup from '../../components/studentcomponent/modal/UnlockVideoPopup';
+import AcadallyProPopup from '../../components/studentcomponent/modal/AcadallyProPopup';
+import ShowPlanPopupVas from '../../components/studentcomponent/modal/ShowPlanPopupVas';
 const ResourceList = ({
   resourceData,
   topicName,
@@ -109,31 +112,50 @@ const ResourceList = ({
   const [isLoaderApi, setIsLoaderApi] = useState(false);
   const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
   const [showPlanPopup, setShowPlanPopup] = useState(false);
-  const [amountGrade, setAmountGrade] = useState(null);
+  // const [amountGrade, setAmountGrade] = useState(null);
   const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
 
   const [showFlashcard, setShowFlashcard] = useState(false);
-  const [activeTooltip, setActiveTooltip] = useState(null);
-  const [videoUrlData, setVideoUrlData] = useState(null);
 
-const tooltipRef = useRef(null);
-const iconRefs = useRef({});
-const handleTooltipClick = (id, e) => {
-  e.stopPropagation();
-  setActiveTooltip((prev) => (prev === id ? null : id));
-};
-// Close tooltip when clicking outside
-useEffect(() => {
-  const handleClickOutside = (event) => {
-    if (tooltipRef.current && !tooltipRef.current.contains(event.target)) {
-      setActiveTooltip(null);
-    }
-  };
-  document.addEventListener('mousedown', handleClickOutside);
-  return () => {
-    document.removeEventListener('mousedown', handleClickOutside);
-  };
-}, []);
+
+    const resourcesuccessPopupRef = useRef(null);
+  useEffect(() => {
+      function handleClickOutside(event) {
+        if (
+          resourcesuccessPopupRef.current &&
+          !resourcesuccessPopupRef.current.contains(event.target)
+        ) {
+          setResourceSuccessPopUp(false);
+        }
+      }
+      if (resourceSuccessPopUp) {
+        document.addEventListener("mousedown", handleClickOutside);
+      }
+      return () => {
+        document.removeEventListener("mousedown", handleClickOutside);
+      };
+    }, [resourceSuccessPopUp]);
+//   const [activeTooltip, setActiveTooltip] = useState(null);
+//   const [videoUrlData, setVideoUrlData] = useState(null);
+
+// const tooltipRef = useRef(null);
+// const iconRefs = useRef({});
+// const handleTooltipClick = (id, e) => {
+//   e.stopPropagation();
+//   setActiveTooltip((prev) => (prev === id ? null : id));
+// };
+// // Close tooltip when clicking outside
+// useEffect(() => {
+//   const handleClickOutside = (event) => {
+//     if (tooltipRef.current && !tooltipRef.current.contains(event.target)) {
+//       setActiveTooltip(null);
+//     }
+//   };
+//   document.addEventListener('mousedown', handleClickOutside);
+//   return () => {
+//     document.removeEventListener('mousedown', handleClickOutside);
+//   };
+// }, []);
 
 
 
@@ -1001,21 +1023,21 @@ useEffect(() => {
 //   }
 // };
 
-const handleReadUrlCall = async () => {
-  try {
-    setIsloader(true);
-    const response = await readUrl();
+// const handleReadUrlCall = async () => {
+//   try {
+//     setIsloader(true);
+//     const response = await readUrl();
     
-    if (response && response.status.toLowerCase() == 'success') {
-      console.log('URL read successfully:', response);
-      setVideoUrlData(response.data); // Store the data
-    }
-  } catch (error) {
-    console.error('Error reading URL:', error);
-  } finally {
-    setIsloader(false);
-  }
-};
+//     if (response && response.status.toLowerCase() == 'success') {
+//       console.log('URL read successfully:', response);
+//       setVideoUrlData(response.data); // Store the data
+//     }
+//   } catch (error) {
+//     console.error('Error reading URL:', error);
+//   } finally {
+//     setIsloader(false);
+//   }
+// };
 
 const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
@@ -1064,20 +1086,20 @@ const { handlePayNow, isApiLoader } = useSubscriptionPayment({
   }
 });
 
-  const handleGetAmountByGrade = async () => {
-  try {
-    setIsloader(true);
-    const response = await axiosInstance.post("/studentapis/get_amount_by_grade");
-    // Handle the response as needed
-    console.log("Amount by grade:", response.data);
-    setAmountGrade(response.data);
-    // You can set state here if you want to show the amount in the UI
-  } catch (error) {
-    // showApiError(`/studentapis/get_amount_by_grade`, error);
-  } finally {
-    setIsloader(false);
-  }
-};
+//   const handleGetAmountByGrade = async () => {
+//   try {
+//     setIsloader(true);
+//     const response = await axiosInstance.post("/studentapis/get_amount_by_grade");
+//     // Handle the response as needed
+//     console.log("Amount by grade:", response.data);
+//     setAmountGrade(response.data);
+//     // You can set state here if you want to show the amount in the UI
+//   } catch (error) {
+//     // showApiError(`/studentapis/get_amount_by_grade`, error);
+//   } finally {
+//     setIsloader(false);
+//   }
+// };
   useEffect(() => {
     // Only add if not already present
     if (!document.getElementById("razorpay-sdk")) {
@@ -1451,7 +1473,6 @@ router.push(url);
         `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${testType}&chapter_id=${chapterId}&topic_id=${topicId}&home=3&resourceValue=${resourceValue}&chapterName=${chapterName}&topic=${topicName}&pagestatus=${pageStatus}&subject=${subjectName}`
       );
     } else if (testType == "CLT") {
-      console.log("resourceData", resourceData?.data[0]?.topic_lus);
   //     const lu_ids_on_that_topic = 
   // Array.isArray(resourceData?.data[0]?.topic_lus) 
   //   ? resourceData?.data[0]?.topic_lus.join(",") 
@@ -1573,31 +1594,31 @@ router.push(url);
   ];
 
 
-  const [timer, setTimer] = useState({
-    hours: "00",
-    minutes: "00",
-    seconds: "00",
-  });
+  // const [timer, setTimer] = useState({
+  //   hours: "00",
+  //   minutes: "00",
+  //   seconds: "00",
+  // });
 
-  useEffect(() => {
-    if (!showPlanPopup) return;
-    const updateTimer = () => {
-      const now = new Date();
-      const tomorrow = new Date();
-      tomorrow.setHours(24, 0, 0, 0); // next midnight
-      const diff = tomorrow - now;
+  // useEffect(() => {
+  //   if (!showPlanPopup) return;
+  //   const updateTimer = () => {
+  //     const now = new Date();
+  //     const tomorrow = new Date();
+  //     tomorrow.setHours(24, 0, 0, 0); // next midnight
+  //     const diff = tomorrow - now;
 
-      const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, "0");
-      const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, "0");
-      const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+  //     const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, "0");
+  //     const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, "0");
+  //     const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
 
-      setTimer({ hours, minutes, seconds });
-    };
+  //     setTimer({ hours, minutes, seconds });
+  //   };
 
-    updateTimer();
-    const interval = setInterval(updateTimer, 1000);
-    return () => clearInterval(interval);
-  }, [showPlanPopup]);
+  //   updateTimer();
+  //   const interval = setInterval(updateTimer, 1000);
+  //   return () => clearInterval(interval);
+  // }, [showPlanPopup]);
 
   const handlePrevDownload = () => {
     setCardAnimation("slide-right");
@@ -2023,8 +2044,26 @@ router.push(url);
   setShowUpgradePopup={setShowUpgradePopup}
 />
 
+<UnlockVideoPopup
+  open={showUpgardePopup}
+  onClose={() => setShowUpgradePopup(false)}
+  setAcadAllyProPopup={setAcadAllyProPopup}
+/>
+
+<AcadallyProPopup
+  open={acadAllyProPopup}
+  onClose={() => setAcadAllyProPopup(false)}
+  setShowPlanPopup={setShowPlanPopup}
+/>
+
+<ShowPlanPopupVas
+  open={showPlanPopup}
+  onClose={() => setShowPlanPopup(false)}
+  handleVasPayNow={handleVasPayNow}
+  isVasApiLoader={isVasApiLoader}
+/>
         {/* First Popup */}
-        {showUpgardePopup && (
+        {/* {showUpgardePopup && (
           <div className="modal-overlay">
             <div className="resources-unlockVideo">
               <div className="popup-header">
@@ -2067,10 +2106,10 @@ router.push(url);
               </div>
             </div>
           </div>
-        )}
+        )} */}
 
 
-{acadAllyProPopup && (
+{/* {acadAllyProPopup && (
         <div className="modal-overlay">
           <div className="b2c-subscription-action">
             <div className="popup-header">
@@ -2113,7 +2152,7 @@ router.push(url);
   >
     {videoUrlData?.lu_name?.length} bite-sized Videos
   </span>
-  {/* Tooltip for videos - first */}
+  
   {activeTooltip === 'videos-tooltip-1' && (
     <div className="locktooltip-container-click">
       <div
@@ -2121,7 +2160,7 @@ router.push(url);
         ref={tooltipRef}
         style={{ top: "15px", left: "0px", position: "absolute", zIndex: 1000 }}
       >
-        {/* ...tooltip content... */}
+        
          <div className="locktooltip-content-video" >
 
           {videoUrlData?.lu_name?.map((luName, index) => (
@@ -2143,7 +2182,7 @@ router.push(url);
   )}
 </div>
 and
-{/* later in the same popup where you duplicated it */}
+
 <div className="resourceDescriptionText" style={{display:'inline'}}>
   <span
     ref={(el) => (iconRefs.current['videos-tooltip-2'] = el)}
@@ -2158,7 +2197,7 @@ and
   >
     {videoUrlData?.topic_list?.length} long-form Videos
   </span>
-  {/* Tooltip for videos - second */}
+  
   {activeTooltip === 'videos-tooltip-2' && (
     <div className="locktooltip-container-click">
       <div
@@ -2235,11 +2274,12 @@ and
             </div>
           </div>
         </div>
-)}
-{/* <FlashcardApp isOpen={showFlashcard} onClose={closeFlashcard} /> */}
+)} */}
+
 {resourceSuccessPopUp && (
         <div className="success-popup-overlay">
-          <div className="success-popup" style={{ width: "450px" }}>
+          <div className="success-popup" ref={resourcesuccessPopupRef}
+           style={{ width: "450px" }}>
             <div className="success-popup-content">
               <Image src={SuccesPopup} alt="Success Icon" width={300} height={120} />
                 <h3>Thank you for your Purchase!</h3>
@@ -2339,7 +2379,7 @@ and
 
 )} */}
 
-{showPlanPopup && (
+{/* {showPlanPopup && (
   <div className="popup-overlay">
     <div className="b2c-subscription-action">
       <div className="popup-header" style={{ justifyContent: "flex-start" }}>
@@ -2379,27 +2419,6 @@ and
             </div>
           </div>
           </div>
-          {/* <div className="card-right">
-            <div className="pricing-box" style={{ textAlign: "center" }}>
-              <div className="original-price-container">
-                <span className="original-price">
-                  ₹{amountGrade?.data?.total_amount ?? 2000}
-                </span>
-                <Image
-                  src={Originalpriceline}
-                  alt="strikethrough"
-                  width={60}
-                  height={8}
-                  className="price-strikethrough-img"
-                />
-              </div>
-              <div className="price-current-container" style={{ justifyContent: "center" }}>
-                <div className="current-price">
-                  ₹{amountGrade?.data?.final_amount ?? 999}
-                </div>
-              </div>
-            </div>
-          </div> */}
           <div className="subscription-card-left">
             <div className="discount-cloud-container">
               <div className="cloud-background-with-image">
@@ -2464,7 +2483,8 @@ and
       </div>
     </div>
   </div>
-)}
+)} */}
+
         {showAttemptPopup && (
           <div className="popup-overlay">
             <div

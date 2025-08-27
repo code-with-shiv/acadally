@@ -404,7 +404,6 @@ const Quiz = () => {
           { params: apiParams }
         );
         if (response?.data?.status?.toLowerCase() == "success") {
-          console.log("Success", response?.data?.data);
           if (response?.data?.data == null) {
             setQuestionLengthCheck(true);
           }

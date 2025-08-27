@@ -50,7 +50,6 @@ const applyCoupon = async () => {
 
      
     if (response?.data?.status?.toLowerCase() == 'success' &&  response?.data?.data?.valid == true ) {
-      console.log(response?.data?.data?.value);
       setCouponStatus("success");
       setAppliedCoupon(couponCode.trim());
       setCouponCode(`"${couponCode.trim()}" Coupon Applied!`);

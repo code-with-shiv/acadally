@@ -63,13 +63,11 @@ export default function StudentWeb() {
         const res = await axiosInstance.get("/studentapis/list_of_chapter");
         const chapters = res.data?.data?.chapter_list || [];
         setChapterList(chapters);
-        console.log("Fetched Chapters:", chapters);
         // Get unique subject names
         const subjects = [
           ...new Set(chapters.map((ch) => ch.subject_name)),
         ];
         setSubjectList(subjects);
-console.log("Fetched Subjects:", subjects);
         // Optionally, set default selected subject and its chapters
         // if (subjects.length > 0) {
         //   setSelectedSubject(subjects[0]);
@@ -101,7 +99,6 @@ console.log("Fetched Subjects:", subjects);
         const res = await axiosInstance.get(`/studentapis/r-tab?made_by=student`
         );
         setMyRevisionTests(res.data?.data || []);
-        console.log("Revision Tests:", res.data?.data);
       } catch (error) {
         setMyRevisionTests([]);
       } finally {

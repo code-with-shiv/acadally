@@ -101,10 +101,7 @@ const SnapNotes = ({
     }
   };
 
-  console.log("Flashcard data:", rFeedbackData);
   const lus = rFeedbackData || [];
-  console.log("Learning Units:", lus);
-
   const renderBoostButton = () => {
     if (!paaData || !handleBoostClickpopup || !fetchStudentBookmarks) {
       return <button className="understood-btn" style={{ width:"35%" }}>Boost</button>;
@@ -219,7 +216,6 @@ const SnapNotes = ({
 
   const removeBookmark = async (luId) => {
     try {
-      console.log("Making DELETE request to remove bookmark for:", luId);
       const response = await axiosInstance.delete(
         "/studentapis/remove_bookmark",
         {
@@ -228,7 +224,6 @@ const SnapNotes = ({
           },
         }
       );
-      console.log("Remove bookmark response:", response.data);
       return true;
     } catch (error) {
       console.error(
@@ -251,11 +246,9 @@ const SnapNotes = ({
   };
   const addBookmark = async (luId) => {
     try {
-      console.log("Making POST request to add bookmark for:", luId);
       const response = await axiosInstance.post("/studentapis/add_bookmark", {
         lu_id: luId,
       });
-      console.log("Add bookmark response:", response.data);
       return true;
     } catch (error) {
       console.error(
@@ -311,13 +304,6 @@ const SnapNotes = ({
     return () => clearTimeout(timer);
   }, [currentCard, isOpen, rFeedbackData, flashcards]);
 
-  useEffect(() => {
-    console.log("Bookmarked cards state changed:", bookmarkedCards);
-    console.log(
-      "Current card bookmark status:",
-      bookmarkedCards.has(currentCard)
-    );
-  }, [bookmarkedCards, currentCard]);
   const handleNext = () => {
     if (currentCard < totalCards - 1 && !isAnimating) {
       setIsAnimating(true);
@@ -391,8 +377,6 @@ const SnapNotes = ({
 
   const toggleBookmark = async () => {
     const currentLu = lus[currentCard];
-    console.log("Current LU data:", currentLu);
-    console.log("Current card index:", currentCard);
 
     if (!currentLu || !currentLu.lu_id) {
       console.error("No LU ID available for bookmark operation");
@@ -401,8 +385,6 @@ const SnapNotes = ({
     }
 
     const isCurrentlyBookmarked = bookmarkedCards.has(currentCard);
-    console.log("Is currently bookmarked:", isCurrentlyBookmarked);
-
     // Store the original state before optimistic update
     const originalBookmarkedState = new Set(bookmarkedCards);
 
@@ -410,36 +392,25 @@ const SnapNotes = ({
     const newBookmarked = new Set(bookmarkedCards);
     if (isCurrentlyBookmarked) {
       newBookmarked.delete(currentCard);
-      console.log("Removing bookmark - UI updated optimistically");
     } else {
       newBookmarked.add(currentCard);
-      console.log("Adding bookmark - UI updated optimistically");
     }
 
     // Update the state immediately
     setBookmarkedCards(newBookmarked);
-    console.log("Updated bookmarked cards:", newBookmarked);
 
     // Make API call
     let apiSuccess;
     if (isCurrentlyBookmarked) {
-      console.log("Removing bookmark for LU ID:", currentLu.lu_id);
       apiSuccess = await removeBookmark(currentLu.lu_id);
     } else {
-      console.log("Adding bookmark for LU ID:", currentLu.lu_id);
       apiSuccess = await addBookmark(currentLu.lu_id);
     }
-
-    console.log("API success:", apiSuccess);
 
     // If API call failed, revert the UI change
     if (!apiSuccess) {
       console.error("API call failed, reverting bookmark state");
       setBookmarkedCards(originalBookmarkedState);
-    } else {
-      console.log("Bookmark operation successful");
-      // REMOVE THIS LINE - it's causing issues:
-      // setBookmarkedCards(prev => new Set(prev));
     }
   };
   const progressPercentage = ((currentCard + 1) / totalCards) * 100;
@@ -659,7 +630,6 @@ const hasNavigationButtons = () => {
                         <div className="enhanced-flashcard-point-text">
                           {flashcards[currentCard]?.content?.definition?.map(
                             (fItem, index) => {
-                              console.log("Flashcard Item:", fItem);
                               if (fItem.type === "text") {
                                 // Split by <BP> if present, otherwise treat as one concept
                                 const parts = fItem.content.includes("<BP>")
