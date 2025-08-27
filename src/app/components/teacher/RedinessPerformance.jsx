@@ -1095,7 +1095,7 @@ const RedinessPerformance = () => {
             </div>
 
             <div className='report-filters-tabs'>
-                <div className="toggle-buttons" style={{ borderRadius: '20px' }}>
+                <div className="toggle-buttons" style={{ borderRadius: '30px' }}>
                     <button
                         onClick={() => {
                             setActiveTab("subtopic");
@@ -1170,7 +1170,7 @@ const RedinessPerformance = () => {
                     {/* <button className="reportNotAttempt" onClick={() => setShowPopup(true)}>Not Attempted ({non_attempted_students?.length}) <FaChevronRight /> </button> */}
                     {selectedChapter === "performance" && (
                         <button className="insights-button" onClick={handleGoInsightsChapterPerformance}>
-                            <Image src={Ai_button} alt="Flag" width={20} height={20} />
+                            <Image src={Ai_button} alt="Ai button" width={28} height={28} />
                             <span className="button-text">Insights</span>
                         </button>
                     )}
@@ -1625,7 +1625,7 @@ const RedinessPerformance = () => {
                             <div className="dfjs mb20">
                                 <h3 className="triangle-popup-heading" style={{ fontSize: '20px', marginBottom: '10px' }}>Subtopics ({topicPerformance?.subtopics.length || 0})</h3>
                                 <button className="insights-button"  onClick={handleGoInsightsTopicLevel}>
-                                    <Image src={Ai_button} alt="Flag" width={20} height={20} />
+                                    <Image src={Ai_button} alt="Ai button" width={28} height={28} />
                                     <p style={{ margin: 0, fontSize: '14px', color: '#fff' }}>Insights</p>
                                 </button>
                             </div>
@@ -1912,7 +1912,7 @@ const RedinessPerformance = () => {
                             <div className="dfjs mb20">
                                 <h3 className="triangle-popup-heading">Topics ({studentData.topics.length})</h3>
                                 <button className="insights-button" onClick={handleGoInsightsStudentOverall}>
-                                    <Image src={Ai_button} alt="Flag" width={20} height={20} />
+                                    <Image src={Ai_button} alt="Ai button" width={28} height={28} />
                                     <p style={{ margin: 0, fontSize: '14px', color: '#fff' }}>Insights</p>
                                 </button>
                             </div>
@@ -1939,17 +1939,18 @@ const RedinessPerformance = () => {
                 </div>
             )}
 
+
+
             {/* Modal Popup */}
             <Modal show={AccuracyPopup} onHide={() => setAccuracyPopup(false)} centered backdrop={true}>
-                <div className="custom-modal tch-modal-content">
+                <div className="tch-modal-content-accuracy">
                     <div className="dfjs ">
                         <h3 className=" ">Overall Accuracy</h3>
                         <button
                             className="close-button"
                             onClick={() => setAccuracyPopup(false)}
                         >
-                            {" "}
-                            <RxCross2 />{" "}
+                            <RxCross2 />
                         </button>
                     </div>
 
@@ -1962,16 +1963,21 @@ const RedinessPerformance = () => {
                         <div className="accuracy-box-blue">
                             <div className="accuracy-text">
                                 <Image src={ReportBlurMan} alt='book' width={50} height={50} />
-                                <span className="accuracy-text-span">{Math.floor(accuracy?.level_1_accuracy * 100)}%</span>
+                                <div>
+                                    <span className="accuracy-text-span">{Math.floor(accuracy?.level_1_accuracy * 100)}%</span>
+                                    <p className="accuracy-text-p">Remember & Understand (Basic)</p>
+                                </div>
                             </div>
-                            <p className="accuracy-text-p">Remember & Understand (Basic)</p>
                         </div>
                         <div className="accuracy-box-orange">
                             <div className="accuracy-text">
                                 <Image src={ReportRedMan} alt='book' width={50} height={50} />
-                                <span className="accuracy-text-span">{Math.floor(accuracy?.level_2_accuracy * 100)}%</span>
+                                <div>
+                                    <span className="accuracy-text-span">{Math.floor(accuracy?.level_2_accuracy * 100)}%</span>
+                                    <p className="accuracy-text-p">Apply & Analyze (Advanced)</p>
+                                </div>
                             </div>
-                            <p className="accuracy-text-p">Apply & Analyze (Advanced)</p>
+                            
                         </div>
                     </div>
                 </div>
@@ -1979,7 +1985,7 @@ const RedinessPerformance = () => {
 
             {/* Modal Popup */}
             <Modal show={TopicAccuracyPopup} onHide={() => setTopicAccuracyPopup(false)} centered backdrop={true}>
-                <div className="custom-modal tch-modal-content">
+                <div className="tch-modal-content-accuracy">
 
                     <div className="dfjs ">
                         <h3 className=" ">Overall Accuracy</h3>
@@ -2000,16 +2006,20 @@ const RedinessPerformance = () => {
                         <div className="accuracy-box-blue">
                             <div className="accuracy-text">
                                 <Image src={ReportBlurMan} alt='book' width={50} height={50} />
-                                <span className="accuracy-text-span">{Math.floor(TopicAccuracy?.level_1_accuracy * 100)}%</span>
+                                <div>
+                                    <span className="accuracy-text-span">{Math.floor(TopicAccuracy?.level_1_accuracy * 100)}%</span>
+                                    <p className="accuracy-text-p">Remember & Understand (Basic)</p>
+                                </div>
                             </div>
-                            <p className="accuracy-text-p">Remember & Understand (Basic)</p>
                         </div>
                         <div className="accuracy-box-orange">
                             <div className="accuracy-text">
                                 <Image src={ReportRedMan} alt='book' width={50} height={50} />
-                                <span className="accuracy-text-span">{Math.floor(TopicAccuracy?.level_2_accuracy * 100)}%</span>
+                                <div>
+                                    <span className="accuracy-text-span">{Math.floor(TopicAccuracy?.level_2_accuracy * 100)}%</span>
+                                    <p className="accuracy-text-p">Apply & Analyze (Advanced)</p>
+                                </div>
                             </div>
-                            <p className="accuracy-text-p">Apply & Analyze (Advanced)</p>
                         </div>
                     </div>
                 </div>

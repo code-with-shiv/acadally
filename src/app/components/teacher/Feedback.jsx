@@ -470,13 +470,13 @@ const resetForm = () => {
                 <div className="chapter-details" style={{ marginTop: '10px' }}>
                   <div className="dfjs" style={{ gap: '20px', justifyContent: 'flex-start' }}>
                     <div className="Feedback-class-chapters">
-                      <Image src={Book} alt="Book Icon" width={20} height={20} />
+                      <Image src={Book} alt="Book Icon" width={15} height={15} />
                       <p style={{ margin: '0px' }}>
                         Issue Type : <span style={{ color: '#6166AE' }}> {ticket.issueType}</span>
                       </p>
                     </div>
                     <div className="Feedback-class-chapters">
-                      <Image src={Calendar} alt="Calendar Icon" width={20} height={20} />
+                      <Image src={Calendar} alt="Calendar Icon" width={15} height={15} />
                       <p style={{ margin: '0px' }}>
                         {new Date(ticket.date).toLocaleDateString('en-GB')}
                       </p>

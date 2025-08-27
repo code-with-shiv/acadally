@@ -737,7 +737,7 @@ const StudentPerformance = () => {
                     </div>
 
                     <button className="insights-button" onClick={handleGoInsightsStudentOverall}>
-                        <Image src={Ai_button} alt="Flag" width={20} height={20} />
+                        <Image src={Ai_button} alt="Ai button" width={28} height={28} />
                         <p style={{ margin: 0, fontSize: '14px', color: '#fff' }}>Insights</p>
                     </button>
                 </div>
@@ -1005,7 +1005,7 @@ const StudentPerformance = () => {
                                 <div className="dfjs mb20">
                                     <h3 className="triangle-popup-heading">Topics ({studentData.topics.length})</h3>
                                     <button className="insights-button" onClick={handleGoInsightsStudentChapter}>
-                                        <Image src={Ai_button} alt="Flag" width={20} height={20} />
+                                        <Image src={Ai_button} alt="Ai button" width={28} height={28} />
                                         <p style={{ margin: 0, fontSize: '14px', color: '#fff' }}>Insights</p>
                                     </button>
                                 </div>
@@ -1046,7 +1046,7 @@ const StudentPerformance = () => {
 
             {/* Accuracy Popup */}
             <Modal show={showAccuracyModal} onHide={() => setShowAccuracyModal(false)} centered>
-                <div className="custom-modal tch-modal-content">
+                <div className="tch-modal-content-accuracy">
                     <div className="dfjs">
                         <h3>{accuracyModalData?.title || "Accuracy"}</h3>
                         <button
@@ -1066,16 +1066,20 @@ const StudentPerformance = () => {
                         <div className="accuracy-box-blue">
                             <div className="accuracy-text">
                                 <Image src={ReportBlurMan} alt='book' width={50} height={50} />
-                                <span className="accuracy-text-span">{Math.floor(accuracyModalData?.data?.level_1_accuracy * 100)}%</span>
+                                <div>
+                                    <span className="accuracy-text-span">{Math.floor(accuracyModalData?.data?.level_1_accuracy * 100)}%</span>
+                                    <p className="accuracy-text-p">Remember & Understand (Basic)</p>
+                                </div>
                             </div>
-                            <p className="accuracy-text-p">Remember & Understand (Basic)</p>
                         </div>
                         <div className="accuracy-box-orange">
                             <div className="accuracy-text">
                                 <Image src={ReportRedMan} alt='book' width={50} height={50} />
-                                <span className="accuracy-text-span">{Math.floor(accuracyModalData?.data?.level_2_accuracy * 100)}%</span>
+                                <div>
+                                    <span className="accuracy-text-span">{Math.floor(accuracyModalData?.data?.level_2_accuracy * 100)}%</span>
+                                    <p className="accuracy-text-p">Apply & Analyze (Advanced)</p>
+                                </div>               
                             </div>
-                            <p className="accuracy-text-p">Apply & Analyze (Advanced)</p>
                         </div>
                     </div>
                 </div>

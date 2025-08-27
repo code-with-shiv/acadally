@@ -21,6 +21,7 @@ const Revision = () => {
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
   const [selectedOption, setSelectedOption] = useState('date-assigned-new-to-old');
   const [searchQuery, setSearchQuery] = useState('');
+const [isReportLoading, setIsReportLoading] = useState(false);
   const tooltipRef = useRef(null);
   const buttonRef = useRef(null);
 
@@ -93,19 +94,11 @@ const Revision = () => {
     try {
       setIsLoadingGrades(true);
       const response = await fetchGradeSubjects();
-      console.log('Grades data:', response);
-      
       if (response && response.data && response.data.length > 0) {
         setGrades(response.data);
-        // Auto-select the first grade
-        const firstGrade = {
-          value: response.data[0].grade_name,
-          label: response.data[0].grade_name,
-          grade: response.data[0].grade,
-          sectionsNo: response.data[0].sections_no,
-          subjects: response.data[0].subjects
-        };
-        setSelectedGrade(firstGrade);
+        // Auto-select "All" option
+        const allOption = { value: 'all', label: 'All', grade: 'all' };
+        setSelectedGrade(allOption);
       }
     } catch (error) {
       console.error('Error fetching grades:', error);
@@ -116,13 +109,15 @@ const Revision = () => {
 
   // Generate grade options for the dropdown
   const gradeOptions = useMemo(() => {
-    return grades?.map((gradeData) => ({
+    const allOption = { value: 'all', label: 'All', grade: 'all' };
+    const gradeList = grades?.map((gradeData) => ({
       value: gradeData.grade_name,
       label: gradeData.grade_name,
       grade: gradeData.grade,
       sectionsNo: gradeData.sections_no,
       subjects: gradeData.subjects
     })) || [];
+    return [allOption, ...gradeList];
   }, [grades]);
 
   // Custom styles for react-select (same as ClassDropdown)
@@ -180,8 +175,7 @@ const Revision = () => {
 
   // Handle grade dropdown change
   const handleGradeChange = (selectedOption) => {
-    console.log('Grade selected:', selectedOption);
-    setSelectedGrade(selectedOption);
+     setSelectedGrade(selectedOption);
     fetchRevisionData(selectedOption);
   };
 
@@ -202,11 +196,10 @@ const Revision = () => {
     try {
       setIsLoading(true);
       const response = await fetchRevisionTests('assigned');
-      console.log('Revision tests data:', response);
-      
+
       if (response && response.data) {
         let filteredData = response.data;
-        if (gradeFilter && gradeFilter.grade) {
+        if (gradeFilter && gradeFilter.grade && gradeFilter.grade !== 'all') {
           filteredData = response.data.filter(revision => revision.grade === gradeFilter.grade);
         }
         
@@ -244,12 +237,20 @@ const Revision = () => {
   }, [selectedGrade]);
 
   const handleRevisionReportForTest = (revisionTestId, sectionId) => {
+    setIsReportLoading(true);
     router.push(`/teacher/revision-report?revision_test_id=${revisionTestId}${sectionId ? `&section_id=${sectionId}` : ''}`);
   };
 
   const handleRevisionReportForClass = (revisionTestId, sectionId) => {
+    setIsReportLoading(true);
     handleRevisionReportForTest(revisionTestId, sectionId);
   };
+   // Reset loading when component unmounts or route changes
+  useEffect(() => {
+    return () => {
+      setIsReportLoading(false);
+    };
+  }, []);
 
   const handleGenerateRevision = () => {
     router.push('/teacher/generate-revision');
@@ -272,6 +273,9 @@ const Revision = () => {
 
   return (
     <div className="revision-container">
+      {/* Show loader overlay when report is loading */}
+      {isReportLoading && <Loader />}
+      
       {/* Header Section */}
       <div className="revision-header">
         <h1>Revision</h1>
@@ -440,7 +444,13 @@ const Revision = () => {
                     {/* {revision.is_all_classes_assigned && (
                       <button className="modal-no-button" style={{width:'170px'}}>Assign to More</button>
                     )} */}
-                    <button className="modal-yes-button" style={{width:'170px'}} onClick={() => handleRevisionReportForTest(revision.test_id, revision.assignment_info[0]?.section_id)}>Reports</button>
+                    <button className="modal-yes-button" 
+                    style={{width:'170px'}} 
+                    onClick={() => handleRevisionReportForTest(revision.test_id, revision.assignment_info[0]?.section_id)}
+                    disabled={isReportLoading}
+                    >
+                      Reports
+                    </button>
                   </div>
                 </div>
               </div>

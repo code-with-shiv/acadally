@@ -27,11 +27,9 @@ const Insights = () => {
   const chapter_id = searchParams.get("chapter_id");
   const student_id = searchParams.get("student_id");
   const insight_type = searchParams.get("insight_type");
-
   const [insightsData, setInsightsData] = useState(null);
   const [isLoader, setIsLoader] = useState(false);
   const [chapterName, setChapterName] = useState("");
-  console.log(insightsData, "insightsData000000000");
 
   const [activePopup, setActivePopup] = useState({
     show: false,
@@ -51,9 +49,6 @@ const Insights = () => {
           topic_id,
           insight_type
         );
-
-        console.log("Insights API response:", response);
-
         if (response?.status === "success" && response.data) {
           
             if (insight_type === "topic_level" && topic_id) {
@@ -154,9 +149,6 @@ const Insights = () => {
         topic_id,
         insight_type
       );
-
-      console.log("PDF Download Response:", response);
-
       // Check both possible response formats (url or pdf_url)
       if (response?.status === "success") {
         const downloadUrl = response.data?.url || response.data?.pdf_url;
@@ -228,6 +220,7 @@ const Insights = () => {
                 <div
                   key={index}
                   className={`metric-card ${insight.label.toLowerCase()}`}
+                  style={{border: "1.5px solid #C27EEA"}}
                 >
                   <div
                     className="metric-header"
@@ -240,7 +233,7 @@ const Insights = () => {
                       width={30}
                       height={30}
                     />
-                    <span className="metric-title">{insight.label}</span>
+                    <span className="metric-title" style={{ color: "#fff" }}>{insight.label}</span>
                     {/* <span className="metric-percentage">
                       {insight.metrics
                       

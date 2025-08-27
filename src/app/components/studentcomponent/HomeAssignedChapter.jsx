@@ -1454,7 +1454,7 @@ const HomeAssignedChapter = ({
                     height={30}
                   />
                 </div>
-                <div className="accuracy-text">
+                <div className="std-accuracy-text">
                   <span className="title" style={{ color: "#666666" }}>
                     Accuracy
                   </span>

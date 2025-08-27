@@ -9,10 +9,6 @@ import DataAnalytics from '../../../../public/images/teacher/DataAnalytics.svg';
 import BookOpen from '../../../../public/images/teacher/BookOpen.svg';
 import Todo from '../../../../public/images/teacher/Todo.svg';
 import Revision from '../../../../public/images/teacher/Revision.svg';
-
-
-
-
 import Ellipse from '../../../../public/images/teacher/Ellipse.svg';
 import { useTeacher } from '../../context/TeacherContext';
 import Skeleton from '../../components/Skeleton';
@@ -154,7 +150,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 </button>
                 <button 
                     onClick={() => handleLinkClick('revision')} 
-                    className={`tch-navink ${pathname.startsWith('/teacher/revision') ? 'tch-active' : ''}`}
+                    className={`tch-navink ${pathname.startsWith('/teacher/revision') || pathname.includes('/revisionquestion') || pathname.includes('/revision_report') || pathname.includes('/generate-revision') ? 'tch-active' : ''}`}
                     disabled={isNavigating.current}
                 >
                     <Image src={Revision} alt="revision" className="hover-image6" width={24} height={24} />

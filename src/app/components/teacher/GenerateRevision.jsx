@@ -778,15 +778,7 @@ const GenerateRevision = () => {
                   </div>
                   <div className="question" style={{ margin: "15px 0px" }}>
                     <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                      <div
-                        className="question-number"
-                        style={{
-                          fontWeight: 700,
-                          color: '#222',
-                          minWidth: 28,
-                          textAlign: 'right'
-                        }}
-                      >
+                      <div className="revision-question-number" >
                         {index + 1}.
                       </div>
                       <div className="question-content" style={{ flex: 1 }}>
@@ -1015,15 +1007,7 @@ const GenerateRevision = () => {
                       </div>
                       <div className="question-summary-content">
                         <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                          <div
-                            className="question-number"
-                            style={{
-                              fontWeight: 700,
-                              color: '#222',
-                              minWidth: 28,
-                              textAlign: 'right'
-                            }}
-                          >
+                          <div className="revision-question-number" >
                             {index + 1}.
                           </div>
                           <div className="question" style={{ flex: 1, width: '100%', overflow: 'hidden' , margin:'0px' }}>

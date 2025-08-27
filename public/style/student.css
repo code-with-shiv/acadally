@@ -257,7 +257,7 @@ button.navLink {
 .notification-badge {
     position: absolute;
     top: 12px;
-    left: 25px;
+    left: 40px;
     background-color: red;
     color: white;
     font-size: 8px;
@@ -3791,7 +3791,7 @@ input[type=file] {
     align-items: center;
 }
 
-.accuracy-text {
+.std-accuracy-text {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -6042,7 +6042,8 @@ input[type=file] {
     position: relative;
     /* position: absolute; */
     left: -50px;
-    top: -40px;
+    /* top: -40px; */
+     top: -10px;
 }
 
 .bigPlantBar {

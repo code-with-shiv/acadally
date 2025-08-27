@@ -85,9 +85,7 @@ const RevisionReport = () => {
 
         try {
             setIsLoadingReport(true);
-            const response = await fetchRevisionTestSectionReports(revisionTestId, sectionId);
-            console.log('Report data:', response);
-            
+            const response = await fetchRevisionTestSectionReports(revisionTestId, sectionId); 
             if (response && response.data) {
                 setReportData(response.data);
             }
