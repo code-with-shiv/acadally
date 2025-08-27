@@ -209,18 +209,10 @@ const RevisionQuestion = () => {
 
                                          <div className="question-summary-content">
                                             <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                                            <div
-                                                className="question-number"
-                                                style={{
-                                                fontWeight: 700,
-                                                color: '#222',
-                                                minWidth: 28,
-                                                textAlign: 'right'
-                                                }}
-                                            >
+                                            <div className="revision-question-number" >
                                                 {index + 1}.
                                             </div>
-                                        <div className="question">
+                                        <div className="question" style={{margin:'0'}}>
                                             {item.question_text?.map((qItem, qIdx) =>
                                                 qItem.type === "text" && qItem.content ? (
                                                     <MathJax
