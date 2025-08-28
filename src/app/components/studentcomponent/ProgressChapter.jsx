@@ -163,7 +163,6 @@ const Progress = ({
   }, []);
 
   const showApiError = (apiUrl, error, requestData = null) => {
-    
     let msg = `API Error: ${apiUrl}`;
     if (error?.response?.data?.message) {
       msg += `\nMessage: ${error.response.data.message}`;
@@ -207,7 +206,7 @@ const Progress = ({
     const fetchPlans = async () => {
       try {
         const response = await axiosInstance.get("/studentapis/get_plans");
-       
+
         setIsSubscriptionsData(response.data);
       } catch (error) {
         showApiError(`/studentapis/get_plans`, error);
@@ -221,9 +220,9 @@ const Progress = ({
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
       moengage.track_event("subscription_successful", {
-              user_id: userData?.student_id || "",
-              platform: "Web",
-            });
+        user_id: userData?.student_id || "",
+        platform: "Web",
+      });
       setPlanData(plan);
       setSubscribeSuccessfulPopup(true);
       setIsSubscriptionsPopup(false);
@@ -279,27 +278,6 @@ const Progress = ({
       }
     }
   }, [progressChapterDataTab, showList, progressChapterRight]);
-
-  // useEffect(() => {
-  //   const getUserData = () => {
-  //     setIsloader(true);
-  //     try {
-  //       if (storedData) {
-  //         const parsedData = JSON.parse(storedData);
-  //         setUserData(parsedData);
-  //       } else {
-  //         setUserData([]); // fallback to empty object
-  //       }
-  //     } catch (error) {
-  //       setUserData([]);
-  //       console.error("Error loading user data:", error);
-  //     } finally {
-  //       setIsloader(false);
-  //     }
-  //   };
-
-  //   getUserData();
-  // }, [reCallUserData]);
 
   useEffect(() => {
     setExpandedIndexes([0]);
@@ -1942,7 +1920,9 @@ const Progress = ({
             onSelectPlan={handlePlanSelect}
             // onPayNow={handlePayNow}
             // onPayNow={() => handlePayNow(selectedPlan, userData)}
-            onPayNow={(appliedCoupon) => handlePayNow(selectedPlan, userData, appliedCoupon)}
+            onPayNow={(appliedCoupon) =>
+              handlePayNow(selectedPlan, userData, appliedCoupon)
+            }
           />
         )}
 
@@ -2154,76 +2134,77 @@ const Progress = ({
       </div>
 
       <div className="progress-chapter-right-container">
-        {progressChapterDataTab?.data?.crq_test_id == 0 && progressChapterDataTab?.data?.is_crq_available == true && (
-          <div
-            className="progress-card-report"
-            onClick={() => {
-              setActiveTab("readiness");
-              handleCrq(
-                0,
-                progressChapterDataTab?.data?.crq_required_gem,
-                progressChapterDataTab?.data?.crq_reward_awarded,
-                progressChapterDataTab?.data?.chapter_name,
-                progressChapterDataTab?.data?.school_id,
-                progressChapterDataTab?.data?.section_id,
-                progressChapterDataTab?.data?.is_crq_submit,
-                progressChapterDataTab?.data?.is_crq_open,
-                progressChapterDataTab?.data?.is_crq_available,
-                progressChapterDataTab?.data?.chapter_name,
-                progressChapterDataTab?.data?.subject_name
-              );
-            }}
-          >
-            <div className="cardimg">
-              <Image
-                src={ProgressNewReadiness}
-                alt="Developing Icon"
-                width={30}
-                height={30}
-                className="responsive-img1"
-              />
+        {progressChapterDataTab?.data?.crq_test_id == 0 &&
+          progressChapterDataTab?.data?.is_crq_available == true && (
+            <div
+              className="progress-card-report"
+              onClick={() => {
+                setActiveTab("readiness");
+                handleCrq(
+                  0,
+                  progressChapterDataTab?.data?.crq_required_gem,
+                  progressChapterDataTab?.data?.crq_reward_awarded,
+                  progressChapterDataTab?.data?.chapter_name,
+                  progressChapterDataTab?.data?.school_id,
+                  progressChapterDataTab?.data?.section_id,
+                  progressChapterDataTab?.data?.is_crq_submit,
+                  progressChapterDataTab?.data?.is_crq_open,
+                  progressChapterDataTab?.data?.is_crq_available,
+                  progressChapterDataTab?.data?.chapter_name,
+                  progressChapterDataTab?.data?.subject_name
+                );
+              }}
+            >
+              <div className="cardimg">
+                <Image
+                  src={ProgressNewReadiness}
+                  alt="Developing Icon"
+                  width={30}
+                  height={30}
+                  className="responsive-img1"
+                />
+              </div>
+              <div className="progress-content">
+                <span className="progressRightText">Readiness </span>
+              </div>
             </div>
-            <div className="progress-content">
-              <span className="progressRightText">Readiness </span>
-            </div>
-          </div>
-        )}
-        {progressChapterDataTab?.data?.clt_test_id == 0 && progressChapterDataTab?.data?.is_clt_available == true && (
-          <div
-            className="progress-card-report"
-            onClick={() => {
-              setActiveTab("performance");
+          )}
+        {progressChapterDataTab?.data?.clt_test_id == 0 &&
+          progressChapterDataTab?.data?.is_clt_available == true && (
+            <div
+              className="progress-card-report"
+              onClick={() => {
+                setActiveTab("performance");
 
-              handleClt(
-                0,
-                progressChapterDataTab?.data?.clt_required_gem,
-                progressChapterDataTab?.data?.clt_reward_awarded,
-                progressChapterDataTab?.data?.chapter_name,
-                progressChapterDataTab?.data?.school_id,
-                progressChapterDataTab?.data?.section_id,
-                progressChapterDataTab?.data?.is_clt_submit,
-                progressChapterDataTab?.data?.is_clt_open,
-                progressChapterDataTab?.data?.is_clt_available,
-                progressChapterDataTab?.data?.chapter_name,
-                progressChapterDataTab?.data?.subject_name
-              );
-            }}
-            
-          >
-            <div className="cardimg">
-              <Image
-                src={ProgressNewMilestone}
-                alt="Developing Icon"
-                width={30}
-                height={30}
-                className="responsive-img1"
-              />
+                handleClt(
+                  0,
+                  progressChapterDataTab?.data?.clt_required_gem,
+                  progressChapterDataTab?.data?.clt_reward_awarded,
+                  progressChapterDataTab?.data?.chapter_name,
+                  progressChapterDataTab?.data?.school_id,
+                  progressChapterDataTab?.data?.section_id,
+                  progressChapterDataTab?.data?.is_clt_submit,
+                  progressChapterDataTab?.data?.is_clt_open,
+                  progressChapterDataTab?.data?.is_clt_available,
+                  progressChapterDataTab?.data?.chapter_name,
+                  progressChapterDataTab?.data?.subject_name
+                );
+              }}
+            >
+              <div className="cardimg">
+                <Image
+                  src={ProgressNewMilestone}
+                  alt="Developing Icon"
+                  width={30}
+                  height={30}
+                  className="responsive-img1"
+                />
+              </div>
+              <div className="progress-content">
+                <span className="progressRightText">Milestone </span>
+              </div>
             </div>
-            <div className="progress-content">
-              <span className="progressRightText">Milestone </span>
-            </div>
-          </div>
-        )}
+          )}
       </div>
       {isLoader || isApiLoader ? <Loader /> : ""}
     </div>

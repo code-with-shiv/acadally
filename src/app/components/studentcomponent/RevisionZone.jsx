@@ -8,52 +8,26 @@ import RevisionReview from "../../../../public/images/studentimg/revisionReview.
 import RevisionResume from "../../../../public/images/studentimg/revisionResume.svg";
 import RevisionStart from "../../../../public/images/studentimg/revisionStart.svg";
 import studentlamp from "../../../../public/images/studentimg/studentlamp.svg";
-import studentlampgrey from "../../../../public/images/studentimg/studentlampgrey.svg";
 import studentmaths from "../../../../public/images/studentimg/studentmaths.svg";
-import studentmathsgrey from "../../../../public/images/studentimg/studentmathsgrey.svg";
 import studentscience from "../../../../public/images/studentimg/studentscience.svg";
-import studentsciencegrey from "../../../../public/images/studentimg/studentsciencegrey.svg";
 import studentbio from "../../../../public/images/studentimg/studentbio.svg";
-import studentbiogrey from "../../../../public/images/studentimg/studentbiogrey.svg";
 import studentchemistry from "../../../../public/images/studentimg/studentchemistry.svg";
-import studentchemistrygrey from "../../../../public/images/studentimg/studentchemistrygrey.svg";
 import studentphysics from "../../../../public/images/studentimg/studentphysics.svg";
-import studentphysicsgrey from "../../../../public/images/studentimg/studentphysicsgrey.svg";
 import reviewflashcard from "../../../../public/images/studentimg/reviewflashcard.svg";
 import NewRevisionAdd from "../../../../public/images/studentimg/newRevisionAdd.svg";
 import { useRouter, useSearchParams } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
-import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
-import { FaBookmark, FaRegBookmark } from "react-icons/fa";
-import FlashcardLI from "../../../../public/images/studentimg/flashcardLI.svg";
-import StdVideo from "../../../../public/images/studentimg/stdVideo.svg";
-import { MathJax, MathJaxContext } from "better-react-mathjax";
 import { FaPlay, FaPlus, FaChevronRight, FaPause } from "react-icons/fa";
-import DOMPurify from "dompurify";
 import FlashcardApp from "../../components/studentcomponent/FlashcardApp";
 import NoRevision from "../../../../public/images/studentimg/NoRevision.svg";
 import axiosInstance from "../../auth";
-
-import UnlockVideo from "../../../../public/images/studentimg/UnlockVideo.svg";
-import UpgradeAcadally from "../../../../public/images/studentimg/upgradeAcadally.svg";
-import Feature1 from "../../../../public/images/studentimg/Feature1.svg";
-import Feature2 from "../../../../public/images/studentimg/Feature2.svg";
-import Feature3 from "../../../../public/images/studentimg/Feature3.svg";
-import Feature4 from "../../../../public/images/studentimg/Feature4.svg";
-
-import BlueCloud from "../../../../public/images/studentimg/blueCloud.svg";
-import Link from "next/link";
-import Originalpriceline from "../../../../public/images/studentimg/originalpriceline.svg";
 import { useVasSubscriptionPay } from "../../components/studentcomponent/studentapi/useVasSubscriptionPay";
 import SuccesPopup from "../../../../public/images/studentimg/purchaseComplete.svg";
-
 import FreetrialOFF from "../../../../public/images/studentimg/freetrialOFF.svg";
 import SubscriptionEnded from "../../../../public/images/studentimg/subscriptionEnded.svg";
 import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/SubscriptionSuccessPopup";
 import { useSubscriptionPayment } from "../../components/studentcomponent/studentapi/useSubscriptionPayment";
 import SubscriptionPopup from "./modal/SubscriptionPopup";
-import lockVideoIcon from "../../../../public/images/studentimg/lockVideoIcon.svg";
-import { readUrl } from "../../components/studentcomponent/studentapi/videoslist";
 import moengage from "@moengage/web-sdk";
 import UnlockVideoPopup from '../../components/studentcomponent/modal/UnlockVideoPopup';
 import AcadallyProPopup from '../../components/studentcomponent/modal/AcadallyProPopup';
@@ -84,7 +58,6 @@ const RevisionZone = ({
   const [currentSectionId, setCurrentSectionId] = useState(null);
   const [reviewSubjectName, setReviewSubjectName] = useState("");
   const [reviewchapterName, setReviewchapterName] = useState("");
-
   const [showUpgardePopup, setShowUpgradePopup] = useState(false);
   const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
   const [showPlanPopup, setShowPlanPopup] = useState(false);
@@ -99,7 +72,6 @@ const RevisionZone = ({
   const [reCallUserData, setReCallUserData] = useState(0);
   const [planData, setPlanData] = useState(null);
   const [selectedPlan, setSelectedPlan] = useState("yearly");
-
 
     const resourcesuccessPopupRef = useRef(null);
   useEffect(() => {
@@ -119,82 +91,12 @@ const RevisionZone = ({
       };
     }, [resourceSuccessPopUp]);
 
-  // const [timer, setTimer] = useState({
-  //   hours: "00",
-  //   minutes: "00",
-  //   seconds: "00",
-  // });
-
-  // const [activeTooltip, setActiveTooltip] = useState(null);
-  // const [videoUrlData, setVideoUrlData] = useState(null);
-
-  // const tooltipRef = useRef(null);
-  // const iconRefs = useRef({});
-  // const handleTooltipClick = (id, e) => {
-  //   e.stopPropagation();
-  //   setActiveTooltip((prev) => (prev === id ? null : id));
-  // };
-  // // Close tooltip when clicking outside
-  // useEffect(() => {
-  //   const handleClickOutside = (event) => {
-  //     if (tooltipRef.current && !tooltipRef.current.contains(event.target)) {
-  //       setActiveTooltip(null);
-  //     }
-  //   };
-  //   document.addEventListener("mousedown", handleClickOutside);
-  //   return () => {
-  //     document.removeEventListener("mousedown", handleClickOutside);
-  //   };
-  // }, []);
-
-  // const handleReadUrlCall = async () => {
-  //   try {
-  //     setIsLoader(true);
-  //     const response = await readUrl();
-
-  //     if (response && response.status.toLowerCase() == "success") {
-  //       console.log("URL read successfully:", response);
-  //       setVideoUrlData(response.data); // Store the data
-  //     }
-  //   } catch (error) {
-  //     console.error("Error reading URL:", error);
-  //   } finally {
-  //     setIsLoader(false);
-  //   }
-  // };
-
   useEffect(() => {
     // Set active tab based on revTabValue prop
     if (revTabValue) {
       setActiveTab(revTabValue);
     }
   }, [revTabValue]);
-
-  // useEffect(() => {
-  //   if (!showPlanPopup) return;
-  //   const updateTimer = () => {
-  //     const now = new Date();
-  //     const tomorrow = new Date();
-  //     tomorrow.setHours(24, 0, 0, 0); // next midnight
-  //     const diff = tomorrow - now;
-
-  //     const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(
-  //       2,
-  //       "0"
-  //     );
-  //     const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(
-  //       2,
-  //       "0"
-  //     );
-  //     const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
-
-  //     setTimer({ hours, minutes, seconds });
-  //   };
-
-  //   updateTimer();
-  //   const interval = setInterval(updateTimer, 1000);
-  //   return () => clearInterval(interval);
-  // }, [showPlanPopup]);
 
   useEffect(() => {
     const getUserData = () => {
@@ -218,29 +120,9 @@ const RevisionZone = ({
     getUserData();
   }, [reCallUserData]);
 
-  // const handleGetAmountByGrade = async () => {
-  //   try {
-  //     setIsLoader(true);
-  //     const response = await axiosInstance.post(
-  //       "/studentapis/get_amount_by_grade"
-  //     );
-  //     // Handle the response as needed
-  //     console.log("Amount by grade:", response.data);
-  //     setAmountGrade(response.data);
-  //     // You can set state here if you want to show the amount in the UI
-  //   } catch (error) {
-  //     // showApiError(`/studentapis/get_amount_by_grade`, error);
-  //   } finally {
-  //     setIsLoader(false);
-  //   }
-  // };
-
   const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } =
     useVasSubscriptionPay({
       onSuccess: () => {
-        // Handle success (e.g., show a success popup, refresh user data, etc.)
-        // setPlanData(plan);
-        // setSubscribeSuccessfulPopup(true);
         setShowFlashcard(false);
         setReCallUserData((prev) => (prev === 1 ? 0 : 1));
         setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
@@ -286,7 +168,6 @@ const RevisionZone = ({
       try {
         const response = await axiosInstance.get("/studentapis/get_plans");
         // Handle your response here
-
         setIsSubscriptionsData(response.data);
       } catch (error) {
         // showApiError(`/studentapis/get_plans`, error);
@@ -321,11 +202,6 @@ const RevisionZone = ({
         name: ch.chapter_name,
         // Optionally, add icon logic here if you want icons per subject
       }));
-  };
-
-  // Get current tests based on active tab
-  const getCurrentTests = () => {
-    return activeTab === "teacher" ? teacherAssignedTests : myRevisionTests;
   };
 
   const handleGoBack = () => {
@@ -416,9 +292,7 @@ const RevisionZone = ({
       const sectionId = chapterList.find(
         (ch) => ch.chapter_id === selectedChapters[0].id
       )?.section_id;
-
       const chapterIds = selectedChapters.map((ch) => ch.id);
-
       try {
         const res = await axiosInstance.post(
           "/studentapis/initialize-revision-test",
@@ -499,14 +373,6 @@ const RevisionZone = ({
         return (
           <button
             className="revision-btn"
-            // onClick={() => {
-            //   setIsLoader(true);
-            //   router.push(
-            //     `/student/revisiontest?revid=${rev_id}&section_id=${sectionId}&review_name=${review_name}&subject_name=${encodeURIComponent(
-            //       subjectName
-            //     )}`
-            //   );
-            // }}
             onClick={() => {
               fetchRevisionFeedback(
                 courseId,
@@ -619,7 +485,6 @@ const RevisionZone = ({
       if (response?.data?.status?.toLowerCase() == "success") {
         const feedbackData = response?.data?.data?.learning_units;
         if (!feedbackData || feedbackData.length < 1) {
-          // setIsLoader(true);
           // Start quiz directly - navigate to revision test
           const chapterData = chapterList.find(
             (ch) => ch.chapter_id === sectionId
@@ -662,7 +527,6 @@ const RevisionZone = ({
     }
   };
 
-  // fetchRevisionFeedback();
   return (
     <div className="revisionZone">
       <div className="profile-back-arrow">
@@ -738,13 +602,6 @@ const RevisionZone = ({
                             <h3 className="revision-test-title">
                               {test.test_name}
                             </h3>
-                            {/* <p className="revision-test-subtitle">
-                            {test.is_open == false ||
-                            test.session_status == "active"
-                              ? "Assigned on: 12 Aug 20225"
-                              : "Submitted on: 12 Aug 20225"}
-                          </p> */}
-
                             <p className="revision-test-subtitle">
                               {test.is_open == false ||
                               test.session_status == "active"
@@ -779,7 +636,6 @@ const RevisionZone = ({
                                     Accuracy
                                   </p>
                                 </div>
-
                                 <div
                                   className="revision-accuracy-percentage-openflashcard"
                                   style={{ cursor: "pointer" }}
@@ -888,11 +744,6 @@ const RevisionZone = ({
                         <h3 className="revision-test-title">
                           {test.test_name || test.title}
                         </h3>
-                        {/* <p className="revision-test-subtitle">
-                        Assigned on: 12 Aug 2025
-
-                      </p> */}
-
                         <p className="revision-test-subtitle">
                           {test.is_open == false ||
                           test.session_status == "active"
@@ -900,35 +751,8 @@ const RevisionZone = ({
                             : `Submitted on: ${formatDate(test.assigned_at)}`}
                         </p>
                       </div>
-                      {/* Show accuracy for teacher assigned tests */}
-                      {/* {test.is_open === true &&
-                        test.session_status == "completed" && (
-                          <div className="revision-accuracy-percentage">
-                            <span className="revision-accuracy-percentage-txt">
-                              {test.total_questions > 0
-                                ? Math.round(
-                                    (test.total_correct /
-                                      test.total_questions) *
-                                      100
-                                  )
-                                : test.accuracy || 0}
-                              %
-                            </span>
-                            <p
-                              style={{
-                                fontSize: "12px",
-                                color: "#7CB342",
-                                fontWeight: "600",
-                                margin: "0",
-                              }}
-                            >
-                              Accuracy
-                            </p>
-                          </div>
-                        )} */}
 
-
-{(test.is_open == true && test.session_status == "completed") && (
+                          {(test.is_open == true && test.session_status == "completed") && (
                               <>
                                 <div className="revision-accuracy-percentage">
                                   <span className="revision-accuracy-percentage-txt">
@@ -1077,33 +901,6 @@ const RevisionZone = ({
                           : `Submitted on: ${formatDate(test.assigned_at)}`}
                       </p>
                     </div>
-                    {/* Conditional rendering based on status */}
-
-                    {/* {test.is_open === true &&
-                      test.session_status == "completed" && (
-                        <div className="revision-accuracy-percentage">
-                          <span className="revision-accuracy-percentage-txt">
-                            {test.total_questions > 0
-                              ? Math.round(
-                                  (test.total_correct / test.total_questions) *
-                                    100
-                                )
-                              : 0}
-                            %
-                          </span>
-                          <p
-                            style={{
-                              fontSize: "12px",
-                              color: "#7CB342",
-                              fontWeight: "600",
-                              margin: "0",
-                            }}
-                          >
-                            Accuracy
-                          </p>
-                        </div>
-                      )} */}
-
 
                       {(test.is_open == true && test.session_status == "completed") && (
                               <>
@@ -1286,7 +1083,6 @@ const RevisionZone = ({
                     const isSelected = selectedChapters.find(
                       (ch) => ch.id === chapter.id
                     );
-                    // const isDisabled = !isSelected && selectedChapters.length >= 3;
                     const maxChapters =
                       userData?.is_b2c && userData?.free ? 1 : 3;
                     const isDisabled =
@@ -1388,8 +1184,6 @@ const RevisionZone = ({
           plansData={isSubscriptionsData.data}
           selectedPlan={selectedPlan}
           onSelectPlan={handlePlanSelect}
-          // onPayNow={handlePayNow}
-          // onPayNow={() => handlePayNow(selectedPlan, userData)}
           onPayNow={(appliedCoupon) => handlePayNow(selectedPlan, userData, appliedCoupon)}
         />
       )}
@@ -1551,540 +1345,6 @@ const RevisionZone = ({
           </div>
         </div>
       )}
-      {/* {showUpgardePopup && (
-        <div className="modal-overlay">
-          <div className="resources-unlockVideo">
-            <div className="popup-header">
-              <h2></h2>
-              <button
-                className="close-btn"
-                style={{ top: "0px" }}
-                onClick={() => setShowUpgradePopup(false)}
-              >
-                <RxCross2 />
-              </button>
-            </div>
-
-            <div className="notassignedpopupimg" style={{ marginTop: "70px" }}>
-              <Image
-                src={UnlockVideo}
-                alt="PlantPopup"
-                className="progress-popup-icon"
-              />
-            </div>
-
-            <div className="popup-content">
-              <h3
-                style={{
-                  color: "#5E5E5E",
-                  marginBottom: "12px",
-                  fontSize: "24px",
-                }}
-              >
-                Unlock Video!
-              </h3>
-              <p>Watch all videos with AcadAlly Pro.</p>
-            </div>
-
-            <div className="popup-footer">
-              <button
-                className="understood-btn"
-                onClick={() => {
-                  handleReadUrlCall();
-                  handleGetAmountByGrade();
-                  setShowUpgradePopup(false);
-                  setAcadAllyProPopup(true);
-                }}
-              >
-                Upgrade
-              </button>
-            </div>
-          </div>
-        </div>
-      )} */}
-
-      {/* {acadAllyProPopup && (
-        <div className="modal-overlay">
-          <div className="b2c-subscription-action">
-            <div className="popup-header">
-              <h2></h2>
-              <button
-                className="close-btn"
-                style={{ top: "0px" }}
-                onClick={() => {
-                  setAcadAllyProPopup(false);
-                }}
-              >
-                <RxCross2 />
-              </button>
-            </div>
-            <Image src={UpgradeAcadally} alt="PlantPopup" />
-            <h3 className="upgrade-description">
-              Achieving mastery is about to become a lot{" "}
-              <span style={{ color: "#FF8A00" }}>easier</span> with access to
-              all premium content and features.
-            </h3>
-            <div className="features-container">
-              <h3 className="features-title">With Pro, You Can:</h3>
-              <div className="feature-item">
-                <Image
-                  src={Feature1}
-                  alt="Video Icon"
-                  width={40}
-                  height={40}
-                  className="feature-icon"
-                />
-                <div className="feature-content">
-                  <h4 className="feature-title">Get Unlimited Video Access</h4>
-                  <p className="feature-description">
-                    All concepts, anytime, anywhere
-                  </p>
-                </div>
-              </div>
-              <div className="feature-item">
-                <Image
-                  src={Feature2}
-                  alt="Clock Icon"
-                  width={40}
-                  height={40}
-                  className="feature-icon"
-                />
-                <div className="feature-content">
-                  <h4 className="feature-title">Rewatch Anytime</h4>
-                  <p className="feature-description">
-                    Learn at your pace, revisit when needed
-                  </p>
-                </div>
-              </div>
-              <div className="feature-item">
-                <Image
-                  src={Feature3}
-                  alt="Brain Icon"
-                  width={40}
-                  height={40}
-                  className="feature-icon"
-                />
-                <div className="feature-content">
-                  <h4 className="feature-title">
-                    Achieve Stronger Conceptual Clarity
-                  </h4>
-                  <p className="feature-description">
-                    Visual learning that stays with you
-                  </p>
-                </div>
-              </div>
-              <div className="feature-item">
-                <Image
-                  src={Feature4}
-                  alt="Calendar Icon"
-                  width={40}
-                  height={40}
-                  className="feature-icon"
-                />
-                <div className="feature-content">
-                  <h4 className="feature-title">1-Year Validity</h4>
-                  <p className="feature-description">
-                    Continuous access throughout the school year
-                  </p>
-                </div>
-              </div>
-              <p className="terms-text">
-                By proceeding, you agree to our{" "}
-                <span className="terms-link">
-                  <Link
-                    style={{ color: "#ff8a00" }}
-                    href={"/login/term?id=1"}
-                    className="policy-link"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Terms and Conditions
-                  </Link>
-                </span>
-                .
-              </p>
-            </div>
-
-            <div className="popup-footer">
-              <button
-                className="understood-btn"
-                onClick={() => {
-                  setAcadAllyProPopup(false);
-                  setShowPlanPopup(true);
-                }}
-              >
-                Buy Now
-              </button>
-            </div>
-          </div>
-        </div>
-      )} */}
-
-      {/* {acadAllyProPopup && (
-        <div className="modal-overlay">
-          <div className="b2c-subscription-action">
-            <div className="popup-header">
-              <h2></h2>
-              <button
-                className="close-btn"
-                style={{ top: "0px" }}
-                onClick={() => {
-                  setAcadAllyProPopup(false);
-                }}
-              >
-                <RxCross2 />
-              </button>
-            </div>
-            <Image src={UpgradeAcadally} alt="PlantPopup" />
-            <h3 className="upgrade-description">
-              Achieving mastery is about to become a lot{" "}
-              <span style={{ color: "#FF8A00" }}>easier</span> with access to
-              all premium content and features.
-            </h3>
-            <div className="features-container">
-              <h3 className="features-title">With Pro, You Can:</h3>
-              <div className="feature-item">
-                <Image
-                  src={Feature1}
-                  alt="Video Icon"
-                  width={40}
-                  height={40}
-                  className="feature-icon"
-                />
-                <div className="feature-content">
-                  <h4 className="feature-title">Get Unlimited Video Access</h4>
-                  <p className="feature-description">
-                    <div
-                      className="resourceDescriptionText"
-                      style={{ display: "inline" }}
-                    >
-                      <span
-                        ref={(el) =>
-                          (iconRefs.current["videos-tooltip-1"] = el)
-                        }
-                        onClick={(e) =>
-                          handleTooltipClick("videos-tooltip-1", e)
-                        }
-                        style={{
-                          cursor: "pointer",
-                          textDecoration: "underline",
-                          color: "#949494",
-                          fontWeight: 700,
-                          marginRight: "5px",
-                        }}
-                      >
-                        {videoUrlData?.lu_name?.length} bite-sized Videos
-                      </span>
-                      
-                      {activeTooltip === "videos-tooltip-1" && (
-                        <div className="locktooltip-container-click">
-                          <div
-                            className="locktooltip-click1"
-                            ref={tooltipRef}
-                            style={{
-                              top: "15px",
-                              left: "0px",
-                              position: "absolute",
-                              zIndex: 1000,
-                            }}
-                          >
-                           
-                            <div className="locktooltip-content-video">
-                              {videoUrlData?.lu_name?.map((luName, index) => (
-                                <div className="locktooltip-row" key={index}>
-                                  <div className="locktooltip-icon">
-                                    <Image
-                                      src={lockVideoIcon}
-                                      alt="Video Icon"
-                                      width={15}
-                                      height={15}
-                                    />
-                                  </div>
-                                  <span className="locktooltip-text">
-                                    {luName && luName.length > 60
-                                      ? `${luName.substring(0, 60)}...`
-                                      : luName}
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    and
-                    
-                    <div
-                      className="resourceDescriptionText"
-                      style={{ display: "inline" }}
-                    >
-                      <span
-                        ref={(el) =>
-                          (iconRefs.current["videos-tooltip-2"] = el)
-                        }
-                        onClick={(e) =>
-                          handleTooltipClick("videos-tooltip-2", e)
-                        }
-                        style={{
-                          cursor: "pointer",
-                          textDecoration: "underline",
-                          color: "#949494",
-                          fontWeight: 700,
-                          marginLeft: "5px",
-                        }}
-                      >
-                        {videoUrlData?.topic_list?.length} long-form Videos
-                      </span>
-                     
-                      {activeTooltip === "videos-tooltip-2" && (
-                        <div className="locktooltip-container-click">
-                          <div
-                            className="locktooltip-click2"
-                            ref={tooltipRef}
-                            style={{
-                              top: "15px",
-                              right: "50px",
-                              position: "absolute",
-                              zIndex: 1000,
-                            }}
-                          >
-                            <div className="locktooltip-content-video">
-                              {videoUrlData?.topic_list?.map(
-                                (topicName, index) => (
-                                  <div className="locktooltip-row" key={index}>
-                                    <div className="locktooltip-icon">
-                                      <Image
-                                        src={lockVideoIcon}
-                                        alt="Video Icon"
-                                        width={15}
-                                        height={15}
-                                      />
-                                    </div>
-                                    <span className="locktooltip-text">
-                                      {topicName && topicName.length > 60
-                                        ? `${topicName.substring(0, 60)}...`
-                                        : topicName}
-                                    </span>
-                                  </div>
-                                )
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </p>
-                </div>
-              </div>
-              <div className="feature-item">
-                <Image
-                  src={Feature2}
-                  alt="Clock Icon"
-                  width={40}
-                  height={40}
-                  className="feature-icon"
-                />
-                <div className="feature-content">
-                  <h4 className="feature-title">Rewatch Anytime</h4>
-                  <p className="feature-description">
-                    Learn at your pace, revisit when needed
-                  </p>
-                </div>
-              </div>
-              <div className="feature-item">
-                <Image
-                  src={Feature3}
-                  alt="Brain Icon"
-                  width={40}
-                  height={40}
-                  className="feature-icon"
-                />
-                <div className="feature-content">
-                  <h4 className="feature-title">
-                    Achieve Stronger Conceptual Clarity
-                  </h4>
-                  <p className="feature-description">
-                    Visual learning that stays with you
-                  </p>
-                </div>
-              </div>
-              <div className="feature-item">
-                <Image
-                  src={Feature4}
-                  alt="Calendar Icon"
-                  width={40}
-                  height={40}
-                  className="feature-icon"
-                />
-                <div className="feature-content">
-                  <h4 className="feature-title">1-Year Validity</h4>
-                  <p className="feature-description">
-                    Continuous access throughout the school year
-                  </p>
-                </div>
-              </div>
-              <p className="terms-text">
-                By proceeding, you agree to our{" "}
-                <span className="terms-link">
-                  <Link
-                    style={{ color: "#ff8a00" }}
-                    href={"/login/term?id=1"}
-                    className="policy-link"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Terms and Conditions
-                  </Link>
-                </span>
-                .
-              </p>
-            </div>
-
-            <div className="popup-footer">
-              <button
-                className="understood-btn"
-                onClick={() => {
-                  setAcadAllyProPopup(false);
-                  setShowPlanPopup(true);
-                }}
-              >
-                Buy Now
-              </button>
-            </div>
-          </div>
-        </div>
-      )} */}
-
-      {/* {showPlanPopup && (
-        <div className="popup-overlay">
-          <div className="b2c-subscription-action">
-            <div
-              className="popup-header"
-              style={{ justifyContent: "flex-start" }}
-            >
-              <h2>Confirm Your Subscription</h2>
-              <button
-                className="close-btn"
-                onClick={() => setShowPlanPopup(false)}
-              >
-                <RxCross2 />
-              </button>
-            </div>
-            <div className="subscription-content">
-              <div className="subscription-card b2byear-card">
-              
-                <div>
-                  <p
-                    className="cardyear"
-                    style={{
-                      fontWeight: 800,
-                      marginBottom: "10px",
-                      fontSize: "16px",
-                    }}
-                  >
-                    1 Year Plan
-                  </p>
-
-                  <div className="card-right">
-                    <div
-                      className="pricing-box"
-                      style={{ textAlign: "center" }}
-                    >
-                      <div className="original-price-container">
-                        <span className="original-price">
-                          ₹{amountGrade?.data?.total_amount ?? 2000}
-                        </span>
-                        <Image
-                          src={Originalpriceline}
-                          alt="strikethrough"
-                          width={60}
-                          height={8}
-                          className="price-strikethrough-img"
-                        />
-                      </div>
-                      <div
-                        className="price-current-container"
-                        style={{ justifyContent: "center" }}
-                      >
-                        <div className="current-price">
-                          ₹{amountGrade?.data?.final_amount ?? 999}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="subscription-card-left">
-                  <div className="discount-cloud-container">
-                    <div className="cloud-background-with-image">
-                      <Image
-                        src={BlueCloud}
-                        alt="Cloud Background"
-                        width={60}
-                        height={30}
-                        className="cloud-background-img"
-                      />
-                      <div className="discount-content">
-                        <div className="discount-percentage">
-                          {amountGrade?.data?.discount_percent ?? 50}%
-                        </div>
-                        <div className="discount-text">Discount</div>
-                      </div>
-                    </div>
-                    <div className="countdown-timer">
-                      <div className="timer-box">
-                        <div className="timer-number">{timer.hours}</div>
-                      </div>
-                      <div className="timer-separator">:</div>
-                      <div className="timer-box">
-                        <div className="timer-number">{timer.minutes}</div>
-                      </div>
-                      <div className="timer-separator">:</div>
-                      <div className="timer-box">
-                        <div className="timer-number">{timer.seconds}</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="order-summary-container">
-                <h4 className="order-summary-header">Order Summary</h4>
-                <div className="order-summary-content">
-                  <div className="order-summary-item">
-                    <span className="order-item-label">Acadally Pro</span>
-                    <span className="order-item-price">
-                      Rs. {amountGrade?.data?.total_amount ?? 2000}
-                    </span>
-                  </div>
-                  <div className="order-summary-item">
-                    <span className="order-item-label">
-                      Limited Time Discount
-                    </span>
-                    <span className="order-item-price order-item-discount">
-                      -Rs. {amountGrade?.data?.discount_amount ?? 1001}
-                    </span>
-                  </div>
-                  <div className="order-summary-item">
-                    <span className="order-total-label">Total</span>
-                    <span className="order-total-price">
-                      Rs. {amountGrade?.data?.final_amount ?? 999}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="popup-footer">
-              <button
-                className="understood-btn"
-                onClick={handleVasPayNow}
-                disabled={isVasApiLoader}
-              >
-                Pay Now
-              </button>
-            </div>
-          </div>
-        </div>
-      )} */}
 
       {resourceSuccessPopUp && (
         <div className="success-popup-overlay">

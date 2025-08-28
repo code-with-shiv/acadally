@@ -1,7 +1,6 @@
 "use client";
 import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
-import { RxCross2 } from "react-icons/rx";
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import VideoTime from "../../../../public/images/studentimg/videoTime.svg";
 import Gems from "../../../../public/images/studentimg/Gems.svg";
