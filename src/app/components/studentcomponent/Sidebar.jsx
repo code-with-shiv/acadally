@@ -51,13 +51,8 @@ const Sidebar = ({
   const [decrease, setDecrease] = useState(false);
   const [increaseGems, setIncreaseGems] = useState(false); // State to control the increment for gems
   const [decreaseGems, setDecreaseGems] = useState(false); // State to control the decrement for gems
-  const [gemCount, setGemCount] = useState(1);
   const [initialCoin, setinitialCoin] = useState(0);
   const [initialGems, setinitialGems] = useState(0);
-  const [buyMoreGems, setBuyMoreGems] = useState(0);
-  const [buyStatus, setBuyStatus] = useState(true);
-  const [remainingCoinsStatus, setRemainingCoinsStatus] = useState(0);
-  const [balanceDataFetch, setBalanceDataFetch] = useState(0);
   const [studentData, setStudentData] = useState([]);
   const [newCourseid, setNewCourseid] = useState(0);
   const [notificationCount, setNotificationCount] = useState(0);
@@ -86,9 +81,6 @@ const Sidebar = ({
         }
       } catch (err) {
         console.error("Error fetching student info:", err);
-        // setError(err.message);
-      } finally {
-        // setIsLoading(false);
       }
     };
     fetchStudentInfo();
@@ -242,7 +234,7 @@ const Sidebar = ({
 
   const handleRedirect = (path) => {
     // setChapterStatus((prevKey) => (prevKey == 1 ? 0 : 1));
-    
+
     setKey((prevKey) => prevKey + 1);
     router.push(`/${path}`);
   };
@@ -253,8 +245,6 @@ const Sidebar = ({
   };
 
   useEffect(() => {
-    // setIsloader(true);
-
     const fetchNotifications = async () => {
       try {
         const response = await axiosInstance.get(

@@ -89,8 +89,6 @@ const RightSection = ({
           Number(balanceData.data.cur_coins) - review_coin
         );
       } else if (firstTimeLogin) {
-        // For first time login, subtract exactly 50
-        let valuecheck = Number(balanceData.data.cur_coins) - 50;
         newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 50);
         newGems = Math.max(0, Number(balanceData.data.cur_gems) - 50);
       } else if (todayLogin) {
@@ -213,12 +211,6 @@ const RightSection = ({
     handleBuyGem(); // Execute the logic passed as a parameter
   };
 
-  const handleProgressBack = () => {
-    router.push(
-      `student/progresschapter?chapterid=${newChapterId}&courseid=${newCourseId}`
-    );
-  };
-  
   return (
     <div className="rightSection">
       <div

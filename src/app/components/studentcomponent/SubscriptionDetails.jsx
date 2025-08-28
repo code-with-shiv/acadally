@@ -10,7 +10,6 @@ import dayjs from "dayjs"; // Make sure to install dayjs: npm install dayjs
 import Loader from "../../components/studentcomponent/Loader";
 import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import B2cseeting from "../../../../public/images/studentimg/b2cseeting_icon.svg";
-import Visalogo from "../../../../public/images/studentimg/Visa_logo.svg";
 import Down from "../../../../public/images/studentimg/down.svg";
 import FAQ from "../../../../public/images/studentimg/FeedbackFAQ.svg";
 import b2cSubscriptionActive from "../../../../public/images/studentimg/b2cSubscriptionActive.svg";
@@ -176,7 +175,6 @@ const SubscriptionDetails = ({ studentId }) => {
   }, []);
 
   const showApiError = (apiUrl, error, requestData = null) => {
-   
     let msg = `API Error: ${apiUrl}`;
     if (error?.response?.data?.message) {
       msg += `\nMessage: ${error.response.data.message}`;
@@ -234,7 +232,7 @@ const SubscriptionDetails = ({ studentId }) => {
     const fetchPlans = async () => {
       try {
         const response = await axiosInstance.get("/studentapis/get_plans");
-       
+
         setIsSubscriptionsData(response?.data?.data);
       } catch (error) {
         showApiError(`/studentapis/get_plans`, error);
@@ -403,10 +401,6 @@ const SubscriptionDetails = ({ studentId }) => {
         setOtpErrorClass(true);
       }
     } catch (error) {
-      // showApiError(`/studentapis/get_subscription_cancel`, error, {
-      //   subscription_id: userData?.subscription_id,
-      //   otp: parseInt(otp, 10),
-      // });
       setOtpError(
         error.response?.data?.message ||
           "Something went wrong. Please try again."
@@ -535,17 +529,19 @@ const SubscriptionDetails = ({ studentId }) => {
 
     // Validate "Other" field if shown
     if (selectedFeedbacks.includes("other")) {
-  const charCount = otherText.trim().length;
-  if (!otherText.trim()) {
-    setOtherTextError("This field is required.");
-    toast.error("Please fill in the 'Other' field.");
-    valid = false;
-  } else if (charCount < 20) {
-    setOtherTextError("Please enter at least 20 characters.");
-    toast.error("Please enter at least 20 characters in the 'Other' field.");
-    valid = false;
-  }
-}
+      const charCount = otherText.trim().length;
+      if (!otherText.trim()) {
+        setOtherTextError("This field is required.");
+        toast.error("Please fill in the 'Other' field.");
+        valid = false;
+      } else if (charCount < 20) {
+        setOtherTextError("Please enter at least 20 characters.");
+        toast.error(
+          "Please enter at least 20 characters in the 'Other' field."
+        );
+        valid = false;
+      }
+    }
 
     // Validate Experience field (always shown)
     const expWordCount = experienceText.trim().length;
@@ -603,7 +599,7 @@ const SubscriptionDetails = ({ studentId }) => {
           const otpResponse = await axiosInstance.get(
             "studentapis/send_my_otp"
           );
-          
+
           if (
             otpResponse &&
             otpResponse.data &&
@@ -649,7 +645,7 @@ const SubscriptionDetails = ({ studentId }) => {
     if (textareaValue.trim() !== "delete") return;
     try {
       const otpResponse = await axiosInstance.get("studentapis/send_my_otp");
-      
+
       if (otpResponse?.data && otpResponse?.data?.status == "Success") {
         setDeleteAccountmsg(false);
         setdeleteOtpSubscriptionPopup(true);
@@ -679,7 +675,7 @@ const SubscriptionDetails = ({ studentId }) => {
     const remainingSeconds = currentEnd - now;
     const remainingAmount =
       (remainingSeconds / totalSeconds) * discounted_price;
-    
+
     return Math.round(remainingAmount);
   }
 
@@ -719,62 +715,65 @@ const SubscriptionDetails = ({ studentId }) => {
         <div className="SubscriptionCurrentGreen">
           <div className="payment-card-header">
             <div className="plan-info" style={{ width: "100%" }}>
-              <h3
-                className="currentPlan"
-              >
+              <h3 className="currentPlan">
                 Current Plan
                 {userData?.cancel_at_cycle_end === false && (
-                <span className="Renews">
-                  Renews{" "}
-                  {userData.plan_name === "yearly"
-                    ? "yearly"
-                    : userData.plan_name === "half_yearly"
-                    ? "half yearly"
-                    : userData.plan_name === "quarterly"
-                    ? "quarterly"
-                    : userData.plan_name}
-                </span>
+                  <span className="Renews">
+                    Renews{" "}
+                    {userData.plan_name === "yearly"
+                      ? "yearly"
+                      : userData.plan_name === "half_yearly"
+                      ? "half yearly"
+                      : userData.plan_name === "quarterly"
+                      ? "quarterly"
+                      : userData.plan_name}
+                  </span>
                 )}
               </h3>
 
               {userData?.cancel_at_cycle_end === false && (
-              <p className="renewal-label">
-                Next renewal Date:{" "}
-                <span style={{ fontWeight: "700" }}>
-                  {userData.current_end
-                    ? new Date(
-                        (userData.current_end + 24 * 60 * 60) * 1000
-                      ).toLocaleDateString("en-GB", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                      })
-                    : "-"}
-                </span>
-              </p>
+                <p className="renewal-label">
+                  Next renewal Date:{" "}
+                  <span style={{ fontWeight: "700" }}>
+                    {userData.current_end
+                      ? new Date(
+                          (userData.current_end + 24 * 60 * 60) * 1000
+                        ).toLocaleDateString("en-GB", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })
+                      : "-"}
+                  </span>
+                </p>
               )}
             </div>
           </div>
-             {(() => {
-  const planMap = {
-    yearly: { label: "yearly", multiplier: 12, months: 12 },
-    half_yearly: { label: "half yearly", multiplier: 6, months: 6 },
-    quarterly: { label: "quarterly", multiplier: 3, months: 3 },
-    monthly: { label: "monthly", multiplier: 1, months: 1 },
-  };
-  const plan = planMap[userData?.plan_name];
-  if (!plan || !userData?.per_month) return "—";
-  const total = userData.per_month * plan.multiplier;
-  return (
-    <p>
-      ₹{userData?.discounted_price} {plan.label}
-    </p>
-  );
-})()}
+          {(() => {
+            const planMap = {
+              yearly: { label: "yearly", multiplier: 12, months: 12 },
+              half_yearly: { label: "half yearly", multiplier: 6, months: 6 },
+              quarterly: { label: "quarterly", multiplier: 3, months: 3 },
+              monthly: { label: "monthly", multiplier: 1, months: 1 },
+            };
+            const plan = planMap[userData?.plan_name];
+            if (!plan || !userData?.per_month) return "—";
+            const total = userData.per_month * plan.multiplier;
+            return (
+              <p>
+                ₹{userData?.discounted_price} {plan.label}
+              </p>
+            );
+          })()}
           {/* <p className="plan-price">₹{userData.per_month || "-"} / month</p> */}
           <div className="payment-card-body" style={{ marginTop: "20px" }}>
             <div className="payment-date">
-              <Image src={Calander} alt="Calendar Icon" width={20} height={20} />
+              <Image
+                src={Calander}
+                alt="Calendar Icon"
+                width={20}
+                height={20}
+              />
               <span className="payment-label">
                 {userData.current_start && userData.current_end
                   ? `${new Date(
@@ -1167,7 +1166,11 @@ const SubscriptionDetails = ({ studentId }) => {
                   />
                 ))}
               </div>
-              {otpError && <div className="error-message" style={{ marginTop:"4px" }}>{otpError}</div>}
+              {otpError && (
+                <div className="error-message" style={{ marginTop: "4px" }}>
+                  {otpError}
+                </div>
+              )}
             </div>
             <div className="quiz-popup-btn">
               <button
@@ -1231,7 +1234,11 @@ const SubscriptionDetails = ({ studentId }) => {
                   />
                 ))}
               </div>
-              {otpError && <div className="error-message" style={{ marginTop:"4px" }}>{otpError}</div>}
+              {otpError && (
+                <div className="error-message" style={{ marginTop: "4px" }}>
+                  {otpError}
+                </div>
+              )}
             </div>
             <div className="quiz-popup-btn">
               <button
@@ -1271,7 +1278,9 @@ const SubscriptionDetails = ({ studentId }) => {
           selectedPlan={selectedPlan}
           onSelectPlan={handlePlanSelect}
           // onPayNow={() => handlePayNow(selectedPlan, userData)}
-          onPayNow={(appliedCoupon) => handlePayNow(selectedPlan, userData, appliedCoupon)}
+          onPayNow={(appliedCoupon) =>
+            handlePayNow(selectedPlan, userData, appliedCoupon)
+          }
         />
       )}
 
@@ -1301,7 +1310,9 @@ const SubscriptionDetails = ({ studentId }) => {
           onSelectPlan={handlePlanSelect}
           // onPayNow={handlePayNowUpgrade}
           // onPayNow={() => handlePayNowUpgrade(selectedPlan)}
-          onPayNow={(appliedCoupon) => handlePayNowUpgrade(selectedPlan,appliedCoupon)}
+          onPayNow={(appliedCoupon) =>
+            handlePayNowUpgrade(selectedPlan, appliedCoupon)
+          }
           formatDate={formatDate}
           calculateRemainingAmount={calculateRemainingAmount}
         />
