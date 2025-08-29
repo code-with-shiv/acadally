@@ -123,7 +123,6 @@ const Progress = ({
   const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] =
     useState(false);
   const [planData, setPlanData] = useState(null);
-
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
@@ -463,7 +462,6 @@ const Progress = ({
             if (user?.subscription_id == null) {
               setFreeTrialBtcNew1(true);
             } else {
-              // setFreeTrialBtcNew(true);
               setIsSubscriptionEndedPopUp(true);
             }
           } else if (is_topic_submit == true) {
@@ -531,7 +529,6 @@ const Progress = ({
     const userid = localStorage.getItem("user_id");
     const key = `${userid}_${schoolId}_${chapterId}_${topicId}_Milestone`;
     localStorage.removeItem(`quizResponses_${key}`);
-
     setPopType(1);
     setSchoolIdFeedback(schoolId);
     localStorage.setItem("reward_awarded", rewardAwarded);
@@ -541,7 +538,6 @@ const Progress = ({
     setHeading("Ready to conquer your learning!");
     setSubHeading("Start this quiz to discover your understanding.");
     const totalGems = balanceData.data.cur_gems;
-
     setGems(required_gem);
     let redirectUrl = `/student/testenvironment?schoolId=${schoolId}&&chapterId=${chapterId}&courseId=${courseId}&sectionId=${sectionId}&startGems=${required_gem}&topicId=${topicId}&popupType=Milestone&home=2`;
     setTestUrl(redirectUrl);
@@ -1236,7 +1232,6 @@ const Progress = ({
                           height={30}
                         />
                       </button>
-                      {/* )} */}
                     </div>
 
                     {(item.having_PE ||

@@ -64,7 +64,7 @@ const Quiz = () => {
   const homeIdparam = searchParams.get("home");
   const statusIdparam = searchParams.get("status");
   const chapterNameParam = searchParams.get("chapterName");
-  const Topicparam = searchParams.get("topic");  
+  const Topicparam = searchParams.get("topic");
   const resourceValueparam = searchParams.get("resourceValue");
   const pagestatusparam = searchParams.get("pagestatus");
   const reviewnameparam = searchParams.get("review_name");
@@ -107,12 +107,12 @@ const Quiz = () => {
     Subjectparam,
     resourceValueparam,
   ]);
-const [selectedMedia, setSelectedMedia] = useState(null);
+  const [selectedMedia, setSelectedMedia] = useState(null);
   const handleVideoClick = () => {
     setSelectedMedia({
-      topicName:  "Learning Unit",
+      topicName: "Learning Unit",
       metadata: "Educational Video",
-      url: "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/661cd5fe7599e81ff1cbd2ee/main.mp4"
+      url: "https://video.gumlet.io/6427d70e5d9d91ad3622f92b/661cd5fe7599e81ff1cbd2ee/main.mp4",
     });
   };
   const [videoUrl, setVideoUrl] = useState("");
@@ -165,34 +165,20 @@ const [selectedMedia, setSelectedMedia] = useState(null);
       setIsLoaderApi(false);
     }
   };
-
-  // useEffect(() => {
-  //   const userid = localStorage.getItem("user_id");
-  //   const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
-  //   setQuizKey(key);
-  // }, [schoolId, topicId, chapterId, popupType]);
-
-  // // Hook for clearing quiz responses
-  // useEffect(() => {
-  //   if (quizKey) {
-  //     localStorage.removeItem(`quizResponses_${quizKey}`);
-  //   }
-  // }, [quizKey]);
-
   // Hook for fetching quiz data
   useEffect(() => {
     // if (schoolId > 0) {
-      const fetchData = async () => {
-        setLoading(true);
-        try {
-          const response = await axiosInstance.get(
-            `studentapis/r-review?rev_id=${revId}`
-          );
-          if (response.status === 200) {
-            setData(response.data);
-          }
-        } catch (err) {
-            console.log("Error fetching quiz data:", err);
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const response = await axiosInstance.get(
+          `studentapis/r-review?rev_id=${revId}`
+        );
+        if (response.status === 200) {
+          setData(response.data);
+        }
+      } catch (err) {
+        console.log("Error fetching quiz data:", err);
         //   showApiError("studentapis/review_my_attempt", err, {
         //     params: {
         //       school_id: schoolId,
@@ -203,14 +189,14 @@ const [selectedMedia, setSelectedMedia] = useState(null);
         //       topic_id: topicId,
         //     },
         //   });
-          setError(err.message);
-        } finally {
-          setLoading(false);
-        }
-      };
-      if(revId) {
-        fetchData();
+        setError(err.message);
+      } finally {
+        setLoading(false);
       }
+    };
+    if (revId) {
+      fetchData();
+    }
   }, [revId]);
 
   // Hook for fetching student info
@@ -265,47 +251,20 @@ const [selectedMedia, setSelectedMedia] = useState(null);
       setIsLoader(true);
       setShowSubmitPopup(false);
       setShowResultPopup(false);
-
-      // let redirectValue;
-      // if (popupType == "CRQ") {
-      //   redirectValue = `${chapterId}1`;
-      // } else if (popupType == "CLT") {
-      //   redirectValue = `${chapterId}0`;
-      // } else {
-      //   redirectValue = `${topicId}1`;
-      // }
-
-    //   if (homeId == 1) {
-    //     router.push(
-    //       `/student?courseId=${courseId}&chapterId=${redirectValue}&status=${status}`
-    //     );
-    //   } else if (homeId == 2) {
-    //     router.push(
-    //       `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}&status=${status}`
-    //     );
-    //   } else if (homeId == 3) {
-    //     router.push(
-    //       `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${reviewTopicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
-    //     );
-    //   } 
-    //   else {
-        router.push(
-          `/student/revisionzone?tabvalue=${revTabValue}`
-        );
-    //   }
+      router.push(`/student/revisionzone?tabvalue=${revTabValue}`);
     }
   };
 
   const handleReportClick = () => {
     setTextareaValue("");
     // Clear all checkboxes
-  setCheckboxValues({
-    typo_in_question: false,
-    wrong_answer: false,
-    image_not_visible: false,
-    mistake_in_solution: false,
-    technical_issue: false,
-  });
+    setCheckboxValues({
+      typo_in_question: false,
+      wrong_answer: false,
+      image_not_visible: false,
+      mistake_in_solution: false,
+      technical_issue: false,
+    });
     const currentQuestion = questions[currentQuestionIndex];
     setReportedQuestionId(currentQuestion.question_id);
     setShowReportPopup(true);
@@ -321,29 +280,7 @@ const [selectedMedia, setSelectedMedia] = useState(null);
     setIsLoader(true);
     setShowSubmitPopup(false);
     setShowResultPopup(false);
-    // let redirectValue;
-    // if (popupType == "CRQ") {
-    //   redirectValue = `${chapterId}1`;
-    // } else if (popupType == "CLT") {
-    //   redirectValue = `${chapterId}0`;
-    // } else {
-    //   redirectValue = `${topicId}1`;
-    // }
-    // if (homeId == 1) {
-    //   router.push(
-    //     `/student?courseId=${courseId}&chapterId=${redirectValue}&status=${status}`
-    //   );
-    // } else if (homeId == 2) {
-    //   router.push(
-    //     `/student/progresschapter?courseid=${courseId}&chapterid=${chapterId}`
-    //   );
-    // } else if (homeId == 3) {
-    //   router.push(
-    //     `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${reviewTopicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${reviewChapterName}&subjectname=${reviewSubjectName}&schoolid=${schoolId}`
-    //   );
-    // } else {
-       router.push(`/student/revisionzone?tabvalue=${revTabValue}`);
-    // }
+    router.push(`/student/revisionzone?tabvalue=${revTabValue}`);
   };
 
   const handleCheckboxChange = (key) => {
@@ -492,8 +429,7 @@ const [selectedMedia, setSelectedMedia] = useState(null);
             </div>
             <div className="quizhead-container">
               <div className="progress-info">
-                <span>
-                </span>
+                <span></span>
                 <p>{reviewName}</p>
               </div>
               <div className="chapter-info">
@@ -593,8 +529,16 @@ const [selectedMedia, setSelectedMedia] = useState(null);
                       ) : qItem.type === "image" && qItem.content ? (
                         <Image
                           src={qItem.content}
-                          width={200}
-                          height={200}
+                          width={0}
+                          height={0}
+                          sizes="100vw"
+                          style={{
+                            width: "auto", // Auto width based on natural dimensions
+                            height: "auto", // Auto height based on natural dimensions
+                            maxWidth: "300px", // Maximum width constraint
+                            maxHeight: "300px", // Maximum height constraint
+                          }}
+                          unoptimized
                           alt="Question Image"
                         />
                       ) : null}
@@ -603,8 +547,6 @@ const [selectedMedia, setSelectedMedia] = useState(null);
                 )}
               </div>
               <div className="options">
-                {/* {Object.values(questions[currentQuestionIndex]?.options)?.map(
-                (option, index) => { */}
                 {Array.isArray(questions) &&
                   questions[currentQuestionIndex] &&
                   questions[currentQuestionIndex].options &&
@@ -669,8 +611,16 @@ const [selectedMedia, setSelectedMedia] = useState(null);
                                 optionchild.content ? (
                                 <Image
                                   src={optionchild.content}
-                                  width={200}
-                                  height={200}
+                                  width={0}
+                                  height={0}
+                                  sizes="100vw"
+                                  style={{
+                                    width: "auto", // Auto width based on natural dimensions
+                                    height: "auto", // Auto height based on natural dimensions
+                                    maxWidth: "225px", // Maximum width constraint
+                                    maxHeight: "225px", // Maximum height constraint
+                                  }}
+                                  unoptimized
                                   alt="Option Image"
                                 />
                               ) : null}
@@ -689,19 +639,6 @@ const [selectedMedia, setSelectedMedia] = useState(null);
                     </span>
                     <span style={{ color: "#5E5E5E" }}>Solution</span>
                   </div>
-                  {/* <div>
-                                      <button className="enhanced-flashcard-example-video-btn"
-                                       onClick={handleVideoClick}
-                                      >
-                                        <Image
-                                          src={StdVideo}
-                                          alt="flashcard icon"
-                                          width={20}
-                                          height={20}
-                                        />
-                                        Watch Video
-                                      </button>
-                                    </div> */}
                 </div>
                 <div style={{ marginTop: "10px" }}>
                   {questions[currentQuestionIndex]?.correct_solution?.map(
@@ -739,8 +676,16 @@ const [selectedMedia, setSelectedMedia] = useState(null);
                         ) : qItem.type === "image" && qItem.content ? (
                           <Image
                             src={qItem.content}
-                            width={200}
-                            height={200}
+                            width={0}
+                            height={0}
+                            sizes="100vw"
+                            style={{
+                              width: "auto", // Auto width based on natural dimensions
+                              height: "auto", // Auto height based on natural dimensions
+                              maxWidth: "300px", // Maximum width constraint
+                              maxHeight: "300px", // Maximum height constraint
+                            }}
+                            unoptimized
                             alt="Solution Image"
                           />
                         ) : null}
@@ -988,46 +933,44 @@ const [selectedMedia, setSelectedMedia] = useState(null);
           />
         </div>
 
-         {selectedMedia && (
-                    <div className="modal-overlay">
-                      <div
-                        className="video-modal-content"
-                      >
-                        <div className="dfjs ">
-                          <h3 className=" ">Video</h3>
-                          <button
-                            className="close-btn"
-                            style={{position:'relative'}}
-                            onClick={() => setSelectedMedia(null)}
-                          >
-                            {" "}
-                            <RxCross2 />{" "}
-                          </button>
-                        </div>
-                        <p className="modalDetail">
-                          {selectedMedia.topicName} -{" "}
-                          <span>{selectedMedia.metadata}</span>
-                        </p>
-                        <div className="video-container" style={{ marginTop: "30px" }}>
-                          {selectedMedia?.url ? (
-                            <video
-                              width="100%"
-                              height="400px"
-                              controls
-                              controlsList="nodownload noremoteplayback"
-                              onContextMenu={(e) => e.preventDefault()}
-                              autoPlay={true}
-                              playsInline
-                            >
-                              <source src={selectedMedia.url} type="video/mp4" />
-                            </video>
-                          ) : (
-                            <p>No video available</p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )}
+        {selectedMedia && (
+          <div className="modal-overlay">
+            <div className="video-modal-content">
+              <div className="dfjs ">
+                <h3 className=" ">Video</h3>
+                <button
+                  className="close-btn"
+                  style={{ position: "relative" }}
+                  onClick={() => setSelectedMedia(null)}
+                >
+                  {" "}
+                  <RxCross2 />{" "}
+                </button>
+              </div>
+              <p className="modalDetail">
+                {selectedMedia.topicName} -{" "}
+                <span>{selectedMedia.metadata}</span>
+              </p>
+              <div className="video-container" style={{ marginTop: "30px" }}>
+                {selectedMedia?.url ? (
+                  <video
+                    width="100%"
+                    height="400px"
+                    controls
+                    controlsList="nodownload noremoteplayback"
+                    onContextMenu={(e) => e.preventDefault()}
+                    autoPlay={true}
+                    playsInline
+                  >
+                    <source src={selectedMedia.url} type="video/mp4" />
+                  </video>
+                ) : (
+                  <p>No video available</p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
 
         {isLoader || (loading && <Loader />)}
       </MathJaxContext>

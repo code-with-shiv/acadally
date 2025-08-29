@@ -39,7 +39,6 @@ export default function StudentWeb() {
   const [subjectError, setSubjectError] = useState(null);
   const [recallUserApi, setRecallUserApi] = useState(0);
   const [studentId, setStudentid] = useState(0);
-
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
@@ -189,7 +188,6 @@ export default function StudentWeb() {
       setIncreaseGems(gemCount);
       setIncrease(false);
       setReCallCoins((prevCoin) => (prevCoin === 1 ? 0 : 1));
-      // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       return response.data;
     } catch (error) {
       setIsPopupOpenBuy(false);

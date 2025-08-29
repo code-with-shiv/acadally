@@ -212,7 +212,8 @@
 
 .hover-image1,
 .hover-image2,
-.hover-image3 {
+.hover-image3,
+.hover-image4{   
     width: 25px;
     height: auto;
     transition: all 0.3s ease;
