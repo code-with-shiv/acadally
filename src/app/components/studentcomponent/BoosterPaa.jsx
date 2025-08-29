@@ -16,11 +16,8 @@ const BoosterPaa = ({
   startpaaValue,
   resourceValue,
   pageStatus,
-  luId
+  luId,
 }) => {
-  const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
-  const [showSubmitPopup, setShowSubmitPopup] = useState(false);
-  const [videoUrl, setVideoUrl] = useState("");
   const [isLoader, setIsloader] = useState(false);
   const [path, setPath] = useState(2);
   const [paaData, setPaaData] = useState([]);
@@ -42,28 +39,20 @@ const BoosterPaa = ({
     }
   }, []);
 
-  const handleJourney = () => {
-    setIsloader(true);
-    if (homeId == 1) {
-      router.push(
-        `/student?chapterId=${paaData?.data?.topic_id}0&courseId=${paaData?.data?.course_id}`
-      );
-    } else if (homeId == 2) {
-      router.push(
-        `/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}`
-      );
-    } else {
-      router.push(`/student/`);
-    }
-  };
-
   const PaaReview = () => {
     setIsloader(true);
-    const url = `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
+    const url = `/student/boosterreview?booster_key=${
+      paaData?.data?.booster_key
+    }&chapterid=${paaData?.data?.chapter_id}&sectionid=${
+      paaData?.data?.section_id
+    }&courseid=${paaData?.data?.course_id}&topicid=${
+      paaData?.data?.topic_id
+    }&version=${
+      paaData?.data?.version
+    }&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${
+      luId ? `&lu_id=${luId}` : ""
+    }`;
     router.push(url);
-    // router.push(
-    //   `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-    // );
   };
   const startPaaTest = async () => {
     setIsloader(true);

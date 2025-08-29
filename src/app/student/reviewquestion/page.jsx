@@ -480,8 +480,17 @@ const ReviewQuestion = () => {
                         ) : qItem.type == "image" && qItem.content ? (
                           <Image
                             src={qItem.content}
-                            width={200}
-                            height={200}
+                            width={0}
+                            height={0}
+                            sizes="100vw"
+                            style={{
+                              width: "auto", // Auto width based on natural dimensions
+                              height: "auto", // Auto height based on natural dimensions
+                              maxWidth: "300px", // Maximum width constraint
+                              maxHeight: "300px", // Maximum height constraint
+                              
+                            }}                            
+                            unoptimized
                             alt="Question Image"
                           />
                         ) : null}
@@ -560,8 +569,17 @@ const ReviewQuestion = () => {
                                   optionchild.content ? (
                                   <Image
                                     src={optionchild.content}
-                                    width={200}
-                                    height={200}
+                                    width={0}
+                            height={0}
+                            sizes="100vw"
+                            style={{
+                              width: "auto", // Auto width based on natural dimensions
+                              height: "auto", // Auto height based on natural dimensions
+                              maxWidth: "225px", // Maximum width constraint
+                              maxHeight: "225px", // Maximum height constraint
+                              
+                            }}                            
+                            unoptimized
                                     alt="Option Image"
                                   />
                                 ) : null}
@@ -619,8 +637,17 @@ const ReviewQuestion = () => {
                         ) : qItem.type === "image" && qItem.content ? (
                           <Image
                             src={qItem.content}
-                            width={200}
-                            height={200}
+                           width={0}
+                            height={0}
+                            sizes="100vw"
+                            style={{
+                              width: "auto", // Auto width based on natural dimensions
+                              height: "auto", // Auto height based on natural dimensions
+                              maxWidth: "300px", // Maximum width constraint
+                              maxHeight: "300px", // Maximum height constraint
+                              
+                            }}                            
+                            unoptimized
                             alt="Solution Image"
                           />
                         ) : null}

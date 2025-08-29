@@ -1,4 +1,3 @@
-// Place this inside SubscriptionDetails.jsx (or a shared modal file)
 import React from "react";
 import Image from "next/image";
 import { RxCross2 } from "react-icons/rx";
@@ -17,11 +16,20 @@ const SubscriptionSuccessPopup = ({
       <div className="b2c-upgrade-subscription">
         <div className="popup-header">
           <h2></h2>
-          <button className="close-btn" style={{ top: "0px" }} onClick={onClose}>
+          <button
+            className="close-btn"
+            style={{ top: "0px" }}
+            onClick={onClose}
+          >
             <RxCross2 />
           </button>
         </div>
-        <Image src={B2cpopupOptionCheck} alt="Success" width={100} height={100} />
+        <Image
+          src={B2cpopupOptionCheck}
+          alt="Success"
+          width={100}
+          height={100}
+        />
         <div className="popup-content" style={{ marginTop: "20px" }}>
           <h3
             style={{
@@ -43,8 +51,17 @@ const SubscriptionSuccessPopup = ({
             className={`subscription-card ${plan.name.replace("_", "-")}-card`}
             style={{ padding: "20px" }}
           >
-            <div className="subscription-card-left" style={{ width: "100%", color: "#fff" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div
+              className="subscription-card-left"
+              style={{ width: "100%", color: "#fff" }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
                 <h3>{plan.title}</h3>
                 <span
                   style={{
@@ -58,50 +75,44 @@ const SubscriptionSuccessPopup = ({
                   Active
                 </span>
               </div>
-              {/* {plan.config?.duration_months} Months */}
-              {/* <p className="duration" style={{ color: "#fff" }}>
-                
-                12 Months (24 Aug 2025 - 24 Oct 2025)
-              </p> */}
               <p className="duration" style={{ color: "#fff" }}>
-  {plan.config?.duration_months} Months (
-    {plan.created_at
-      ? dayjs.unix(plan.created_at).format("DD MMM YYYY")
-      : "-"}
-    {" - "}
-    {plan.created_at && plan.config?.duration_months
-      ? dayjs.unix(plan.created_at).add(plan.config.duration_months, "month").format("DD MMM YYYY")
-      : "-"}
-  )
-</p>
-         <p className="savings" style={{ color: "#fff", textAlign: "right" }}>
-          Next Billing on :{" "}
-          {plan.next_billing_date
-            ? dayjs(plan.next_billing_date).add(1, "day").format("DD MMM YYYY")
-            : plan.created_at && plan.config?.duration_months
-              ? dayjs.unix(plan.created_at).add(plan.config.duration_months, "month").add(1, "day").format("DD MMM YYYY")
-              : "-"}
-        </p>
-                              {/* <p className="savings" style={{ color: "#fff", textAlign: "right" }}>
-
-                                Next Billing on : 24th Sept 2026
-                                {/* You save
-                                <span className="percentage">
-                                  {" "}
-                                  ₹{plan.config?.original_price - plan.config?.discounted_price} (
-                                  {Math.round(
-                                    ((plan.config?.original_price - plan.config?.discounted_price) /
-                                      plan.config?.original_price) *
-                                      100
-                                  )}
-                                  % off)
-                                </span> */}
-                              {/* </p> */} 
+                {plan.config?.duration_months} Months (
+                {plan.created_at
+                  ? dayjs.unix(plan.created_at).format("DD MMM YYYY")
+                  : "-"}
+                {" - "}
+                {plan.created_at && plan.config?.duration_months
+                  ? dayjs
+                      .unix(plan.created_at)
+                      .add(plan.config.duration_months, "month")
+                      .format("DD MMM YYYY")
+                  : "-"}
+                )
+              </p>
+              <p
+                className="savings"
+                style={{ color: "#fff", textAlign: "right" }}
+              >
+                Next Billing on :{" "}
+                {plan.next_billing_date
+                  ? dayjs(plan.next_billing_date)
+                      .add(1, "day")
+                      .format("DD MMM YYYY")
+                  : plan.created_at && plan.config?.duration_months
+                  ? dayjs
+                      .unix(plan.created_at)
+                      .add(plan.config.duration_months, "month")
+                      .add(1, "day")
+                      .format("DD MMM YYYY")
+                  : "-"}
+              </p>
             </div>
           </div>
           <div className="popup-content" style={{ marginTop: "0px" }}>
             <p>You now have access for</p>
-            <h3 style={{ color: "#FF8A00", fontWeight: "700", margin: "10px 0" }}>
+            <h3
+              style={{ color: "#FF8A00", fontWeight: "700", margin: "10px 0" }}
+            >
               {plan.config?.duration_months} months
             </h3>
           </div>

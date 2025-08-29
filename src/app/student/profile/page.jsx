@@ -293,7 +293,7 @@ export default function StudentWeb() {
           isSidebarCollapsed ? "collapsed" : ""
         }`}
       >
-        <ProfilePage subjectData={subjectData} studentId={studentId}/>
+        <ProfilePage subjectData={subjectData} studentId={studentId} />
       </div>
 
       {showErrorPopup && (

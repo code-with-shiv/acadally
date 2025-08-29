@@ -17,7 +17,7 @@ export default function Paa() {
   const [pageStatus, setPageStatus] = useState("");
   const pagestatusparam = searchParams.get("pagestatus");
   const lu_idparam = searchParams.get("lu_id");
-          const [luId, setsetluId] = useState(0);
+  const [luId, setsetluId] = useState(0);
   const [resourceValue, setResourceValue] = useState(0);
   const [userData, setUserData] = useState([]);
   useEffect(() => {

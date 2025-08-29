@@ -1,56 +1,62 @@
-import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
-import { RxCross2 } from 'react-icons/rx';
+import React, { useEffect, useState } from "react";
+import Image from "next/image";
+import { RxCross2 } from "react-icons/rx";
 import Originalpriceline from "../../../../../public/images/studentimg/originalpriceline.svg";
 import BlueCloud from "../../../../../public/images/studentimg/blueCloud.svg";
-import { getAmountByGrade } from '../../../components/studentcomponent/studentapi/studentapis';
+import { getAmountByGrade } from "../../../components/studentcomponent/studentapi/studentapis";
 
 const ShowPlanPopupVas = ({
   open,
   onClose,
   handleVasPayNow,
-  isVasApiLoader
+  isVasApiLoader,
 }) => {
-     const [timer, setTimer] = useState({
-  hours: "00",
-  minutes: "00",
-  seconds: "00",
-});
-const [amountGrade, setAmountGrade] = useState(null);
-useEffect(() => {
-  if (open) {
-    const fetchAmount = async () => {
-      try {
-        const response = await getAmountByGrade();
-        setAmountGrade(response);
-      } catch (error) {
-        // showApiError(`/studentapis/get_amount_by_grade`, error);
-      }
+  const [timer, setTimer] = useState({
+    hours: "00",
+    minutes: "00",
+    seconds: "00",
+  });
+  const [amountGrade, setAmountGrade] = useState(null);
+  useEffect(() => {
+    if (open) {
+      const fetchAmount = async () => {
+        try {
+          const response = await getAmountByGrade();
+          setAmountGrade(response);
+        } catch (error) {
+          // showApiError(`/studentapis/get_amount_by_grade`, error);
+        }
+      };
+      fetchAmount();
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const updateTimer = () => {
+      const now = new Date();
+      const tomorrow = new Date();
+      tomorrow.setHours(24, 0, 0, 0); // next midnight
+      const diff = tomorrow - now;
+
+      const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(
+        2,
+        "0"
+      );
+      const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(
+        2,
+        "0"
+      );
+      const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+
+      setTimer({ hours, minutes, seconds });
     };
-    fetchAmount();
-  }
-}, [open]);
 
-useEffect(() => {
-  if (!open) return;
-
-  const updateTimer = () => {
-    const now = new Date();
-    const tomorrow = new Date();
-    tomorrow.setHours(24, 0, 0, 0); // next midnight
-    const diff = tomorrow - now;
-
-    const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, "0");
-    const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, "0");
-    const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
-
-    setTimer({ hours, minutes, seconds });
-  };
-
-  updateTimer();
-  const interval = setInterval(updateTimer, 1000);
-  return () => clearInterval(interval);
-}, [open]);
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
+  }, [open]);
 
   if (!open) return null;
 
@@ -66,11 +72,16 @@ useEffect(() => {
         <div className="subscription-content">
           <div className="subscription-card b2byear-card">
             <div>
-              <p className="cardyear" style={{
-                fontWeight: 800,
-                marginBottom: '10px',
-                fontSize: '16px'
-              }}>1 Year Plan</p>
+              <p
+                className="cardyear"
+                style={{
+                  fontWeight: 800,
+                  marginBottom: "10px",
+                  fontSize: "16px",
+                }}
+              >
+                1 Year Plan
+              </p>
               <div className="card-right">
                 <div className="pricing-box" style={{ textAlign: "center" }}>
                   <div className="original-price-container">
@@ -85,7 +96,10 @@ useEffect(() => {
                       className="price-strikethrough-img"
                     />
                   </div>
-                  <div className="price-current-container" style={{ justifyContent: "center" }}>
+                  <div
+                    className="price-current-container"
+                    style={{ justifyContent: "center" }}
+                  >
                     <div className="current-price">
                       ₹{amountGrade?.data?.final_amount ?? 999}
                     </div>

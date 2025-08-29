@@ -41,7 +41,7 @@ export default function StudentWeb() {
   const [studentId, setStudentid] = useState(0);
   const [recallUserApi, setRecallUserApi] = useState(0);
   const [notifications, setNotifications] = useState([]);
- const [userData, setUserData] = useState([]);
+  const [userData, setUserData] = useState([]);
   useEffect(() => {
     const fetchUserDetails = async () => {
       try {

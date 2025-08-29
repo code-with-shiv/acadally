@@ -121,7 +121,7 @@ const Quiz = () => {
     technical_issue: false,
   });
   const [textareaValue, setTextareaValue] = useState("");
- const [showCorrect, setShowCorrect] = useState(false);
+  const [showCorrect, setShowCorrect] = useState(false);
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
@@ -360,20 +360,19 @@ const Quiz = () => {
   //   setQuizKey(key);
   // }, [schoolId, topicId, chapterId, popupType]);
 
-
   useEffect(() => {
-  const userid = localStorage.getItem("user_id");
-  if (
-    userid &&
-    Number(schoolId) > 0 &&
-    Number(chapterId) > 0 &&
-    // Number(topicId) > 0 &&
-    popupType
-  ) {
-    const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
-    setQuizKey(key);
-  }
-}, [schoolId, topicId, chapterId, popupType]);
+    const userid = localStorage.getItem("user_id");
+    if (
+      userid &&
+      Number(schoolId) > 0 &&
+      Number(chapterId) > 0 &&
+      // Number(topicId) > 0 &&
+      popupType
+    ) {
+      const key = `${userid}_${schoolId}_${chapterId}_${topicId}_${popupType}`;
+      setQuizKey(key);
+    }
+  }, [schoolId, topicId, chapterId, popupType]);
 
   if (typeof window !== "undefined") {
     const point = localStorage.getItem("reward_awarded");
@@ -449,7 +448,7 @@ const Quiz = () => {
               options,
               answer,
               is_latex,
-              correct_answer = null
+              correct_answer = null,
             } = questionsvalue;
             const optionsArray = Object.values(options).map((opt) => opt);
             return {
@@ -460,7 +459,10 @@ const Quiz = () => {
               is_latex: is_latex,
               options: optionsArray,
               answer: answer, // Modify logic as needed
-              ...(API_BASE_URL && API_BASE_URL.includes("demo") && { correct_answer: correct_answer })
+              ...(API_BASE_URL &&
+                API_BASE_URL.includes("demo") && {
+                  correct_answer: correct_answer,
+                }),
             };
           });
         };
@@ -477,10 +479,12 @@ const Quiz = () => {
           `quizResponses_${quizKey}`
         );
         if (!storedResponses || storedResponses.length < 1) {
-
           if (quizKey && quizKey !== "0") {
-  localStorage.setItem(`quizResponses_${quizKey}`, JSON.stringify(extractedData));
-}
+            localStorage.setItem(
+              `quizResponses_${quizKey}`,
+              JSON.stringify(extractedData)
+            );
+          }
           // localStorage.setItem(
           //   `quizResponses_${quizKey}`,
           //   JSON.stringify(extractedData)
@@ -779,8 +783,11 @@ const Quiz = () => {
       }
       // Persist updated responses to localStorage
       if (quizKey && quizKey !== "0") {
-  localStorage.setItem(`quizResponses_${quizKey}`, JSON.stringify(updatedResponses));
-}
+        localStorage.setItem(
+          `quizResponses_${quizKey}`,
+          JSON.stringify(updatedResponses)
+        );
+      }
       // localStorage.setItem(
       //   `quizResponses_${quizKey}`,
       //   JSON.stringify(updatedResponses)
@@ -869,8 +876,8 @@ const Quiz = () => {
   };
 
   useEffect(() => {
-  setShowCorrect(false);
-}, [currentQuestionIndex]);
+    setShowCorrect(false);
+  }, [currentQuestionIndex]);
 
   const handleReportClick = () => {
     const currentQuestion = questions[currentQuestionIndex];
@@ -1037,22 +1044,38 @@ const Quiz = () => {
                   <FiFlag style={{ color: "#FD6845" }} /> Report
                 </span>
 
-              {API_BASE_URL && API_BASE_URL.includes("demo") && (
-                <>
-                <span style={{ cursor: "pointer", marginLeft: "5px" }} onClick={() => setShowCorrect((prev) => !prev)}>
-                 {showCorrect ? <FaEye /> : <FaEyeSlash />}
-              </span>              
-          {showCorrect && (
-            <div className="correct-answer-box" style={{ color: "#2FAB79", fontWeight: "bold" , fontSize: "14px" , textAlign: "center" , padding: "5px", border: "1px solid #00A763", borderRadius: "5px"}}>
-              {questions[currentQuestionIndex]?.correct_answer !== undefined
-                ? String.fromCharCode(65 + questions[currentQuestionIndex]?.correct_answer)
-                : "N/A"}
-            </div>
-          )}
-          </>
-        )}
-          
-
+                {API_BASE_URL && API_BASE_URL.includes("demo") && (
+                  <>
+                    <span
+                      style={{ cursor: "pointer", marginLeft: "5px" }}
+                      onClick={() => setShowCorrect((prev) => !prev)}
+                    >
+                      {showCorrect ? <FaEye /> : <FaEyeSlash />}
+                    </span>
+                    {showCorrect && (
+                      <div
+                        className="correct-answer-box"
+                        style={{
+                          color: "#2FAB79",
+                          fontWeight: "bold",
+                          fontSize: "14px",
+                          textAlign: "center",
+                          padding: "5px",
+                          border: "1px solid #00A763",
+                          borderRadius: "5px",
+                        }}
+                      >
+                        {questions[currentQuestionIndex]?.correct_answer !==
+                        undefined
+                          ? String.fromCharCode(
+                              65 +
+                                questions[currentQuestionIndex]?.correct_answer
+                            )
+                          : "N/A"}
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             </div>
 
@@ -1084,9 +1107,17 @@ const Quiz = () => {
                         ) : qItem.type == "image" && qItem.content ? (
                           <Image
                             src={qItem.content}
-                            width={200}
-                            height={200}
-                            style={{ marginTop: "20px" }}
+                            width={0}
+                            height={0}
+                            sizes="100vw"
+                            style={{
+                              width: "auto", // Auto width based on natural dimensions
+                              height: "auto", // Auto height based on natural dimensions
+                              maxWidth: "300px", // Maximum width constraint
+                              maxHeight: "300px", // Maximum height constraint
+                              marginTop: "20px",
+                            }}
+                            unoptimized
                             alt="Question Image"
                           />
                         ) : null}
@@ -1168,8 +1199,16 @@ const Quiz = () => {
                               optionchild.content ? (
                               <Image
                                 src={optionchild.content}
-                                width={200}
-                                height={200}
+                                width={0}
+                                height={0}
+                                sizes="100vw"
+                                style={{
+                                  width: "auto", // Auto width based on natural dimensions
+                                  height: "auto", // Auto height based on natural dimensions
+                                  maxWidth: "225px", // Maximum width constraint
+                                  maxHeight: "225px", // Maximum height constraint
+                                }}
+                                unoptimized
                                 alt="Option Image"
                               />
                             ) : null}

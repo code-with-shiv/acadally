@@ -17,7 +17,7 @@ import reviewflashcard from "../../../../public/images/studentimg/reviewflashcar
 import NewRevisionAdd from "../../../../public/images/studentimg/newRevisionAdd.svg";
 import { useRouter, useSearchParams } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
-import { FaPlay, FaPlus, FaChevronRight, FaPause } from "react-icons/fa";
+import { FaChevronRight, FaPause } from "react-icons/fa";
 import FlashcardApp from "../../components/studentcomponent/FlashcardApp";
 import NoRevision from "../../../../public/images/studentimg/NoRevision.svg";
 import axiosInstance from "../../auth";
@@ -29,9 +29,9 @@ import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/Su
 import { useSubscriptionPayment } from "../../components/studentcomponent/studentapi/useSubscriptionPayment";
 import SubscriptionPopup from "./modal/SubscriptionPopup";
 import moengage from "@moengage/web-sdk";
-import UnlockVideoPopup from '../../components/studentcomponent/modal/UnlockVideoPopup';
-import AcadallyProPopup from '../../components/studentcomponent/modal/AcadallyProPopup';
-import ShowPlanPopupVas from '../../components/studentcomponent/modal/ShowPlanPopupVas';
+import UnlockVideoPopup from "../../components/studentcomponent/modal/UnlockVideoPopup";
+import AcadallyProPopup from "../../components/studentcomponent/modal/AcadallyProPopup";
+import ShowPlanPopupVas from "../../components/studentcomponent/modal/ShowPlanPopupVas";
 const RevisionZone = ({
   userData,
   myRevisionTests,
@@ -72,24 +72,23 @@ const RevisionZone = ({
   const [reCallUserData, setReCallUserData] = useState(0);
   const [planData, setPlanData] = useState(null);
   const [selectedPlan, setSelectedPlan] = useState("yearly");
-
-    const resourcesuccessPopupRef = useRef(null);
+  const resourcesuccessPopupRef = useRef(null);
   useEffect(() => {
-      function handleClickOutside(event) {
-        if (
-          resourcesuccessPopupRef.current &&
-          !resourcesuccessPopupRef.current.contains(event.target)
-        ) {
-          setResourceSuccessPopUp(false);
-        }
+    function handleClickOutside(event) {
+      if (
+        resourcesuccessPopupRef.current &&
+        !resourcesuccessPopupRef.current.contains(event.target)
+      ) {
+        setResourceSuccessPopUp(false);
       }
-      if (resourceSuccessPopUp) {
-        document.addEventListener("mousedown", handleClickOutside);
-      }
-      return () => {
-        document.removeEventListener("mousedown", handleClickOutside);
-      };
-    }, [resourceSuccessPopUp]);
+    }
+    if (resourceSuccessPopUp) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [resourceSuccessPopUp]);
 
   useEffect(() => {
     // Set active tab based on revTabValue prop
@@ -139,7 +138,6 @@ const RevisionZone = ({
 
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
-
       moengage.track_event("subscription_successful", {
         user_id: userData?.student_id || "",
         platform: "Web",
@@ -233,8 +231,6 @@ const RevisionZone = ({
       } else {
         setIsSubscriptionEndedPopUp(true);
       }
-
-      // setIsSubscriptionsPopup(true);
       return; // Exit early, don't proceed with test creation
     }
     setShowCreatePopup(true);
@@ -342,7 +338,6 @@ const RevisionZone = ({
         return RevisionStart; // Start Test - new test
       }
     }
-
     // Fallback for legacy status-based logic (if still needed)
     return RevisionReview; // Default fallback
   };
@@ -582,128 +577,119 @@ const RevisionZone = ({
         <div className="revision-tests-container">
           {userData?.is_b2c === true ? (
             myRevisionTests.length > 0 ? (
-              myRevisionTests.map(
-                (test) => (
-                  (
-                    <div key={test.rev_id} className="revision-test-card">
-                      <div>
-                        <div className="revision-test-header">
-                          <Image
-                            src={getRevisionIcon(
-                              test.is_open,
-                              test.session_status
-                            )}
-                            alt="Revision Icon"
-                            className="revision-header-icon"
-                          />
-                          <div className="revision-test-info">
-                            <h3 className="revision-test-title">
-                              {test.test_name}
-                            </h3>
-                            <p className="revision-test-subtitle">
-                              {test.is_open == false ||
-                              test.session_status == "active"
-                                ? `Assigned on: ${formatDate(test.assigned_at)}`
-                                : `Submitted on: ${formatDate(
-                                    test.assigned_at
-                                  )}`}
-                            </p>
-                          </div>
-                          {/* Conditional rendering based on status */}
-                          {(test.is_open == true && test.session_status == "completed") && (
-                              <>
-                                <div className="revision-accuracy-percentage">
-                                  <span className="revision-accuracy-percentage-txt">
-                                    {test.total_questions > 0
-                                      ? Math.round(
-                                          (test.total_correct /
-                                            test.total_questions) *
-                                            100
-                                        )
-                                      : 0}
-                                    %
-                                  </span>
-                                  <p
-                                    style={{
-                                      fontSize: "12px",
-                                      color: "#7CB342",
-                                      fontWeight: "600",
-                                      margin: "0",
-                                    }}
-                                  >
-                                    Accuracy
-                                  </p>
-                                </div>
-                                <div
-                                  className="revision-accuracy-percentage-openflashcard"
-                                  style={{ cursor: "pointer" }}
-                                  onClick={() => {
-                                    // Open flashcard for completed test
-                                    const chapterData = chapterList.find(
-                                      (ch) =>
-                                        ch.chapter_id === test.chapter_ids[0]
-                                    );
-                                    const courseId = chapterData?.course_id;
-                                    const sectionId = chapterData?.section_id;
-                                    const chapterIdsString =
-                                      test.chapter_ids.join(",");
-                                    const subjectName =
-                                      chapterData?.subject_name || "";
-
-                                    fetchRevisionFeedback(
-                                      courseId,
-                                      sectionId,
-                                      test.rev_id,
-                                      test.test_name,
-                                      subjectName,
-                                      chapterIdsString,
-                                      "review"
-                                    );
-                                  }}
-                                >
-                                  <Image
-                                    src={reviewflashcard}
-                                    width={40}
-                                    height={40}
-                                  />
-                                </div>
-                              </>
-                            )}
-                          {test.is_open == true &&
-                            test.session_status == "active" && (
-                              <button className="revision-play-icon">
-                                <FaPause />
-                              </button>
-                            )}
-                        </div>
-                        <div className="revision-topics-list">
-                          {test.chapter_names.map((topic, index) => (
-                            <div key={index} className="revision-topic-item">
-                              <Image
-                                src={RaiseBook}
-                                alt="Raise Book Icon"
-                                className="revision-topic-icon"
-                              />
-                              <span>{topic}</span>
+              myRevisionTests.map((test) => (
+                <div key={test.rev_id} className="revision-test-card">
+                  <div>
+                    <div className="revision-test-header">
+                      <Image
+                        src={getRevisionIcon(test.is_open, test.session_status)}
+                        alt="Revision Icon"
+                        className="revision-header-icon"
+                      />
+                      <div className="revision-test-info">
+                        <h3 className="revision-test-title">
+                          {test.test_name}
+                        </h3>
+                        <p className="revision-test-subtitle">
+                          {test.is_open == false ||
+                          test.session_status == "active"
+                            ? `Assigned on: ${formatDate(test.assigned_at)}`
+                            : `Submitted on: ${formatDate(test.assigned_at)}`}
+                        </p>
+                      </div>
+                      {/* Conditional rendering based on status */}
+                      {test.is_open == true &&
+                        test.session_status == "completed" && (
+                          <>
+                            <div className="revision-accuracy-percentage">
+                              <span className="revision-accuracy-percentage-txt">
+                                {test.total_questions > 0
+                                  ? Math.round(
+                                      (test.total_correct /
+                                        test.total_questions) *
+                                        100
+                                    )
+                                  : 0}
+                                %
+                              </span>
+                              <p
+                                style={{
+                                  fontSize: "12px",
+                                  color: "#7CB342",
+                                  fontWeight: "600",
+                                  margin: "0",
+                                }}
+                              >
+                                Accuracy
+                              </p>
                             </div>
-                          ))}
-                        </div>
-                      </div>
+                            <div
+                              className="revision-accuracy-percentage-openflashcard"
+                              style={{ cursor: "pointer" }}
+                              onClick={() => {
+                                // Open flashcard for completed test
+                                const chapterData = chapterList.find(
+                                  (ch) => ch.chapter_id === test.chapter_ids[0]
+                                );
+                                const courseId = chapterData?.course_id;
+                                const sectionId = chapterData?.section_id;
+                                const chapterIdsString =
+                                  test.chapter_ids.join(",");
+                                const subjectName =
+                                  chapterData?.subject_name || "";
 
-                      <div className="revision-action-buttons">
-                        {getActionButtons(
-                          test.is_open,
-                          test.session_status,
-                          test.rev_id,
-                          test.chapter_ids[0],
-                          test.test_name,
-                          test.chapter_ids
+                                fetchRevisionFeedback(
+                                  courseId,
+                                  sectionId,
+                                  test.rev_id,
+                                  test.test_name,
+                                  subjectName,
+                                  chapterIdsString,
+                                  "review"
+                                );
+                              }}
+                            >
+                              <Image
+                                src={reviewflashcard}
+                                width={40}
+                                height={40}
+                              />
+                            </div>
+                          </>
                         )}
-                      </div>
+                      {test.is_open == true &&
+                        test.session_status == "active" && (
+                          <button className="revision-play-icon">
+                            <FaPause />
+                          </button>
+                        )}
                     </div>
-                  )
-                )
-              )
+                    <div className="revision-topics-list">
+                      {test.chapter_names.map((topic, index) => (
+                        <div key={index} className="revision-topic-item">
+                          <Image
+                            src={RaiseBook}
+                            alt="Raise Book Icon"
+                            className="revision-topic-icon"
+                          />
+                          <span>{topic}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="revision-action-buttons">
+                    {getActionButtons(
+                      test.is_open,
+                      test.session_status,
+                      test.rev_id,
+                      test.chapter_ids[0],
+                      test.test_name,
+                      test.chapter_ids
+                    )}
+                  </div>
+                </div>
+              ))
             ) : (
               <div className="revision-empty-state">
                 <div className="progress-chapter-static">
@@ -750,66 +736,66 @@ const RevisionZone = ({
                         </p>
                       </div>
 
-                          {(test.is_open == true && test.session_status == "completed") && (
-                              <>
-                                <div className="revision-accuracy-percentage">
-                                  <span className="revision-accuracy-percentage-txt">
-                                    {test.total_questions > 0
-                                      ? Math.round(
-                                          (test.total_correct /
-                                            test.total_questions) *
-                                            100
-                                        )
-                                      : 0}
-                                    %
-                                  </span>
-                                  <p
-                                    style={{
-                                      fontSize: "12px",
-                                      color: "#7CB342",
-                                      fontWeight: "600",
-                                      margin: "0",
-                                    }}
-                                  >
-                                    Accuracy
-                                  </p>
-                                </div>
+                      {test.is_open == true &&
+                        test.session_status == "completed" && (
+                          <>
+                            <div className="revision-accuracy-percentage">
+                              <span className="revision-accuracy-percentage-txt">
+                                {test.total_questions > 0
+                                  ? Math.round(
+                                      (test.total_correct /
+                                        test.total_questions) *
+                                        100
+                                    )
+                                  : 0}
+                                %
+                              </span>
+                              <p
+                                style={{
+                                  fontSize: "12px",
+                                  color: "#7CB342",
+                                  fontWeight: "600",
+                                  margin: "0",
+                                }}
+                              >
+                                Accuracy
+                              </p>
+                            </div>
 
-                                <div
-                                  className="revision-accuracy-percentage-openflashcard"
-                                  style={{ cursor: "pointer" }}
-                                  onClick={() => {
-                                    // Open flashcard for completed test
-                                    const chapterData = chapterList.find(
-                                      (ch) =>
-                                        ch.chapter_id === test.chapter_ids[0]
-                                    );
-                                    const courseId = chapterData?.course_id;
-                                    const sectionId = chapterData?.section_id;
-                                    const chapterIdsString =
-                                      test.chapter_ids.join(",");
-                                    const subjectName =
-                                      chapterData?.subject_name || "";
+                            <div
+                              className="revision-accuracy-percentage-openflashcard"
+                              style={{ cursor: "pointer" }}
+                              onClick={() => {
+                                // Open flashcard for completed test
+                                const chapterData = chapterList.find(
+                                  (ch) => ch.chapter_id === test.chapter_ids[0]
+                                );
+                                const courseId = chapterData?.course_id;
+                                const sectionId = chapterData?.section_id;
+                                const chapterIdsString =
+                                  test.chapter_ids.join(",");
+                                const subjectName =
+                                  chapterData?.subject_name || "";
 
-                                    fetchRevisionFeedback(
-                                      courseId,
-                                      sectionId,
-                                      test.rev_id,
-                                      test.test_name,
-                                      subjectName,
-                                      chapterIdsString,
-                                      "review"
-                                    );
-                                  }}
-                                >
-                                  <Image
-                                    src={reviewflashcard}
-                                    width={40}
-                                    height={40}
-                                  />
-                                </div>
-                              </>
-                            )}
+                                fetchRevisionFeedback(
+                                  courseId,
+                                  sectionId,
+                                  test.rev_id,
+                                  test.test_name,
+                                  subjectName,
+                                  chapterIdsString,
+                                  "review"
+                                );
+                              }}
+                            >
+                              <Image
+                                src={reviewflashcard}
+                                width={40}
+                                height={40}
+                              />
+                            </div>
+                          </>
+                        )}
 
                       {test.is_open === true &&
                         test.session_status == "active" && (
@@ -869,11 +855,13 @@ const RevisionZone = ({
                     <p>
                       Currently there are no revision tests assigned by your
                       teacher.
-                      </p>
-                      <p>
+                    </p>
+                    <p>
                       Hop over to{" "}
-                      <span className="highlight" style={{fontWeight:"700"}}>My Revision</span> to create
-                      your own test and start revising!
+                      <span className="highlight" style={{ fontWeight: "700" }}>
+                        My Revision
+                      </span>{" "}
+                      to create your own test and start revising!
                     </p>
                   </div>
                 </div>
@@ -900,66 +888,66 @@ const RevisionZone = ({
                       </p>
                     </div>
 
-                      {(test.is_open == true && test.session_status == "completed") && (
-                              <>
-                                <div className="revision-accuracy-percentage">
-                                  <span className="revision-accuracy-percentage-txt">
-                                    {test.total_questions > 0
-                                      ? Math.round(
-                                          (test.total_correct /
-                                            test.total_questions) *
-                                            100
-                                        )
-                                      : 0}
-                                    %
-                                  </span>
-                                  <p
-                                    style={{
-                                      fontSize: "12px",
-                                      color: "#7CB342",
-                                      fontWeight: "600",
-                                      margin: "0",
-                                    }}
-                                  >
-                                    Accuracy
-                                  </p>
-                                </div>
+                    {test.is_open == true &&
+                      test.session_status == "completed" && (
+                        <>
+                          <div className="revision-accuracy-percentage">
+                            <span className="revision-accuracy-percentage-txt">
+                              {test.total_questions > 0
+                                ? Math.round(
+                                    (test.total_correct /
+                                      test.total_questions) *
+                                      100
+                                  )
+                                : 0}
+                              %
+                            </span>
+                            <p
+                              style={{
+                                fontSize: "12px",
+                                color: "#7CB342",
+                                fontWeight: "600",
+                                margin: "0",
+                              }}
+                            >
+                              Accuracy
+                            </p>
+                          </div>
 
-                                <div
-                                  className="revision-accuracy-percentage-openflashcard"
-                                  style={{ cursor: "pointer" }}
-                                  onClick={() => {
-                                    // Open flashcard for completed test
-                                    const chapterData = chapterList.find(
-                                      (ch) =>
-                                        ch.chapter_id === test.chapter_ids[0]
-                                    );
-                                    const courseId = chapterData?.course_id;
-                                    const sectionId = chapterData?.section_id;
-                                    const chapterIdsString =
-                                      test.chapter_ids.join(",");
-                                    const subjectName =
-                                      chapterData?.subject_name || "";
+                          <div
+                            className="revision-accuracy-percentage-openflashcard"
+                            style={{ cursor: "pointer" }}
+                            onClick={() => {
+                              // Open flashcard for completed test
+                              const chapterData = chapterList.find(
+                                (ch) => ch.chapter_id === test.chapter_ids[0]
+                              );
+                              const courseId = chapterData?.course_id;
+                              const sectionId = chapterData?.section_id;
+                              const chapterIdsString =
+                                test.chapter_ids.join(",");
+                              const subjectName =
+                                chapterData?.subject_name || "";
 
-                                    fetchRevisionFeedback(
-                                      courseId,
-                                      sectionId,
-                                      test.rev_id,
-                                      test.test_name,
-                                      subjectName,
-                                      chapterIdsString,
-                                      "review"
-                                    );
-                                  }}
-                                >
-                                  <Image
-                                    src={reviewflashcard}
-                                    width={40}
-                                    height={40}
-                                  />
-                                </div>
-                              </>
-                            )}
+                              fetchRevisionFeedback(
+                                courseId,
+                                sectionId,
+                                test.rev_id,
+                                test.test_name,
+                                subjectName,
+                                chapterIdsString,
+                                "review"
+                              );
+                            }}
+                          >
+                            <Image
+                              src={reviewflashcard}
+                              width={40}
+                              height={40}
+                            />
+                          </div>
+                        </>
+                      )}
                     {test.is_open === true &&
                       test.session_status == "active" && (
                         <button className="revision-play-icon">
@@ -1182,7 +1170,9 @@ const RevisionZone = ({
           plansData={isSubscriptionsData.data}
           selectedPlan={selectedPlan}
           onSelectPlan={handlePlanSelect}
-          onPayNow={(appliedCoupon) => handlePayNow(selectedPlan, userData, appliedCoupon)}
+          onPayNow={(appliedCoupon) =>
+            handlePayNow(selectedPlan, userData, appliedCoupon)
+          }
         />
       )}
 
@@ -1258,26 +1248,24 @@ const RevisionZone = ({
         />
       )}
 
+      <UnlockVideoPopup
+        open={showUpgardePopup}
+        onClose={() => setShowUpgradePopup(false)}
+        setAcadAllyProPopup={setAcadAllyProPopup}
+      />
 
+      <AcadallyProPopup
+        open={acadAllyProPopup}
+        onClose={() => setAcadAllyProPopup(false)}
+        setShowPlanPopup={setShowPlanPopup}
+      />
 
-<UnlockVideoPopup
-  open={showUpgardePopup}
-  onClose={() => setShowUpgradePopup(false)}
-  setAcadAllyProPopup={setAcadAllyProPopup}
-/>
-
-<AcadallyProPopup
-  open={acadAllyProPopup}
-  onClose={() => setAcadAllyProPopup(false)}
-  setShowPlanPopup={setShowPlanPopup}
-/>
-
-<ShowPlanPopupVas
-  open={showPlanPopup}
-  onClose={() => setShowPlanPopup(false)}
-  handleVasPayNow={handleVasPayNow}
-  isVasApiLoader={isVasApiLoader}
-/>
+      <ShowPlanPopupVas
+        open={showPlanPopup}
+        onClose={() => setShowPlanPopup(false)}
+        handleVasPayNow={handleVasPayNow}
+        isVasApiLoader={isVasApiLoader}
+      />
 
       {isSubscriptionEndedPopUp && (
         <div className="modal-overlay">
@@ -1346,7 +1334,11 @@ const RevisionZone = ({
 
       {resourceSuccessPopUp && (
         <div className="success-popup-overlay">
-          <div className="success-popup" ref={resourcesuccessPopupRef} style={{ width: "450px" }}>
+          <div
+            className="success-popup"
+            ref={resourcesuccessPopupRef}
+            style={{ width: "450px" }}
+          >
             <div className="success-popup-content">
               <Image
                 src={SuccesPopup}
