@@ -117,7 +117,7 @@ export default function StudentEditPage() {
 
       let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
       // Use a large page size to get all records for search functionality
-      let apiUrl = `onboarding/teachers_students/list/?session_id=${API_SESSION_ID}&school_id=${schoolId}&page=1&page_size=1000`;
+      let apiUrl = `onboarding/teachers_students/list/?session_id=${API_SESSION_ID}&school_id=${schoolId}&page=1&page_size=100000`;
       if (sectionId > 0 && class_id) {
         apiUrl += `&class_id=${class_id}`;
       } else if (sectionId > 0) {
