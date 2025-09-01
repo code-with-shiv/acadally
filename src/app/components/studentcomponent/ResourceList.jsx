@@ -974,7 +974,7 @@ const ResourceList = ({
                   );
                 } else if (
                   // Demo environment: only check having_PAA
-                  API_BASE_URL && API_BASE_URL.includes("demo")
+                  API_BASE_URL && (API_BASE_URL.includes("demo") || API_BASE_URL.includes("emrs"))
                     ? resourceData?.data[0]?.having_PAA
                     : // Production environment: check both having_PAA and topic_button_disable
                       resourceData?.data[0]?.having_PAA &&
