@@ -444,7 +444,7 @@ const BoosterRemedial = ({
           user?.is_b2c === false ||
           (user?.is_valid_plan === true && user?.is_b2c === true)
         ) {
-          if (API_BASE_URL && API_BASE_URL.includes("demo")) {
+          if (API_BASE_URL && (API_BASE_URL.includes("demo") || API_BASE_URL.includes("emrs"))) {
             setShowNoQuestionPopup(true);
           } else {
             setInfoCoin(true);
