@@ -273,7 +273,7 @@ const [messageOptions, setMessageOptions] = useState({
       let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
       
       // Build API URL for fetching all records using the correct endpoint
-      let apiUrl = `/onboarding/teachers_students/list/?session_id=${API_SESSION_ID}&school_id=${schoolId}&page=1&page_size=1000`; // Large page size to get all records
+      let apiUrl = `/onboarding/teachers_students/list/?session_id=${API_SESSION_ID}&school_id=${schoolId}&page=1&page_size=100000`; // Large page size to get all records
       
       if (class_id) {
         apiUrl += `&class_id=${class_id}`;
@@ -650,7 +650,7 @@ const handleMessageOptionChange = (type) => {
     let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
     
     // Use the correct API endpoint for export
-    let apiUrl = `/onboarding/teachers_students/list/?session_id=${API_SESSION_ID}&school_id=${schoolId}&page=1&page_size=1000`;
+    let apiUrl = `/onboarding/teachers_students/list/?session_id=${API_SESSION_ID}&school_id=${schoolId}&page=1&page_size=100000`;
     
     if (class_id) {
       apiUrl += `&class_id=${class_id}`;
