@@ -71,6 +71,15 @@ const UpgradePlanPopup = ({
     }
   };
 
+  // Reset coupon fields when selectedPlan changes
+  useEffect(() => {
+    setCouponCode("");
+    setCouponStatus(null);
+    setCouponMessage("");
+    setCouponDiscount(0);
+    setAppliedCoupon("");
+  }, [selectedPlan]);
+  
   const removeCoupon = () => {
     setAppliedCoupon("");
     setCouponCode("");

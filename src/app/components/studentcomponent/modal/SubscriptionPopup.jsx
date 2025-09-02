@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { RxCross2 } from "react-icons/rx";
 import BestValue from "../../../../../public/images/studentimg/bestValue_banner.svg";
@@ -65,6 +65,15 @@ const SubscriptionPopup = ({
       setIsApplying(false);
     }
   };
+
+
+  useEffect(() => {
+    setCouponCode("");
+    setCouponStatus(null);
+    setCouponMessage("");
+    setCouponDiscount(0);
+    setAppliedCoupon("");
+  }, [selectedPlan]);
 
   const removeCoupon = () => {
     setAppliedCoupon("");
