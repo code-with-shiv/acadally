@@ -735,7 +735,7 @@ const GenerateRevision = () => {
               </div>
             </div>
 
-            <div className="dfjs">
+            <div className="displayQuestionsHeader">
               {/* <h3 className="section-title">Question List</h3> */}
               <h3 className="section-title">Displaying {filteredQuestions.length}/{meta.total_question_count} questions</h3>
               <div className="dfa g10">
@@ -762,7 +762,7 @@ const GenerateRevision = () => {
               {filteredQuestions?.map((item, index) => (
                 <div key={item.question_id || index} className="question-card">
                   <div className="question-header">
-                    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                    <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
                       <Image src={item.icon} alt="Assignment Icon" width={50} height={50} />
                       <div className="revision-details" style={{gap:'0px'}}>
                         <h3>{getChapterName(item.chapter_id)}
@@ -1051,11 +1051,13 @@ const GenerateRevision = () => {
 
   return (
     <MathJaxContext config={mathJaxConfig}>
-      <div className="generate-revision-page" style={{ 
+      <div className="child-page" 
+      style={{ 
         minHeight: '100vh', 
         display: 'flex', 
         flexDirection: 'column' 
-      }}>
+      }}
+      >
       <div className="class-overview-header">
         <div className="classheading">
           <button
@@ -1111,15 +1113,7 @@ const GenerateRevision = () => {
       }}>{renderStepContent()}</div>
 
 
-      <div className="generate-revision-footer" style={{ 
-        position: 'sticky', 
-        bottom: '0', 
-        backgroundColor: 'white', 
-        borderTop: '1px solid #e5e5e5', 
-        padding: '15px 20px', 
-        zIndex: '10',
-        marginTop: 'auto'
-      }}>
+      <div className="generate-revision-footer">
         {currentStep > 1 && currentStep < 6 && currentStep !== 3 && (
           <button className="modal-no-button" style={{width:'170px'}} onClick={handlePrevStep}>
             Back

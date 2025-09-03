@@ -72,7 +72,7 @@ const CompletedChapters = () => {
     };
 
     return (
-        <div className="class-overview-container">
+        <div className="child-page">
             <div className="class-overview-header">
                 <div className="classheading">
                     <button onClick={handleBackButtonClick}>

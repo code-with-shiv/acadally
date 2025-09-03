@@ -171,7 +171,7 @@ const MainContent = () => {
 
 
   return (
-    <div className="main-content">
+    <div className="parent-page">
       <div className="my-classes-section">
         <h3 className="section-title">My Classes</h3>
         <div className="classes-container">

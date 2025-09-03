@@ -179,7 +179,7 @@ const Insights = () => {
 
 
   return (
-    <div className="class-overview-container">
+    <div className="child-page">
       {isLoader ? <Loader /> : ""}
 
       <div className="class-overview-header">

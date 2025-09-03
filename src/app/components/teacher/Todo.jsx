@@ -177,7 +177,7 @@ const Todo = () => {
     }
   };
   return (
-    <div className="main-content">
+    <div className="parent-page">
 
       <div className="my-classes-section">
         <div className="todo-head-container">

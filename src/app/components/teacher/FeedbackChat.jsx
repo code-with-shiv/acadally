@@ -75,7 +75,7 @@ const FeedbackChat = () => {
       };
 
     return (
-        <div className="main-content">
+        <div className="child-page">
             <div className="class-overview-header">
                 <div className="classheading">
                     <span style={{ cursor: 'pointer' }}>
