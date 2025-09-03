@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { RxCross2 } from "react-icons/rx";
 import dayjs from "dayjs";
