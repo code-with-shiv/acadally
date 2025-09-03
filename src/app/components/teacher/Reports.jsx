@@ -270,7 +270,7 @@ const Reports = () => {
 
             <div className="reportpercent-main-container">
 
-                <div className="reportpercentbg1" style={{width:'50%'}}>
+                <div className="sub-reportpercentbg1">
                     <div className='metric-title-container'>
                         <span className='metric-title'>Overall Proficiency Level</span>
                         <div className="tch_repo_tooltip-container">
@@ -344,7 +344,7 @@ const Reports = () => {
                     </div>
                 </div>
 
-                <div className="reportpercent-two-container" style={{width:'47%'}} >
+                <div className="sub-reportpercent-two-container">
 
                     {/* <div className="reportpercentbg2" > */}
                     <div className="reportpercentbg2" onClick={() => setShowCompletionPopup(true)}>

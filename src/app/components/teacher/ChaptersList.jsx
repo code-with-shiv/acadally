@@ -85,7 +85,7 @@ const ChaptersList = () => {
     };
 
     return (
-        <div className="class-overview-container">
+        <div className="child-page">
             <div className="class-overview-header">
                 <div className="classheading">
                     <span onClick={handleBackButtonClick} style={{ cursor: 'pointer' }}>

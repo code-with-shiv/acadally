@@ -2880,7 +2880,7 @@ mjx-container {
     display: flex;
     gap: 20px;
     align-items: center;
-    margin: 20px 0px;
+    margin: 0 0 20px 0px;
 }
 
 
@@ -2952,6 +2952,7 @@ mjx-container {
     font-size: 16px;
     font-weight: 700;
     color: #535353;
+    margin: 0px;
 }
 
 .download-rgt svg {
@@ -3510,7 +3511,7 @@ input[type="checkbox"]:checked {
 /* =============== File ================ */
 /* ----------------------------------------- */
 
-/* Prepare Cards Container */
+/* 
 .prepare-cards-container {
     display: flex;
     flex-direction: column;
@@ -3551,7 +3552,7 @@ input[type="checkbox"]:checked {
     color: #666;
     margin: 0;
     line-height: 1.4;
-}
+} */
 
 /* input[type="file"]::file-selector-button {
     background: #FF8A00;
@@ -7144,7 +7145,6 @@ margin: 20px 0;
 .prepare-cards-container {
   display: flex;
   gap: 20px;
-  padding: 20px 0;
   flex-direction: row;
 }
 
@@ -8739,7 +8739,7 @@ mjx-msqrt * {
 
     .needspractice,
     .proficient {
-        width: 160px;
+        width: 120px;
         height: 30px;
     }
 
@@ -9000,9 +9000,43 @@ mjx-msqrt * {
     .topcard-txt {
         font-size: 14px;
     }
+    .locktooltip-click2 {
+        left: -60px;
+    }
+
+    .prepare-cards-container {
+        flex-direction: column;
+    }
+    .prepare-card {
+        width: 100%;
+    }
+    .revision-tests-container{
+        margin-bottom: 90px;
+    }
+
+    .revision-header{
+        flex-direction: column;
+        gap: 15px;
+    }
+    .revision-create-btn {
+        margin-left: 1px;
+    }
+    .enhanced-flashcard-container {
+        position: relative;
+        height: calc(100% - 250px);
+    }
+    .enhanced-flashcard-main{
+        width: 400px;
+    }
+    .enhanced-flashcard-counter {
+        width: 50px;
+    }
+    .enhanced-flashcard-content {
+        height: calc(100% - 180px);
+    }
+    .order-summary-container {
+        width: 390px;
+    }
 
 
-
-
-     
 }

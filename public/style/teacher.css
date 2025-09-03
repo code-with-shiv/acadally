@@ -876,12 +876,14 @@
   margin-top: 10px;
 }
 
-.generate-revision-page,
-.revision-container,
+.parent-page,
 .class-overview-container {
   padding: 20px;
 }
 
+.child-page{
+  padding: 20px;
+}
 
 .stats-container {
   display: flex;
@@ -3034,6 +3036,7 @@ span.unassigned.fw {
   gap: 20px;
 }
 
+.sub-reportpercent-two-container,
 .reportpercent-two-container {
   display: flex;
   align-items: center;
@@ -3041,7 +3044,11 @@ span.unassigned.fw {
   gap: 20px;
   width: 63%;
 }
+.sub-reportpercent-two-container{
+  width: 47%;
+}
 
+.sub-reportpercentbg1,
 .reportpercentbg1,
 .reportpercentbg2,
 .reportpercentbg3,
@@ -3069,7 +3076,9 @@ span.unassigned.fw {
 .reportpercentbg1 {
   width: 45%;
 }
-
+.sub-reportpercentbg1{
+  width: 50%;
+}
 
 .reportpercentbg1:active,
 .reportpercentbg2:active,
@@ -3077,13 +3086,6 @@ span.unassigned.fw {
 .reportpercentbg4:active {
   transform: translateY(-5px);
 }
-
-
-
-
-
-
-
 
 .summary {
   margin-top: 20px;
@@ -4690,6 +4692,7 @@ mjx-mtd {
   font-size: 21px;
   font-weight: 700;
   color: #535353;
+  margin: 0px;
 }
 
 .revision-header-actions {
@@ -5725,6 +5728,13 @@ mjx-mtd {
   font-weight: 500;
   margin: 0px;
 }
+.displayQuestionsHeader{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
 /* 
 .difficulty-badge {
   padding: 6px 16px;
@@ -5754,10 +5764,151 @@ mjx-mtd {
   justify-content: space-between;
   align-items: center;
   background: white;
+  position: sticky;
+  bottom: 0;
+  border-top: 1px solid #e5e5e5;
+  padding: 15px 20px;
+  z-index: 10;
+  margin-top: auto;
 }
 
+.nudge-info{
+  color: #E95436;
+  width: 65%;
+  font-size: 13px;
+}
 
+.nudge-info span{
+  font-weight: 700;
+  text-decoration: underline;
+}
 
+.conceptList{
+  padding: 15px 0px;
+  border-top: 1px solid #E5E7EB;
+}
+.concepts-container {
+  display: flex;
+  gap: 32px;
+  margin-top: 8px;
+}
+
+.concepts-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.concepts-list span {
+  color: #535353;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.5;
+  position: relative;
+  padding-left: 16px;
+}
+
+.concepts-list span:before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 2px;
+  width: 2px;
+  height: 20px;
+  background-color: #8AB424;
+  border-radius: 2px;
+}
+
+.concepts-list.improvement span:before {
+  background-color: #E95436;
+}
+
+/* Students grid styling */
+.students-grid-container {
+  margin-top: 8px;
+}
+
+.revision-student-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid #E0E0E0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.revision-student-table td {
+  padding: 12px;
+  text-align: center;
+  font-weight: 500;
+  font-size: 14px;
+  border-right: 1px solid #E0E0E0;
+  border-bottom: 1px solid #E0E0E0;
+  width: 16.66%; /* 6 columns = 100/6 */
+}
+
+.revision-student-table td:last-child {
+  border-right: none;
+}
+
+.revision-student-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Students performing well table */
+.revision-student-table.performing-well {
+  border: 1px solid #8AB424;
+}
+
+.revision-student-table.performing-well td {
+  color: #535353;
+  border-right: 1px solid #8AB424;
+  border-bottom: 1px solid #8AB424;
+}
+
+.revision-student-table.performing-well td:last-child {
+  border-right: none;
+}
+
+.revision-student-table.performing-well tr:last-child td {
+  border-bottom: none;
+}
+
+.revision-student-table.performing-well tr:nth-child(odd) td {
+  background-color: #fff;
+}
+
+.revision-student-table.performing-well tr:nth-child(even) td {
+  background-color: #E9F5C6;
+}
+
+/* Students needing improvement table */
+.revision-student-table.needing-improvement {
+  border: 1px solid #E95436;
+}
+
+.revision-student-table.needing-improvement td {
+  color: #535353;
+  border-right: 1px solid #E95436;
+  border-bottom: 1px solid #E95436;
+}
+
+.revision-student-table.needing-improvement td:last-child {
+  border-right: none;
+}
+
+.revision-student-table.needing-improvement tr:last-child td {
+  border-bottom: none;
+}
+
+.revision-student-table.needing-improvement tr:nth-child(odd) td {
+  background-color: #fff;
+}
+
+.revision-student-table.needing-improvement tr:nth-child(even) td {
+  background-color: #FAD8D3;
+}
 
 
 /* ---------------------------------------------------------------- */
@@ -5911,11 +6062,15 @@ mjx-mtd {
     width: 70%;
   }
 
-  .generate-revision-page,
+  .parent-page,
   .class-overview-container,
   .main-content {
     padding: 10px;
     margin-top: 65px;
+  }
+
+  .child-page{
+    padding: 10px;
   }
 
   .toggle-button {
@@ -5986,10 +6141,6 @@ mjx-mtd {
   .chapterdetails-Chapter-name {
     font-size: 12px;
     font-weight: 700;
-  }
-
-  .slider:before {
-    left: -10px;
   }
 
   .chapterdetails-Chapter-name-big {
@@ -6086,6 +6237,7 @@ mjx-mtd {
     width: 100%;
   }
 
+  .sub-reportpercent-two-container,
   .reportpercent-two-container {
     gap: 10px;
     width: 100%;
@@ -6266,143 +6418,65 @@ mjx-mtd {
     margin-bottom: 5px;
   }
 
+  .sub-reportpercentbg1{
+    width: 100%;
+  }
+  .revision-history-header {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .revision-item-header {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .revision-item-left {
+    width: 100%;
+  }
+  .revision-item-right{
+    width: 100%;
+    justify-content: space-between;
+  }
+  .questions-overview {
+    padding: 10px;
+    gap: 20px;
+    flex-direction: column;
+  }
+  .questions-overview>div:first-child {
+    flex: 0 0 100px;
+    width: 100%;
+  }
+  .questions-overview>div:last-child {
+    padding-left: 0px;
+    width: 100%;
+  }
+  .displayQuestionsHeader {
+    flex-direction: column;
+  }
+  .filter-btn-blue, .filter-btn-green {
+    width: 100px;
+  }
+  .gen-step.inactive .gen-step-title ,
+  .gen-step.completed .gen-step-title ,
+  .gen-step.active .gen-step-title {
+    display: none;
+  }
+  
+  .chapters-grid {
+    grid-template-columns: repeat(auto-fit, minmax(48%, 1fr));
+  }
+  .insights-content::before {
+    left: 0;
+    width: 100%;
+  }
+  .topic-header{
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .topic-info,
+  .topic-title-chapterDetails {
+      width: 100%;
+  }
+
 }
 
-
-.nudge-info{
-  color: #E95436;
-  width: 65%;
-  font-size: 13px;
-}
-
-.nudge-info span{
-  font-weight: 700;
-  text-decoration: underline;
-}
-
-.conceptList{
-  padding: 15px 0px;
-  border-top: 1px solid #E5E7EB;
-}
-.concepts-container {
-  display: flex;
-  gap: 32px;
-  margin-top: 8px;
-}
-
-.concepts-list {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.concepts-list span {
-  color: #535353;
-  font-weight: 500;
-  font-size: 15px;
-  line-height: 1.5;
-  position: relative;
-  padding-left: 16px;
-}
-
-.concepts-list span:before {
-  content: "";
-  position: absolute;
-  left: 4px;
-  top: 2px;
-  width: 2px;
-  height: 20px;
-  background-color: #8AB424;
-  border-radius: 2px;
-}
-
-.concepts-list.improvement span:before {
-  background-color: #E95436;
-}
-
-/* Students grid styling */
-.students-grid-container {
-  margin-top: 8px;
-}
-
-.revision-student-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  border: 1px solid #E0E0E0;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.revision-student-table td {
-  padding: 12px;
-  text-align: center;
-  font-weight: 500;
-  font-size: 14px;
-  border-right: 1px solid #E0E0E0;
-  border-bottom: 1px solid #E0E0E0;
-  width: 16.66%; /* 6 columns = 100/6 */
-}
-
-.revision-student-table td:last-child {
-  border-right: none;
-}
-
-.revision-student-table tr:last-child td {
-  border-bottom: none;
-}
-
-/* Students performing well table */
-.revision-student-table.performing-well {
-  border: 1px solid #8AB424;
-}
-
-.revision-student-table.performing-well td {
-  color: #535353;
-  border-right: 1px solid #8AB424;
-  border-bottom: 1px solid #8AB424;
-}
-
-.revision-student-table.performing-well td:last-child {
-  border-right: none;
-}
-
-.revision-student-table.performing-well tr:last-child td {
-  border-bottom: none;
-}
-
-.revision-student-table.performing-well tr:nth-child(odd) td {
-  background-color: #fff;
-}
-
-.revision-student-table.performing-well tr:nth-child(even) td {
-  background-color: #E9F5C6;
-}
-
-/* Students needing improvement table */
-.revision-student-table.needing-improvement {
-  border: 1px solid #E95436;
-}
-
-.revision-student-table.needing-improvement td {
-  color: #535353;
-  border-right: 1px solid #E95436;
-  border-bottom: 1px solid #E95436;
-}
-
-.revision-student-table.needing-improvement td:last-child {
-  border-right: none;
-}
-
-.revision-student-table.needing-improvement tr:last-child td {
-  border-bottom: none;
-}
-
-.revision-student-table.needing-improvement tr:nth-child(odd) td {
-  background-color: #fff;
-}
-
-.revision-student-table.needing-improvement tr:nth-child(even) td {
-  background-color: #FAD8D3;
-}

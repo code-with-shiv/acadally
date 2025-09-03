@@ -398,7 +398,7 @@ const resetForm = () => {
   };
   return (
 
-    <div className="main-content">
+    <div className="child-page">
 
       {/* {loading ? <Loader /> : ''} */}
       <div className="class-overview-header">

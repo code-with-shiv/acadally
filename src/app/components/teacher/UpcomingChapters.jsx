@@ -96,7 +96,7 @@ const UpcomingChapter = () => {
         router.push(`/teacher/class_overview?class_id=${classId}&course_id=${courseId}`);
     };
     return (
-        <div className="class-overview-container">
+        <div className="child-page">
             {/* Header Section */}
             <div className="class-overview-header">
                 <div className="classheading">

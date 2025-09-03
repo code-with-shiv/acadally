@@ -624,7 +624,7 @@ const Mensuration = () => {
   return (
     <div id="mathjax-options-wrapper">
       <MathJaxContext config={mathJaxConfig}>
-    <div className="class-overview-container">
+    <div className="child-page">
       {loading ? (
         <>
           <div className="chapterdetails-header">
@@ -819,6 +819,7 @@ const Mensuration = () => {
                             {topic.topic_name}
                           </span>
                         </div>
+
                         <div className="topic-info">
                           <div className="resources-info">
                             {ChapterData?.school_version !== 2 && (
@@ -838,28 +839,30 @@ const Mensuration = () => {
                               </>
                             )}
                           </div>
-                          <div className="topic-status">
-                            {topic.topic_status === null ? (
-                              ""
-                            ) : topic.topic_status ? (
-                              <span className="assigned fw">Assigned</span>
-                            ) : (
-                              <span className="unassigned fw">Unassigned</span>
+                          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                            <div className="topic-status">
+                              {topic.topic_status === null ? (
+                                ""
+                              ) : topic.topic_status ? (
+                                <span className="assigned fw">Assigned</span>
+                              ) : (
+                                <span className="unassigned fw">Unassigned</span>
+                              )}
+                            </div>
+                            {!(
+                              ChapterData?.school_version === 2 &&
+                              topic.topic_status === false &&
+                              ChapterData?.chapter_status === "completed"
+                            ) && (
+                              <input
+                                type="checkbox"
+                                className="select-topic-checkbox"
+                                onChange={(e) => handleTopicSelection(e, topic.topic_id)}
+                                checked={selectedTopicIds.includes(topic.topic_id)}
+                                disabled={topic.is_disabled}
+                              />
                             )}
                           </div>
-                          {!(
-                            ChapterData?.school_version === 2 &&
-                            topic.topic_status === false &&
-                            ChapterData?.chapter_status === "completed"
-                          ) && (
-                            <input
-                              type="checkbox"
-                              className="select-topic-checkbox"
-                              onChange={(e) => handleTopicSelection(e, topic.topic_id)}
-                              checked={selectedTopicIds.includes(topic.topic_id)}
-                              disabled={topic.is_disabled}
-                            />
-                          )}
                         </div>
                       </div>
                       {expandedTopic === index && (
@@ -1355,7 +1358,7 @@ const Mensuration = () => {
                         </div>
                         <div>
                           {q.options.map((option, idx) => (
-                            <div key={idx} className="option">
+                            <div key={idx} className="option" style={{marginBottom: '10px'}}>
                               <span
                                 className={`option-label ${option.option === q.correct ? "highlight-answer" : ""}`}
                               >
@@ -1413,7 +1416,7 @@ const Mensuration = () => {
 
                         <div>
                           {dummyQuestions[currentQuestionIndex].options.map((option, idx) => (
-                            <label key={idx} className="option">
+                            <label key={idx} className="option" style={{marginBottom: '10px'}}>
                               <input type="radio" name="answer" />
                               <span className="option-label">{String.fromCharCode(65 + idx)}</span>
                               <div className="questionOption">
