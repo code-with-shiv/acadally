@@ -330,16 +330,16 @@ export default function ProgressChpt() {
         }
       );
     } catch (error) {
-      showApiError(`/studentapis/badge_flag_seen`, error,{
-          medal_name: medalName,
-          student_id: studentid,
-          section_id: sectionId,
-          course_id: courseId,
-          chapter_id: chapterId,
-          count: count,
-          month: month,
-          year: year,
-        });
+      showApiError(`/studentapis/badge_flag_seen`, error, {
+        medal_name: medalName,
+        student_id: studentid,
+        section_id: sectionId,
+        course_id: courseId,
+        chapter_id: chapterId,
+        count: count,
+        month: month,
+        year: year,
+      });
       console.error(
         "Error",
         error.response ? error.response.data : error.message
@@ -361,7 +361,6 @@ export default function ProgressChpt() {
         );
         if (response.status == 200) {
           setResourceData(response.data);
-          
         }
       } catch (error) {
         showApiError(

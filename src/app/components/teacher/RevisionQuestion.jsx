@@ -110,7 +110,7 @@ const RevisionQuestion = () => {
     
     return (
         <MathJaxContext config={mathJaxConfig}>
-            <div className="class-overview-container">
+            <div className="child-page">
                 <div className="class-overview-header">
                     <div className="classheading">
                         <button onClick={handleGoBack} style={{ cursor: 'pointer' }}>
@@ -166,7 +166,7 @@ const RevisionQuestion = () => {
                                 </div>
                             </div>
 
-                            <div className="dfjs" style={{marginBottom:'20px'}}>
+                            <div className="displayQuestionsHeader">
                                 {/* <h3 className="subSection-title">Question List </h3> */}
                                 <div className="subSection-title">
                                     Displaying {getFilteredQuestions().length}/{revisionTestData.meta?.total_question_count }  Questions
@@ -194,7 +194,7 @@ const RevisionQuestion = () => {
                                 {getFilteredQuestions()?.map((item, index) => (
                                     <div key={item.question_id || index} className="question-card">
                                         <div className="question-header">
-                                            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                                            <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
                                                 <Image src={item.icon} alt="Assignment Icon" width={50} height={50} />
                                                 <div className="revision-details" style={{gap:'0px'}}>
                                                     <h3> {getChapterName(item.chapter_id)}

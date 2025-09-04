@@ -8,8 +8,6 @@ import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
 export default function StudentWeb() {
-
-
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
@@ -44,22 +42,23 @@ export default function StudentWeb() {
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
-useEffect(() => {
-  const fetchUserDetails = async () => {
-    try {
-      const response = await axiosInstance.get('/studentapis/fetch_user_detail');
-      if (response?.data?.status?.toLowerCase() == "success") {
-        localStorage.setItem('userData', JSON.stringify(response.data.data));
-        setUserData(response.data.data);
-        
-      } 
-    } catch (err) {
-      console.error("Error fetching user details:", err);
-    }
-  };
+  useEffect(() => {
+    const fetchUserDetails = async () => {
+      try {
+        const response = await axiosInstance.get(
+          "/studentapis/fetch_user_detail"
+        );
+        if (response?.data?.status?.toLowerCase() == "success") {
+          localStorage.setItem("userData", JSON.stringify(response.data.data));
+          setUserData(response.data.data);
+        }
+      } catch (err) {
+        console.error("Error fetching user details:", err);
+      }
+    };
 
-  fetchUserDetails();
-}, []);
+    fetchUserDetails();
+  }, []);
   useEffect(() => {
     // Function to fetch balance data
     const fetchBalance = async () => {
@@ -225,7 +224,7 @@ useEffect(() => {
   return (
     <div className="student_container">
       <Sidebar
-      keyvalue={balanceData?.data?.cur_coins}
+        keyvalue={balanceData?.data?.cur_coins}
         isCollapsed={isSidebarCollapsed}
         activeTab={activeTab}
         setActiveTab={setActiveTab}

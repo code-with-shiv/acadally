@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { RxCross2 } from "react-icons/rx";
 import BestValue from "../../../../../public/images/studentimg/bestValue_banner.svg";
@@ -13,69 +13,75 @@ const SubscriptionPopup = ({
   onSelectPlan,
   onPayNow,
 }) => {
-
-
-
-  
-
   const [couponCode, setCouponCode] = useState("");
-const [couponStatus, setCouponStatus] = useState(null); // 'success' | 'error' | null
-const [couponMessage, setCouponMessage] = useState("");
-const [couponDiscount, setCouponDiscount] = useState(0);
-const [isApplying, setIsApplying] = useState(false);
-const [appliedCoupon, setAppliedCoupon] = useState("");
-const applyCoupon = async () => {
-  if (!couponCode.trim()) {
-    setCouponStatus("error");
-    setCouponMessage("Please enter a coupon code");
-    return;
-  }
+  const [couponStatus, setCouponStatus] = useState(null); // 'success' | 'error' | null
+  const [couponMessage, setCouponMessage] = useState("");
+  const [couponDiscount, setCouponDiscount] = useState(0);
+  const [isApplying, setIsApplying] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState("");
 
-  setIsApplying(true);
-  
-  try {
-    // Get the selected plan's discounted price
-    const selected = plansData.available_plans?.find(p => p.name === selectedPlan) || plansData.available_plans?.[0];
-    const amount = selected?.config?.discounted_price || 0;
+  const applyCoupon = async () => {
+    if (!couponCode.trim()) {
+      setCouponStatus("error");
+      setCouponMessage("Please enter a coupon code");
+      return;
+    }
+    setIsApplying(true);
+    try {
+      // Get the selected plan's discounted price
+      const selected =
+        plansData.available_plans?.find((p) => p.name === selectedPlan) ||
+        plansData.available_plans?.[0];
+      const amount = selected?.config?.discounted_price || 0;
 
-    // API call to check coupon
-    const response = await axiosInstance.post('/studentapis/check_coupon', {
-      coupon_code: couponCode.trim(),
-      amount: amount
-    });
+      // API call to check coupon
+      const response = await axiosInstance.post("/studentapis/check_coupon", {
+        coupon_code: couponCode.trim(),
+        amount: amount,
+      });
 
-     
-    if (response?.data?.status?.toLowerCase() == 'success' &&  response?.data?.data?.valid == true ) {
-      setCouponStatus("success");
-      setAppliedCoupon(couponCode.trim());
-      setCouponCode(`"${couponCode.trim()}" Coupon Applied!`);
-      setCouponMessage(`"${couponCode.trim()}" Coupon Applied!`);
-
-      setCouponDiscount(response.data.data.value || 0);
-    } else {
+      if (
+        response?.data?.status?.toLowerCase() == "success" &&
+        response?.data?.data?.valid == true
+      ) {
+        setCouponStatus("success");
+        setAppliedCoupon(couponCode.trim());
+        setCouponCode(`"${couponCode.trim()}" Coupon Applied!`);
+        setCouponMessage(`"${couponCode.trim()}" Coupon Applied!`);
+        setCouponDiscount(response.data.data.value || 0);
+      } else {
+        setCouponStatus("error");
+        setAppliedCoupon("");
+        setCouponMessage(response.data.message || "Invalid Coupon Code");
+        setCouponDiscount(0);
+      }
+    } catch (error) {
+      console.error("Coupon validation error:", error);
       setCouponStatus("error");
       setAppliedCoupon("");
-      setCouponMessage(response.data.message || "Invalid Coupon Code");
+      setCouponMessage(error.response?.data?.message || "Invalid Coupon Code");
       setCouponDiscount(0);
+    } finally {
+      setIsApplying(false);
     }
-  } catch (error) {
-    console.error('Coupon validation error:', error);
-    setCouponStatus("error");
-    setAppliedCoupon("");
-    setCouponMessage(error.response?.data?.message || "Invalid Coupon Code");
-    setCouponDiscount(0);
-  } finally {
-    setIsApplying(false);
-  }
-};
+  };
 
-const removeCoupon = () => {
-  setAppliedCoupon("");
-  setCouponCode("");
-  setCouponStatus(null);
-  setCouponMessage("");
-  setCouponDiscount(0);
-};
+
+  useEffect(() => {
+    setCouponCode("");
+    setCouponStatus(null);
+    setCouponMessage("");
+    setCouponDiscount(0);
+    setAppliedCoupon("");
+  }, [selectedPlan]);
+
+  const removeCoupon = () => {
+    setAppliedCoupon("");
+    setCouponCode("");
+    setCouponStatus(null);
+    setCouponMessage("");
+    setCouponDiscount(0);
+  };
 
   if (!open || !plansData?.available_plans) return null;
 
@@ -91,7 +97,11 @@ const removeCoupon = () => {
         <div className="subscription-content">
           <div className="early-bird-offer">
             <p>
-              Upto <span className="discount-text" style={{color:'#ff8a00'}}>60% off</span> on Early Bird Offers!
+              Upto{" "}
+              <span className="discount-text" style={{ color: "#ff8a00" }}>
+                60% off
+              </span>{" "}
+              on Early Bird Offers!
             </p>
           </div>
           {plansData.available_plans
@@ -103,18 +113,27 @@ const removeCoupon = () => {
             .map((plan) => (
               <div
                 key={plan.name}
-                className={`subscription-card ${plan.name.replace("_", "-")}-card ${selectedPlan === plan.name ? "active" : ""}`}
+                className={`subscription-card ${plan.name.replace(
+                  "_",
+                  "-"
+                )}-card ${selectedPlan === plan.name ? "active" : ""}`}
                 onClick={() => onSelectPlan(plan.name)}
               >
                 <div className="subscription-card-left">
                   <h3>{plan.title}</h3>
-                  <p className="duration">{plan.config.duration_months} Months</p>
+                  <p className="duration">
+                    {plan.config.duration_months} Months
+                  </p>
                   <p className="savings">
                     You save{" "}
                     <span className="percentage">
-                      ₹{plan.config.original_price - plan.config.discounted_price} (
+                      ₹
+                      {plan.config.original_price -
+                        plan.config.discounted_price}{" "}
+                      (
                       {Math.round(
-                        ((plan.config.original_price - plan.config.discounted_price) /
+                        ((plan.config.original_price -
+                          plan.config.discounted_price) /
                           plan.config.original_price) *
                           100
                       )}
@@ -125,12 +144,19 @@ const removeCoupon = () => {
                 <div className="card-right">
                   {plan.name === "yearly" && (
                     <div className="best-value-badge">
-                      <Image src={BestValue} alt="Best Value" width={120} height={70} />
+                      <Image
+                        src={BestValue}
+                        alt="Best Value"
+                        width={120}
+                        height={70}
+                      />
                     </div>
                   )}
                   <div className="pricing-box">
                     <div className="original-price-container">
-                      <span className="original-price">₹{plan.config.original_price.toLocaleString()}</span>
+                      <span className="original-price">
+                        ₹{plan.config.original_price.toLocaleString()}
+                      </span>
                       <Image
                         src={Originalpriceline}
                         alt="strikethrough"
@@ -140,103 +166,123 @@ const removeCoupon = () => {
                       />
                     </div>
                     <div className="price-current-container">
-                      <div className="current-price">₹{plan.config.discounted_price.toLocaleString()}</div>
+                      <div className="current-price">
+                        ₹{plan.config.discounted_price.toLocaleString()}
+                      </div>
                       <div className="per-month">₹{plan.per_month} / month</div>
                     </div>
                   </div>
                 </div>
               </div>
             ))}
-
-
-
-
-            {/* ---------------- apply coupon----------------------- */}
-            <div className="coupon-section">
-              <label className="coupon-label">Coupon Code</label>
-              <div className={`coupon-input-row ${couponStatus === "success" ? "success" : couponStatus === "error" ? "error" : ""}`}>
-                <input
-                  type="text"
-                  className="coupon-input"
-                  placeholder="Enter Code"
-                  value={couponCode}
-                  onChange={(e) => setCouponCode(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter") applyCoupon(); }}
-                  aria-label="coupon code"
-                />
-                {couponStatus === "success" ? (
-                  <button className="coupon-remove-btn" onClick={removeCoupon} aria-label="remove coupon">
-                    <RxCross2 />
-                  </button>
-                ) : (
-                  <button className="coupon-apply-btn" onClick={applyCoupon} disabled={isApplying}>
-                    {isApplying ? "Applying..." : "Apply"}
-                  </button>
-                )}
-              </div>
-              {couponStatus && (
-                <div className={`coupon-message ${couponStatus === "success" ? "success" : "error"}`}>
-                  {couponStatus == "success" ? "" : couponMessage}
-                  {couponStatus === "success" && couponDiscount > 0 && (
-                    <div className="coupon-saved">You saved Rs {couponDiscount}</div>
-                  )}
-                </div>
+          {/* ---------------- apply coupon----------------------- */}
+          <div className="coupon-section">
+            <label className="coupon-label">Coupon Code</label>
+            <div
+              className={`coupon-input-row ${
+                couponStatus === "success"
+                  ? "success"
+                  : couponStatus === "error"
+                  ? "error"
+                  : ""
+              }`}
+            >
+              <input
+                type="text"
+                className="coupon-input"
+                placeholder="Enter Code"
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") applyCoupon();
+                }}
+                aria-label="coupon code"
+              />
+              {couponStatus === "success" ? (
+                <button
+                  className="coupon-remove-btn"
+                  onClick={removeCoupon}
+                  aria-label="remove coupon"
+                >
+                  <RxCross2 />
+                </button>
+              ) : (
+                <button
+                  className="coupon-apply-btn"
+                  onClick={applyCoupon}
+                  disabled={isApplying}
+                >
+                  {isApplying ? "Applying..." : "Apply"}
+                </button>
               )}
             </div>
-            
-            
-            {(() => {
-                const selected = plansData.available_plans?.find(p => p.name === selectedPlan) || plansData.available_plans?.[0];
-                const originalPrice = selected?.config?.original_price || 0;
-                const discountedPrice = selected?.config?.discounted_price || 0;
-                const limitedTimeDiscount = originalPrice - discountedPrice;
-                const finalTotal = Math.max(0, discountedPrice - couponDiscount);
-            
-                return (
-                    <div className="order-summary-container">
-                        <h4 className="order-summary-header">Order Summary</h4>
-                        <div className="order-summary-content">
-                            <div className="order-summary-item">
-                                <span className="order-item-label">Acadally Pro</span>
-                                <span className="order-total-price">Rs. {originalPrice}</span>
-                            </div>
-                            <div className="order-summary-item">
-                                <span className="order-item-label">Limited Time Discount</span>
-                                <span className="order-item-price order-item-discount">-Rs. {limitedTimeDiscount}</span>
-                            </div>
-                            {couponDiscount > 0 && (
-                                <div className="order-summary-item">
-                                    <span className="order-item-label">Coupon Discount</span>
-                                    <span className="order-item-price order-item-discount">-Rs. {couponDiscount}</span>
-                                </div>
-                            )}
-                            <div className="order-summary-item">
-                                <span className="order-total-label">Total</span>
-                                <span className="order-total-price">Rs. {finalTotal}</span>
-                            </div>
-                        </div>
-                    </div>
-                );
-            })()}
+            {couponStatus && (
+              <div
+                className={`coupon-message ${
+                  couponStatus === "success" ? "success" : "error"
+                }`}
+              >
+                {couponStatus == "success" ? "" : couponMessage}
+                {couponStatus === "success" && couponDiscount > 0 && (
+                  <div className="coupon-saved">
+                    You saved Rs {couponDiscount}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
 
-          {/* <div className="total-section">
-            <div className="total-line">
-              <span>Total (incl. taxes)</span>
-              <span className="total-amount">
-                ₹
-                {(() => {
-                  const selected = plansData.available_plans.find((p) => p.name === selectedPlan);
-                  return selected ? selected.config.discounted_price.toLocaleString() : "";
-                })()}
-              </span>
-            </div>
-          </div> */}
+          {(() => {
+            const selected =
+              plansData.available_plans?.find((p) => p.name === selectedPlan) ||
+              plansData.available_plans?.[0];
+            const originalPrice = selected?.config?.original_price || 0;
+            const discountedPrice = selected?.config?.discounted_price || 0;
+            const limitedTimeDiscount = originalPrice - discountedPrice;
+            const finalTotal = Math.max(0, discountedPrice - couponDiscount);
+
+            return (
+              <div className="order-summary-container">
+                <h4 className="order-summary-header">Order Summary</h4>
+                <div className="order-summary-content">
+                  <div className="order-summary-item">
+                    <span className="order-item-label">Acadally Pro</span>
+                    <span className="order-total-price">
+                      Rs. {originalPrice}
+                    </span>
+                  </div>
+                  <div className="order-summary-item">
+                    <span className="order-item-label">
+                      Limited Time Discount
+                    </span>
+                    <span className="order-item-price order-item-discount">
+                      -Rs. {limitedTimeDiscount}
+                    </span>
+                  </div>
+                  {couponDiscount > 0 && (
+                    <div className="order-summary-item">
+                      <span className="order-item-label">Coupon Discount</span>
+                      <span className="order-item-price order-item-discount">
+                        -Rs. {couponDiscount}
+                      </span>
+                    </div>
+                  )}
+                  <div className="order-summary-item">
+                    <span className="order-total-label">Total</span>
+                    <span className="order-total-price">Rs. {finalTotal}</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </div>
         <div className="popup-footer">
-          <button className="understood-btn" 
-          // onClick={onPayNow}
-           onClick={() => onPayNow(appliedCoupon)}
-          >Pay Now</button>
+          <button
+            className="understood-btn"
+            onClick={() => onPayNow(appliedCoupon)}
+          >
+            Pay Now
+          </button>
         </div>
       </div>
     </div>

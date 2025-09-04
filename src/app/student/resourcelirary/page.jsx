@@ -293,8 +293,7 @@ export default function StudentWeb() {
           isSidebarCollapsed ? "collapsed" : ""
         }`}
       >
-
-        <ResourceLibrary/>
+        <ResourceLibrary />
       </div>
 
       {showErrorPopup && (

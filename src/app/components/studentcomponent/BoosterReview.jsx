@@ -53,10 +53,9 @@ const BoosterReview = ({
   const [paaVersion, setPaaVersion] = useState(homeId);
   const [luList, setLuList] = useState([]);
   const [isOptionSelected, setIsOptionSelected] = useState(false);
-    const [showErrorPopup, setShowErrorPopup] = useState(false);
-    const [errorMessage, setErrorMessage] = useState("");
-    const [isLoaderApi, setIsLoaderApi] = useState(false);
-  
+  const [showErrorPopup, setShowErrorPopup] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoaderApi, setIsLoaderApi] = useState(false);
 
   // Extract parameters from the URL
   const chapterId = searchParams.get("chapterid");
@@ -69,7 +68,6 @@ const BoosterReview = ({
   const LuIdParam = searchParams.get("lu_id");
   const router = useRouter();
   const [params, setParams] = useState({});
-
 
   useEffect(() => {
     if (LuIdParam) {
@@ -115,52 +113,48 @@ const BoosterReview = ({
     onlytopic,
     homeId,
   ]);
-  
-  const showApiError = (apiUrl, error, requestData = null) => {
-     
-      let msg = `API Error: ${apiUrl}`;
-      if (error?.response?.data?.message) {
-        msg += `\nMessage: ${error.response.data.message}`;
-      } else if (error?.message) {
-        msg += `\nMessage: ${error.message}`;
-      } else if (error) {
-        msg += `\nResponse: ${error}`;
-      }
-      if (requestData) {
-        msg += `\nRequest Data: ${JSON.stringify(requestData)}`;
-      }
-      setErrorMessage(msg);
-      setShowErrorPopup(true);
-    };
-  
-    const handleReportIssue = async (errorMessage) => {
-      setIsLoaderApi(true);
-      try {
-        await reportIssueApi({
-          studentData: studentData,
-          reportedQuestionId: "001",
-          popupType: "001",
-          reviewChapterName: chapterId,
-          reviewTopicName: topicId,
-          reviewSubjectName: courseId,
-          description: errorMessage,
-        });
-  
-        setShowErrorPopup(false);
-        router.push("/student");
-        // window.location.reload();
-      } catch (error) {
-        console.error("Error submitting the issue:", error);
-      } finally {
-        setIsLoaderApi(false);
-      }
-    };
 
-    
+  const showApiError = (apiUrl, error, requestData = null) => {
+    let msg = `API Error: ${apiUrl}`;
+    if (error?.response?.data?.message) {
+      msg += `\nMessage: ${error.response.data.message}`;
+    } else if (error?.message) {
+      msg += `\nMessage: ${error.message}`;
+    } else if (error) {
+      msg += `\nResponse: ${error}`;
+    }
+    if (requestData) {
+      msg += `\nRequest Data: ${JSON.stringify(requestData)}`;
+    }
+    setErrorMessage(msg);
+    setShowErrorPopup(true);
+  };
+
+  const handleReportIssue = async (errorMessage) => {
+    setIsLoaderApi(true);
+    try {
+      await reportIssueApi({
+        studentData: studentData,
+        reportedQuestionId: "001",
+        popupType: "001",
+        reviewChapterName: chapterId,
+        reviewTopicName: topicId,
+        reviewSubjectName: courseId,
+        description: errorMessage,
+      });
+
+      setShowErrorPopup(false);
+      router.push("/student");
+    } catch (error) {
+      console.error("Error submitting the issue:", error);
+    } finally {
+      setIsLoaderApi(false);
+    }
+  };
   useEffect(() => {
     const fetchData = async () => {
       setIsloader(true);
-      let apiUrl; 
+      let apiUrl;
       try {
         // let apiUrl;
         if (homeId == 3 && startpaaValue == 0) {
@@ -207,13 +201,13 @@ const BoosterReview = ({
         }
       } catch (err) {
         setIsloader(false);
-         showApiError(apiUrl, err,{
+        showApiError(apiUrl, err, {
           params: params, // Use `params` directly
         });
         console.error("Error fetching data:", err.message);
       }
     };
-    
+
     if (params.section_id > 0) {
       fetchData();
     }
@@ -236,19 +230,10 @@ const BoosterReview = ({
   const handleQuitReview = async () => {
     setIsloader(true);
     if (homeId == 3 && startpaaValue == 0) {
-//       if(luId) {
-//         router.push(
-//           `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${chapterName}&subjectname=${subjectName}&schoolid=${schoolId}&lu_id=${luId}`
-//         );
-//       }else{
-// router.push(
-//         `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${chapterName}&subjectname=${subjectName}&schoolid=${schoolId}`
-//       );
-//       }
-      
-const url = `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${chapterName}&subjectname=${subjectName}&schoolid=${schoolId}${luId ? `&lu_id=${luId}` : ""}`;
-router.push(url);
-
+      const url = `/student/resourcelist?courseid=${courseId}&chapterid=${chapterId}&sectionid=${sectionId}&topicid=${topicId}&topicname=${topicName}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${chapterName}&subjectname=${subjectName}&schoolid=${schoolId}${
+        luId ? `&lu_id=${luId}` : ""
+      }`;
+      router.push(url);
     } else {
       try {
         const response = await axiosInstance.post("/test_generator/start_paa", {
@@ -264,19 +249,17 @@ router.push(url);
         if (response?.data?.status?.toLowerCase() == "success") {
           localStorage.removeItem("paa");
           localStorage.setItem("paa", JSON.stringify(response.data));
-          
-          const url = `/student/booster?home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
-          router.push(url);
 
-          // router.push(
-          //   `/student/booster?&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-          // );
+          const url = `/student/booster?home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${
+            luId ? `&lu_id=${luId}` : ""
+          }`;
+          router.push(url);
           setIsloader(false);
         }
       } catch (error) {
         setIsloader(false);
 
-         showApiError(`/test_generator/start_paa`, error, {
+        showApiError(`/test_generator/start_paa`, error, {
           section_id: params.section_id,
           course_id: params.course_id,
           chapter_id: params.chapter_id,
@@ -635,8 +618,17 @@ router.push(url);
                           ) : qItem.type == "image" && qItem.content ? (
                             <Image
                               src={qItem.content}
-                              width={200}
-                              height={200}
+                              width={0}
+                            height={0}
+                            sizes="100vw"
+                            style={{
+                              width: "auto", // Auto width based on natural dimensions
+                              height: "auto", // Auto height based on natural dimensions
+                              maxWidth: "300px", // Maximum width constraint
+                              maxHeight: "300px", // Maximum height constraint
+                              
+                            }}                            
+                            unoptimized
                               alt="Question Image"
                             />
                           ) : null}
@@ -710,8 +702,17 @@ router.push(url);
                                 optionchild.content ? (
                                 <Image
                                   src={optionchild.content}
-                                  width={200}
-                                  height={200}
+                                  width={0}
+                            height={0}
+                            sizes="100vw"
+                            style={{
+                              width: "auto", // Auto width based on natural dimensions
+                              height: "auto", // Auto height based on natural dimensions
+                              maxWidth: "225px", // Maximum width constraint
+                              maxHeight: "225px", // Maximum height constraint
+                             
+                            }}                            
+                            unoptimized
                                   alt="Option Image"
                                 />
                               ) : null}
@@ -778,9 +779,18 @@ router.push(url);
                           ) : qItem.type == "image" && qItem.content ? (
                             <Image
                               src={qItem.content}
-                              width={200}
-                              height={200}
-                              alt="Question Image"
+                              width={0}
+                            height={0}
+                            sizes="100vw"
+                            style={{
+                              width: "auto", // Auto width based on natural dimensions
+                              height: "auto", // Auto height based on natural dimensions
+                              maxWidth: "300px", // Maximum width constraint
+                              maxHeight: "300px", // Maximum height constraint
+                              
+                            }}                            
+                            unoptimized
+                              alt="Question Solution Image"
                             />
                           ) : null}
                         </React.Fragment>
@@ -856,14 +866,14 @@ router.push(url);
             </div>
           )}
 
-{showErrorPopup && (
-        <ErrorPopup
-          message={errorMessage}
-          onClose={() => setShowErrorPopup(false)}
-          onReportIssue={handleReportIssue}
-          loading={isLoaderApi}
-        />
-      )}
+          {showErrorPopup && (
+            <ErrorPopup
+              message={errorMessage}
+              onClose={() => setShowErrorPopup(false)}
+              onReportIssue={handleReportIssue}
+              loading={isLoaderApi}
+            />
+          )}
 
           {showReportPopup && (
             <div className="popup-overlay">

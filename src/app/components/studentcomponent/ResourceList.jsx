@@ -532,11 +532,9 @@ const ResourceList = ({
         if (!Array.isArray(topicLus)) return "";
 
         // Check if first element is a string or object
-        if (typeof topicLus[0] === "string") {
-          // Array of strings: ['LU005313']
+        if (typeof topicLus[0] == "string") {
           return topicLus.join(",");
         } else if (topicLus[0]?.lu_id) {
-          // Array of objects: [{lu_id: 'LU005313'}]
           return topicLus.map((lu) => lu.lu_id).join(",");
         }
         return "";
@@ -721,11 +719,7 @@ const ResourceList = ({
                 title={videoList[current].title}
               ></video>
             </div>
-
-            {/* Video Title */}
             <h2 className="videoTitle">{videoList[current].title}</h2>
-
-            {/* Hidden video for extracting metadata and thumbnail */}
             <video
               ref={hiddenVideoRef}
               src={videoList[current].videoUrl}
@@ -733,7 +727,6 @@ const ResourceList = ({
               crossOrigin="anonymous"
             />
 
-            {/* Remaining Videos List */}
             {videoList
               .map((video, idx) => ({ ...video, idx }))
               .filter((video) => video.idx !== current)
@@ -981,7 +974,7 @@ const ResourceList = ({
                   );
                 } else if (
                   // Demo environment: only check having_PAA
-                  API_BASE_URL && API_BASE_URL.includes("demo")
+                  API_BASE_URL && (API_BASE_URL.includes("demo") || API_BASE_URL.includes("emrs"))
                     ? resourceData?.data[0]?.having_PAA
                     : // Production environment: check both having_PAA and topic_button_disable
                       resourceData?.data[0]?.having_PAA &&
@@ -993,7 +986,6 @@ const ResourceList = ({
                       style={{ width: "200px" }}
                       onClick={() => handleBoosterRedirect()}
                     >
-                      {/* Boost */}
                       Start Booster
                     </button>
                   );

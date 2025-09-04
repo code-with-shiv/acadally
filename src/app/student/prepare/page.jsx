@@ -6,7 +6,6 @@ import axiosInstance from "../../auth";
 import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
-
 import Prepare from "../../components/studentcomponent/Prepare";
 import Loader from "../../components/studentcomponent/Loader";
 
@@ -42,7 +41,7 @@ export default function StudentWeb() {
   const [studentId, setStudentid] = useState(0);
   const [recallUserApi, setRecallUserApi] = useState(0);
   const [notifications, setNotifications] = useState([]);
- const [userData, setUserData] = useState([]);
+  const [userData, setUserData] = useState([]);
   useEffect(() => {
     const fetchUserDetails = async () => {
       try {
@@ -267,9 +266,7 @@ export default function StudentWeb() {
           isSidebarCollapsed ? "collapsed" : ""
         }`}
       >
-        <Prepare/>
-
-        
+        <Prepare />
       </div>
 
       {isPopupOpenBuy && (

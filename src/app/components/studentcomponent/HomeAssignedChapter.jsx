@@ -50,7 +50,7 @@ const HomeAssignedChapter = ({
   freeTrialBtc,
   studentId,
   setFreeTrialBtc,
-  setFreeTrialBtc1
+  setFreeTrialBtc1,
 }) => {
   const router = useRouter();
   const [isLoader, setIsLoader] = useState(false);
@@ -90,7 +90,6 @@ const HomeAssignedChapter = ({
   const [isSubscriptionsData, setIsSubscriptionsData] = useState([]);
   const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] =
     useState(false);
-
   const [isBoostersectionId, setIsBoostersectionId] = useState(0);
   const [isBoostercourseId, setIsBoostercourseId] = useState(0);
   const [isBoosterchapterId, setIsBoosterchapterId] = useState(0);
@@ -100,8 +99,6 @@ const HomeAssignedChapter = ({
   const [isBoosterchapterName, setIsBoosterchapterName] = useState("");
   const [isBoosterheading, setIsBoosterheading] = useState("");
   const [isBoosterVersion, setIsBoosterVersion] = useState(0);
-  // const [freeTrialBtcNew1, setFreeTrialBtcNew1] = useState(false);
-  // const [freeTrialBtcNew, setFreeTrialBtcNew] = useState(false);
   const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
     useState(false);
   const [showPopup, setShowPopup] = useState({
@@ -125,15 +122,12 @@ const HomeAssignedChapter = ({
   const oopsPopupRef = useRef(null);
   const boosterPopupRef = useRef(null);
   const reviewClaimPopupRef = useRef(null);
-
   const [planData, setPlanData] = useState(null);
-
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
 
   const showApiError = (apiUrl, error, requestData = null) => {
-    
     let msg = `API Error: ${apiUrl}`;
     if (error?.response?.data?.message) {
       msg += `\nMessage: ${error.response.data.message}`;
@@ -174,11 +168,11 @@ const HomeAssignedChapter = ({
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
       moengage.track_event("subscription_successful", {
-              user_id: userData?.student_id || "",
-              platform: "Web",
-            });
+        user_id: userData?.student_id || "",
+        platform: "Web",
+      });
       setPlanData(plan);
-      
+
       setSubscribeSuccessfulPopup(true);
       setIsSubscriptionsPopup(false);
     },
@@ -226,7 +220,7 @@ const HomeAssignedChapter = ({
     const fetchPlans = async () => {
       try {
         const response = await axiosInstance.get("/studentapis/get_plans");
-       
+
         setIsSubscriptionsData(response.data);
       } catch (error) {
         showApiError(`/studentapis/get_plans`, error);
@@ -515,7 +509,6 @@ const HomeAssignedChapter = ({
       const trialPeriodSeconds = 14 * 24 * 60 * 60; // 14 days in seconds
       const startTimestamp = userData?.start_on * 1000; // convert to ms
       const endTimestamp = startTimestamp + trialPeriodSeconds * 1000;
-
       const updateCountdown = () => {
         const now = Date.now();
         const timeLeft = endTimestamp - now;
@@ -565,7 +558,6 @@ const HomeAssignedChapter = ({
       ) {
         setVisibleTooltipId(null);
       }
-
       // For regular popups (Readiness, Quest, Milestone, etc.)
       if (
         (showPopup.Readiness ||
@@ -829,55 +821,6 @@ const HomeAssignedChapter = ({
                           })()}
                         </button>
                       )}
-                      {/* <button
-                        className={
-                          chapter.status &&
-                          chapter.status.toLowerCase() === "upcoming" &&
-                          userData?.is_b2c === true
-                            ? "understood-btn"
-                            : "previous-chapter-btn"
-                        }
-                        style={{
-                          cursor:
-                            chapter.status &&
-                            chapter.status.toLowerCase() === "upcoming" &&
-                            userData?.is_b2c === true
-                              ? "pointer"
-                              : "default",
-                          width:
-                            chapter.status &&
-                            chapter.status.toLowerCase() === "upcoming" &&
-                            userData?.is_b2c === true
-                              ? "70%"
-                              : undefined,
-                        }}
-                        onClick={() => {
-                          // For B2C users, if status is upcoming, redirect to progress
-                          if (
-                            userData?.is_b2c === true &&
-                            chapter.status &&
-                            chapter.status.toLowerCase() === "upcoming"
-                          ) {
-                            router.push(
-                              `/student/progress?courseid=${chapter.course_id}`
-                            );
-                          }
-                        }}
-                      >
-                        {(() => {
-                          const status = chapter.status
-                            ? chapter.status.toLowerCase()
-                            : "";
-                          if (status === "completed") return "Previous";
-                          if (
-                            status === "upcoming" &&
-                            userData?.is_b2c === true
-                          )
-                            return "Start Chapter";
-                          if (status === "upcoming") return "Upcoming";
-                          return "Ongoing";
-                        })()}
-                      </button> */}
                       <div
                         style={{
                           display: "flex",
@@ -1742,7 +1685,9 @@ const HomeAssignedChapter = ({
           onSelectPlan={handlePlanSelect}
           // onPayNow={handlePayNow}
           // onPayNow={() => handlePayNow(selectedPlan, userData)}
-          onPayNow={(appliedCoupon) => handlePayNow(selectedPlan, userData, appliedCoupon)}
+          onPayNow={(appliedCoupon) =>
+            handlePayNow(selectedPlan, userData, appliedCoupon)
+          }
         />
       )}
 
@@ -1946,10 +1891,6 @@ const ReadinessBluePopupBox = ({ handleClosePopup }) => (
     </div>
   </>
 );
-
-{
-  /* Plant Popup */
-}
 const PlantPopupBox = ({ handleClosePopup }) => (
   <>
     <div className="popup-header">

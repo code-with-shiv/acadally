@@ -42,7 +42,6 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const [userNameVerfiy, setUserNameVerfiy] = useState(true);
   const [password, setPassword] = useState("********");
   const [emailError, setEmailError] = useState("");
-
   // Password popup states
   const [showPasswordPopup, setShowPasswordPopup] = useState(false);
   const [newPassword, setNewPassword] = useState("");
@@ -53,29 +52,29 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false);
   const [phoneError, setPhoneError] = useState("");
   const [resendTimer, setResendTimer] = useState(0);
- const passwordPopupRef = useRef(null);
+  const passwordPopupRef = useRef(null);
   const handleResendOtp = async () => {
     setIsloader(true);
     setErrorMessage("");
     setOtp(Array(6).fill(""));
-// Build the payload correctly BEFORE using it
-  let payload = {
-    student_id: localStorage.getItem("user_id") || 0,
-    session_id: API_SESSION_ID || 2,
-    field: apiType,
-    action: "generate_otp",
-  };
+    // Build the payload correctly BEFORE using it
+    let payload = {
+      student_id: localStorage.getItem("user_id") || 0,
+      session_id: API_SESSION_ID || 2,
+      field: apiType,
+      action: "generate_otp",
+    };
 
-  // Add the value based on apiType using strict equality
-  if (apiType === "email") {
-    payload.value = email;
-  }
-  if (apiType === "username") {
-    payload.value = userName;
-  }
-  if (apiType === "mobile_number") {
-    payload.value = phoneNumber;
-  }
+    // Add the value based on apiType using strict equality
+    if (apiType === "email") {
+      payload.value = email;
+    }
+    if (apiType === "username") {
+      payload.value = userName;
+    }
+    if (apiType === "mobile_number") {
+      payload.value = phoneNumber;
+    }
 
     try {
       // Call your OTP generation API here (same as handlePasswordSubmit but with action "generate_otp")
@@ -136,24 +135,23 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
     setErrorMessage("");
     setOtp(Array(6).fill(""));
     setIsloader(true);
-   // Build the payload correctly
-  let payload = {
-    student_id: localStorage.getItem("user_id") || 0,
-    session_id: API_SESSION_ID || 2,
-    field: value,
-    action: "generate_otp",
-  };
-  
-  if(value == "email") {
-    payload.value = email;
-  }
-  if(value == "username") {
-    payload.value = userName;
-  }
-  if (value == "mobile_number") {
-    payload.value = phoneNumber;
-  }
-  
+    // Build the payload correctly
+    let payload = {
+      student_id: localStorage.getItem("user_id") || 0,
+      session_id: API_SESSION_ID || 2,
+      field: value,
+      action: "generate_otp",
+    };
+
+    if (value == "email") {
+      payload.value = email;
+    }
+    if (value == "username") {
+      payload.value = userName;
+    }
+    if (value == "mobile_number") {
+      payload.value = phoneNumber;
+    }
     try {
       // Call the API to generate OTP for password update
       await axiosInstance.patch("/onboarding/b2c/profile/update/", payload);
@@ -179,18 +177,17 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsloader(true);
-   const data = {
-  gender: gender,
-};
+    const data = {
+      gender: gender,
+    };
 
-if (dob) {
-  const dobEpoch = Math.floor(new Date(dob).getTime() / 1000);
-  // Only add if dob is a valid date
-  if (!isNaN(dobEpoch)) {
-    data.date_of_birth = dobEpoch;
-  }
-}
-
+    if (dob) {
+      const dobEpoch = Math.floor(new Date(dob).getTime() / 1000);
+      // Only add if dob is a valid date
+      if (!isNaN(dobEpoch)) {
+        data.date_of_birth = dobEpoch;
+      }
+    }
     try {
       const response = await axiosInstance.patch("onboarding/student/", data, {
         headers: { "Content-Type": "application/json" },
@@ -233,7 +230,6 @@ if (dob) {
     getUserData();
   }, [subjectData]);
 
-
   // Close password popup on outside click
   useEffect(() => {
     if (!showPasswordPopup) return;
@@ -257,7 +253,6 @@ if (dob) {
       const username = subjectData?.data?.username || "";
       const sectionName = subjectData?.data?.section_name || "";
       const schoolName = subjectData?.data?.school_name || "";
-      // const gender = subjectData?.data?.gender || "";
       const gender =
         subjectData?.data?.gender === "prefer_not_to_say"
           ? "other"
@@ -317,7 +312,6 @@ if (dob) {
     const enteredOtp = otp.join("");
     let data;
     if (apiType == "password") {
-      // ✅ Fixed comparison
       data = {
         student_id: localStorage.getItem("user_id") || 0,
         session_id: API_SESSION_ID || 2,
@@ -327,7 +321,6 @@ if (dob) {
         action: "update",
       };
     } else if (apiType == "username") {
-      // ✅ Fixed comparison
       data = {
         student_id: localStorage.getItem("user_id") || 0,
         session_id: API_SESSION_ID || 2,
@@ -337,7 +330,6 @@ if (dob) {
         action: "update",
       };
     } else if (apiType == "email") {
-      // Fixed comparison
       data = {
         student_id: localStorage.getItem("user_id") || 0,
         session_id: API_SESSION_ID || 2,
@@ -347,7 +339,6 @@ if (dob) {
         action: "update",
       };
     } else if (apiType == "mobile_number") {
-      // ✅ Fixed comparison
       data = {
         student_id: localStorage.getItem("user_id") || 0,
         session_id: API_SESSION_ID || 2,
@@ -374,7 +365,6 @@ if (dob) {
       } else if (apiType == "mobile_number") {
         setPhoneVerfiy(true);
       }
-      // toast.success("Profile updated successfully!");
       toast.success(response?.data?.message || "Profile updated successfully!");
     } catch (error) {
       const apiMessage =
@@ -512,8 +502,10 @@ if (dob) {
           >
             <div className="profile-class-edit">
               <p className="profile-class-circle">
-                {userData?.is_b2c == true ?sectionName?.split("-")[0].trim() : sectionName}
-               </p>
+                {userData?.is_b2c == true
+                  ? sectionName?.split("-")[0].trim()
+                  : sectionName}
+              </p>
               <span
                 onClick={() => setIsOpen(true)}
                 style={{ cursor: "pointer" }}
@@ -594,8 +586,11 @@ if (dob) {
                     type="text"
                     id="className"
                     name="className"
-                    
-                    value={userData?.is_b2c == true ?sectionName?.split("-")[0].trim() : sectionName}
+                    value={
+                      userData?.is_b2c == true
+                        ? sectionName?.split("-")[0].trim()
+                        : sectionName
+                    }
                     style={{
                       border: "1px solid #949494",
                       backgroundColor: "#EDEDED",
@@ -762,7 +757,6 @@ if (dob) {
                       <div
                         className="verified-section"
                         onClick={() => {
-                      
                           setShowPasswordPopup(true);
                         }}
                         style={{ cursor: "pointer" }}
@@ -777,7 +771,11 @@ if (dob) {
                     <div className="edit-prof-input-wrapper">
                       <input
                         type="email"
-                        value={subjectData?.data?.is_email_verified == true ? email :null}
+                        value={
+                          subjectData?.data?.is_email_verified == true
+                            ? email
+                            : null
+                        }
                         onChange={(e) => {
                           setEmail(e.target.value);
                           if (!validateEmail(e.target.value)) {
@@ -793,7 +791,9 @@ if (dob) {
                         placeholder="Email ID"
                       />
 
-                      {subjectData?.data?.is_email_verified == true && emailVerfiy === true && !emailError ? (
+                      {subjectData?.data?.is_email_verified == true &&
+                      emailVerfiy === true &&
+                      !emailError ? (
                         <div className="verified-section">
                           <Image
                             src={GreenTick}
@@ -805,7 +805,9 @@ if (dob) {
                           <span className="verified-text">Verified</span>
                         </div>
                       ) : (
-                        !emailError && email && email !== oldEmail && (
+                        !emailError &&
+                        email &&
+                        email !== oldEmail && (
                           <div
                             className="verified-section"
                             onClick={() => {
@@ -884,7 +886,11 @@ if (dob) {
       {/* Password Change Popup */}
       {showPasswordPopup && (
         <div className="popup-overlay">
-          <div className="quiz-popup-box" style={{ maxWidth: "400px" }} ref={passwordPopupRef}>
+          <div
+            className="quiz-popup-box"
+            style={{ maxWidth: "400px" }}
+            ref={passwordPopupRef}
+          >
             <h3>Create New Password</h3>
 
             <div
@@ -1137,16 +1143,19 @@ if (dob) {
                 Please enter the 6-digit code sent to your registered {""}
                 {/* email id
                 and mobile number. */}
-                {subjectData?.data?.is_email_verified == true &&(
-                  "email id and "
-                )}
-               mobile number.
+                {subjectData?.data?.is_email_verified == true &&
+                  "email id and "}
+                mobile number.
               </p>
               <p className="otp-email">
-                {(subjectData?.data?.is_email_verified == true || apiType === 'email') &&
-                  `${apiType === 'email' ? email : subjectData?.data?.email} | `
-                }
-                {apiType === 'mobile_number' ? phoneNumber : subjectData?.data?.phone_number}
+                {(subjectData?.data?.is_email_verified == true ||
+                  apiType === "email") &&
+                  `${
+                    apiType === "email" ? email : subjectData?.data?.email
+                  } | `}
+                {apiType === "mobile_number"
+                  ? phoneNumber
+                  : subjectData?.data?.phone_number}
               </p>
             </div>
 

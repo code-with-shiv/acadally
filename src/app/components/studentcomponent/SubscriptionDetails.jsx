@@ -18,7 +18,6 @@ import SubscriptionCancel from "../../../../public/images/studentimg/subscriptio
 import axiosInstance from "../../auth";
 import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/SubscriptionSuccessPopup";
 import { toast } from "react-toastify";
-
 import Calander from "../../../../public/images/studentimg/b2cwhitecalander_icon.svg";
 import Dlt1 from "../../../../public/images/studentimg/dlt-phone.svg";
 import Dlt2 from "../../../../public/images/studentimg/dlt-difficult.svg";
@@ -28,7 +27,6 @@ import Dlt5 from "../../../../public/images/studentimg/dlt-techissues.svg";
 import Dlt6 from "../../../../public/images/studentimg/dlt-goal.svg";
 import Dlt7 from "../../../../public/images/studentimg/dlt-unmotivated.svg";
 import Dlt8 from "../../../../public/images/studentimg/dlt-other.svg";
-
 import Cnl1 from "../../../../public/images/studentimg/cnl-wallet.svg";
 import Cnl2 from "../../../../public/images/studentimg/cnl-sad.svg";
 import Cnl3 from "../../../../public/images/studentimg/cnl-autopay.svg";
@@ -82,8 +80,6 @@ const SubscriptionDetails = ({ studentId }) => {
   const [isLoader, setIsLoader] = useState(false);
   const [textareaValue, setTextareaValue] = useState("");
   const [userData, setUserData] = useState(null);
-
-  // Change from single selection to multiple selection array
   const [selectedFeedbacks, setSelectedFeedbacks] = useState([]);
   const [feedbackText, setFeedbackText] = useState("");
   const [subscriptionActivePopup, setSubscriptionActivePopup] = useState(false);
@@ -106,19 +102,16 @@ const SubscriptionDetails = ({ studentId }) => {
   const [resendTimer, setResendTimer] = useState(0);
   const [accountDeletionRequestPopup, setAccountDeletionRequestPopup] =
     useState(false);
-
   const [reCallUserData, setReCallUserData] = useState(0);
   const [isSubscriptionsData, setIsSubscriptionsData] = useState([]);
   const [upgradePlanPopup, setUpgradePlanPopup] = useState(false);
   const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
   const [upgradeSuccessfulPopup, setUpgradeSuccessfulPopup] = useState(false);
-
   const [otherTextError, setOtherTextError] = useState("");
   const [experienceTextError, setExperienceTextError] = useState("");
   const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] =
     useState(false);
   const [planData, setPlanData] = useState(null);
-
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
@@ -154,7 +147,6 @@ const SubscriptionDetails = ({ studentId }) => {
       showApiError(endpoint, msg, param);
       console.error(endpoint, msg);
     },
-    // onError: (msg) => toast.error(msg),
     onUserUpdate: (user) => setReCallUserData((prev) => (prev === 1 ? 0 : 1)),
     getPlans: () => isSubscriptionsData?.available_plans || [],
     getCurrentSubscriptionId: () =>
@@ -313,7 +305,6 @@ const SubscriptionDetails = ({ studentId }) => {
     setOtpErrorClass(false);
 
     try {
-      // const accessToken = localStorage.getItem("access_token");
       const response = await axiosInstance.post("/studentapis/delete_request", {
         otp: parseInt(otp, 10),
       });
@@ -322,8 +313,6 @@ const SubscriptionDetails = ({ studentId }) => {
         response.data.status &&
         response.data.status.toLowerCase() == "success"
       ) {
-        // Success: close popup, show success message, etc.
-
         setdeleteOtpSubscriptionPopup(false);
         setAccountDeletionRequestPopup(true);
         // Logout after 2 seconds using Next.js router
@@ -394,7 +383,6 @@ const SubscriptionDetails = ({ studentId }) => {
         }
         setReCallUserData((prev) => (prev === 1 ? 0 : 1));
         setShowCancelSuccessPopup(true);
-
         // Optionally show a success popup here
       } else {
         setOtpError(response.data?.message || "Invalid OTP. Please try again.");
@@ -675,7 +663,6 @@ const SubscriptionDetails = ({ studentId }) => {
     const remainingSeconds = currentEnd - now;
     const remainingAmount =
       (remainingSeconds / totalSeconds) * discounted_price;
-
     return Math.round(remainingAmount);
   }
 

@@ -123,7 +123,7 @@ export default function StudentWeb() {
         description: errorMessage,
       });
       setShowErrorPopup(false);
-       window.location.reload();
+      window.location.reload();
     } catch (error) {
       console.error("Error submitting the issue:", error);
     } finally {
@@ -176,7 +176,7 @@ export default function StudentWeb() {
         const response = await axiosInstance.post(
           "/studentapis/welcome_back_read"
         );
-        
+
         if (response?.data && response?.data?.data?.flag == true) {
           setDeletewelcomeback(true);
         }
@@ -267,7 +267,7 @@ export default function StudentWeb() {
     const fetchHomeData = async () => {
       setCardLoading(true); // Start loading
       let apiurl;
-      try {        
+      try {
         if (chapterStatus == 1) {
           setCourseId(newCourseId);
           apiurl = `studentapis/get_home_data?course_id=${newCourseId}`;
@@ -539,10 +539,9 @@ export default function StudentWeb() {
           "loginfirstTime",
           firstTime
         );
-        
+
         setWelcomePopup(true);
       } else if (todayLogin == true) {
-        
         const logintodayLogin = localStorage.setItem(
           "logintodayLogin",
           todayLogin
@@ -666,7 +665,7 @@ export default function StudentWeb() {
         { items: selectedTexts },
         { headers: { "Content-Type": "application/json" } }
       );
-      
+
       // Optionally show a success message here
     } catch (error) {
       showApiError("/studentapis/insert_info_feedback", error, {
@@ -736,8 +735,10 @@ export default function StudentWeb() {
       >
         <>
           {/* activeTab == "home" && */}
-          {data && data?.status?.toLowerCase() == "success" && data.data.default == true ? (
-            <MainContent courseId={courseId}  studentId={studentId}/>
+          {data &&
+          data?.status?.toLowerCase() == "success" &&
+          data.data.default == true ? (
+            <MainContent courseId={courseId} studentId={studentId} />
           ) : (
             <HomeAssignedChapter
               chapterData={data}
@@ -1384,7 +1385,7 @@ export default function StudentWeb() {
                 onClick={() => {
                   handleLoginClick("firsttime");
                   setDiscoveryGemsPopup(false);
-                  
+
                   {
                     userData?.is_b2c == true && setBtcNochapter(true);
                   }

@@ -272,7 +272,7 @@ const [isReportLoading, setIsReportLoading] = useState(false);
   });
 
   return (
-    <div className="revision-container">
+    <div className="parent-page">
       {/* Show loader overlay when report is loading */}
       {isReportLoading && <Loader />}
       

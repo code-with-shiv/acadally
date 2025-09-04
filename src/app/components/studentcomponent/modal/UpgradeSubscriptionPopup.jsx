@@ -1,6 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { RxCross2 } from "react-icons/rx";
 import dayjs from "dayjs";
 import BestValue from "../../../../../public/images/studentimg/bestValue_banner.svg";
@@ -17,86 +16,106 @@ const UpgradePlanPopup = ({
   onSelectPlan,
   onPayNow,
   formatDate,
-  calculateRemainingAmount
+  calculateRemainingAmount,
 }) => {
-  
-
-
   const [couponCode, setCouponCode] = useState("");
-const [couponStatus, setCouponStatus] = useState(null); // 'success' | 'error' | null
-const [couponMessage, setCouponMessage] = useState("");
-const [couponDiscount, setCouponDiscount] = useState(0);
-const [isApplying, setIsApplying] = useState(false);
-const [appliedCoupon, setAppliedCoupon] = useState("");
-const applyCoupon = async () => {
-  if (!couponCode.trim()) {
-    setCouponStatus("error");
-    setCouponMessage("Please enter a coupon code");
-    return;
-  }
+  const [couponStatus, setCouponStatus] = useState(null); // 'success' | 'error' | null
+  const [couponMessage, setCouponMessage] = useState("");
+  const [couponDiscount, setCouponDiscount] = useState(0);
+  const [isApplying, setIsApplying] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState("");
 
-  setIsApplying(true);
-  
-  try {
-    // Get the selected plan's discounted price
-    const selected = plansData.available_plans?.find(p => p.name === selectedPlan) || plansData.available_plans?.[0];
-    const amount = selected?.config?.discounted_price || 0;
+  const applyCoupon = async () => {
+    if (!couponCode.trim()) {
+      setCouponStatus("error");
+      setCouponMessage("Please enter a coupon code");
+      return;
+    }
+    setIsApplying(true);
 
-    // API call to check coupon
-    const response = await axiosInstance.post('/studentapis/check_coupon', {
-      coupon_code: couponCode.trim(),
-      amount: amount
-    });
+    try {
+      // Get the selected plan's discounted price
+      const selected =
+        plansData.available_plans?.find((p) => p.name === selectedPlan) ||
+        plansData.available_plans?.[0];
+      const amount = selected?.config?.discounted_price || 0;
+      // API call to check coupon
+      const response = await axiosInstance.post("/studentapis/check_coupon", {
+        coupon_code: couponCode.trim(),
+        amount: amount,
+      });
 
-     
-    if (response?.data?.status?.toLowerCase() == 'success' &&  response?.data?.data?.valid == true ) {
-      setCouponStatus("success");
-      setAppliedCoupon(couponCode.trim());
-      setCouponCode(`"${couponCode.trim()}" Coupon Applied!`);
-      setCouponMessage(`"${couponCode.trim()}" Coupon Applied!`);
-
-      setCouponDiscount(response.data.data.value || 0);
-    } else {
+      if (
+        response?.data?.status?.toLowerCase() == "success" &&
+        response?.data?.data?.valid == true
+      ) {
+        setCouponStatus("success");
+        setAppliedCoupon(couponCode.trim());
+        setCouponCode(`"${couponCode.trim()}" Coupon Applied!`);
+        setCouponMessage(`"${couponCode.trim()}" Coupon Applied!`);
+        setCouponDiscount(response.data.data.value || 0);
+      } else {
+        setCouponStatus("error");
+        setAppliedCoupon("");
+        setCouponMessage(response.data.message || "Invalid Coupon Code");
+        setCouponDiscount(0);
+      }
+    } catch (error) {
+      console.error("Coupon validation error:", error);
       setCouponStatus("error");
       setAppliedCoupon("");
-      setCouponMessage(response.data.message || "Invalid Coupon Code");
+      setCouponMessage(error.response?.data?.message || "Invalid Coupon Code");
       setCouponDiscount(0);
+    } finally {
+      setIsApplying(false);
     }
-  } catch (error) {
-    console.error('Coupon validation error:', error);
-    setCouponStatus("error");
-    setAppliedCoupon("");
-    setCouponMessage(error.response?.data?.message || "Invalid Coupon Code");
+  };
+
+  // Reset coupon fields when selectedPlan changes
+  useEffect(() => {
+    setCouponCode("");
+    setCouponStatus(null);
+    setCouponMessage("");
     setCouponDiscount(0);
-  } finally {
-    setIsApplying(false);
-  }
-};
+    setAppliedCoupon("");
+  }, [selectedPlan]);
+  
+  const removeCoupon = () => {
+    setAppliedCoupon("");
+    setCouponCode("");
+    setCouponStatus(null);
+    setCouponMessage("");
+    setCouponDiscount(0);
+  };
 
-const removeCoupon = () => {
-  setAppliedCoupon("");
-  setCouponCode("");
-  setCouponStatus(null);
-  setCouponMessage("");
-  setCouponDiscount(0);
-};
-
-if (!open) return null;
+  if (!open) return null;
   return (
     <div className="popup-overlay">
       <div className="quiz-popup-box">
-        <div className="popup-header" style={{ justifyContent: "space-between" }}>
+        <div
+          className="popup-header"
+          style={{ justifyContent: "space-between" }}
+        >
           <h2>Upgrade plan</h2>
-          <div style={{ position: "relative", right: "50px", display: 'flex', alignItems: 'center' }}>
+          <div
+            style={{
+              position: "relative",
+              right: "50px",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
             <Image src={b2cpopupHelp} alt="help" width={20} height={20} />
-            {/* <span style={{ marginLeft: '5px', fontWeight: '700', color: '#FF8A00' }}>
-              <Link href="mailto:support@acadally.com" style={{color: "#ff8a00"}}> Contact us</Link>
-            </span> */}
-        <span style={{ marginLeft: '5px', fontWeight: '700', color: '#FF8A00' }}>
-<a href="mailto:support@acadally.com" style={{ color: "#ff8a00", textDecoration: "underline" }}>
-Contact us
-</a>
-</span>
+            <span
+              style={{ marginLeft: "5px", fontWeight: "700", color: "#FF8A00" }}
+            >
+              <a
+                href="mailto:support@acadally.com"
+                style={{ color: "#ff8a00", textDecoration: "underline" }}
+              >
+                Contact us
+              </a>
+            </span>
           </div>
           <button className="close-btn" onClick={onClose}>
             <RxCross2 />
@@ -109,56 +128,66 @@ Contact us
             <div className="current-plan-header">
               <h3>Current Plan</h3>
               {plansData.current_plan?.cancel_at_cycle_end === false &&
-  plansData.current_plan?.subscription_id && (
-              <div className="renewal-badge">
-                
-                Renews {plansData.current_plan?.title?.toLowerCase() || ""}
-              </div>
-  )}
+                plansData.current_plan?.subscription_id && (
+                  <div className="renewal-badge">
+                    Renews {plansData.current_plan?.title?.toLowerCase() || ""}
+                  </div>
+                )}
             </div>
-            
+
             <div className="current-plan-price">
-
-              
-               {(() => {
-  const planMap = {
-    yearly: { label: "yearly", multiplier: 12, months: 12 },
-    half_yearly: { label: "half yearly", multiplier: 6, months: 6 },
-    quarterly: { label: "quarterly", multiplier: 3, months: 3 },
-    monthly: { label: "monthly", multiplier: 1, months: 1 },
-  };
-  const plan = planMap[plansData?.current_plan?.name];
-  if (!plan || !plansData?.current_plan?.per_month) return "—";
-  const total = plansData?.current_plan?.per_month * plan.multiplier;
-  return (
-    <p>
-      ₹{plansData?.current_plan?.discounted_price} {plan.label}
-    </p>
-  );
-})()}
-
+              {(() => {
+                const planMap = {
+                  yearly: { label: "yearly", multiplier: 12, months: 12 },
+                  half_yearly: {
+                    label: "half yearly",
+                    multiplier: 6,
+                    months: 6,
+                  },
+                  quarterly: { label: "quarterly", multiplier: 3, months: 3 },
+                  monthly: { label: "monthly", multiplier: 1, months: 1 },
+                };
+                const plan = planMap[plansData?.current_plan?.name];
+                if (!plan || !plansData?.current_plan?.per_month) return "—";
+                const total =
+                  plansData?.current_plan?.per_month * plan.multiplier;
+                return (
+                  <p>
+                    ₹{plansData?.current_plan?.discounted_price} {plan.label}
+                  </p>
+                );
+              })()}
               {/* ₹{plansData.current_plan?.per_month} / month */}
             </div>
             <div className="current-plan-dates">
               <div className="plan-duration-text">
                 <span className="calendar-icon">
-                  <Image src={b2cWhiteCalander} alt="help" width={20} height={20} />
+                  <Image
+                    src={b2cWhiteCalander}
+                    alt="help"
+                    width={20}
+                    height={20}
+                  />
                 </span>
-                {formatDate(plansData.current_plan?.current_start)} - {formatDate(plansData.current_plan?.current_end)}
+                {formatDate(plansData.current_plan?.current_start)} -{" "}
+                {formatDate(plansData.current_plan?.current_end)}
               </div>
             </div>
             <div className="next-renewal">
-
-             {plansData.current_plan?.cancel_at_cycle_end === false &&
-  plansData.current_plan?.subscription_id ? (
-    <>Next renewal date:{" "}</>
-  ) : (
-    <>Expires on:{" "}</>
-  )
-}
+              {plansData.current_plan?.cancel_at_cycle_end === false &&
+              plansData.current_plan?.subscription_id ? (
+                <>Next renewal date: </>
+              ) : (
+                <>Expires on: </>
+              )}
               {/* Next renewal date :{" "} */}
               <span style={{ fontWeight: "700" }}>
-                {formatDate(dayjs.unix(plansData.current_plan?.charge_at).add(0, "day").unix())}
+                {formatDate(
+                  dayjs
+                    .unix(plansData.current_plan?.charge_at)
+                    .add(0, "day")
+                    .unix()
+                )}
               </span>
             </div>
           </div>
@@ -176,21 +205,32 @@ Contact us
             .map((plan) => (
               <div
                 key={plan.name}
-                className={`subscription-card ${plan.name.replace("_", "-")}-card ${selectedPlan === plan.name ? "active" : ""}`}
+                className={`subscription-card ${plan.name.replace(
+                  "_",
+                  "-"
+                )}-card ${selectedPlan === plan.name ? "active" : ""}`}
                 onClick={() => onSelectPlan(plan.name)}
               >
                 <div className="subscription-card-left">
                   <h3>{plan.title}</h3>
-                  <p className="duration">{plan.config?.duration_months} Months</p>
+                  <p className="duration">
+                    {plan.config?.duration_months} Months
+                  </p>
                   <p className="savings">
                     You save{" "}
                     <span className="percentage">
-                      ₹{plan.config?.original_price && plan.config?.discounted_price
-                        ? plan.config.original_price - plan.config.discounted_price
+                      ₹
+                      {plan.config?.original_price &&
+                      plan.config?.discounted_price
+                        ? plan.config.original_price -
+                          plan.config.discounted_price
                         : 0}{" "}
-                      ({plan.config?.original_price && plan.config?.discounted_price
+                      (
+                      {plan.config?.original_price &&
+                      plan.config?.discounted_price
                         ? Math.round(
-                            ((plan.config.original_price - plan.config.discounted_price) /
+                            ((plan.config.original_price -
+                              plan.config.discounted_price) /
                               plan.config.original_price) *
                               100
                           )
@@ -202,19 +242,39 @@ Contact us
                 <div className="card-right">
                   {plan.name === "yearly" && (
                     <div className="best-value-badge">
-                      <Image src={BestValue} alt="Best Value" width={120} height={70} />
+                      <Image
+                        src={BestValue}
+                        alt="Best Value"
+                        width={120}
+                        height={70}
+                      />
                     </div>
                   )}
                   <div className="pricing-box">
                     <div className="original-price-container">
-                      <span className="original-price">₹{plan.config?.original_price}</span>
-                      <Image src={Originalpriceline} alt="strikethrough" width={60} height={8} className="price-strikethrough-img" />
+                      <span className="original-price">
+                        ₹{plan.config?.original_price}
+                      </span>
+                      <Image
+                        src={Originalpriceline}
+                        alt="strikethrough"
+                        width={60}
+                        height={8}
+                        className="price-strikethrough-img"
+                      />
                     </div>
                     <div className="price-current-container">
-                      <div className="current-price">₹{plan.config?.discounted_price}</div>
+                      <div className="current-price">
+                        ₹{plan.config?.discounted_price}
+                      </div>
                       <div className="per-month">
-                        ₹{plan.config?.discounted_price && plan.config?.duration_months
-                          ? Math.round(plan.config.discounted_price / plan.config.duration_months)
+                        ₹
+                        {plan.config?.discounted_price &&
+                        plan.config?.duration_months
+                          ? Math.round(
+                              plan.config.discounted_price /
+                                plan.config.duration_months
+                            )
                           : "-"}{" "}
                         / month
                       </div>
@@ -223,133 +283,113 @@ Contact us
                 </div>
               </div>
             ))}
-         
-
-
-
-
-{/* ---------------- apply coupon----------------------- */}
-<div className="coupon-section">
-  <label className="coupon-label">Coupon Code</label>
-  <div className={`coupon-input-row ${couponStatus === "success" ? "success" : couponStatus === "error" ? "error" : ""}`}>
-    <input
-      type="text"
-      className="coupon-input"
-      placeholder="Enter Code"
-      value={couponCode}
-      onChange={(e) => setCouponCode(e.target.value)}
-      onKeyDown={(e) => { if (e.key === "Enter") applyCoupon(); }}
-      aria-label="coupon code"
-    />
-    {couponStatus === "success" ? (
-      <button className="coupon-remove-btn" onClick={removeCoupon} aria-label="remove coupon">
-        <RxCross2 />
-      </button>
-    ) : (
-      <button className="coupon-apply-btn" onClick={applyCoupon} disabled={isApplying}>
-        {isApplying ? "Applying..." : "Apply"}
-      </button>
-    )}
-  </div>
-  {couponStatus && (
-    <div className={`coupon-message ${couponStatus === "success" ? "success" : "error"}`}>
-      {couponStatus == "success" ? "" : couponMessage}
-      {couponStatus === "success" && couponDiscount > 0 && (
-        <div className="coupon-saved">You saved Rs {couponDiscount}</div>
-      )}
-    </div>
-  )}
-</div>
-
-
-{(() => {
-    const selected = plansData.available_plans?.find(p => p.name === selectedPlan) || plansData.available_plans?.[0];
-    const originalPrice = selected?.config?.original_price || 0;
-    const discountedPrice = selected?.config?.discounted_price || 0;
-    const limitedTimeDiscount = originalPrice - discountedPrice;
-    const finalTotal = Math.max(0, discountedPrice - couponDiscount);
-
-    return (
-        <div className="order-summary-container">
-            <h4 className="order-summary-header">Order Summary</h4>
-            <div className="order-summary-content">
-                <div className="order-summary-item">
-                    <span className="order-item-label">Acadally Pro</span>
-                    <span className="order-total-price">Rs. {originalPrice}</span>
-                </div>
-                <div className="order-summary-item">
-                    <span className="order-item-label">Limited Time Discount</span>
-                    <span className="order-item-price order-item-discount">-Rs. {limitedTimeDiscount}</span>
-                </div>
-                {couponDiscount > 0 && (
-                    <div className="order-summary-item">
-                        <span className="order-item-label">Coupon Discount</span>
-                        <span className="order-item-price order-item-discount">-Rs. {couponDiscount}</span>
-                    </div>
+          {/* ---------------- apply coupon----------------------- */}
+          <div className="coupon-section">
+            <label className="coupon-label">Coupon Code</label>
+            <div
+              className={`coupon-input-row ${
+                couponStatus === "success"
+                  ? "success"
+                  : couponStatus === "error"
+                  ? "error"
+                  : ""
+              }`}
+            >
+              <input
+                type="text"
+                className="coupon-input"
+                placeholder="Enter Code"
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") applyCoupon();
+                }}
+                aria-label="coupon code"
+              />
+              {couponStatus === "success" ? (
+                <button
+                  className="coupon-remove-btn"
+                  onClick={removeCoupon}
+                  aria-label="remove coupon"
+                >
+                  <RxCross2 />
+                </button>
+              ) : (
+                <button
+                  className="coupon-apply-btn"
+                  onClick={applyCoupon}
+                  disabled={isApplying}
+                >
+                  {isApplying ? "Applying..." : "Apply"}
+                </button>
+              )}
+            </div>
+            {couponStatus && (
+              <div
+                className={`coupon-message ${
+                  couponStatus === "success" ? "success" : "error"
+                }`}
+              >
+                {couponStatus == "success" ? "" : couponMessage}
+                {couponStatus === "success" && couponDiscount > 0 && (
+                  <div className="coupon-saved">
+                    You saved Rs {couponDiscount}
+                  </div>
                 )}
-                <div className="order-summary-item">
+              </div>
+            )}
+          </div>
+          {(() => {
+            const selected =
+              plansData.available_plans?.find((p) => p.name === selectedPlan) ||
+              plansData.available_plans?.[0];
+            const originalPrice = selected?.config?.original_price || 0;
+            const discountedPrice = selected?.config?.discounted_price || 0;
+            const limitedTimeDiscount = originalPrice - discountedPrice;
+            const finalTotal = Math.max(0, discountedPrice - couponDiscount);
+
+            return (
+              <div className="order-summary-container">
+                <h4 className="order-summary-header">Order Summary</h4>
+                <div className="order-summary-content">
+                  <div className="order-summary-item">
+                    <span className="order-item-label">Acadally Pro</span>
+                    <span className="order-total-price">
+                      Rs. {originalPrice}
+                    </span>
+                  </div>
+                  <div className="order-summary-item">
+                    <span className="order-item-label">
+                      Limited Time Discount
+                    </span>
+                    <span className="order-item-price order-item-discount">
+                      -Rs. {limitedTimeDiscount}
+                    </span>
+                  </div>
+                  {couponDiscount > 0 && (
+                    <div className="order-summary-item">
+                      <span className="order-item-label">Coupon Discount</span>
+                      <span className="order-item-price order-item-discount">
+                        -Rs. {couponDiscount}
+                      </span>
+                    </div>
+                  )}
+                  <div className="order-summary-item">
                     <span className="order-total-label">Total</span>
                     <span className="order-total-price">Rs. {finalTotal}</span>
+                  </div>
                 </div>
-            </div>
+              </div>
+            );
+          })()}
         </div>
-    );
-})()}
-
-
-
-
-        </div>
-
-
- {/* {plansData?.amount > 0 && (
-            <div className="early-bird-offer">
-              <p style={{ fontWeight: "700", color: "#8AB424" }}>
-                As part of your upgrade, a prorated refund of ₹{plansData?.amount} will be processed based on the unused time remaining on your current subscription.
-              </p>
-            </div>
-          )} */}
-
-          {/* <div className="total-section">
-            <div className="total-line">
-              <span>Total (incl. taxes)</span>
-              <span className="total-amount">
-                ₹
-                {(() => {
-                  const selected =
-                    plansData.available_plans?.find(p => p.name === selectedPlan) ||
-                    plansData.available_plans?.[0];
-
-                  if (!selected || !selected.config) return "-";
-
-                  const currentPlan = plansData.current_plan;
-                  let remainingAmount = 0;
-                  if (
-                    currentPlan &&
-                    currentPlan.current_start &&
-                    currentPlan.current_end &&
-                    currentPlan.discounted_price
-                  ) {
-                    remainingAmount = calculateRemainingAmount(
-                      currentPlan.current_start,
-                      currentPlan.current_end,
-                      currentPlan.discounted_price
-                    );
-                  }
-
-                  const upgradeAmount = selected.config.discounted_price;
-                  return upgradeAmount > 0
-                    ? upgradeAmount
-                    : selected.config.discounted_price;
-                })()}
-              </span>
-            </div>
-          </div> */}
-
         <div className="popup-footer">
-          <button className="understood-btn"
-           onClick={() => onPayNow(appliedCoupon)}
-          >Pay Now</button>
+          <button
+            className="understood-btn"
+            onClick={() => onPayNow(appliedCoupon)}
+          >
+            Pay Now
+          </button>
         </div>
       </div>
     </div>

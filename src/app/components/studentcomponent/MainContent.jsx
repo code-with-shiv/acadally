@@ -31,7 +31,7 @@ import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import moengage from "@moengage/web-sdk";
 
-const MainContent = ({ courseId,studentId }) => {
+const MainContent = ({ courseId, studentId }) => {
   const [isLoader, setIsLoader] = useState(false);
   const router = useRouter();
   const [userData, setUserData] = useState([]);
@@ -42,52 +42,49 @@ const MainContent = ({ courseId,studentId }) => {
   const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] =
     useState(false);
   const [planData, setPlanData] = useState(null);
-const [trialCountdown, setTrialCountdown] = useState("");
-const [showCountdown, setShowCountdown] = useState(false);
-    const [showErrorPopup, setShowErrorPopup] = useState(false);
-    const [errorMessage, setErrorMessage] = useState("");
-    const [isLoaderApi, setIsLoaderApi] = useState(false);
+  const [trialCountdown, setTrialCountdown] = useState("");
+  const [showCountdown, setShowCountdown] = useState(false);
+  const [showErrorPopup, setShowErrorPopup] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoaderApi, setIsLoaderApi] = useState(false);
 
-      const showApiError = (apiUrl, error, requestData = null) => {
-        
-        let msg = `API Error: ${apiUrl}`;
-        if (error?.response?.data?.message) {
-          msg += `\nMessage: ${error.response.data.message}`;
-        } else if (error?.message) {
-          msg += `\nMessage: ${error.message}`;
-        } else if (error) {
-          msg += `\nResponse: ${error}`;
-        }
-        if (requestData) {
-          msg += `\nRequest Data: ${JSON.stringify(requestData)}`;
-        }
-        setErrorMessage(msg);
-        setShowErrorPopup(true);
-      };
-    
-      const handleReportIssue = async (errorMessage) => {
-        setIsLoaderApi(true);
-        try {
-          await reportIssueApi({
-            studentData: studentId,
-            reportedQuestionId: "001",
-            popupType: "001",
-            reviewChapterName: "001",
-            reviewTopicName: "001",
-            reviewSubjectName: courseId,
-            description: errorMessage,
-          });
-    
-          setShowErrorPopup(false);
-          // router.push("/student");
-          window.location.reload();
-        } catch (error) {
-          console.error("Error submitting the issue:", error);
-        } finally {
-          setIsLoaderApi(false);
-        }
-      };
-    
+  const showApiError = (apiUrl, error, requestData = null) => {
+    let msg = `API Error: ${apiUrl}`;
+    if (error?.response?.data?.message) {
+      msg += `\nMessage: ${error.response.data.message}`;
+    } else if (error?.message) {
+      msg += `\nMessage: ${error.message}`;
+    } else if (error) {
+      msg += `\nResponse: ${error}`;
+    }
+    if (requestData) {
+      msg += `\nRequest Data: ${JSON.stringify(requestData)}`;
+    }
+    setErrorMessage(msg);
+    setShowErrorPopup(true);
+  };
+
+  const handleReportIssue = async (errorMessage) => {
+    setIsLoaderApi(true);
+    try {
+      await reportIssueApi({
+        studentData: studentId,
+        reportedQuestionId: "001",
+        popupType: "001",
+        reviewChapterName: "001",
+        reviewTopicName: "001",
+        reviewSubjectName: courseId,
+        description: errorMessage,
+      });
+
+      setShowErrorPopup(false);
+      window.location.reload();
+    } catch (error) {
+      console.error("Error submitting the issue:", error);
+    } finally {
+      setIsLoaderApi(false);
+    }
+  };
 
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
@@ -137,50 +134,49 @@ const [showCountdown, setShowCountdown] = useState(false);
   }, []);
 
   useEffect(() => {
-      if (
-        userData &&
-        userData?.is_b2c === true &&
-        userData?.free === true &&
-        userData?.start_on !== null
-      ) {
-        const trialPeriodSeconds = 14 * 24 * 60 * 60; // 14 days in seconds
-        const startTimestamp = userData?.start_on * 1000; // convert to ms
-        const endTimestamp = startTimestamp + trialPeriodSeconds * 1000;
-  
-        const updateCountdown = () => {
-          const now = Date.now();
-          const timeLeft = endTimestamp - now;
-          const hoursLeft = timeLeft / (1000 * 60 * 60);
-  
-          if (hoursLeft > 24) {
-            // More than 24 hours left, show days
-            const daysLeft = Math.ceil(timeLeft / (1000 * 60 * 60 * 24));
-            setTrialCountdown(`${daysLeft} Days Left`);
-            setShowCountdown(false);
-          } else if (timeLeft > 0) {
-            // Less than 24 hours left, show hh:mm:ss
-            const hours = Math.floor(timeLeft / (1000 * 60 * 60));
-            const minutes = Math.floor(
-              (timeLeft % (1000 * 60 * 60)) / (1000 * 60)
-            );
-            const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
-            setTrialCountdown(
-              `${hours.toString().padStart(2, "0")}:${minutes
-                .toString()
-                .padStart(2, "0")}:${seconds.toString().padStart(2, "0")} Left`
-            );
-            setShowCountdown(true);
-          } else {
-            setTrialCountdown("Trial Expired");
-            setShowCountdown(false);
-          }
-        };
-  
-        updateCountdown();
-        let interval = setInterval(updateCountdown, 1000);
-        return () => clearInterval(interval);
-      }
-    }, [userData]);
+    if (
+      userData &&
+      userData?.is_b2c === true &&
+      userData?.free === true &&
+      userData?.start_on !== null
+    ) {
+      const trialPeriodSeconds = 14 * 24 * 60 * 60; // 14 days in seconds
+      const startTimestamp = userData?.start_on * 1000; // convert to ms
+      const endTimestamp = startTimestamp + trialPeriodSeconds * 1000;
+      const updateCountdown = () => {
+        const now = Date.now();
+        const timeLeft = endTimestamp - now;
+        const hoursLeft = timeLeft / (1000 * 60 * 60);
+
+        if (hoursLeft > 24) {
+          // More than 24 hours left, show days
+          const daysLeft = Math.ceil(timeLeft / (1000 * 60 * 60 * 24));
+          setTrialCountdown(`${daysLeft} Days Left`);
+          setShowCountdown(false);
+        } else if (timeLeft > 0) {
+          // Less than 24 hours left, show hh:mm:ss
+          const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+          const minutes = Math.floor(
+            (timeLeft % (1000 * 60 * 60)) / (1000 * 60)
+          );
+          const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+          setTrialCountdown(
+            `${hours.toString().padStart(2, "0")}:${minutes
+              .toString()
+              .padStart(2, "0")}:${seconds.toString().padStart(2, "0")} Left`
+          );
+          setShowCountdown(true);
+        } else {
+          setTrialCountdown("Trial Expired");
+          setShowCountdown(false);
+        }
+      };
+
+      updateCountdown();
+      let interval = setInterval(updateCountdown, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [userData]);
 
   useEffect(() => {
     const getUserData = () => {
@@ -197,7 +193,6 @@ const [showCountdown, setShowCountdown] = useState(false);
 
     getUserData();
   }, [reCallUserData]);
-  
 
   const handleChapterClick = async (chapter) => {
     setIsLoader(true);
@@ -208,7 +203,7 @@ const [showCountdown, setShowCountdown] = useState(false);
     const fetchPlans = async () => {
       try {
         const response = await axiosInstance.get("/studentapis/get_plans");
-        
+
         setIsSubscriptionsData(response.data);
       } catch (error) {
         showApiError(`/studentapis/get_plans`, error);
@@ -450,7 +445,8 @@ const [showCountdown, setShowCountdown] = useState(false);
           />
         </div>
       </div>
-      <div className="sticky"
+      <div
+        className="sticky"
         style={{
           top:
             userData &&
@@ -569,16 +565,15 @@ const [showCountdown, setShowCountdown] = useState(false);
         </div>
       </div>
 
+      {showErrorPopup && (
+        <ErrorPopup
+          message={errorMessage}
+          onClose={() => setShowErrorPopup(false)}
+          onReportIssue={handleReportIssue}
+          loading={isLoaderApi}
+        />
+      )}
 
- {showErrorPopup && (
-          <ErrorPopup
-            message={errorMessage}
-            onClose={() => setShowErrorPopup(false)}
-            onReportIssue={handleReportIssue}
-            loading={isLoaderApi}
-          />
-        )}
-        
       {isSubscriptionsPopup && (
         <SubscriptionPopup
           open={isSubscriptionsPopup}
@@ -587,7 +582,9 @@ const [showCountdown, setShowCountdown] = useState(false);
           selectedPlan={selectedPlan}
           onSelectPlan={handlePlanSelect}
           // onPayNow={() => handlePayNow(selectedPlan, userData)}
-          onPayNow={(appliedCoupon) => handlePayNow(selectedPlan, userData, appliedCoupon)}
+          onPayNow={(appliedCoupon) =>
+            handlePayNow(selectedPlan, userData, appliedCoupon)
+          }
         />
       )}
 

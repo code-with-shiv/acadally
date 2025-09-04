@@ -1,13 +1,9 @@
-import React from 'react';
-import Image from 'next/image';
-import { RxCross2 } from 'react-icons/rx';
+import React from "react";
+import Image from "next/image";
+import { RxCross2 } from "react-icons/rx";
 import UnlockVideo from "../../../../../public/images/studentimg/UnlockVideo.svg";
 
-const UnlockVideoPopup = ({ 
-  open, 
-  onClose, 
-  setAcadAllyProPopup,
-}) => {
+const UnlockVideoPopup = ({ open, onClose, setAcadAllyProPopup }) => {
   if (!open) return null;
 
   return (
@@ -23,18 +19,13 @@ const UnlockVideoPopup = ({
             <RxCross2 />
           </button>
         </div>
-
-        <div
-          className="notassignedpopupimg"
-          style={{ marginTop: "70px" }}
-        >
+        <div className="notassignedpopupimg" style={{ marginTop: "70px" }}>
           <Image
             src={UnlockVideo}
             alt="PlantPopup"
             className="progress-popup-icon"
           />
         </div>
-
         <div className="popup-content">
           <h3
             style={{
@@ -49,8 +40,8 @@ const UnlockVideoPopup = ({
         </div>
 
         <div className="popup-footer">
-          <button 
-            className="understood-btn" 
+          <button
+            className="understood-btn"
             onClick={() => {
               onClose();
               setAcadAllyProPopup(true);

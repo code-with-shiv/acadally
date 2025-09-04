@@ -2616,21 +2616,12 @@ const ActionMenu = ({
   // setIsLoader
 
   const router = useRouter();
-  const handleUserEdit = (event) => {
+  const handleUserEdit = () => {
     setIsLoader(true);
     setShowActionMenu(false);
-    
-    const url = `/onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&user=${userid}&role=${role}`;
-    
-    // Check if Ctrl key is pressed (for new tab) or if it's a middle click
-    if (event.ctrlKey || event.metaKey || event.button === 1) {
-      // Open in new tab/window
-      window.open(url, '_blank');
-      setIsLoader(false); // Don't show loader for new tab
-    } else {
-      // Navigate in same window
-      router.push(url);
-    }
+    router.push(
+      `/onboarding/userdashboard/createuser?schoolEditId=${schoolId}&schoolName=${schoolName}&schoolCode=${schoolCode}&schoolBoard=${board}&user=${userid}&role=${role}`
+    );
   };
 
   const handleDeleteClick = () => {
@@ -2705,7 +2696,6 @@ const ActionMenu = ({
         >
           <button
             onClick={handleUserEdit}
-            onAuxClick={handleUserEdit} // Handle middle mouse button click
             style={{
               width: "100%",
               padding: "8px 16px",

@@ -476,7 +476,7 @@ const GradeSection = () => {
     }, [class_id, course_id]);
 
     return (
-        <div className="class-overview-container">
+        <div className="child-page">
             <div className="class-overview-header">
                 <div className="classheading">
                     <span onClick={handleGoBack} style={{ cursor: 'pointer' }}>

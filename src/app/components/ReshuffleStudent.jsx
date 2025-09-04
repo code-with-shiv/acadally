@@ -179,6 +179,11 @@ export default function ReshuffleStudent({ schoolId, schoolName,
         disableSortBy: false,
       },
       {
+        Header: "Username",
+        accessor: "username",
+        disableSortBy: false,
+      },
+      {
         Header: "First Name",
         accessor: "firstName",
         disableSortBy: false,
@@ -315,6 +320,7 @@ const reshuffleStudents = async () => {
 
       const transformedData = response.data.data.students.map((student) => ({
         userId: student.user_id.toString(),
+        username: student.username,
         firstName: student.first_name,
         lastName: student.last_name,
         classSection: student.class_name,

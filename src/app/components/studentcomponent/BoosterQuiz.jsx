@@ -30,7 +30,13 @@ import MasterPopup from "../../../../public/images/studentimg/MasterPopup.svg";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
-const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus,luId }) => {
+const BoosterQuiz = ({
+  homeId,
+  startpaaValue,
+  resourceValue,
+  pageStatus,
+  luId,
+}) => {
   const API_BASE_URL = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const router = useRouter();
   const [readingWomenpopup, setReadingWomenpopup] = useState(false);
@@ -63,52 +69,47 @@ const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus,luId }) 
     show: false,
     message: "",
   });
- const [showCorrect, setShowCorrect] = useState(false);
+  const [showCorrect, setShowCorrect] = useState(false);
   const [showErrorPopup, setShowErrorPopup] = useState(false);
-      const [errorMessage, setErrorMessage] = useState("");
-      const [isLoaderApi, setIsLoaderApi] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoaderApi, setIsLoaderApi] = useState(false);
+  const showApiError = (apiUrl, error, requestData = null) => {
+    let msg = `API Error: ${apiUrl}`;
+    if (error?.response?.data?.message) {
+      msg += `\nMessage: ${error.response.data.message}`;
+    } else if (error?.message) {
+      msg += `\nMessage: ${error.message}`;
+    } else if (error) {
+      msg += `\nResponse: ${error}`;
+    }
+    if (requestData) {
+      msg += `\nRequest Data: ${JSON.stringify(requestData)}`;
+    }
+    setErrorMessage(msg);
+    setShowErrorPopup(true);
+  };
 
+  const handleReportIssue = async (errorMessage) => {
+    setIsLoaderApi(true);
+    try {
+      await reportIssueApi({
+        studentData: studentData,
+        reportedQuestionId: "001",
+        popupType: "001",
+        reviewChapterName: "001",
+        reviewTopicName: "001",
+        reviewSubjectName: "001",
+        description: errorMessage,
+      });
 
-
-       const showApiError = (apiUrl, error, requestData = null) => {
-      
-              let msg = `API Error: ${apiUrl}`;
-              if (error?.response?.data?.message) {
-                msg += `\nMessage: ${error.response.data.message}`;
-              } else if (error?.message) {
-                msg += `\nMessage: ${error.message}`;
-              } else if (error) {
-                msg += `\nResponse: ${error}`;
-              }
-              if (requestData) {
-                msg += `\nRequest Data: ${JSON.stringify(requestData)}`;
-              }
-              setErrorMessage(msg);
-              setShowErrorPopup(true);
-            };
-          
-            const handleReportIssue = async (errorMessage) => {
-              setIsLoaderApi(true);
-              try {
-                await reportIssueApi({
-                  studentData: studentData,
-                  reportedQuestionId: "001",
-                  popupType: "001",
-                  reviewChapterName: "001",
-                  reviewTopicName: "001",
-                  reviewSubjectName: "001",
-                  description: errorMessage,
-                });
-          
-                setShowErrorPopup(false);
-                router.push("/student");
-                // window.location.reload();
-              } catch (error) {
-                console.error("Error submitting the issue:", error);
-              } finally {
-                setIsLoaderApi(false);
-              }
-            };
+      setShowErrorPopup(false);
+      router.push("/student");
+    } catch (error) {
+      console.error("Error submitting the issue:", error);
+    } finally {
+      setIsLoaderApi(false);
+    }
+  };
 
   useEffect(() => {
     const storedPaa = localStorage.getItem("paa");
@@ -135,9 +136,10 @@ const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus,luId }) 
     options: Object.values(item.options), // Convert options object to array
     is_latex: item.is_latex,
     lu_name: item.name,
-    ...(API_BASE_URL && API_BASE_URL.includes("demo") && { correct_answer: item.correct_answer })
+    ...(API_BASE_URL &&
+      API_BASE_URL.includes("demo") && { correct_answer: item.correct_answer }),
   }));
-  
+
   const handleOptionSelect = (index) => {
     setSelectedOptionIndex(index);
     setTestResponse((prev) => ({
@@ -224,30 +226,27 @@ const BoosterQuiz = ({ homeId, startpaaValue, resourceValue, pageStatus,luId }) 
           response.data.data.topic_before == 1 &&
           response.data.data.topic_after == 2
         ) {
-          // router.push(
-          //   `/student/advancepaa?id=1&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-          // );
-          const url = `/student/advancepaa?id=1&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
-router.push(url);
+          const url = `/student/advancepaa?id=1&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${
+            luId ? `&lu_id=${luId}` : ""
+          }`;
+          router.push(url);
         } else if (
           response.data.data.topic_before == 0 &&
           response.data.data.topic_after == 2
         ) {
-          const url = `/student/advancepaa?id=2&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
+          const url = `/student/advancepaa?id=2&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${
+            luId ? `&lu_id=${luId}` : ""
+          }`;
           router.push(url);
-          // router.push(
-          //   `/student/advancepaa?id=2&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-          // );
         } else if (
           (response.data.data.topic_before == 2 &&
             response.data.data.topic_after == 3) ||
           response.data.data.topic_after == 3
         ) {
-          const url = `/student/advancepaa?id=3&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
+          const url = `/student/advancepaa?id=3&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${
+            luId ? `&lu_id=${luId}` : ""
+          }`;
           router.push(url);
-          // router.push(
-          //   `/student/advancepaa?id=3&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-          // );
         } else if (response?.data?.data?.boost_flag == true) {
           setShowSubmitPopup(false);
           if (response.data.data.submit == true) {
@@ -257,17 +256,23 @@ router.push(url);
           }
           setIsBeginnerpopup(true);
         } else if (response.data.data.submit == true) {
-          const url = `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&only_topic=1&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
+          const url = `/student/boosterreview?booster_key=${
+            paaData?.data?.booster_key
+          }&chapterid=${paaData?.data?.chapter_id}&sectionid=${
+            paaData?.data?.section_id
+          }&courseid=${paaData?.data?.course_id}&topicid=${
+            paaData?.data?.topic_id
+          }&version=${
+            paaData?.data?.version
+          }&home=${homeId}&only_topic=1&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${
+            luId ? `&lu_id=${luId}` : ""
+          }`;
           router.push(url);
-          // router.push(
-          //   `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&only_topic=1&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-          // );
         } else if (response.data.data.submit == false) {
           setShowSubmitPopup(false);
           setCurrentQuestionIndex(0);
           setSelectedOptionIndex(null);
           setTestResponse({});
-
           // Reset the questions from booster_module
           if (paaData?.data?.booster_module) {
             setPaaData((prev) => ({
@@ -283,15 +288,14 @@ router.push(url);
         }
       }
     } catch (error) {
-      showApiError(`/test_generator/submit_booster`, error,{
-    finalData});
+      showApiError(`/test_generator/submit_booster`, error, {
+        finalData,
+      });
       console.error("Error submitting:", error.response?.data || error.message);
     } finally {
       setIsloader(false);
     }
   };
-
-  
   useEffect(() => {
     const timer = setTimeout(() => {
       const container = document.getElementById("mathjax-options-wrapper");
@@ -314,16 +318,22 @@ router.push(url);
     setIsBeginnerpopup(false);
     setReadingWomenpopup(false);
     if (showNextQuestion == true) {
-      const url = `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&version=${paaData?.data?.version}&home=${homeId}&only_topic=1&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
+      const url = `/student/boosterreview?booster_key=${
+        paaData?.data?.booster_key
+      }&chapterid=${paaData?.data?.chapter_id}&sectionid=${
+        paaData?.data?.section_id
+      }&courseid=${paaData?.data?.course_id}&topicid=${
+        paaData?.data?.topic_id
+      }&version=${
+        paaData?.data?.version
+      }&home=${homeId}&only_topic=1&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${
+        luId ? `&lu_id=${luId}` : ""
+      }`;
       router.push(url);
-      // router.push(
-      //   `/student/boosterreview?booster_key=${paaData?.data?.booster_key}&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id}&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id}&only_topic=1&version=${paaData?.data?.version}&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-      // );
     } else {
       setCurrentQuestionIndex(0);
       setSelectedOptionIndex(null);
       setTestResponse({});
-
       // Reset the questions from booster_module
       if (paaData?.data?.booster_module) {
         setPaaData((prev) => ({
@@ -331,7 +341,6 @@ router.push(url);
           data: {
             ...prev.data,
             booster_module: boosterModule, // Keep the booster questions
-            // booster_module: response?.data?.data?.booster_module, // Keep the booster questions
           },
         }));
       }
@@ -349,11 +358,10 @@ router.push(url);
 
   const handleQuitReview = () => {
     setIsloader(true);
-    const url = `/student/booster?home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""}`;
+    const url = `/student/booster?home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${
+      luId ? `&lu_id=${luId}` : ""
+    }`;
     router.push(url);
-    // router.push(
-    //   `/student/booster?&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}`
-    // );
   };
   const mathJaxConfig = {
     tex: {
@@ -474,7 +482,6 @@ router.push(url);
       );
       setShowReportPopup(false); // Close the popup
       setIsloader(false);
-
       toast.success("Ticket Created Successfully!", {
         position: "bottom-center",
         autoClose: 5000,
@@ -543,42 +550,65 @@ router.push(url);
               <h2>Booster</h2>
             </div>
 
-             <div style={{ display: "flex", alignItems: "center" , gap: "5px"}}> 
-            <span
-              className={
-                paaData?.data?.version == 2
-                  ? "v2-boosterReport"
-                  : "boosterReport"
-              }
-              onClick={() => {
-                handleReportClick();
-                setShowReportPopup(true);
-              }}
-            >
-              <Image
-                src={paaData?.data?.version == 2 ? greenflag : BoosterFlag}
-                alt="Booster Flag"
-                width={20}
-                height={20}
-              />
-              Report
-            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+              <span
+                className={
+                  paaData?.data?.version == 2
+                    ? "v2-boosterReport"
+                    : "boosterReport"
+                }
+                onClick={() => {
+                  handleReportClick();
+                  setShowReportPopup(true);
+                }}
+              >
+                <Image
+                  src={paaData?.data?.version == 2 ? greenflag : BoosterFlag}
+                  alt="Booster Flag"
+                  width={20}
+                  height={20}
+                />
+                Report
+              </span>
 
-{API_BASE_URL && API_BASE_URL.includes("demo") && (
+              {API_BASE_URL && API_BASE_URL.includes("demo") && (
                 <>
-             <span style={{ cursor: "pointer", marginLeft: "5px" , color: paaData?.data?.version == 2 ? "#24ad60" : "#3EA8FF" }} onClick={() => setShowCorrect((prev) => !prev)}>
-            {showCorrect ? <FaEye /> : <FaEyeSlash />}
-          </span>
+                  <span
+                    style={{
+                      cursor: "pointer",
+                      marginLeft: "5px",
+                      color:
+                        paaData?.data?.version == 2 ? "#24ad60" : "#3EA8FF",
+                    }}
+                    onClick={() => setShowCorrect((prev) => !prev)}
+                  >
+                    {showCorrect ? <FaEye /> : <FaEyeSlash />}
+                  </span>
 
-          {showCorrect && (
-          <div className="correct-answer-box" style={{ color: "#2FAB79", fontWeight: "bold" , fontSize: "14px" , textAlign: "center" , padding: "5px", border: "1px solid #00A763", borderRadius: "5px"}}>
-            {questions[currentQuestionIndex]?.correct_answer !== undefined
-              ? String.fromCharCode(65 + questions[currentQuestionIndex]?.correct_answer)
-              : "N/A"}
-          </div>
-        )}
-        </>)}
-</div>
+                  {showCorrect && (
+                    <div
+                      className="correct-answer-box"
+                      style={{
+                        color: "#2FAB79",
+                        fontWeight: "bold",
+                        fontSize: "14px",
+                        textAlign: "center",
+                        padding: "5px",
+                        border: "1px solid #00A763",
+                        borderRadius: "5px",
+                      }}
+                    >
+                      {questions[currentQuestionIndex]?.correct_answer !==
+                      undefined
+                        ? String.fromCharCode(
+                            65 + questions[currentQuestionIndex]?.correct_answer
+                          )
+                        : "N/A"}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
           </div>
           <div className="progressCard">
             <div style={{ width: "100%", padding: "10px 10px 5px" }}>
@@ -686,8 +716,17 @@ router.push(url);
                             ) : qItem.type === "image" && qItem.content ? (
                               <Image
                                 src={qItem.content}
-                                width={200}
-                                height={200}
+                                width={0}
+                            height={0}
+                            sizes="100vw"
+                            style={{
+                              width: "auto", // Auto width based on natural dimensions
+                              height: "auto", // Auto height based on natural dimensions
+                              maxWidth: "300px", // Maximum width constraint
+                              maxHeight: "300px", // Maximum height constraint
+                              
+                            }}                            
+                            unoptimized
                                 alt="Question Image"
                               />
                             ) : null}
@@ -740,8 +779,17 @@ router.push(url);
                                 optionchild.content ? (
                                 <Image
                                   src={optionchild.content}
-                                  width={200}
-                                  height={200}
+                                  width={0}
+                            height={0}
+                            sizes="100vw"
+                            style={{
+                              width: "auto", // Auto width based on natural dimensions
+                              height: "auto", // Auto height based on natural dimensions
+                              maxWidth: "225px", // Maximum width constraint
+                              maxHeight: "225px", // Maximum height constraint
+                              
+                            }}                            
+                            unoptimized
                                   alt="Option Image"
                                 />
                               ) : null}
@@ -1048,13 +1096,13 @@ router.push(url);
           )}
 
           {showErrorPopup && (
-                  <ErrorPopup
-                    message={errorMessage}
-                    onClose={() => setShowErrorPopup(false)}
-                    onReportIssue={handleReportIssue}
-                    loading={isLoaderApi}
-                  />
-                )}
+            <ErrorPopup
+              message={errorMessage}
+              onClose={() => setShowErrorPopup(false)}
+              onReportIssue={handleReportIssue}
+              loading={isLoaderApi}
+            />
+          )}
 
           {showReportPopup && (
             <div className="popup-overlay">
