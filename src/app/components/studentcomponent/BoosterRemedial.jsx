@@ -476,31 +476,81 @@ const BoosterRemedial = ({
     };
   }, []);
 
+
   useEffect(() => {
-    const storedPaa = localStorage.getItem("paa");
-    if (storedPaa) {
-      setIsloader(true);
-      try {
-        const parsedPaa = JSON.parse(storedPaa);
-        if (parsedPaa?.status?.toLowerCase() == "success") {
-          const currentTime = Math.floor(Date.now() / 1000); // Current time in epoch
-          const targetTime = parsedPaa?.data?.lu_time?.time + 24 * 60 * 60;
-          const timeDifference = targetTime - currentTime;
-          setTimeLeft(timeDifference); // Set the time left in seconds
-          setPaaData(parsedPaa);
-          const progress =
-            (parsedPaa?.data?.topic_bar?.topic_percentage / 100) * 100;
-          setProgressPercentage(progress);
-          setProgressLevel(parsedPaa?.data?.topic_bar?.label);
-        }
-        setIsloader(false);
-      } catch (error) {
-        setIsloader(false);
-        console.error("Error parsing paa:", error);
-      } finally {
+  const storedPaa = localStorage.getItem("paa");
+  if (storedPaa) {
+    setIsloader(true);
+    try {
+      const parsedPaa = JSON.parse(storedPaa);
+      if (parsedPaa?.status?.toLowerCase() === "success") {
+        const currentTime = Math.floor(Date.now() / 1000);
+        const targetTime = parsedPaa?.data?.lu_time?.time + 24 * 60 * 60;
+        const timeDifference = targetTime - currentTime;
+        setTimeLeft(timeDifference); // Always update timeLeft
+        setPaaData(parsedPaa);      // Only set paaData on initial load
+        const progress =
+          (parsedPaa?.data?.topic_bar?.topic_percentage / 100) * 100;
+        setProgressPercentage(progress);
+        setProgressLevel(parsedPaa?.data?.topic_bar?.label);
       }
+    } catch (error) {
+      console.error("Error parsing paa:", error);
+    } finally {
+      setIsloader(false);
     }
-  }, []);
+  }
+  // Only set paaData, progress, etc. on initial mount
+  // On infoCoin change, just update timeLeft
+}, [infoCoin]);
+
+  // useEffect(() => {
+  //   const storedPaa = localStorage.getItem("paa");
+  //   if (storedPaa) {
+  //     setIsloader(true);
+  //     try {
+  //       const parsedPaa = JSON.parse(storedPaa);
+  //       if (parsedPaa?.status?.toLowerCase() == "success") {
+  //         const currentTime = Math.floor(Date.now() / 1000); // Current time in epoch
+  //         const targetTime = parsedPaa?.data?.lu_time?.time + 24 * 60 * 60;
+  //         const timeDifference = targetTime - currentTime;
+  //         setTimeLeft(timeDifference); // Set the time left in seconds
+  //         setPaaData(parsedPaa);
+  //         const progress =
+  //           (parsedPaa?.data?.topic_bar?.topic_percentage / 100) * 100;
+  //         setProgressPercentage(progress);
+  //         setProgressLevel(parsedPaa?.data?.topic_bar?.label);
+  //       }
+  //       setIsloader(false);
+  //     } catch (error) {
+  //       setIsloader(false);
+  //       console.error("Error parsing paa:", error);
+  //     } finally {
+  //     }
+  //   }
+  // }, []);
+
+  
+  // useEffect(() => {
+  //   const storedPaa = localStorage.getItem("paa");
+  //   if (storedPaa) {
+  //     setIsloader(true);
+  //     try {
+  //       const parsedPaa = JSON.parse(storedPaa);
+  //       if (parsedPaa?.status?.toLowerCase() == "success") {
+  //         const currentTime = Math.floor(Date.now() / 1000); // Current time in epoch
+  //         const targetTime = parsedPaa?.data?.lu_time?.time + 24 * 60 * 60;
+  //         const timeDifference = targetTime - currentTime;
+  //         setTimeLeft(timeDifference); // Set the time left in seconds
+  //       }
+  //       setIsloader(false);
+  //     } catch (error) {
+  //       setIsloader(false);
+  //       console.error("Error parsing paa:", error);
+  //     } finally {
+  //     }
+  //   }
+  // }, [infoCoin]);
 
   const handleJourney = () => {
     setIsloader(true);
@@ -644,6 +694,7 @@ const BoosterRemedial = ({
 
     return () => clearInterval(timerId);
   }, [timeLeft, paaData?.data, infoCoin]); // Added paaData as dependency
+
   return (
     <div
       className={
