@@ -1396,7 +1396,7 @@ const Quiz = () => {
           )}
 
           {isPopupOpenFeedback && (
-            <div className="modal-overlay">
+            <div className="feedback-modal-overlay">
               <div
                 className="progress-modal-content"
                 onClick={(e) => e.stopPropagation()}
@@ -1801,9 +1801,10 @@ const Quiz = () => {
             pauseOnHover
             theme="colored"
           />
-          {isLoader ? <Loader /> : ""}
+         
         </div>
       </MathJaxContext>
+       {isLoader ? <Loader /> : ""}
     </div>
   );
 };
