@@ -22,6 +22,10 @@ export default function Sidebar({ isCollapsed, sidebarActive }) {
       router.push("/onboarding");
     } else if (section == "questionlist") {
       router.push("/onboarding/questionlist");
+    } else if (section == "Report Email") {
+      router.push("/onboarding/reportemail");
+    } else if (section == "Report History") {
+      router.push("/onboarding/reporthistory");
     } 
   };
 
@@ -65,6 +69,22 @@ export default function Sidebar({ isCollapsed, sidebarActive }) {
         >
           <Image src={Users} alt="questionlist Config Icon" className="hover-img3" />
           <p>Questions View</p>
+        </button>
+
+        {/* <button
+          className={`sidenav_top ${sidebarActive === "Report Email" ? "active" : ""}`}
+          onClick={() => handleClick("Report Email")}
+        >
+          <Image src={Users} alt="Report Email Icon" className="hover-img4" />
+          <p>Reports</p>
+        </button> */}
+
+        <button
+          className={`sidenav_top ${sidebarActive === "Report History" ? "active" : ""}`}
+          onClick={() => handleClick("Report History")}
+        >
+          <Image src={Users} alt="Report History Icon" className="hover-img4" />
+          <p>Reports</p>
         </button>
       </nav>
     </div>
