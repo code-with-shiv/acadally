@@ -36,6 +36,8 @@ const ReportEmail = () => {
     const [bulkRequestStatus, setBulkRequestStatus] = useState(null);
     const [reportStatuses, setReportStatuses] = useState({});
     const [isTrackingProgress, setIsTrackingProgress] = useState(false);
+    const [cacheId, setCacheId] = useState(null);
+    const [progressData, setProgressData] = useState(null);
 
     // Fetch report statuses for students
     const fetchReportStatuses = async (schoolId, sectionId = null, userIds = null) => {
@@ -262,6 +264,17 @@ const ReportEmail = () => {
         }
     }, [reportStatuses]);
 
+    // Cleanup effect to stop polling when component unmounts
+    useEffect(() => {
+        return () => {
+            // Clear any ongoing polling
+            setCacheId(null);
+            setProgressData(null);
+            setBulkRequestStatus(null);
+            setIsTrackingProgress(false);
+        };
+    }, []);
+
     const handleSelectAll = () => {
         if (selectAll) {
             setSelectedStudents(new Set());
@@ -319,8 +332,7 @@ const ReportEmail = () => {
                 message_type: messageType
             };
 
-
-            // Call the API
+            // Call the new cache-based API
             const response = await axiosInstance.post('/onboarding/reports/send-bulk/', requestData, {
                 headers: {
                     'Content-Type': 'application/json',
@@ -329,18 +341,20 @@ const ReportEmail = () => {
 
             if (response.status === 200) {
                 const responseData = response.data.data;
-                alert(`Reports sent successfully! Request ID: ${responseData.request_id}\nTotal users: ${responseData.total_users}`);
+                const newCacheId = responseData.cache_id;
                 
-                // Optional: Track progress
-                if (responseData.request_id) {
-                    trackBulkRequestProgress(responseData.request_id);
-                }
+                // Set cache ID and start tracking
+                setCacheId(newCacheId);
+                setIsTrackingProgress(true);
+                
+                // Start polling for progress
+                pollCacheStatus(newCacheId);
                 
                 // Clear selections
                 setSelectedStudents(new Set());
                 setSelectAll(false);
             } else {
-                throw new Error('Failed to send reports');
+                throw new Error('Failed to start report processing');
             }
 
         } catch (error) {
@@ -351,23 +365,47 @@ const ReportEmail = () => {
         }
     };
 
-    // Track bulk request progress
-    const trackBulkRequestProgress = async (requestId) => {
+    // Poll cache status for progress updates
+    const pollCacheStatus = async (cacheId) => {
         try {
-            setIsTrackingProgress(true);
-            const response = await axiosInstance.get(`/onboarding/reports/bulk-status/${requestId}/`);
+            const response = await axiosInstance.get(`/onboarding/reports/cache-status/${cacheId}/`);
             
             if (response.status === 200) {
-                const statusData = response.data.data;
-                setBulkRequestStatus(statusData);
+                const cacheData = response.data.data;
+                setProgressData(cacheData);
                 
+                // Update bulk request status for UI compatibility
+                const statusMapping = {
+                    'PENDING': 'pending',
+                    'COMPLETED': 'completed',
+                    'FAILED': 'failed'
+                };
+                
+                const mappedStatus = statusMapping[cacheData.task_status] || 'processing';
+                
+                // Calculate progress percentage
+                const totalUsers = cacheData.email?.ongoing?.length + cacheData.email?.sent?.length + cacheData.email?.not_sent?.length + 
+                                 cacheData.sms?.ongoing?.length + cacheData.sms?.sent?.length + cacheData.sms?.not_sent?.length || 0;
+                const processedUsers = (cacheData.email?.sent?.length || 0) + (cacheData.email?.not_sent?.length || 0) + 
+                                     (cacheData.sms?.sent?.length || 0) + (cacheData.sms?.not_sent?.length || 0);
+                const progressPercentage = totalUsers > 0 ? (processedUsers / totalUsers) * 100 : 0;
+                
+                setBulkRequestStatus({
+                    status: mappedStatus,
+                    progress_percentage: progressPercentage,
+                    processed_users: processedUsers,
+                    total_users: totalUsers,
+                    successful_users: (cacheData.email?.sent?.length || 0) + (cacheData.sms?.sent?.length || 0),
+                    failed_users: (cacheData.email?.not_sent?.length || 0) + (cacheData.sms?.not_sent?.length || 0),
+                    error_message: cacheData.errors?.join(', ') || null
+                });
                 
                 // If still processing, check again in 2 seconds
-                if (statusData.status === 'processing') {
+                if (cacheData.task_status === 'PENDING' || (cacheData.email?.ongoing?.length > 0) || (cacheData.sms?.ongoing?.length > 0)) {
                     setTimeout(() => {
-                        trackBulkRequestProgress(requestId);
+                        pollCacheStatus(cacheId);
                     }, 2000);
-                } else if (statusData.status === 'completed') {
+                } else if (cacheData.task_status === 'COMPLETED') {
                     setIsTrackingProgress(false);
                     
                     // Refresh report statuses to show updated statuses
@@ -379,24 +417,44 @@ const ReportEmail = () => {
                     // Clear status after 5 seconds
                     setTimeout(() => {
                         setBulkRequestStatus(null);
+                        setProgressData(null);
+                        setCacheId(null);
                     }, 5000);
-                } else if (statusData.status === 'failed') {
+                } else if (cacheData.task_status === 'FAILED') {
                     setIsTrackingProgress(false);
                     
                     // Clear status after 5 seconds
                     setTimeout(() => {
                         setBulkRequestStatus(null);
+                        setProgressData(null);
+                        setCacheId(null);
                     }, 5000);
-                } else if (statusData.status === 'pending') {
-                    // If still pending, check again in 1 second
-                    setTimeout(() => {
-                        trackBulkRequestProgress(requestId);
-                    }, 1000);
                 }
+            } else if (response.status === 404) {
+                // Cache expired or not found
+                setIsTrackingProgress(false);
+                setBulkRequestStatus({
+                    status: 'failed',
+                    error_message: 'Cache expired or not found'
+                });
+                setTimeout(() => {
+                    setBulkRequestStatus(null);
+                    setProgressData(null);
+                    setCacheId(null);
+                }, 5000);
             }
         } catch (error) {
-            console.error('Error tracking bulk request progress:', error);
+            console.error('Error polling cache status:', error);
             setIsTrackingProgress(false);
+            setBulkRequestStatus({
+                status: 'failed',
+                error_message: 'Error checking progress'
+            });
+            setTimeout(() => {
+                setBulkRequestStatus(null);
+                setProgressData(null);
+                setCacheId(null);
+            }, 5000);
         }
     };
 
@@ -487,6 +545,12 @@ const ReportEmail = () => {
 
     return (
         <div className="right_content">
+            <style jsx>{`
+                @keyframes shimmer {
+                    0% { transform: translateX(-100%); }
+                    100% { transform: translateX(100%); }
+                }
+            `}</style>
             {isLoader && <Loader />}
             {/* Header */}
             <div className="table_head">
@@ -737,6 +801,23 @@ const ReportEmail = () => {
                         {bulkRequestStatus.status === 'completed' && (
                             <div style={{ fontSize: '12px', color: '#28a745', fontWeight: '500' }}>
                                 ✅ Successfully sent: {bulkRequestStatus.successful_users} | Failed: {bulkRequestStatus.failed_users}
+                            </div>
+                        )}
+                        
+                        {/* Detailed progress for cache-based implementation */}
+                        {progressData && (
+                            <div style={{ fontSize: '11px', color: '#666', marginTop: '8px', padding: '8px', backgroundColor: 'rgba(0,0,0,0.05)', borderRadius: '4px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                                    <span>📧 Email: {progressData.email?.sent?.length || 0} sent, {progressData.email?.not_sent?.length || 0} failed, {progressData.email?.ongoing?.length || 0} processing</span>
+                                </div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                    <span>📱 SMS: {progressData.sms?.sent?.length || 0} sent, {progressData.sms?.not_sent?.length || 0} failed, {progressData.sms?.ongoing?.length || 0} processing</span>
+                                </div>
+                                {progressData.errors && progressData.errors.length > 0 && (
+                                    <div style={{ marginTop: '4px', color: '#dc3545' }}>
+                                        ⚠️ Errors: {progressData.errors.join(', ')}
+                                    </div>
+                                )}
                             </div>
                         )}
                         
