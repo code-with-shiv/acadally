@@ -1312,8 +1312,7 @@ const SubscriptionDetails = ({ studentId }) => {
       {subscriptionActivePopup && (
         <div className="popup-overlay">
           <div
-            className="b2c-subscription-action"
-            style={{ maxHeight: "95vh" }}
+            className="b2c-subscription-action popupHeightResp"
           >
             <div
               className="popup-header"
@@ -1397,8 +1396,8 @@ const SubscriptionDetails = ({ studentId }) => {
       {deletesubscriptionActivePopup && (
         <div className="popup-overlay">
           <div
-            className="b2c-subscription-action"
-            style={{ minWidth: "500px", maxHeight: "95vh" }}
+            className="b2c-subscription-action popupHeightResp"
+            style={{ minWidth: "500px" }}
           >
             <div
               className="popup-header"

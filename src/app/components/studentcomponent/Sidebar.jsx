@@ -2,6 +2,8 @@
 import React, { useEffect, useState } from "react";
 import { IoAddCircle } from "react-icons/io5";
 import Image from "next/image";
+import { AiOutlineSetting } from "react-icons/ai";
+import { PiDotsThreeOutlineVerticalFill } from "react-icons/pi";
 import Ellipse from "../../../../public/images/studentimg/Ellipse.svg";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
 import Diamond from "../../../../public/images/studentimg/Gems.svg";
@@ -62,6 +64,21 @@ const Sidebar = ({
       setNewCourseid(courseIdActive);
     }
   }, [courseIdActive]);
+
+
+
+
+// Add this state after other useState declarations
+const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+// Add this function to toggle mobile menu
+const toggleMobileMenu = () => {
+  setIsMobileMenuOpen(!isMobileMenuOpen);
+};
+
+
+
+
 
   useEffect(() => {
     const fetchStudentInfo = async () => {
@@ -294,19 +311,22 @@ const Sidebar = ({
             priority
             style={{ objectFit: "contain" }}
           />
-          <h3>
-            {studentData?.first_name
-              ? studentData?.first_name?.charAt(0).toUpperCase() +
-                studentData?.first_name?.slice(1)
-              : ""}{" "}
-            {studentData?.last_name}
-          </h3>
-          <p>
-            {" "}
-            {studentData?.school_name
-              ? studentData.school_name.split(" b2c")[0]
-              : ""}
-          </p>
+          <div className="user-details">
+            <h3>
+              {studentData?.first_name
+                ? studentData?.first_name?.charAt(0).toUpperCase() +
+                  studentData?.first_name?.slice(1)
+                : ""}{" "}
+              {studentData?.last_name}
+            </h3>
+            <p>
+              {" "}
+              {studentData?.school_name
+                ? studentData.school_name.split(" b2c")[0]
+                : ""}
+            </p>
+          </div>
+          <AiOutlineSetting  className="edit-icon-mobile" />
         </div>
         <div className="coin-diamond">
           <div className="cod-1">
@@ -363,19 +383,90 @@ const Sidebar = ({
           <Image src={Prepare} alt="Prepare" className="hover-image4" />
           <span> Prepare</span>{" "}
         </button>
+
+
+
+
       </nav>
 
       <div className="bottom-icons">
         <button className="bottom-cards" onClick={handleNotification}>
           {" "}
-          <Image src={Bell} alt="Help Icon" width={25} />
+          <Image src={Bell} alt="Help Icon" className="sid-bell-icon" />
           <span className="notification-badge">{notificationCount}</span>
         </button>
         <button className="bottom-cards" onClick={handleRaiseTicket}>
           {" "}
-          <Image src={Help} alt="Help Icon" width={25} />
+          <Image src={Help} alt="Help Icon" className="sid-help-icon" />
         </button>
       </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{/* Mobile Menu Button - Only shows on mobile */}
+<button className="mobile-menu-toggle" onClick={toggleMobileMenu}>
+  <PiDotsThreeOutlineVerticalFill />
+</button>
+
+{/* Mobile Menu Overlay */}
+{isMobileMenuOpen && (
+  <div className="mobile-menu-overlay" onClick={toggleMobileMenu}>
+    <div className="mobile-menu-content" onClick={(e) => e.stopPropagation()}>
+      {/* Coin and Diamond Section */}
+      {/* <div className="mobile-coin-diamond">
+        <div className="cod-1">
+          <Image src={Coin} alt="Coin Icon" />
+          <span>{curCoins !== null ? curCoins : "..."} </span>
+        </div>
+        <div className="cod-2">
+          <Image src={Diamond} alt="Gems Icon" />
+          <span>{curGems !== null ? curGems : "..."}</span>
+          <IoAddCircle
+            onClick={() => handleBuyGemBuy()}
+            style={{ cursor: "pointer" }}
+          />
+        </div>
+      </div> */}
+      
+      {/* Bottom Icons Section */}
+      <div className="mobile-bottom-icons">
+        <button className="mobile-bottom-cards" onClick={handleNotification}>
+          <Image src={Bell} alt="Notification Icon" className="sid-bell-icon" />
+          <span style={{color: "#535353"}}>Notifications</span>
+          {notificationCount > 0 && (
+            <span className="notification-badge">{notificationCount}</span>
+          )}
+        </button>
+        <button className="mobile-bottom-cards" onClick={handleRaiseTicket}>
+          <Image src={Help} alt="Help Icon" className="sid-help-icon" />
+          <span style={{color: "#535353"}}>Help</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+        )}
+
+
+
+
+
       <button className="std-toggle-sidebar" onClick={toggleSidebar}>
         <Image
           src={Ellipse}

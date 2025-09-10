@@ -996,7 +996,7 @@ const Quiz = () => {
 
           <div className="question-section">
             <div className="question-section-header">
-              <div>
+              <div >
                 {questions.map((_, index) => (
                   // <>
                   <button

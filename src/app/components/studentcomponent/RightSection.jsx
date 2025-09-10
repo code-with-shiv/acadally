@@ -300,39 +300,44 @@ const RightSection = ({
         <Image src={MtGems} alt="Multi Gems" className="mlt" />
       </div>
       <div className="line"></div>
-      {subjectData?.data?.map((subject) => (
-        <div
-          key={subject.course_id}
-          className={`std-card ${
-            courseIdActive == subject.course_id ? "active" : ""
-          }`}
-          onClick={() =>
-            handleCardClick(
-              subject.course_id,
-              subject.section_id,
-              subject.message,
-              setReCallCard,
-              setIsLoader
-            )
-          }
-        >
-          <div className="cardimg">
-            <Image
-              src={subject.icon}
-              alt={`${subject.subject_name} Icon`}
-              width={30}
-              height={30}
-              className="responsive-img1"
-            />
+
+      <div className="subjects-container">
+
+        {subjectData?.data?.map((subject) => (
+          <div
+            key={subject.course_id}
+            className={`std-card subject-tab ${
+              courseIdActive == subject.course_id ? "active" : ""
+            }`}
+            onClick={() =>
+              handleCardClick(
+                subject.course_id,
+                subject.section_id,
+                subject.message,
+                setReCallCard,
+                setIsLoader
+              )
+            }
+          >
+            <div className="cardimg">
+              <Image
+                src={subject.icon}
+                alt={`${subject.subject_name} Icon`}
+                width={30}
+                height={30}
+                className="responsive-img1"
+              />
+            </div>
+            <div className="card-content">
+              <span>{subject.subject_name}</span>
+              {subject.message && (
+                <h4 className="new-label">{subject.message}</h4>
+              )}
+            </div>
           </div>
-          <div className="card-content">
-            <span>{subject.subject_name}</span>
-            {subject.message && (
-              <h4 className="new-label">{subject.message}</h4>
-            )}
-          </div>
-        </div>
-      ))}
+        ))}
+
+      </div>
     </div>
   );
 };
