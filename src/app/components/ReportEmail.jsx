@@ -11,7 +11,7 @@ const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
 
 const ReportEmail = () => {
     const [selectedSchool, setSelectedSchool] = useState(null);
-    const [selectedClass, setSelectedClass] = useState(null);
+    const [selectedClasses, setSelectedClasses] = useState(new Set());
     const [selectedSection, setSelectedSection] = useState(null);
     const [students, setStudents] = useState([]);
     const [filteredStudents, setFilteredStudents] = useState([]);
@@ -40,12 +40,12 @@ const ReportEmail = () => {
     const [progressData, setProgressData] = useState(null);
 
     // Fetch report statuses for students
-    const fetchReportStatuses = async (schoolId, sectionId = null, userIds = null) => {
+    const fetchReportStatuses = async (schoolId, classIds = null, userIds = null) => {
         try {
             let apiUrl = `onboarding/reports/student-statuses/?school_id=${schoolId}`;
             
-            if (sectionId) {
-                apiUrl += `&section_id=${sectionId}`;
+            if (classIds && classIds.length > 0) {
+                apiUrl += `&class_id=${classIds.join(',')}`;
             }
             
             if (userIds && userIds.length > 0) {
@@ -107,7 +107,7 @@ const ReportEmail = () => {
     useEffect(() => {
         if (selectedSchool) {
             // Reset class selection when school changes
-            setSelectedClass(null);
+            setSelectedClasses(new Set());
             setStudents([]);
             setFilteredStudents([]);
             
@@ -137,7 +137,7 @@ const ReportEmail = () => {
         }
     }, [selectedSchool]);
 
-    // Fetch students when school is selected (class is optional)
+    // Fetch students when school is selected (classes are optional)
     useEffect(() => {
         if (selectedSchool) {
             const fetchStudents = async () => {
@@ -145,10 +145,11 @@ const ReportEmail = () => {
                 try {
                     let apiUrl = `onboarding/teachers_students/list/?session_id=${API_SESSION_ID}&school_id=${selectedSchool.value}&page=1&page_size=100000`;
                     
-                    if (selectedClass && selectedClass.value) {
-                        apiUrl += `&class_id=${selectedClass.value}`;
+                    // If specific classes are selected, filter by them
+                    if (selectedClasses.size > 0) {
+                        const classIds = Array.from(selectedClasses);
+                        apiUrl += `&class_id=${classIds.join(',')}`;
                     }
-                    
 
                     const response = await axiosInstance.get(apiUrl, {
                         headers: {
@@ -191,7 +192,8 @@ const ReportEmail = () => {
                             
                             // Fetch report statuses for these students
                             const userIds = formattedStudents.map(s => s.userId);
-                            fetchReportStatuses(selectedSchool.value, selectedClass?.value, userIds);
+                            const classIds = selectedClasses.size > 0 ? Array.from(selectedClasses) : null;
+                            fetchReportStatuses(selectedSchool.value, classIds, userIds);
                         } else {
                             setStudents([]);
                             setFilteredStudents([]);
@@ -205,7 +207,7 @@ const ReportEmail = () => {
             };
             fetchStudents();
         }
-    }, [selectedSchool, selectedClass]);
+    }, [selectedSchool, selectedClasses]);
 
     useEffect(() => {
         let filtered = students;
@@ -296,6 +298,25 @@ const ReportEmail = () => {
         setSelectAll(newSelected.size === filteredStudents.length);
     };
 
+    const handleSelectClass = (classId) => {
+        const newSelected = new Set(selectedClasses);
+        if (newSelected.has(classId)) {
+            newSelected.delete(classId);
+        } else {
+            newSelected.add(classId);
+        }
+        setSelectedClasses(newSelected);
+    };
+
+    const handleSelectAllClasses = () => {
+        if (selectedClasses.size === classes.length) {
+            setSelectedClasses(new Set());
+        } else {
+            const allClassIds = new Set(classes.map(cls => cls.value));
+            setSelectedClasses(allClassIds);
+        }
+    };
+
     const handleSendReports = async () => {
         if (selectedStudents.size === 0) {
             alert('Please select at least one student');
@@ -327,7 +348,7 @@ const ReportEmail = () => {
             // Prepare API request
             const requestData = {
                 school_id: selectedSchool.value,
-                section_id: selectedClass?.value || null,
+                class_id: selectedClasses.size > 0 ? Array.from(selectedClasses) : null,
                 user_ids: selectedStudentIds,
                 message_type: messageType
             };
@@ -411,7 +432,8 @@ const ReportEmail = () => {
                     // Refresh report statuses to show updated statuses
                     if (selectedSchool) {
                         const userIds = Array.from(selectedStudents);
-                        fetchReportStatuses(selectedSchool.value, selectedClass?.value, userIds);
+                        const classIds = selectedClasses.size > 0 ? Array.from(selectedClasses) : null;
+                        fetchReportStatuses(selectedSchool.value, classIds, userIds);
                     }
                     
                     // Clear status after 5 seconds
@@ -550,6 +572,134 @@ const ReportEmail = () => {
                     0% { transform: translateX(-100%); }
                     100% { transform: translateX(100%); }
                 }
+                
+                .filter-count {
+                    background: #6166AE;
+                    color: white;
+                    border-radius: 50%;
+                    padding: 2px 6px;
+                    font-size: 10px;
+                    font-weight: bold;
+                    margin-left: 5px;
+                    min-width: 16px;
+                    text-align: center;
+                    display: inline-block;
+                }
+                
+                .filter-button {
+                    position: relative;
+                }
+                
+                .right_content {
+                    height: calc(100vh - 120px) !important;
+                    display: flex !important;
+                    flex-direction: column !important;
+                    overflow: hidden !important;
+                    position: relative !important;
+                    width: 100% !important;
+                }
+                
+                .scrollable-content {
+                    flex: 1 !important;
+                    overflow-y: auto !important;
+                    padding-bottom: 20px !important;
+                    min-height: 0 !important;
+                }
+                
+                .action-buttons-report {
+                    // background: #f8f9fa !important;
+                    // padding: 20px !important;
+                    // border-top: 2px solid #6166AE !important;
+                    // box-shadow: 0 -2px 8px rgba(0,0,0,0.1) !important;
+                    // display: flex !important;
+                    // justify-content: space-between !important;
+                    // align-items: center !important;
+                    // width: 100% !important;
+                    // box-sizing: border-box !important;
+                    // min-height: 80px !important;
+                    // position: fixed !important;
+                    // bottom: 0 !important;
+                    // left: 17% !important;
+                    // right: 0 !important;
+                    // z-index: 9999 !important;
+                    // transition: left 0.3s ease !important;
+                }
+                
+                .main-content.expanded .action-buttons-report {
+                    left: 6.5% !important;
+                }
+                
+                .table-wrapper {
+                    max-height: 60vh;
+                    overflow-y: auto;
+                    border: 1px solid #dee2e6;
+                    border-radius: 8px;
+                }
+                
+                .table-wrapper::-webkit-scrollbar {
+                    width: 8px;
+                }
+                
+                .table-wrapper::-webkit-scrollbar-track {
+                    background: #f1f1f1;
+                    border-radius: 4px;
+                }
+                
+                .table-wrapper::-webkit-scrollbar-thumb {
+                    background: #c1c1c1;
+                    border-radius: 4px;
+                }
+                
+                .table-wrapper::-webkit-scrollbar-thumb:hover {
+                    background: #a8a8a8;
+                }
+                
+                .send-reports-button {
+                    background: #6166AE !important;
+                    color: white !important;
+                    border: none !important;
+                    padding: 12px 24px !important;
+                    border-radius: 6px !important;
+                    font-size: 14px !important;
+                    font-weight: 600 !important;
+                    cursor: pointer !important;
+                    transition: all 0.3s ease !important;
+                    min-width: 140px !important;
+                }
+                
+                .send-reports-button:hover:not(:disabled) {
+                    background: #4f52a8 !important;
+                    transform: translateY(-1px) !important;
+                    box-shadow: 0 4px 8px rgba(97, 102, 174, 0.3) !important;
+                }
+                
+                .send-reports-button:disabled {
+                    background: #ccc !important;
+                    cursor: not-allowed !important;
+                    transform: none !important;
+                    box-shadow: none !important;
+                }
+                
+                .send-options {
+                    display: flex;
+                    gap: 20px;
+                    margin-bottom: 15px;
+                }
+                
+                .checkbox-label {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    font-size: 14px;
+                    font-weight: 500;
+                    cursor: pointer;
+                }
+                
+                .checkbox-label input[type="checkbox"] {
+                    width: 16px;
+                    height: 16px;
+                    cursor: pointer;
+                }
             `}</style>
             {isLoader && <Loader />}
             {/* Header */}
@@ -562,153 +712,138 @@ const ReportEmail = () => {
                 </div>
             </div>
 
-            {/* Filter Dropdowns */}
-            <div className="filter-dropdowns">
-                <div className="dropdown-group" style={{ zIndex: 1000 }}>
-                    <label>School</label>
-                    <Select
-                        value={selectedSchool}
-                        onChange={setSelectedSchool}
-                        options={schools}
-                        placeholder="Select School"
-                        styles={customStyles}
-                        isSearchable={true}
-                        isClearable={true}
-                        components={{ 
-                            DropdownIndicator: ({ selectProps }) => 
-                                selectProps.menuIsOpen ? <FiSearch /> : <FiChevronDown />
-                        }}
-                        noOptionsMessage={() => "No schools found"}
-                        filterOption={(option, inputValue) => {
-                            return option.label.toLowerCase().includes(inputValue.toLowerCase());
-                        }}
-                    />
-                </div>
-                <div className="dropdown-group">
-                    <label>Class</label>
-                    <Select
-                        value={selectedClass}
-                        onChange={setSelectedClass}
-                        options={classes}
-                        placeholder="Select Class"
-                        styles={customStyles}
-                        isSearchable={true}
-                        isClearable={true}
-                        components={{ 
-                            DropdownIndicator: ({ selectProps }) => 
-                                selectProps.menuIsOpen ? <FiSearch /> : <FiChevronDown />
-                        }}
-                        noOptionsMessage={() => "No classes found"}
-                        filterOption={(option, inputValue) => {
-                            return option.label.toLowerCase().includes(inputValue.toLowerCase());
-                        }}
-                    />
-                </div>
-            </div>
-
-            {/* Student List Section */}
-            <div className="student-list-section">
-                <div className="student-list-header">
-                    <h3>Student List</h3>
-                    <span className="selection-count">{selectedStudents.size} of {filteredStudents.length} selected</span>
-                </div>
-
-                <div className="search-filter-bar">
-                    <div className="search-box">
-                        <FiSearch className="search-icon" />
-                        <input
-                            type="text"
-                            placeholder="Search students..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
+            <div className="scrollable-content">
+                {/* Filter Dropdowns */}
+                <div className="filter-dropdowns">
+                    <div className="dropdown-group" style={{ zIndex: 1000 }}>
+                        <label>School</label>
+                        <Select
+                            value={selectedSchool}
+                            onChange={setSelectedSchool}
+                            options={schools}
+                            placeholder="Select School"
+                            styles={customStyles}
+                            isSearchable={true}
+                            isClearable={true}
+                            components={{ 
+                                DropdownIndicator: ({ selectProps }) => 
+                                    selectProps.menuIsOpen ? <FiSearch /> : <FiChevronDown />
+                            }}
+                            noOptionsMessage={() => "No schools found"}
+                            filterOption={(option, inputValue) => {
+                                return option.label.toLowerCase().includes(inputValue.toLowerCase());
+                            }}
                         />
                     </div>
-                    <button 
-                        className={`filter-button ${showFilter ? 'active' : ''}`}
-                        onClick={() => setShowFilter(!showFilter)}
-                    >
-                        <FiFilter />
-                    </button>
                 </div>
 
-                {/* Student Table */}
-                <div className="table-wrapper">
-                    <table className="table">
-                        <thead>
-                            <tr>
-                                <th>
-                                    <input
-                                        type="checkbox"
-                                        checked={selectAll}
-                                        onChange={handleSelectAll}
-                                    />
-                                </th>
-                                <th>User Name <span className="sort-icon">↕</span></th>
-                                <th>User ID <span className="sort-icon">↕</span></th>
-                                <th>First Name <span className="sort-icon">↕</span></th>
-                                <th>Last Name <span className="sort-icon">↕</span></th>
-                                <th>Class - Section <span className="sort-icon">↕</span></th>
-                                <th>Mobile Number</th>
-                                <th>Email ID <span className="sort-icon">↕</span></th>
-                                <th></th>
-                                <th>Sms Status</th>
-                                <th>Email Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {filteredStudents.length === 0 ? (
+                {/* Student List Section */}
+                <div className="student-list-section">
+                    <div className="student-list-header">
+                        <h3>Student List</h3>
+                        <span className="selection-count">{selectedStudents.size} of {filteredStudents.length} selected</span>
+                    </div>
+
+                    <div className="search-filter-bar">
+                        <div className="search-box">
+                            <FiSearch className="search-icon" />
+                            <input
+                                type="text"
+                                placeholder="Search students..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                        </div>
+                        <button 
+                            className={`filter-button ${showFilter ? 'active' : ''}`}
+                            onClick={() => setShowFilter(!showFilter)}
+                        >
+                            <FiFilter />
+                            {selectedClasses.size > 0 && (
+                                <span className="filter-count">{selectedClasses.size}</span>
+                            )}
+                        </button>
+                    </div>
+
+                    {/* Student Table */}
+                    <div className="table-wrapper">
+                        <table className="table">
+                            <thead>
                                 <tr>
-                                    <td colSpan="11" style={{ textAlign: 'center', padding: '20px' }}>
-                                        No students found. Please select a school and class.
-                                    </td>
-                                </tr>
-                            ) : (
-                                filteredStudents.map((student, index) => {
-                                    // Ensure student is a valid object
-                                    if (!student || typeof student !== 'object') {
-                                        return null;
-                                    }
-                                    // Generate a unique key using the user_id from the formatted data
-                                    const uniqueKey = student.id || `student-${index}`;
-                                    return (
-                                    <tr key={uniqueKey}>
-                                    <td>
+                                    <th>
                                         <input
                                             type="checkbox"
-                                            checked={selectedStudents.has(uniqueKey)}
-                                            onChange={() => handleSelectStudent(uniqueKey)}
+                                            checked={selectAll}
+                                            onChange={handleSelectAll}
                                         />
-                                    </td>
-                                    <td>{String(student.userName || '')}</td>
-                                    <td>{String(student.userId || '')}</td>
-                                    <td>{String(student.firstName || '')}</td>
-                                    <td>{String(student.lastName || '')}</td>
-                                    <td>{String(student.classSection || '')}</td>
-                                    <td>{String(student.mobileNumber || '')}</td>
-                                    <td>{String(student.emailId || '')}</td>
-                                    <td></td>
-                                    <td>
-                                        <span className={`status-dot ${
-                                            student.smsStatus === 'Sent' ? 'sent' : 
-                                            student.smsStatus === 'Failed' ? 'failed' : 'not-sent'
-                                        }`}>
-                                            {student.smsStatus}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span className={`status-dot ${
-                                            student.emailStatus === 'Sent' ? 'sent' : 
-                                            student.emailStatus === 'Failed' ? 'failed' : 'not-sent'
-                                        }`}>
-                                            {student.emailStatus}
-                                        </span>
-                                    </td>
+                                    </th>
+                                    <th>User Name <span className="sort-icon">↕</span></th>
+                                    <th>User ID <span className="sort-icon">↕</span></th>
+                                    <th>First Name <span className="sort-icon">↕</span></th>
+                                    <th>Last Name <span className="sort-icon">↕</span></th>
+                                    <th>Class - Section <span className="sort-icon">↕</span></th>
+                                    <th>Mobile Number</th>
+                                    <th>Email ID <span className="sort-icon">↕</span></th>
+                                    <th></th>
+                                    <th>Sms Status</th>
+                                    <th>Email Status</th>
                                 </tr>
-                                );
-                            })
-                            )}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {filteredStudents.length === 0 ? (
+                                    <tr>
+                                        <td colSpan="11" style={{ textAlign: 'center', padding: '20px' }}>
+                                            No students found. Please select a school and class.
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    filteredStudents.map((student, index) => {
+                                        // Ensure student is a valid object
+                                        if (!student || typeof student !== 'object') {
+                                            return null;
+                                        }
+                                        // Generate a unique key using the user_id from the formatted data
+                                        const uniqueKey = student.id || `student-${index}`;
+                                        return (
+                                        <tr key={uniqueKey}>
+                                        <td>
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedStudents.has(uniqueKey)}
+                                                onChange={() => handleSelectStudent(uniqueKey)}
+                                            />
+                                        </td>
+                                        <td>{String(student.userName || '')}</td>
+                                        <td>{String(student.userId || '')}</td>
+                                        <td>{String(student.firstName || '')}</td>
+                                        <td>{String(student.lastName || '')}</td>
+                                        <td>{String(student.classSection || '')}</td>
+                                        <td>{String(student.mobileNumber || '')}</td>
+                                        <td>{String(student.emailId || '')}</td>
+                                        <td></td>
+                                        <td>
+                                            <span className={`status-dot ${
+                                                student.smsStatus === 'Sent' ? 'sent' : 
+                                                student.smsStatus === 'Failed' ? 'failed' : 'not-sent'
+                                            }`}>
+                                                {student.smsStatus}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span className={`status-dot ${
+                                                student.emailStatus === 'Sent' ? 'sent' : 
+                                                student.emailStatus === 'Failed' ? 'failed' : 'not-sent'
+                                            }`}>
+                                                {student.emailStatus}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    );
+                                })
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
@@ -857,6 +992,40 @@ const ReportEmail = () => {
                         </button>
                     </div>
                     
+                    <div className="filter-section">
+                        <h5>Classes</h5>
+                        {classes.length > 0 && (
+                            <label className="filter-checkbox">
+                                <input
+                                    type="checkbox"
+                                    checked={selectedClasses.size === classes.length}
+                                    onChange={handleSelectAllClasses}
+                                />
+                                Select All ({selectedClasses.size}/{classes.length})
+                            </label>
+                        )}
+                        {classes.map((cls) => (
+                            <label key={cls.value} className="filter-checkbox">
+                                <input
+                                    type="checkbox"
+                                    checked={selectedClasses.has(cls.value)}
+                                    onChange={() => handleSelectClass(cls.value)}
+                                />
+                                {cls.label}
+                            </label>
+                        ))}
+                        {classes.length === 0 && selectedSchool && (
+                            <div style={{ color: '#666', fontSize: '12px', fontStyle: 'italic' }}>
+                                No classes found for selected school
+                            </div>
+                        )}
+                        {!selectedSchool && (
+                            <div style={{ color: '#666', fontSize: '12px', fontStyle: 'italic' }}>
+                                Please select a school first
+                            </div>
+                        )}
+                    </div>
+
                     <div className="filter-section">
                         <h5>SMS report status</h5>
                         <label className="filter-checkbox">
