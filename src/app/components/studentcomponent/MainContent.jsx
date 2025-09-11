@@ -276,8 +276,7 @@ const MainContent = ({ courseId, studentId }) => {
                 <Image
                   src={FreeTrialHomebanner}
                   alt="Free Trial"
-                  width={80}
-                  height={80}
+                  className="trial-banner-icon"
                 />
                 <div className="trial-text">
                   <h3>Free Trial Active</h3>

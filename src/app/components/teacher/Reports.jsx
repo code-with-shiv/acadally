@@ -307,7 +307,7 @@ const Reports = () => {
                         {classesLoading ? (
                         <Skeleton width="100%" height="40px" />
                         ) : (
-                            <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
+                            <ProgressBar className='report-progress-bar'>
                                 {teacherData?.school_version !== 2 && (
                                     <ProgressBar
                                         now={teacher_proficiency_level?.master * 100}
@@ -379,7 +379,7 @@ const Reports = () => {
                             ) : (
                                 <>
                                     <p style={{ color: '#3EA8FF' }}> {Math.floor(completion * 100) || '0'}%</p>
-                                    <div style={{ width: 50 }}>
+                                    <div className='completioncircle'>
                                         <CircularProgressbar
                                             value={completion * 100 || 0}
                                             strokeWidth={25}
@@ -450,7 +450,7 @@ const Reports = () => {
             {/* Grade Tab Section */}
             <div className="gradetab-toggle">
                 {classesLoading ? (
-                        Array.from({ length: 5 }).map((_, index) => (
+                        Array.from({ length: 2 }).map((_, index) => (
                             <div key={index} style={{display:'flex', gap:'10px' , margin:'5px'}}>
                                 <Skeleton width="180px" height="40px" />
                             </div>
@@ -517,89 +517,91 @@ const Reports = () => {
                 {classesLoading ? (
                     <Skeleton width="100%" height="400px" />
                 ) : (
-                    <ResponsiveContainer width="100%" height={450}>
-                        <BarChart
-                            data={filteredData}
-                            margin={{ top: 20, left: 20, right: 30, bottom: 40 }}
-                        >
-                            <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
-                            <XAxis
-                                dataKey="name"
-                                interval={0}
-                                height={60}
-                                tick={({ x, y, payload }) => {
-                                    const { value } = payload;
-                                    const truncatedValue = value.length > 15 ? value.substring(0, 15) + '...' : value;
-                                    return (
-                                        <g transform={`translate(${x},${y + 5})`}>
-                                            <text
-                                                x={0}
-                                                y={0}
-                                                dy={16}
-                                                textAnchor="end"
-                                                fill="#666"
-                                                transform="rotate(-30)"
-                                                style={{
-                                                    fontSize: '12px',
-                                                    whiteSpace: 'nowrap',
-                                                }}
-                                            >
-                                                <tspan x="0" dy="10">{truncatedValue}</tspan>
-                                            </text>
-                                        </g>
-                                    );
-                                }}
-                            />
-                            
-                            <YAxis
-                                domain={[0, 100]}
-                                tickFormatter={(tick) => `${tick}%`}
+                    <div style={{ width: '100%', overflowX: 'auto', overflowY: 'hidden' }}>
+                        <ResponsiveContainer width={Math.max(800, filteredData.length * 80)} height={450}>
+                            <BarChart
+                                data={filteredData}
+                                margin={{ top: 20, left: 20, right: 30, bottom: 40 }}
                             >
-                                <Label
-                                    value="Proficiency"
-                                    angle={-90}
-                                    position="outsideLeft"
-                                    dx={-40}
-                                    style={{
-                                        textAnchor: "middle",
-                                        fill: "#6166AE",
-                                        fontWeight: "700",
+                                <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
+                                <XAxis
+                                    dataKey="name"
+                                    interval={0}
+                                    height={60}
+                                    tick={({ x, y, payload }) => {
+                                        const { value } = payload;
+                                        const truncatedValue = value.length > 15 ? value.substring(0, 15) + '...' : value;
+                                        return (
+                                            <g transform={`translate(${x},${y + 5})`}>
+                                                <text
+                                                    x={0}
+                                                    y={0}
+                                                    dy={16}
+                                                    textAnchor="end"
+                                                    fill="#666"
+                                                    transform="rotate(-30)"
+                                                    style={{
+                                                        fontSize: '12px',
+                                                        whiteSpace: 'nowrap',
+                                                    }}
+                                                >
+                                                    <tspan x="0" dy="10">{truncatedValue}</tspan>
+                                                </text>
+                                            </g>
+                                        );
                                     }}
                                 />
-                            </YAxis>
+                                
+                                <YAxis
+                                    domain={[0, 100]}
+                                    tickFormatter={(tick) => `${tick}%`}
+                                >
+                                    <Label
+                                        value="Proficiency"
+                                        angle={-90}
+                                        position="outsideLeft"
+                                        dx={-40}
+                                        style={{
+                                            textAnchor: "middle",
+                                            fill: "#6166AE",
+                                            fontWeight: "700",
+                                        }}
+                                    />
+                                </YAxis>
 
-                            <Tooltip
-                                cursor={{ fill: 'transparent' }}
-                                content={({ payload }) => {
-                                    if (!payload || payload.length === 0) return null;
-                                    const data = payload[0].payload;
-                                    return (
-                                        <div style={{ padding: '10px', backgroundColor: '#fff', borderRadius: '5px', boxShadow: '0 2px 5px rgba(0,0,0,0.15)' }}>
-                                            <p style={{ textAlign: 'center' }}>{data.name}</p>
-                                            {Object.keys(data).map((key, index) => {
-                                                if (key !== 'name') {
-                                                    return (
-                                                        <p key={index} style={{ margin: '2px 0', fontSize: '13px', color: '#6166AE' }}>
-                                                            <samp> {key} :</samp> {data[key]}
-                                                        </p>
-                                                    );
-                                                }
-                                            })}
-                                        </div>
-                                    );
-                                }}
-                            />
+                                <Tooltip
+                                    cursor={{ fill: 'transparent' }}
+                                    content={({ payload }) => {
+                                        if (!payload || payload.length === 0) return null;
+                                        const data = payload[0].payload;
+                                        return (
+                                            <div style={{ padding: '10px', backgroundColor: '#fff', borderRadius: '5px', boxShadow: '0 2px 5px rgba(0,0,0,0.15)' }}>
+                                                <p style={{ textAlign: 'center' }}>{data.name}</p>
+                                                {Object.keys(data).map((key, index) => {
+                                                    if (key !== 'name') {
+                                                        return (
+                                                            <p key={index} style={{ margin: '2px 0', fontSize: '13px', color: '#6166AE' }}>
+                                                                <samp> {key} :</samp> {data[key]}
+                                                            </p>
+                                                        );
+                                                    }
+                                                })}
+                                            </div>
+                                        );
+                                    }}
+                                />
 
-                            {filteredData.length > 0 &&
-                                Object.keys(filteredData[0])
-                                    .filter(key => key !== 'name')
-                                    .map((className, index) => (
-                                        <Bar key={index} dataKey={className} fill={colors[index % colors.length]} />
-                                    ))
-                            }
+                                {filteredData.length > 0 &&
+                                    Object.keys(filteredData[0])
+                                        .filter(key => key !== 'name')
+                                        .map((className, index) => (
+                                            <Bar key={index} dataKey={className} fill={colors[index % colors.length]} />
+                                        ))
+                                }
 
-                        </BarChart>
-                    </ResponsiveContainer>
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
                 )}
 
                 {/* Chart Legend */}
@@ -770,7 +772,7 @@ const Reports = () => {
                                     </div>
                                     <div className="concept-reach" style={{ flexDirection: "column" }} >
                                         <span style={{ fontSize: '10px', color: '#949494', fontWeight: '600' }}>Completion</span>
-                                        <div style={{ width: 50 }}>
+                                        <div  className='completioncircle'>
                                             <CircularProgressbar
                                                 strokeWidth={9}
                                                 value={chapter.completion != null ? (chapter.completion * 100) : 0}

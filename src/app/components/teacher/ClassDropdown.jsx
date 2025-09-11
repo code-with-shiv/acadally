@@ -124,7 +124,7 @@ const ClassDropdown = ({ onClassChange, grade, subject }) => {
             
         menu: (base) => ({
             ...base,
-            zIndex: 9999,
+            zIndex: 99999,
         }),
         option: (styles, { isSelected, isFocused }) => ({
             ...styles,
