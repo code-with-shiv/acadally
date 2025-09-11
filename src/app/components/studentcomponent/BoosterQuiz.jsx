@@ -610,7 +610,7 @@ const BoosterQuiz = ({
               )}
             </div>
           </div>
-          <div className="progressCard">
+          <div className="booster-progressCard">
             <div style={{ width: "100%", padding: "10px 10px 5px" }}>
               <div
                 style={{

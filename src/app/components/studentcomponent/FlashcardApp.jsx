@@ -747,7 +747,7 @@ const FlashcardApp = ({
                 {selectedMedia?.url ? (
                   <video
                     width="100%"
-                    height="400px"
+                    className="responsive-video"
                     controls
                     controlsList="nodownload noremoteplayback"
                     onContextMenu={(e) => e.preventDefault()}

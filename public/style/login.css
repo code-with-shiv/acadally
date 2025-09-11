@@ -1659,6 +1659,9 @@ div#slide-bg {
     flex: 0 0 auto;
     width: 100% !important;
   }
+  .col-7{
+    display: none;
+  }
 
   .owl-theme .owl-nav.disabled + .owl-dots {
       bottom: -6px;

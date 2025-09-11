@@ -722,7 +722,7 @@ const HomeAssignedChapter = ({
             >
               <div className="progress-head">
                 <div
-                  className="progress-head-icon"
+                  className="progress-head-icon mobile-none"
                   style={{ backgroundColor: "rgba(255, 138, 0, 0.1)" }}
                 >
                   <Image
@@ -875,8 +875,7 @@ const HomeAssignedChapter = ({
                       >
                         <Image
                           src={Resourcebox}
-                          width={40}
-                          height={40}
+                          className="resource-btn-icon"
                           alt="Resource Icon"
                         />
                       </button>
@@ -1643,19 +1642,15 @@ const HomeAssignedChapter = ({
       {isBoosterPopupOpen && (
         <div className="popup-overlay">
           <div
-            className="booster-popup-box bg-gradian"
+            className="startPaaPopup-box"
             ref={boosterPopupRef}
-            style={{
-              backgroundImage: `url('../images/studentimg/booster-gini-bg.png')`,
-              minWidth: "500",
-              minHeight: "450px",
-            }}
           >
             <Image
               src={JinnyLampbgImg}
               alt="Accuracy"
               width={200}
               height={200}
+              className="startPaaPopup-icon"
             />
             <div style={{ width: "80%", margin: "0 auto" }}>
               <h5 style={{ marginBottom: "20px" }}>

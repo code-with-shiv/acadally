@@ -121,6 +121,16 @@ const Students = () => {
         indicatorSeparator: () => ({
             display: 'none',
         }),
+        menuList: (base) => ({
+            ...base,
+            maxHeight: '200px',
+            overflowY: 'auto',
+        }),
+        
+        menu: (base) => ({
+            ...base,
+            zIndex: 9999,
+        }),
 
         option: (styles, { isSelected, isFocused }) => ({
             ...styles,
