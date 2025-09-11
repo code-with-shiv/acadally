@@ -17,7 +17,23 @@ pipelines:
           services:
             - docker
           script:
-            - apt-get update && apt-get install -y docker.io
+            # 1. Install prerequisites for adding a new repository
+            - apt-get update && apt-get install -y ca-certificates curl gnupg
+            
+            # 2. Add Docker's official GPG key to verify packages
+            - install -m 0755 -d /etc/apt/keyrings
+            - curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+            - chmod a+r /etc/apt/keyrings/docker.gpg
+
+            # 3. Set up the Docker repository in the container's sources list
+            - echo \
+              "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian \
+              $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+              tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+            # 4. Update package list and install the Docker CLI *only*
+            - apt-get update
+            - apt-get install -y docker-ce-cli
             - export NODE_OPTIONS="--max-old-space-size=5096"
             - npm ci 
             - docker build -t $ACR_REGISTRY/web-frontend:v2.0 .
