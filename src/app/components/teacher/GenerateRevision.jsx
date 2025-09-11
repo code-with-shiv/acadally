@@ -1123,7 +1123,7 @@ const GenerateRevision = () => {
       }}>{renderStepContent()}</div>
 
 
-      <div className="generate-revision-footer">
+      <div className="generate-revision-footer" style={{gap:'10px'}}>
         {currentStep > 1 && currentStep < 6 && currentStep !== 3 && (
           <button className="modal-no-button" style={{width:'170px'}} onClick={handlePrevStep}>
             Back

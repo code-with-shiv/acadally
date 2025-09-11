@@ -244,24 +244,24 @@ const MainContent = () => {
         {/* // (chapter, index) => ( */}
         {assignedChapterLoading ? (
           Array.from({ length: 3 }).map((_, index) => (
-            <div key={index} className="chapter-card" style={{ width: '32%' }}>
+            <div key={index} className="chapter-card">
               <div  className='dfjs g10'>
                   <div className="icon-container">
-                    <Skeleton width="30px" height="30px" borderRadius="50%" />
+                      <Skeleton width="30px" height="30px" borderRadius="50%" />
                   </div>
                   <div className="class-cont" style={{ textAlign: 'left' }}>
-                    <Skeleton width="80px" height="20px"/>
-                    <Skeleton width="120px" height="15px" style={{ marginTop: '5px' }}  />
+                      <Skeleton width="80px" height="20px"/>
+                      <Skeleton width="120px" height="15px" style={{ marginTop: '5px' }}  />
                   </div>
               </div>
-              <Skeleton width="80%" height="15px" style={{ marginTop: '10px' }} />
+                  <Skeleton width="80%" height="15px" style={{ marginTop: '10px' }} />
               <div  className='dfjs g10' style={{width:'100%'}}>
-                <Skeleton width="90%" height="20px" style={{ marginTop: '10px' }} />
-                <Skeleton circle width="50px" height="45px" borderRadius="50%"  style={{ marginTop: '15px' }} />
+                  <Skeleton width="90%" height="20px" style={{ marginTop: '10px' }} />
+                  <Skeleton circle width="50px" height="45px" borderRadius="50%"  style={{ marginTop: '15px' }} />
               </div>
               <div  className='g10' style={{width:'100%' , display:"flex", justifyContent:'flex-end' }}>
-                <Skeleton width="80px" height="25px"/>
-                <Skeleton width="80px" height="25px"/>
+                  <Skeleton width="80px" height="25px"/>
+                  <Skeleton width="80px" height="25px"/>
               </div>
             </div>
           ))

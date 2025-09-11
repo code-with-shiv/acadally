@@ -79,7 +79,7 @@ const Notification = ({ notifications, setIsloader }) => {
                   onClick={() => handleDisableNotification(notification, 1)}
                   style={{ cursor: "pointer" }}
                 >
-                  <div className="notification-icon cardimg">
+                  <div className="notification-icon">
                     <Image
                       src={
                         notification.tag_icon?.toLowerCase() == "math_icon"
@@ -132,7 +132,7 @@ const Notification = ({ notifications, setIsloader }) => {
                   onClick={() => handleDisableNotification(notification, 0)}
                   style={{ cursor: "pointer" }} // Dimmed effect for disabled
                 >
-                  <div className="notification-icon gray_cardimg">
+                  <div className="notification-icon-gray">
                     <Image
                       src={
                         notification.tag_icon?.toLowerCase() == "math_icon"

@@ -995,7 +995,7 @@ const RedinessPerformance = () => {
                         </div>
                     </div>
                     <div style={{ width: '100%' }}>
-                        <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
+                        <ProgressBar className='report-progress-bar'>
                             {selectedChapter === "performance" && performanceData?.school_version !== 2 && (
                                 <ProgressBar now={chapter_proficiency_level?.master * 100} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>{Math.floor(chapter_proficiency_level?.master * 100)}%</span>} />
                             )}
@@ -1033,7 +1033,7 @@ const RedinessPerformance = () => {
                         </div>
                         <div className='dfjs reportmainpercent'>
                             <p style={{ color: '#3EA8FF' }}>{(completion * 100).toFixed(0)}%</p>
-                            <div style={{ width: 50 }}>
+                            <div  className='completioncircle'>
 
                                 <CircularProgressbar 
                                 value={completion * 100} strokeWidth={25} styles={buildStyles({
@@ -1529,7 +1529,7 @@ const RedinessPerformance = () => {
                                     <span className='metric-title'>Topic Proficiency Level</span>
                                 </div>
                                 <div style={{ width: '100%' }}>
-                                    <ProgressBar style={{ height: "40px", borderRadius: "10px" }}>
+                                    <ProgressBar className='report-progress-bar'>
                                         {performanceData?.school_version !== 2 && (
                                             <ProgressBar now={topicPerformance?.topic_proficiency_level.master * 100} key={1} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }}>
                                                 {Math.floor(topicPerformance?.topic_proficiency_level.master * 100)}%</span>}
@@ -1573,7 +1573,7 @@ const RedinessPerformance = () => {
                                     </div>
                                     <div className='dfjs reportmainpercent'>
                                         <p style={{ color: '#3EA8FF' }}>{(topicPerformance?.completion * 100).toFixed(0)}% </p>
-                                        <div style={{ width: 50 }}>
+                                        <div  className='completioncircle'>
                                             <CircularProgressbar
                                                 value={topicPerformance?.completion * 100}
                                                 strokeWidth={25}
@@ -1817,7 +1817,7 @@ const RedinessPerformance = () => {
                                     <span className='metric-title'>Chapter Proficiency Level</span>
                                 </div>
                                 <div style={{ width: '100%' }}>
-                                    <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
+                                    <ProgressBar className='report-progress-bar'>
                                         {performanceData?.school_version !== 2 && (
                                             <ProgressBar
                                                 now={studentData.student_proficiency_level.master * 100}
@@ -1866,7 +1866,7 @@ const RedinessPerformance = () => {
                                     </div>
                                     <div className='dfjs reportmainpercent'>
                                         <p style={{ color: '#3EA8FF' }}>{Math.floor((studentData.completion * 100).toFixed(2))}%</p>
-                                        <div style={{ width: 50 }}>
+                                        <div className='completioncircle'>
                                             <CircularProgressbar
                                                 value={studentData.completion * 100}
                                                 strokeWidth={25}

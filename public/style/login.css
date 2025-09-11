@@ -1092,7 +1092,12 @@ div#slide-bg {
   border-color: #e53935 !important;
 }
 
-
+.contact-form-title{
+  margin: 0;
+  font-size: 24px;
+  color: #535353;
+  font-weight: 600;
+}
 
 
 
@@ -1688,7 +1693,9 @@ div#slide-bg {
     font-size: 26px;
     line-height: 30px;
   }
-
+  .contact-form-title{
+    font-size: 18px;
+  }
 }
 
 
