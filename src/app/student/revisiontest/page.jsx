@@ -1453,8 +1453,7 @@ const Quiz = () => {
                   </button>
                 </div>
                 <p className="modalDetail">
-                  {selectedMedia.topicName} -{" "}
-                  <span>{selectedMedia.metadata}</span>
+                  {selectedMedia.topicName}
                 </p>
                 <div className="video-container" style={{ marginTop: "30px" }}>
                   {selectedMedia?.url ? (

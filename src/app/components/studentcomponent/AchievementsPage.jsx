@@ -71,9 +71,9 @@ const AchievementsPage = ({ subjectData, typeBadge }) => {
               >
                 {/* ========================= */}
                 <div
-                  style={{ display: "flex", flexDirection: "row", gap: "15px" }}
+                  className="achievements-badge-progress"
                 >
-                  <div className="cardimg">
+                  <div className="notification-icon">
                     <Image
                       src={badge.icon}
                       alt={badge.chapter_name}
@@ -121,9 +121,9 @@ const AchievementsPage = ({ subjectData, typeBadge }) => {
                 }
               >
                 <div
-                  style={{ display: "flex", flexDirection: "row", gap: "15px" }}
+                  className="achievements-badge-progress"
                 >
-                  <div className="cardimg">
+                  <div className="notification-icon">
                     <Image
                       src={badge.icon}
                       alt={badge.chapter_name}

@@ -577,7 +577,7 @@ const StudentPerformance = () => {
 
                     <div style={{ width: '100%' }}>
                     {studentPerformance ? (
-                        <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
+                        <ProgressBar className="report-progress-bar">
                             {studentPerformance?.school_version !== 2 && (
                                 <ProgressBar now={studentPerformance?.student_proficiency_level.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '14px', fontWeight: '700' }} >{Math.floor(studentPerformance?.student_proficiency_level.master * 100)}% </span>} />
                             )}
@@ -619,7 +619,7 @@ const StudentPerformance = () => {
                         {studentPerformance ? (
                             <div className='dfjs reportmainpercent'>
                                 <p style={{ color: "#3EA8FF" }}>{Math.floor((studentPerformance?.completion * 100).toFixed(0))}% </p>
-                                <div style={{ width: 50 }}>
+                                <div  className='completioncircle'>
                                     <CircularProgressbar
                                         value={studentPerformance?.completion * 100}
                                         strokeWidth={25}
@@ -899,7 +899,7 @@ const StudentPerformance = () => {
                                         <span className='metric-title'>Chapter Proficiency Level</span>
                                     </div>
                                     <div style={{ width: '100%' }}>
-                                        <ProgressBar style={{ height: '40px', borderRadius: '10px' }}>
+                                        <ProgressBar className='report-progress-bar'>
                                             {studentPerformance?.school_version !== 2 && (
                                                 <ProgressBar
                                                     now={studentData.student_proficiency_level.master * 100}
@@ -953,7 +953,7 @@ const StudentPerformance = () => {
                                         </div>
                                         <div className='dfjs reportmainpercent'>
                                             <p style={{ color: '#3EA8FF' }}>{Math.floor((studentData.completion * 100).toFixed(2))}%</p>
-                                            <div style={{ width: 40, height: 40 }}>
+                                            <div  className='completioncircle'>
                                                 <CircularProgressbar
                                                     value={studentData.completion * 100}
                                                     strokeWidth={25}

@@ -104,6 +104,11 @@ const BoosterPaa = ({
                 <p>Proficient</p>
               </div>
             </div>
+            <div> 
+              
+
+
+            </div>
           </div>
           <div className="btn-container">
             <button className="btn-lft" onClick={PaaReview}>
