@@ -958,6 +958,11 @@ const BoosterRemedial = ({
                                     : BoosterUpArrow
                                 }
                                 alt="Coin Icon"
+                                className={
+                                  paaData?.data?.version == 2
+                                    ? "v2-booster-up-arrow"
+                                    : "booster-up-arrow"
+                                }
                               />
                             </div>
                             <div
@@ -1135,6 +1140,11 @@ const BoosterRemedial = ({
                                     : BoosterUpBigArrow
                                 }
                                 alt="Coin Icon"
+                                className={
+                                  paaData?.data?.version == 2
+                                    ? "v2-booster-up-big-arrow"
+                                    : "booster-up-big-arrow"
+                                }
                               />
                             </div>
                             <div
@@ -1308,6 +1318,11 @@ const BoosterRemedial = ({
                                             : BoosterUpArrow
                                         }
                                         alt="Coin Icon"
+                                        className={
+                                          paaData?.data?.version == 2
+                                            ? "v2-booster-up-arrow"
+                                            : "booster-up-arrow"
+                                        }
                                       />
                                     </div>
 
@@ -1502,6 +1517,11 @@ const BoosterRemedial = ({
                                             : BoosterUpBigArrow
                                         }
                                         alt="Coin Icon"
+                                        className={
+                                          paaData?.data?.version == 2
+                                            ? "v2-booster-up-big-arrow"
+                                            : "booster-up-big-arrow"
+                                        }
                                       />
                                     </div>
                                     <div
@@ -1693,6 +1713,11 @@ const BoosterRemedial = ({
                                                     : BoosterUpArrow
                                                 }
                                                 alt="Coin Icon"
+                                                className={
+                                                  paaData?.data?.version == 2
+                                                    ? "v2-booster-up-arrow"
+                                                    : "booster-up-arrow"
+                                                }
                                               />
                                             </div>
 
@@ -1903,6 +1928,11 @@ const BoosterRemedial = ({
                                                     : BoosterUpBigArrow
                                                 }
                                                 alt="Coin Icon"
+                                                className={
+                                                  paaData?.data?.version == 2
+                                                    ? "v2-booster-up-big-arrow"
+                                                    : "booster-up-big-arrow"
+                                                }
                                               />
                                             </div>
                                             <div

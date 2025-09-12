@@ -407,6 +407,7 @@ const MainContent = ({ courseId, studentId }) => {
             <Image
               src={MagicLamp}
               alt="Magic Lamp"
+              className="progress-icon responsive-img3"
               style={{
                 position: "relative",
                 left: "-35%",

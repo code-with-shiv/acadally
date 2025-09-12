@@ -8,6 +8,7 @@ import backArrowImg from "../../../../public/images/studentimg/left.svg";
 import highlightImg from "../../../../public/images/studentimg/highlight.svg";
 import Studentlogout from "../../../../public/images/studentimg/Studentlogout.svg";
 import rightArrowImg from "../../../../public/images/studentimg/right.svg";
+import Help from "../../../../public/images/studentimg/help.svg";
 import Bookmark from "../../../../public/images/studentimg/bookmark.svg";
 import { useRouter } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
@@ -146,6 +147,8 @@ const ProfilePage = ({ subjectData, studentId }) => {
     "#9376E4",
     "#96AF66",
   ];
+
+
 
   // Dummy download cards data (replace with your real data)
   const downloadCards = [
@@ -313,6 +316,10 @@ const ProfilePage = ({ subjectData, studentId }) => {
 
     return Math.round(remainingAmount);
   }
+    const handleRaiseTicket = () => {
+    // setIsLoader(true);
+    router.push(`/student/raiseticket`);
+  };
 
   return (
     <div className="profile-container">
@@ -497,13 +504,13 @@ const ProfilePage = ({ subjectData, studentId }) => {
                     style={{ marginBottom: "20px" }}
                     onClick={() => handleManageAccount()}
                   >
-                    <div className="cardimg">
+                    <div className="notification-icon">
                       <Image
                         src={B2cseeting}
                         alt={`B2cseeting Icon`}
                         width={30}
                         height={30}
-                        className="responsive-img1"
+                        className="profile-setting-icon"
                       />
                     </div>
                     <div className="download-rgt">
@@ -520,13 +527,13 @@ const ProfilePage = ({ subjectData, studentId }) => {
                   onClick={fetchStudentBookmarks}
                   style={{ marginTop: "10px" }}
                 >
-                  <div className="cardimg">
+                  <div className="notification-icon">
                     <Image
                       src={Bookmark}
                       alt={`Bookmark Icon`}
                       width={30}
                       height={30}
-                      className="responsive-img1"
+                      className="profile-setting-icon"
                     />
                   </div>
                   <div className="download-rgt">
@@ -535,11 +542,34 @@ const ProfilePage = ({ subjectData, studentId }) => {
                   </div>
                 </div>
               )}
+
+
+              <div
+                className="mobileOnlyhelp"
+                onClick={handleRaiseTicket}
+              >
+                <div className="notification-icon">
+                  <Image
+                    src={Help}
+                    alt={`Help Icon`}
+                    width={30}
+                    height={30}
+                    className="profile-setting-icon"
+                  />
+                </div>
+                <div className="download-rgt">
+                  <p>Feedback</p>
+                  <FiChevronRight />
+                </div>
+              </div>
             </div>
 
             {/* Badge Cards Section */}
-            <div className="profile-badge-container">
-              <div className="profile-badge-card">
+            <div className="achievements-badge-container">
+
+              <h4 className="achievements-heading">Badges</h4>
+
+              <div className="achievements-badge-card">
                 {subjectData.data.badge_data.type_of_bages.map(
                   (badge, index) => (
                     <div
@@ -549,6 +579,10 @@ const ProfilePage = ({ subjectData, studentId }) => {
                       }`}
                       style={{
                         border: `1px solid ${borderColors[index]}`,
+                        background: `linear-gradient(135deg, ${borderColors[index]}15, ${borderColors[index]}10)`,
+                      }}
+                      onClick={() => {
+                        handleBadgeClick(badge.badge_type);
                       }}
                     >
                       <div className="profile-badge-details">
@@ -558,7 +592,7 @@ const ProfilePage = ({ subjectData, studentId }) => {
                           width={50}
                           height={50}
                         />
-                        <div>
+                        <div className="profile-badge-text">
                           <h5 className="profile-badge-title">{badge.name}</h5>
                           <p className="profile-badge-description">
                             {badge.text}
@@ -567,27 +601,18 @@ const ProfilePage = ({ subjectData, studentId }) => {
                       </div>
                       {badge.collected > -1 && (
                         <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                          }}
+                          className="profile-badge-collection"
+                          style={{ cursor: "pointer" }}
+                          // onClick={() => {
+                          //   handleBadgeClick(badge.badge_type);
+                          // }}
                         >
-                          <div></div>
-                          <div
-                            className="profile-badge-collection"
-                            style={{ cursor: "pointer" }}
-                            onClick={() => {
-                              handleBadgeClick(badge.badge_type);
-                            }}
-                          >
-                            {badge.collected} Collected{" "}
-                            <Image
-                              src={rightArrowImg}
-                              alt="Arrow"
-                              className="profile-right-arrow"
-                            />
-                          </div>
+                          {badge.collected} Collected{" "}
+                          <Image
+                            src={rightArrowImg}
+                            alt="Arrow"
+                            className="profile-right-arrow"
+                          />
                         </div>
                       )}
                     </div>
