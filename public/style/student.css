@@ -182,7 +182,8 @@
 .sid-help-icon {
     width: 25px;
 }
-.subscription-header{
+
+.subscription-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -589,7 +590,8 @@ button.navLink {
 }
 
 .quizhead-container,
-.progress-details {
+.progress-details,
+.next-chapter-start {
     display: flex;
     justify-content: space-between;
     width: 100%;
@@ -601,6 +603,13 @@ button.navLink {
 
 .std-progresshead {
     width: 50%;
+}
+.selectedEmojiContainer{
+    width: 250px;
+}
+.selectedEmoji{
+    width: 250px;
+    height: 250px;
 }
 
 .std-progress-mainheadbar {
@@ -718,7 +727,7 @@ button.navLink {
     text-align: center;
 }
 
-.subjects-container{
+.subjects-container {
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -934,6 +943,7 @@ button.navLink {
 }
 
 
+.b2cStart-btn,
 .understood-btn {
     background-color: #ff8a00;
     color: #fff;
@@ -947,6 +957,10 @@ button.navLink {
     font-size: 18px;
     font-weight: 700;
     text-decoration: none;
+}
+
+.b2cStart-btn {
+    width: 70%;
 }
 
 .Booster-start-btn {
@@ -3041,6 +3055,7 @@ mjx-container {
     background-color: #FF8A00;
 }
 
+.achievements-back-arrow img,
 .profile-back-arrow img {
     width: 25px;
 }
@@ -3066,6 +3081,7 @@ mjx-container {
     flex-direction: column; */
 }
 
+.mobileOnlyhelp,
 .profile-download-btn {
     background-color: #fff;
     padding: 15px;
@@ -3076,6 +3092,10 @@ mjx-container {
     align-items: center;
     gap: 10px;
     cursor: pointer;
+}
+
+.mobileOnlyhelp{
+    display: none;
 }
 
 .download-rgt {
@@ -3142,6 +3162,7 @@ mjx-container {
     font-weight: bold;
 }
 
+.achievements-badge-container
 .profile-badge-container {
     width: 65%;
     display: flex;
@@ -3149,7 +3170,21 @@ mjx-container {
     gap: 15px;
 }
 
-.profile-badge-card {
+.achievements-heading{
+    font-size: 16px;
+    font-weight: 700;
+    color: #535353;
+    display: none;
+    margin-bottom: 10px;
+}
+
+.achievements-progress-bar-style{
+    width: 400px;
+}
+
+
+.profile-badge-card,
+.achievements-badge-card{
     display: flex;
     flex-direction: column;
     gap: 15px;
@@ -3172,7 +3207,7 @@ mjx-container {
     align-items: center;
 }
 
-.achievements-badge-progress{
+.achievements-badge-progress {
     display: flex;
     flex-direction: row;
     gap: 15px;
@@ -3209,8 +3244,10 @@ mjx-container {
     font-weight: bold;
     font-size: 14px;
     margin-top: 10px;
+    margin-left: auto;
     color: #FF8A00;
 }
+
 
 .profile-right-arrow {
     width: 20px;
@@ -3248,6 +3285,21 @@ mjx-container {
     font-size: 16px;
 }
 
+.achievements-progress-bar{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.achievements-progress-text{
+    font-size: 14px;
+    font-weight: bold;
+}
+.achievements-progress-text-highlight{
+    color: #FF8A00;
+}
+.achievements-progress-text-muted{
+    color: #949494;
+}
 .achievements-badge-date {
     font-weight: 700;
     color: #666666;
@@ -6251,19 +6303,12 @@ input[type=file] {
     height: 70px;
 }
 
-/* .responsive-img3 {
-    width: 200px;
-    height: 70px;
-} */
-
 
 .responsive-img3 {
     width: 200px;
     height: 70px;
     position: relative;
-    /* position: absolute; */
     left: -50px;
-    /* top: -40px; */
     top: -10px;
 }
 
@@ -8805,22 +8850,28 @@ mjx-msqrt * {
         width: 100%;
         left: 0px;
         z-index: 2px;
+        height: 80px;
     }
 
     .boostmainContent,
     .mainContent,
     .progress-container {
         width: 100%;
-        top: 140px;
-        padding-bottom: 80px;
+        top: 45px;
+        padding-bottom: 20px;
     }
 
     .main-right-container {
+        position: fixed;
+        top: 90px; 
+        bottom: 80px; /* Height of bottom sidebar */
+        left: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
         width: 100%;
         margin-left: 0%;
-        /* display: none; */
-        z-index: 0;
-        height: 110vh;
+        z-index: 1;
+        box-sizing: border-box;
     }
 
     .notification-badge {
@@ -8940,12 +8991,13 @@ mjx-msqrt * {
     .profile-container,
     .achievements-container {
         padding: 10px;
-        margin-top: 100px;
+        margin-top: 0px;
+        height: 100%;
     }
 
-    .profile-container {
+    /* .profile-container {
         padding-bottom: 100px;
-    }
+    } */
 
     .edit-modal {
         padding: 10px;
@@ -8966,6 +9018,11 @@ mjx-msqrt * {
         flex-direction: column;
         gap: 5px;
         /* width: 85%; */
+    }
+    .next-chapter-start{ 
+        flex-direction: row;
+        gap: 10px;
+        width: 100%;
     }
 
     .chapter-info {
@@ -9048,7 +9105,8 @@ mjx-msqrt * {
         font-size: 16px !important;
     }
 
-    .booster-container {
+    .booster-container,
+    .v2-booster-container {
         padding: 20px;
     }
 
@@ -9088,16 +9146,22 @@ mjx-msqrt * {
         width: 100%;
     }
 
+    .achievements-badge-container{
+        border-radius: 10px;
+        width: 100%;
+        background-color: #ffffff;
+        padding: 20px;
+    }
+
     .achievements-content {
         flex-direction: column-reverse;
-        margin-bottom: 40px;
     }
 
     .achievements-badge-list-container {
         gap: 10px;
         width: 100%;
         position: relative;
-        top: -60px;
+        top: -30px;
     }
 
     .achievements-profile-right-container {
@@ -9144,8 +9208,8 @@ mjx-msqrt * {
 
     .progress-chapter-left-container {
         width: 100%;
-        height: 80%;
-        margin-top: 95px;
+        height: 100%;
+        margin-top: 0px;
     }
 
     .lu-card-container {
@@ -9207,6 +9271,7 @@ mjx-msqrt * {
         margin-top: 20px;
     }
 
+    .achievements-back-arrow img,
     .profile-back-arrow img {
         width: 17px;
     }
@@ -9217,15 +9282,10 @@ mjx-msqrt * {
         height: 30px;
     }
 
-    /* .responsive-img3 {
-        width: 190px;
-        height: 50px;
-    } */
     .responsive-img3 {
-        width: 190px;
-        height: 50px;
-        left: -40px;
-        /* left: -22px; */
+        width: 110px;
+        height: 40px;
+        left: -10px;
         top: 10px;
     }
 
@@ -9430,9 +9490,9 @@ mjx-msqrt * {
         margin-bottom: 80px;
     }
 
-    .feedback-classes-section {
+    /* .feedback-classes-section {
         margin-bottom: 100px;
-    }
+    } */
 
     .revisionsubmit-btn {
         width: 100%;
@@ -9532,6 +9592,7 @@ mjx-msqrt * {
     .bottom-cards {
         width: 30px;
         height: 30px;
+        padding: 5px;
     }
 
     .resource-btn-icon {
@@ -9556,11 +9617,11 @@ mjx-msqrt * {
         display: block;
     }
 
-    .bottom-icons {
+    /* .bottom-icons {
         display: none;
-    }
+    } */
 
-    /* 
+
     .popup-overlay{
         position: fixed;
         top: 0;
@@ -9571,6 +9632,10 @@ mjx-msqrt * {
         z-index: 1000;
     }
 
+    /* .quiz-popup-box, */
+    /* .progress-modal-content, */
+    .edit-modal,
+    .Feedback-modal-content,
     .popup-box{
         position: absolute;
         bottom: 0;
@@ -9581,29 +9646,30 @@ mjx-msqrt * {
         padding: 20px;
         max-height: 70vh;
         overflow-y: auto;
-    } */
+    }
     .plan-info {
         flex-direction: column;
         justify-content: space-between;
         align-items: flex-start;
         gap: 10px;
     }
-    .subscription-header{
+
+    .subscription-header {
         flex-direction: column;
         gap: 10px;
     }
 
     .setup-progress-bar-wrapper {
-        width: 130px; 
+        width: 130px;
         height: 100px;
-    } 
+    }
 
-    .setup-progress-right-circle { 
-        right: 15px; 
-    } 
+    .setup-progress-right-circle {
+        right: 15px;
+    }
 
-    .setup-progress-left-circle, 
-    .setup-progress-right-circle { 
+    .setup-progress-left-circle,
+    .setup-progress-right-circle {
         top: 75%;
         width: 40px;
         height: 40px;
@@ -9611,19 +9677,19 @@ mjx-msqrt * {
 
     .setup-progress-line-right {
         top: 75%;
-        width: 95px; 
+        width: 95px;
         height: 15px;
     }
 
-    .setup-progress-left-circle { 
+    .setup-progress-left-circle {
         left: 20px;
     }
 
     .setup-progress-line-left {
-        top: 75%; 
+        top: 75%;
         left: -12px;
-        width: 100px; 
-        height: 15px; 
+        width: 100px;
+        height: 15px;
     }
 
     .setup-content {
@@ -9637,12 +9703,88 @@ mjx-msqrt * {
     .trial-banner-icon {
         width: 50px;
     }
+
     .trial-text p {
         font-size: 12px;
     }
 
+    .fixed-trial-banner {
+        z-index: 1;
+    }
 
+    .b2cStart-btn{
+        width: 100%;
+        font-size: 12px;
+    }
+    .selectedEmoji {
+        width: 150px;
+        height: 150px;
+    }
+    .popup-header h2 {
+        font-size: 20px;
+    }
+    .profile-setting-icon{
+        width: 25px;
+        height: 25px;
+    }
+    .mobileOnlyhelp{
+        display: flex;
+    }
+    .mobilehelpcardnone{
+        display: none;
+    }
+    .booster-feedback-topcard, .booster-feedback-topcard2, .booster-feedback-topcard3, .booster-feedback-topcard4, .booster-feedback-topcard5 {
+        padding: 5px;
+        margin-bottom: 10px;
+    }
 
+    .v2-booster-up-arrow,
+    .booster-up-arrow{
+        width: 80px;
+        height: 80px;
+    }
+
+    .booster-feedback-topcard3 {
+        width: 80%;
+    }
+
+    .booster-feedback-topcard4 {
+        width: 60%;
+    }
+
+    .v2-booster-up-big-arrow,
+    .booster-up-big-arrow{
+        width: 68px;
+        height: 280px;
+    }
+    .profile-badge-collection,
+    .profile-badge-text{
+        display: none;
+    }
+    .profile-badge-details {
+        justify-content: center;
+    }
+
+    .achievements-badge-card{
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+        gap: 15px;
+        justify-content: center;
+    }
+
+    .achievements-heading{
+        display: block;
+    }
+    .achievements-progress-text-muted{
+        display: none;
+    }
+
+    .achievements-badge-progress {
+        gap: 5px;
+    }
+    .achievements-progress-bar-style{
+        width: 200px;
+    }
 
 
 

@@ -395,7 +395,7 @@ const toggleMobileMenu = () => {
           <Image src={Bell} alt="Help Icon" className="sid-bell-icon" />
           <span className="notification-badge">{notificationCount}</span>
         </button>
-        <button className="bottom-cards" onClick={handleRaiseTicket}>
+        <button className="bottom-cards mobilehelpcardnone" onClick={handleRaiseTicket}>
           {" "}
           <Image src={Help} alt="Help Icon" className="sid-help-icon" />
         </button>
@@ -419,49 +419,29 @@ const toggleMobileMenu = () => {
 
 
 
-{/* Mobile Menu Button - Only shows on mobile */}
-<button className="mobile-menu-toggle" onClick={toggleMobileMenu}>
-  <PiDotsThreeOutlineVerticalFill />
-</button>
+      {/* <button className="mobile-menu-toggle" onClick={toggleMobileMenu}>
+        <PiDotsThreeOutlineVerticalFill />
+      </button>
 
-{/* Mobile Menu Overlay */}
-{isMobileMenuOpen && (
-  <div className="mobile-menu-overlay" onClick={toggleMobileMenu}>
-    <div className="mobile-menu-content" onClick={(e) => e.stopPropagation()}>
-      {/* Coin and Diamond Section */}
-      {/* <div className="mobile-coin-diamond">
-        <div className="cod-1">
-          <Image src={Coin} alt="Coin Icon" />
-          <span>{curCoins !== null ? curCoins : "..."} </span>
+      {isMobileMenuOpen && (
+        <div className="mobile-menu-overlay" onClick={toggleMobileMenu}>
+          <div className="mobile-menu-content" onClick={(e) => e.stopPropagation()}>
+            <div className="mobile-bottom-icons">
+              <button className="mobile-bottom-cards" onClick={handleNotification}>
+                <Image src={Bell} alt="Notification Icon" className="sid-bell-icon" />
+                <span style={{color: "#535353"}}>Notifications</span>
+                {notificationCount > 0 && (
+                  <span className="notification-badge">{notificationCount}</span>
+                )}
+              </button>
+              <button className="mobile-bottom-cards" onClick={handleRaiseTicket}>
+                <Image src={Help} alt="Help Icon" className="sid-help-icon" />
+                <span style={{color: "#535353"}}>Help</span>
+              </button>
+            </div>
+          </div>
         </div>
-        <div className="cod-2">
-          <Image src={Diamond} alt="Gems Icon" />
-          <span>{curGems !== null ? curGems : "..."}</span>
-          <IoAddCircle
-            onClick={() => handleBuyGemBuy()}
-            style={{ cursor: "pointer" }}
-          />
-        </div>
-      </div> */}
-      
-      {/* Bottom Icons Section */}
-      <div className="mobile-bottom-icons">
-        <button className="mobile-bottom-cards" onClick={handleNotification}>
-          <Image src={Bell} alt="Notification Icon" className="sid-bell-icon" />
-          <span style={{color: "#535353"}}>Notifications</span>
-          {notificationCount > 0 && (
-            <span className="notification-badge">{notificationCount}</span>
-          )}
-        </button>
-        <button className="mobile-bottom-cards" onClick={handleRaiseTicket}>
-          <Image src={Help} alt="Help Icon" className="sid-help-icon" />
-          <span style={{color: "#535353"}}>Help</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-        )}
+      )} */}
 
 
 
