@@ -732,7 +732,7 @@ const HomeAssignedChapter = ({
                     height={30}
                   />
                 </div>
-                <div className="progress-details">
+                <div className={`progress-details ${userData?.is_b2c == true && chapter.chapter_id <= 0 ? 'next-chapter-start' : ''}`}>
                   <div className="progress-info std-progresshead">
                     <span>
                       {userData?.is_b2c == true
@@ -759,11 +759,7 @@ const HomeAssignedChapter = ({
                         chapter.status &&
                         chapter.status.toLowerCase() === "upcoming" && (
                           <button
-                            className="understood-btn"
-                            style={{
-                              cursor: "pointer",
-                              width: "70%",
-                            }}
+                            className="b2cStart-btn"
                             onClick={() => {
                               router.push(
                                 `/student/progress?courseid=${chapter.course_id}`

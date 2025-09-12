@@ -2063,16 +2063,8 @@ const Progress = ({
           {isBoosterPopupOpen && (
             <div className="popup-overlay">
               <div
-                className="booster-popup-box"
                 ref={boosterPopupRef}
-                style={{
-                  backgroundImage: `url('../images/studentimg/booster-gini-bg.png')`,
-                  backgroundRepeat: "no-repeat",
-                  backgroundPosition: "center",
-                  backgroundSize: "cover",
-                  minWidth: "500",
-                  minHeight: "450px",
-                }}
+                className="startPaaPopup-box"
               >
                 <Image
                   src={JinnyLampbgImg}

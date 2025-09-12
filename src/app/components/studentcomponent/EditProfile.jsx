@@ -997,10 +997,11 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
 
             <div className="profile-pop-content">
               <div className="selectedImage">
-                <div style={{ width: "250px" }}>
+                <div className="selectedEmojiContainer">
                   <Image
                     src={profilePic || defaultProfileImage}
                     alt="Selected MoodMoji"
+                    className="selectedEmoji"
                     width={250}
                     height={250}
                   />
