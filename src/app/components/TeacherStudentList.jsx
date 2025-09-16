@@ -624,17 +624,17 @@ const handleMessageOptionChange = (type) => {
       }
     }
 
-    // Fallback to API export if no search query or if filtered data export fails
+    // Build parameters for the new export API
     let status =
       onboardingStatusApplied.sent && onboardingStatusApplied.notSent
         ? false
         : onboardingStatusApplied.sent || onboardingStatusApplied.notSent;
 
-    let onboarding_state = onboardingStatusApplied.sent
+    let sms_onboarding_state = onboardingStatusApplied.sent
       ? true
       : onboardingStatusApplied.notSent
         ? false
-        : null;
+        : false;
 
     let email_status =
       emailOnboardingStatusApplied.sent && emailOnboardingStatusApplied.notSent
@@ -645,48 +645,86 @@ const handleMessageOptionChange = (type) => {
       ? true
       : emailOnboardingStatusApplied.notSent
         ? false
-        : null;
+        : false;
 
     let class_id = appliedFilters.length > 0 ? appliedFilters.join(",") : "";
     
-    // Use the correct API endpoint for export
-    let apiUrl = `/onboarding/teachers_students/list/?session_id=${API_SESSION_ID}&school_id=${schoolId}&page=1&page_size=100000`;
+    // Use the new export API endpoint
+    let apiUrl = `/onboarding/export/users/?session_id=${API_SESSION_ID}&school_id=${schoolId}&user_role=${user_role}&dumy_users=false`;
     
     if (class_id) {
       apiUrl += `&class_id=${class_id}`;
     }
 
     if (status) {
-      apiUrl += `&onboarding_state=${onboarding_state}`;
+      apiUrl += `&sms_onboarding_state=${sms_onboarding_state}`;
+    } else {
+      apiUrl += `&sms_onboarding_state=false`;
     }
 
     if (email_status) {
       apiUrl += `&email_onboarding_state=${email_onboarding_state}`;
+    } else {
+      apiUrl += `&email_onboarding_state=false`;
     }
     
     try {
-      // Make API call to get user data in JSON format
-      const response = await axiosInstance.get(apiUrl);
-      // Check if response is successful
-      if (response.status == 200) {
-        // Extract data based on the current view
-        let allUserData = [];
-        if (isTeacherView && response.data.teachers) {
-          allUserData = response.data.teachers;
-        } else if (!isTeacherView && response.data.students) {
-          allUserData = response.data.students;
+      // Make API call to get JSON data
+      const response = await axiosInstance.get(apiUrl, {
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
         }
+      });
+      
+      // Check if response is successful
+      if (response.status == 200 && response.data.status === "success") {
+        // Extract the data array from the response
+        const userData = response.data.data || [];
         
-        // Convert JSON data to CSV
-        const csvData = parse(allUserData); // Use the extracted data
-        // Create a Blob object and trigger download
-        const blob = new Blob([csvData], { type: "text/csv;charset=utf-8;" });
-        saveAs(blob, `${user_role}_data.csv`); // Save as "user_data.csv"
+        if (userData.length > 0) {
+          // Convert JSON data to CSV
+          const csvData = parse(userData);
+          // Create a Blob object and trigger download
+          const blob = new Blob([csvData], { type: "text/csv;charset=utf-8;" });
+          saveAs(blob, `${user_role}_data.csv`);
+        } else {
+          toast.info("No data available to export", {
+            position: "bottom-center",
+            autoClose: 3000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "colored",
+          });
+        }
       } else {
         console.error("Error fetching data:", response.status);
+        toast.error("Failed to export data", {
+          position: "bottom-center",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "colored",
+        });
       }
     } catch (error) {
       console.error("Error during API call:", error);
+      toast.error("Error exporting data", {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "colored",
+      });
     }
   };
 

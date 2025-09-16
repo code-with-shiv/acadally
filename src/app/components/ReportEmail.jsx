@@ -895,7 +895,7 @@ const ReportEmail = () => {
                                 fontWeight: '500',
                                 color: getProgressTextColor(bulkRequestStatus.status)
                             }}>
-                                {bulkRequestStatus.progress_percentage.toFixed(1)}%
+                                {bulkRequestStatus.progress_percentage?.toFixed(1)}%
                             </div>
                         </div>
                         
