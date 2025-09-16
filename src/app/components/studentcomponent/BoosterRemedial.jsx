@@ -40,6 +40,13 @@ import moengage from "@moengage/web-sdk";
 import UnlockVideoPopup from "../../components/studentcomponent/modal/UnlockVideoPopup";
 import AcadallyProPopup from "../../components/studentcomponent/modal/AcadallyProPopup";
 import ShowPlanPopupVas from "../../components/studentcomponent/modal/ShowPlanPopupVas";
+import Boostergiveup from "../../../../public/images/studentimg/boostergiveup.svg";
+import Coin from "../../../../public/images/studentimg/Coin.svg";
+
+
+
+
+
 
 // Component for rendering the question and handling quiz logic
 const BoosterRemedial = ({
@@ -100,7 +107,7 @@ const BoosterRemedial = ({
   const [showPlanPopup, setShowPlanPopup] = useState(false);
   const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
   const resourcesuccessPopupRef = useRef(null);
-
+  const [giveUpPopup, setGiveUpPopup] = useState(false);
   useEffect(() => {
     function handleClickOutside(event) {
       if (
@@ -694,6 +701,15 @@ const BoosterRemedial = ({
 
     return () => clearInterval(timerId);
   }, [timeLeft, paaData?.data, infoCoin]); // Added paaData as dependency
+
+  useEffect(() => {
+  const storedValue = localStorage.getItem("show_first_time_topic_coin");
+  if (storedValue && JSON.parse(storedValue) == true) {
+    setGiveUpPopup(true);
+    // Optionally clear the flag so popup only shows once:
+    localStorage.removeItem("show_first_time_topic_coin");
+  }
+}, []);
 
   return (
     <div
@@ -2581,7 +2597,78 @@ const BoosterRemedial = ({
         handleVasPayNow={handleVasPayNow}
         isVasApiLoader={isVasApiLoader}
       />
+{giveUpPopup && (
+  <div className="popup-overlay">
+              <div
+                className="quiz-popup-box"
+                style={{ width: "450px", minHeight: "350px" }}
+              >
+                <div
+                  className="popup-header"
+                >
+                  <div className="popup-header-left">
+                    <h3 style={{ color: "#3EA8FF" }}>
+                      Don’t Give Up!
+                    </h3>
+                  </div>
+                  <button
+                    className="close-btn"
+                    onClick={() => setGiveUpPopup(false)}
+                  >
+                    <RxCross2 />
+                  </button>
+                </div>
+                <p
+                  style={{
+                    fontSize: "18px",
+                    fontWeight: "700",
+                    width: "80%",
+                    margin: "0 auto",
+                    marginTop: "20px",
+                    color: "#666666",
+                  }}
+                >
+                  Next time will be Your Time!
+                </p>
+                <div className="button-icon" style={{ marginTop: "20px" }}>
+                  <Image
+                    src={Boostergiveup}
+                    alt="Boost Icon"
+                    width={350}
+                    height={200}
+                  />
+                </div>
+                <div style={{margin:'10px 0 '}}>
+                  <h3 style={{ color: "#3EA8FF" }}>
+                    Here is a small reward for you
+                  </h3>
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontWeight: "700",
+                      fontSize: "18px",
+                      color: "#535353",
+                    }}
+                  >
+                    <Image src={Coin} alt="Coin" style={{ marginRight: "6px" }} />{" "}
+                    10 Coins
+                  </span>
+                </div>
+                <div className="quiz-popup-btn" style={{ marginTop: "30px" }}>
+                  <button
+                    className="btn-rgt"
+                    style={{ width: "100%" }}
+                    onClick={() => setGiveUpPopup(false)}
+                  >
+                    Continue
+                  </button>
+                </div>
+              </div>
+            </div>
 
+)}
       {advancedChallenges && (
         <div className="popup-overlay">
           <div

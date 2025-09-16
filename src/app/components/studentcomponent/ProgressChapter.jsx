@@ -1479,14 +1479,15 @@ const Progress = ({
                           "Resume"
                         ) : (
                           <>
-                            Start (Use {gems}{" "}
+                            Start
+                             {/* (Use {gems}{" "}
                             <Image
                               src={Gems}
                               alt="Discovery Coins"
                               width={20}
                               height={20}
                             />
-                            )
+                            ) */}
                           </>
                         )}
                       </button>
@@ -1562,14 +1563,15 @@ const Progress = ({
                       "Resume"
                     ) : (
                       <>
-                        Start (Use {gems}{" "}
+                        Start 
+                        {/* (Use {gems}{" "}
                         <Image
                           src={Gems}
                           alt="Discovery Coins"
                           width={20}
                           height={20}
                         />
-                        )
+                        ) */}
                       </>
                     )}
                   </button>

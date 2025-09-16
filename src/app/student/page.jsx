@@ -46,7 +46,7 @@ import TrialEnded from "../../../public/images/studentimg/trialEnded.svg";
 import WelcomePopupimg from "../../../public/images/studentimg/welcomePopup.svg";
 import ErrorPopup from "../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../components/studentcomponent/studentapi/reportIssueApi";
-
+import BuyGems from "../components/studentcomponent/modal/BuyGems";
 export default function StudentWeb() {
   const searchParams = useSearchParams();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -835,7 +835,19 @@ export default function StudentWeb() {
         />
       )}
 
-      {(isPopupOpenBuy || callBuyHome) && (
+<BuyGems
+  isOpen={isPopupOpenBuy || callBuyHome}
+  handleOverlayClick={handleOverlayClick}
+  gemCount={gemCount}
+  handleGemChange={handleGemChange}
+  buyStatus={buyStatus}
+  buyMoreGems={buyMoreGems}
+  remainingCoinsStatus={remainingCoinsStatus}
+  setGemCount={setGemCount}
+  handleBuyGemsFromCoins={handleBuyGemsFromCoins}
+/>
+
+      {/* {(isPopupOpenBuy || callBuyHome) && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
           <div className="popup-box">
             <div className="popup-header buygem">
@@ -946,7 +958,7 @@ export default function StudentWeb() {
             </div>
           </div>
         </div>
-      )}
+      )} */}
 
       {infoCoin && (
         <div className="popup-overlay" onClick={handleOverlayClick}>

@@ -16,6 +16,7 @@ import ninja_full from "../../../../public/images/studentimg/ninja_full.svg";
 import rockstar_full from "../../../../public/images/studentimg/rockstar_full.svg";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import BuyGems from "../../components/studentcomponent/modal/BuyGems";
 export default function ProgressChpt() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -510,7 +511,7 @@ export default function ProgressChpt() {
           />
         )}
 
-        {(isPopupOpenBuy || callBuyHome) && (
+        {/* {(isPopupOpenBuy || callBuyHome) && (
           <div className="popup-overlay" onClick={handleOverlayClick}>
             <div className="popup-box">
               <div className="popup-header buygem">
@@ -621,8 +622,19 @@ export default function ProgressChpt() {
               </div>
             </div>
           </div>
-        )}
+        )} */}
 
+<BuyGems
+  isOpen={isPopupOpenBuy}
+  handleOverlayClick={handleOverlayClick}
+  gemCount={gemCount}
+  handleGemChange={handleGemChange}
+  buyStatus={buyStatus}
+  buyMoreGems={buyMoreGems}
+  remainingCoinsStatus={remainingCoinsStatus}
+  setGemCount={setGemCount}
+  handleBuyGemsFromCoins={handleBuyGemsFromCoins}
+/>
         {visibleBadges.map((badge, index) => (
           <div className="modal-overlay" key={index}>
             <div className="std-modal-content">

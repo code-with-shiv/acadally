@@ -1746,9 +1746,10 @@ const ReadinessPopupBox = ({
         >
           {requiredgem == false ? (
             <>
-              Start (Use {startGems}{" "}
+              Start 
+              {/* (Use {startGems}{" "}
               <Image src={Gems} alt="Discovery Coins" width={20} height={20} />{" "}
-              )
+              ) */}
             </>
           ) : (
             "Resume"
@@ -1869,8 +1870,9 @@ const ReadinessBluePopupBox = ({ handleClosePopup }) => (
         onClick={() => handleClosePopup("Readiness")}
         className="understood-btn gem-btn"
       >
-        Start (Use 2{" "}
-        <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> ){" "}
+        Start 
+        {/* (Use 2{" "}
+        <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> ){" "} */}
       </button>
       <div className="three-dots">
         <span style={{ color: "#FD6845", fontWeight: "700", fontSize: "14" }}>

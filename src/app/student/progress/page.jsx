@@ -17,6 +17,7 @@ import { RxCross2 } from "react-icons/rx";
 import Bookrocket from "../../../../public/images/studentimg/bookrocket.svg";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import BuyGems from "../../components/studentcomponent/modal/BuyGems";
 export default function StudentWeb() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -312,7 +313,13 @@ export default function StudentWeb() {
       setBuyMoreGems(moreGems);
     }
   };
-
+const handleOverlayClick = (e) => {
+    if (e.target.classList.contains("popup-overlay")) {
+      setIsPopupOpenBuy(false);
+      setCallBuyHome(false);
+      setGemCount(1);
+    }
+  };
   const handleBuyGemsFromCoins = async () => {
     setIsLoader(true);
     try {
@@ -485,7 +492,7 @@ export default function StudentWeb() {
           </div>
         </div>
       )}
-      {isPopupOpenBuy && (
+      {/* {isPopupOpenBuy && (
         <div className="popup-overlay">
           <div className="popup-box" ref={buyPopupRef}>
             <div className="popup-header buygem">
@@ -596,7 +603,19 @@ export default function StudentWeb() {
             </div>
           </div>
         </div>
-      )}
+      )} */}
+
+      <BuyGems
+  isOpen={isPopupOpenBuy}
+  handleOverlayClick={handleOverlayClick}
+  gemCount={gemCount}
+  handleGemChange={handleGemChange}
+  buyStatus={buyStatus}
+  buyMoreGems={buyMoreGems}
+  remainingCoinsStatus={remainingCoinsStatus}
+  setGemCount={setGemCount}
+  handleBuyGemsFromCoins={handleBuyGemsFromCoins}
+/>
 
       {showErrorPopup && (
         <ErrorPopup
