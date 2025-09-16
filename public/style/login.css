@@ -1677,6 +1677,8 @@ div#slide-bg {
 
   .box2 {
     gap: 10px;
+    flex-direction: column;
+    width: 100%;
   }
 
   
