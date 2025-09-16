@@ -956,7 +956,8 @@ const ResourceList = ({
                         "Resume Quest"
                       ) : (
                         <span className="quest-button-content">
-                          Start Quest (Use {resourceData?.data[0]?.required_gem}
+                          Start Quest 
+                          {/* (Use {resourceData?.data[0]?.required_gem}
                           <Image
                             src={Gems}
                             alt="Gems"
@@ -967,7 +968,7 @@ const ResourceList = ({
                               marginLeft: "4px",
                             }}
                           />
-                          )
+                          ) */}
                         </span>
                       )}
                     </button>

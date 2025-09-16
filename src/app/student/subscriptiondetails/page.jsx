@@ -9,6 +9,7 @@ import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import BuyGems from "../../components/studentcomponent/modal/BuyGems";
 export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
@@ -274,7 +275,7 @@ export default function StudentWeb() {
         <SubscriptionDetails studentId={studentId} />
       </div>
 
-      {isPopupOpenBuy && (
+      {/* {isPopupOpenBuy && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
           <div className="popup-box">
             <div className="popup-header buygem">
@@ -385,8 +386,19 @@ export default function StudentWeb() {
             </div>
           </div>
         </div>
-      )}
+      )} */}
 
+  <BuyGems
+  isOpen={isPopupOpenBuy}
+  handleOverlayClick={handleOverlayClick}
+  gemCount={gemCount}
+  handleGemChange={handleGemChange}
+  buyStatus={buyStatus}
+  buyMoreGems={buyMoreGems}
+  remainingCoinsStatus={remainingCoinsStatus}
+  setGemCount={setGemCount}
+  handleBuyGemsFromCoins={handleBuyGemsFromCoins}
+/>
       {showErrorPopup && (
         <ErrorPopup
           message={errorMessage}
