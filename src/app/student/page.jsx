@@ -13,6 +13,20 @@ import CoinFrame from "../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
 import Coin from "../../../public/images/studentimg/Coin.svg";
 import Gems from "../../../public/images/studentimg/Gems.svg";
+
+
+// import Chatboticon from "../../../public/images/studentimg/chatbot_icon.svg";
+// import Ally from "../../../public/images/studentimg/ally.svg";
+// import Sliders from "../../../public/images/studentimg/sliders.svg";
+// import Solvedoubts from "../../../public/images/studentimg/solvedoubts-Icon.svg";
+// import Exploreknowledge from "../../../public/images/studentimg/exploreknowledge-Icon.svg";
+// import Mascot1 from "../../../public/images/studentimg/mascot1.svg";
+// import Mascot2 from "../../../public/images/studentimg/mascot2.svg";
+// import Mascot3 from "../../../public/images/studentimg/mascot3.svg";
+// import ChatbotStar from "../../../public/images/studentimg/chatbot-star.svg";
+
+
+
 import quizard_full from "../../../public/images/studentimg/quizard_full.svg";
 import gogetter_full from "../../../public/images/studentimg/gogetter_full.svg";
 import mastermarvel_full from "../../../public/images/studentimg/mastermarvel_full.svg";
@@ -26,6 +40,7 @@ import B2cpopupOption4 from "../../../public/images/studentimg/b2cpopupOption4.s
 import B2cpopupOption5 from "../../../public/images/studentimg/b2cpopupOption5.svg";
 import B2cpopupOptionCheck from "../../../public/images/studentimg/b2cpopupOptionCheck.svg";
 import { RxCross2 } from "react-icons/rx";
+import { IoChevronForward } from "react-icons/io5";
 import Bookrocket from "../../../public/images/studentimg/bookrocket.svg";
 import TrialEnded from "../../../public/images/studentimg/trialEnded.svg";
 import WelcomePopupimg from "../../../public/images/studentimg/welcomePopup.svg";
@@ -144,6 +159,16 @@ export default function StudentWeb() {
     setErrorMessage(msg);
     setShowErrorPopup(true);
   };
+
+
+
+
+
+  // const [aiOpen, setAiOpen] = useState(false);
+  // const toggleAi = () => setAiOpen((v) => !v);
+
+
+
 
   useEffect(() => {
     const fetchUserDetails = async () => {
@@ -1467,6 +1492,121 @@ export default function StudentWeb() {
           </div>
         </div>
       ))}
+
+
+
+
+
+{/* 
+      <div className={`ai-widget ${aiOpen ? "open" : ""}`}>
+        <button
+          className="ai-fab"
+          onClick={toggleAi}
+          aria-label="Open AI assistant"
+          title="Ask AcadAlly AI"
+        >
+          <Image src={Chatboticon} alt="Coins Icon" width={40} height={40} />
+        </button>
+      </div>
+
+      {aiOpen && (
+        <div className="popup-overlay" onClick={toggleAi}>
+          <div className="ai-chat-card" onClick={(e) => e.stopPropagation()}>
+            
+            
+            <div className="ai-panel-header">
+              <div className="ai-header-content">
+                <Image src={Ally} alt="Coins Icon" width={30} height={30} />
+                <span>Ally</span>
+              </div>
+              <div className="ai-header-btns">
+                <button className="ai-settings" onClick={toggleAi} aria-label="Open AI settings"><Image src={Sliders} alt="Settings Icon" width={20} height={20} /></button>
+                <button className="ai-close" onClick={toggleAi} aria-label="Close AI panel"><RxCross2 /></button>
+              </div>
+            </div>
+
+
+            <div className="ai-panel-middle">
+              <div className="ai-queries-section">
+                <div className="ai-queries-content">
+                  <div className="ai-star-icon">
+                    <Image src={ChatbotStar} alt="Coins Icon" width={20} height={20} />
+                  </div>
+                  <span className="ai-queries-text">0/5 queries left today</span>
+                </div>
+                <button className="ai-subscribe-btn">
+                  Subscribe for More
+                </button>
+              </div>
+            </div>
+
+
+
+
+
+            <div className="ai-panel-body">
+
+              <div className="ai-greeting">
+                <h2>Hi there!</h2>
+                <p>I'm here to help you learn, practice, or just explore.</p>
+              </div>
+
+              <div className="ai-mascot-section">
+                <div className="ai-mascot-images">
+                  <div className="ai-mascot-item mascot-1">
+                    <Image src={Mascot1} alt="Mascot 1" width={90} height={80} />
+                  </div>
+                  <div className="ai-mascot-item mascot-2">
+                    <Image src={Mascot2} alt="Mascot 2" width={150} height={130} />
+                  </div>
+                  <div className="ai-mascot-item mascot-3">
+                    <Image src={Mascot3} alt="Mascot 3" width={90} height={80} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="ai-actions">
+                <button
+                  className="ai-action-btn solve-doubts"
+                >
+                  <div className="action-content">
+                    <div className="action-icon-box">
+                      <span className="action-icon">
+                      <Image src={Solvedoubts} alt="Solve Doubts Icon" width={30} height={30} />  
+                      </span>
+                    </div>
+                    <span className="action-text">Solve Doubts</span>
+                  </div>
+                  <IoChevronForward className="action-arrow" />
+                </button>
+
+
+                <button
+                  className="ai-action-btn explore-knowledge"
+                >
+                  <div className="action-content">
+                    <div className="action-icon-box">
+                      <span className="action-icon">
+                        <Image src={Exploreknowledge} alt="Explore Knowledge Icon" width={30} height={30} />
+                      </span>
+                    </div>
+                    <span className="action-text">Explore Knowledge</span>
+                  </div>
+
+                  <IoChevronForward className="action-arrow" />
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      )}
+ */}
+
+
+
+
+
 
       {isLoader || isLoaderApi || cardLoading ? <Loader /> : ""}
     </div>
