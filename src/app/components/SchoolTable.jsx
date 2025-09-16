@@ -511,7 +511,7 @@ const FilterBox = ({
   const [showMoreClasses, setShowMoreClasses] = useState(false);
   const [isStartDateOpen, setIsStartDateOpen] = useState(false);
   const [isEndDateOpen, setIsEndDateOpen] = useState(false);
-  const [selectedSchoolTypes, setSelectedSchoolTypes] = useState(schoolTypeFilter ? schoolTypeFilter.split(',') : []);
+  const [selectedSchoolTypes, setSelectedSchoolTypes] = useState(schoolTypeFilter ? schoolTypeFilter.split(',') : ['Paid']);
 
   const handleStartDateIconClick = () => {
     setIsStartDateOpen(!isStartDateOpen);
