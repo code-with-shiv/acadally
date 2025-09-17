@@ -983,7 +983,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
 
       {isOpen && (
         <div className="modal-overlay">
-          <div className="edit-modal" style={{ maxWidth: "850px" }}>
+          <div className="popup-box" style={{ maxWidth: "850px" }}>
             <div className="popup-header" style={{ gap: "20px" }}>
               <h2>Choose the MoodMoji that matches how you are feeling.</h2>
               <button
@@ -1128,7 +1128,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
 
       {isOtpOpen && (
         <div className="modal-overlay">
-          <div className="edit-modal" style={{ width: "450px" }}>
+          <div className="edit-modal">
             <div className="popup-header">
               <h2>Enter Verification Code</h2>
             </div>
@@ -1170,6 +1170,8 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                   <input
                     key={index}
                     type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     maxLength="1"
                     value={digit}
                     onChange={(e) => handleOtpChange(index, e.target.value)}

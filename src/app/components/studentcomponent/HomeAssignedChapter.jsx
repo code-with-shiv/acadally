@@ -1729,7 +1729,7 @@ const ReadinessPopupBox = ({
       <Image
         src={ReadinessPink}
         alt="Readiness Pink"
-        className="progress-popup-icon"
+        className="popupquizeimage"
       />
     </div>
     <div className="popup-content" style={{ marginTop: "0px" }}>

@@ -410,8 +410,7 @@ const Progress = ({
             <div className="popup-overlay">
               <div
                 ref={popupRef}
-                className="quiz-popup-box std_repo_tooltip"
-                style={{ width: "450px" }}
+                className="std_repo_tooltip"
               >
                 <div className="tooltiphead">
                   <h3>

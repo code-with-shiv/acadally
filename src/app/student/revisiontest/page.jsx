@@ -1227,8 +1227,7 @@ const Quiz = () => {
           {showResultPopup && (
             <div className="popup-overlay">
               <div
-                className="quiz-popup-box"
-                style={{ width: "450px", maxHeight: "95vh" }}
+                className="test-completed-box"
               >
                 <div style={{ display: "flex", justifyContent: "right" }}>
                   <div className="cod-1" style={{ width: "20%" }}>

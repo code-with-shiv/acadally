@@ -934,8 +934,7 @@ const Progress = ({
                   <div className="popup-overlay">
                     <div
                       ref={popupRef}
-                      className="quiz-popup-box std_repo_tooltip"
-                      style={{ width: "450px" }}
+                      className="std_repo_tooltip"
                     >
                       <div className="tooltiphead">
                         <h3>
@@ -1450,7 +1449,7 @@ const Progress = ({
                   <Image
                     src={ReadinessPink}
                     alt="Readiness Pink"
-                    className="progress-popup-icon"
+                    className="popupquizeimage"
                   />
                 </div>
                 <div className="popup-content" style={{ marginTop: "0px" }}>
@@ -1544,7 +1543,7 @@ const Progress = ({
                   <Image
                     src={ReadinessPink}
                     alt="Readiness Pink"
-                    className="progress-popup-icon"
+                    className="popupquizeimage"
                   />
                 </div>
                 <div className="popup-content" style={{ marginTop: "0px" }}>

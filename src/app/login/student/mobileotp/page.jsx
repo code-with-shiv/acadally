@@ -476,6 +476,8 @@ function MobileOtp() {
                             otpError ? "error-border" : ""
                           }`}
                           type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
                           value={digit}
                           onChange={(e) => handleChange(e, i)}
                           onKeyDown={(e) => handleChange(e, i)}
@@ -487,7 +489,7 @@ function MobileOtp() {
                     {otpError && <span>Invalid OTP</span>}
                   </div>
 
-                  <div className="row w-100 mt-xxl-5 mt-xl-4 mt-3">
+                  <div className="row w-100 mt-xxl-5 mt-xl-4 mt-3 custom-button-reverse">
                     <div className="col-sm-6">
                       <button
                         type="button"

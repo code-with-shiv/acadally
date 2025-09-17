@@ -340,7 +340,7 @@ const handleBack = () => {
                       ))}
                   </div>
                 </div>
-                <div className="row w-100">
+                <div className="row w-100 custom-button-reverse">
                   <div className="col-sm-6">
                     <button type="button" className="cancel" onClick={handleBack}>
                       Cancel

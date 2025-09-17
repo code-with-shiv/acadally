@@ -547,6 +547,7 @@ const ProfilePage = ({ subjectData, studentId }) => {
               <div
                 className="mobileOnlyhelp"
                 onClick={handleRaiseTicket}
+                style={{ marginTop: "20px" }}
               >
                 <div className="notification-icon">
                   <Image
