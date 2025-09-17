@@ -62,8 +62,7 @@ const BoosterRemedial = ({
   const [boosterVideocardpopup, setboosterVideocardpopup] = useState(false);
   const [activeTooltip, setActiveTooltip] = useState(null);
   const [timeLeft, setTimeLeft] = useState(0); // Default to 24 hours in seconds
-  const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
-    useState(false);
+  const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] = useState(false);
   const [showNoQuestionPopup, setShowNoQuestionPopup] = useState(false);
   const [userData, setUserData] = useState(null);
   const [freeTrialBtcNew1, setFreeTrialBtcNew1] = useState(false);
@@ -444,7 +443,10 @@ const BoosterRemedial = ({
           user?.is_b2c === false ||
           (user?.is_valid_plan === true && user?.is_b2c === true)
         ) {
-          if (API_BASE_URL && (API_BASE_URL.includes("demo") || API_BASE_URL.includes("emrs"))) {
+          if (
+            API_BASE_URL &&
+            (API_BASE_URL.includes("demo") || API_BASE_URL.includes("emrs"))
+          ) {
             setShowNoQuestionPopup(true);
           } else {
             setInfoCoin(true);
@@ -482,25 +484,73 @@ const BoosterRemedial = ({
       setIsloader(true);
       try {
         const parsedPaa = JSON.parse(storedPaa);
-        if (parsedPaa?.status?.toLowerCase() == "success") {
-          const currentTime = Math.floor(Date.now() / 1000); // Current time in epoch
+        if (parsedPaa?.status?.toLowerCase() === "success") {
+          const currentTime = Math.floor(Date.now() / 1000);
           const targetTime = parsedPaa?.data?.lu_time?.time + 24 * 60 * 60;
           const timeDifference = targetTime - currentTime;
-          setTimeLeft(timeDifference); // Set the time left in seconds
-          setPaaData(parsedPaa);
+          setTimeLeft(timeDifference); // Always update timeLeft
+          setPaaData(parsedPaa); // Only set paaData on initial load
           const progress =
             (parsedPaa?.data?.topic_bar?.topic_percentage / 100) * 100;
           setProgressPercentage(progress);
           setProgressLevel(parsedPaa?.data?.topic_bar?.label);
         }
-        setIsloader(false);
       } catch (error) {
-        setIsloader(false);
         console.error("Error parsing paa:", error);
       } finally {
+        setIsloader(false);
       }
     }
-  }, []);
+    // Only set paaData, progress, etc. on initial mount
+    // On infoCoin change, just update timeLeft
+  }, [infoCoin]);
+
+  // useEffect(() => {
+  //   const storedPaa = localStorage.getItem("paa");
+  //   if (storedPaa) {
+  //     setIsloader(true);
+  //     try {
+  //       const parsedPaa = JSON.parse(storedPaa);
+  //       if (parsedPaa?.status?.toLowerCase() == "success") {
+  //         const currentTime = Math.floor(Date.now() / 1000); // Current time in epoch
+  //         const targetTime = parsedPaa?.data?.lu_time?.time + 24 * 60 * 60;
+  //         const timeDifference = targetTime - currentTime;
+  //         setTimeLeft(timeDifference); // Set the time left in seconds
+  //         setPaaData(parsedPaa);
+  //         const progress =
+  //           (parsedPaa?.data?.topic_bar?.topic_percentage / 100) * 100;
+  //         setProgressPercentage(progress);
+  //         setProgressLevel(parsedPaa?.data?.topic_bar?.label);
+  //       }
+  //       setIsloader(false);
+  //     } catch (error) {
+  //       setIsloader(false);
+  //       console.error("Error parsing paa:", error);
+  //     } finally {
+  //     }
+  //   }
+  // }, []);
+
+  // useEffect(() => {
+  //   const storedPaa = localStorage.getItem("paa");
+  //   if (storedPaa) {
+  //     setIsloader(true);
+  //     try {
+  //       const parsedPaa = JSON.parse(storedPaa);
+  //       if (parsedPaa?.status?.toLowerCase() == "success") {
+  //         const currentTime = Math.floor(Date.now() / 1000); // Current time in epoch
+  //         const targetTime = parsedPaa?.data?.lu_time?.time + 24 * 60 * 60;
+  //         const timeDifference = targetTime - currentTime;
+  //         setTimeLeft(timeDifference); // Set the time left in seconds
+  //       }
+  //       setIsloader(false);
+  //     } catch (error) {
+  //       setIsloader(false);
+  //       console.error("Error parsing paa:", error);
+  //     } finally {
+  //     }
+  //   }
+  // }, [infoCoin]);
 
   const handleJourney = () => {
     setIsloader(true);
@@ -644,6 +694,7 @@ const BoosterRemedial = ({
 
     return () => clearInterval(timerId);
   }, [timeLeft, paaData?.data, infoCoin]); // Added paaData as dependency
+
   return (
     <div
       className={
@@ -665,7 +716,7 @@ const BoosterRemedial = ({
         <h2>Booster</h2>
       </div>
 
-      <div className="progressCard">
+      <div className="booster-progressCard">
         <div style={{ width: "100%", padding: "10px 10px 5px" }}>
           <div
             style={{
@@ -907,6 +958,11 @@ const BoosterRemedial = ({
                                     : BoosterUpArrow
                                 }
                                 alt="Coin Icon"
+                                className={
+                                  paaData?.data?.version == 2
+                                    ? "v2-booster-up-arrow"
+                                    : "booster-up-arrow"
+                                }
                               />
                             </div>
                             <div
@@ -1084,6 +1140,11 @@ const BoosterRemedial = ({
                                     : BoosterUpBigArrow
                                 }
                                 alt="Coin Icon"
+                                className={
+                                  paaData?.data?.version == 2
+                                    ? "v2-booster-up-big-arrow"
+                                    : "booster-up-big-arrow"
+                                }
                               />
                             </div>
                             <div
@@ -1257,6 +1318,11 @@ const BoosterRemedial = ({
                                             : BoosterUpArrow
                                         }
                                         alt="Coin Icon"
+                                        className={
+                                          paaData?.data?.version == 2
+                                            ? "v2-booster-up-arrow"
+                                            : "booster-up-arrow"
+                                        }
                                       />
                                     </div>
 
@@ -1451,6 +1517,11 @@ const BoosterRemedial = ({
                                             : BoosterUpBigArrow
                                         }
                                         alt="Coin Icon"
+                                        className={
+                                          paaData?.data?.version == 2
+                                            ? "v2-booster-up-big-arrow"
+                                            : "booster-up-big-arrow"
+                                        }
                                       />
                                     </div>
                                     <div
@@ -1642,6 +1713,11 @@ const BoosterRemedial = ({
                                                     : BoosterUpArrow
                                                 }
                                                 alt="Coin Icon"
+                                                className={
+                                                  paaData?.data?.version == 2
+                                                    ? "v2-booster-up-arrow"
+                                                    : "booster-up-arrow"
+                                                }
                                               />
                                             </div>
 
@@ -1852,6 +1928,11 @@ const BoosterRemedial = ({
                                                     : BoosterUpBigArrow
                                                 }
                                                 alt="Coin Icon"
+                                                className={
+                                                  paaData?.data?.version == 2
+                                                    ? "v2-booster-up-big-arrow"
+                                                    : "booster-up-big-arrow"
+                                                }
                                               />
                                             </div>
                                             <div
@@ -2126,7 +2207,7 @@ const BoosterRemedial = ({
       </div>
       {infoCoin && (
         <div className="popup-overlay" onClick={() => setInfoCoin(false)}>
-          <div className=" bosster-gini-popup-box bg-gradian backgroundImage4">
+          <div className="bosster-gini-popup-box">
             <div
               className="popup-header"
               style={{ justifyContent: "space-between" }}
@@ -2454,7 +2535,6 @@ const BoosterRemedial = ({
           <div
             className="success-popup"
             ref={resourcesuccessPopupRef}
-            style={{ width: "450px" }}
           >
             <div className="success-popup-content">
               <Image
@@ -2503,11 +2583,7 @@ const BoosterRemedial = ({
 
       {advancedChallenges && (
         <div className="popup-overlay">
-          <div
-            className="quiz-popup-box bg-gradian backgroundImage5"
-            style={{ width: "400px", minHeight: "400px" }}
-            ref={popupRef}
-          >
+          <div className="booster-remedial-static" ref={popupRef}>
             <div
               className="popup-header"
               style={{ justifyContent: "space-between" }}
@@ -2539,7 +2615,15 @@ const BoosterRemedial = ({
               />
             </div>
             <div className="button-icon" style={{ marginTop: "30px" }}>
-              <p style={{ fontWeight: "700", width: "70%", margin: "0 auto" }}>
+              <p
+                style={{
+                  color: "#5E5E5E",
+                  fontSize: "18px",
+                  fontWeight: "700",
+                  width: "70%",
+                  margin: "0 auto",
+                }}
+              >
                 {progressLevel === 0
                   ? "You're just getting started!"
                   : progressLevel === 1
@@ -2551,7 +2635,13 @@ const BoosterRemedial = ({
                   : "You're just getting started!"}
               </p>
               <p
-                style={{ width: "80%", margin: "0 auto", textAlign: "center" }}
+                style={{
+                  color: "#5E5E5E",
+                  fontSize: "15px",
+                  width: "80%",
+                  margin: "0 auto",
+                  textAlign: "center",
+                }}
               >
                 {progressLevel === 0
                   ? "You're a Beginner, focus on the concepts that need practice to build a strong foundation."

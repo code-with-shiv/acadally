@@ -996,7 +996,7 @@ const Quiz = () => {
 
           <div className="question-section">
             <div className="question-section-header">
-              <div>
+              <div >
                 {questions.map((_, index) => (
                   // <>
                   <button
@@ -1319,8 +1319,7 @@ const Quiz = () => {
           {showResultPopup && (
             <div className="popup-overlay">
               <div
-                className="quiz-popup-box"
-                style={{ width: "450px", maxHeight: "95vh" }}
+                className="test-completed-box"
               >
                 <div style={{ display: "flex", justifyContent: "right" }}>
                   <div className="cod-1" style={{ width: "20%" }}>
@@ -1396,7 +1395,7 @@ const Quiz = () => {
           )}
 
           {isPopupOpenFeedback && (
-            <div className="modal-overlay">
+            <div className="feedback-modal-overlay">
               <div
                 className="progress-modal-content"
                 onClick={(e) => e.stopPropagation()}
@@ -1801,9 +1800,10 @@ const Quiz = () => {
             pauseOnHover
             theme="colored"
           />
-          {isLoader ? <Loader /> : ""}
+         
         </div>
       </MathJaxContext>
+       {isLoader ? <Loader /> : ""}
     </div>
   );
 };

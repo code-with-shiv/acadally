@@ -162,7 +162,7 @@ function Onboarding() {
   }, []);
 
   return (
-    <div className="container" sidebarActive={sidebarActive}>
+    <div className="-container" sidebarActive={sidebarActive}>
       <Sidebar isCollapsed={isCollapsed} sidebarActive={sidebarActive} />
       <div className={`main-content ${isCollapsed ? "expanded" : ""}`}>
         <Header toggleSidebar={toggleSidebar} />

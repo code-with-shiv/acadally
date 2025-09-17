@@ -54,7 +54,7 @@ export default function Courses() {
   useEffect(() => {
     const fetchSchools = async () => {
       try {
-        const response = await axiosInstance.get(`onboarding/schools/filter?session_id=${API_SESSION_ID}`);
+        const response = await axiosInstance.get(`onboarding/schools/filter?session_id=${API_SESSION_ID}&page_size=1000`);
         if (response.status === 200) {
           setSchools(response.data.data);
           setFilteredSchools(response.data.data);

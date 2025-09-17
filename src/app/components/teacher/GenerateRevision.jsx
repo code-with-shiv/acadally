@@ -213,6 +213,16 @@ const GenerateRevision = () => {
     indicatorSeparator: () => ({
       display: 'none',
     }),
+    menuList: (base) => ({
+      ...base,
+      maxHeight: '200px',
+      overflowY: 'auto',
+    }),
+    
+    menu: (base) => ({
+      ...base,
+      zIndex: 9999,
+    }),
     option: (styles, { isSelected, isFocused }) => ({
       ...styles,
       backgroundColor: isSelected
@@ -1113,7 +1123,7 @@ const GenerateRevision = () => {
       }}>{renderStepContent()}</div>
 
 
-      <div className="generate-revision-footer">
+      <div className="generate-revision-footer" style={{gap:'10px'}}>
         {currentStep > 1 && currentStep < 6 && currentStep !== 3 && (
           <button className="modal-no-button" style={{width:'170px'}} onClick={handlePrevStep}>
             Back

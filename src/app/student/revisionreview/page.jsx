@@ -800,8 +800,7 @@ const Quiz = () => {
           {showVideoPopup && (
             <div className="popup-overlay">
               <div
-                className="quiz-popup-box"
-                style={{ minWidth: "800px", minHeight: "500px" }}
+                className="video-modal-content"
               >
                 <div
                   style={{
@@ -948,14 +947,13 @@ const Quiz = () => {
                 </button>
               </div>
               <p className="modalDetail">
-                {selectedMedia.topicName} -{" "}
-                <span>{selectedMedia.metadata}</span>
+                {selectedMedia.topicName}
               </p>
               <div className="video-container" style={{ marginTop: "30px" }}>
                 {selectedMedia?.url ? (
                   <video
                     width="100%"
-                    height="400px"
+                    className="responsive-video"
                     controls
                     controlsList="nodownload noremoteplayback"
                     onContextMenu={(e) => e.preventDefault()}

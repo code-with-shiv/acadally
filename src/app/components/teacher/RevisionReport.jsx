@@ -142,6 +142,16 @@ const RevisionReport = () => {
         indicatorSeparator: () => ({
             display: 'none',
         }),
+        menuList: (base) => ({
+            ...base,
+            maxHeight: '200px',
+            overflowY: 'auto',
+        }),
+        
+        menu: (base) => ({
+            ...base,
+            zIndex: 9999,
+        }),
         option: (styles, { isSelected, isFocused }) => ({
             ...styles,
             backgroundColor: isSelected
@@ -266,7 +276,7 @@ const RevisionReport = () => {
                         </div>
                         <div className='dfjs reportmainpercent'>
                             <p style={{ color: "#3EA8FF" }}>{reportData ? Math.round(reportData.completion * 100) : 0}% </p>
-                            <div style={{ width: 50 }}>
+                            <div  className='completioncircle'>
                                 <CircularProgressbar
                                     value={reportData ? Math.round(reportData.completion * 100) : 0}
                                     strokeWidth={25}

@@ -501,7 +501,7 @@ const Feedback = ({ studentId }) => {
         <h4>Feedback</h4>
       </div>
 
-      <div className="my-classes-section" style={{ marginBottom: "20px" }}>
+      <div className="feedback-classes-section">
         <div className="RaiseTicket-top-card">
           <div className="feedback-content">
             <Image

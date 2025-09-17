@@ -489,7 +489,7 @@ const BoosterReview = ({
             </span>
           </div>
 
-          <div className="progressCard">
+          <div className="booster-progressCard">
             <div style={{ width: "100%", padding: "10px 10px 5px" }}>
               <div
                 style={{
@@ -832,8 +832,7 @@ const BoosterReview = ({
           {showVideoPopup && (
             <div className="popup-overlay">
               <div
-                className="quiz-popup-box"
-                style={{ minWidth: "800px", minHeight: "500px" }}
+                className="video-modal-content"
               >
                 <div
                   style={{

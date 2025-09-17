@@ -1007,8 +1007,7 @@ const RevisionZone = ({
       {showCreatePopup && (
         <div className="popup-overlay">
           <div
-            className="b2c-subscription-action"
-            style={{ maxHeight: "95vh" }}
+            className="b2c-subscription-action popupHeightResp"
           >
             <div
               className="popup-header"

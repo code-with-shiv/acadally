@@ -664,8 +664,7 @@ const HomeAssignedChapter = ({
                 <Image
                   src={FreeTrialHomebanner}
                   alt="Free Trial"
-                  width={80}
-                  height={80}
+                  className="trial-banner-icon"
                 />
                 <div className="trial-text">
                   <h3>Free Trial Active</h3>
@@ -722,7 +721,7 @@ const HomeAssignedChapter = ({
             >
               <div className="progress-head">
                 <div
-                  className="progress-head-icon"
+                  className="progress-head-icon mobile-none"
                   style={{ backgroundColor: "rgba(255, 138, 0, 0.1)" }}
                 >
                   <Image
@@ -733,7 +732,7 @@ const HomeAssignedChapter = ({
                     height={30}
                   />
                 </div>
-                <div className="progress-details">
+                <div className={`progress-details ${userData?.is_b2c == true && chapter.chapter_id <= 0 ? 'next-chapter-start' : ''}`}>
                   <div className="progress-info std-progresshead">
                     <span>
                       {userData?.is_b2c == true
@@ -760,11 +759,7 @@ const HomeAssignedChapter = ({
                         chapter.status &&
                         chapter.status.toLowerCase() === "upcoming" && (
                           <button
-                            className="understood-btn"
-                            style={{
-                              cursor: "pointer",
-                              width: "70%",
-                            }}
+                            className="b2cStart-btn"
                             onClick={() => {
                               router.push(
                                 `/student/progress?courseid=${chapter.course_id}`
@@ -875,8 +870,7 @@ const HomeAssignedChapter = ({
                       >
                         <Image
                           src={Resourcebox}
-                          width={40}
-                          height={40}
+                          className="resource-btn-icon"
                           alt="Resource Icon"
                         />
                       </button>
@@ -1643,19 +1637,15 @@ const HomeAssignedChapter = ({
       {isBoosterPopupOpen && (
         <div className="popup-overlay">
           <div
-            className="booster-popup-box bg-gradian"
+            className="startPaaPopup-box"
             ref={boosterPopupRef}
-            style={{
-              backgroundImage: `url('../images/studentimg/booster-gini-bg.png')`,
-              minWidth: "500",
-              minHeight: "450px",
-            }}
           >
             <Image
               src={JinnyLampbgImg}
               alt="Accuracy"
               width={200}
               height={200}
+              className="startPaaPopup-icon"
             />
             <div style={{ width: "80%", margin: "0 auto" }}>
               <h5 style={{ marginBottom: "20px" }}>
@@ -1739,7 +1729,7 @@ const ReadinessPopupBox = ({
       <Image
         src={ReadinessPink}
         alt="Readiness Pink"
-        className="progress-popup-icon"
+        className="popupquizeimage"
       />
     </div>
     <div className="popup-content" style={{ marginTop: "0px" }}>

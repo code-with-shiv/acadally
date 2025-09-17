@@ -668,8 +668,8 @@ const SubscriptionDetails = ({ studentId }) => {
 
   return (
     <div className="raiseAticket">
-      <div className="dfjs">
-        <div className="profile-back-arrow">
+      <div className="subscription-header">
+        <div className="profile-back-arrow" style={{margin:"0"}}>
           <span onClick={handleGoBack} style={{ cursor: "pointer" }}>
             <Image src={backArrowImg} alt="Back" />
           </span>
@@ -1312,8 +1312,7 @@ const SubscriptionDetails = ({ studentId }) => {
       {subscriptionActivePopup && (
         <div className="popup-overlay">
           <div
-            className="b2c-subscription-action"
-            style={{ maxHeight: "95vh" }}
+            className="b2c-subscription-action popupHeightResp"
           >
             <div
               className="popup-header"
@@ -1379,6 +1378,8 @@ const SubscriptionDetails = ({ studentId }) => {
                 onClick={() => {
                   setSubscriptionActivePopup(false);
                   setCancelSubscriptionfeedbackPopup(true);
+                  setOtpError("");
+                  setOtpErrorClass(false);
                 }}
               >
                 Next
@@ -1397,8 +1398,7 @@ const SubscriptionDetails = ({ studentId }) => {
       {deletesubscriptionActivePopup && (
         <div className="popup-overlay">
           <div
-            className="b2c-subscription-action"
-            style={{ minWidth: "500px", maxHeight: "95vh" }}
+            className="b2c-subscription-action popupHeightResp"
           >
             <div
               className="popup-header"

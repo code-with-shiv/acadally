@@ -720,7 +720,7 @@ const GradeSection = () => {
                                                 <p className="report-chapter-name">
                                                     {student.student_name}
                                                 </p>
-                                                <p className="subheading" style={{ fontSize: "12px" }}>
+                                                <p className="activitylogs">
                                                     Activity: {student.activity_log}
                                                 </p>
                                             </div>

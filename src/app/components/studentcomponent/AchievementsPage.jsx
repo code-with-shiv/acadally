@@ -71,9 +71,9 @@ const AchievementsPage = ({ subjectData, typeBadge }) => {
               >
                 {/* ========================= */}
                 <div
-                  style={{ display: "flex", flexDirection: "row", gap: "15px" }}
+                  className="achievements-badge-progress"
                 >
-                  <div className="cardimg">
+                  <div className="notification-icon">
                     <Image
                       src={badge.icon}
                       alt={badge.chapter_name}
@@ -121,9 +121,9 @@ const AchievementsPage = ({ subjectData, typeBadge }) => {
                 }
               >
                 <div
-                  style={{ display: "flex", flexDirection: "row", gap: "15px" }}
+                  className="achievements-badge-progress"
                 >
-                  <div className="cardimg">
+                  <div className="notification-icon">
                     <Image
                       src={badge.icon}
                       alt={badge.chapter_name}
@@ -139,13 +139,7 @@ const AchievementsPage = ({ subjectData, typeBadge }) => {
                         ? `${badge.y} Quizzes`
                         : badge.chapter_name}
                     </h5>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "10px",
-                      }}
-                    >
+                    <div className="achievements-progress-bar">
                       <ProgressBar
                         completed={(badge.x / badge.y) * 100}
                         bgColor="#9DCA45"
@@ -153,13 +147,13 @@ const AchievementsPage = ({ subjectData, typeBadge }) => {
                         height="10px"
                         borderRadius="20px"
                         isLabelVisible={false}
-                        width="250px"
+                        className="achievements-progress-bar-style"
                       />
-                      <div style={{ fontSize: "14px", fontWeight: "bold" }}>
-                        <span style={{ color: "#FF8A00" }}>
+                      <div className="achievements-progress-text">
+                        <span className="achievements-progress-text-highlight">
                           {badge.x}/{badge.y}{" "}
                         </span>
-                        <span style={{ color: "#949494" }}>
+                        <span className="achievements-progress-text-muted">
                           {" "}
                           {typeBadge == "go" ? "Coins" : "Quizzes"}
                         </span>

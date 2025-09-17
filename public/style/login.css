@@ -781,7 +781,9 @@ div#slide-bg {
   text-align: left;
   margin-bottom: 0;
 }
-
+.flex-row-reverse{
+  display: flex;
+}
 
 
 
@@ -1092,7 +1094,12 @@ div#slide-bg {
   border-color: #e53935 !important;
 }
 
-
+.contact-form-title{
+  margin: 0;
+  font-size: 24px;
+  color: #535353;
+  font-weight: 600;
+}
 
 
 
@@ -1659,6 +1666,9 @@ div#slide-bg {
     flex: 0 0 auto;
     width: 100% !important;
   }
+  .col-7{
+    display: none;
+  }
 
   .owl-theme .owl-nav.disabled + .owl-dots {
       bottom: -6px;
@@ -1669,6 +1679,8 @@ div#slide-bg {
 
   .box2 {
     gap: 10px;
+    flex-direction: column;
+    width: 100%;
   }
 
   
@@ -1684,6 +1696,25 @@ div#slide-bg {
   .box h1 span {
     font-size: 26px;
     line-height: 30px;
+  }
+  .contact-form-title{
+    font-size: 18px;
+  }
+
+  .otp-input {
+    width: 35px !important;
+    height: 35px !important;
+    border-radius: 8px !important;
+    font-size: 14px;
+  }
+
+  .col-2 input{
+    width: 30px !important;
+  }
+
+  .custom-button-reverse {
+    display: flex !important;
+    flex-direction: column-reverse !important;
   }
 
 }

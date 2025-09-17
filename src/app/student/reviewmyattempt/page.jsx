@@ -858,8 +858,7 @@ const Quiz = () => {
           {showVideoPopup && (
             <div className="popup-overlay">
               <div
-                className="quiz-popup-box"
-                style={{ minWidth: "800px", minHeight: "500px" }}
+                className="video-modal-content"
               >
                 <div
                   style={{

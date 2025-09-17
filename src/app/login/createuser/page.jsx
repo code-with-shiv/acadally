@@ -865,12 +865,7 @@ useEffect(() => {
                         ) : null}
 
                         <h2
-                          style={{
-                            margin: 0,
-                            fontSize: "24px",
-                            color: "#535353",
-                            fontWeight: 600,
-                          }}
+                          className="contact-form-title"
                         >
                           {currentStep === 1 && "Enter your child's name"}
                           {currentStep === 2 && "Select your Grade"}
@@ -1248,6 +1243,8 @@ useEffect(() => {
                                         otpError ? "error" : ""
                                       }`}
                                       type="text"
+                                      inputMode="numeric"
+                                      pattern="[0-9]*"
                                       value={digit}
                                       onChange={(e) => handleChange(e, i)}
                                       onKeyDown={(e) => handleChange(e, i)}

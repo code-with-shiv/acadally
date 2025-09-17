@@ -307,7 +307,16 @@ const Mensuration = () => {
     indicatorSeparator: () => ({
       display: "none",
     }),
-
+    menuList: (base) => ({
+      ...base,
+      maxHeight: '200px',
+      overflowY: 'auto',
+    }),
+    
+    menu: (base) => ({
+      ...base,
+      zIndex: 9999,
+    }),
     option: (styles, { isSelected, isFocused }) => ({
       ...styles,
       backgroundColor: isSelected
@@ -1518,8 +1527,7 @@ const Mensuration = () => {
                   </button>
                 </div>
                 <p className="modalDetail">
-                  {selectedMedia.topicName} -{" "}
-                  <span>{selectedMedia.metadata}</span>
+                  {selectedMedia.topicName}
                 </p>
                 <div className="video-container" style={{ marginTop: "30px" }}>
                   {selectedMedia?.url ? (

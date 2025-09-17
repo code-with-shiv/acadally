@@ -22,7 +22,7 @@ export function useFetchSchoolData(
     setLoading(true);
 
     // Build the query params
-    let apiUrl = `onboarding/schools/?session_id=${API_SESSION_ID}`;
+    let apiUrl = `onboarding/schools/?session_id=${API_SESSION_ID}&school_type=Paid`;
     
     // Add school IDs if available
     let school_id = appliedFilters.length > 0 ? appliedFilters.join(",") : '';
