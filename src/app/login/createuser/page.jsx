@@ -1243,6 +1243,8 @@ useEffect(() => {
                                         otpError ? "error" : ""
                                       }`}
                                       type="text"
+                                      inputMode="numeric"
+                                      pattern="[0-9]*"
                                       value={digit}
                                       onChange={(e) => handleChange(e, i)}
                                       onKeyDown={(e) => handleChange(e, i)}

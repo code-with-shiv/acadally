@@ -64,7 +64,7 @@ const AcadallyProPopup = ({ open, onClose, setShowPlanPopup }) => {
             <RxCross2 />
           </button>
         </div>
-        <Image src={UpgradeAcadally} alt="PlantPopup" />
+        <Image src={UpgradeAcadally} alt="PlantPopup" className="acdallyProUpgrade-img" />
         <h3 className="upgrade-description">
           Achieving mastery is about to become a lot{" "}
           <span style={{ color: "#FF8A00" }}>easier</span> with access to all
