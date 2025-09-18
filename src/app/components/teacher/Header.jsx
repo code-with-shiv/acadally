@@ -44,7 +44,7 @@ console.log("Current Page:", currentPage);
   }, [dropdownOpen]);
 
   // Define pages where header should be visible
-  const allowedPages = ['dashboard', 'class_overview', 'reports', 'todo' , 'revision','question_bank'];
+  const allowedPages = ['dashboard', 'class_overview', 'reports', 'todo' , 'revision', 'resource_library', 'question_bank'];
   
   // Hide header if current page is not in allowed pages
   if (!allowedPages.includes(currentPage)) {
@@ -95,7 +95,11 @@ console.log("Current Page:", currentPage);
           <h2 className="header-title">Revision</h2>
           <p className="subheading">Manage and track your  revision tests</p>
         </div>
-      //  for demo only
+      ) :  currentPage === "resource_library" ? (
+        <div className="header-title-section">
+          <h2 className="header-title">Resource Library</h2>
+          <p className="subheading">Access and manage your teaching resources</p>
+        </div>
       ) : currentPage == "question_bank" ? (
         <div className="header-title-section">
           <h2 className="header-title">Sample Questions</h2>

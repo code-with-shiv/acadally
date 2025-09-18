@@ -54,6 +54,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
         'lesson_plans': '/teacher/lesson_plans',
         'todo': '/teacher/todo',
         'revision': '/teacher/revision',
+        'resourcelibrary': '/teacher/resource_library',
          'question': '/teacher/question_bank'
     };
 
@@ -156,16 +157,24 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                     <Image src={Revision} alt="revision" className="hover-image6" width={24} height={24} />
                     <span>Revision</span>
                 </button>
-
-                    {API_BASE_URL && API_BASE_URL.includes("demo") && (
-                <button
-                    onClick={() => handleLinkClick('question')}
-                    className={`tch-navink ${pathname.startsWith('/teacher/question_bank') ? 'tch-active' : ''}`}
+                <button 
+                    onClick={() => handleLinkClick('resourcelibrary')} 
+                    className={`tch-navink ${pathname.startsWith('/teacher/resource_library') || pathname.includes('/revisionquestion') || pathname.includes('/revision_report') || pathname.includes('/generate-revision') ? 'tch-active' : ''}`}
                     disabled={isNavigating.current}
                 >
-                    <Image src={QuestionBank} alt="QuestionBank" className="hover-image7" width={24} height={24} />
-                    <span>Sample Questions</span>
+                    <Image src={Revision} alt="resource library" className="hover-image6" width={24} height={24} />
+                    <span>Resource Library</span>
                 </button>
+
+                {API_BASE_URL && API_BASE_URL.includes("demo") && (
+                    <button
+                        onClick={() => handleLinkClick('question')}
+                        className={`tch-navink ${pathname.startsWith('/teacher/question_bank') ? 'tch-active' : ''}`}
+                        disabled={isNavigating.current}
+                    >
+                        <Image src={QuestionBank} alt="QuestionBank" className="hover-image7" width={24} height={24} />
+                        <span>Sample Questions</span>
+                    </button>
                 )}
             </div>
                 

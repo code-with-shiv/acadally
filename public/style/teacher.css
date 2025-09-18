@@ -5962,10 +5962,130 @@ mjx-mtd {
 
 
 /* ---------------------------------------------------------------- */
-/* ====================== Revision REPORT ========================= */
+/* ====================== Resource Library ========================= */
 /* ---------------------------------------------------------------- */
 
 
+.resource-library-filters {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.left-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.resource-filter {
+  min-width: 150px;
+}
+
+.search-container {
+  position: relative;
+  width: 200px;
+}
+
+.resources-library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 15px;
+}
+
+.resources-library-header{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.resources-library-header h3 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #535353;
+  margin: 0;
+}
+
+.view-all-btn {
+  background: none;
+  border: none;
+  color: #6166AE;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.resources-library-card {
+  background: white;
+  border: 1px solid #e1e5e9;
+  border-radius: 12px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.06);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.resources-library-card:hover {
+  box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+.resource-library-card-top{
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+}
+
+.resource-library-card-bottom{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.resource-library-icon {
+  width: 50px;
+  height: 50px;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(97, 102, 174, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.resources-library-card-content {
+  flex: 1;
+}
+
+.resources-library-card-content h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #383838;
+  margin: 0 0 4px 0;
+}
+
+.resources-library-card-questions p,
+.resources-library-card-content p {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6166AE;
+}
+
+.resources-library-arrow{
+  font-size: 20px;
+  color: #6166AE;
+}
 
 
 
@@ -6577,3 +6697,4 @@ mjx-mtd {
 
 
 }
+
