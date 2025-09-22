@@ -29,6 +29,11 @@ const ReportEmail = () => {
         sent: false,
         notSent: false
     });
+    const [completionRateFilter, setCompletionRateFilter] = useState({
+        min: 0,
+        max: 100,
+        enabled: false
+    });
     const [isLoader, setIsLoader] = useState(false);
     const [schools, setSchools] = useState([]);
     const [classes, setClasses] = useState([]);
@@ -184,7 +189,8 @@ const ReportEmail = () => {
                                     mobileNumber: String(userDetails.phone_number || ''),
                                     emailId: String(userDetails.email || ''),
                                     smsStatus: 'Not Sent', // Default status, will be updated with real data
-                                    emailStatus: 'Not Sent' // Default status, will be updated with real data
+                                    emailStatus: 'Not Sent', // Default status, will be updated with real data
+                                    completionRate: Math.floor(Math.random() * 101) // Mock completion rate 0-100, replace with real data
                                 };
                             });
                             setStudents(formattedStudents);
@@ -242,8 +248,16 @@ const ReportEmail = () => {
             });
         }
 
+        // Apply completion rate filter
+        if (completionRateFilter.enabled) {
+            filtered = filtered.filter(student => {
+                const completionRate = student.completionRate || 0;
+                return completionRate >= completionRateFilter.min && completionRate <= completionRateFilter.max;
+            });
+        }
+
         setFilteredStudents(filtered);
-    }, [students, searchTerm, smsStatusFilter, emailStatusFilter]);
+    }, [students, searchTerm, smsStatusFilter, emailStatusFilter, completionRateFilter]);
 
     // Update students with real report statuses when reportStatuses changes
     useEffect(() => {
@@ -381,6 +395,74 @@ const ReportEmail = () => {
         } catch (error) {
             console.error('Error sending reports:', error);
             alert(`Failed to send reports: ${error.response?.data?.message || error.message}`);
+        } finally {
+            setIsLoader(false);
+        }
+    };
+
+    const handleExportCSV = async () => {
+        if (selectedStudents.size === 0) {
+            alert('Please select at least one student to export');
+            return;
+        }
+
+        if (!selectedSchool) {
+            alert('Please select a school');
+            return;
+        }
+
+        try {
+            setIsLoader(true);
+            
+            // Get selected student IDs
+            const selectedStudentIds = Array.from(selectedStudents);
+            
+            // Prepare API request for CSV export
+            const requestData = {
+                school_id: selectedSchool.value,
+                class_id: selectedClasses.size > 0 ? Array.from(selectedClasses) : null,
+                user_ids: selectedStudentIds,
+                export_type: 'csv'
+            };
+
+            // Call the export API
+            const response = await axiosInstance.post('/onboarding/reports/export-csv/', requestData, {
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                responseType: 'blob', // Important for file download
+            });
+
+            if (response.status === 200) {
+                // Create blob link to download
+                const url = window.URL.createObjectURL(new Blob([response.data]));
+                const link = document.createElement('a');
+                link.href = url;
+                
+                // Get filename from response headers or use default
+                const contentDisposition = response.headers['content-disposition'];
+                let filename = `reports_export_${new Date().toISOString().split('T')[0]}.csv`;
+                if (contentDisposition) {
+                    const filenameMatch = contentDisposition.match(/filename="(.+)"/);
+                    if (filenameMatch) {
+                        filename = filenameMatch[1];
+                    }
+                }
+                
+                link.setAttribute('download', filename);
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.URL.revokeObjectURL(url);
+                
+                alert('CSV file downloaded successfully!');
+            } else {
+                throw new Error('Failed to export CSV');
+            }
+
+        } catch (error) {
+            console.error('Error exporting CSV:', error);
+            alert(`Failed to export CSV: ${error.response?.data?.message || error.message}`);
         } finally {
             setIsLoader(false);
         }
@@ -654,6 +736,12 @@ const ReportEmail = () => {
                     background: #a8a8a8;
                 }
                 
+                .action-buttons-group {
+                    display: flex !important;
+                    gap: 12px !important;
+                    align-items: center !important;
+                }
+                
                 .send-reports-button {
                     background: #6166AE !important;
                     color: white !important;
@@ -680,6 +768,32 @@ const ReportEmail = () => {
                     box-shadow: none !important;
                 }
                 
+                .export-reports-button {
+                    background: #28a745 !important;
+                    color: white !important;
+                    border: none !important;
+                    padding: 12px 24px !important;
+                    border-radius: 6px !important;
+                    font-size: 14px !important;
+                    font-weight: 600 !important;
+                    cursor: pointer !important;
+                    transition: all 0.3s ease !important;
+                    min-width: 140px !important;
+                }
+                
+                .export-reports-button:hover:not(:disabled) {
+                    background: #218838 !important;
+                    transform: translateY(-1px) !important;
+                    box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3) !important;
+                }
+                
+                .export-reports-button:disabled {
+                    background: #ccc !important;
+                    cursor: not-allowed !important;
+                    transform: none !important;
+                    box-shadow: none !important;
+                }
+                
                 .send-options {
                     display: flex;
                     gap: 20px;
@@ -699,6 +813,104 @@ const ReportEmail = () => {
                     width: 16px;
                     height: 16px;
                     cursor: pointer;
+                }
+                
+                .completion-rate {
+                    padding: 4px 8px;
+                    border-radius: 12px;
+                    font-size: 12px;
+                    font-weight: 600;
+                    display: inline-block;
+                    min-width: 50px;
+                    text-align: center;
+                }
+                
+                .completion-rate.high {
+                    background-color: #d4edda;
+                    color: #155724;
+                    border: 1px solid #c3e6cb;
+                }
+                
+                .completion-rate.medium {
+                    background-color: #fff3cd;
+                    color: #856404;
+                    border: 1px solid #ffeaa7;
+                }
+                
+                .completion-rate.low {
+                    background-color: #f8d7da;
+                    color: #721c24;
+                    border: 1px solid #f5c6cb;
+                }
+                
+                
+                .range-filter {
+                    margin-top: 10px;
+                    padding: 10px;
+                    background-color: #f8f9fa;
+                    border-radius: 6px;
+                    border: 1px solid #dee2e6;
+                }
+                
+                .range-inputs {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 15px;
+                }
+                
+                .range-input-group {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 5px;
+                }
+                
+                .range-input-group label {
+                    font-size: 12px;
+                    font-weight: 500;
+                    color: #495057;
+                }
+                
+                .range-input-group input[type="range"] {
+                    width: 100%;
+                    height: 6px;
+                    border-radius: 3px;
+                    background: #ddd;
+                    outline: none;
+                    -webkit-appearance: none;
+                }
+                
+                .range-input-group input[type="range"]::-webkit-slider-thumb {
+                    -webkit-appearance: none;
+                    appearance: none;
+                    width: 18px;
+                    height: 18px;
+                    border-radius: 50%;
+                    background: #6166AE;
+                    cursor: pointer;
+                    border: 2px solid #fff;
+                    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+                }
+                
+                .range-input-group input[type="range"]::-moz-range-thumb {
+                    width: 18px;
+                    height: 18px;
+                    border-radius: 50%;
+                    background: #6166AE;
+                    cursor: pointer;
+                    border: 2px solid #fff;
+                    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+                }
+                
+                .range-display {
+                    text-align: center;
+                    font-size: 14px;
+                    font-weight: 600;
+                    color: #6166AE;
+                    margin-top: 10px;
+                    padding: 8px;
+                    background-color: #fff;
+                    border-radius: 4px;
+                    border: 1px solid #6166AE;
                 }
             `}</style>
             {isLoader && <Loader />}
@@ -784,7 +996,7 @@ const ReportEmail = () => {
                                     <th>Class - Section <span className="sort-icon">↕</span></th>
                                     <th>Mobile Number</th>
                                     <th>Email ID <span className="sort-icon">↕</span></th>
-                                    <th></th>
+                                    <th>Completion Rate <span className="sort-icon">↕</span></th>
                                     <th>Sms Status</th>
                                     <th>Email Status</th>
                                 </tr>
@@ -792,7 +1004,7 @@ const ReportEmail = () => {
                             <tbody>
                                 {filteredStudents.length === 0 ? (
                                     <tr>
-                                        <td colSpan="11" style={{ textAlign: 'center', padding: '20px' }}>
+                                        <td colSpan="12" style={{ textAlign: 'center', padding: '20px' }}>
                                             No students found. Please select a school and class.
                                         </td>
                                     </tr>
@@ -820,7 +1032,14 @@ const ReportEmail = () => {
                                         <td>{String(student.classSection || '')}</td>
                                         <td>{String(student.mobileNumber || '')}</td>
                                         <td>{String(student.emailId || '')}</td>
-                                        <td></td>
+                                        <td>
+                                            <span className={`completion-rate ${
+                                                student.completionRate >= 80 ? 'high' : 
+                                                student.completionRate >= 60 ? 'medium' : 'low'
+                                            }`}>
+                                                {student.completionRate || 0}%
+                                            </span>
+                                        </td>
                                         <td>
                                             <span className={`status-dot ${
                                                 student.smsStatus === 'Sent' ? 'sent' : 
@@ -970,13 +1189,22 @@ const ReportEmail = () => {
                     </div>
                 )}
 
-                <button 
-                    className="send-reports-button"
-                    onClick={handleSendReports}
-                    disabled={selectedStudents.size === 0 || isLoader || isTrackingProgress}
-                >
-                    {isLoader ? 'Sending...' : isTrackingProgress ? 'Processing...' : 'Send Reports'}
-                </button>
+                <div className="action-buttons-group">
+                    <button 
+                        className="export-reports-button"
+                        onClick={handleExportCSV}
+                        disabled={selectedStudents.size === 0 || isLoader || isTrackingProgress}
+                    >
+                        📊 Export CSV
+                    </button>
+                    <button 
+                        className="send-reports-button"
+                        onClick={handleSendReports}
+                        disabled={selectedStudents.size === 0 || isLoader || isTrackingProgress}
+                    >
+                        {isLoader ? 'Sending...' : isTrackingProgress ? 'Processing...' : 'Send Reports'}
+                    </button>
+                </div>
             </div>
 
             {/* Filter Sidebar */}
@@ -1064,6 +1292,53 @@ const ReportEmail = () => {
                             />
                             Not Sent / Failed
                         </label>
+                    </div>
+
+                    <div className="filter-section">
+                        <h5>Completion Rate</h5>
+                        <label className="filter-checkbox">
+                            <input
+                                type="checkbox"
+                                checked={completionRateFilter.enabled}
+                                onChange={(e) => setCompletionRateFilter(prev => ({ ...prev, enabled: e.target.checked }))}
+                            />
+                            Enable Filter
+                        </label>
+                        {completionRateFilter.enabled && (
+                            <div className="range-filter">
+                                <div className="range-inputs">
+                                    <div className="range-input-group">
+                                        <label>Min: {completionRateFilter.min}%</label>
+                                        <input
+                                            type="range"
+                                            min="0"
+                                            max="100"
+                                            value={completionRateFilter.min}
+                                            onChange={(e) => setCompletionRateFilter(prev => ({ 
+                                                ...prev, 
+                                                min: Math.min(parseInt(e.target.value), prev.max) 
+                                            }))}
+                                        />
+                                    </div>
+                                    <div className="range-input-group">
+                                        <label>Max: {completionRateFilter.max}%</label>
+                                        <input
+                                            type="range"
+                                            min="0"
+                                            max="100"
+                                            value={completionRateFilter.max}
+                                            onChange={(e) => setCompletionRateFilter(prev => ({ 
+                                                ...prev, 
+                                                max: Math.max(parseInt(e.target.value), prev.min) 
+                                            }))}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="range-display">
+                                    {completionRateFilter.min}% - {completionRateFilter.max}%
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </div>
             )}

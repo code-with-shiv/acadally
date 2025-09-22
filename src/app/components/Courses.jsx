@@ -40,6 +40,8 @@ export default function Courses() {
 
   const [searchQuerySchool, setSearchQuerySchool] = useState('');
   const [searchQueryClass, setSearchQueryClass] = useState('');
+  const [searchTerm, setSearchTerm] = useState(''); // Actual search term sent to API
+  const [searchInput, setSearchInput] = useState(''); // Input field value
 
   const [showMoreSchools, setShowMoreSchools] = useState(false);
   const [showMoreClasses, setShowMoreClasses] = useState(false);
@@ -118,6 +120,11 @@ export default function Courses() {
         query += `section_names=${sectionNamesQuery}&`; // Include section_names in query
       }
       
+      // Add search query if provided
+      if (searchTerm.trim()) {
+        query += `search=${encodeURIComponent(searchTerm.trim())}&`;
+      }
+      
       // Add pagination parameters for server-side pagination
       query += `page=${currentPage}&page_size=${pageSize}&`;
 
@@ -189,6 +196,24 @@ export default function Courses() {
   const applyFilters = () => {
     setCurrentPage(1); // Reset to first page when filters are applied
     toggleFilter();
+  };
+
+  // Search functionality - manual trigger only
+  const handleSearchInputChange = (e) => {
+    setSearchInput(e.target.value);
+  };
+
+  const handleSearch = () => {
+    setSearchTerm(searchInput); // Set the actual search term from input
+    setCurrentPage(1); // Reset to first page when searching
+    fetchCourses(); // Trigger search
+  };
+
+  const handleClearSearch = () => {
+    setSearchInput('');
+    setSearchTerm('');
+    setCurrentPage(1);
+    fetchCourses();
   };
 
 
@@ -274,6 +299,8 @@ export default function Courses() {
     setSelectedClasses([]);
     setSearchQuerySchool('');
     setSearchQueryClass('');
+    setSearchTerm(''); // Reset search term
+    setSearchInput(''); // Reset search input
     setFilteredSchools(schools);
     setFilteredClasses(classes);
     setShowMoreSchools(false);
@@ -290,6 +317,32 @@ export default function Courses() {
       <div className="table_head">
         <p>Courses</p>
         <div className="table_head_right">
+          <div className="search-container">
+            <input
+              type="text"
+              className="custom-input"
+              placeholder="Search courses..."
+              value={searchInput}
+              onChange={handleSearchInputChange}
+              onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+              style={{ padding: "12px 40px 12px 40px" }}
+            />
+          </div>
+          <button 
+            onClick={handleSearch}
+            style={{ marginRight: '8px' }}
+            disabled={!searchInput.trim()}
+          >
+            <IoSearchOutline /> Search
+          </button>
+          {searchInput && (
+            <button 
+              onClick={handleClearSearch}
+              style={{ marginRight: '8px' }}
+            >
+              <RxCross2 /> Clear
+            </button>
+          )}
           <button onClick={toggleFilter}><FiFilter /> Filter</button>
         </div>
       </div>
