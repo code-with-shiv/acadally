@@ -21,5 +21,6 @@ pipelines:
             - chmod +x kubectl && mv kubectl /usr/local/bin/
             - az login --service-principal -u $DEV_AZURE_CLIENT_ID -p $DEV_AZURE_CLIENT_SECRET --tenant $DEV_AZURE_TENANT_ID
             - az aks get-credentials --resource-group $DEV_AKS_RESOURCE_GROUP --name $DEV_AKS_CLUSTER_NAME
-            - kubectl set image deployment/web-frontend web-frontend=$DEV_ACR_NAME.azurecr.io/web-frontend:dev -n dev
+            - kubectl rollout restart deployment/web-frontend -n dev
+
             - kubectl rollout status deployment/web-frontend -n dev
