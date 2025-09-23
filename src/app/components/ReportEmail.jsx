@@ -39,50 +39,10 @@ const ReportEmail = () => {
     const [classes, setClasses] = useState([]);
     const [sections, setSections] = useState([]);
     const [bulkRequestStatus, setBulkRequestStatus] = useState(null);
-    const [reportStatuses, setReportStatuses] = useState({});
     const [isTrackingProgress, setIsTrackingProgress] = useState(false);
     const [cacheId, setCacheId] = useState(null);
     const [progressData, setProgressData] = useState(null);
 
-    // Fetch report statuses for students
-    const fetchReportStatuses = async (schoolId, classIds = null, userIds = null) => {
-        try {
-            let apiUrl = `onboarding/reports/student-statuses/?school_id=${schoolId}`;
-            
-            if (classIds && classIds.length > 0) {
-                apiUrl += `&class_id=${classIds.join(',')}`;
-            }
-            
-            if (userIds && userIds.length > 0) {
-                apiUrl += `&user_ids=${userIds.join(',')}`;
-            }
-            
-            
-            const response = await axiosInstance.get(apiUrl, {
-                headers: {
-                    "Content-Type": "application/json",
-                },
-            });
-
-            if (response.status === 200 && response.data.data) {
-                const statusMap = {};
-                response.data.data.forEach(status => {
-                    statusMap[status.user_id] = {
-                        email_status: status.email_status,
-                        sms_status: status.sms_status,
-                        email_sent_at: status.email_sent_at,
-                        sms_sent_at: status.sms_sent_at,
-                        email_error_message: status.email_error_message,
-                        sms_error_message: status.sms_error_message
-                    };
-                });
-                setReportStatuses(statusMap);
-            }
-        } catch (error) {
-            console.error("Error fetching report statuses:", error);
-            setReportStatuses({});
-        }
-    };
 
     // Fetch schools on component mount
     useEffect(() => {
@@ -148,7 +108,7 @@ const ReportEmail = () => {
             const fetchStudents = async () => {
                 setIsLoader(true);
                 try {
-                    let apiUrl = `onboarding/teachers_students/list/?session_id=${API_SESSION_ID}&school_id=${selectedSchool.value}&page=1&page_size=100000`;
+                    let apiUrl = `onboarding/reports/students-with-status/?session_id=${API_SESSION_ID}&school_id=${selectedSchool.value}&page=1&page_size=100000`;
                     
                     // If specific classes are selected, filter by them
                     if (selectedClasses.size > 0) {
@@ -163,17 +123,7 @@ const ReportEmail = () => {
                     });
 
                     if (response.status === 200) {
-                        
-                        // Try different possible data structures
-                        let studentData = [];
-                        if (response.data.data.students) {
-                            studentData = response.data.data.students;
-                        } else if (response.data.data.data && response.data.data.data.students) {
-                            studentData = response.data.data.data.students;
-                        } else if (Array.isArray(response.data.data)) {
-                            studentData = response.data.data;
-                        }
-                        
+                        const studentData = response.data.data.students || [];
                         
                         if (Array.isArray(studentData) && studentData.length > 0) {
                             const formattedStudents = studentData.map((student) => {
@@ -188,18 +138,15 @@ const ReportEmail = () => {
                                     classSection: String(student.class_name || ''),
                                     mobileNumber: String(userDetails.phone_number || ''),
                                     emailId: String(userDetails.email || ''),
-                                    smsStatus: 'Not Sent', // Default status, will be updated with real data
-                                    emailStatus: 'Not Sent', // Default status, will be updated with real data
-                                    completionRate: Math.floor(Math.random() * 101) // Mock completion rate 0-100, replace with real data
+                                    smsStatus: student.sms_status === 'sent' ? 'Sent' : 
+                                              student.sms_status === 'failed' ? 'Failed' : 'Not Sent',
+                                    emailStatus: student.email_status === 'sent' ? 'Sent' : 
+                                                student.email_status === 'failed' ? 'Failed' : 'Not Sent',
+                                    completionRate: Math.round((student.completion_rate || 0) * 100) // Convert to percentage
                                 };
                             });
                             setStudents(formattedStudents);
                             setFilteredStudents(formattedStudents);
-                            
-                            // Fetch report statuses for these students
-                            const userIds = formattedStudents.map(s => s.userId);
-                            const classIds = selectedClasses.size > 0 ? Array.from(selectedClasses) : null;
-                            fetchReportStatuses(selectedSchool.value, classIds, userIds);
                         } else {
                             setStudents([]);
                             setFilteredStudents([]);
@@ -259,26 +206,6 @@ const ReportEmail = () => {
         setFilteredStudents(filtered);
     }, [students, searchTerm, smsStatusFilter, emailStatusFilter, completionRateFilter]);
 
-    // Update students with real report statuses when reportStatuses changes
-    useEffect(() => {
-        if (Object.keys(reportStatuses).length > 0) {
-            const updatedStudents = students.map(student => {
-                const status = reportStatuses[student.userId];
-                if (status) {
-                    return {
-                        ...student,
-                        smsStatus: status.sms_status === 'sent' ? 'Sent' : 
-                                  status.sms_status === 'failed' ? 'Failed' : 'Not Sent',
-                        emailStatus: status.email_status === 'sent' ? 'Sent' : 
-                                    status.email_status === 'failed' ? 'Failed' : 'Not Sent'
-                    };
-                }
-                return student;
-            });
-            setStudents(updatedStudents);
-            setFilteredStudents(updatedStudents);
-        }
-    }, [reportStatuses]);
 
     // Cleanup effect to stop polling when component unmounts
     useEffect(() => {
@@ -511,11 +438,55 @@ const ReportEmail = () => {
                 } else if (cacheData.task_status === 'COMPLETED') {
                     setIsTrackingProgress(false);
                     
-                    // Refresh report statuses to show updated statuses
+                    // Refresh students data to show updated statuses
                     if (selectedSchool) {
-                        const userIds = Array.from(selectedStudents);
-                        const classIds = selectedClasses.size > 0 ? Array.from(selectedClasses) : null;
-                        fetchReportStatuses(selectedSchool.value, classIds, userIds);
+                        // Re-fetch students with updated status
+                        const fetchStudents = async () => {
+                            try {
+                                let apiUrl = `onboarding/reports/students-with-status/?session_id=${API_SESSION_ID}&school_id=${selectedSchool.value}&page=1&page_size=100000`;
+                                
+                                if (selectedClasses.size > 0) {
+                                    const classIds = Array.from(selectedClasses);
+                                    apiUrl += `&class_id=${classIds.join(',')}`;
+                                }
+
+                                const response = await axiosInstance.get(apiUrl, {
+                                    headers: {
+                                        "Content-Type": "application/json",
+                                    },
+                                });
+
+                                if (response.status === 200) {
+                                    const studentData = response.data.data.students || [];
+                                    
+                                    if (Array.isArray(studentData) && studentData.length > 0) {
+                                        const formattedStudents = studentData.map((student) => {
+                                            const userDetails = student.user_id || {};
+                                            return {
+                                                id: String(userDetails.user_id || ''),
+                                                userName: String(userDetails.username || ''),
+                                                userId: String(userDetails.user_id || ''),
+                                                firstName: String(userDetails.first_name || ''),
+                                                lastName: String(userDetails.last_name || ''),
+                                                classSection: String(student.class_name || ''),
+                                                mobileNumber: String(userDetails.phone_number || ''),
+                                                emailId: String(userDetails.email || ''),
+                                                smsStatus: student.sms_status === 'sent' ? 'Sent' : 
+                                                          student.sms_status === 'failed' ? 'Failed' : 'Not Sent',
+                                                emailStatus: student.email_status === 'sent' ? 'Sent' : 
+                                                            student.email_status === 'failed' ? 'Failed' : 'Not Sent',
+                                                completionRate: Math.round((student.completion_rate || 0) * 100)
+                                            };
+                                        });
+                                        setStudents(formattedStudents);
+                                        setFilteredStudents(formattedStudents);
+                                    }
+                                }
+                            } catch (error) {
+                                console.error("Error refreshing students:", error);
+                            }
+                        };
+                        fetchStudents();
                     }
                     
                     // Clear status after 5 seconds
