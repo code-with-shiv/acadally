@@ -723,3 +723,70 @@ export const sendRevisionNudge = async (revision_test_id, section_id) => {
     throw error;
   }
 };
+
+
+// Fetch resource filters for dropdowns
+export const fetchResourceFilters = async (course_id = null, chapter_id = null, topic_id = null) => {
+  try {
+    let url = '/teacherapis/resource/filters/';
+    const params = new URLSearchParams();
+    
+    if (course_id) params.append('course_id', course_id);
+    if (chapter_id) params.append('chapter_id', chapter_id);
+    if (topic_id) params.append('topic_id', topic_id);
+    
+    if (params.toString()) {
+      url += '?' + params.toString();
+    }
+    
+    const response = await axiosInstance.get(url);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching resource filters:', error);
+    throw error;
+  }
+};
+
+// Fetch topic videos
+export const fetchTopicVideos = async (course_id, chapter_id = null, topic_id = null) => {
+  try {
+    let url = '/teacherapis/resource/topic/videos/';
+    const params = new URLSearchParams();
+    
+    if (course_id) params.append('course_id', course_id);
+    if (chapter_id) params.append('chapter_id', chapter_id);
+    if (topic_id) params.append('topic_id', topic_id);
+    
+    if (params.toString()) {
+      url += '?' + params.toString();
+    }
+    
+    const response = await axiosInstance.get(url);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching topic videos:', error);
+    throw error;
+  }
+};
+
+// Fetch snapnotes/learning units
+export const fetchSnapnotes = async (course_id, chapter_id = null, topic_id = null) => {
+  try {
+    let url = '/teacherapis/resource/lu/';
+    const params = new URLSearchParams();
+    
+    if (course_id) params.append('course_id', course_id);
+    if (chapter_id) params.append('chapter_id', chapter_id);
+    if (topic_id) params.append('topic_id', topic_id);
+    
+    if (params.toString()) {
+      url += '?' + params.toString();
+    }
+    
+    const response = await axiosInstance.get(url);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching snapnotes:', error);
+    throw error;
+  }
+};
