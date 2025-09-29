@@ -34,9 +34,13 @@ import ChatbotImages from "../../../public/images/studentimg/chatbotImage.svg";
 import ChatbotFiles from "../../../public/images/studentimg/chatbotFiles.svg";
 
 
+import Chatbotcuriosity from "../../../public/images/studentimg/chatbotcuriosity.svg";
+import Chatbotnewchat from "../../../public/images/studentimg/chatbotnewchat.svg";
 
 
-
+import Chatbotchatedit from "../../../public/images/studentimg/chatbotchatedit.svg";
+import Chatbotshare from "../../../public/images/studentimg/chatbotshare.svg";
+import Chatbotdelete from "../../../public/images/studentimg/chatbotdelete.svg";
 
 
 
@@ -115,6 +119,14 @@ export default function StudentWeb() {
   const [key, setKey] = useState(0);
   const [loginCompleted, setLoginCompleted] = useState(false);
 
+
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [imageError, setImageError] = useState('');
+  const [isImageLoading, setIsImageLoading] = useState(false);
+
+
+
+
   const [selectedOptions, setSelectedOptions] = useState([]); // holds selected option indices
   const [freeTrialBtc, setFreeTrialBtc] = useState(false);
   const [freeTrialBtc1, setFreeTrialBtc1] = useState(false);
@@ -180,12 +192,92 @@ export default function StudentWeb() {
 
 
   const [aiOpen, setAiOpen] = useState(false);
+  const [aiSettingsOpen, setAiSettingsOpen] = useState(false);
   const [chatMessage, setChatMessage] = useState("");
   const [showAttachmentMenu, setShowAttachmentMenu] = useState(false);
+
+
+
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
+  const [showSharePopup, setShowSharePopup] = useState(false);
+  const [shareInput, setShareInput] = useState("https://acadally.com/shared-chat");
+
+
+
+
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [selectedFeedbackOptions, setSelectedFeedbackOptions] = useState([]);
   const [additionalFeedback, setAdditionalFeedback] = useState("");
   const toggleAi = () => setAiOpen((v) => !v);
+  const toggleAiSettings = (e) => {
+    e.stopPropagation();
+    setAiSettingsOpen((v) => !v);
+  };
+
+  // Close AI settings dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (aiSettingsOpen && !event.target.closest('.ai-settings-container')) {
+        setAiSettingsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [aiSettingsOpen]);
+
+  // AI Settings handlers
+  const handleNewChat = () => {
+    setChatMessage('');
+    setSelectedImage(null);
+    setImageError('');
+    setAiSettingsOpen(false);
+    // Add any additional chat reset logic here
+  };
+
+
+  
+  // Delete confirmation handlers
+  const handleDeleteClick = () => {
+    setShowDeletePopup(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    setShowDeletePopup(false);
+  };
+
+  const handleDeleteCancel = () => {
+    setShowDeletePopup(false);
+  };
+
+  // Share handlers
+  const handleShareClick = () => {
+    setShowSharePopup(true);
+  };
+
+  const handleShareClose = () => {
+    setShowSharePopup(false);
+  };
+
+  const handleCopyShare = async () => {
+    try {
+      await navigator.clipboard.writeText(shareInput);
+      alert("Link copied to clipboard!");
+    } catch (err) {
+      console.error('Failed to copy: ', err);
+      // Fallback for older browsers
+      const textArea = document.createElement('textarea');
+      textArea.value = shareInput;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      alert("Link copied to clipboard!");
+    }
+  };
+
 
 
 
@@ -728,6 +820,32 @@ export default function StudentWeb() {
     // Single selection - replace the current selection
     setSelectedFeedbackOptions([option]);
   };
+
+
+
+  
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) { // 5MB
+        setImageError('Image size should be less than 5MB');
+        setSelectedImage(null);
+      } else {
+        setIsImageLoading(true);
+        setImageError('');
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setSelectedImage(reader.result);
+          setIsImageLoading(false);
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+  };
+
+
+
+
 
   const handleSubmitFeedback = () => {
     console.log('Selected feedback options:', selectedFeedbackOptions);
@@ -1547,7 +1665,7 @@ export default function StudentWeb() {
 
 
 
-      {/* <div className={`ai-widget ${aiOpen ? "open" : ""}`}>
+      <div className={`ai-widget ${aiOpen ? "open" : ""}`}>
         <button
           className="ai-fab"
           onClick={toggleAi}
@@ -1556,7 +1674,7 @@ export default function StudentWeb() {
         >
           <Image src={Chatboticon} alt="Coins Icon" width={40} height={40} />
         </button>
-      </div> */}
+      </div>
 
       {aiOpen && (
         <div className="popup-overlay" onClick={toggleAi}>
@@ -1564,19 +1682,47 @@ export default function StudentWeb() {
             
             
             {/* Header */}
-            {/* <div className="ai-panel-header">
+            <div className="ai-panel-header">
               <div className="ai-header-content">
                 <Image src={Ally} alt="Coins Icon" width={30} height={30} />
                 <span>Ally</span>
               </div>
               <div className="ai-header-btns">
-                <button className="ai-settings" onClick={toggleAi} aria-label="Open AI settings"><Image src={Sliders} alt="Settings Icon" width={20} height={20} /></button>
+                <div className="ai-settings-container">
+                  <button className="ai-settings" onClick={toggleAiSettings} aria-label="Open AI settings"><Image src={Sliders} alt="Settings Icon" width={20} height={20} /></button>
+                  {aiSettingsOpen && (
+                    <div className="ai-settings-dropdown">
+
+                      <div>
+                        <button className="ai-newchat-option" onClick={handleNewChat}> <Image src={Chatbotnewchat} alt="New Chat Icon" width={20} height={20} />  New Chat</button>
+                      </div>
+
+                      <div className="ai-settings-section">
+                        <h3>Chats</h3>
+                        <button className="ai-settings-option" >
+                          
+                          <span>Help & Suppokkkkkkk   dsldkjsljdlksj slkdjslkdjs lksjdlkjlksd lkdsjlkjlkdrt</span> 
+                          <div className="ai-chatedit">
+                            <button> <Image src={Chatbotchatedit} alt="Chatbot Edit" width={15} height={15} /></button>
+                            <button onClick={handleShareClick}> <Image src={Chatbotshare} alt="Chatbot Share" width={15} height={15} /></button>
+                            <button onClick={handleDeleteClick}> <Image src={Chatbotdelete} alt="Chatbot Delete" width={15} height={15} /></button>
+                          </div>
+                          
+                        </button>
+                        <button className="ai-settings-option" >Chat History</button>
+                        <button className="ai-settings-option" >Clear Chat</button>
+                        <button className="ai-settings-option" >Settings</button>
+                      </div>
+
+                    </div>
+                  )}
+                </div>
                 <button className="ai-close" onClick={toggleAi} aria-label="Close AI panel"><RxCross2 /></button>
               </div>
-            </div> */}
+            </div>
 
             {/* Middle Section */}
-            {/* <div className="ai-panel-middle">
+            <div className="ai-panel-middle">
               <div className="ai-queries-section">
                 <div className="ai-queries-content">
                   <div className="ai-star-icon">
@@ -1588,7 +1734,7 @@ export default function StudentWeb() {
                   Subscribe for More
                 </button>
               </div>
-            </div> */}
+            </div>
 
             {/* Body Section */}
             <div className="ai-panel-body">
@@ -1654,14 +1800,13 @@ export default function StudentWeb() {
 
 
 
-
               {/* ================================ */}
               {/* ===== Chatbot Second Screen ==== */}
               {/* ================================ */}
 
-              {/* <div className="chatbot-second-screen">
+              <div className="chatbot-second-screen">
 
-                <div className="chatbot-chat-messages">
+                {/* <div className="chatbot-chat-messages">
                   <div className="chatbot-message user-message">
                     <div className="message-content">
                       <p> How can i make a robot?</p>
@@ -1675,7 +1820,6 @@ export default function StudentWeb() {
                       </button>
                     </div>
                   </div>
-
 
                   <div className="chatbot-message ai-message">
                     <div className="message-content">
@@ -1704,6 +1848,19 @@ export default function StudentWeb() {
                       </button>
                     </div>
                   </div>
+
+                  <div className="chatbot-button-container">
+                    <div className="chatbot-button-row">
+                      <button className="chatbot-option-button ">7mmmmmm</button>
+                      <button className="chatbot-option-button ">7n+1</button>
+                      <button className="chatbot-option-button ">7n+1</button>
+                      <button className="chatbot-option-button ">7n+1</button>
+                    </div>
+                    <div className="chatbot-button-row">
+                      <button className="chatbot-action-button">Give me the solution</button>
+                      <button className="chatbot-action-button">Help me solve it</button>
+                    </div>
+                  </div>              
 
                   <div className="chatbot-message user-message">
                     <div className="message-content">
@@ -1738,9 +1895,42 @@ export default function StudentWeb() {
                       </button>
                     </div>
                   </div>
+                </div> */}
+
+                <div className="chatbot-chat-messages">
+                  <h3 className="chatbot-curiosity-title">Curiosity Sparks here!</h3>
+
+                  <Image src={ Chatbotcuriosity} alt="Selected"  className="chatbot-curiosity-image" width={300} height={250} />
+                  
+                  <div className="chatbot-curiosity-buttons">
+                    <button className="chatbot-curiosity-button">How can i make a robot?</button>
+                    <button className="chatbot-curiosity-button">How do airplanes stay in the sky?</button>
+                    <button className="chatbot-curiosity-button">What causes earthquakes?</button>
+                    <button className="chatbot-curiosity-button">How does Wi-fi work?</button>
+                    <button className="chatbot-curiosity-button">How can i make a robot?</button>
+                  </div>
                 </div>
 
+
+
+
                 <div className="chat-input-section">
+
+
+                  {isImageLoading && <div className="image-loading">Loading...</div>}
+                  {imageError && <div className="image-error" style={{color: 'red' , marginBottom: '10px'}}>{imageError}</div>}
+                  {selectedImage && !isImageLoading && (
+                    <div className="chatbot-image-container">
+                      <Image src={selectedImage} alt="Selected" className="selected-image-preview"  width={80} height={80} />
+                      <button className="chatbotremove-image-btn" onClick={() => {
+                        setSelectedImage(null);
+                        setImageError('');
+                      }}>
+                        <RxCross2 />
+                      </button>
+                    </div>
+                  )}
+
                   <div className="chat-input-container">
                     <input 
                       type="text" 
@@ -1768,40 +1958,16 @@ export default function StudentWeb() {
                             <Image src={ChatbotImages} alt="Thumbs Up Icon" width={20} height={20} />
                             <span className="attachment-option-text">Add Image</span>
                           </button>
-                          <button 
-                            className="attachment-option"
-                            onClick={() => {
-                              document.getElementById('file-input-docs').click();
-                              setShowAttachmentMenu(false);
-                            }}
-                          >
-                            <Image src={ChatbotFiles} alt="Thumbs Up Icon" width={20} height={20} />
-                            <span className="attachment-option-text">Add Files</span>
-                          </button>
                         </div>
                       )}
                       <input 
                         type="file" 
                         id="file-input" 
                         style={{ display: 'none' }}
-                        onChange={(e) => {
-                          if (e.target.files && e.target.files[0]) {
-                            console.log('Image selected:', e.target.files[0]);
-                          }
-                        }}
+                        onChange={handleImageChange}
                         accept="image/jpg, image/jpeg, image/png, image/gif"
                       />
-                      <input 
-                        type="file" 
-                        id="file-input-docs" 
-                        style={{ display: 'none' }}
-                        onChange={(e) => {
-                          if (e.target.files && e.target.files[0]) {
-                            console.log('File selected:', e.target.files[0]);
-                          }
-                        }}
-                        accept=".pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx"
-                      />
+                      
                     </div>
                   </div>
 
@@ -1809,8 +1975,7 @@ export default function StudentWeb() {
                     Ally can make mistakes. Check important information.
                   </div>
                 </div>
-              </div> */}
-
+              </div>
 
 
 
@@ -1898,11 +2063,86 @@ export default function StudentWeb() {
         </div>
       )}
 
+      {/* Delete Popup */}
+      {showDeletePopup && (
 
+        <div className="popup-overlay" onClick={handleDeleteCancel} >
+          <div className="quiz-popup-box" onClick={(e) => e.stopPropagation()}>
+            <h3>Confirm Delete</h3>
+            <p>Are you sure you want to delete this chat?</p>
+            <div className="quiz-popup-btn">
+              <button
+                onClick={handleDeleteCancel}
+                className="cancel-btn"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDeleteConfirm}
+                className="yes-btn"
+              >
+                Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
-
-
-
+      {/* Share Popup */}
+      {showSharePopup && (
+        <div className="popup-overlay" onClick={handleShareClose}>
+          <div className="popup-box" onClick={(e) => e.stopPropagation()}>
+            <div className="popup-header">
+              <h2>Share Chat</h2>
+            </div>
+            <div className="popup-content" style={{ marginTop: "20px" }}>
+              <p style={{ fontSize: "14px", fontWeight: "500", color: "#5E5E5E", marginBottom: "15px" }}>
+                Share this chat with others using the link below:
+              </p>
+              <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+                <input
+                  type="text"
+                  value={shareInput}
+                  readOnly
+                  style={{
+                    flex: 1,
+                    padding: "10px",
+                    border: "1px solid #ddd",
+                    borderRadius: "5px",
+                    fontSize: "14px",
+                    backgroundColor: "#f5f5f5",
+                    cursor: "default"
+                  }}
+                  placeholder="Enter share link"
+                />
+                <button
+                  onClick={handleCopyShare}
+                  style={{
+                    padding: "10px 15px",
+                    backgroundColor: "#535353",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "5px",
+                    cursor: "pointer",
+                    fontSize: "14px",
+                    fontWeight: "500"
+                  }}
+                >
+                  Copy
+                </button>
+              </div>
+            </div>
+            <div className="popup-footer">
+              <button
+                className="understood-btn"
+                onClick={handleShareClose}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {isLoader || isLoaderApi || cardLoading ? <Loader /> : ""}
     </div>
