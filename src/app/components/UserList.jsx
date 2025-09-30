@@ -148,7 +148,7 @@ const UserList = () => {
                         <input
                             type="text"
                             className="custom-input"
-                            placeholder="Search by username, name, email, or phone..."
+                            placeholder="Search by user ID, username, name, email, or phone..."
                             value={searchTerm}
                             onChange={(e) => handleSearchInputChange(e.target.value)}
                             onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
@@ -178,6 +178,20 @@ const UserList = () => {
                 <table className="table">
                     <thead>
                         <tr>
+                            <th 
+                                className={`sortable ${sortField === 'user_id' ? 'active' : ''}`}
+                                onClick={() => handleSort('user_id')}
+                            >
+                                <div className="th-content">
+                                    User ID
+                                    <span>
+                                        {sortField === 'user_id' 
+                                            ? (sortDirection === 'desc' ? <FaCaretDown /> : <FaCaretUp />)
+                                            : <TbCaretUpDownFilled />
+                                        }
+                                    </span>
+                                </div>
+                            </th>
                             <th 
                                 className={`sortable ${sortField === 'username' ? 'active' : ''}`}
                                 onClick={() => handleSort('username')}
@@ -297,6 +311,16 @@ const UserList = () => {
                             users.map((user, index) => (
                                 <tr key={user.user_id || index}>
                                     <td>
+                                        <span style={{ 
+                                            fontFamily: 'monospace', 
+                                            fontSize: '13px',
+                                            color: '#666',
+                                            fontWeight: '500'
+                                        }}>
+                                            {user.user_id || 'N/A'}
+                                        </span>
+                                    </td>
+                                    <td>
                                         {user.school_id && user.school_name && user.school_code && user.school_board ? (
                                             <span 
                                                 className="clickable-username"
@@ -347,7 +371,7 @@ const UserList = () => {
                             ))
                         ) : (
                             <tr>
-                                <td colSpan={8} className="no-data-message">
+                                <td colSpan={9} className="no-data-message">
                                     No users found
                                 </td>
                             </tr>
