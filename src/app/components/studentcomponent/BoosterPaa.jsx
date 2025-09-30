@@ -9,7 +9,7 @@ import BoosterTreeApple from "../../../../public/images/studentimg/BoosterTreeAp
 import axiosInstance from "../../auth";
 import { useRouter } from "next/navigation";
 import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
-import coin from "../../../../public/images/studentimg/coin.svg";
+import coin from "../../../../public/images/studentimg/Coin.svg";
 const BoosterPaa = ({
   pathId,
   homeId,
