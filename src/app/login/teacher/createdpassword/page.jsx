@@ -193,16 +193,20 @@ function Createdpassword() {
               </div>
               <div className="download-app">
                 <p>For Best Experience Download AcadAlly Teacher App</p>
-                <Image
-                  src={ios}
-                  alt="QR Code"
-                  style={{ width: "100%", height: "auto" }}
-                />
-                <Image
-                  src={android}
-                  alt="QR Code"
-                  style={{ width: "100%", height: "auto" }}
-                />
+                <Link href="https://apps.apple.com/in/app/acadally-teacher-app/id6468949710" style={{ textDecoration: "none" , marginRight: "10px" }} className="ios-link">
+                  <Image
+                    src={ios}
+                    alt="QR Code"
+                    style={{ width: "100%", height: "auto" }}
+                  />
+                </Link>
+                <Link href="https://play.google.com/store/apps/details?id=com.rap.acadallyteacher" style={{ textDecoration: "none" }} className="android-link">
+                  <Image
+                    src={android}
+                    alt="QR Code"
+                    style={{ width: "100%", height: "auto" }}
+                  />
+                </Link>
               </div>
             </div>
           </div>

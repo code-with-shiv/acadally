@@ -21,7 +21,7 @@ function Login() {
           </h1>
         </div>
         <div className="box2">
-          <Link href="/login/student" style={{ textDecoration: "none" }}>
+          <Link href="/login/student" style={{ textDecoration: "none" }} className="student-link">
             <div className="image activeimage">
               <Image
                 src={studentImage}
@@ -31,7 +31,7 @@ function Login() {
               <h2>Student</h2>
             </div>
           </Link>
-          <Link href="/login/teacher" style={{ textDecoration: "none" }}>
+          <Link href="/login/teacher" style={{ textDecoration: "none" }} className="teacher-link">
             <div className="image activeimage">
               <Image
                 src={teacherImage}
