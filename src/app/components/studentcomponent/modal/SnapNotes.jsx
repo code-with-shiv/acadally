@@ -834,7 +834,8 @@ const SnapNotes = ({
                               "Resume Quest"
                             ) : (
                               <span className="quest-button-content">
-                                Start Quest (Use{" "}
+                                Start Quest 
+                                {/* (Use{" "}
                                 {resourceData?.data[0]?.required_gem}
                                 <Image
                                   src={Gems}
@@ -846,7 +847,7 @@ const SnapNotes = ({
                                     marginLeft: "4px",
                                   }}
                                 />
-                                )
+                                ) */}
                               </span>
                             )}
                           </button>

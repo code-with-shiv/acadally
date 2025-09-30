@@ -325,9 +325,10 @@ const Progress = ({
           user?.is_b2c === false ||
           (user?.is_valid_plan === true && user?.is_b2c === true)
         ) {
-          if (is_topic_submit == false && totalGems < required_gem) {
-            setOopspopShow(true);
-          } else if (is_topic_submit == false) {
+          // if (is_topic_submit == false && totalGems < required_gem) {
+          //   setOopspopShow(true);
+          // } else 
+          if (is_topic_submit == false) {
             setQuestPopShow(true);
           }
         } else {
@@ -425,9 +426,10 @@ const Progress = ({
           user?.is_b2c === false ||
           (user?.is_valid_plan === true && user?.is_b2c === true)
         ) {
-          if (is_topic_submit == false && totalGems < required_gem) {
-            setOopspopShow(true);
-          } else if (is_topic_submit == false) {
+          // if (is_topic_submit == false && totalGems < required_gem) {
+          //   setOopspopShow(true);
+          // } else 
+            if (is_topic_submit == false) {
             setcrqPopShow(true);
           } else if (is_topic_submit == true) {
             const fetchFeedback = async () => {
@@ -556,9 +558,10 @@ const Progress = ({
           user?.is_b2c === false ||
           (user?.is_valid_plan === true && user?.is_b2c === true)
         ) {
-          if (is_topic_submit == false && totalGems < required_gem) {
-            setOopspopShow(true);
-          } else if (is_topic_submit == false) {
+          // if (is_topic_submit == false && totalGems < required_gem) {
+          //   setOopspopShow(true);
+          // } else
+             if (is_topic_submit == false) {
             setcrqPopShow(true);
           } else if (is_topic_submit == true) {
             const fetchFeedback = async () => {
@@ -1478,14 +1481,15 @@ const Progress = ({
                           "Resume"
                         ) : (
                           <>
-                            Start (Use {gems}{" "}
+                            Start
+                             {/* (Use {gems}{" "}
                             <Image
                               src={Gems}
                               alt="Discovery Coins"
                               width={20}
                               height={20}
                             />
-                            )
+                            ) */}
                           </>
                         )}
                       </button>
@@ -1561,14 +1565,15 @@ const Progress = ({
                       "Resume"
                     ) : (
                       <>
-                        Start (Use {gems}{" "}
+                        Start 
+                        {/* (Use {gems}{" "}
                         <Image
                           src={Gems}
                           alt="Discovery Coins"
                           width={20}
                           height={20}
                         />
-                        )
+                        ) */}
                       </>
                     )}
                   </button>
