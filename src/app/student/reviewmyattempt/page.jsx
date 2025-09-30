@@ -22,6 +22,8 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
 const Quiz = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -51,6 +53,9 @@ const Quiz = () => {
   const [reviewSubjectName, setReviewSubjectName] = useState("");
   const [resourceValue, setResourceValue] = useState(0);
   const [pageStatus, setPageStatus] = useState("");
+
+  const [aiOpen, setAiOpen] = useState(false);
+  const [isAttempt, setIsAttempt] = useState(false);
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
   const sectionIdparam = searchParams.get("section_id");
@@ -583,16 +588,15 @@ const Quiz = () => {
                         <Image
                           src={qItem.content}
                           width={0}
-                            height={0}
-                            sizes="100vw"
-                            style={{
-                              width: "auto", // Auto width based on natural dimensions
-                              height: "auto", // Auto height based on natural dimensions
-                              maxWidth: "300px", // Maximum width constraint
-                              maxHeight: "300px", // Maximum height constraint
-                              
-                            }}                            
-                            unoptimized
+                          height={0}
+                          sizes="100vw"
+                          style={{
+                            width: "auto", // Auto width based on natural dimensions
+                            height: "auto", // Auto height based on natural dimensions
+                            maxWidth: "300px", // Maximum width constraint
+                            maxHeight: "300px", // Maximum height constraint
+                          }}
+                          unoptimized
                           alt="Question Image"
                         />
                       ) : null}
@@ -667,17 +671,16 @@ const Quiz = () => {
                                 optionchild.content ? (
                                 <Image
                                   src={optionchild.content}
-                                 width={0}
-                            height={0}
-                            sizes="100vw"
-                            style={{
-                              width: "auto", // Auto width based on natural dimensions
-                              height: "auto", // Auto height based on natural dimensions
-                              maxWidth: "225px", // Maximum width constraint
-                              maxHeight: "225px", // Maximum height constraint
-                             
-                            }}                            
-                            unoptimized
+                                  width={0}
+                                  height={0}
+                                  sizes="100vw"
+                                  style={{
+                                    width: "auto", // Auto width based on natural dimensions
+                                    height: "auto", // Auto height based on natural dimensions
+                                    maxWidth: "225px", // Maximum width constraint
+                                    maxHeight: "225px", // Maximum height constraint
+                                  }}
+                                  unoptimized
                                   alt="Option Image"
                                 />
                               ) : null}
@@ -741,8 +744,7 @@ const Quiz = () => {
                               height: "auto", // Auto height based on natural dimensions
                               maxWidth: "300px", // Maximum width constraint
                               maxHeight: "300px", // Maximum height constraint
-                              
-                            }}                            
+                            }}
                             unoptimized
                             alt="Solution Image"
                           />
@@ -857,9 +859,7 @@ const Quiz = () => {
           )}
           {showVideoPopup && (
             <div className="popup-overlay">
-              <div
-                className="video-modal-content"
-              >
+              <div className="video-modal-content">
                 <div
                   style={{
                     display: "flex",
@@ -989,6 +989,45 @@ const Quiz = () => {
             theme="colored"
           />
         </div>
+
+        {/* <ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+      /> */}
+
+        <ChatBotOpen
+          aiOpen={aiOpen}
+          onClick={() => setAiOpen(true)}
+          title="Chat with AI Assistant"
+          ariaLabel="Toggle AI chat"
+          // New button props
+          showActionButtons={true}
+          onAttemptSimilar={() => {
+            console.log("Attempt similar question clicked");
+            setIsAttempt(true);
+            setAiOpen(true);
+            // Add your logic here
+          }}
+          onLearnWithAlly={() => {
+            console.log("Learn with Ally clicked");
+            setIsAttempt(false);
+            setAiOpen(true); // Open chatbot or add other logic
+          }}
+          attemptButtonText="Attempt similar question"
+          learnButtonText="Learn with Ally"
+          buttonsDisabled={false}
+        />
+
+        <ChatBotScreen
+          isOpen={aiOpen}
+          onToggle={() => setAiOpen(!aiOpen)}
+          review_my_attempt={true}
+          isReviewButtonAttemptText={isAttempt}
+          currentQuestionId={questions[currentQuestionIndex]?.question_id}
+        />
+
         {isLoader || (loading && <Loader />)}
       </MathJaxContext>
     </div>

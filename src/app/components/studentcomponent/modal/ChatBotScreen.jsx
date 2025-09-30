@@ -60,8 +60,18 @@ const ChatBotScreen = ({
     "How does Wi-fi work?",
     "What is photosynthesis?",
   ],
+  // for review my attempt
+
+  review_my_attempt = false,
+  isReviewButtonAttemptText=false,
+  currentQuestionId=null
+
 }) => {
-  console.log("ChatBotScreen props:ChatBotScreen props:ChatBotScreen props:");
+  console.log("ChatBotScreen props:", {
+  review_my_attempt,
+  isReviewButtonAttemptText,
+  currentQuestionId
+});
   const OnboardingApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
 
   const [chatId, setChatId] = useState(null);
@@ -136,48 +146,73 @@ const ChatBotScreen = ({
 
   // Replace the existing useEffect with this expanded version:
   useEffect(() => {
-    if (isOpen) {
-      // Fetch student counter
-      fetchStudentCounter();
+  if (isOpen) {
+    // Fetch student counter
+    fetchStudentCounter();
 
-      // Clear all chat-related states when component opens
-      setChatMessage([]);
-      setAiMessages([]);
-      setAiStreamContent("");
-      setAiStreaming(false);
-      setChatMessageInput("");
-      setShowAttachmentMenu(false);
-      setShowFeedbackModal(false);
-      setSelectedFeedbackOptions([]);
-      setAdditionalFeedback("");
-      setMessageImages([]);
-      setMessageFeedback({}); // Clear feedback state
-      setCurrentChatMode("direct");
-      setMessageCounters([]);
-      SetExploreKnowledge(false);
-      setChatId(null);
-      clearImageAfterSending();
-      setMessageOptions([]);
+    // Clear all chat-related states when component opens
+    setChatMessage([]);
+    setAiMessages([]);
+    setAiStreamContent("");
+    setAiStreaming(false);
+    setChatMessageInput("");
+    setShowAttachmentMenu(false);
+    setShowFeedbackModal(false);
+    setSelectedFeedbackOptions([]);
+    setAdditionalFeedback("");
+    setMessageImages([]);
+    setMessageFeedback({}); // Clear feedback state
+    setMessageCounters([]);
+    SetExploreKnowledge(false);
+    setChatId(null);
+    clearImageAfterSending();
+    setMessageOptions([]);
 
-      // Reset other states
-      setImageError("");
-      setSelectedImage(null);
-      setImageUrl("");
-      setShowFeedbackScreen(false);
-      setFeedbackMessageIndex(null);
-      setEditingMessageIndex(null);
-      setEditedMessageText("");
-      setAiSettingsOpen(false);
-      setChatInputError("");
+    // Reset other states
+    setImageError("");
+    setSelectedImage(null);
+    setImageUrl("");
+    setShowFeedbackScreen(false);
+    setFeedbackMessageIndex(null);
+    setEditingMessageIndex(null);
+    setEditedMessageText("");
+    setAiSettingsOpen(false);
+    setChatInputError("");
 
-      // Clear file input if it exists
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
-
-      console.log("ChatBotScreen opened - all states cleared");
+    // Clear file input if it exists
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
-  }, [isOpen]);
+
+    // Handle review_my_attempt specific logic
+    if (review_my_attempt) {
+      console.log("Opening ChatBot in Review My Attempt mode");
+      console.log("isReviewButtonAttemptText:", isReviewButtonAttemptText);
+      console.log("currentQuestionId:", currentQuestionId);
+      
+      // Skip first screen and go directly to chat interface
+      SetExploreKnowledge(true);
+      
+      // Set chat mode based on isReviewButtonAttemptText
+      if (isReviewButtonAttemptText) {
+        setCurrentChatMode("solve_doubt");
+        setIsFromSolveDoubts(true);
+        console.log("Chat mode set to: solve_doubt");
+      } else {
+        setCurrentChatMode("guided");
+        setIsFromSolveDoubts(false);
+        console.log("Chat mode set to: guided");
+      }
+    } else {
+      // Normal mode - start with first screen
+      setCurrentChatMode("direct");
+      setIsFromSolveDoubts(false);
+      console.log("Normal mode - starting with first screen");
+    }
+
+    console.log("ChatBotScreen opened - all states cleared");
+  }
+}, [isOpen, review_my_attempt, isReviewButtonAttemptText, currentQuestionId]);
 
   const loadAllChats = async () => {
     // setIsLoadingChatHistory(true);
@@ -234,195 +269,398 @@ const ChatBotScreen = ({
     }
   };
 
+
   const loadSpecificChat = async (selectedChatId) => {
-    try {
-      setIsLoader(true); // Show loading indicator
-      const response = await getChatHistory(selectedChatId);
-      console.log("Specific chat history:", response);
+  try {
+    setIsLoader(true); // Show loading indicator
+    const response = await getChatHistory(selectedChatId);
+    console.log("Specific chat history:", response);
 
-      if (
-        response?.status?.toLowerCase() === "success" &&
-        response.data &&
-        response.data.length > 0
-      ) {
-        const chatData = response.data[0];
+    if (
+      response?.status?.toLowerCase() === "success" &&
+      response.data &&
+      response.data.length > 0
+    ) {
+      const chatData = response.data[0];
 
-        if (chatData && chatData.responses && chatData.responses.length > 0) {
-          // Set the current chat ID
-          setChatId(selectedChatId);
+      if (chatData && chatData.responses && chatData.responses.length > 0) {
+        // Set the current chat ID
+        setChatId(selectedChatId);
 
-          // Clear current chat state first
-          setChatMessage([]);
-          setAiMessages([]);
-          setMessageCounters([]);
-          setMessageImages([]);
-          setMessageFeedback({});
-          setAiStreamContent("");
-          setMessageOptions([]);
-          setEditingMessageIndex(null);
-          setEditedMessageText("");
+        // Clear current chat state first
+        setChatMessage([]);
+        setAiMessages([]);
+        setMessageCounters([]);
+        setMessageImages([]);
+        setMessageFeedback({});
+        setAiStreamContent("");
+        setMessageOptions([]);
+        setEditingMessageIndex(null);
+        setEditedMessageText("");
 
-          // Extract data from responses
-          const userMessages = [];
-          const aiResponses = [];
-          const counters = [];
-          const images = [];
-          const feedback = {};
+        // Extract data from responses
+        const userMessages = [];
+        const aiResponses = [];
+        const counters = [];
+        const images = [];
+        const feedback = {};
 
-          chatData.responses.forEach((response, index) => {
-            // Extract user question - handle the new object format (not array)
-            let userQuestion = "";
-            let userImage = null;
+        chatData.responses.forEach((response, index) => {
+          // Extract user question - handle the new object format (not array)
+          let userQuestion = "";
+          let userImage = null;
 
-            console.log("Processing response:", response);
-            console.log("user_ques structure:", response.user_ques);
+          console.log("Processing response:", response);
+          console.log("user_ques structure:", response.user_ques);
 
-            // NEW FORMAT: user_ques is a single object (not array)
+          // NEW FORMAT: user_ques is a single object (not array)
+          if (
+            response.user_ques &&
+            typeof response.user_ques === "object" &&
+            !Array.isArray(response.user_ques)
+          ) {
             if (
-              response.user_ques &&
-              typeof response.user_ques === "object" &&
-              !Array.isArray(response.user_ques)
+              response.user_ques.content &&
+              Array.isArray(response.user_ques.content)
             ) {
-              if (
-                response.user_ques.content &&
-                Array.isArray(response.user_ques.content)
-              ) {
-                // Extract text content
-                const textContent = response.user_ques.content.find(
-                  (item) => item.type === "text"
-                );
-                if (textContent) {
-                  console.log("Extracted user text content:", textContent.text);
-                  userQuestion = textContent.text.trim();
-                }
+              // Extract text content
+              const textContent = response.user_ques.content.find(
+                (item) => item.type === "text"
+              );
+              if (textContent) {
+                console.log("Extracted user text content:", textContent.text);
+                userQuestion = textContent.text.trim();
+              }
 
-                // Extract image content
-                const imageContent = response.user_ques.content.find(
-                  (item) => item.type === "image_url"
-                );
-                if (imageContent && imageContent.image_url) {
-                  console.log("Found image:", imageContent.image_url);
-                  userImage = imageContent.image_url;
-                }
+              // Extract image content
+              const imageContent = response.user_ques.content.find(
+                (item) => item.type === "image_url"
+              );
+              if (imageContent && imageContent.image_url) {
+                console.log("Found image:", imageContent.image_url);
+                userImage = imageContent.image_url;
               }
             }
-            // FALLBACK: Handle old array format if it exists
-            else if (
-              Array.isArray(response.user_ques) &&
-              response.user_ques.length > 0
-            ) {
-              const userContent = response.user_ques[0];
-              if (userContent.content && Array.isArray(userContent.content)) {
-                // Extract text content
-                const textContent = userContent.content.find(
-                  (item) => item.type === "text"
-                );
-                if (textContent) {
-                  userQuestion = textContent.text.trim();
-                }
+          }
+          // FALLBACK: Handle old array format if it exists
+          else if (
+            Array.isArray(response.user_ques) &&
+            response.user_ques.length > 0
+          ) {
+            const userContent = response.user_ques[0];
+            if (userContent.content && Array.isArray(userContent.content)) {
+              // Extract text content
+              const textContent = userContent.content.find(
+                (item) => item.type === "text"
+              );
+              if (textContent) {
+                userQuestion = textContent.text.trim();
+              }
 
-                // Extract image content
-                const imageContent = userContent.content.find(
-                  (item) => item.type === "image_url"
-                );
-                if (imageContent && imageContent.image_url) {
-                  userImage = imageContent.image_url;
-                }
+              // Extract image content
+              const imageContent = userContent.content.find(
+                (item) => item.type === "image_url"
+              );
+              if (imageContent && imageContent.image_url) {
+                userImage = imageContent.image_url;
               }
             }
-            // FALLBACK: Handle old string format
-            else if (typeof response.user_ques === "string") {
-              userQuestion = response.user_ques.trim();
-            }
-
-            console.log("Final extracted question:", userQuestion);
-            console.log("Final extracted image:", userImage);
-
-            // Add user question
-            userMessages.push(userQuestion);
-
-            // Add AI response
-            aiResponses.push(response.bot_response);
-
-            // Add counter
-            counters.push(
-              response.counter !== undefined ? response.counter : null
-            );
-
-            // Add image (either from new format or null)
-            images.push(userImage);
-
-            // Set feedback state
-            if (response.liked !== undefined && response.liked !== -1) {
-              feedback[index] = response.liked;
-            }
-
-            // Parse message options if they exist in AI responses
-            const options = parseOptionsFromMessage(response.bot_response);
-            if (options.length > 0) {
-              setMessageOptions((prev) => {
-                const updated = [...prev];
-                updated[index] = options;
-                return updated;
-              });
-            }
-          });
-
-          // Update all states with the loaded data
-          setChatMessage(userMessages);
-          setAiMessages(aiResponses);
-          setMessageCounters(counters);
-          setMessageImages(images);
-          setMessageFeedback(feedback);
-
-          // Check if the FIRST response came from solve_doubt mode
-          if (chatData.responses[0].chat_mode == "solve_doubt") {
-            setIsFromSolveDoubts(true);
-          } else {
-            setIsFromSolveDoubts(false);
+          }
+          // FALLBACK: Handle old string format
+          else if (typeof response.user_ques === "string") {
+            userQuestion = response.user_ques.trim();
           }
 
-          // Set chat mode based on the LAST response (most recent)
-          const lastResponseIndex = chatData.responses.length - 1;
-          if (chatData.responses[lastResponseIndex].chat_mode) {
-            setCurrentChatMode(chatData.responses[lastResponseIndex].chat_mode);
+          console.log("Final extracted question:", userQuestion);
+          console.log("Final extracted image:", userImage);
+
+          // Add user question
+          userMessages.push(userQuestion);
+
+          // Process AI response - clean it and extract options
+          const rawBotResponse = response.bot_response;
+          
+          // Parse options from the raw response
+          const options = parseOptionsFromMessage(rawBotResponse);
+          
+          // Clean the response text to remove options
+          const cleanedBotResponse = cleanResponseText(rawBotResponse);
+
+          // Add cleaned AI response
+          aiResponses.push(cleanedBotResponse);
+
+          // Add counter
+          counters.push(
+            response.counter !== undefined ? response.counter : null
+          );
+
+          // Add image (either from new format or null)
+          images.push(userImage);
+
+          // Set feedback state
+          if (response.liked !== undefined && response.liked !== -1) {
+            feedback[index] = response.liked;
           }
 
-          // Make sure we're in the explore knowledge screen
-          SetExploreKnowledge(true);
-
-          // Close the settings dropdown
-          setAiSettingsOpen(false);
-
-          console.log("Successfully loaded chat:", {
-            chatId: selectedChatId,
-            messageCount: userMessages.length,
-            chatMode: chatData.responses[0].chat_mode,
-            feedback: feedback,
-            counters: counters,
-            imagesFound: images.filter((img) => img !== null).length,
-            userMessages: userMessages,
-            aiResponses: aiResponses.map((msg) => msg.substring(0, 50) + "..."),
-          });
-
-          // Scroll to bottom after a short delay to ensure DOM is updated
-          setTimeout(() => {
-            requestAnimationFrame(() => {
-              setTimeout(() => scrollToBottom(), 100);
+          // Store options separately if they exist
+          if (options.length > 0) {
+            setMessageOptions((prev) => {
+              const updated = [...prev];
+              updated[index] = options;
+              return updated;
             });
-          }, 300);
+          }
+        });
+
+        // Update all states with the cleaned data
+        setChatMessage(userMessages);
+        setAiMessages(aiResponses); // These now contain cleaned responses
+        setMessageCounters(counters);
+        setMessageImages(images);
+        setMessageFeedback(feedback);
+
+        // Check if the FIRST response came from solve_doubt mode
+        if (chatData.responses[0].chat_mode == "solve_doubt") {
+          setIsFromSolveDoubts(true);
         } else {
-          console.warn("No responses found in chat data");
+          setIsFromSolveDoubts(false);
         }
+
+        // Set chat mode based on the LAST response (most recent)
+        const lastResponseIndex = chatData.responses.length - 1;
+        if (chatData.responses[lastResponseIndex].chat_mode) {
+          setCurrentChatMode(chatData.responses[lastResponseIndex].chat_mode);
+        }
+
+        // Make sure we're in the explore knowledge screen
+        SetExploreKnowledge(true);
+
+        // Close the settings dropdown
+        setAiSettingsOpen(false);
+
+        console.log("Successfully loaded chat:", {
+          chatId: selectedChatId,
+          messageCount: userMessages.length,
+          chatMode: chatData.responses[0].chat_mode,
+          feedback: feedback,
+          counters: counters,
+          imagesFound: images.filter((img) => img !== null).length,
+          userMessages: userMessages,
+          aiResponses: aiResponses.map((msg) => msg.substring(0, 50) + "..."),
+          optionsFound: chatData.responses.filter((r, i) => {
+            const opts = parseOptionsFromMessage(r.bot_response);
+            return opts.length > 0;
+          }).length
+        });
+
+        // Scroll to bottom after a short delay to ensure DOM is updated
+        setTimeout(() => {
+          requestAnimationFrame(() => {
+            setTimeout(() => scrollToBottom(), 100);
+          });
+        }, 300);
       } else {
-        console.warn("No chat data found or invalid response format");
+        console.warn("No responses found in chat data");
       }
-    } catch (error) {
-      console.error("Failed to load specific chat:", error);
-    } finally {
-      setIsLoader(false);
+    } else {
+      console.warn("No chat data found or invalid response format");
     }
-  };
+  } catch (error) {
+    console.error("Failed to load specific chat:", error);
+  } finally {
+    setIsLoader(false);
+  }
+};
+
+  // const loadSpecificChat = async (selectedChatId) => {
+  //   try {
+  //     setIsLoader(true); // Show loading indicator
+  //     const response = await getChatHistory(selectedChatId);
+  //     console.log("Specific chat history:", response);
+
+  //     if (
+  //       response?.status?.toLowerCase() === "success" &&
+  //       response.data &&
+  //       response.data.length > 0
+  //     ) {
+  //       const chatData = response.data[0];
+
+  //       if (chatData && chatData.responses && chatData.responses.length > 0) {
+  //         // Set the current chat ID
+  //         setChatId(selectedChatId);
+
+  //         // Clear current chat state first
+  //         setChatMessage([]);
+  //         setAiMessages([]);
+  //         setMessageCounters([]);
+  //         setMessageImages([]);
+  //         setMessageFeedback({});
+  //         setAiStreamContent("");
+  //         setMessageOptions([]);
+  //         setEditingMessageIndex(null);
+  //         setEditedMessageText("");
+
+  //         // Extract data from responses
+  //         const userMessages = [];
+  //         const aiResponses = [];
+  //         const counters = [];
+  //         const images = [];
+  //         const feedback = {};
+
+  //         chatData.responses.forEach((response, index) => {
+  //           // Extract user question - handle the new object format (not array)
+  //           let userQuestion = "";
+  //           let userImage = null;
+
+  //           console.log("Processing response:", response);
+  //           console.log("user_ques structure:", response.user_ques);
+
+  //           // NEW FORMAT: user_ques is a single object (not array)
+  //           if (
+  //             response.user_ques &&
+  //             typeof response.user_ques === "object" &&
+  //             !Array.isArray(response.user_ques)
+  //           ) {
+  //             if (
+  //               response.user_ques.content &&
+  //               Array.isArray(response.user_ques.content)
+  //             ) {
+  //               // Extract text content
+  //               const textContent = response.user_ques.content.find(
+  //                 (item) => item.type === "text"
+  //               );
+  //               if (textContent) {
+  //                 console.log("Extracted user text content:", textContent.text);
+  //                 userQuestion = textContent.text.trim();
+  //               }
+
+  //               // Extract image content
+  //               const imageContent = response.user_ques.content.find(
+  //                 (item) => item.type === "image_url"
+  //               );
+  //               if (imageContent && imageContent.image_url) {
+  //                 console.log("Found image:", imageContent.image_url);
+  //                 userImage = imageContent.image_url;
+  //               }
+  //             }
+  //           }
+  //           // FALLBACK: Handle old array format if it exists
+  //           else if (
+  //             Array.isArray(response.user_ques) &&
+  //             response.user_ques.length > 0
+  //           ) {
+  //             const userContent = response.user_ques[0];
+  //             if (userContent.content && Array.isArray(userContent.content)) {
+  //               // Extract text content
+  //               const textContent = userContent.content.find(
+  //                 (item) => item.type === "text"
+  //               );
+  //               if (textContent) {
+  //                 userQuestion = textContent.text.trim();
+  //               }
+
+  //               // Extract image content
+  //               const imageContent = userContent.content.find(
+  //                 (item) => item.type === "image_url"
+  //               );
+  //               if (imageContent && imageContent.image_url) {
+  //                 userImage = imageContent.image_url;
+  //               }
+  //             }
+  //           }
+  //           // FALLBACK: Handle old string format
+  //           else if (typeof response.user_ques === "string") {
+  //             userQuestion = response.user_ques.trim();
+  //           }
+
+  //           console.log("Final extracted question:", userQuestion);
+  //           console.log("Final extracted image:", userImage);
+
+  //           // Add user question
+  //           userMessages.push(userQuestion);
+
+  //           // Add AI response
+  //           aiResponses.push(response.bot_response);
+
+  //           // Add counter
+  //           counters.push(
+  //             response.counter !== undefined ? response.counter : null
+  //           );
+
+  //           // Add image (either from new format or null)
+  //           images.push(userImage);
+
+  //           // Set feedback state
+  //           if (response.liked !== undefined && response.liked !== -1) {
+  //             feedback[index] = response.liked;
+  //           }
+
+  //           // Parse message options if they exist in AI responses
+  //           const options = parseOptionsFromMessage(response.bot_response);
+  //           if (options.length > 0) {
+  //             setMessageOptions((prev) => {
+  //               const updated = [...prev];
+  //               updated[index] = options;
+  //               return updated;
+  //             });
+  //           }
+  //         });
+
+  //         // Update all states with the loaded data
+  //         setChatMessage(userMessages);
+  //         setAiMessages(aiResponses);
+  //         setMessageCounters(counters);
+  //         setMessageImages(images);
+  //         setMessageFeedback(feedback);
+
+  //         // Check if the FIRST response came from solve_doubt mode
+  //         if (chatData.responses[0].chat_mode == "solve_doubt") {
+  //           setIsFromSolveDoubts(true);
+  //         } else {
+  //           setIsFromSolveDoubts(false);
+  //         }
+
+  //         // Set chat mode based on the LAST response (most recent)
+  //         const lastResponseIndex = chatData.responses.length - 1;
+  //         if (chatData.responses[lastResponseIndex].chat_mode) {
+  //           setCurrentChatMode(chatData.responses[lastResponseIndex].chat_mode);
+  //         }
+
+  //         // Make sure we're in the explore knowledge screen
+  //         SetExploreKnowledge(true);
+
+  //         // Close the settings dropdown
+  //         setAiSettingsOpen(false);
+
+  //         console.log("Successfully loaded chat:", {
+  //           chatId: selectedChatId,
+  //           messageCount: userMessages.length,
+  //           chatMode: chatData.responses[0].chat_mode,
+  //           feedback: feedback,
+  //           counters: counters,
+  //           imagesFound: images.filter((img) => img !== null).length,
+  //           userMessages: userMessages,
+  //           aiResponses: aiResponses.map((msg) => msg.substring(0, 50) + "..."),
+  //         });
+
+  //         // Scroll to bottom after a short delay to ensure DOM is updated
+  //         setTimeout(() => {
+  //           requestAnimationFrame(() => {
+  //             setTimeout(() => scrollToBottom(), 100);
+  //           });
+  //         }, 300);
+  //       } else {
+  //         console.warn("No responses found in chat data");
+  //       }
+  //     } else {
+  //       console.warn("No chat data found or invalid response format");
+  //     }
+  //   } catch (error) {
+  //     console.error("Failed to load specific chat:", error);
+  //   } finally {
+  //     setIsLoader(false);
+  //   }
+  // };
 
   const handleImageChange = async (e) => {
     const file = e.target.files[0];
@@ -746,6 +984,24 @@ const ChatBotScreen = ({
     }
   }, [aiStreamContent]);
 
+
+  // Add this function to clean options from the response text
+const cleanResponseText = (text) => {
+  // Remove the options section from the response
+  // This regex matches patterns like "- **A.** option text" through the end
+  const cleanedText = text.replace(
+    /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs, 
+    ''
+  );
+  
+  // Also remove common option section headers
+  return cleanedText
+    .replace(/(?:\n)?(?:Choose the correct option:|Select the right answer:|Options:|Choose one:)(?:\n)?/gi, '')
+    .replace(/(?:\n)?(?:---+)(?:\n)?/g, '') // Remove separator lines
+    .trim(); // Remove extra whitespace
+};
+
+
   // Add function to parse options from AI response
   const parseOptionsFromMessage = (message) => {
     const options = [];
@@ -887,98 +1143,212 @@ const ChatBotScreen = ({
     }
   };
 
+  // const fetchAiStreamForEdit = (
+  //   question,
+  //   incomingChatId = null,
+  //   chatMode = "direct",
+  //   edited = true,
+  //   counterNum = null,
+  //   messageIndex = null
+  // ) => {
+  //   setAiStreaming(true);
+  //   setAiStreamContent("");
+
+  //   if (eventSourceRef.current) {
+  //     eventSourceRef.current.close();
+  //   }
+
+  //   let url = `${OnboardingApiUrl}allyapi/get_stream_data?question=${encodeURIComponent(
+  //     question
+  //   )}&chat_mode=${chatMode}&edited=${edited}`;
+
+  //   if (incomingChatId) {
+  //     url += `&chat_id=${encodeURIComponent(incomingChatId)}`;
+  //   }
+
+  //   // Only add counter_num if it's not null
+  //   if (counterNum !== null && counterNum !== undefined) {
+  //     url += `&counter_num=${counterNum}`;
+  //   } else {
+  //     console.warn(
+  //       "Editing message with null counter, skipping counter_num parameter"
+  //     );
+  //   }
+
+  //   const es = new window.EventSource(url);
+  //   eventSourceRef.current = es;
+
+  //   es.addEventListener("done", (event) => {
+  //     try {
+  //       const dataObj = JSON.parse(event.data);
+  //       if (dataObj.chat_id) {
+  //         setChatId(dataObj.chat_id);
+  //       }
+  //       if (dataObj.event_status == "inTransit" && dataObj.message) {
+  //         setAiStreamContent((prev) => prev + dataObj.message);
+  //       }
+  //       if (dataObj.event_status == "StreamCompleted") {
+  //         const oldCounter = dataObj.msg_counter;
+  //         const newCounter = dataObj.new_counter;
+
+  //         setStudentCounter((prev) => ({
+  //           ...prev,
+  //           currentUsage: newCounter,
+  //         }));
+
+  //         setMessageCounters((prev) => {
+  //           const updated = [...prev];
+  //           updated[messageIndex] = oldCounter ?? null; // Instead of oldCounter || null
+  //           return updated;
+  //         });
+  //         es.close();
+  //         setAiStreaming(false);
+
+  //         // Replace the AI response at the specific index
+  //         setAiStreamContent((latestContent) => {
+  //           setAiMessages((prev) => {
+  //             const updated = [...prev];
+  //             updated[messageIndex] = latestContent;
+  //             return updated;
+  //           });
+  //           return "";
+  //         });
+  //       }
+  //     } catch (err) {
+  //       setAiStreamContent((prev) => prev + event.data);
+  //     }
+  //   });
+
+  //   es.onerror = (error) => {
+  //     console.error("Edit SSE Error:", error);
+  //     es.close();
+  //     setAiStreaming(false);
+  //     setAiStreamContent("");
+
+  //     // Handle error in edit - keep the counter as null
+  //     setMessageCounters((prev) => {
+  //       const updated = [...prev];
+  //       updated[messageIndex] = null;
+  //       return updated;
+  //     });
+  //   };
+
+  //   es.onopen = () => {};
+  // };
+
+
+
   const fetchAiStreamForEdit = (
-    question,
-    incomingChatId = null,
-    chatMode = "direct",
-    edited = true,
-    counterNum = null,
-    messageIndex = null
-  ) => {
-    setAiStreaming(true);
-    setAiStreamContent("");
+  question,
+  incomingChatId = null,
+  chatMode = "direct",
+  edited = true,
+  counterNum = null,
+  messageIndex = null
+) => {
+  setAiStreaming(true);
+  setAiStreamContent("");
 
-    if (eventSourceRef.current) {
-      eventSourceRef.current.close();
-    }
+  if (eventSourceRef.current) {
+    eventSourceRef.current.close();
+  }
 
-    let url = `${OnboardingApiUrl}allyapi/get_stream_data?question=${encodeURIComponent(
-      question
-    )}&chat_mode=${chatMode}&edited=${edited}`;
+  let url = `${OnboardingApiUrl}allyapi/get_stream_data?question=${encodeURIComponent(
+    question
+  )}&chat_mode=${chatMode}&edited=${edited}`;
 
-    if (incomingChatId) {
-      url += `&chat_id=${encodeURIComponent(incomingChatId)}`;
-    }
+  if (incomingChatId) {
+    url += `&chat_id=${encodeURIComponent(incomingChatId)}`;
+  }
 
-    // Only add counter_num if it's not null
-    if (counterNum !== null && counterNum !== undefined) {
-      url += `&counter_num=${counterNum}`;
-    } else {
-      console.warn(
-        "Editing message with null counter, skipping counter_num parameter"
-      );
-    }
+  if (counterNum !== null && counterNum !== undefined) {
+    url += `&counter_num=${counterNum}`;
+  } else {
+    console.warn(
+      "Editing message with null counter, skipping counter_num parameter"
+    );
+  }
 
-    const es = new window.EventSource(url);
-    eventSourceRef.current = es;
+  // Add question_id parameter when isReviewButtonAttemptText is true
+  if (review_my_attempt && isReviewButtonAttemptText && currentQuestionId) {
+    url += `&question_id=${encodeURIComponent(currentQuestionId)}`;
+    console.log("Added question_id to edit API call:", currentQuestionId);
+  }
 
-    es.addEventListener("done", (event) => {
-      try {
-        const dataObj = JSON.parse(event.data);
-        if (dataObj.chat_id) {
-          setChatId(dataObj.chat_id);
-        }
-        if (dataObj.event_status == "inTransit" && dataObj.message) {
-          setAiStreamContent((prev) => prev + dataObj.message);
-        }
-        if (dataObj.event_status == "StreamCompleted") {
-          const oldCounter = dataObj.msg_counter;
-          const newCounter = dataObj.new_counter;
+  console.log("Final Edit API URL:", url);
 
-          setStudentCounter((prev) => ({
-            ...prev,
-            currentUsage: newCounter,
-          }));
+  const es = new window.EventSource(url);
+  eventSourceRef.current = es;
 
-          setMessageCounters((prev) => {
+  es.addEventListener("done", (event) => {
+    try {
+      const dataObj = JSON.parse(event.data);
+      if (dataObj.chat_id) {
+        setChatId(dataObj.chat_id);
+      }
+      if (dataObj.event_status == "inTransit" && dataObj.message) {
+        setAiStreamContent((prev) => prev + dataObj.message);
+      }
+      if (dataObj.event_status == "StreamCompleted") {
+        const oldCounter = dataObj.msg_counter;
+        const newCounter = dataObj.new_counter;
+
+        setStudentCounter((prev) => ({
+          ...prev,
+          currentUsage: newCounter,
+        }));
+
+        setMessageCounters((prev) => {
+          const updated = [...prev];
+          updated[messageIndex] = oldCounter ?? null;
+          return updated;
+        });
+        es.close();
+        setAiStreaming(false);
+
+        setAiStreamContent((latestContent) => {
+          // Parse options and clean content for edited messages too
+          const options = parseOptionsFromMessage(latestContent);
+          const cleanedContent = cleanResponseText(latestContent);
+          
+          setAiMessages((prev) => {
             const updated = [...prev];
-            updated[messageIndex] = oldCounter ?? null; // Instead of oldCounter || null
+            updated[messageIndex] = cleanedContent; // Use cleaned content
             return updated;
           });
-          es.close();
-          setAiStreaming(false);
 
-          // Replace the AI response at the specific index
-          setAiStreamContent((latestContent) => {
-            setAiMessages((prev) => {
+          // Update options if any
+          if (options.length > 0) {
+            setMessageOptions((prev) => {
               const updated = [...prev];
-              updated[messageIndex] = latestContent;
+              updated[messageIndex] = options;
               return updated;
             });
-            return "";
-          });
-        }
-      } catch (err) {
-        setAiStreamContent((prev) => prev + event.data);
+          }
+
+          return "";
+        });
       }
+    } catch (err) {
+      setAiStreamContent((prev) => prev + event.data);
+    }
+  });
+
+  es.onerror = (error) => {
+    console.error("Edit SSE Error:", error);
+    es.close();
+    setAiStreaming(false);
+    setAiStreamContent("");
+
+    setMessageCounters((prev) => {
+      const updated = [...prev];
+      updated[messageIndex] = null;
+      return updated;
     });
-
-    es.onerror = (error) => {
-      console.error("Edit SSE Error:", error);
-      es.close();
-      setAiStreaming(false);
-      setAiStreamContent("");
-
-      // Handle error in edit - keep the counter as null
-      setMessageCounters((prev) => {
-        const updated = [...prev];
-        updated[messageIndex] = null;
-        return updated;
-      });
-    };
-
-    es.onopen = () => {};
   };
+
+  es.onopen = () => {};
+};
 
   console.log("AI aiMessagesaiMessages:", aiMessages);
 
@@ -1125,9 +1495,12 @@ const ChatBotScreen = ({
           setAiStreamContent((latestContent) => {
             const options = parseOptionsFromMessage(latestContent);
 
+            // Clean the response text to remove options
+          const cleanedContent = cleanResponseText(latestContent);
+
             setAiMessages((prev) => {
               const updated = [...prev];
-              updated[currentQuestionIdxRef.current] = latestContent;
+              updated[currentQuestionIdxRef.current] = cleanedContent;
               return updated;
             });
 
@@ -1639,7 +2012,7 @@ const ChatBotScreen = ({
           {/* Body Section */}
           <div className="ai-panel-body">
             {/* First Screen - Welcome */}
-            {!ExploreKnowledge && !showFeedbackScreen && (
+            {!ExploreKnowledge && !showFeedbackScreen &&  !review_my_attempt && (
               <div className="chatbot-first-screen">
                 <div className="ai-greeting">
                   <h2>{greetingTitle}</h2>
@@ -1732,7 +2105,7 @@ const ChatBotScreen = ({
             )}
 
             {/* Second Screen - Chat Interface */}
-            {ExploreKnowledge && !showFeedbackScreen && (
+            {(ExploreKnowledge || review_my_attempt) && !showFeedbackScreen && (
               <div className="chatbot-second-screen">
                 <div className="chatbot-chat-messages" ref={chatMessagesRef}>
                   {/* Curiosity Questions */}
@@ -1988,6 +2361,64 @@ const ChatBotScreen = ({
 
                                 <div className="chatbot-button-container">
                                   <div className="chatbot-button-row">
+
+
+                                    <button
+                                      className="chatbot-action-button"
+                                      disabled={aiStreaming}
+                                      onClick={() => {
+                                        if (aiStreaming) return;
+                                        const helpPrompt =
+                                          currentChatMode === "solve_doubt"
+                                            ? "Help me solve it."
+                                            : "I don’t know";
+
+                                        if (currentChatMode === "solve_doubt") {
+                                          setCurrentChatMode("guided");
+                                          setChatMessage((prev) => [
+                                            ...prev,
+                                            helpPrompt,
+                                          ]);
+                                          setMessageCounters((prev) => [
+                                            ...prev,
+                                            null,
+                                          ]);
+                                          setMessageImages((prev) => [
+                                            ...prev,
+                                            null,
+                                          ]);
+                                          fetchAiStream(
+                                            helpPrompt,
+                                            chatId,
+                                            "guided"
+                                          );
+                                        } else {
+                                          setChatMessage((prev) => [
+                                            ...prev,
+                                            helpPrompt,
+                                          ]);
+                                          setMessageCounters((prev) => [
+                                            ...prev,
+                                            null,
+                                          ]);
+                                          setMessageImages((prev) => [
+                                            ...prev,
+                                            null,
+                                          ]);
+                                          fetchAiStream(
+                                            helpPrompt,
+                                            chatId,
+                                            currentChatMode
+                                          );
+                                        }
+                                      }}
+                                    >
+                                      {currentChatMode === "solve_doubt"
+                                        ? "Help me solve it"
+                                        : "I don’t know"}
+                                    </button>
+
+
                                     <button
                                       className="chatbot-action-button"
                                       disabled={aiStreaming}
@@ -2043,60 +2474,7 @@ const ChatBotScreen = ({
                                         : "Need Hint."}
                                     </button>
 
-                                    <button
-                                      className="chatbot-action-button"
-                                      disabled={aiStreaming}
-                                      onClick={() => {
-                                        if (aiStreaming) return;
-                                        const helpPrompt =
-                                          currentChatMode === "solve_doubt"
-                                            ? "Help me solve it."
-                                            : "I do not like it";
-
-                                        if (currentChatMode === "solve_doubt") {
-                                          setCurrentChatMode("guided");
-                                          setChatMessage((prev) => [
-                                            ...prev,
-                                            helpPrompt,
-                                          ]);
-                                          setMessageCounters((prev) => [
-                                            ...prev,
-                                            null,
-                                          ]);
-                                          setMessageImages((prev) => [
-                                            ...prev,
-                                            null,
-                                          ]);
-                                          fetchAiStream(
-                                            helpPrompt,
-                                            chatId,
-                                            "guided"
-                                          );
-                                        } else {
-                                          setChatMessage((prev) => [
-                                            ...prev,
-                                            helpPrompt,
-                                          ]);
-                                          setMessageCounters((prev) => [
-                                            ...prev,
-                                            null,
-                                          ]);
-                                          setMessageImages((prev) => [
-                                            ...prev,
-                                            null,
-                                          ]);
-                                          fetchAiStream(
-                                            helpPrompt,
-                                            chatId,
-                                            currentChatMode
-                                          );
-                                        }
-                                      }}
-                                    >
-                                      {currentChatMode === "solve_doubt"
-                                        ? "Help me solve it"
-                                        : "I do not like it"}
-                                    </button>
+                                    
                                   </div>
                                 </div>
                               </>
